@@ -1,0 +1,81 @@
+import * as collaborationRepository from '../repositories/collaboration.repository.js';
+import * as userRepository          from '../repositories/user.repository.js';
+import * as versionHistoryService   from './versionHistory.service.js';
+import * as quizRepository          from '../repositories/quiz.repository.js';
+import { AppError }                 from '../middleware/errorHandler.js';
+import { MAX_COLLABORATORS }        from '../utils/constants.js';
+
+export async function getCollaborators(quizId) {
+  return collaborationRepository.findCollaboratorsByQuizId(quizId);
+}
+
+export async function inviteCollaborator(quizId, targetUserId, invitedBy) {
+  const user = await userRepository.findUserById(targetUserId);
+
+  if (!user) {
+    throw new AppError('User not found.', 404);
+  }
+
+  const quiz = await quizRepository.findQuizById(quizId);
+
+  if (quiz.owner_id === targetUserId) {
+    throw new AppError('Quiz owner cannot be added as a collaborator.', 422);
+  }
+
+  const existing = await collaborationRepository.findCollaboratorByQuizAndUser(
+    quizId,
+    targetUserId
+  );
+
+  if (existing) {
+    throw new AppError('User is already a collaborator on this quiz.', 409);
+  }
+
+  const count = await collaborationRepository.countCollaboratorsByQuizId(quizId);
+
+  if (count >= MAX_COLLABORATORS) {
+    throw new AppError(
+      `This quiz already has the maximum number of collaborators (${MAX_COLLABORATORS}).`,
+      422
+    );
+  }
+
+  return collaborationRepository.addCollaborator(quizId, targetUserId, invitedBy);
+}
+
+export async function removeCollaborator(quizId, targetUserId) {
+  const existing = await collaborationRepository.findCollaboratorByQuizAndUser(
+    quizId,
+    targetUserId
+  );
+
+  if (!existing) {
+    throw new AppError('User is not a collaborator on this quiz.', 404);
+  }
+
+  await collaborationRepository.removeCollaborator(quizId, targetUserId);
+}
+
+export async function transferOwnership(quizId, newOwnerId, currentOwnerId) {
+  const user = await userRepository.findUserById(newOwnerId);
+
+  if (!user) {
+    throw new AppError('User not found.', 404);
+  }
+
+  const existing = await collaborationRepository.findCollaboratorByQuizAndUser(
+    quizId,
+    newOwnerId
+  );
+
+  if (!existing) {
+    throw new AppError('Ownership can only be transferred to an existing collaborator.', 422);
+  }
+
+  // Snapshot the quiz before ownership changes hands.
+  await versionHistoryService.saveVersion(quizId, currentOwnerId);
+
+  await collaborationRepository.removeCollaborator(quizId, newOwnerId);
+  await collaborationRepository.transferOwnership(quizId, newOwnerId);
+  await collaborationRepository.addCollaborator(quizId, currentOwnerId, newOwnerId);
+}

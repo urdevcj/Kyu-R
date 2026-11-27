@@ -1,0 +1,17 @@
+import { z } from 'zod';
+
+export const updateProfileSchema = z.object({
+  displayName: z.string()
+    .min(1,  'Display name is required.')
+    .max(50, 'Display name cannot exceed 50 characters.')
+    .optional(),
+  bio:         z.string()
+    .max(160, 'Bio cannot exceed 160 characters.')
+    .optional(),
+  avatarUrl:   z.string()
+    .url('Avatar URL must be a valid URL.')
+    .optional(),
+}).strict().refine(
+  data => Object.keys(data).length > 0,
+  { message: 'At least one field must be provided to update.' }
+);

@@ -1,0 +1,122 @@
+:root {
+  --answer-a-bg:      #fef2f2;
+  --answer-a-border:  #fca5a5;
+  --answer-a-text:    #991b1b;
+  --answer-a-active:  #ef4444;
+
+  --answer-b-bg:      #eff6ff;
+  --answer-b-border:  #93c5fd;
+  --answer-b-text:    #1e3a8a;
+  --answer-b-active:  #3b82f6;
+
+  --answer-c-bg:      #f0fdf4;
+  --answer-c-border:  #86efac;
+  --answer-c-text:    #14532d;
+  --answer-c-active:  #22c55e;
+
+  --answer-d-bg:      #fff7ed;
+  --answer-d-border:  #fdba74;
+  --answer-d-text:    #7c2d12;
+  --answer-d-active:  #f97316;
+
+  --answer-correct-bg:     #dcfce7;
+  --answer-correct-border: #16a34a;
+  --answer-correct-text:   #14532d;
+
+  --answer-incorrect-bg:     #fee2e2;
+  --answer-incorrect-border: #dc2626;
+  --answer-incorrect-text:   #7f1d1d;
+
+  --timer-safe:    var(--color-brand);
+  --timer-warning: #f59e0b;
+  --timer-danger:  #ef4444;
+
+  --timer-safe-threshold:    0.5;
+  --timer-warning-threshold: 0.25;
+
+  --score-gain-color: #16a34a;
+  --score-text-color: var(--color-text);
+
+  --leaderboard-first:  #f59e0b;
+  --leaderboard-second: #9ca3af;
+  --leaderboard-third:  #b45309;
+  --leaderboard-self:   var(--color-brand-light);
+
+  --difficulty-easy-bg:    #dcfce7;
+  --difficulty-easy-text:  #15803d;
+  --difficulty-medium-bg:  #fef9c3;
+  --difficulty-medium-text:#a16207;
+  --difficulty-hard-bg:    #fee2e2;
+  --difficulty-hard-text:  #b91c1c;
+  --difficulty-expert-bg:  #f3e8ff;
+  --difficulty-expert-text:#7e22ce;
+
+  --status-draft-bg:       #f3f4f6;
+  --status-draft-text:     #374151;
+  --status-published-bg:   #dcfce7;
+  --status-published-text: #15803d;
+  --status-unpublished-bg: #fef9c3;
+  --status-unpublished-text:#a16207;
+
+  --transition-fast:   150ms ease-out;
+  --transition-base:   200ms ease-out;
+  --transition-slow:   300ms ease-out;
+
+  --z-base:     0;
+  --z-dropdown: 100;
+  --z-sticky:   200;
+  --z-overlay:  300;
+  --z-modal:    400;
+  --z-toast:    500;
+}
+
+:root.dark {
+  --answer-a-bg:      #2d1515;
+  --answer-a-border:  #7f1d1d;
+  --answer-a-text:    #fca5a5;
+  --answer-a-active:  #ef4444;
+
+  --answer-b-bg:      #0f1e3d;
+  --answer-b-border:  #1e3a8a;
+  --answer-b-text:    #93c5fd;
+  --answer-b-active:  #3b82f6;
+
+  --answer-c-bg:      #052e16;
+  --answer-c-border:  #14532d;
+  --answer-c-text:    #86efac;
+  --answer-c-active:  #22c55e;
+
+  --answer-d-bg:      #2d1a05;
+  --answer-d-border:  #7c2d12;
+  --answer-d-text:    #fdba74;
+  --answer-d-active:  #f97316;
+
+  --answer-correct-bg:     #052e16;
+  --answer-correct-border: #16a34a;
+  --answer-correct-text:   #86efac;
+
+  --answer-incorrect-bg:     #2d0a0a;
+  --answer-incorrect-border: #dc2626;
+  --answer-incorrect-text:   #fca5a5;
+
+  --leaderboard-first:  #d97706;
+  --leaderboard-second: #6b7280;
+  --leaderboard-third:  #92400e;
+  --leaderboard-self:   #1e2a4a;
+
+  --difficulty-easy-bg:    #052e16;
+  --difficulty-easy-text:  #4ade80;
+  --difficulty-medium-bg:  #2d2000;
+  --difficulty-medium-text:#fbbf24;
+  --difficulty-hard-bg:    #2d0a0a;
+  --difficulty-hard-text:  #f87171;
+  --difficulty-expert-bg:  #2e1065;
+  --difficulty-expert-text:#c084fc;
+
+  --status-draft-bg:       #21252f;
+  --status-draft-text:     #9ca3af;
+  --status-published-bg:   #052e16;
+  --status-published-text: #4ade80;
+  --status-unpublished-bg: #2d2000;
+  --status-unpublished-text:#fbbf24;
+}

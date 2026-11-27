@@ -1,0 +1,79 @@
+import { DIFFICULTY_LABELS, QUIZ_STATUS, GAME_MODES } from "./constants";
+
+export function formatScore(score) {
+  if (score == null) return "0";
+  return Number(score).toLocaleString("en-PH");
+}
+
+export function formatAccuracy(correct, total) {
+  if (!total) return "0%";
+  return `${Math.round((correct / total) * 100)}%`;
+}
+
+export function formatAccuracyValue(correct, total) {
+  if (!total) return 0;
+  return Math.round((correct / total) * 100);
+}
+
+export function formatRank(position) {
+  if (position == null) return "—";
+  const suffixes = ["th", "st", "nd", "rd"];
+  const mod100 = position % 100;
+  const mod10 = position % 10;
+  const suffix =
+    mod100 >= 11 && mod100 <= 13
+      ? "th"
+      : suffixes[mod10] ?? "th";
+  return `${position}${suffix}`;
+}
+
+export function formatPlayerCount(count, max) {
+  if (max != null) return `${count}/${max}`;
+  return String(count);
+}
+
+export function formatQuestionCount(count) {
+  return count === 1 ? "1 question" : `${count} questions`;
+}
+
+export function formatDifficultyLabel(difficulty) {
+  return DIFFICULTY_LABELS[difficulty] ?? difficulty ?? "Unknown";
+}
+
+export function formatQuizStatus(status) {
+  const labels = {
+    [QUIZ_STATUS.DRAFT]: "Draft",
+    [QUIZ_STATUS.PUBLISHED]: "Published",
+    [QUIZ_STATUS.UNPUBLISHED]: "Unpublished",
+  };
+  return labels[status] ?? status ?? "Unknown";
+}
+
+export function formatGameMode(mode) {
+  const labels = {
+    [GAME_MODES.RUSH]: "Rush",
+    [GAME_MODES.NORMAL]: "Normal",
+  };
+  return labels[mode] ?? mode ?? "Unknown";
+}
+
+export function formatSubjectName(subject) {
+  if (!subject) return "Unknown Subject";
+  return subject;
+}
+
+export function truncate(str, maxLength) {
+  if (!str) return "";
+  if (str.length <= maxLength) return str;
+  return `${str.slice(0, maxLength).trimEnd()}…`;
+}
+
+export function formatInitials(name) {
+  if (!name) return "?";
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join("");
+}

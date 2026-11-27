@@ -1,0 +1,90 @@
+import { useEffect, useCallback } from "react";
+import { useSocket } from "./useSocket";
+import { useRoomStore, useUiStore } from "../store";
+import { SocketEvents } from "../services/socketEvents";
+
+export function useRoom(roomId) {
+  const { subscribe, send } = useSocket();
+  const {
+    setRoom,
+    setPlayers,
+    addPlayer,
+    removePlayer,
+    markPlayerDisconnected,
+    markPlayerReconnected,
+    setLocked,
+    setIsHost,
+    clear,
+  } = useRoomStore();
+  const { toast } = useUiStore();
+
+  useEffect(() => {
+    if (!roomId) return;
+
+    const cleanups = [
+      subscribe(SocketEvents.ROOM_JOINED, (data) => {
+        setRoom(data.room);
+        setPlayers(data.players);
+        setIsHost(data.isHost);
+      }),
+
+      subscribe(SocketEvents.LOBBY_STATE, (data) => {
+        setRoom(data.room);
+        setPlayers(data.players);
+        setIsHost(data.isHost);
+      }),
+
+      subscribe(SocketEvents.PLAYER_JOINED, (player) => {
+        addPlayer(player);
+      }),
+
+      subscribe(SocketEvents.PLAYER_LEFT, ({ playerId }) => {
+        removePlayer(playerId);
+      }),
+
+      subscribe(SocketEvents.PLAYER_KICKED, ({ playerId }) => {
+        removePlayer(playerId);
+      }),
+
+      subscribe(SocketEvents.PLAYER_DISCONNECTED, ({ playerId, displayName }) => {
+        markPlayerDisconnected(playerId);
+        toast.warning(`${displayName} disconnected.`);
+      }),
+
+      subscribe(SocketEvents.PLAYER_RECONNECTED, ({ playerId }) => {
+        markPlayerReconnected(playerId);
+      }),
+
+      subscribe(SocketEvents.ROOM_UPDATED, (data) => {
+        setRoom(data.room);
+      }),
+
+      subscribe(SocketEvents.ROOM_ERROR, ({ message }) => {
+        toast.error(message);
+      }),
+    ];
+
+    return () => {
+      cleanups.forEach((cleanup) => cleanup());
+      clear();
+    };
+  }, [roomId]);
+
+  const joinRoom = useCallback(() => {
+    send(SocketEvents.JOIN_ROOM, { roomId });
+  }, [roomId, send]);
+
+  const leaveRoom = useCallback(() => {
+    send(SocketEvents.LEAVE_ROOM, { roomId });
+    clear();
+  }, [roomId, send, clear]);
+
+  const kickPlayer = useCallback(
+    (playerId) => {
+      send(SocketEvents.KICK_PLAYER, { roomId, playerId });
+    },
+    [roomId, send]
+  );
+
+  return { joinRoom, leaveRoom, kickPlayer };
+}

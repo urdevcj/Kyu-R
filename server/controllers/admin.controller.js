@@ -1,0 +1,123 @@
+    import * as adminService        from '../services/admin.service.js';
+import * as panelistService     from '../services/panelist.service.js';
+import * as testingAllowlistRep from '../repositories/testingAllowlist.repository.js';
+
+export async function getSettings(req, res, next) {
+  try {
+    const settings = await adminService.getSettings();
+    res.status(200).json({ settings });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function updateRoomCaps(req, res, next) {
+  try {
+    const setting = await adminService.updateRoomCaps(req.body, req.user.uid);
+    res.status(200).json({ setting });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function updateScheduledAccess(req, res, next) {
+  try {
+    const setting = await adminService.updateScheduledAccess(req.body, req.user.uid);
+    res.status(200).json({ setting });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function toggleFinalDefenseMode(req, res, next) {
+  try {
+    const setting = await adminService.toggleFinalDefenseMode(
+      req.body.enabled,
+      req.user.uid
+    );
+    res.status(200).json({ setting });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function grantRole(req, res, next) {
+  try {
+    await adminService.grantRole(req.body.userId, req.body.role, req.user.uid);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function revokeRole(req, res, next) {
+  try {
+    await adminService.revokeRole(req.body.userId, req.body.role, req.user.uid);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getUserRoles(req, res, next) {
+  try {
+    const roles = await adminService.getUserRoles(req.params.userId);
+    res.status(200).json({ roles });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getPanelists(req, res, next) {
+  try {
+    const panelists = await panelistService.getPanelists();
+    res.status(200).json({ panelists });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function assignPanelist(req, res, next) {
+  try {
+    await panelistService.assignPanelist(req.body.userId, req.user.uid);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function revokePanelist(req, res, next) {
+  try {
+    await panelistService.revokePanelist(req.body.userId);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getAllowlist(req, res, next) {
+  try {
+    const allowlist = await testingAllowlistRep.findAllowlistEntries();
+    res.status(200).json({ allowlist });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function addToAllowlist(req, res, next) {
+  try {
+    await testingAllowlistRep.addToAllowlist(req.body.userId, req.user.uid);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function removeFromAllowlist(req, res, next) {
+  try {
+    await testingAllowlistRep.removeFromAllowlist(req.body.userId);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}

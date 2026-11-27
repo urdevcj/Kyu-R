@@ -1,0 +1,111 @@
+import { useEffect } from "react";
+import { useRouter } from "next/router";
+import { QuestionDisplay } from "../../../components/game/QuestionDisplay";
+import { AnswerGrid } from "../../../components/game/AnswerGrid";
+import { GameTimer } from "../../../components/game/GameTimer";
+import { ScoreDisplay } from "../../../components/game/ScoreDisplay";
+import { LiveLeaderboard } from "../../../components/game/LiveLeaderboard";
+import { AnswerResultOverlay } from "../../../components/game/AnswerResultOverlay";
+import { DisconnectedOverlay } from "../../../components/game/DisconnectedOverlay";
+import { ReconnectingOverlay } from "../../../components/game/ReconnectingOverlay";
+import { QuestionResultBanner } from "../../../components/game/QuestionResultBanner";
+import { Spinner } from "../../../components/ui/Spinner";
+import { useGame } from "../../../hooks/useGame";
+import { useAnswer } from "../../../hooks/useAnswer";
+import { useLeaderboard } from "../../../hooks/useLeaderboard";
+import { useReconnect } from "../../../hooks/useReconnect";
+import { useGameStore, useRoomStore } from "../../../store";
+import { GAME_PHASE } from "../../../utils/constants";
+
+export default function GamePage() {
+  const router = useRouter();
+  const { roomId } = router.query;
+
+  useGame(roomId);
+  const { submit, isAnswerSubmitted } = useAnswer(roomId);
+  const { myScore, myRank, topRankings } = useLeaderboard();
+  const { attemptReconnect } = useReconnect(roomId);
+
+  const {
+    phase,
+    currentQuestion,
+    questionIndex,
+    totalQuestions,
+    startTime,
+    duration,
+    myAnswer,
+    questionResult,
+  } = useGameStore();
+
+  const { players } = useRoomStore();
+
+  useEffect(() => {
+    if (phase === GAME_PHASE.FINISHED) {
+      router.replace(`/room/${roomId}/results`);
+    }
+  }, [phase, roomId]);
+
+  useEffect(() => {
+    if (!roomId) return;
+    attemptReconnect();
+  }, [roomId]);
+
+  if (phase === GAME_PHASE.LOBBY || !currentQuestion) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-[var(--color-bg)]">
+        <Spinner size="lg" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="game-screen relative">
+      <header className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-[var(--color-border)]">
+        <ScoreDisplay score={myScore} rank={myRank} />
+        <GameTimer
+          startTime={startTime}
+          duration={duration}
+          disabled={phase !== GAME_PHASE.QUESTION}
+        />
+        <div className="text-sm font-medium text-[var(--color-text-muted)]">
+          {questionIndex + 1} / {totalQuestions}
+        </div>
+      </header>
+
+      <main className="flex-1 flex flex-col px-4 sm:px-6 py-6 gap-6 max-w-3xl mx-auto w-full">
+        <QuestionDisplay
+          question={currentQuestion}
+          index={questionIndex}
+          total={totalQuestions}
+        />
+
+        <AnswerGrid
+          choices={currentQuestion.choices}
+          selectedId={myAnswer}
+          submitted={isAnswerSubmitted}
+          result={questionResult}
+          onSelect={submit}
+        />
+      </main>
+
+      <aside className="hidden lg:block fixed right-6 top-24 w-64">
+        <LiveLeaderboard rankings={topRankings} />
+      </aside>
+
+      {phase === GAME_PHASE.RESULTS && questionResult && (
+        <QuestionResultBanner result={questionResult} />
+      )}
+
+      <AnswerResultOverlay
+        submitted={isAnswerSubmitted}
+        answer={myAnswer}
+        result={questionResult}
+      />
+
+      <DisconnectedOverlay players={players} />
+      <ReconnectingOverlay onReconnect={attemptReconnect} />
+    </div>
+  );
+}
+
+GamePage.layout = "game";

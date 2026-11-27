@@ -1,0 +1,170 @@
+import redis                   from '../config/redis.js';
+import supabase                from '../config/supabase.js';
+import * as questionRepository from '../repositories/question.repository.js';
+import * as adminRepository    from '../repositories/admin.repository.js';
+import { generateRoomCode }    from '../utils/roomCode.js';
+import { resolveHighestRole }  from '../utils/roles.js';
+import { Roles }               from '../utils/roles.js';
+import { AppError }            from '../middleware/errorHandler.js';
+import {
+  SMART_RANDOM_MIN_QUESTIONS,
+  DEFAULT_PLAYER_LIMIT,
+} from '../utils/constants.js';
+
+async function getRoomCaps() {
+  const setting = await adminRepository.findSettingByKey('room_caps');
+  return setting.value;
+}
+
+async function generateUniqueRoomCode() {
+  let code;
+  let attempts = 0;
+
+  do {
+    code = generateRoomCode();
+    attempts++;
+
+    if (attempts > 10) {
+      throw new AppError('Failed to generate a unique room code. Please try again.', 500);
+    }
+  } while (await redis.exists(`room:${code}`));
+
+  return code;
+}
+
+async function buildSmartRandomPool(subjectIds, questionCount) {
+  const { data, error } = await supabase
+    .from('questions')
+    .select('id, difficulty, quiz_id')
+    .in('quiz_id',
+      supabase
+        .from('quizzes')
+        .select('id')
+        .eq('status', 'published')
+        .in('subject_id', subjectIds)
+    )
+    .limit(questionCount * 3);
+
+  if (error) throw error;
+
+  if (data.length < SMART_RANDOM_MIN_QUESTIONS) {
+    throw new AppError(
+      `Not enough questions available for the selected subjects. Minimum required: ${SMART_RANDOM_MIN_QUESTIONS}.`,
+      422
+    );
+  }
+
+  const shuffled = data.sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, questionCount).map(q => q.id);
+}
+
+async function buildManualPool(quizIds) {
+  const counts = await Promise.all(
+    quizIds.map(id => questionRepository.countQuestionsByQuizId(id))
+  );
+
+  const total = counts.reduce((sum, count) => sum + count, 0);
+
+  if (total < SMART_RANDOM_MIN_QUESTIONS) {
+    throw new AppError(
+      `Selected quizzes do not have enough questions. Minimum required: ${SMART_RANDOM_MIN_QUESTIONS}.`,
+      422
+    );
+  }
+
+  const { data, error } = await supabase
+    .from('questions')
+    .select('id')
+    .in('quiz_id', quizIds);
+
+  if (error) throw error;
+  return data.map(q => q.id);
+}
+
+export async function createRoom(hostId, hostRoles, payload) {
+  const { mode, isPublic, playerLimit, quizSource } = payload;
+
+  const highestRole = resolveHighestRole(hostRoles);
+  const caps        = await getRoomCaps();
+
+  const existingRoom = await redis.get(`rooms:hosting:${hostId}`);
+  if (existingRoom) {
+    throw new AppError('You already have an active room. End your current session before creating a new one.', 409);
+  }
+
+  if (highestRole === Roles.STUDENT) {
+    const studentCount = parseInt(await redis.get('rooms:count:student') ?? '0', 10);
+    if (studentCount >= caps.student) {
+      throw new AppError('The student room limit has been reached. Please try again later.', 429);
+    }
+  }
+
+  if (highestRole === Roles.TEACHER) {
+    const teacherCount = parseInt(await redis.get('rooms:count:teacher') ?? '0', 10);
+    if (teacherCount >= caps.teacher) {
+      throw new AppError('The teacher room limit has been reached. Please try again later.', 429);
+    }
+  }
+
+  const questionIds = quizSource.type === 'smart_random'
+    ? await buildSmartRandomPool(quizSource.subjectIds, quizSource.questionCount)
+    : await buildManualPool(quizSource.quizIds);
+
+  const roomCode = await generateUniqueRoomCode();
+
+  const roomState = {
+    hostId,
+    mode,
+    isPublic,
+    playerLimit:  playerLimit ?? DEFAULT_PLAYER_LIMIT,
+    status:       'waiting',
+    players:      {},
+    questionIds,
+    currentIndex: 0,
+    startTime:    null,
+  };
+
+  await redis.set(`room:${roomCode}`, JSON.stringify(roomState));
+  await redis.set(`rooms:hosting:${hostId}`, roomCode);
+
+  if (highestRole === Roles.STUDENT) {
+    await redis.incr('rooms:count:student');
+  }
+
+  if (highestRole === Roles.TEACHER) {
+    await redis.incr('rooms:count:teacher');
+  }
+
+  return { roomCode, ...roomState };
+}
+
+export async function closeRoom(roomCode, hostId, hostRoles) {
+  const raw = await redis.get(`room:${roomCode}`);
+  if (!raw) return;
+
+  const highestRole = resolveHighestRole(hostRoles);
+
+  await redis.del(`room:${roomCode}`);
+  await redis.del(`rooms:hosting:${hostId}`);
+
+  if (highestRole === Roles.STUDENT) {
+    await redis.decr('rooms:count:student');
+  }
+
+  if (highestRole === Roles.TEACHER) {
+    await redis.decr('rooms:count:teacher');
+  }
+}
+
+export async function getRoomState(roomCode) {
+  const raw = await redis.get(`room:${roomCode}`);
+  if (!raw) throw new AppError('Room not found.', 404);
+  return JSON.parse(raw);
+}
+
+export async function updateRoomState(roomCode, updates) {
+  const current = await getRoomState(roomCode);
+  const updated = { ...current, ...updates };
+  await redis.set(`room:${roomCode}`, JSON.stringify(updated));
+  return updated;
+}

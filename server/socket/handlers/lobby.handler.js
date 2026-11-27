@@ -1,0 +1,73 @@
+import * as roomService from '../../services/room.service.js';
+import { updateLobbySchema } from '../../validators/room.schema.js';
+
+export function lobbyHandler(socket, io) {
+  socket.on('lobby:update_settings', async (data) => {
+    try {
+      const roomCode = socket.roomCode;
+      if (!roomCode) return;
+
+      const room = await roomService.getRoomState(roomCode);
+
+      if (room.hostId !== socket.userId) {
+        return socket.emit('room:error', {
+          message: 'Only the host can update room settings.',
+        });
+      }
+
+      if (room.status !== 'waiting') {
+        return socket.emit('room:error', {
+          message: 'Room settings cannot be changed after the game has started.',
+        });
+      }
+
+      const result = updateLobbySchema.safeParse(data);
+
+      if (!result.success) {
+        return socket.emit('room:error', {
+          message: result.error.issues[0]?.message ?? 'Invalid settings.',
+        });
+      }
+
+      const updated = await roomService.updateRoomState(roomCode, result.data);
+
+      io.to(roomCode).emit('lobby:settings_updated', {
+        isPublic:    updated.isPublic,
+        playerLimit: updated.playerLimit,
+        mode:        updated.mode,
+      });
+    } catch {
+      socket.emit('room:error', { message: 'Failed to update lobby settings.' });
+    }
+  });
+
+  socket.on('lobby:kick_player', async (data) => {
+    try {
+      const roomCode = socket.roomCode;
+      if (!roomCode) return;
+
+      const room = await roomService.getRoomState(roomCode);
+
+      if (room.hostId !== socket.userId) {
+        return socket.emit('room:error', {
+          message: 'Only the host can kick players.',
+        });
+      }
+
+      const { userId } = data;
+
+      if (!room.players[userId]) {
+        return socket.emit('room:error', { message: 'Player not found in this room.' });
+      }
+
+      const updatedPlayers = { ...room.players };
+      delete updatedPlayers[userId];
+
+      await roomService.updateRoomState(roomCode, { players: updatedPlayers });
+
+      io.to(roomCode).emit('lobby:player_kicked', { userId });
+    } catch {
+      socket.emit('room:error', { message: 'Failed to kick player.' });
+    }
+  });
+}

@@ -1,0 +1,116 @@
+import { Router }           from 'express';
+import * as adminController from '../controllers/admin.controller.js';
+import { authenticate }     from '../middleware/authenticate.js';
+import { authorize }        from '../middleware/authorize.js';
+import { validateBody }     from '../middleware/validateBody.js';
+import { Roles }            from '../utils/roles.js';
+import {
+  updateRoomCapsSchema,
+  updateScheduledAccessSchema,
+  updateFinalDefenseModeSchema,
+  grantRoleSchema,
+  revokeRoleSchema,
+} from '../validators/admin.schema.js';
+import {
+  assignPanelistSchema,
+  revokePanelistSchema,
+} from '../validators/panelist.schema.js';
+
+const router = Router();
+
+const requireAdmin = [
+  authenticate,
+  authorize(Roles.DEVELOPER, Roles.RESEARCHER),
+];
+
+const requireDeveloper = [
+  authenticate,
+  authorize(Roles.DEVELOPER),
+];
+
+router.get(
+  '/settings',
+  ...requireAdmin,
+  adminController.getSettings
+);
+
+router.patch(
+  '/settings/room-caps',
+  ...requireDeveloper,
+  validateBody(updateRoomCapsSchema),
+  adminController.updateRoomCaps
+);
+
+router.patch(
+  '/settings/scheduled-access',
+  ...requireDeveloper,
+  validateBody(updateScheduledAccessSchema),
+  adminController.updateScheduledAccess
+);
+
+router.patch(
+  '/settings/final-defense-mode',
+  ...requireDeveloper,
+  validateBody(updateFinalDefenseModeSchema),
+  adminController.toggleFinalDefenseMode
+);
+
+router.get(
+  '/users/:userId/roles',
+  ...requireAdmin,
+  adminController.getUserRoles
+);
+
+router.post(
+  '/users/roles/grant',
+  ...requireDeveloper,
+  validateBody(grantRoleSchema),
+  adminController.grantRole
+);
+
+router.post(
+  '/users/roles/revoke',
+  ...requireDeveloper,
+  validateBody(revokeRoleSchema),
+  adminController.revokeRole
+);
+
+router.get(
+  '/panelists',
+  ...requireAdmin,
+  adminController.getPanelists
+);
+
+router.post(
+  '/panelists/assign',
+  ...requireDeveloper,
+  validateBody(assignPanelistSchema),
+  adminController.assignPanelist
+);
+
+router.post(
+  '/panelists/revoke',
+  ...requireDeveloper,
+  validateBody(revokePanelistSchema),
+  adminController.revokePanelist
+);
+
+router.get(
+  '/allowlist',
+  ...requireDeveloper,
+  adminController.getAllowlist
+);
+
+router.post(
+  '/allowlist/add',
+  ...requireDeveloper,
+  adminController.addToAllowlist
+);
+
+router.post(
+  '/allowlist/remove',
+  ...requireDeveloper,
+  adminController.removeFromAllowlist
+);
+
+export default router;

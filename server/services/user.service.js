@@ -1,0 +1,55 @@
+import * as userRepository from '../repositories/user.repository.js';
+import { AppError } from '../middleware/errorHandler.js';
+
+export async function getProfile(userId) {
+  const user = await userRepository.findUserById(userId);
+
+  if (!user) {
+    throw new AppError('User not found.', 404);
+  }
+
+  return user;
+}
+
+export async function updateProfile(userId, updates) {
+  const user = await userRepository.findUserById(userId);
+
+  if (!user) {
+    throw new AppError('User not found.', 404);
+  }
+
+  const dbUpdates = {};
+
+  if (updates.displayName !== undefined) dbUpdates.display_name = updates.displayName;
+  if (updates.bio         !== undefined) dbUpdates.bio          = updates.bio;
+  if (updates.avatarUrl   !== undefined) dbUpdates.avatar_url   = updates.avatarUrl;
+
+  return userRepository.updateUser(userId, dbUpdates);
+}
+
+export async function changeUsername(userId, newUsername) {
+  const existing = await userRepository.findUserByUsername(newUsername);
+
+  if (existing && existing.id !== userId) {
+    throw new AppError('Username is already taken.', 409);
+  }
+
+  return userRepository.updateUser(userId, { username: newUsername });
+}
+
+export async function getUserPublicProfile(userId) {
+  const user = await userRepository.findUserById(userId);
+
+  if (!user) {
+    throw new AppError('User not found.', 404);
+  }
+
+  return {
+    id:          user.id,
+    username:    user.username,
+    displayName: user.display_name,
+    avatarUrl:   user.avatar_url,
+    bio:         user.bio,
+    createdAt:   user.created_at,
+  };
+}

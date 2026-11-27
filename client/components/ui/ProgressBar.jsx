@@ -1,0 +1,145 @@
+import { cn } from "@/utils/cn";
+
+const sizeStyles = {
+  xs: "h-0.5",
+  sm: "h-1",
+  md: "h-2",
+  lg: "h-3",
+  xl: "h-4",
+};
+
+const radiusStyles = {
+  none:  "rounded-none",
+  sm:    "rounded-sm",
+  full:  "rounded-full",
+};
+
+const variantStyles = {
+  brand: {
+    track: "bg-neutral-100 dark:bg-neutral-800",
+    fill:  "bg-brand",
+  },
+  success: {
+    track: "bg-neutral-100 dark:bg-neutral-800",
+    fill:  "bg-emerald-500 dark:bg-emerald-400",
+  },
+  warning: {
+    track: "bg-neutral-100 dark:bg-neutral-800",
+    fill:  "bg-amber-500 dark:bg-amber-400",
+  },
+  error: {
+    track: "bg-neutral-100 dark:bg-neutral-800",
+    fill:  "bg-red-500 dark:bg-red-400",
+  },
+  neutral: {
+    track: "bg-neutral-100 dark:bg-neutral-800",
+    fill:  "bg-neutral-400 dark:bg-neutral-500",
+  },
+  // Adaptive variant — color shifts automatically based on the value
+  // relative to the max. Used for the in-game timer bar.
+  adaptive: {
+    track: "bg-neutral-100 dark:bg-neutral-800",
+    fill:  null, // resolved at render time
+  },
+};
+
+// Returns the fill color class for the adaptive variant based on
+// what percentage of the bar remains.
+const resolveAdaptiveFill = (value, max) => {
+  const pct = max > 0 ? value / max : 0;
+  if (pct > 0.5) return "bg-brand";
+  if (pct > 0.25) return "bg-amber-500 dark:bg-amber-400";
+  return "bg-red-500 dark:bg-red-400";
+};
+
+const ProgressBar = ({
+  value = 0,
+  max = 100,
+  variant = "brand",
+  size = "md",
+  radius = "full",
+  animated = false,
+  striped = false,
+  label,
+  showValue = false,
+  valueFormat = "percent",
+  className,
+}) => {
+  // Clamp to prevent rendering a bar wider than its track.
+  const clamped = Math.min(Math.max(value, 0), max);
+  const percent = max > 0 ? (clamped / max) * 100 : 0;
+
+  const styles = variantStyles[variant];
+  const fillColor =
+    variant === "adaptive"
+      ? resolveAdaptiveFill(clamped, max)
+      : styles.fill;
+
+  const formattedValue =
+    valueFormat === "percent"
+      ? `${Math.round(percent)}%`
+      : valueFormat === "fraction"
+      ? `${clamped}/${max}`
+      : String(clamped);
+
+  return (
+    <div className={cn("flex flex-col gap-1.5 w-full", className)}>
+      {/* Label + value row */}
+      {(label || showValue) && (
+        <div className="flex items-center justify-between gap-2">
+          {label && (
+            <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400 truncate">
+              {label}
+            </span>
+          )}
+          {showValue && (
+            <span
+              aria-hidden="true"
+              className="text-xs tabular-nums text-neutral-500 dark:text-neutral-500 shrink-0"
+            >
+              {formattedValue}
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* Track */}
+      <div
+        role="progressbar"
+        aria-valuenow={clamped}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-label={label ?? "Progress"}
+        aria-valuetext={formattedValue}
+        className={cn(
+          "relative w-full overflow-hidden",
+          styles.track,
+          sizeStyles[size],
+          radiusStyles[radius]
+        )}
+      >
+        {/* Fill */}
+        <div
+          aria-hidden="true"
+          style={{ width: `${percent}%` }}
+          className={cn(
+            "h-full transition-[width] duration-300 ease-out",
+            fillColor,
+            radiusStyles[radius],
+            // Animated shimmer — communicates active progress when
+            // the exact value is unknown or slow-moving.
+            striped && animated && [
+              "bg-[length:1rem_1rem]",
+              "bg-[linear-gradient(45deg,rgba(255,255,255,0.15)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.15)_50%,rgba(255,255,255,0.15)_75%,transparent_75%,transparent)]",
+              "animate-[progress-stripes_1s_linear_infinite]",
+            ],
+            // Pulse — for indeterminate active states
+            animated && !striped && "animate-pulse"
+          )}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default ProgressBar;

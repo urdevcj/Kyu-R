@@ -1,0 +1,124 @@
+import redis                  from '../config/redis.js';
+import supabase               from '../config/supabase.js';
+import * as resultRepository  from '../repositories/result.repository.js';
+import * as roomService       from './room.service.js';
+import { buildFinalRankings } from './scoring.service.js';
+import { retryWrite }         from '../utils/retryWrite.js';
+import { AppError }           from '../middleware/errorHandler.js';
+
+export async function saveGameResults(roomCode, room) {
+  const rankings = buildFinalRankings(room.players);
+
+  const sessionRecord = await createSessionRecord(roomCode, room);
+
+  await retryWrite(async () => {
+    const results = rankings.map(player => ({
+      session_id:      sessionRecord.id,
+      user_id:         player.userId,
+      score:           player.score,
+      correct_count:   player.correctCount,
+      incorrect_count: player.incorrectCount,
+      finish_rank:     player.rank,
+      finished_at:     player.finishedAt
+        ? new Date(player.finishedAt).toISOString()
+        : null,
+    }));
+
+    await resultRepository.createManyGameResults(results);
+  });
+
+  await retryWrite(async () => {
+    const historyRows = rankings.map(player => ({
+      user_id:    player.userId,
+      session_id: sessionRecord.id,
+      quiz_id:    room.quizId ?? null,
+    }));
+
+    await supabase.from('quiz_history').insert(historyRows);
+  });
+
+  await retryWrite(async () => {
+    await updatePerformanceRecords(rankings, room);
+  });
+
+  await clearSessionFromRedis(roomCode, room.hostId);
+}
+
+async function createSessionRecord(roomCode, room) {
+  const { data, error } = await supabase
+    .from('game_sessions')
+    .insert({
+      room_code:      roomCode,
+      host_id:        room.hostId,
+      quiz_id:        room.quizId ?? null,
+      mode:           room.mode,
+      status:         'completed',
+      is_public:      room.isPublic,
+      player_limit:   room.playerLimit,
+      question_count: room.questionIds.length,
+      started_at:     room.startedAt
+        ? new Date(room.startedAt).toISOString()
+        : null,
+      ended_at: new Date().toISOString(),
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+async function updatePerformanceRecords(rankings, room) {
+  const questionSubjects = await fetchQuestionSubjects(room.questionIds);
+
+  for (const player of rankings) {
+    const subjectTotals = {};
+
+    for (const [questionId, subjectId] of Object.entries(questionSubjects)) {
+      const answered = player.answeredQuestions?.includes(questionId);
+      if (!answered) continue;
+
+      if (!subjectTotals[subjectId]) {
+        subjectTotals[subjectId] = { correct: 0, incorrect: 0 };
+      }
+
+      const wasCorrect = room.players[player.userId]
+        ?.correctQuestions?.includes(questionId);
+
+      if (wasCorrect) {
+        subjectTotals[subjectId].correct += 1;
+      } else {
+        subjectTotals[subjectId].incorrect += 1;
+      }
+    }
+
+    for (const [subjectId, totals] of Object.entries(subjectTotals)) {
+      const { error } = await supabase.rpc('upsert_performance_record', {
+        p_user_id:    player.userId,
+        p_subject_id: parseInt(subjectId, 10),
+        p_correct:    totals.correct,
+        p_incorrect:  totals.incorrect,
+      });
+
+      if (error) throw error;
+    }
+  }
+}
+
+async function fetchQuestionSubjects(questionIds) {
+  const { data, error } = await supabase
+    .from('questions')
+    .select('id, quizzes ( subject_id )')
+    .in('id', questionIds);
+
+  if (error) throw error;
+
+  return Object.fromEntries(
+    data.map(q => [q.id, q.quizzes.subject_id])
+  );
+}
+
+async function clearSessionFromRedis(roomCode, hostId) {
+  await redis.del(`room:${roomCode}`);
+  await redis.del(`rooms:hosting:${hostId}`);
+}

@@ -1,0 +1,36 @@
+import { Server }           from 'socket.io';
+import admin                from '../config/firebase.js';
+import { registerHandlers } from './rooms.js';
+
+export function initSocket(server) {
+  const io = new Server(server, {
+    cors: {
+      origin:      process.env.CLIENT_ORIGIN,
+      credentials: true,
+    },
+  });
+
+  // Authenticate every connection at handshake time.
+  io.use(async (socket, next) => {
+    const token = socket.handshake.auth?.token;
+
+    if (!token) {
+      return next(new Error('Authentication token is required.'));
+    }
+
+    try {
+      const decoded    = await admin.auth().verifyIdToken(token);
+      socket.user      = decoded;
+      socket.userId    = decoded.uid;
+      next();
+    } catch {
+      next(new Error('Invalid or expired token.'));
+    }
+  });
+
+  io.on('connection', socket => {
+    registerHandlers(socket, io);
+  });
+
+  return io;
+}
