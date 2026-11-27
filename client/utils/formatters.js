@@ -1,3 +1,4 @@
+
 import { DIFFICULTY_LABELS, QUIZ_STATUS, GAME_MODES } from "./constants";
 
 export function formatScore(score) {
@@ -17,13 +18,16 @@ export function formatAccuracyValue(correct, total) {
 
 export function formatRank(position) {
   if (position == null) return "—";
+
   const suffixes = ["th", "st", "nd", "rd"];
   const mod100 = position % 100;
   const mod10 = position % 10;
+
   const suffix =
     mod100 >= 11 && mod100 <= 13
       ? "th"
       : suffixes[mod10] ?? "th";
+
   return `${position}${suffix}`;
 }
 
@@ -46,6 +50,7 @@ export function formatQuizStatus(status) {
     [QUIZ_STATUS.PUBLISHED]: "Published",
     [QUIZ_STATUS.UNPUBLISHED]: "Unpublished",
   };
+
   return labels[status] ?? status ?? "Unknown";
 }
 
@@ -54,6 +59,7 @@ export function formatGameMode(mode) {
     [GAME_MODES.RUSH]: "Rush",
     [GAME_MODES.NORMAL]: "Normal",
   };
+
   return labels[mode] ?? mode ?? "Unknown";
 }
 
@@ -65,15 +71,55 @@ export function formatSubjectName(subject) {
 export function truncate(str, maxLength) {
   if (!str) return "";
   if (str.length <= maxLength) return str;
+
   return `${str.slice(0, maxLength).trimEnd()}…`;
 }
 
 export function formatInitials(name) {
   if (!name) return "?";
+
   return name
     .trim()
     .split(/\s+/)
     .slice(0, 2)
     .map((word) => word[0].toUpperCase())
     .join("");
+}
+
+export function formatCount(count) {
+  if (count == null || !Number.isFinite(Number(count))) return "0";
+
+  return Number(count).toLocaleString("en-PH");
+}
+
+export function formatRelativeTime(date) {
+  if (!date) return "Unknown";
+
+  const timestamp = new Date(date).getTime();
+
+  if (!Number.isFinite(timestamp)) return "Unknown";
+
+  const seconds = Math.floor((Date.now() - timestamp) / 1000);
+
+  if (seconds < 0 || seconds < 60) return "Just now";
+
+  const minutes = Math.floor(seconds / 60);
+
+  if (minutes < 60) return `${minutes}m ago`;
+
+  const hours = Math.floor(minutes / 60);
+
+  if (hours < 24) return `${hours}h ago`;
+
+  const days = Math.floor(hours / 24);
+
+  if (days < 30) return `${days}d ago`;
+
+  const months = Math.floor(days / 30);
+
+  if (months < 12) return `${months}mo ago`;
+
+  const years = Math.floor(days / 365);
+
+  return `${years}y ago`;
 }
