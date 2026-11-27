@@ -1,19 +1,28 @@
-import admin from '../config/firebase.js';
+
+import { getAuth } from 'firebase-admin/auth';
+import app from '../config/firebase.js';
+
+const auth = getAuth(app);
 
 export async function authenticate(req, res, next) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader?.startsWith('Bearer ')) {
-    return res.status(401).json({ message: 'Missing or invalid authorization header.' });
+    return res.status(401).json({
+      message: 'Missing or invalid authorization header.',
+    });
   }
 
-  const token = authHeader.split(' ')[1];
+  const token = authHeader.slice(7);
 
   try {
-    const decoded = await admin.auth().verifyIdToken(token);
+    const decoded = await auth.verifyIdToken(token);
+
     req.user = decoded;
-    next();
+    return next();
   } catch {
-    res.status(401).json({ message: 'Invalid or expired token.' });
+    return res.status(401).json({
+      message: 'Invalid or expired token.',
+    });
   }
 }
