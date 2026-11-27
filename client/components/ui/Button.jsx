@@ -1,3 +1,4 @@
+
 import { forwardRef } from "react";
 import { cn } from "@/utils/cn";
 import Spinner from "@/components/ui/Spinner";
@@ -79,13 +80,21 @@ const Button = forwardRef(function Button(
         </span>
       )}
 
-      <span className={cn("flex items-center", sizeStyles[resolvedSize].includes("gap") ? "" : "gap-2", loading && "invisible")}>
-        {leftIcon && (``
+      <span
+        className={cn(
+          "flex items-center",
+          sizeStyles[resolvedSize].includes("gap") ? "" : "gap-2",
+          loading && "invisible"
+        )}
+      >
+        {leftIcon && (
           <span className="shrink-0 leading-none" aria-hidden="true">
             {leftIcon}
           </span>
         )}
+
         {!iconOnly && children}
+
         {rightIcon && (
           <span className="shrink-0 leading-none" aria-hidden="true">
             {rightIcon}
