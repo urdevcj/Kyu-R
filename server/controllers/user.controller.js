@@ -1,33 +1,45 @@
-import * as authService from '../services/auth.service.js';
+import * as userService from '../services/user.service.js';
 
-export async function register(req, res, next) {
+export async function getProfile(req, res, next) {
   try {
-    const { uid, email } = req.user;
-    const { username, displayName } = req.body;
-
-    const user = await authService.registerUser({ uid, email, username, displayName });
-
-    res.status(201).json({ user });
-  } catch (error) {
-    next(error);
-  }
-}
-
-export async function getMe(req, res, next) {
-  try {
-    const user = await authService.getUserWithRoles(req.user.uid);
-
+    const user = await userService.getProfile(req.params.userId);
     res.status(200).json({ user });
   } catch (error) {
     next(error);
   }
 }
 
-export async function deleteAccount(req, res, next) {
+export async function getOwnProfile(req, res, next) {
   try {
-    await authService.deleteAccount(req.user.uid);
+    const user = await userService.getProfile(req.user.uid);
+    res.status(200).json({ user });
+  } catch (error) {
+    next(error);
+  }
+}
 
-    res.status(204).send();
+export async function updateProfile(req, res, next) {
+  try {
+    const user = await userService.updateProfile(req.user.uid, req.body);
+    res.status(200).json({ user });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function changeUsername(req, res, next) {
+  try {
+    const user = await userService.changeUsername(req.user.uid, req.body.username);
+    res.status(200).json({ user });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getPublicProfile(req, res, next) {
+  try {
+    const user = await userService.getUserPublicProfile(req.params.userId);
+    res.status(200).json({ user });
   } catch (error) {
     next(error);
   }
