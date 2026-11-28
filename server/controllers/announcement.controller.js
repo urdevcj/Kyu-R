@@ -1,0 +1,106 @@
+import * as announcementService from '../services/announcement.service.js';
+
+export async function getPublishedAnnouncements(req, res, next) {
+  try {
+    const announcements = await announcementService.getPublishedAnnouncements(
+      req.highestRole,
+      req.user.uid
+    );
+    res.status(200).json({ announcements });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getAllAnnouncements(req, res, next) {
+  try {
+    const announcements = await announcementService.getAllAnnouncements();
+    res.status(200).json({ announcements });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function createAnnouncement(req, res, next) {
+  try {
+    const announcement = await announcementService.createAnnouncement(req.body, req.user.uid);
+    res.status(201).json({ announcement });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function updateAnnouncement(req, res, next) {
+  try {
+    const announcement = await announcementService.updateAnnouncement(
+      req.params.announcementId,
+      req.body,
+      req.user.uid
+    );
+    res.status(200).json({ announcement });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function deleteAnnouncement(req, res, next) {
+  try {
+    await announcementService.deleteAnnouncement(req.params.announcementId);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function toggleHeart(req, res, next) {
+  try {
+    const result = await announcementService.toggleAnnouncementHeart(
+      req.params.announcementId,
+      req.highestRole,
+      req.user.uid
+    );
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getComments(req, res, next) {
+  try {
+    const comments = await announcementService.getAnnouncementComments(
+      req.params.announcementId,
+      req.highestRole
+    );
+    res.status(200).json({ comments });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function addComment(req, res, next) {
+  try {
+    const comment = await announcementService.addAnnouncementComment(
+      req.params.announcementId,
+      req.highestRole,
+      req.user.uid,
+      req.body.body
+    );
+    res.status(201).json({ comment });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function deleteComment(req, res, next) {
+  try {
+    await announcementService.removeAnnouncementComment(
+      req.params.announcementId,
+      req.params.commentId,
+      req.highestRole,
+      req.user.uid
+    );
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}

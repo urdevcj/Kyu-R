@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { label: "Library", href: ROUTES.LIBRARY, icon: BookIcon },
   { label: "Create", href: ROUTES.CREATE, icon: PlusIcon },
   { label: "Stats", href: ROUTES.PERFORMANCE, icon: ChartIcon },
+  { label: "Updates", href: ROUTES.ANNOUNCEMENTS, icon: BellIcon },
   { label: "Profile", href: ROUTES.PROFILE, icon: UserIcon },
 ];
 
@@ -31,7 +32,7 @@ export default function BottomNav() {
           aria-label="Main navigation"
         >
           <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5">
-            <span className="block h-full w-1/5 rounded-full bg-[var(--color-brand)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ transform: `translateX(${Math.max(0, NAV_ITEMS.findIndex(({ href }) => isActive(href))) * 100}%)` }} />
+            <span className="block h-full w-1/6 rounded-full bg-[var(--color-brand)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ transform: `translateX(${Math.max(0, NAV_ITEMS.findIndex(({ href }) => isActive(href))) * 100}%)` }} />
           </span>
           {NAV_ITEMS.map(({ label, href, icon: Icon }) => (
             <Link
@@ -92,7 +93,7 @@ function ChartIcon({ className }) {
   );
 }
 
-function UserIcon({ className }) {
+function BellIcon({ className }) {\n  return (\n    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>\n      <path strokeLinecap="round" strokeLinejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />\n    </svg>\n  );\n}\n\nfunction UserIcon({ className }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
