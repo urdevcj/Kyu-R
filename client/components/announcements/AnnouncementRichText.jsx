@@ -31,6 +31,30 @@ export function sanitizeAnnouncementHtml(value = '') {
   return output.innerHTML;
 }
 
+const BLOCK_TEXT_TAGS = new Set(['P', 'DIV', 'LI', 'BLOCKQUOTE', 'H2', 'H3']);
+
+export function getAnnouncementPlainText(value = '') {
+  if (typeof window === 'undefined' || !value) return String(value || '').replace(/<[^>]*>/g, '');
+  const parsed = new DOMParser().parseFromString(String(value), 'text/html');
+  const collect = (node) => {
+    if (node.nodeType === Node.TEXT_NODE) return node.textContent || '';
+    if (node.nodeType !== Node.ELEMENT_NODE) return '';
+    const tag = node.tagName;
+    if (tag === 'BR') return '\\n';
+    const content = Array.from(node.childNodes).map(collect).join('');
+    return BLOCK_TEXT_TAGS.has(tag) ? `\\n${content}\\n` : content;
+  };
+  return Array.from(parsed.body.childNodes).map(collect).join('').replace(/^\\n+|\\n+$/g, '');
+}
+
+export function countAnnouncementCharacters(value = '') {
+  const plainText = getAnnouncementPlainText(value);
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+    return Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(plainText)).length;
+  }
+  return Array.from(plainText).length;
+}
+
 export function AnnouncementRichText({ html, className = '' }) {
   const contentRef = useRef(null);
   useEffect(() => {
@@ -85,7 +109,7 @@ export function AnnouncementRichTextEditor({ value, onChange, maxLength = 10000 
   const handleInput = () => {
     if (!editorRef.current) return;
     const clean = sanitizeAnnouncementHtml(editorRef.current.innerHTML);
-    const textLength = editorRef.current.innerText.length;
+    const textLength = countAnnouncementCharacters(clean);
     if (textLength > maxLength) {
       editorRef.current.innerHTML = sanitizeAnnouncementHtml(value);
       return;
@@ -115,7 +139,7 @@ export function AnnouncementRichTextEditor({ value, onChange, maxLength = 10000 
       <div ref={editorRef} contentEditable suppressContentEditableWarning role="textbox" aria-label="Announcement message" aria-multiline="true"
         onInput={handleInput} onBlur={emitChange} data-placeholder="Write your announcement… Use the toolbar to format your message."
         className="announcement-rich-editor min-h-44 max-h-[520px] overflow-y-auto whitespace-pre-wrap px-4 py-3 text-sm leading-7 text-[var(--color-text)] outline-none [&_h2]:my-2 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:my-2 [&_h3]:font-semibold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--color-brand)] [&_blockquote]:pl-3 [&_blockquote]:italic empty:before:pointer-events-none empty:before:text-[var(--color-text-subtle)] empty:before:content-[attr(data-placeholder)]" />
-      <div className="flex justify-end border-t border-[var(--color-border)] px-3 py-2 text-[11px] text-[var(--color-text-subtle)]">{(value || '').replace(/<[^>]*>/g, ' ').trim().length.toLocaleString()} / {maxLength}</div>
+      <div className="flex justify-end border-t border-[var(--color-border)] px-3 py-2 text-[11px] text-[var(--color-text-subtle)]">{countAnnouncementCharacters(value).toLocaleString()} / {maxLength}</div>
     </div>
   );
 }
