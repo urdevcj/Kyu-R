@@ -3,25 +3,16 @@ import Sidebar from "./Sidebar";
 import BottomNav from "./BottomNav";
 import TopBar from "./TopBar";
 import { useAuth } from "../../hooks/useAuth";
-import { useUiStore } from "../../store";
-import ToastContainer from "../ui/Toast";
 
 const GAME_ROUTES = ["/room/[roomId]/game"];
 
 export default function AppShell({ children }) {
   const router = useRouter();
   const { loading, initialized } = useAuth();
-  const toasts = useUiStore((state) => state.toasts);
-  const removeToast = useUiStore((state) => state.removeToast);
 
   const isGameRoute = GAME_ROUTES.some((pattern) =>
     router.pathname.startsWith(pattern.replace("[roomId]", ""))
   );
-
-  const toastItems = toasts.map((toast) => ({
-    ...toast,
-    variant: toast.type,
-  }));
 
   if (!initialized || loading) {
     return (
@@ -32,12 +23,7 @@ export default function AppShell({ children }) {
   }
 
   if (isGameRoute) {
-    return (
-      <>
-        {children}
-        <ToastContainer toasts={toastItems} onDismiss={removeToast} />
-      </>
-    );
+    return <>{children}</>;
   }
 
   return (
@@ -53,8 +39,6 @@ export default function AppShell({ children }) {
       </div>
 
       <BottomNav />
-
-      <ToastContainer toasts={toastItems} onDismiss={removeToast} />
     </div>
   );
 }

@@ -13,15 +13,12 @@ const useUiStore = create((set, get) => ({
     set((state) => ({
       toasts: [...state.toasts, { id, message, type, duration }],
     }));
-    if (duration > 0) {
-      setTimeout(() => get().removeToast(id), duration);
-    }
     return id;
   },
 
   removeToast: (id) =>
     set((state) => ({
-      toasts: state.toasts.filter((t) => t.id !== id),
+      toasts: state.toasts.filter((toast) => toast.id !== id),
     })),
 
   clearToasts: () => set({ toasts: [] }),
