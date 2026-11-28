@@ -1,0 +1,127 @@
+import { useEffect, useRef } from 'react';
+
+const ALLOWED_TAGS = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H2', 'H3', 'A']);
+const BLOCK_TAGS = new Set(['P', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H2', 'H3']);
+
+export function sanitizeAnnouncementHtml(value = '') {
+  if (typeof window === 'undefined' || !value) return '';
+  const parsed = new DOMParser().parseFromString(String(value), 'text/html');
+  const cleanNode = (node) => {
+    if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.textContent || '');
+    if (node.nodeType !== Node.ELEMENT_NODE) return document.createDocumentFragment();
+    const tag = node.tagName;
+    const fragment = document.createDocumentFragment();
+    if (!ALLOWED_TAGS.has(tag)) {
+      Array.from(node.childNodes).forEach((child) => fragment.appendChild(cleanNode(child)));
+      return fragment;
+    }
+    const clean = document.createElement(tag.toLowerCase());
+    if (tag === 'A') {
+      const href = node.getAttribute('href') || '';
+      if (/^(https?:|mailto:)/i.test(href)) {
+        clean.setAttribute('href', href);
+        clean.setAttribute('target', '_blank');
+        clean.setAttribute('rel', 'noopener noreferrer');
+      }
+    }
+    Array.from(node.childNodes).forEach((child) => clean.appendChild(cleanNode(child)));
+    return clean;
+  };
+  const output = document.createElement('div');
+  Array.from(parsed.body.childNodes).forEach((node) => output.appendChild(cleanNode(node)));
+  return output.innerHTML;
+}
+
+export function AnnouncementRichText({ html, className = '' }) {
+  const contentRef = useRef(null);
+  useEffect(() => {
+    if (contentRef.current) contentRef.current.innerHTML = sanitizeAnnouncementHtml(html);
+  }, [html]);
+  return <div ref={contentRef} className={`announcement-rich-text ${className}`} />;
+}
+
+const TOOLS = [
+  { label: 'B', command: 'bold', title: 'Bold', className: 'font-black' },
+  { label: 'I', command: 'italic', title: 'Italic', className: 'italic' },
+  { label: 'U', command: 'underline', title: 'Underline', className: 'underline' },
+  { label: 'S', command: 'strikeThrough', title: 'Strikethrough', className: 'line-through' },
+  { label: 'H2', command: 'formatBlock', value: 'h2', title: 'Heading' },
+  { label: 'H3', command: 'formatBlock', value: 'h3', title: 'Subheading' },
+  { label: '• List', command: 'insertUnorderedList', title: 'Bulleted list' },
+  { label: '1. List', command: 'insertOrderedList', title: 'Numbered list' },
+  { label: '❝', command: 'formatBlock', value: 'blockquote', title: 'Quote' },
+];
+
+export function AnnouncementRichTextEditor({ value, onChange, maxLength = 10000 }) {
+  const editorRef = useRef(null);
+  const selectionRef = useRef(null);
+
+  useEffect(() => {
+    if (!editorRef.current || document.activeElement === editorRef.current) return;
+    const clean = sanitizeAnnouncementHtml(value);
+    if (editorRef.current.innerHTML !== clean) editorRef.current.innerHTML = clean;
+  }, [value]);
+
+  const emitChange = () => {
+    if (!editorRef.current) return;
+    const clean = sanitizeAnnouncementHtml(editorRef.current.innerHTML);
+    onChange(clean);
+  };
+
+  const runCommand = (command, commandValue) => {
+    editorRef.current?.focus();
+    document.execCommand(command, false, commandValue || null);
+    emitChange();
+  };
+
+  const insertLink = () => {
+    const url = window.prompt('Enter a link (https://…)');
+    if (!url) return;
+    if (!/^(https?:|mailto:)/i.test(url.trim())) {
+      window.alert('Please enter a valid https:// or mailto: link.');
+      return;
+    }
+    runCommand('createLink', url.trim());
+  };
+
+  const handleInput = () => {
+    if (!editorRef.current) return;
+    const clean = sanitizeAnnouncementHtml(editorRef.current.innerHTML);
+    const textLength = editorRef.current.innerText.length;
+    if (textLength > maxLength) {
+      editorRef.current.innerHTML = sanitizeAnnouncementHtml(value);
+      return;
+    }
+    onChange(clean);
+  };
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] transition focus-within:border-[var(--color-brand)] focus-within:ring-4 focus-within:ring-[var(--color-brand)]/10">
+      <div className="flex flex-wrap items-center gap-1 border-b border-[var(--color-border)] bg-[var(--color-bg-muted)]/70 p-2" role="toolbar" aria-label="Announcement formatting">
+        {TOOLS.map((tool) => (
+          <button key={tool.command + tool.label} type="button" title={tool.title} aria-label={tool.title}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => runCommand(tool.command, tool.value)}
+            className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs text-[var(--color-text)] transition hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)] ${tool.className || ''}`}>
+            {tool.label}
+          </button>
+        ))}
+        <span className="mx-1 h-5 w-px bg-[var(--color-border)]" />
+        <button type="button" title="Insert link" aria-label="Insert link" onMouseDown={(event) => event.preventDefault()} onClick={insertLink}
+          className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-[var(--color-text)] transition hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)]">
+          <LinkIcon /> Link
+        </button>
+        <button type="button" title="Clear formatting" onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('removeFormat')}
+          className="ml-auto h-8 rounded-lg px-2 text-xs font-medium text-[var(--color-text-muted)] transition hover:bg-[var(--color-bg-subtle)]">Clear</button>
+      </div>
+      <div ref={editorRef} contentEditable suppressContentEditableWarning role="textbox" aria-label="Announcement message" aria-multiline="true"
+        onInput={handleInput} onBlur={emitChange} data-placeholder="Write your announcement… Use the toolbar to format your message."
+        className="announcement-rich-editor min-h-44 max-h-[520px] overflow-y-auto px-4 py-3 text-sm leading-7 text-[var(--color-text)] outline-none empty:before:pointer-events-none empty:before:text-[var(--color-text-subtle)] empty:before:content-[attr(data-placeholder)]" />
+      <div className="flex justify-end border-t border-[var(--color-border)] px-3 py-2 text-[11px] text-[var(--color-text-subtle)]">{(value || '').replace(/<[^>]*>/g, ' ').trim().length.toLocaleString()} / {maxLength}</div>
+    </div>
+  );
+}
+
+function LinkIcon() {
+  return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-3.5 w-3.5" aria-hidden="true"><path d="M8 12 12 8M6.5 13.5l-1 1a3 3 0 0 1-4.2-4.2l4-4a3 3 0 0 1 4.2 0M13.5 6.5l1-1a3 3 0 0 1 4.2 4.2l-4 4a3 3 0 0 1-4.2 0" /></svg>;
+}
