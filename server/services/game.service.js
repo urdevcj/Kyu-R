@@ -50,18 +50,12 @@ export async function startNormalMode(roomCode, io) {
       [questionIds[index], questionIds[randomIndex]] = [questionIds[randomIndex], questionIds[index]];
     }
 
-    await roomService.updateRoomState(roomCode, {
-      players: {
-        ...current.players,
-        [userId]: {
-          ...player,
-          questionIds,
-          currentIndex: 0,
-          currentQuestionId: null,
-          startTime: null,
-          durationMs: null,
-        },
-      },
+    await roomService.updateRoomPlayer(roomCode, userId, {
+      questionIds,
+      currentIndex: 0,
+      currentQuestionId: null,
+      startTime: null,
+      durationMs: null,
     });
 
     await sendNormalQuestion(roomCode, userId, 0, io);
@@ -98,8 +92,11 @@ export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
     durationMs,
   };
 
-  await roomService.updateRoomState(roomCode, {
-    players: { ...room.players, [userId]: updatedPlayer },
+  await roomService.updateRoomPlayer(roomCode, userId, {
+    currentIndex: updatedPlayer.currentIndex,
+    currentQuestionId: updatedPlayer.currentQuestionId,
+    startTime: updatedPlayer.startTime,
+    durationMs: updatedPlayer.durationMs,
   });
 
   const sockets = await io.in(roomCode).fetchSockets();
@@ -187,9 +184,14 @@ async function finishNormalPlayer(roomCode, userId, io, knownRoom = null) {
     currentQuestionId: null,
     finishedAt: Date.now(),
   };
-  const updatedRoom = player.finishedAt ? room : await roomService.updateRoomState(roomCode, {
-    players: { ...room.players, [userId]: updatedPlayer },
-  });
+  const updateResult = player.finishedAt
+    ? { ok: true, room }
+    : await roomService.updateRoomPlayer(roomCode, userId, {
+        currentQuestionId: null,
+        finishedAt: updatedPlayer.finishedAt,
+      });
+  if (!updateResult.ok) return;
+  const updatedRoom = updateResult.room;
 
   const allFinished = Object.values(updatedRoom.players).every(candidate => candidate.finishedAt != null);
   if (allFinished) await endGame(roomCode, io);
