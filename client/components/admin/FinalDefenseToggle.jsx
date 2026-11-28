@@ -18,6 +18,7 @@ export default function FinalDefenseToggle({
   enabled,
   onToggled,
   className,
+  canManage = true,
 }) {
   const { openModal, closeModal } = useModal();
   const { addToast } = useToast();
@@ -120,12 +121,18 @@ export default function FinalDefenseToggle({
         </div>
       )}
 
+      {!canManage && (
+        <p className="text-xs text-warning">
+          Only Developer accounts can change Final Defense mode.
+        </p>
+      )}
+
       <Button
         type="button"
         variant={enabled ? "ghost" : "primary"}
         size="sm"
         loading={loading}
-        disabled={loading}
+        disabled={loading || !canManage}
         onClick={handleToggleRequest}
         className={cn(
           enabled && "text-error hover:bg-error/10 hover:text-error dark:hover:bg-error/10"
