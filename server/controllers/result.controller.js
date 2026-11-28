@@ -2,6 +2,15 @@ import * as resultRepository from '../repositories/result.repository.js';
 
 export async function getResultsBySession(req, res, next) {
   try {
+    const isParticipant = await resultRepository.isSessionParticipant(
+      req.params.sessionId,
+      req.user.uid
+    );
+
+    if (!isParticipant) {
+      return res.status(404).json({ message: 'Results not found for this session.' });
+    }
+
     const results = await resultRepository.findResultsBySessionId(
       req.params.sessionId
     );
