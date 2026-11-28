@@ -1,6 +1,5 @@
 import redis                   from '../config/redis.js';
 import supabase                from '../config/supabase.js';
-import * as questionRepository from '../repositories/question.repository.js';
 import * as adminRepository    from '../repositories/admin.repository.js';
 import * as roleRepository     from '../repositories/role.repository.js';
 import { generateRoomCode }    from '../utils/roomCode.js';
