@@ -43,12 +43,7 @@ create policy "reports_select_own"
   to authenticated
   using (auth.uid()::text = reporter_id);
 
-create policy "reports_insert_authenticated"
-  on reports
-  for insert
-  to authenticated
-  with check (auth.uid()::text = reporter_id);
-
+-- Report creation is handled by the validated server API.
 -- Moderation queue is admin-only.
 create policy "reports_select_admin"
   on reports
