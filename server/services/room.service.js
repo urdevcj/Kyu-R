@@ -145,6 +145,9 @@ const REMOVE_ROOM_PLAYER_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
 local room = cjson.decode(raw)
+if room.status == 'finishing' then
+  return cjson.encode({ ok = false, reason = 'game_finishing' })
+end
 local userId = ARGV[1]
 if not room.players or not room.players[userId] then
   return cjson.encode({ ok = false, reason = 'player_missing' })
@@ -159,6 +162,9 @@ local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
 
 local room = cjson.decode(raw)
+if room.status == 'finishing' then
+  return cjson.encode({ ok = false, reason = 'game_finishing' })
+end
 local userId = ARGV[1]
 local updates = cjson.decode(ARGV[2])
 local expectedQuestionId = ARGV[3]
