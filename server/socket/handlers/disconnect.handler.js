@@ -12,15 +12,12 @@ export async function disconnectHandler(socket, io) {
 
     const isHost = room.hostId === socket.userId;
 
-    const updatedPlayers = {
-      ...room.players,
-      [socket.userId]: {
-        ...room.players[socket.userId],
-        isConnected: false,
-      },
-    };
-
-    await roomService.updateRoomState(roomCode, { players: updatedPlayers });
+    const disconnectUpdate = await roomService.updateRoomPlayer(
+      roomCode,
+      socket.userId,
+      { isConnected: false }
+    );
+    if (!disconnectUpdate.ok) return;
 
     socket.to(roomCode).emit('room:player_disconnected', {
       userId: socket.userId,
@@ -67,10 +64,7 @@ export async function disconnectHandler(socket, io) {
           return;
         }
 
-        const finalPlayers = { ...current.players };
-        delete finalPlayers[socket.userId];
-
-        await roomService.updateRoomState(roomCode, { players: finalPlayers });
+        await roomService.removeRoomPlayer(roomCode, socket.userId);
 
         socket.to(roomCode).emit('room:player_removed', {
           userId: socket.userId,
