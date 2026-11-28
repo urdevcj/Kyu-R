@@ -23,9 +23,20 @@ export async function createQuestion(payload) {
     choices,
   });
 
-  const saved = await questionRepository.findQuestionById(questionId);
-  if (!saved) throw new AppError('The question was saved but could not be reloaded.', 500);
-  return saved;
+  return {
+    id: questionId,
+    quiz_id: quizId,
+    type: 'multiple_choice',
+    text,
+    explanation: explanation ?? null,
+    difficulty,
+    position,
+    answer_choices: choices.map((choice) => ({
+      text: choice.text,
+      is_correct: Boolean(choice.isCorrect),
+      position: choice.position,
+    })),
+  };
 }
 
 export async function updateQuestion(quizId, questionId, payload) {
