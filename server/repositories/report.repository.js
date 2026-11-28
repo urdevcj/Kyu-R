@@ -69,11 +69,15 @@ export async function findReportById(reportId) {
 }
 
 export async function updateReportStatus(reportId, status, reviewedBy) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('reports')
     .update({ status, reviewed_by: reviewedBy, reviewed_at: new Date().toISOString() })
-    .eq('id', reportId);
+    .eq('id', reportId)
+    .eq('status', 'pending')
+    .select('id')
+    .maybeSingle();
 
   if (error) throw error;
+  if (!data) return null;
   return findReportById(reportId);
 }
