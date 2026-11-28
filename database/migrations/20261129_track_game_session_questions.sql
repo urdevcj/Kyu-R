@@ -157,6 +157,18 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS quizzes_preserve_game_history ON public.quizzes;
+CREATE TRIGGER quizzes_preserve_game_history
+  BEFORE DELETE ON public.quizzes
+  FOR EACH ROW
+  EXECUTE FUNCTION public.prevent_historical_quiz_content_deletion();
+
+DROP TRIGGER IF EXISTS questions_preserve_game_history ON public.questions;
+CREATE TRIGGER questions_preserve_game_history
+  BEFORE DELETE ON public.questions
+  FOR EACH ROW
+  EXECUTE FUNCTION public.prevent_historical_quiz_content_deletion();
+
 -- Prevent edits from silently rewriting what players saw in completed games.
 CREATE OR REPLACE FUNCTION public.prevent_historical_quiz_content_update()
 RETURNS TRIGGER
