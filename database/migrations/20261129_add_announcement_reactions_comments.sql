@@ -59,26 +59,37 @@ create or replace function public.toggle_announcement_heart(
   p_announcement_id uuid,
   p_user_id text
 )
-returns boolean
+returns jsonb
 language plpgsql
 set search_path = public
-as $$
+as $
+declare
+  v_has_hearted boolean;
+  v_heart_count bigint;
 begin
   delete from public.announcement_hearts
   where announcement_id = p_announcement_id
     and user_id = p_user_id;
 
   if found then
-    return false;
+    v_has_hearted := false;
+  else
+    insert into public.announcement_hearts (announcement_id, user_id)
+    values (p_announcement_id, p_user_id)
+    on conflict (announcement_id, user_id) do nothing;
+    v_has_hearted := true;
   end if;
 
-  insert into public.announcement_hearts (announcement_id, user_id)
-  values (p_announcement_id, p_user_id)
-  on conflict (announcement_id, user_id) do nothing;
+  select count(*) into v_heart_count
+  from public.announcement_hearts
+  where announcement_id = p_announcement_id;
 
-  return true;
+  return jsonb_build_object(
+    'hasHearted', v_has_hearted,
+    'heartCount', v_heart_count
+  );
 end;
-$$;
+$;
 
 
 -- Keep reaction/comment data accessible only through the authenticated backend.
