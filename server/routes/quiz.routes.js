@@ -6,7 +6,7 @@ import questionRoutes          from './question.routes.js';
 import { authenticate }        from '../middleware/authenticate.js';
 import { validateBody }        from '../middleware/validateBody.js';
 import { quizOwnership }       from '../middleware/quizOwnership.js';
-import { quizReadAccess }      from '../middleware/quizReadAccess.js';
+import { quizReadAccess, quizParticipantAccess } from '../middleware/quizReadAccess.js';
 import {
   createQuizSchema,
   updateQuizSchema,
@@ -87,7 +87,7 @@ router.use('/:quizId/questions', questionRoutes);
 
 // --- Collaborators ---
 
-router.get('/:quizId/collaborators', authenticate, quizReadAccess, async (req, res, next) => {
+router.get('/:quizId/collaborators', authenticate, quizParticipantAccess, async (req, res, next) => {
   try {
     const collaborators = await collaborationService.getCollaborators(req.params.quizId);
     res.status(200).json({ collaborators });
@@ -153,7 +153,7 @@ router.post(
 
 // --- Version history ---
 
-router.get('/:quizId/versions', authenticate, quizReadAccess, async (req, res, next) => {
+router.get('/:quizId/versions', authenticate, quizParticipantAccess, async (req, res, next) => {
   try {
     const versions = await versionHistoryService.getVersions(req.params.quizId);
     res.status(200).json({ versions });
@@ -162,7 +162,7 @@ router.get('/:quizId/versions', authenticate, quizReadAccess, async (req, res, n
   }
 });
 
-router.get('/:quizId/versions/:versionId', authenticate, quizReadAccess, async (req, res, next) => {
+router.get('/:quizId/versions/:versionId', authenticate, quizParticipantAccess, async (req, res, next) => {
   try {
     const version = await versionHistoryService.getVersion(
       req.params.quizId,
