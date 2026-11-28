@@ -85,11 +85,10 @@ export async function deleteAnnouncement(id) {
 
 export async function toggleAnnouncementHeart(announcementId, role, userId) {
   await assertPublishedForAudience(announcementId, role);
-  const hasHearted = await announcementRepository.toggleHeart(announcementId, userId);
-  const summary = await announcementRepository.getSocialSummary([announcementId], userId);
+  const result = await announcementRepository.toggleHeart(announcementId, userId);
   return {
-    hasHearted,
-    heartCount: Number(summary[0]?.heart_count ?? 0),
+    hasHearted: Boolean(result.hasHearted),
+    heartCount: Number(result.heartCount ?? 0),
   };
 }
 
