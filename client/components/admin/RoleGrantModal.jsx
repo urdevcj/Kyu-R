@@ -11,7 +11,7 @@ const ROLE_CONFIG = {
   [Roles.RESEARCHER]: {
     label: "Researcher",
     description:
-      "Access to analytics dashboard and aggregated research data. Auto-assigns Student if not present.",
+      "Access to analytics dashboard and aggregated research data. Adds Student unless the account already holds Teacher.",
     variant: "brand",
     consequence: "Grants analytics access.",
   },
@@ -25,9 +25,9 @@ const ROLE_CONFIG = {
   [Roles.DEVELOPER]: {
     label: "Developer",
     description:
-      "Full admin access. Auto-assigns Student, Researcher, and Developer.",
+      "Full admin access. Adds Researcher and adds Student unless the account already holds Teacher.",
     variant: "error",
-    consequence: "Grants full platform access.",
+    consequence: "Grants full platform access while preserving an existing Teacher role.",
   },
 };
 
