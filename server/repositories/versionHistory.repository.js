@@ -39,10 +39,11 @@ export async function createVersion(quizId, savedBy) {
   return data;
 }
 
-export async function restoreVersionSnapshot(quizId, snapshot) {
+export async function restoreVersionSnapshot(quizId, snapshot, savedBy) {
   const { error } = await supabase.rpc('restore_quiz_version', {
     p_quiz_id: quizId,
     p_snapshot: snapshot,
+    p_saved_by: savedBy,
   });
 
   if (error) throw error;
