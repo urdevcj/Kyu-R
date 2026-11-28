@@ -38,21 +38,21 @@ export function useRoom(roomId) {
         addPlayer(player);
       }),
 
-      subscribe(SocketEvents.PLAYER_LEFT, ({ playerId }) => {
-        removePlayer(playerId);
+      subscribe(SocketEvents.PLAYER_LEFT, ({ userId, playerId }) => {
+        removePlayer(userId ?? playerId);
       }),
 
-      subscribe(SocketEvents.PLAYER_KICKED, ({ playerId }) => {
-        removePlayer(playerId);
+      subscribe(SocketEvents.PLAYER_KICKED, ({ userId, playerId }) => {
+        removePlayer(userId ?? playerId);
       }),
 
-      subscribe(SocketEvents.PLAYER_DISCONNECTED, ({ playerId, displayName }) => {
-        markPlayerDisconnected(playerId);
-        toast.warning(`${displayName} disconnected.`);
+      subscribe(SocketEvents.PLAYER_DISCONNECTED, ({ userId, playerId, displayName }) => {
+        markPlayerDisconnected(userId ?? playerId);
+        toast.warning(`${displayName ?? "A player"} disconnected.`);
       }),
 
-      subscribe(SocketEvents.PLAYER_RECONNECTED, ({ playerId }) => {
-        markPlayerReconnected(playerId);
+      subscribe(SocketEvents.PLAYER_RECONNECTED, ({ userId, playerId }) => {
+        markPlayerReconnected(userId ?? playerId);
       }),
 
       subscribe(SocketEvents.ROOM_UPDATED, (data) => {
