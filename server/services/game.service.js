@@ -152,10 +152,18 @@ export async function submitAnswer(roomCode, userId, questionId, choiceId, io) {
     players: { ...room.players, [userId]: updatedPlayer },
   });
 
-  io.to(roomCode).emit('game:score_updated', {
-    userId,
-    score: updatedPlayer.score,
+  const rankings = scoringService.buildFinalRankings({
+    ...room.players,
+    [userId]: updatedPlayer,
   });
+
+  io.to(roomCode).emit('game:leaderboard_update', { rankings });
+
+  return {
+    score: updatedPlayer.score,
+    isCorrect: choice.is_correct,
+    points,
+  };
 }
 
 export async function endGame(roomCode, io) {
@@ -164,7 +172,7 @@ export async function endGame(roomCode, io) {
   await roomService.updateRoomState(roomCode, { status: 'completed' });
 
   io.to(roomCode).emit('game:finished', {
-    scores: room.players,
+    finalRankings: scoringService.buildFinalRankings(room.players),
   });
 
   await resultService.saveGameResults(roomCode, room);
