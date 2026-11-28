@@ -4,7 +4,9 @@
 CREATE TABLE IF NOT EXISTS public.game_session_questions (
   session_id UUID NOT NULL REFERENCES public.game_sessions(id) ON DELETE CASCADE,
   question_id UUID NOT NULL REFERENCES public.questions(id) ON DELETE CASCADE,
-  PRIMARY KEY (session_id, question_id)
+  position SMALLINT NOT NULL CHECK (position > 0),
+  PRIMARY KEY (session_id, question_id),
+  UNIQUE (session_id, position)
 );
 
 CREATE INDEX IF NOT EXISTS game_session_questions_question_id_idx
@@ -94,9 +96,9 @@ BEGIN
   )
   RETURNING id INTO v_session_id;
 
-  INSERT INTO public.game_session_questions (session_id, question_id)
-  SELECT v_session_id, selected.question_id
-  FROM unnest(p_question_ids) AS selected(question_id);
+  INSERT INTO public.game_session_questions (session_id, question_id, position)
+  SELECT v_session_id, selected.question_id, selected.position::SMALLINT
+  FROM unnest(p_question_ids) WITH ORDINALITY AS selected(question_id, position);
 
   RETURN v_session_id;
 END;
