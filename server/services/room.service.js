@@ -149,6 +149,9 @@ if not player then
 end
 
 if expectedQuestionId ~= '' then
+  if room.status ~= 'in_progress' then
+    return cjson.encode({ ok = false, reason = 'game_not_active' })
+  end
   local activeQuestionId = player.currentQuestionId
   if activeQuestionId == nil and room.questionIds then
     activeQuestionId = room.questionIds[(room.currentIndex or 0) + 1]
