@@ -57,21 +57,3 @@ create policy "reports_select_admin"
     )
   );
 
-create policy "reports_update_admin"
-  on reports
-  for update
-  to authenticated
-  using (
-    exists (
-      select 1 from user_roles
-      where user_id = auth.uid()::text
-        and role in ('Developer', 'Researcher')
-    )
-  )
-  with check (
-    exists (
-      select 1 from user_roles
-      where user_id = auth.uid()::text
-        and role in ('Developer', 'Researcher')
-    )
-  );
