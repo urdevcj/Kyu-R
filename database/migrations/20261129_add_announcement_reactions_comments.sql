@@ -79,3 +79,15 @@ begin
   return true;
 end;
 $$;
+
+
+-- Keep reaction/comment data accessible only through the authenticated backend.
+revoke all on table public.announcement_hearts from anon, authenticated;
+revoke all on table public.announcement_comments from anon, authenticated;
+grant all on table public.announcement_hearts to service_role;
+grant all on table public.announcement_comments to service_role;
+
+revoke all on function public.get_announcement_social_summary(uuid[], text) from public, anon, authenticated;
+revoke all on function public.toggle_announcement_heart(uuid, text) from public, anon, authenticated;
+grant execute on function public.get_announcement_social_summary(uuid[], text) to service_role;
+grant execute on function public.toggle_announcement_heart(uuid, text) to service_role;
