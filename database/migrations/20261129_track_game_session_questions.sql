@@ -117,16 +117,23 @@ LANGUAGE plpgsql
 AS $$
 DECLARE
   v_quiz_id UUID;
+  v_question_ids UUID[];
   v_has_history BOOLEAN;
 BEGIN
   IF TG_TABLE_NAME = 'quizzes' THEN
     v_quiz_id := OLD.id;
+    SELECT COALESCE(array_agg(id), ARRAY[]::UUID[])
+    INTO v_question_ids
+    FROM public.questions
+    WHERE quiz_id = v_quiz_id;
   ELSIF TG_TABLE_NAME = 'questions' THEN
     v_quiz_id := OLD.quiz_id;
+    v_question_ids := ARRAY[OLD.id];
   ELSE
     SELECT quiz_id INTO v_quiz_id
     FROM public.questions
     WHERE id = OLD.question_id;
+    v_question_ids := ARRAY[OLD.question_id];
   END IF;
 
   PERFORM 1 FROM public.quizzes WHERE id = v_quiz_id FOR UPDATE;
@@ -157,23 +164,14 @@ BEGIN
       FROM public.game_answers ga
       JOIN public.questions q ON q.id = ga.question_id
       WHERE q.quiz_id = v_quiz_id
-        AND (
-          TG_TABLE_NAME = 'quizzes'
-          OR q.id = CASE
-            WHEN TG_TABLE_NAME = 'questions' THEN OLD.id
-            ELSE OLD.question_id
-          END
-        )
+        AND q.id = ANY(v_question_ids)
     )
     OR CASE
       WHEN TG_TABLE_NAME IN ('questions', 'answer_choices') THEN EXISTS (
         SELECT 1
         FROM public.game_session_questions gsq
         JOIN public.game_sessions gs ON gs.id = gsq.session_id
-        WHERE gsq.question_id = CASE
-          WHEN TG_TABLE_NAME = 'questions' THEN OLD.id
-          ELSE OLD.question_id
-        END
+        WHERE gsq.question_id = ANY(v_question_ids)
           AND (
             gs.status IN ('waiting', 'in_progress', 'completed')
             OR EXISTS (
