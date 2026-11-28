@@ -1,5 +1,4 @@
 import supabase from '../config/supabase.js';
-import { MAX_QUIZ_VERSIONS } from '../utils/constants.js';
 
 export async function findVersionsByQuizId(quizId) {
   const { data, error } = await supabase
