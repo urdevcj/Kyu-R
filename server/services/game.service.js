@@ -175,4 +175,5 @@ export async function endGame(roomCode, io) {
   });
 
   await resultService.saveGameResults(roomCode, room);
+  await roomService.releaseRoomCapacity(roomCode, room);
 }
