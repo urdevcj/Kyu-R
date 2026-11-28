@@ -140,7 +140,7 @@ const Modal = ({
           // Center on tablet and above; bottom-sheet on mobile
           "sm:items-center",
           // Entrance animation
-          "animate-in fade-in duration-200"
+          "kyu-modal-overlay"
         )}
       >
         {/* Panel */}
@@ -157,8 +157,7 @@ const Modal = ({
             // Size cap
             sizeStyles[size],
             // Entrance animation — slides up on mobile, scales in on desktop
-            "animate-in slide-in-from-bottom-4 duration-200",
-            "sm:animate-in sm:zoom-in-95 sm:duration-200",
+            "kyu-modal-panel",
             // Safe area padding for mobile home indicator
             "pb-[env(safe-area-inset-bottom,0px)]",
             className
