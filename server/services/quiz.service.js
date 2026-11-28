@@ -21,7 +21,7 @@ function normalizeLanguageIds(languageIds) {
   return normalized;
 }
 
-async function validateSubjectAndLanguages(subjectId, languageIds) {
+async function validateSubjectAndLanguages(subjectId, languageIds, allowedInactiveIds = []) {
   const subject = await subjectRepository.findSubjectById(subjectId);
   if (!subject || !subject.is_active) {
     throw new AppError('The selected subject is no longer available. Please choose a different one.', 422);
@@ -30,13 +30,16 @@ async function validateSubjectAndLanguages(subjectId, languageIds) {
   const normalizedIds = normalizeLanguageIds(languageIds);
   const { data: languages, error } = await supabase
     .from('languages')
-    .select('id')
-    .in('id', normalizedIds)
-    .eq('is_active', true);
+    .select('id, is_active')
+    .in('id', normalizedIds);
 
   if (error) throw error;
-  if ((languages ?? []).length !== normalizedIds.length) {
-    throw new AppError('One or more selected languages are no longer available. Refresh the list and try again.', 422);
+  const allowedInactive = new Set(allowedInactiveIds.map(Number));
+  const validIds = new Set((languages ?? [])
+    .filter((language) => language.is_active || allowedInactive.has(Number(language.id)))
+    .map((language) => Number(language.id)));
+  if (normalizedIds.some((id) => !validIds.has(id))) {
+    throw new AppError('One or more selected languages are inactive or no longer available. Remove them or choose active languages.', 422);
   }
 
   return normalizedIds;
@@ -116,8 +119,9 @@ export async function updateQuiz(quizId, payload) {
   }
 
   const nextSubjectId = payload.subjectId ?? existing.subject_id;
+  const existingLanguageIds = (existing.quiz_languages ?? []).map((link) => Number(link.language_id));
   const nextLanguageIds = payload.languageIds !== undefined
-    ? await validateSubjectAndLanguages(nextSubjectId, payload.languageIds)
+    ? await validateSubjectAndLanguages(nextSubjectId, payload.languageIds, existingLanguageIds)
     : null;
 
   if (Object.keys(updates).length) {
