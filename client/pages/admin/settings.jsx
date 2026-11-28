@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import PageHeader from "../../components/layout/PageHeader";
-import RoomCapSettings from "../../components/admin/RoomCapSettings";
-import ScheduledAccessPanel from "../../components/admin/ScheduledAccessPanel";
-import FinalDefenseToggle from "../../components/admin/FinalDefenseToggle";
+import { RoomCapSettings } from "../../components/admin/RoomCapSettings";
+import { ScheduledAccessPanel } from "../../components/admin/ScheduledAccessPanel";
+import { FinalDefenseToggle } from "../../components/admin/FinalDefenseToggle";
 import { useAdminSettings } from "../../hooks/useAdminSettings";
 
 export default function AdminSettingsPage() {

@@ -1,6 +1,6 @@
 import { useRouter } from "next/router";
 import PageHeader from "../../components/layout/PageHeader";
-import CreateRoomForm from "../../components/room/CreateRoomForm";
+import { CreateRoomForm } from "../../components/room/CreateRoomForm";
 
 export default function CreateRoomPage() {
   const router = useRouter();

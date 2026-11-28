@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import PageHeader from "../../components/layout/PageHeader";
-import SavedQuizList from "../../components/profile/SavedQuizList";
+import { SavedQuizList } from "../../components/profile/SavedQuizList";
 import { useProfile } from "../../hooks/useProfile";
 
 export default function SavedPage() {

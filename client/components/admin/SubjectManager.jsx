@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createSubject, toggleSubjectActive } from "@/services/subject.service";
+import { createSubject, toggleSubjectActive } from "@/services/admin.service";
 import { useToast } from "@/hooks/useToast";
 import { cn } from "@/utils/cn";
 import Button from "@/components/ui/Button";
@@ -106,7 +106,7 @@ export default function SubjectManager({
 
   async function handleCreate(name) {
     try {
-      const created = await createSubject({ name });
+      const created = await createSubject(name);
       onSubjectCreated(created);
       setShowForm(false);
       addToast({ variant: "success", message: `Subject "${name}" created.` });

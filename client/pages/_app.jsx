@@ -1,12 +1,9 @@
-
 import { useEffect } from "react";
 import "../styles/globals.css";
 import "../styles/tokens.css";
 import "../styles/game.css";
-
 import { useAuth } from "../hooks/useAuth";
 import { useAdminStore, useAuthStore } from "../store";
-
 import MainLayout from "../layouts/MainLayout";
 import AuthLayout from "../layouts/AuthLayout";
 import GameLayout from "../layouts/GameLayout";
@@ -33,7 +30,7 @@ export default function App({ Component, pageProps }) {
     if (!isAdmin() || settingsLoaded) return;
 
     fetchSettings().catch((error) => {
-      console.error("Failed to fetch admin settings:", error);
+      console.error("Failed to load admin settings:", error);
     });
   }, [isAdmin, settingsLoaded, fetchSettings]);
 

@@ -1,4 +1,4 @@
-import useAuthStore from "@/store/authStore";
+import { useAuthStore } from "@/store/authStore";
 import { formatRelativeTime, formatCount } from "@/utils/formatters";
 import { cn } from "@/utils/cn";
 import Avatar from "@/components/ui/Avatar";

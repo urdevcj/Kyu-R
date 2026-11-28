@@ -23,8 +23,3 @@ export async function deactivateSubject(subjectId) {
 export async function reactivateSubject(subjectId) {
   return api.patch(`/subjects/${subjectId}/reactivate`);
 }
-
-export async function toggleSubjectActive(subjectId, active) {
-  if (active) return reactivateSubject(subjectId);
-  return deactivateSubject(subjectId);
-}

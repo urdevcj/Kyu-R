@@ -1,6 +1,6 @@
 import { useState } from "react";
-import useAuthStore from "@/store/authStore";
-import { saveQuiz, unsaveQuiz } from "@/services/user.service";
+import { useAuthStore } from "@/store/authStore";
+import { toggleSave } from "@/services/quiz.service";
 import { useToast } from "@/hooks/useToast";
 import { cn } from "@/utils/cn";
 
@@ -27,7 +27,7 @@ export default function SaveQuizButton({ quizId, isSaved: initialIsSaved, classN
     setSaved(next);
 
     try {
-      await (next ? saveQuiz(quizId) : unsaveQuiz(quizId));
+      await toggleSave(quizId);
     } catch {
       // Revert on failure and let the user know.
       setSaved(!next);

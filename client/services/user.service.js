@@ -37,10 +37,3 @@ export async function unsaveQuiz(quizId) {
 export async function checkQuizSaved(quizId) {
   return api.get(`/users/me/saved/${quizId}/status`);
 }
-
-export async function searchUsers(query) {
-  const search = String(query ?? "").trim();
-  if (!search) return [];
-  const params = new URLSearchParams({ q: search }).toString();
-  return api.get(`/users/search?${params}`);
-}

@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import ReviewSessionHeader from "../../components/review/ReviewSessionHeader";
-import ReviewQuestionCard from "../../components/review/ReviewQuestionCard";
-import Spinner from "../../components/ui/Spinner";
-import EmptyState from "../../components/ui/EmptyState";
+import { ReviewSessionHeader } from "../../components/review/ReviewSessionHeader";
+import { ReviewQuestionCard } from "../../components/review/ReviewQuestionCard";
+import { Spinner } from "../../components/ui/Spinner";
+import { EmptyState } from "../../components/ui/EmptyState";
 import { getReviewSession } from "../../services/review.service";
 import { useUiStore } from "../../store";
 

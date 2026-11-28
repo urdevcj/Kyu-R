@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import PageHeader from "../../components/layout/PageHeader";
-import ReportQueue from "../../components/admin/ReportQueue";
+import { ReportQueue } from "../../components/admin/ReportQueue";
 import {
   getReportQueue,
   resolveReport,

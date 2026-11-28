@@ -76,6 +76,17 @@ export function validateRoomCode(value) {
   return null;
 }
 
+export function validateUsername(value) {
+  if (!value || !value.trim()) return "Username is required.";
+  const username = value.trim();
+  if (username.length < 3) return "Username must be at least 3 characters.";
+  if (username.length > 30) return "Username cannot exceed 30 characters.";
+  if (!/^[a-zA-Z0-9_-]+$/.test(username)) {
+    return "Username can only contain letters, numbers, underscores, and hyphens.";
+  }
+  return null;
+}
+
 export function validateDisplayName(value) {
   if (!value || !value.trim()) return "Display name is required.";
   if (value.trim().length < 2) return "Display name must be at least 2 characters.";
@@ -107,18 +118,4 @@ export function validateQuestion(question) {
 export function isQuestionValid(question) {
   const errors = validateQuestion(question);
   return Object.values(errors).every((e) => e === null);
-}
-
-export function validateUsername(value) {
-  if (!value || !value.trim()) return "Username is required.";
-
-  const username = value.trim();
-
-  if (username.length < 3) return "Username must be at least 3 characters.";
-  if (username.length > 30) return "Username cannot exceed 30 characters.";
-  if (!/^[a-z0-9_]+$/.test(username)) {
-    return "Username can contain only lowercase letters, numbers, and underscores.";
-  }
-
-  return null;
 }

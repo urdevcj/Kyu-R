@@ -1,11 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/router";
-import QuestionDisplay from "../../components/game/QuestionDisplay";
-import AnswerGrid from "../../components/game/AnswerGrid";
-import GameTimer from "../../components/game/GameTimer";
-import QuestionResultBanner from "../../components/game/QuestionResultBanner";
-import Spinner from "../../components/ui/Spinner";
-import EmptyState from "../../components/ui/EmptyState";
+import { QuestionDisplay } from "../../components/game/QuestionDisplay";
+import { AnswerGrid } from "../../components/game/AnswerGrid";
+import { GameTimer } from "../../components/game/GameTimer";
+import { QuestionResultBanner } from "../../components/game/QuestionResultBanner";
+import { Spinner } from "../../components/ui/Spinner";
+import { EmptyState } from "../../components/ui/EmptyState";
 import { getQuizById } from "../../services/quiz.service";
 import { useUiStore } from "../../store";
 import { QUESTION_TIMER } from "../../utils/constants";

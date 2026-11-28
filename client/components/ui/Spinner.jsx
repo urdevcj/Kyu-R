@@ -56,4 +56,6 @@ export const PageSpinner = ({ label = "Loading…" }) => (
   </div>
 );
 
+export { Spinner };
+
 export default Spinner;

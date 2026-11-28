@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import QuizMetaForm from "../../components/editor/QuizMetaForm";
-import QuestionList from "../../components/editor/QuestionList";
-import QuestionEditor from "../../components/editor/QuestionEditor";
-import EditorToolbar from "../../components/editor/EditorToolbar";
-import PublishControls from "../../components/editor/PublishControls";
-import DraftSaveIndicator from "../../components/editor/DraftSaveIndicator";
-import Spinner from "../../components/ui/Spinner";
+import { QuizMetaForm } from "../../components/editor/QuizMetaForm";
+import { QuestionList } from "../../components/editor/QuestionList";
+import { QuestionEditor } from "../../components/editor/QuestionEditor";
+import { EditorToolbar } from "../../components/editor/EditorToolbar";
+import { PublishControls } from "../../components/editor/PublishControls";
+import { DraftSaveIndicator } from "../../components/editor/DraftSaveIndicator";
+import { Spinner } from "../../components/ui/Spinner";
 import { getQuizById } from "../../services/quiz.service";
 import { useUiStore } from "../../store";
 

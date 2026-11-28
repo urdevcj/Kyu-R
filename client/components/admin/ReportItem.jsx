@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { resolveReport } from "@/services/report.service";
-import { deleteQuiz } from "@/services/quiz.service";
+import { resolveReport } from "@/services/admin.service";
+import { removeQuiz } from "@/services/quiz.service";
 import { useToast } from "@/hooks/useToast";
 import { useModal } from "@/hooks/useModal";
 import { formatRelativeTime } from "@/utils/formatters";
@@ -63,7 +63,7 @@ export default function ReportItem({ report, onResolved, className }) {
       onConfirm: async () => {
         setLoading("remove");
         try {
-          await deleteQuiz(quiz.id);
+          await removeQuiz(quiz.id);
           await resolveReport(id, "reviewed");
           closeModal();
           onResolved(id, "reviewed");

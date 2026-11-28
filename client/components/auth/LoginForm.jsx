@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
-import useAuthStore from "@/store/authStore";
+import { useAuthStore } from "@/store/authStore";
 import { loginWithEmail, loginWithGoogle } from "@/services/auth.service";
 import { ROUTES } from "@/utils/constants";
 import { validateEmail, validatePassword } from "@/utils/validators";
@@ -168,15 +168,6 @@ export default function LoginForm() {
         Continue with Google
       </Button>
 
-      <p className="text-center text-sm text-neutral-500 dark:text-neutral-400">
-        Don't have an account?{" "}
-        <Link
-          href={ROUTES.REGISTER}
-          className="font-medium text-brand hover:underline focus-visible:outline-none focus-visible:underline"
-        >
-          Sign up
-        </Link>
-      </p>
     </div>
   );
 }

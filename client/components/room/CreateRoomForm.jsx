@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
-import useAuthStore from "@/store/authStore";
+import { useAuthStore } from "@/store/authStore";
 import { createRoom } from "@/services/room.service";
 import { useToast } from "@/hooks/useToast";
 import { ROUTES, GAME_MODES } from "@/utils/constants";

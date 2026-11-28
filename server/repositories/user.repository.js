@@ -7,8 +7,8 @@ export async function findUserById(userId) {
     .eq('id', userId)
     .single();
 
-  if (error) throw error;
-  return data;
+  if (error && error.code !== 'PGRST116') throw error;
+  return data ?? null;
 }
 
 export async function findUserByUsername(username) {

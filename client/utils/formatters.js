@@ -101,35 +101,37 @@ export function formatRelativeTime(date) {
 
   const seconds = Math.floor((Date.now() - timestamp) / 1000);
 
-  if (seconds < 60) return "Just now";
+  if (seconds < 0 || seconds < 60) return "Just now";
 
-  const units = [
-    ["y", 365 * 24 * 60 * 60],
-    ["mo", 30 * 24 * 60 * 60],
-    ["d", 24 * 60 * 60],
-    ["h", 60 * 60],
-    ["m", 60],
-  ];
+  const minutes = Math.floor(seconds / 60);
 
-  for (const [label, unitSeconds] of units) {
-    const amount = Math.floor(seconds / unitSeconds);
+  if (minutes < 60) return `${minutes}m ago`;
 
-    if (amount >= 1) return `${amount}${label} ago`;
-  }
+  const hours = Math.floor(minutes / 60);
 
-  return "Just now";
+  if (hours < 24) return `${hours}h ago`;
+
+  const days = Math.floor(hours / 24);
+
+  if (days < 30) return `${days}d ago`;
+
+  const months = Math.floor(days / 30);
+
+  if (months < 12) return `${months}mo ago`;
+
+  const years = Math.floor(days / 365);
+
+  return `${years}y ago`;
 }
 
-export function formatDateTime(date, options = {}) {
-  if (!date) return "Unknown";
+export function formatDateTime(value) {
+  if (!value) return "Unknown";
 
-  const timestamp = new Date(date);
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "Unknown";
 
-  if (!Number.isFinite(timestamp.getTime())) return "Unknown";
-
-  return timestamp.toLocaleString("en-PH", {
+  return date.toLocaleString("en-PH", {
     dateStyle: "medium",
     timeStyle: "short",
-    ...options,
   });
 }

@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import PageHeader from "../../components/layout/PageHeader";
-import QuizGrid from "../../components/quiz/QuizGrid";
-import QuizFilters from "../../components/quiz/QuizFilters";
-import QuizSearchBar from "../../components/quiz/QuizSearchBar";
+import { QuizGrid } from "../../components/quiz/QuizGrid";
+import { QuizFilters } from "../../components/quiz/QuizFilters";
+import { QuizSearchBar } from "../../components/quiz/QuizSearchBar";
 import { useQuizLibrary } from "../../hooks/useQuizLibrary";
 
 export default function LibraryPage() {

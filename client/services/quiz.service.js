@@ -45,7 +45,3 @@ export async function duplicateQuiz(quizId) {
 export async function getQuizForRoom(quizId) {
   return api.get(`/quizzes/${quizId}/room`);
 }
-
-export async function removeQuiz(quizId) {
-  return deleteQuiz(quizId);
-}

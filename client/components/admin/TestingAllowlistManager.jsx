@@ -1,9 +1,6 @@
 import { useState } from "react";
 import { searchUsers } from "@/services/user.service";
-import {
-  addToTestingAllowlist,
-  removeFromTestingAllowlist,
-} from "@/services/admin.service";
+import { addToAllowlist, removeFromAllowlist } from "@/services/admin.service";
 import { useToast } from "@/hooks/useToast";
 import { useModal } from "@/hooks/useModal";
 import { formatRelativeTime } from "@/utils/formatters";
@@ -143,7 +140,7 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
     setAdding(user.id);
 
     try {
-      const entry = await addToTestingAllowlist(user.id);
+      const entry = await addToAllowlist(user.id);
       setAddedIds((prev) => [...prev, user.id]);
       onAdd(entry);
       addToast({
@@ -292,7 +289,7 @@ export default function TestingAllowlistManager({
       onConfirm: async () => {
         setRemoving(userId);
         try {
-          await removeFromTestingAllowlist(userId);
+          await removeFromAllowlist(userId);
           closeModal();
           onEntryRemoved(userId);
           addToast({ variant: "info", message: `${displayName ?? "User"} removed from allowlist.` });

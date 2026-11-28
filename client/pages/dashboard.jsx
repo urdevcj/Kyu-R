@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/router";
 import PageHeader from "../components/layout/PageHeader";
-import QuizGrid from "../components/quiz/QuizGrid";
+import { QuizGrid } from "../components/quiz/QuizGrid";
 import { useAuthStore } from "../store";
 import { useModal } from "../hooks/useModal";
 import { useQuizLibrary } from "../hooks/useQuizLibrary";

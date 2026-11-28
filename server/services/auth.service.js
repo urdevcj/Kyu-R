@@ -28,7 +28,12 @@ export async function registerUser({ uid, email, username, displayName }) {
 }
 
 export async function getUserWithRoles(uid) {
-  const user  = await userRepository.findUserById(uid);
+  const user = await userRepository.findUserById(uid);
+
+  if (!user) {
+    throw new AppError('User profile not found. Complete registration first.', 404);
+  }
+
   const roles = await roleRepository.findRoleNamesByUserId(uid);
 
   // Repair missing Student role — can happen if a previous registration

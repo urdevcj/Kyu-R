@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Link from "next/link";
-import useAuthStore from "@/store/authStore";
+import { useAuthStore } from "@/store/authStore";
 import { ROUTES } from "@/utils/constants";
 import { cn } from "@/utils/cn";
 import Button from "@/components/ui/Button";

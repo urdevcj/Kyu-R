@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import PageHeader from "../../components/layout/PageHeader";
-import UserRoleManager from "../../components/admin/UserRoleManager";
-import PanelistManager from "../../components/admin/PanelistManager";
-import TestingAllowlistManager from "../../components/admin/TestingAllowlistManager";
+import { UserRoleManager } from "../../components/admin/UserRoleManager";
+import { PanelistManager } from "../../components/admin/PanelistManager";
+import { TestingAllowlistManager } from "../../components/admin/TestingAllowlistManager";
 import { getUsers } from "../../services/admin.service";
 import { useUiStore } from "../../store";
 

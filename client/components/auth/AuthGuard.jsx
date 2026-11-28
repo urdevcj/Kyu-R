@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useRouter } from "next/router";
-import useAuthStore from "@/store/authStore";
+import { useAuthStore } from "@/store/authStore";
 import { ROUTES } from "@/utils/constants";
 import { isAdmin } from "@/utils/roles";
 import { PageSpinner } from "@/components/ui/Spinner";

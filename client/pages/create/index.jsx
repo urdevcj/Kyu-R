@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { useRouter } from "next/router";
 import PageHeader from "../../components/layout/PageHeader";
-import QuizGrid from "../../components/quiz/QuizGrid";
-import QuizOwnerActions from "../../components/quiz/QuizOwnerActions";
+import { QuizGrid } from "../../components/quiz/QuizGrid";
+import { QuizOwnerActions } from "../../components/quiz/QuizOwnerActions";
 import { useQuizLibrary } from "../../hooks/useQuizLibrary";
 import { getMyQuizzes } from "../../services/quiz.service";
 import { useState } from "react";

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import PageHeader from "../../components/layout/PageHeader";
-import SubjectManager from "../../components/admin/SubjectManager";
-import SubjectForm from "../../components/admin/SubjectForm";
+import { SubjectManager } from "../../components/admin/SubjectManager";
+import { SubjectForm } from "../../components/admin/SubjectForm";
 import {
   getAllSubjects,
   createSubject,

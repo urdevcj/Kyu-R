@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import PageHeader from "../../components/layout/PageHeader";
-import ResearcherDashboard from "../../components/admin/ResearcherDashboard";
+import { ResearcherDashboard } from "../../components/admin/ResearcherDashboard";
 import {
   getResearchResults,
+  getPlayerPerformance,
 } from "../../services/result.service";
-import { getResearchPerformance, getPlayerPerformance } from "../../services/performance.service";
+import { getResearchPerformance } from "../../services/performance.service";
 import { useUiStore } from "../../store";
 
 export default function AdminResearchPage() {

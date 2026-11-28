@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import FinalLeaderboard from "../../../components/results/FinalLeaderboard";
-import ScoreSummaryCard from "../../../components/results/ScoreSummaryCard";
-import SmartReviewPrompt from "../../../components/results/SmartReviewPrompt";
-import ReplayButton from "../../../components/results/ReplayButton";
-import Spinner from "../../../components/ui/Spinner";
+import { FinalLeaderboard } from "../../../components/results/FinalLeaderboard";
+import { ScoreSummaryCard } from "../../../components/results/ScoreSummaryCard";
+import { SmartReviewPrompt } from "../../../components/results/SmartReviewPrompt";
+import { ReplayButton } from "../../../components/results/ReplayButton";
+import { Spinner } from "../../../components/ui/Spinner";
 import { useLeaderboardStore, useAuthStore } from "../../../store";
 import { getResultsByRoom } from "../../../services/result.service";
 import { useUiStore } from "../../../store";
