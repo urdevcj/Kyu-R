@@ -347,9 +347,12 @@ BEGIN
       v_quiz_ids := ARRAY[OLD.quiz_id, NEW.quiz_id];
     END IF;
   ELSIF TG_TABLE_NAME = 'quiz_languages' THEN
-    v_quiz_ids := ARRAY[COALESCE(NEW.quiz_id, OLD.quiz_id)];
-    IF TG_OP = 'UPDATE' AND OLD.quiz_id IS DISTINCT FROM NEW.quiz_id THEN
+    IF TG_OP = 'DELETE' THEN
+      v_quiz_ids := ARRAY[OLD.quiz_id];
+    ELSIF TG_OP = 'UPDATE' AND OLD.quiz_id IS DISTINCT FROM NEW.quiz_id THEN
       v_quiz_ids := ARRAY[OLD.quiz_id, NEW.quiz_id];
+    ELSE
+      v_quiz_ids := ARRAY[NEW.quiz_id];
     END IF;
   ELSE
     IF TG_OP = 'UPDATE' THEN
