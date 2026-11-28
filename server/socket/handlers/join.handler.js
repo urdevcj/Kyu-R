@@ -1,4 +1,5 @@
 import * as roomService from '../../services/room.service.js';
+import * as userRepository from '../../repositories/user.repository.js';
 
 export function joinHandler(socket, io) {
   socket.on('room:join', async (data) => {
@@ -27,10 +28,18 @@ export function joinHandler(socket, io) {
         });
       }
 
+      const profile = await userRepository.findUserById(socket.userId);
+      if (!profile) {
+        return socket.emit('room:error', { message: 'Your user profile could not be loaded.' });
+      }
+
       const updatedPlayers = {
         ...room.players,
         [socket.userId]: {
           userId:            socket.userId,
+          username:          profile.username,
+          displayName:       profile.display_name,
+          avatarUrl:         profile.avatar_url,
           score:             0,
           correctCount:      0,
           incorrectCount:    0,
