@@ -7,17 +7,17 @@ export function answerHandler(socket, io) {
       const roomCode = socket.roomCode;
       if (!roomCode) return;
 
-      const result = submitAnswerSchema.safeParse(data);
+      const validation = submitAnswerSchema.safeParse(data);
 
-      if (!result.success) {
+      if (!validation.success) {
         return socket.emit('room:error', {
-          message: result.error.issues[0]?.message ?? 'Invalid answer submission.',
+          message: validation.error.issues[0]?.message ?? 'Invalid answer submission.',
         });
       }
 
-      const { questionId, choiceId } = result.data;
+      const { questionId, choiceId } = validation.data;
 
-      const result = await gameService.submitAnswer(
+      const answerResult = await gameService.submitAnswer(
         roomCode,
         socket.userId,
         questionId,
@@ -25,7 +25,7 @@ export function answerHandler(socket, io) {
         io
       );
 
-      if (result) socket.emit('game:answer_received', result);
+      if (answerResult) socket.emit('game:answer_received', answerResult);
     } catch (error) {
       socket.emit('room:error', {
         message: error.message ?? 'Failed to submit answer.',
