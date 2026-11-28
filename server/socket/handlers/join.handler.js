@@ -3,7 +3,7 @@ import * as roomService from '../../services/room.service.js';
 export function joinHandler(socket, io) {
   socket.on('room:join', async (data) => {
     try {
-      const { roomCode } = data;
+      const roomCode = data?.roomCode ?? data?.roomId;
 
       const room = await roomService.getRoomState(roomCode);
 
@@ -46,14 +46,28 @@ export function joinHandler(socket, io) {
       socket.join(roomCode);
       socket.roomCode = roomCode;
 
+      const players = Object.entries(updatedPlayers).map(([userId, player]) => ({
+        ...player,
+        userId,
+      }));
+      const isHost = room.hostId === socket.userId;
+
       socket.emit('room:joined', {
-        roomCode,
-        players: updatedPlayers,
-        mode:    room.mode,
-        status:  room.status,
+        room: {
+          id: roomCode,
+          code: roomCode,
+          visibility: room.isPublic ? 'public' : 'private',
+          mode: room.mode,
+          playerLimit: room.playerLimit,
+          host: { userId: room.hostId },
+          locked: room.locked ?? false,
+        },
+        players,
+        isHost,
       });
 
       socket.to(roomCode).emit('room:player_joined', {
+        ...updatedPlayers[socket.userId],
         userId: socket.userId,
       });
     } catch {
