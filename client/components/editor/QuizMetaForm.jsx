@@ -22,7 +22,7 @@ export default function QuizMetaForm({
 
   const languageOptions = (languages ?? []).map((language) => ({
     value: Number(language.id),
-    label: language.name,
+    label: language.isActive === false ? `${language.name} (Inactive)` : language.name,
   }));
 
   const difficultyOptions = DIFFICULTY_OPTIONS.filter((option) => option.value !== "");
