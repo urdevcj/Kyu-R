@@ -38,6 +38,29 @@ redis.call('SET', KEYS[3], ARGV[4])
 return cjson.encode({ ok = true })
 `;
 
+
+const TRANSFER_ROOM_HOST_SCRIPT = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
+local room = cjson.decode(raw)
+if room.hostId ~= ARGV[1] then
+  return cjson.encode({ ok = false, reason = 'host_changed' })
+end
+local nextHostId = nil
+for userId, player in pairs(room.players or {}) do
+  if userId ~= ARGV[1] and player.isConnected == true then
+    nextHostId = userId
+    break
+  end
+end
+if not nextHostId then
+  return cjson.encode({ ok = false, reason = 'no_connected_players' })
+end
+room.hostId = nextHostId
+redis.call('SET', KEYS[1], cjson.encode(room))
+return cjson.encode({ ok = true, room = room, newHostId = nextHostId })
+`;
+
 const COMPLETE_ROOM_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
@@ -417,6 +440,16 @@ export async function markRoomCompleted(roomCode) {
     COMPLETE_ROOM_SCRIPT,
     [`room:${roomCode}`],
     []
+  );
+  return typeof result === 'string' ? JSON.parse(result) : result;
+}
+
+
+export async function transferRoomHost(roomCode, currentHostId) {
+  const result = await redis.eval(
+    TRANSFER_ROOM_HOST_SCRIPT,
+    [`room:${roomCode}`],
+    [currentHostId]
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
