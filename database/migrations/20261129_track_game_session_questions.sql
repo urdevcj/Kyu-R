@@ -3,7 +3,7 @@
 
 CREATE TABLE IF NOT EXISTS public.game_session_questions (
   session_id UUID NOT NULL REFERENCES public.game_sessions(id) ON DELETE CASCADE,
-  question_id UUID NOT NULL REFERENCES public.questions(id) ON DELETE RESTRICT,
+  question_id UUID NOT NULL REFERENCES public.questions(id) ON DELETE CASCADE,
   PRIMARY KEY (session_id, question_id)
 );
 
