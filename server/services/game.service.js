@@ -6,20 +6,37 @@ import { getStartTime, isExpired } from '../utils/timer.js';
 import { AppError }           from '../middleware/errorHandler.js';
 import { retryWrite }         from '../utils/retryWrite.js';
 
+async function fetchAllSessionsByStatus(status) {
+  const pageSize = 1000;
+  const sessions = [];
+  let lastId = null;
+
+  while (true) {
+    let query = supabase
+      .from('game_sessions')
+      .select('id, room_code, status, host_id')
+      .eq('status', status)
+      .order('id', { ascending: true })
+      .limit(pageSize);
+
+    if (lastId) query = query.gt('id', lastId);
+
+    const { data, error } = await query;
+    if (error) throw error;
+    const page = data ?? [];
+    sessions.push(...page);
+
+    if (page.length < pageSize) break;
+    lastId = page[page.length - 1].id;
+  }
+
+  return sessions;
+}
+
 export async function recoverActiveGames(io) {
-  const [activeResult, waitingResult, completedResult] = await Promise.all([
-    supabase
-      .from('game_sessions')
-      .select('room_code, status, host_id')
-      .eq('status', 'in_progress')
-      .order('started_at', { ascending: true })
-      .limit(1000),
-    supabase
-      .from('game_sessions')
-      .select('room_code, status, host_id')
-      .eq('status', 'waiting')
-      .order('created_at', { ascending: true })
-      .limit(1000),
+  const [activeSessions, waitingSessions, completedResult] = await Promise.all([
+    fetchAllSessionsByStatus('in_progress'),
+    fetchAllSessionsByStatus('waiting'),
     supabase
       .from('game_sessions')
       .select('room_code, status, host_id')
@@ -28,12 +45,10 @@ export async function recoverActiveGames(io) {
       .limit(1000),
   ]);
 
-  if (activeResult.error) throw activeResult.error;
-  if (waitingResult.error) throw waitingResult.error;
   if (completedResult.error) throw completedResult.error;
 
   const sessionsByCode = new Map();
-  for (const session of [...(activeResult.data ?? []), ...(waitingResult.data ?? []), ...(completedResult.data ?? [])]) {
+  for (const session of [...activeSessions, ...waitingSessions, ...(completedResult.data ?? [])]) {
     sessionsByCode.set(session.room_code, session);
   }
 
