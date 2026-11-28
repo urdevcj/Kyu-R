@@ -155,7 +155,7 @@ BEGIN
     RAISE EXCEPTION 'Unpublish the quiz before editing its questions.';
   END IF;
 
-  IF jsonb_typeof(p_choices) <> 'array' OR jsonb_array_length(p_choices) < 2 THEN
+  IF p_choices IS NULL OR jsonb_typeof(p_choices) <> 'array' OR jsonb_array_length(p_choices) < 2 THEN
     RAISE EXCEPTION 'A question must have at least two answer choices.';
   END IF;
 
