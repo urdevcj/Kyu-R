@@ -49,7 +49,7 @@ function getQuizMeta(quiz) {
     title: quiz?.title ?? "",
     description: quiz?.description ?? "",
     subjectId: String(quiz?.subject_id ?? quiz?.subjectId ?? ""),
-    difficulty: quiz?.difficulty ?? "",
+    difficulty: typeof quiz?.difficulty === "string" ? quiz.difficulty.toLowerCase() : quiz?.difficulty ?? "",
     languageIds: (quiz?.quiz_languages ?? quiz?.languages ?? [])
       .map((item) => Number(item?.language_id ?? item?.id ?? item))
       .filter(Number.isFinite),
@@ -64,7 +64,7 @@ function validateQuestion(question) {
   if (choices.length < 2 || choices.length > 6) errors.choices = "A question must have 2 to 6 answer choices.";
   if (choices.some((choice) => !choice.text?.trim())) errors.choices = "Complete every answer choice.";
   if (choices.filter((choice) => choice.isCorrect).length !== 1) errors.correct = "Select exactly one correct answer.";
-  const normalized = choices.map((choice) => choice.text.trim().toLowerCase());
+  const normalized = choices.map((choice) => (choice.text ?? "").trim().toLowerCase());
   if (new Set(normalized).size !== normalized.length) errors.choices = "Answer choices must be unique.";
   if (!question.difficulty) errors.difficulty = "Select a question difficulty.";
   return errors;
@@ -215,6 +215,10 @@ export default function QuizEditorPage() {
   function handleAddQuestion() {
     if (!quiz?.id) {
       toast.error("Save the quiz details before adding questions.");
+      return;
+    }
+    if (questions.some((item) => String(item.id).startsWith("draft-"))) {
+      toast.error("Save or remove the current question draft before adding another.");
       return;
     }
     const question = makeEmptyQuestion(meta.difficulty, questions.length + 1);
