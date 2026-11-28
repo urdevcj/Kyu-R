@@ -41,7 +41,7 @@ export const SocketEvents = {
   TEAM_SCORE_UPDATE: "team:score_update",
 
   // disconnect / reconnect — client emits
-  RECONNECT_ATTEMPT: "reconnect:attempt",
+  RECONNECT_ATTEMPT: "room:reconnect",
 
   // disconnect / reconnect — server emits
   PLAYER_DISCONNECTED: "room:player_disconnected",
