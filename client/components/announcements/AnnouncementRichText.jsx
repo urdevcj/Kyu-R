@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-const ALLOWED_TAGS = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H2', 'H3', 'A']);
+const ALLOWED_TAGS = new Set(['P', 'DIV', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H2', 'H3', 'A']);
 const BLOCK_TAGS = new Set(['P', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H2', 'H3']);
 
 export function sanitizeAnnouncementHtml(value = '') {
@@ -37,7 +37,7 @@ export function AnnouncementRichText({ html, className = '' }) {
   useEffect(() => {
     if (contentRef.current) contentRef.current.innerHTML = sanitizeAnnouncementHtml(html);
   }, [html]);
-  return <div ref={contentRef} className={`announcement-rich-text ${className}`} />;
+  return <div ref={contentRef} className={`announcement-rich-text whitespace-pre-wrap [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mb-1 [&_h3]:mt-2 [&_h3]:font-bold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--color-brand)] [&_blockquote]:pl-3 [&_blockquote]:italic [&_a]:text-[var(--color-brand)] [&_a]:underline ${className}`} />;
 }
 
 const TOOLS = [
@@ -116,7 +116,7 @@ export function AnnouncementRichTextEditor({ value, onChange, maxLength = 10000 
       </div>
       <div ref={editorRef} contentEditable suppressContentEditableWarning role="textbox" aria-label="Announcement message" aria-multiline="true"
         onInput={handleInput} onBlur={emitChange} data-placeholder="Write your announcement… Use the toolbar to format your message."
-        className="announcement-rich-editor min-h-44 max-h-[520px] overflow-y-auto px-4 py-3 text-sm leading-7 text-[var(--color-text)] outline-none empty:before:pointer-events-none empty:before:text-[var(--color-text-subtle)] empty:before:content-[attr(data-placeholder)]" />
+        className="announcement-rich-editor min-h-44 max-h-[520px] overflow-y-auto whitespace-pre-wrap px-4 py-3 text-sm leading-7 text-[var(--color-text)] outline-none [&_h2]:my-2 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:my-2 [&_h3]:font-semibold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--color-brand)] [&_blockquote]:pl-3 [&_blockquote]:italic empty:before:pointer-events-none empty:before:text-[var(--color-text-subtle)] empty:before:content-[attr(data-placeholder)]" />
       <div className="flex justify-end border-t border-[var(--color-border)] px-3 py-2 text-[11px] text-[var(--color-text-subtle)]">{(value || '').replace(/<[^>]*>/g, ' ').trim().length.toLocaleString()} / {maxLength}</div>
     </div>
   );
