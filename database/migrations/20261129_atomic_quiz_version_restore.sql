@@ -38,6 +38,39 @@ BEGIN
     RAISE EXCEPTION 'The selected quiz version is invalid.';
   END IF;
 
+  -- Never cascade-delete question or choice records already referenced by
+  -- historical game answers. Abort the whole restore instead.
+  IF EXISTS (
+    SELECT 1
+    FROM public.game_answers ga
+    JOIN public.questions q ON q.id = ga.question_id
+    WHERE q.quiz_id = p_quiz_id
+      AND NOT EXISTS (
+        SELECT 1
+        FROM jsonb_array_elements(p_snapshot->'questions') AS snap(question)
+        WHERE (snap.question->>'id')::UUID = q.id
+      )
+  ) THEN
+    RAISE EXCEPTION 'This version cannot be restored because newer questions already have game history.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.game_answers ga
+    JOIN public.questions q ON q.id = ga.question_id
+    WHERE q.quiz_id = p_quiz_id
+      AND ga.selected_choice_id IS NOT NULL
+      AND NOT EXISTS (
+        SELECT 1
+        FROM jsonb_array_elements(p_snapshot->'questions') AS snap(question)
+        CROSS JOIN LATERAL jsonb_array_elements(snap.question->'choices') AS choice(value)
+        WHERE (snap.question->>'id')::UUID = q.id
+          AND (choice.value->>'id')::UUID = ga.selected_choice_id
+      )
+  ) THEN
+    RAISE EXCEPTION 'This version cannot be restored because removed answer choices already have game history.';
+  END IF;
+
   SET CONSTRAINTS questions_quiz_position_unique DEFERRED;
   SET CONSTRAINTS answer_choices_question_position_unique DEFERRED;
 
