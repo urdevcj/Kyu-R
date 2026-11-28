@@ -42,7 +42,8 @@ export async function getPublishedQuizzes(req, res, next) {
       return res.status(400).json({ message: 'Difficulty must be Easy, Medium, Hard, or Expert.' });
     }
 
-    const parsedSubjectId = subjectId === undefined ? undefined : Number(subjectId);
+    const hasSubjectFilter = subjectId !== undefined && String(subjectId).trim() !== '';
+    const parsedSubjectId = hasSubjectFilter ? Number(subjectId) : undefined;
     const parsedLimit = limit === undefined ? 20 : Number(limit);
     const parsedOffset = offset === undefined ? 0 : Number(offset);
     if (
