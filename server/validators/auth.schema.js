@@ -8,10 +8,8 @@ export const registerSchema = z.object({
   displayName: z.string()
     .min(1,  'Display name is required.')
     .max(50, 'Display name cannot exceed 50 characters.'),
-  email:       z.string()
-    .email('A valid email address is required.'),
 }).strict();
 
 export const tokenSchema = z.object({
   token: z.string().min(1, 'Token is required.'),
-}).strict();    
+}).strict();
