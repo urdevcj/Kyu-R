@@ -158,7 +158,7 @@ export async function createRoom(hostId, hostRoles, payload) {
     await redis.incr('rooms:count:teacher');
   }
 
-  return { roomCode, ...roomState };
+  return { id: roomCode, code: roomCode, roomCode, ...roomState };
 }
 
 export async function closeRoom(roomCode, hostId, hostRoles) {
