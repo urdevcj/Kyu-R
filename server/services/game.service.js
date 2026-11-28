@@ -3,7 +3,7 @@ import supabase               from '../config/supabase.js';
 import * as roomService       from './room.service.js';
 import * as scoringService    from './scoring.service.js';
 import * as resultService     from './result.service.js';
-import { getStartTime }       from '../utils/timer.js';
+import { getStartTime, isExpired } from '../utils/timer.js';
 import { AppError }           from '../middleware/errorHandler.js';
 
 export async function startGame(roomCode, hostId, io) {
@@ -109,6 +109,14 @@ export async function submitAnswer(roomCode, userId, questionId, choiceId, io) {
 
   if (!player) {
     throw new AppError('Player not found in this room.', 404);
+  }
+
+  if (room.questionIds?.[room.currentIndex] !== questionId) {
+    throw new AppError('This question is not currently active.', 409);
+  }
+
+  if (isExpired(room.startTime, room.durationMs)) {
+    throw new AppError('The time for this question has expired.', 409);
   }
 
   // Ignore duplicate submissions for the same question.
