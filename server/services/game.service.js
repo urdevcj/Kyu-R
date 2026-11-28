@@ -156,7 +156,8 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
   });
 
   if (isLastQuestion) {
-    await finishNormalPlayer(roomCode, userId, io, updatedRoom);
+    const allFinished = Object.values(updatedRoom.players).every(candidate => candidate.finishedAt != null);
+    if (allFinished) await endGame(roomCode, io);
   } else {
     await sendNormalQuestion(roomCode, userId, nextIndex, io);
   }
@@ -165,14 +166,14 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
 async function finishNormalPlayer(roomCode, userId, io, knownRoom = null) {
   const room = knownRoom ?? await roomService.getRoomState(roomCode);
   const player = room.players[userId];
-  if (!player || player.finishedAt) return;
+  if (!player) return;
 
-  const updatedPlayer = {
+  const updatedPlayer = player.finishedAt ? player : {
     ...player,
     currentQuestionId: null,
     finishedAt: Date.now(),
   };
-  const updatedRoom = await roomService.updateRoomState(roomCode, {
+  const updatedRoom = player.finishedAt ? room : await roomService.updateRoomState(roomCode, {
     players: { ...room.players, [userId]: updatedPlayer },
   });
 
