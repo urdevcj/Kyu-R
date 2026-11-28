@@ -46,6 +46,7 @@ export default function QuestionList({
   onRemove,
   onReorder,
   disabled = false,
+  reorderDisabled = false,
   className,
 }) {
   const isEmpty = !questions || questions.length === 0;
@@ -96,7 +97,7 @@ export default function QuestionList({
                   index={index}
                   total={questions.length}
                   onReorder={onReorder}
-                  disabled={disabled}
+                  disabled={disabled || reorderDisabled}
                 />
 
                 <div className="flex min-w-0 flex-1 items-start gap-2">
