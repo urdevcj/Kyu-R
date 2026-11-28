@@ -168,9 +168,17 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
 
   if (isLastQuestion) {
     const allFinished = Object.values(updatedRoom.players).every(candidate => candidate.finishedAt != null);
-    if (allFinished) await endGame(roomCode, io);
+    if (allFinished) {
+      setTimeout(() => endGame(roomCode, io).catch(() => {}), 1400);
+    } else {
+      playerSocket?.emit('normal:player_finished', { waitingForOthers: true });
+    }
   } else {
-    await sendNormalQuestion(roomCode, userId, nextIndex, io);
+    setTimeout(() => {
+      sendNormalQuestion(roomCode, userId, nextIndex, io).catch(() => {
+        playerSocket?.emit('room:error', { message: 'Unable to load your next question.' });
+      });
+    }, 1400);
   }
 }
 
@@ -266,7 +274,11 @@ export async function endQuestion(roomCode, questionIndex, io) {
     rankings: scoringService.buildFinalRankings(room.players),
   });
 
-  await startQuestion(roomCode, questionIndex + 1, io);
+  setTimeout(() => {
+    startQuestion(roomCode, questionIndex + 1, io).catch(() => {
+      io.to(roomCode).emit('game:error', { message: 'Unable to load the next question.' });
+    });
+  }, 1400);
 }
 
 export async function submitAnswer(roomCode, userId, questionId, choiceId, io) {
