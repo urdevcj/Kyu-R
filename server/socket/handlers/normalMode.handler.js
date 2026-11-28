@@ -80,9 +80,35 @@ export function normalModeHandler(socket, io) {
         finishedAt: isLastQuestion ? Date.now() : null,
       };
 
-      const updatedRoom = await roomService.updateRoomState(roomCode, {
-        players: { ...room.players, [socket.userId]: updatedPlayer },
-      });
+      const updateResult = await roomService.updateRoomPlayer(
+        roomCode,
+        socket.userId,
+        {
+          score: updatedPlayer.score,
+          correctCount: updatedPlayer.correctCount,
+          incorrectCount: updatedPlayer.incorrectCount,
+          answeredQuestions: updatedPlayer.answeredQuestions,
+          submittedAnswers: updatedPlayer.submittedAnswers,
+          correctQuestions: updatedPlayer.correctQuestions,
+          currentQuestionId: null,
+          finishedAt: updatedPlayer.finishedAt,
+        },
+        {
+          expectedQuestionId: questionId,
+          expectedStartTime: player.startTime,
+          rejectIfAnswered: true,
+        }
+      );
+
+      if (!updateResult.ok) {
+        return socket.emit('room:error', {
+          message: updateResult.reason === 'time_expired'
+            ? 'The time for this question has expired.'
+            : 'This answer has already been submitted or the question has changed.',
+        });
+      }
+
+      const updatedRoom = updateResult.room;
 
       io.to(roomCode).emit('game:leaderboard_update', {
         rankings: scoringService.buildFinalRankings(updatedRoom.players),
