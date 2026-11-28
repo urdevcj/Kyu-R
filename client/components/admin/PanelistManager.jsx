@@ -34,7 +34,7 @@ const ADD_ICON = (
   </svg>
 );
 
-function PanelistRow({ panelist, onRemove, removing }) {
+function PanelistRow({ panelist, onRemove, removing, canManage }) {
   const isRemoving = removing === panelist.userId;
 
   return (
@@ -65,7 +65,7 @@ function PanelistRow({ panelist, onRemove, removing }) {
         size="sm"
         onClick={() => onRemove(panelist.userId, panelist.displayName)}
         loading={isRemoving}
-        disabled={!!removing}
+        disabled={!canManage || !!removing}
         className="shrink-0 text-error hover:bg-error/10 hover:text-error dark:hover:bg-error/10"
       >
         Remove
@@ -80,6 +80,7 @@ export default function PanelistManager({
   onPanelistAdded,
   onPanelistRemoved,
   className,
+  canManage = true,
 }) {
   const { addToast } = useToast();
   const { openModal, closeModal } = useModal();
@@ -131,7 +132,7 @@ export default function PanelistManager({
               Panelists
             </span>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              Panelists retain access during Final Defense mode.
+              {canManage ? "Panelists retain access during Final Defense mode." : "Only Developer accounts can manage panelists."}
             </p>
           </div>
 
@@ -141,6 +142,7 @@ export default function PanelistManager({
             size="sm"
             leftIcon={ADD_ICON}
             onClick={() => setSearchOpen(true)}
+            disabled={!canManage}
           >
             Add panelist
           </Button>
@@ -166,6 +168,7 @@ export default function PanelistManager({
                 panelist={panelist}
                 onRemove={handleRemoveRequest}
                 removing={removing}
+                canManage={canManage}
               />
             ))}
           </div>
