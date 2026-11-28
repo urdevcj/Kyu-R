@@ -47,3 +47,15 @@ export function buildFinalRankings(players) {
     .sort((a, b) => b.score - a.score)
     .map((entry, index) => ({ ...entry, rank: index + 1 }));
 }
+export function buildPublicRankings(players) {
+  return Object.entries(players)
+    .map(([userId, player]) => ({
+      userId,
+      score: player.score ?? 0,
+      correctCount: player.correctCount ?? 0,
+      incorrectCount: player.incorrectCount ?? 0,
+      finishedAt: player.finishedAt ?? null,
+    }))
+    .sort((a, b) => b.score - a.score)
+    .map((entry, index) => ({ ...entry, rank: index + 1 }));
+}
