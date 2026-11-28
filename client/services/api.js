@@ -1,11 +1,12 @@
 import { auth } from "../config/firebase";
+import { useAuthStore } from "../store";
 
 function getBaseUrl() {
   const configured = process.env.NEXT_PUBLIC_API_URL;
   if (!configured) {
     throw new Error("Missing NEXT_PUBLIC_API_URL environment variable.");
   }
-  const normalized = configured.replace(/\/+$/, "");
+  const normalized = configured.replace(/\\/+$/, "");
   return normalized.endsWith("/api") ? normalized : `${normalized}/api`;
 }
 
@@ -18,11 +19,18 @@ async function getAuthHeader(token) {
 
   const user = auth.currentUser;
 
-  if (!user) return {};
+  if (user) {
+    const idToken = await user.getIdToken();
+    return { Authorization: `Bearer ${idToken}` };
+  }
 
-  const idToken = await user.getIdToken();
+  const storedToken = useAuthStore.getState().token;
 
-  return { Authorization: `Bearer ${idToken}` };
+  if (storedToken) {
+    return { Authorization: `Bearer ${storedToken}` };
+  }
+
+  throw new Error("You must be signed in to perform this action. Please sign in again.");
 }
 
 async function request(method, path, body, token) {
