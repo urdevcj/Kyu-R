@@ -113,8 +113,8 @@ function ToastItem({ id, type = "info", variant, title, message, duration = 4000
         "pointer-events-auto relative w-full overflow-hidden rounded-2xl",
         "border border-neutral-200/80 bg-white/95 shadow-[0_18px_55px_-18px_rgba(15,23,42,0.35)] backdrop-blur-xl",
         "dark:border-neutral-700/80 dark:bg-neutral-900/95",
-        "transition-all duration-200 ease-out",
-        exiting ? "translate-x-3 scale-[0.98] opacity-0" : "animate-in slide-in-from-top-3 fade-in duration-200"
+        "kyu-toast-item",
+        exiting ? "kyu-toast-exit" : "kyu-toast-enter"
       )}
     >
       <div className="flex items-start gap-3.5 p-4">
