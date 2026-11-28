@@ -95,11 +95,5 @@ export async function updateReportStatus(reportId, status, reviewedBy) {
 }
 
 async function findExistingReport(reporterId, quizId, questionId) {
-  const reports = await reportRepository.findReportsByReporterId(reporterId);
-
-  return reports.find(r =>
-    questionId
-      ? r.question_id === questionId
-      : r.quiz_id === quizId && r.question_id === null
-  ) ?? null;
+  return reportRepository.findExistingReport(reporterId, quizId, questionId);
 }
