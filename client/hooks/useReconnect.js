@@ -68,7 +68,7 @@ export function useReconnect(roomId) {
     ];
 
     return () => cleanups.forEach((cleanup) => cleanup());
-  }, [roomId, user?.uid, subscribe, startQuestion, setMyScore, setRankings, updateMyRank, setPlayers, markPlayerReconnected, toast]);
+  }, [roomId, user?.uid, subscribe, startQuestion, setMyScore, setRankings, updateMyRank, setPlayers, markPlayerReconnected, setWaitingForOthers, toast]);
 
 
 
