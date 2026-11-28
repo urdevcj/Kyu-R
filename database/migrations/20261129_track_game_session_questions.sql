@@ -335,4 +335,61 @@ CREATE TRIGGER answer_choices_preserve_game_history_update
   FOR EACH ROW
   EXECUTE FUNCTION public.prevent_historical_quiz_content_update();
 
+-- Serialize child-row creation and language changes with version snapshots.
+CREATE OR REPLACE FUNCTION public.lock_quiz_parent_before_child_write()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+DECLARE
+  v_question_id UUID;
+  v_quiz_ids UUID[];
+BEGIN
+  IF TG_TABLE_NAME = 'questions' THEN
+    v_quiz_ids := ARRAY[NEW.quiz_id];
+    IF TG_OP = 'UPDATE' AND OLD.quiz_id IS DISTINCT FROM NEW.quiz_id THEN
+      v_quiz_ids := ARRAY[OLD.quiz_id, NEW.quiz_id];
+    END IF;
+  ELSIF TG_TABLE_NAME = 'quiz_languages' THEN
+    v_quiz_ids := ARRAY[COALESCE(NEW.quiz_id, OLD.quiz_id)];
+    IF TG_OP = 'UPDATE' AND OLD.quiz_id IS DISTINCT FROM NEW.quiz_id THEN
+      v_quiz_ids := ARRAY[OLD.quiz_id, NEW.quiz_id];
+    END IF;
+  ELSE
+    v_question_id := COALESCE(NEW.question_id, OLD.question_id);
+    SELECT ARRAY[quiz_id] INTO v_quiz_ids
+    FROM public.questions
+    WHERE id = v_question_id;
+  END IF;
+
+  PERFORM id
+  FROM public.quizzes
+  WHERE id = ANY(v_quiz_ids)
+  ORDER BY id
+  FOR UPDATE;
+
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS questions_lock_quiz_parent_write ON public.questions;
+CREATE TRIGGER questions_lock_quiz_parent_write
+  BEFORE INSERT OR UPDATE ON public.questions
+  FOR EACH ROW
+  EXECUTE FUNCTION public.lock_quiz_parent_before_child_write();
+
+DROP TRIGGER IF EXISTS answer_choices_lock_quiz_parent_write ON public.answer_choices;
+CREATE TRIGGER answer_choices_lock_quiz_parent_write
+  BEFORE INSERT OR UPDATE ON public.answer_choices
+  FOR EACH ROW
+  EXECUTE FUNCTION public.lock_quiz_parent_before_child_write();
+
+DROP TRIGGER IF EXISTS quiz_languages_lock_quiz_parent_write ON public.quiz_languages;
+CREATE TRIGGER quiz_languages_lock_quiz_parent_write
+  BEFORE INSERT OR UPDATE OR DELETE ON public.quiz_languages
+  FOR EACH ROW
+  EXECUTE FUNCTION public.lock_quiz_parent_before_child_write();
+
 NOTIFY pgrst, 'reload schema';
