@@ -452,7 +452,7 @@ RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, pg_temp
-AS $
+AS $$
 DECLARE
   v_status public.quiz_status;
 BEGIN
@@ -471,7 +471,7 @@ BEGIN
 
   DELETE FROM public.quizzes WHERE id = p_quiz_id;
 END;
-$;
+$$;
 
 REVOKE ALL ON FUNCTION public.create_quiz_with_languages(TEXT, SMALLINT, TEXT, TEXT, TEXT, SMALLINT[]) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.update_quiz_with_languages(UUID, JSONB, SMALLINT[]) FROM PUBLIC, anon, authenticated;
