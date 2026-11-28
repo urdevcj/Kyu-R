@@ -85,6 +85,13 @@ BEGIN
     RAISE EXCEPTION 'User does not hold the % role.', p_role;
   END IF;
 
+  IF p_role = 'Teacher' AND EXISTS (
+    SELECT 1 FROM public.user_roles
+    WHERE user_id = p_user_id AND role = 'Panelist'
+  ) THEN
+    RAISE EXCEPTION 'Revoke the Panelist role before removing the Teacher role.';
+  END IF;
+
   IF p_role = 'Student' THEN
     SELECT count(*) INTO v_role_count
     FROM public.user_roles WHERE user_id = p_user_id;
