@@ -1,9 +1,10 @@
+
 import { useEffect } from "react";
-import { useRouter } from "next/router";
 import "../styles/globals.css";
 import "../styles/tokens.css";
 import "../styles/game.css";
 import { useAuth } from "../hooks/useAuth";
+import { useAdminSettings } from "../hooks/useAdminSettings";
 import { useAdminStore, useAuthStore } from "../store";
 import MainLayout from "../layouts/MainLayout";
 import AuthLayout from "../layouts/AuthLayout";
@@ -23,14 +24,15 @@ const LAYOUT_MAP = {
 export default function App({ Component, pageProps }) {
   useAuth();
 
-  const { isAdmin } = useAuthStore();
-  const { settingsLoaded, fetchSettings } = useAdminStore();
+  const isAdmin = useAuthStore((state) => state.isAdmin());
+  const settingsLoaded = useAdminStore((state) => state.settingsLoaded);
+  const { fetchSettings } = useAdminSettings();
 
   useEffect(() => {
-    if (isAdmin() && !settingsLoaded) {
-      fetchSettings().catch(() => {});
+    if (isAdmin && !settingsLoaded) {
+      fetchSettings();
     }
-  }, [isAdmin()]);
+  }, [isAdmin, settingsLoaded, fetchSettings]);
 
   const layoutKey = Component.layout ?? "main";
   const Layout = LAYOUT_MAP[layoutKey] ?? LAYOUT_MAP.main;
