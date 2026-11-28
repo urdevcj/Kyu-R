@@ -2,6 +2,7 @@ import * as roomService    from '../../services/room.service.js';
 import * as scoringService from '../../services/scoring.service.js';
 import * as gameService    from '../../services/game.service.js';
 import { submitAnswerSchema } from '../../validators/answer.schema.js';
+import { isExpired } from '../../utils/timer.js';
 
 export function normalModeHandler(socket, io) {
   socket.on('normal:submit_answer', async (data) => {
@@ -29,6 +30,14 @@ export function normalModeHandler(socket, io) {
 
       if (!player) {
         return socket.emit('room:error', { message: 'Player not found in this room.' });
+      }
+
+      if (room.questionIds?.[room.currentIndex] !== questionId) {
+        return socket.emit('room:error', { message: 'This question is not currently active.' });
+      }
+
+      if (isExpired(room.startTime, room.durationMs)) {
+        return socket.emit('room:error', { message: 'The time for this question has expired.' });
       }
 
       // Ignore duplicate submissions for the same question.
