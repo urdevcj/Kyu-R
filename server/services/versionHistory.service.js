@@ -39,11 +39,8 @@ export async function revertToVersion(quizId, versionId, revertedBy) {
     throw new AppError('Version not found.', 404);
   }
 
-  // Snapshot the current state first, then restore the selected version atomically.
-  await saveVersion(quizId, revertedBy);
-
   try {
-    await versionHistoryRepository.restoreVersionSnapshot(quizId, version.snapshot);
+    await versionHistoryRepository.restoreVersionSnapshot(quizId, version.snapshot, revertedBy);
   } catch (error) {
     if (error?.code === 'P0001') {
       throw new AppError(error.message || 'This quiz version cannot be restored.', 409);
