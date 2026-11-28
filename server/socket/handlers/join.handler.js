@@ -14,14 +14,6 @@ export function joinHandler(socket, io) {
         });
       }
 
-      const playerCount = Object.keys(room.players).length;
-
-      if (playerCount >= room.playerLimit) {
-        return socket.emit('room:error', {
-          message: 'This room is full.',
-        });
-      }
-
       if (room.players[socket.userId]) {
         return socket.emit('room:error', {
           message: 'You are already in this room.',
@@ -33,9 +25,7 @@ export function joinHandler(socket, io) {
         return socket.emit('room:error', { message: 'Your user profile could not be loaded.' });
       }
 
-      const updatedPlayers = {
-        ...room.players,
-        [socket.userId]: {
+      const newPlayer = {
           userId:            socket.userId,
           username:          profile.username,
           displayName:       profile.display_name,
@@ -47,10 +37,20 @@ export function joinHandler(socket, io) {
           correctQuestions:  [],
           isConnected:       true,
           finishedAt:        null,
-        },
       };
 
-      await roomService.updateRoomState(roomCode, { players: updatedPlayers });
+      const joinResult = await roomService.addRoomPlayer(roomCode, socket.userId, newPlayer);
+      if (!joinResult.ok) {
+        const messages = {
+          room_full: 'This room is full.',
+          game_started: 'This room has already started.',
+          already_joined: 'You are already in this room.',
+        };
+        return socket.emit('room:error', {
+          message: messages[joinResult.reason] ?? 'Unable to join this room.',
+        });
+      }
+      const updatedPlayers = joinResult.room.players;
 
       socket.join(roomCode);
       socket.roomCode = roomCode;
