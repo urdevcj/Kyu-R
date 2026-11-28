@@ -111,7 +111,7 @@ export async function addAnnouncementComment(announcementId, role, userId, body)
 
 export async function removeAnnouncementComment(announcementId, commentId, role, userId) {
   await assertPublishedForAudience(announcementId, role);
-  const deleted = await announcementRepository.deleteComment(commentId, userId);
+  const deleted = await announcementRepository.deleteComment(announcementId, commentId, userId);
   if (!deleted) throw new AppError('Comment not found or you cannot delete it.', 404);
 }
 
