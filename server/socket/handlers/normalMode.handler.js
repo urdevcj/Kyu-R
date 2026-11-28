@@ -92,6 +92,10 @@ export function normalModeHandler(socket, io) {
         players: { ...room.players, [socket.userId]: updatedPlayer },
       });
 
+      io.to(roomCode).emit('game:leaderboard_update', {
+        rankings: scoringService.buildFinalRankings(updatedRoom.players),
+      });
+
       socket.emit('normal:answer_result', {
         questionId,
         isCorrect: choice.is_correct,
