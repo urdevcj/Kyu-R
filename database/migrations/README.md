@@ -11,18 +11,18 @@ These SQL files are source-controlled only. Merging or deploying the application
 5. `20261129_anonymize_deleted_accounts.sql` — installs the account-deletion anonymization RPC.
 6. `20261129_restrict_user_email_visibility.sql` — removes direct authenticated reads of other users' private email addresses; public profile fields remain available through the API.
 7. `20261129_protect_game_and_answer_data.sql` — removes direct browser reads of private room codes and published answer keys; safe previews and questions are served by the API.
-15. `20261129_atomic_quiz_ownership_transfer.sql` — installs transactional quiz ownership transfer.
-8. `20261129_serialize_quiz_collaborator_cap.sql` — serializes the per-quiz collaborator limit.
-9. `20261129_atomic_room_caps.sql` — installs atomic room-cap settings updates.
-10. `20261129_fix_game_results_rls.sql` — replaces the recursive participant-read policy with a security-definer check.
-11. `20261129_idempotent_game_finalization.sql` — installs idempotent performance-record finalization.
-12. `20261129_track_game_session_questions.sql` — creates durable session-question ordering, the game-session creation RPC, and historical-content protections. The application now requires this migration to create new rooms.
-13. `20261129_atomic_quiz_version_save.sql` — installs consistent version snapshots.
-14. `20261129_atomic_quiz_version_restore.sql` — installs version restoration and calls the save RPC from step 12, so it must run after that migration.
+8. `20261129_atomic_quiz_ownership_transfer.sql` — installs transactional quiz ownership transfer.
+9. `20261129_serialize_quiz_collaborator_cap.sql` — serializes the per-quiz collaborator limit.
+10. `20261129_atomic_room_caps.sql` — installs atomic room-cap settings updates.
+11. `20261129_fix_game_results_rls.sql` — replaces the recursive participant-read policy with a security-definer check.
+12. `20261129_idempotent_game_finalization.sql` — installs idempotent performance-record finalization.
+13. `20261129_track_game_session_questions.sql` — creates durable session-question ordering, the game-session creation RPC, and historical-content protections. The application now requires this migration to create new rooms.
+14. `20261129_atomic_quiz_version_save.sql` — installs consistent version snapshots.
+15. `20261129_atomic_quiz_version_restore.sql` — installs version restoration and calls the save RPC from step 14, so it must run after that migration.
 
 ## Superseded migration
 
-`20261129_preserve_quiz_game_history.sql` is superseded by step 11, which replaces its deletion guard with the session-question-aware implementation. If it has not already been applied, skip it. If it was applied earlier, step 11 replaces its function and triggers.
+`20261129_preserve_quiz_game_history.sql` is superseded by step 13, which replaces its deletion guard with the session-question-aware implementation. If it has not already been applied, skip it. If it was applied earlier, step 13 replaces its function and triggers.
 
 ## After applying
 
