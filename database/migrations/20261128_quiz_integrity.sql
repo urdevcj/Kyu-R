@@ -105,7 +105,7 @@ BEGIN
 
     IF cardinality(p_language_ids) <> (
       SELECT count(DISTINCT language_id)
-      FROM unnest(p_language_ids) AS language_id
+      FROM unnest(p_language_ids) AS selected(language_id)
     ) THEN
       RAISE EXCEPTION 'Duplicate language IDs are not allowed.';
     END IF;
