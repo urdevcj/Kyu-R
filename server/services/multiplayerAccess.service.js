@@ -10,8 +10,12 @@ export async function assertCanJoinMultiplayer(userId) {
   const highestRole = resolveHighestRole(roles);
 
   const defenseSetting = await adminRepository.findSettingByKey('final_defense_mode');
+  if (typeof defenseSetting.value?.enabled !== 'boolean') {
+    throw new AppError('Final Defense Mode is misconfigured. Please contact an administrator.', 503);
+  }
+
   if (
-    defenseSetting.value?.enabled === true
+    defenseSetting.value.enabled === true
     && highestRole !== Roles.DEVELOPER
     && highestRole !== Roles.RESEARCHER
     && !hasDefenseAccess(roles, true)
@@ -21,6 +25,15 @@ export async function assertCanJoinMultiplayer(userId) {
 
   const scheduledSetting = await adminRepository.findSettingByKey('scheduled_access');
   const scheduled = scheduledSetting.value ?? {};
+  if (typeof scheduled.enabled !== 'boolean') {
+    throw new AppError('Scheduled Access is misconfigured. Please contact an administrator.', 503);
+  }
+  if (
+    scheduled.enabled === true
+    && !['multiplayer', 'platform_wide'].includes(scheduled.scope)
+  ) {
+    throw new AppError('Scheduled Access is misconfigured. Please contact an administrator.', 503);
+  }
   if (
     scheduled.enabled === true
     && (scheduled.scope === 'multiplayer' || scheduled.scope === 'platform_wide')
