@@ -83,35 +83,47 @@ export async function getWeakSubjects(userId) {
 // records stored in Supabase. Falls back to an empty array gracefully
 // so the trend chart never crashes.
 export async function getImprovementTrend(userId, { weeks = 8 } = {}) {
+  const requestedWeeks = Number.parseInt(weeks, 10);
+  const weekCount = Number.isFinite(requestedWeeks)
+    ? Math.min(52, Math.max(1, requestedWeeks))
+    : 8;
   const since = new Date();
-  since.setDate(since.getDate() - Number(weeks) * 7);
+  since.setUTCDate(since.getUTCDate() - weekCount * 7);
 
   const { data, error } = await supabase
-    .from('results')
-    .select('score, total_questions, played_at')
+    .from('game_results')
+    .select('correct_count, incorrect_count, finished_at, created_at')
     .eq('user_id', userId)
-    .gte('played_at', since.toISOString())
-    .order('played_at', { ascending: true });
+    // Use the actual completion timestamp when available. Keep rows with a
+    // recent creation timestamp as a fallback for legacy/incomplete records.
+    .or(`finished_at.gte.${since.toISOString()},created_at.gte.${since.toISOString()}`)
+    .order('created_at', { ascending: true });
 
   if (error) throw error;
-  if (!data || data.length === 0) return [];
+  if (!data?.length) return [];
 
-  // Bucket by ISO week label (e.g. "2026-W47")
-  const buckets = {};
+  const buckets = new Map();
   for (const row of data) {
-    const d    = new Date(row.played_at);
-    const year = d.getFullYear();
-    const week = getISOWeek(d);
-    const key  = `${year}-W${String(week).padStart(2, '0')}`;
-
-    if (!buckets[key]) buckets[key] = { correct: 0, total: 0 };
-    buckets[key].correct += row.score          ?? 0;
-    buckets[key].total   += row.total_questions ?? 0;
+    const date = new Date(row.finished_at || row.created_at);
+    if (Number.isNaN(date.getTime())) continue;
+    const day = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+    const weekday = day.getUTCDay() || 7;
+    day.setUTCDate(day.getUTCDate() + 4 - weekday);
+    const yearStart = new Date(Date.UTC(day.getUTCFullYear(), 0, 1));
+    const week = Math.ceil((((day - yearStart) / 86400000) + 1) / 7);
+    const key = `${day.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
+    const bucket = buckets.get(key) || { correct: 0, total: 0, date: day.toISOString() };
+    const correct = Number(row.correct_count) || 0;
+    const incorrect = Number(row.incorrect_count) || 0;
+    bucket.correct += correct;
+    bucket.total += correct + incorrect;
+    buckets.set(key, bucket);
   }
 
-  return Object.entries(buckets).map(([week, { correct, total }]) => ({
+  return [...buckets.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([week, bucket]) => ({
     week,
-    accuracy: total > 0 ? Math.round((correct / total) * 100) : 0,
+    date: bucket.date,
+    accuracy: bucket.total ? Math.round((bucket.correct / bucket.total) * 100) : 0,
   }));
 }
 

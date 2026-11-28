@@ -2,16 +2,12 @@ import api from "./api";
 
 export async function getReportQueue(params = {}) {
   const query = new URLSearchParams(params).toString();
-  return api.get(`/admin/reports${query ? `?${query}` : ""}`);
+  return api.get(`/reports${query ? `?${query}` : ""}`);
 }
 
 export async function resolveReport(reportId, status = "reviewed") {
-  const payload =
-    typeof status === "string"
-      ? { status }
-      : status ?? { status: "reviewed" };
-
-  return api.patch(`/admin/reports/${reportId}`, payload);
+  const payload = typeof status === "string" ? { status } : status ?? { status: "reviewed" };
+  return api.patch(`/reports/${reportId}/status`, payload);
 }
 
 export async function dismissReport(reportId) {
@@ -19,5 +15,7 @@ export async function dismissReport(reportId) {
 }
 
 export async function reportQuiz({ quizId, reason, details = null }) {
-  return api.post(`/quizzes/${quizId}/reports`, { reason, details });
+  const fullReason = [String(reason ?? "").trim(), String(details ?? "").trim()]
+    .filter(Boolean).join(": ").slice(0, 500);
+  return api.post("/reports", { targetType: "quiz", quizId, reason: fullReason });
 }

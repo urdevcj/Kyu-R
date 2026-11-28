@@ -23,7 +23,8 @@ export async function findReportsByStatus(status) {
       reason,
       status,
       created_at,
-      users!reporter_id ( username, display_name )
+      reporter:users!reports_reporter_id_fkey ( username, display_name, avatar_url ),
+      quiz:quizzes!reports_quiz_id_fkey ( id, title )
     `)
     .eq('status', status)
     .order('created_at', { ascending: true });
@@ -57,7 +58,8 @@ export async function findReportById(reportId) {
       reviewed_by,
       reviewed_at,
       created_at,
-      users!reporter_id ( username, display_name )
+      reporter:users!reports_reporter_id_fkey ( username, display_name, avatar_url ),
+      quiz:quizzes!reports_quiz_id_fkey ( id, title )
     `)
     .eq('id', reportId)
     .single();
@@ -67,17 +69,11 @@ export async function findReportById(reportId) {
 }
 
 export async function updateReportStatus(reportId, status, reviewedBy) {
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('reports')
-    .update({
-      status,
-      reviewed_by: reviewedBy,
-      reviewed_at: new Date().toISOString(),
-    })
-    .eq('id', reportId)
-    .select()
-    .single();
+    .update({ status, reviewed_by: reviewedBy, reviewed_at: new Date().toISOString() })
+    .eq('id', reportId);
 
   if (error) throw error;
-  return data;
+  return findReportById(reportId);
 }

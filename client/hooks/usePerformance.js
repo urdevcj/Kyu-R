@@ -21,7 +21,7 @@ export function usePerformance() {
     setLoading(true);
     try {
       const data = await getMyPerformance();
-      setSummary(data);
+      setSummary(data?.performance ?? data);
     } catch {
       toast.error("Could not load performance summary.");
     } finally {
@@ -32,7 +32,7 @@ export function usePerformance() {
   const fetchSubjectAccuracy = useCallback(async () => {
     try {
       const data = await getMySubjectAccuracy();
-      setSubjectAccuracy(data);
+      setSubjectAccuracy(data?.subjects ?? []);
     } catch {
       toast.error("Could not load subject accuracy.");
     }
@@ -41,7 +41,7 @@ export function usePerformance() {
   const fetchTrend = useCallback(async (params = {}) => {
     try {
       const data = await getMyImprovementTrend(params);
-      setTrend(data);
+      setTrend(data?.trend ?? []);
     } catch {
       toast.error("Could not load improvement trend.");
     }
@@ -50,7 +50,7 @@ export function usePerformance() {
   const fetchWeakTopics = useCallback(async () => {
     try {
       const data = await getMyWeakTopics();
-      setWeakTopics(data);
+      setWeakTopics(data?.topics ?? []);
     } catch {
       toast.error("Could not load weak topics.");
     }
@@ -59,7 +59,7 @@ export function usePerformance() {
   const fetchInsights = useCallback(async () => {
     try {
       const data = await getMyInsights();
-      setInsights(data);
+      setInsights(data?.insights ?? []);
     } catch {
       toast.error("Could not load insights.");
     }
@@ -74,10 +74,10 @@ export function usePerformance() {
         getMyWeakTopics(),
         getMyInsights(),
       ]);
-      setSummary(perfData);
-      setSubjectAccuracy(accuracyData);
-      setWeakTopics(weakData);
-      setInsights(insightData);
+      setSummary(perfData?.performance ?? perfData);
+      setSubjectAccuracy(accuracyData?.subjects ?? []);
+      setWeakTopics(weakData?.topics ?? []);
+      setInsights(insightData?.insights ?? []);
     } catch {
       toast.error("Could not load performance data.");
     } finally {

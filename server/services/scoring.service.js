@@ -43,6 +43,9 @@ export function buildFinalRankings(players) {
       correctCount:  player.correctCount  ?? 0,
       incorrectCount: player.incorrectCount ?? 0,
       finishedAt:    player.finishedAt ?? null,
+      answeredQuestions: player.answeredQuestions ?? [],
+      correctQuestions: player.correctQuestions ?? [],
+      submittedAnswers: player.submittedAnswers ?? {},
     }))
     .sort((a, b) => b.score - a.score)
     .map((entry, index) => ({ ...entry, rank: index + 1 }));

@@ -11,7 +11,7 @@ create table if not exists reports (
   status        report_status not null default 'pending',
   reviewed_by   text          references users(id) on delete set null,
   reviewed_at   timestamptz,
-  created_at    timestamptz   not null default (now() at time zone 'Asia/Manila')
+  created_at    timestamptz   not null default (now())
 );
 
 alter table reports

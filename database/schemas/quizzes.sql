@@ -8,8 +8,8 @@ create table if not exists quizzes (
   description text,
   difficulty  text        not null,
   status      quiz_status not null default 'draft',
-  created_at  timestamptz not null default (now() at time zone 'Asia/Manila'),
-  updated_at  timestamptz not null default (now() at time zone 'Asia/Manila')
+  created_at  timestamptz not null default (now()),
+  updated_at  timestamptz not null default (now())
 );
 
 alter table quizzes

@@ -7,7 +7,7 @@ create table if not exists game_results (
   incorrect_count smallint   not null default 0,
   finish_rank    smallint,
   finished_at    timestamptz,
-  created_at     timestamptz not null default (now() at time zone 'Asia/Manila'),
+  created_at     timestamptz not null default (now()),
   unique (session_id, user_id)
 );
 

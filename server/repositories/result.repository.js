@@ -60,3 +60,22 @@ export async function findResultsByUserId(userId) {
   if (error) throw error;
   return data;
 }
+
+export async function findResultSummaryByRoomCode(roomCode, userId) {
+  const { data, error } = await supabase
+    .from('game_sessions')
+    .select(`id, quiz_id, mode, question_count, game_results ( user_id, correct_count )`)
+    .eq('room_code', roomCode)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const ownResult = (data.game_results ?? []).find((row) => row.user_id === userId);
+  if (!ownResult) return null;
+  return {
+    sessionId: data.id,
+    quizId: data.quiz_id,
+    gameMode: data.mode,
+    totalQuestions: data.question_count,
+    myCorrect: ownResult.correct_count,
+  };
+}

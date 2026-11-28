@@ -1,7 +1,7 @@
 create table if not exists testing_allowlist (
   user_id    text        primary key references users(id) on delete cascade,
   granted_by text        not null references users(id)   on delete restrict,
-  granted_at timestamptz not null default (now() at time zone 'Asia/Manila')
+  granted_at timestamptz not null default (now())
 );
 
 create index testing_allowlist_granted_by_idx on testing_allowlist (granted_by);

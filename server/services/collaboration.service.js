@@ -6,7 +6,8 @@ import { AppError }                 from '../middleware/errorHandler.js';
 import { MAX_COLLABORATORS }        from '../utils/constants.js';
 
 export async function getCollaborators(quizId) {
-  return collaborationRepository.findCollaboratorsByQuizId(quizId);
+  const rows = await collaborationRepository.findCollaboratorsByQuizId(quizId);
+  return rows.map(normalizeCollaborator);
 }
 
 export async function inviteCollaborator(quizId, targetUserId, invitedBy) {
@@ -40,7 +41,8 @@ export async function inviteCollaborator(quizId, targetUserId, invitedBy) {
     );
   }
 
-  return collaborationRepository.addCollaborator(quizId, targetUserId, invitedBy);
+  const row = await collaborationRepository.addCollaborator(quizId, targetUserId, invitedBy);
+  return normalizeCollaborator({ ...row, users: { username: user.username, display_name: user.display_name, avatar_url: user.avatar_url } });
 }
 
 export async function removeCollaborator(quizId, targetUserId) {
@@ -78,4 +80,14 @@ export async function transferOwnership(quizId, newOwnerId, currentOwnerId) {
   await collaborationRepository.removeCollaborator(quizId, newOwnerId);
   await collaborationRepository.transferOwnership(quizId, newOwnerId);
   await collaborationRepository.addCollaborator(quizId, currentOwnerId, newOwnerId);
+}
+function normalizeCollaborator(row) {
+  return {
+    userId: row.user_id,
+    invitedBy: row.invited_by,
+    joinedAt: row.joined_at,
+    username: row.users?.username ?? null,
+    displayName: row.users?.display_name ?? null,
+    avatarUrl: row.users?.avatar_url ?? null,
+  };
 }

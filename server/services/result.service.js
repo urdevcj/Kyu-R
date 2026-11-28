@@ -28,13 +28,34 @@ export async function saveGameResults(roomCode, room) {
   });
 
   await retryWrite(async () => {
+    const answerRows = [];
+    for (const player of rankings) {
+      const submittedAnswers = player.submittedAnswers ?? {};
+      for (const [questionId, choiceId] of Object.entries(submittedAnswers)) {
+        answerRows.push({
+          session_id: sessionRecord.id,
+          user_id: player.userId,
+          question_id: questionId,
+          selected_choice_id: choiceId,
+          is_correct: (player.correctQuestions ?? []).includes(questionId),
+        });
+      }
+    }
+    if (answerRows.length) {
+      const { error } = await supabase.from('game_answers').insert(answerRows);
+      if (error) throw error;
+    }
+  });
+
+  await retryWrite(async () => {
     const historyRows = rankings.map(player => ({
       user_id:    player.userId,
       session_id: sessionRecord.id,
       quiz_id:    room.quizId ?? null,
     }));
 
-    await supabase.from('quiz_history').insert(historyRows);
+    const { error } = await supabase.from('quiz_history').insert(historyRows);
+    if (error) throw error;
   });
 
   await retryWrite(async () => {

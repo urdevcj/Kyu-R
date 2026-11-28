@@ -130,7 +130,11 @@ export async function submitAnswer(roomCode, userId, questionId, choiceId, io) {
   const updatedPlayer = {
     ...player,
     score:            (player.score ?? 0) + points,
+    correctCount: choice.is_correct ? (player.correctCount ?? 0) + 1 : (player.correctCount ?? 0),
+    incorrectCount: choice.is_correct ? (player.incorrectCount ?? 0) : (player.incorrectCount ?? 0) + 1,
     answeredQuestions: [...(player.answeredQuestions ?? []), questionId],
+    correctQuestions: choice.is_correct ? [...(player.correctQuestions ?? []), questionId] : (player.correctQuestions ?? []),
+    submittedAnswers: { ...(player.submittedAnswers ?? {}), [questionId]: choiceId },
   };
 
   await roomService.updateRoomState(roomCode, {

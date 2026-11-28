@@ -2,7 +2,7 @@ create table if not exists admin_settings (
   key         text        primary key,
   value       jsonb       not null,
   updated_by  text        references users(id) on delete set null,
-  updated_at  timestamptz not null default (now() at time zone 'Asia/Manila')
+  updated_at  timestamptz not null default (now())
 );
 
 -- Seed the required settings rows. These are the only rows that will

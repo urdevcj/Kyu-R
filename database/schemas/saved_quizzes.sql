@@ -1,7 +1,7 @@
 create table if not exists saved_quizzes (
   user_id    text        not null references users(id)   on delete cascade,
   quiz_id    uuid        not null references quizzes(id) on delete cascade,
-  saved_at   timestamptz not null default (now() at time zone 'Asia/Manila'),
+  saved_at   timestamptz not null default (now()),
   primary key (user_id, quiz_id)
 );
 

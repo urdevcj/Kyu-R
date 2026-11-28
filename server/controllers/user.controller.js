@@ -1,3 +1,4 @@
+import * as profileService from '../services/profile.service.js';
 import * as userService    from '../services/user.service.js';
 import * as roleRepository from '../repositories/role.repository.js';
 
@@ -67,4 +68,38 @@ export async function getProfile(req, res, next) {
   } catch (error) {
     next(error);
   }
+}
+export async function getQuizHistory(req, res, next) {
+  try {
+    const history = await profileService.getHistory(req.user.uid, req.query);
+    res.status(200).json({ history });
+  } catch (error) { next(error); }
+}
+
+export async function getSavedQuizzes(req, res, next) {
+  try {
+    const quizzes = await profileService.getSavedQuizzes(req.user.uid, req.query);
+    res.status(200).json({ quizzes });
+  } catch (error) { next(error); }
+}
+
+export async function saveQuiz(req, res, next) {
+  try {
+    const saved = await profileService.saveQuiz(req.user.uid, req.params.quizId);
+    res.status(201).json({ saved });
+  } catch (error) { next(error); }
+}
+
+export async function unsaveQuiz(req, res, next) {
+  try {
+    await profileService.unsaveQuiz(req.user.uid, req.params.quizId);
+    res.status(204).send();
+  } catch (error) { next(error); }
+}
+
+export async function checkQuizSaved(req, res, next) {
+  try {
+    const result = await profileService.checkQuizSaved(req.user.uid, req.params.quizId);
+    res.status(200).json(result);
+  } catch (error) { next(error); }
 }

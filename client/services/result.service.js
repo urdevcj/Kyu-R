@@ -9,3 +9,8 @@ export async function getMyResults(params = {}) {
   const query = new URLSearchParams(params).toString();
   return api.get(`/results/me${query ? `?${query}` : ''}`);
 }
+
+export async function getResultsByRoom(roomCode) {
+  const data = await api.get(`/results/room/${encodeURIComponent(roomCode)}`);
+  return data?.result ?? data;
+}

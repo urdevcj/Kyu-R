@@ -22,11 +22,28 @@ export async function submitReport(reporterId, payload) {
 }
 
 export async function getPendingReports() {
-  return reportRepository.findReportsByStatus('pending');
+  return getReportsByStatus('pending');
 }
 
 export async function getReportsByStatus(status) {
-  return reportRepository.findReportsByStatus(status);
+  const reports = await reportRepository.findReportsByStatus(status);
+  return reports.map(normalizeReport);
+}
+
+function normalizeReport(report) {
+  return {
+    id: report.id,
+    reporterId: report.reporter_id,
+    targetType: report.target_type,
+    quizId: report.quiz_id,
+    questionId: report.question_id,
+    reason: report.reason,
+    details: null,
+    status: report.status,
+    createdAt: report.created_at,
+    reporter: report.reporter ? { username: report.reporter.username, displayName: report.reporter.display_name, avatarUrl: report.reporter.avatar_url } : null,
+    quiz: report.quiz ? { id: report.quiz.id, title: report.quiz.title } : null,
+  };
 }
 
 export async function getReportById(reportId) {
@@ -36,7 +53,7 @@ export async function getReportById(reportId) {
     throw new AppError('Report not found.', 404);
   }
 
-  return report;
+  return normalizeReport(report);
 }
 
 export async function getReportsByReporter(reporterId) {
@@ -54,7 +71,7 @@ export async function updateReportStatus(reportId, status, reviewedBy) {
     throw new AppError('This report has already been reviewed.', 409);
   }
 
-  return reportRepository.updateReportStatus(reportId, status, reviewedBy);
+  return normalizeReport(await reportRepository.updateReportStatus(reportId, status, reviewedBy));
 }
 
 async function findExistingReport(reporterId, quizId, questionId) {

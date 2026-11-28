@@ -22,7 +22,7 @@ export function useProfile() {
     setLoading(true);
     try {
       const data = await getMyProfile();
-      setProfile(data);
+      setProfile(data?.user ?? data);
     } catch {
       toast.error("Could not load profile.");
     } finally {
@@ -33,7 +33,7 @@ export function useProfile() {
   const updateProfile = useCallback(async (data) => {
     try {
       const updated = await updateMyProfile(data);
-      setProfile(updated);
+      setProfile(updated?.user ?? updated);
       toast.success("Profile updated.");
       return true;
     } catch (err) {
@@ -46,7 +46,7 @@ export function useProfile() {
     setLoading(true);
     try {
       const data = await getMyQuizHistory(params);
-      setHistory(data);
+      setHistory(data?.history ?? []);
     } catch {
       toast.error("Could not load quiz history.");
     } finally {
@@ -58,7 +58,7 @@ export function useProfile() {
     setLoading(true);
     try {
       const data = await getMySavedQuizzes(params);
-      setSavedQuizzes(data);
+      setSavedQuizzes(data?.quizzes ?? []);
     } catch {
       toast.error("Could not load saved quizzes.");
     } finally {

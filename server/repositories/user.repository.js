@@ -55,3 +55,15 @@ export async function updateUser(userId, updates) {
   if (error) throw error;
   return data;
 }
+export async function searchUsersByUsername(query, limit = 20) {
+  const normalized = String(query ?? '').trim();
+  if (!normalized) return [];
+  const { data, error } = await supabase
+    .from('users')
+    .select('id, username, display_name, avatar_url')
+    .ilike('username', `%${normalized}%`)
+    .order('username', { ascending: true })
+    .limit(Math.min(50, Math.max(1, limit)));
+  if (error) throw error;
+  return data ?? [];
+}

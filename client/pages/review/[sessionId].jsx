@@ -64,7 +64,7 @@ export default function ReviewPage() {
 
       <div className="space-y-4">
         {incorrectQuestions.map((question) => (
-          <ReviewQuestionCard key={question.id} question={question} />
+          <ReviewQuestionCard key={question.id} question={question} submittedChoiceId={question.submittedChoiceId} />
         ))}
       </div>
 

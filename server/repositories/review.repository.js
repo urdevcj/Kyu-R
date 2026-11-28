@@ -1,28 +1,18 @@
 import supabase from '../config/supabase.js';
 
 export async function findReviewDataBySessionId(sessionId, userId) {
-  const { data, error } = await supabase
+  const { data: result, error: resultError } = await supabase
     .from('game_results')
     .select(`
-      id,
-      session_id,
+      session_id, finished_at,
       game_sessions (
-        quiz_id,
-        mode,
+        mode, quiz_id,
         quizzes (
           title,
+          subjects ( name ),
           questions (
-            id,
-            text,
-            explanation,
-            difficulty,
-            position,
-            answer_choices (
-              id,
-              text,
-              is_correct,
-              position
-            )
+            id, text, explanation, difficulty, position,
+            answer_choices ( id, text, is_correct, position )
           )
         )
       )
@@ -30,9 +20,16 @@ export async function findReviewDataBySessionId(sessionId, userId) {
     .eq('session_id', sessionId)
     .eq('user_id', userId)
     .single();
+  if (resultError) throw resultError;
 
-  if (error) throw error;
-  return data;
+  const { data: answers, error: answersError } = await supabase
+    .from('game_answers')
+    .select('question_id, selected_choice_id, is_correct')
+    .eq('session_id', sessionId)
+    .eq('user_id', userId);
+  if (answersError) throw answersError;
+
+  return { ...result, answers: answers ?? [] };
 }
 
 export async function findIncorrectAnswersBySessionId(sessionId, userId) {

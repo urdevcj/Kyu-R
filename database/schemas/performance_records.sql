@@ -5,8 +5,8 @@ create table if not exists performance_records (
   total_answered  integer     not null default 0,
   total_correct   integer     not null default 0,
   total_incorrect integer     not null default 0,
-  last_played_at  timestamptz not null default (now() at time zone 'Asia/Manila'),
-  updated_at      timestamptz not null default (now() at time zone 'Asia/Manila'),
+  last_played_at  timestamptz not null default (now()),
+  updated_at      timestamptz not null default (now()),
   unique (user_id, subject_id)
 );
 

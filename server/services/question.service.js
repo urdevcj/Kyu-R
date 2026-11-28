@@ -4,7 +4,8 @@ import supabase                from '../config/supabase.js';
 import { AppError }            from '../middleware/errorHandler.js';
 
 async function syncAnswerChoices(questionId, choices) {
-  await supabase.from('answer_choices').delete().eq('question_id', questionId);
+  const { error: deleteError } = await supabase.from('answer_choices').delete().eq('question_id', questionId);
+  if (deleteError) throw deleteError;
 
   const { error } = await supabase
     .from('answer_choices')
@@ -58,7 +59,11 @@ export async function updateQuestion(questionId, payload) {
   const mergedQuestion = {
     text:       updates.text       ?? existing.text,
     difficulty: updates.difficulty ?? existing.difficulty,
-    choices:    payload.choices    ?? existing.answer_choices,
+    choices:    payload.choices    ?? existing.answer_choices.map((choice) => ({
+      text: choice.text,
+      isCorrect: choice.is_correct,
+      position: choice.position,
+    })),
   };
 
   const validation = validationService.validateQuestion(mergedQuestion);

@@ -72,6 +72,7 @@ export function normalModeHandler(socket, io) {
         correctCount:      choice.is_correct ? (player.correctCount  ?? 0) + 1 : (player.correctCount  ?? 0),
         incorrectCount:    choice.is_correct ? (player.incorrectCount ?? 0)     : (player.incorrectCount ?? 0) + 1,
         answeredQuestions: [...(player.answeredQuestions ?? []), questionId],
+        submittedAnswers: { ...(player.submittedAnswers ?? {}), [questionId]: choice.id },
         correctQuestions:  choice.is_correct
           ? [...(player.correctQuestions ?? []), questionId]
           : (player.correctQuestions ?? []),

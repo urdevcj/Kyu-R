@@ -10,8 +10,8 @@ create table if not exists users (
   display_name text        not null,
   avatar_url   text,
   bio          text,
-  created_at   timestamptz not null default (now() at time zone 'Asia/Manila'),
-  updated_at   timestamptz not null default (now() at time zone 'Asia/Manila')
+  created_at   timestamptz not null default (now()),
+  updated_at   timestamptz not null default (now())
 );
 
 -- Keeps updated_at current on every row modification.
@@ -20,7 +20,7 @@ returns trigger
 language plpgsql
 as $$
 begin
-  new.updated_at := now() at time zone 'Asia/Manila';
+  new.updated_at := now();
   return new;
 end;
 $$;

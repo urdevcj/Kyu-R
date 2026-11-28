@@ -8,7 +8,19 @@ export async function getProfile(userId) {
     throw new AppError('User not found.', 404);
   }
 
-  return user;
+  return normalizeUser(user);
+}
+
+function normalizeUser(user) {
+  return {
+    id: user.id,
+    email: user.email,
+    username: user.username,
+    displayName: user.display_name,
+    avatarUrl: user.avatar_url,
+    bio: user.bio,
+    createdAt: user.created_at,
+  };
 }
 
 export async function updateProfile(userId, updates) {
@@ -24,7 +36,7 @@ export async function updateProfile(userId, updates) {
   if (updates.bio         !== undefined) dbUpdates.bio          = updates.bio;
   if (updates.avatarUrl   !== undefined) dbUpdates.avatar_url   = updates.avatarUrl;
 
-  return userRepository.updateUser(userId, dbUpdates);
+  return normalizeUser(await userRepository.updateUser(userId, dbUpdates));
 }
 
 export async function changeUsername(userId, newUsername) {
@@ -34,7 +46,7 @@ export async function changeUsername(userId, newUsername) {
     throw new AppError('Username is already taken.', 409);
   }
 
-  return userRepository.updateUser(userId, { username: newUsername });
+  return normalizeUser(await userRepository.updateUser(userId, { username: newUsername }));
 }
 
 export async function getUserPublicProfile(userId) {

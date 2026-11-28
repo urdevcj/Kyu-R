@@ -25,7 +25,8 @@ async function validateSubjectAndLanguages(subjectId, languageIds) {
 }
 
 async function syncLanguageTags(quizId, languageIds) {
-  await supabase.from('quiz_languages').delete().eq('quiz_id', quizId);
+  const { error: deleteError } = await supabase.from('quiz_languages').delete().eq('quiz_id', quizId);
+  if (deleteError) throw deleteError;
 
   if (languageIds.length === 0) return;
 

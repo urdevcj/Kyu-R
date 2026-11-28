@@ -3,7 +3,7 @@ create table if not exists quiz_history (
   user_id    text        not null references users(id) on delete cascade,
   session_id uuid        not null references game_sessions(id) on delete cascade,
   quiz_id    uuid        references quizzes(id) on delete set null,
-  played_at  timestamptz not null default (now() at time zone 'Asia/Manila'),
+  played_at  timestamptz not null default (now()),
   unique (user_id, session_id)
 );
 

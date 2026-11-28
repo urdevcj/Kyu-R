@@ -20,6 +20,7 @@ const REASON_LABELS = {
 const STATUS_CONFIG = {
   pending: { label: "Pending", variant: "warning" },
   reviewed: { label: "Reviewed", variant: "success" },
+  actioned: { label: "Actioned", variant: "success" },
   dismissed: { label: "Dismissed", variant: "default" },
 };
 
@@ -33,7 +34,6 @@ export default function ReportItem({ report, onResolved, className }) {
     quiz,
     reporter,
     reason,
-    details,
     status,
     createdAt,
   } = report;
@@ -138,13 +138,6 @@ export default function ReportItem({ report, onResolved, className }) {
           </span>
         </span>
       </div>
-
-      {/* Details */}
-      {details && (
-        <p className="rounded-lg bg-neutral-50 px-3 py-2.5 text-xs leading-relaxed text-neutral-600 dark:bg-neutral-800/50 dark:text-neutral-300">
-          "{details}"
-        </p>
-      )}
 
       {/* Actions — only for pending reports */}
       {isPending && (

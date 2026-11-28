@@ -19,3 +19,11 @@ export async function getResultsByUser(req, res, next) {
     next(error);
   }
 }
+
+export async function getResultsByRoom(req, res, next) {
+  try {
+    const result = await resultRepository.findResultSummaryByRoomCode(req.params.roomCode, req.user.uid);
+    if (!result) return res.status(404).json({ message: 'Results not found for this room.' });
+    res.status(200).json({ result });
+  } catch (error) { next(error); }
+}

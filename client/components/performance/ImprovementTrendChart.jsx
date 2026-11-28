@@ -23,6 +23,15 @@ function buildAreaPath(points, width, height, padding) {
 }
 
 export default function ImprovementTrendChart({ data, className }) {
+  if (!Array.isArray(data) || data.length === 0) {
+    return (
+      <div className={cn("rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900", className)}>
+        <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Accuracy over time</span>
+        <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Play more quizzes to see your improvement trend.</p>
+      </div>
+    );
+  }
+
   const width = 300;
   const height = 160;
   const padding = { top: 16, right: 12, bottom: 28, left: 32 };

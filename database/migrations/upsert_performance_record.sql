@@ -22,16 +22,18 @@ begin
     p_correct + p_incorrect,
     p_correct,
     p_incorrect,
-    now() at time zone 'Asia/Manila'
+    now()
   )
   on conflict (user_id, subject_id)
   do update set
     total_answered  = performance_records.total_answered  + excluded.total_answered,
     total_correct   = performance_records.total_correct   + excluded.total_correct,
     total_incorrect = performance_records.total_incorrect + excluded.total_incorrect,
-    last_played_at  = now() at time zone 'Asia/Manila';
+    last_played_at  = now();
 end;
 $$;
 
 -- Only the service role can execute this function.
 revoke execute on function upsert_performance_record(text, smallint, integer, integer) from public;
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT EXECUTE ON FUNCTION upsert_performance_record(text, smallint, integer, integer) TO service_role;

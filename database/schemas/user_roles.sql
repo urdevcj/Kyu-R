@@ -1,7 +1,7 @@
 create table if not exists user_roles (
   user_id    text        not null references users(id)  on delete cascade,
   role       text        not null references roles(name) on delete restrict,
-  granted_at timestamptz not null default (now() at time zone 'Asia/Manila'),
+  granted_at timestamptz not null default (now()),
   granted_by text                 references users(id)  on delete set null,
   primary key (user_id, role)
 );

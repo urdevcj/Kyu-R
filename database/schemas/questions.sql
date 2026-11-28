@@ -8,8 +8,8 @@ create table if not exists questions (
   explanation text,
   difficulty  text          not null,
   position    smallint      not null,
-  created_at  timestamptz   not null default (now() at time zone 'Asia/Manila'),
-  updated_at  timestamptz   not null default (now() at time zone 'Asia/Manila')
+  created_at  timestamptz   not null default (now()),
+  updated_at  timestamptz   not null default (now())
 );
 
 alter table questions

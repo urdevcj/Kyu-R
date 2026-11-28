@@ -2,7 +2,7 @@ create table if not exists languages (
   id         smallint    generated always as identity primary key,
   name       text        not null unique,
   is_active  boolean     not null default true,
-  created_at timestamptz not null default (now() at time zone 'Asia/Manila'),
+  created_at timestamptz not null default (now()),
   created_by text        references users(id) on delete set null
 );
 

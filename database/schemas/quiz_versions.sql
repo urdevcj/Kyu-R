@@ -4,7 +4,7 @@ create table if not exists quiz_versions (
   version_num smallint    not null,
   snapshot    jsonb       not null,
   saved_by    text        not null references users(id) on delete restrict,
-  saved_at    timestamptz not null default (now() at time zone 'Asia/Manila'),
+  saved_at    timestamptz not null default (now()),
   unique (quiz_id, version_num)
 );
 

@@ -22,7 +22,7 @@ export default function AdminReportsPage() {
     setLoading(true);
     try {
       const data = await getReportQueue({ status });
-      setReports(data);
+      setReports(data?.reports ?? []);
     } catch {
       toast.error("Could not load reports.");
     } finally {
@@ -58,7 +58,7 @@ export default function AdminReportsPage() {
       />
 
       <div className="flex gap-2">
-        {["pending", "resolved", "dismissed"].map((status) => (
+        {["pending", "reviewed", "dismissed", "actioned"].map((status) => (
           <button
             key={status}
             onClick={() => setFilter(status)}

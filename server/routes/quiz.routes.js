@@ -101,12 +101,12 @@ router.post(
   validateBody(inviteCollaboratorSchema),
   async (req, res, next) => {
     try {
-      await collaborationService.inviteCollaborator(
+      const collaborator = await collaborationService.inviteCollaborator(
         req.params.quizId,
         req.body.userId,
         req.user.uid
       );
-      res.status(201).json({ message: 'Collaborator invited.' });
+      res.status(201).json({ collaborator });
     } catch (error) {
       next(error);
     }

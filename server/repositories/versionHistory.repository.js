@@ -18,12 +18,12 @@ export async function findVersionsByQuizId(quizId) {
   return data;
 }
 
-export async function findVersionByNumber(quizId, versionNum) {
+export async function findVersionById(quizId, versionId) {
   const { data, error } = await supabase
     .from('quiz_versions')
     .select('id, version_num, snapshot, saved_by, saved_at')
     .eq('quiz_id', quizId)
-    .eq('version_num', versionNum)
+    .eq('id', versionId)
     .single();
 
   if (error) throw error;

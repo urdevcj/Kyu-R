@@ -5,6 +5,8 @@ import { soloModeGuard }     from '../middleware/soloModeGuard.js';
 
 const router = Router();
 
+router.get('/room/:roomCode', authenticate, resultController.getResultsByRoom);
+
 router.get(
   '/session/:sessionId',
   authenticate,

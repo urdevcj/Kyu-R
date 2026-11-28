@@ -38,21 +38,33 @@ export async function saveVersion(quizId, savedBy) {
 }
 
 export async function getVersions(quizId) {
-  return versionHistoryRepository.findVersionsByQuizId(quizId);
+  const rows = await versionHistoryRepository.findVersionsByQuizId(quizId);
+  return rows.map((row) => ({
+    id: row.id,
+    versionNum: row.version_num,
+    savedAt: row.saved_at,
+    savedBy: row.users ? { username: row.users.username, displayName: row.users.display_name } : null,
+  }));
 }
 
-export async function getVersion(quizId, versionNum) {
-  const version = await versionHistoryRepository.findVersionByNumber(quizId, versionNum);
+export async function getVersion(quizId, versionId) {
+  const version = await versionHistoryRepository.findVersionById(quizId, versionId);
 
   if (!version) {
     throw new AppError('Version not found.', 404);
   }
 
-  return version;
+  return {
+    id: version.id,
+    versionNum: version.version_num,
+    snapshot: version.snapshot,
+    savedAt: version.saved_at,
+    savedBy: version.saved_by,
+  };
 }
 
-export async function revertToVersion(quizId, versionNum, revertedBy) {
-  const version = await versionHistoryRepository.findVersionByNumber(quizId, versionNum);
+export async function revertToVersion(quizId, versionId, revertedBy) {
+  const version = await versionHistoryRepository.findVersionById(quizId, versionId);
 
   if (!version) {
     throw new AppError('Version not found.', 404);

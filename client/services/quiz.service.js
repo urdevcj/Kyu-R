@@ -1,38 +1,52 @@
 import api from './api';
 
 export async function getPublishedQuizzes(params = {}) {
-  const normalizedParams = { ...params };
-  if (normalizedParams.subject !== undefined && normalizedParams.subjectId === undefined) {
-    normalizedParams.subjectId = normalizedParams.subject;
-    delete normalizedParams.subject;
+  const normalized = { ...params };
+  if (normalized.subject !== undefined && normalized.subjectId === undefined) {
+    normalized.subjectId = normalized.subject;
+    delete normalized.subject;
   }
-  const query = new URLSearchParams(normalizedParams).toString();
-  return api.get(`/quizzes${query ? `?${query}` : ''}`);
+  const page = Math.max(1, Number.parseInt(normalized.page, 10) || 1);
+  const limit = Math.min(100, Math.max(1, Number.parseInt(normalized.limit, 10) || 20));
+  delete normalized.page;
+  normalized.limit = limit;
+  normalized.offset = (page - 1) * limit;
+  const query = new URLSearchParams(normalized).toString();
+  const data = await api.get(`/quizzes${query ? `?${query}` : ''}`);
+  const quizzes = data?.quizzes ?? [];
+  const total = Number(data?.total ?? quizzes.length);
+  return { quizzes, total, hasMore: page * limit < total };
 }
 
 export async function getQuizById(quizId) {
-  return api.get(`/quizzes/${quizId}`);
+  const data = await api.get(`/quizzes/${quizId}`);
+  return data?.quiz ?? data;
 }
 
 export async function getMyQuizzes(params = {}) {
   const query = new URLSearchParams(params).toString();
-  return api.get(`/quizzes/mine${query ? `?${query}` : ''}`);
+  const data = await api.get(`/quizzes/mine${query ? `?${query}` : ''}`);
+  return data?.quizzes ?? [];
 }
 
 export async function createQuiz(data) {
-  return api.post('/quizzes', data);
+  const result = await api.post('/quizzes', data);
+  return result?.quiz ?? result;
 }
 
 export async function updateQuiz(quizId, data) {
-  return api.patch(`/quizzes/${quizId}`, data);
+  const result = await api.patch(`/quizzes/${quizId}`, data);
+  return result?.quiz ?? result;
 }
 
 export async function publishQuiz(quizId) {
-  return api.post(`/quizzes/${quizId}/publish`);
+  const result = await api.post(`/quizzes/${quizId}/publish`);
+  return result?.quiz ?? result;
 }
 
 export async function unpublishQuiz(quizId) {
-  return api.post(`/quizzes/${quizId}/unpublish`);
+  const result = await api.post(`/quizzes/${quizId}/unpublish`);
+  return result?.quiz ?? result;
 }
 
 export async function deleteQuiz(quizId) {

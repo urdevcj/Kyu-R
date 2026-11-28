@@ -42,7 +42,7 @@ export default function ReportQuizModal() {
     try {
       await reportQuiz({
         quizId,
-        reason: selectedReason,
+        reason: REPORT_REASONS.find((item) => item.value === selectedReason)?.label ?? selectedReason,
         details: details.trim() || null,
       });
       setSubmitted(true);

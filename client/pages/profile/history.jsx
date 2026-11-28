@@ -17,7 +17,7 @@ export default function HistoryPage() {
         description="All your past quiz sessions."
       />
 
-      <QuizHistoryList history={history} loading={loading} />
+      <QuizHistoryList sessions={history} loading={loading} />
     </div>
   );
 }

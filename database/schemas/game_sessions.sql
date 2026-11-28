@@ -13,7 +13,7 @@ create table if not exists game_sessions (
   question_count smallint       not null,
   started_at     timestamptz,
   ended_at       timestamptz,
-  created_at     timestamptz    not null default (now() at time zone 'Asia/Manila')
+  created_at     timestamptz    not null default (now())
 );
 
 alter table game_sessions

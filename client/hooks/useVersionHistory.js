@@ -17,7 +17,7 @@ export function useVersionHistory(quizId) {
     setLoading(true);
     try {
       const data = await getVersionHistory(quizId);
-      setVersions(data);
+      setVersions(data?.versions ?? []);
     } catch {
       toast.error("Could not load version history.");
     } finally {
@@ -30,8 +30,8 @@ export function useVersionHistory(quizId) {
       if (!quizId) return null;
       try {
         const data = await getVersionById(quizId, versionId);
-        setSelectedVersion(data);
-        return data;
+        setSelectedVersion(data?.version ?? data);
+        return data?.version ?? data;
       } catch {
         toast.error("Could not load this version.");
         return null;

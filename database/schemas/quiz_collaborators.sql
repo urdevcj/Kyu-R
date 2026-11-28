@@ -2,7 +2,7 @@ create table if not exists quiz_collaborators (
   quiz_id     uuid        not null references quizzes(id) on delete cascade,
   user_id     text        not null references users(id)  on delete cascade,
   invited_by  text        not null references users(id)  on delete restrict,
-  joined_at   timestamptz not null default (now() at time zone 'Asia/Manila'),
+  joined_at   timestamptz not null default (now()),
   primary key (quiz_id, user_id)
 );
 
