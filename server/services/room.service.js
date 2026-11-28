@@ -22,7 +22,7 @@ if redis.call('EXISTS', KEYS[1]) == 1 then
   return cjson.encode({ ok = false, reason = 'active_room' })
 end
 local role = ARGV[1]
-if role == 'student' or role == 'teacher' then
+if role == 'Student' or role == 'Teacher' then
   local count = tonumber(redis.call('GET', KEYS[2]) or '0')
   local cap = tonumber(ARGV[3]) or 0
   if count >= cap then
