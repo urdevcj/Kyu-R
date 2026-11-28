@@ -39,6 +39,10 @@ export function useGame(roomId) {
         setMyScore(score);
       }),
 
+      subscribe(SocketEvents.NORMAL_ANSWER_RESULT, ({ score }) => {
+        setMyScore(score);
+      }),
+
       subscribe(SocketEvents.LEADERBOARD_UPDATE, ({ rankings }) => {
         applyLeaderboardUpdate(rankings, user?.uid);
       }),
