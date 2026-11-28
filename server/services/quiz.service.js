@@ -4,6 +4,39 @@ import * as validationService from './validation.service.js';
 import supabase from '../config/supabase.js';
 import { AppError } from '../middleware/errorHandler.js';
 
+function rethrowQuizDatabaseError(error) {
+  if (error instanceof AppError) throw error;
+
+  if (error?.code === 'P0001') {
+    const status = error.message === 'Quiz not found.' ? 404
+      : error.message?.startsWith('Unpublish the quiz') ? 409
+      : 422;
+    throw new AppError(error.message || 'The quiz operation could not be completed.', status);
+  }
+
+  if (error?.code === '23503') {
+    throw new AppError('The selected subject or language is no longer available.', 422);
+  }
+
+  if (error?.code === '23505') {
+    throw new AppError('A conflicting quiz or language association already exists.', 409);
+  }
+
+  if (error?.code === '23514') {
+    throw new AppError('The quiz data does not satisfy the database constraints.', 422);
+  }
+
+  throw error;
+}
+
+async function runQuizWrite(operation) {
+  try {
+    return await operation();
+  } catch (error) {
+    rethrowQuizDatabaseError(error);
+  }
+}
+
 function normalizeLanguageIds(languageIds) {
   if (!Array.isArray(languageIds) || languageIds.length === 0) {
     throw new AppError('Select at least one language for this quiz.', 422);
@@ -49,14 +82,14 @@ export async function createQuiz(ownerId, payload) {
   const { title, description, subjectId, difficulty, languageIds } = payload;
   const normalizedLanguageIds = await validateSubjectAndLanguages(subjectId, languageIds);
 
-  const quizId = await quizRepository.createQuizWithLanguages({
+  const quizId = await runQuizWrite(() => quizRepository.createQuizWithLanguages({
     owner_id: ownerId,
     subject_id: subjectId,
     title,
     description,
     difficulty,
     language_ids: normalizedLanguageIds,
-  });
+  }));
 
   return {
     id: quizId,
@@ -99,7 +132,7 @@ export async function updateQuiz(quizId, payload) {
     )
     : null;
 
-  await quizRepository.updateQuizWithLanguages(quizId, updates, nextLanguageIds);
+  await runQuizWrite(() => quizRepository.updateQuizWithLanguages(quizId, updates, nextLanguageIds));
 
   return {
     ...existing,
@@ -117,7 +150,7 @@ export async function publishQuiz(quizId) {
   const validationResult = await validationService.validateQuizForPublish(quizId);
   if (!validationResult.valid) throw new AppError(validationResult.errors[0], 422);
 
-  await quizRepository.publishQuizAtomically(quizId);
+  await runQuizWrite(() => quizRepository.publishQuizAtomically(quizId));
   return { ...quiz, status: 'published' };
 }
 
@@ -128,7 +161,7 @@ export async function unpublishQuiz(quizId) {
     throw new AppError('This quiz is not currently published.', 409);
   }
 
-  await quizRepository.updateQuiz(quizId, { status: 'unpublished' });
+  await runQuizWrite(() => quizRepository.updateQuiz(quizId, { status: 'unpublished' }));
   return { ...quiz, status: 'unpublished' };
 }
 
@@ -138,7 +171,7 @@ export async function deleteQuiz(quizId) {
   if (quiz.status === 'published') {
     throw new AppError('Unpublish the quiz before deleting it.', 422);
   }
-  await quizRepository.deleteQuiz(quizId);
+  await runQuizWrite(() => quizRepository.deleteQuiz(quizId));
 }
 
 export async function getQuizById(quizId) {
