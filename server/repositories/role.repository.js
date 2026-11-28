@@ -33,9 +33,12 @@ export async function changeRole(userId, role, action, grantedBy = null) {
 export async function assignRole(userId, role, grantedBy) {
   const { data, error } = await supabase
     .from('user_roles')
-    .insert({ user_id: userId, role, granted_by: grantedBy })
+    .upsert(
+      { user_id: userId, role, granted_by: grantedBy },
+      { onConflict: 'user_id,role', ignoreDuplicates: true }
+    )
     .select()
-    .single();
+    .maybeSingle();
 
   if (error) throw error;
   return data;
