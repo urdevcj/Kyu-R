@@ -11,7 +11,7 @@ export async function recoverActiveGames(io) {
   const [activeResult, startingResult] = await Promise.all([
     supabase
       .from('game_sessions')
-      .select('room_code, status')
+      .select('room_code, status, host_id')
       .eq('status', 'in_progress')
       .order('started_at', { ascending: true })
       .limit(1000),
@@ -38,7 +38,16 @@ export async function recoverActiveGames(io) {
 
     try {
       room = await roomService.getRoomState(roomCode);
-    } catch {
+    } catch (error) {
+      if (error.status === 404) {
+        try {
+          await roomService.abandonMissingRoom(roomCode, session.host_id);
+        } catch (cleanupError) {
+          console.error(`[game-recovery] Could not clean missing room ${roomCode}:`, cleanupError);
+        }
+      } else {
+        console.error(`[game-recovery] Could not read room ${roomCode}:`, error);
+      }
       continue;
     }
 
