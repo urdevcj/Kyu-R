@@ -8,26 +8,28 @@ import {
   updateQuestionSchema,
 } from '../validators/question.schema.js';
 
-const router = Router();
+// Mounted at /api/quizzes/:quizId/questions via quiz.routes.js
+// mergeParams: true lets us read :quizId from the parent router.
+const router = Router({ mergeParams: true });
 
 router.get(
-  '/quiz/:quizId',
+  '/',
   authenticate,
   questionController.getQuestionsByQuizId
+);
+
+router.post(
+  '/',
+  authenticate,
+  quizOwnership,
+  validateBody(createQuestionSchema),
+  questionController.createQuestion
 );
 
 router.get(
   '/:questionId',
   authenticate,
   questionController.getQuestionById
-);
-
-router.post(
-  '/',
-  authenticate,
-  validateBody(createQuestionSchema),
-  quizOwnership,
-  questionController.createQuestion
 );
 
 router.patch(

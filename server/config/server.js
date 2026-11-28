@@ -1,12 +1,11 @@
-import express from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
+import express          from 'express';
+import cors             from 'cors';
+import helmet           from 'helmet';
 import { generalLimiter } from '../middleware/rateLimiter.js';
-import { errorHandler } from '../middleware/errorHandler.js';
+import { errorHandler }   from '../middleware/errorHandler.js';
 import authRoutes        from '../routes/auth.routes.js';
 import userRoutes        from '../routes/user.routes.js';
 import quizRoutes        from '../routes/quiz.routes.js';
-import questionRoutes    from '../routes/question.routes.js';
 import subjectRoutes     from '../routes/subject.routes.js';
 import languageRoutes    from '../routes/language.routes.js';
 import roomRoutes        from '../routes/room.routes.js';
@@ -40,7 +39,6 @@ app.use(cors({
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
-
     return callback(null, false);
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -54,7 +52,6 @@ app.use(generalLimiter);
 app.use('/api/auth',        authRoutes);
 app.use('/api/users',       userRoutes);
 app.use('/api/quizzes',     quizRoutes);
-app.use('/api/questions',   questionRoutes);
 app.use('/api/subjects',    subjectRoutes);
 app.use('/api/languages',   languageRoutes);
 app.use('/api/rooms',       roomRoutes);

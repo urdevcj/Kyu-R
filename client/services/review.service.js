@@ -1,13 +1,7 @@
-import api from "./api";
+import api from './api';
 
+// The server exposes a single review endpoint that returns the full
+// incorrect-answer payload for a session in one response.
 export async function getReviewSession(sessionId) {
   return api.get(`/review/${sessionId}`);
-}
-
-export async function getIncorrectAnswers(sessionId) {
-  return api.get(`/review/${sessionId}/incorrect`);
-}
-
-export async function getQuestionReview(sessionId, questionId) {
-  return api.get(`/review/${sessionId}/questions/${questionId}`);
 }
