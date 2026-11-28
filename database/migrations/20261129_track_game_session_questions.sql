@@ -121,8 +121,12 @@ DECLARE
 BEGIN
   IF TG_TABLE_NAME = 'quizzes' THEN
     v_quiz_id := OLD.id;
-  ELSE
+  ELSIF TG_TABLE_NAME = 'questions' THEN
     v_quiz_id := OLD.quiz_id;
+  ELSE
+    SELECT quiz_id INTO v_quiz_id
+    FROM public.questions
+    WHERE id = OLD.question_id;
   END IF;
 
   SELECT
@@ -145,11 +149,14 @@ BEGIN
       WHERE q.quiz_id = v_quiz_id
     )
     OR CASE
-      WHEN TG_TABLE_NAME = 'questions' THEN EXISTS (
+      WHEN TG_TABLE_NAME IN ('questions', 'answer_choices') THEN EXISTS (
         SELECT 1
         FROM public.game_session_questions gsq
         JOIN public.game_sessions gs ON gs.id = gsq.session_id
-        WHERE gsq.question_id = OLD.id
+        WHERE gsq.question_id = CASE
+          WHEN TG_TABLE_NAME = 'questions' THEN OLD.id
+          ELSE OLD.question_id
+        END
           AND (
             gs.status IN ('waiting', 'in_progress')
             OR EXISTS (
@@ -192,6 +199,12 @@ CREATE TRIGGER quizzes_preserve_game_history
 DROP TRIGGER IF EXISTS questions_preserve_game_history ON public.questions;
 CREATE TRIGGER questions_preserve_game_history
   BEFORE DELETE ON public.questions
+  FOR EACH ROW
+  EXECUTE FUNCTION public.prevent_historical_quiz_content_deletion();
+
+DROP TRIGGER IF EXISTS answer_choices_preserve_game_history ON public.answer_choices;
+CREATE TRIGGER answer_choices_preserve_game_history
+  BEFORE DELETE ON public.answer_choices
   FOR EACH ROW
   EXECUTE FUNCTION public.prevent_historical_quiz_content_deletion();
 
