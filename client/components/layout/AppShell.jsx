@@ -2,7 +2,6 @@ import { useRouter } from "next/router";
 import Sidebar from "./Sidebar";
 import BottomNav from "./BottomNav";
 import TopBar from "./TopBar";
-import GlobalLoadingOverlay from "./GlobalLoadingOverlay";
 import { useAuth } from "../../hooks/useAuth";
 
 export default function AppShell({ children }) {
@@ -20,6 +19,5 @@ export default function AppShell({ children }) {
       <main className="kyu-page-content w-full min-w-0 mx-auto px-4 py-5 sm:px-6 sm:py-7 xl:px-8 2xl:px-10 pb-[calc(var(--nav-height)+env(safe-area-inset-bottom)+1.5rem)] lg:pb-8">{children}</main>
     </div>
     <BottomNav />
-    <GlobalLoadingOverlay />
   </div>;
 }
