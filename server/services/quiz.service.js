@@ -58,9 +58,16 @@ export async function createQuiz(ownerId, payload) {
     language_ids: normalizedLanguageIds,
   });
 
-  const quiz = await quizRepository.findQuizById(quizId);
-  if (!quiz) throw new AppError('The quiz was created but could not be reloaded.', 500);
-  return quiz;
+  return {
+    id: quizId,
+    owner_id: ownerId,
+    subject_id: subjectId,
+    title,
+    description: description ?? null,
+    difficulty,
+    status: 'draft',
+    quiz_languages: normalizedLanguageIds.map((language_id) => ({ language_id })),
+  };
 }
 
 export async function updateQuiz(quizId, payload) {
