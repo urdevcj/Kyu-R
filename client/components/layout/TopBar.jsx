@@ -14,7 +14,6 @@ export default function TopBar() {
   const menuRef = useRef(null);
   const menuButtonRef = useRef(null);
 
-  const pageTitle = getPageTitle(router.pathname);
   const displayName = user?.displayName?.trim() || "Player";
   const initials = displayName
     .split(/\s+/)
@@ -75,14 +74,6 @@ export default function TopBar() {
             Kyu‑R
           </Link>
 
-          {pageTitle && (
-            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-              <span className="h-5 w-px shrink-0 bg-[var(--color-border)]" aria-hidden="true" />
-              <h1 className="truncate font-display text-base font-bold tracking-tight text-[var(--color-text)] sm:text-lg">
-                {pageTitle}
-              </h1>
-            </div>
-          )}
         </div>
 
         <div className="flex shrink-0 items-center">
@@ -216,24 +207,3 @@ function LogoutIcon() {
   return <IconBase><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></IconBase>;
 }
 
-function getPageTitle(pathname) {
-  const titles = {
-    "/dashboard": "Dashboard",
-    "/library": "Quiz Library",
-    "/create": "Create Quiz",
-    "/performance": "Performance",
-    "/profile": "Profile",
-    "/admin": "Admin",
-    "/admin/users": "User Management",
-    "/admin/subjects": "Subjects",
-    "/admin/settings": "Platform Settings",
-    "/admin/reports": "Reports",
-    "/admin/research": "Research",
-  };
-
-  for (const [pattern, title] of Object.entries(titles)) {
-    if (pathname === pattern || pathname.startsWith(pattern + "/")) return title;
-  }
-
-  return null;
-}
