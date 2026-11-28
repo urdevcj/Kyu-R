@@ -1,66 +1,40 @@
 import { useEffect, useState } from "react";
 import PageHeader from "../../components/layout/PageHeader";
 import ResearcherDashboard from "../../components/admin/ResearcherDashboard";
-import {
-  getResearchResults,
-} from "../../services/result.service";
-import { getResearchPerformance, getPlayerPerformance } from "../../services/performance.service";
+import { getResearchSummary, getPlayerPerformance } from "../../services/performance.service";
 import { useUiStore } from "../../store";
 
 export default function AdminResearchPage() {
-  const [results, setResults] = useState(null);
-  const [performance, setPerformance] = useState(null);
+  const [data, setData] = useState(null);
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [playerPerformance, setPlayerPerformance] = useState(null);
   const [loading, setLoading] = useState(false);
   const { toast } = useUiStore();
 
   useEffect(() => {
-    async function load() {
-      setLoading(true);
-      try {
-        const [resultsData, perfData] = await Promise.all([
-          getResearchResults(),
-          getResearchPerformance(),
-        ]);
-        setResults(resultsData);
-        setPerformance(perfData);
-      } catch {
-        toast.error("Could not load research data.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    load();
-  }, []);
+    let active = true;
+    setLoading(true);
+    getResearchSummary()
+      .then((summary) => { if (active) setData(summary); })
+      .catch((error) => { if (active) toast.error(error.message ?? "Could not load research data."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [toast]);
 
   async function handlePlayerSelect(userId) {
     setSelectedPlayer(userId);
     try {
-      const data = await getPlayerPerformance(userId);
-      setPlayerPerformance(data);
-    } catch {
-      toast.error("Could not load player performance.");
+      setPlayerPerformance(await getPlayerPerformance(userId));
+    } catch (error) {
+      toast.error(error.message ?? "Could not load player performance.");
       setPlayerPerformance(null);
     }
   }
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Research Dashboard"
-        description="Aggregated performance data across all participants."
-      />
-
-      <ResearcherDashboard
-        results={results}
-        performance={performance}
-        selectedPlayer={selectedPlayer}
-        playerPerformance={playerPerformance}
-        loading={loading}
-        onPlayerSelect={handlePlayerSelect}
-      />
+      <PageHeader title="Research Dashboard" description="Aggregated performance data across all participants." />
+      <ResearcherDashboard data={data} loading={loading} selectedPlayer={selectedPlayer} playerPerformance={playerPerformance} onPlayerSelect={handlePlayerSelect} />
     </div>
   );
 }

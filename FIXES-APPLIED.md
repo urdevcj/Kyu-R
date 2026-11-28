@@ -1,28 +1,41 @@
-# Kyu-R source audit and patch notes
+# Kyu-R source repair notes
 
-## Applied in this patch
+This package is based on the source ZIP supplied in the conversation and the browser-console errors uploaded on 2026-11-28.
 
-1. Performance trend query now includes results by `finished_at` as well as `created_at`, so the trend window is based on completion timestamps where present while retaining a fallback for legacy rows.
-2. Saved-quiz results now request the related `game_sessions` count and populate `playCount` from the database instead of hard-coding every quiz to zero.
+## Frontend repairs
 
-## Confirmed in the supplied source (already present; retained)
+- Fixed the Profile page's component prop contracts: `ProfileHeader` now receives `user`, `ProfileStats` receives `stats`, and `QuizHistoryList` receives `sessions`.
+- Made `ProfileHeader` null-safe and compatible with the backend's `createdAt` field.
+- Fixed Account Settings to pass the loaded profile as `user`, avoid rendering the form before the profile is loaded, and update username through the dedicated `/users/me/username` endpoint rather than sending an unsupported `username` field to `/users/me`.
+- Removed replacement of the Firebase Auth user object with the backend profile object.
+- Split profile/history/saved-quiz loading states so parallel profile and history requests do not prematurely clear the loading state.
+- Aligned the Admin Settings page and its Room Caps, Scheduled Access, and Final Defense components. Removed duplicate settings PATCH calls and mapped the UI's room-cap fields to the backend's database/API field names.
+- Fixed scheduled-access UI data shape (`enabled`, `scope`, `startTime`, `endTime`) and Philippine-time window checking.
+- Fixed Subjects page/component props and normalized `is_active` to `isActive`; added the activate endpoint helper using the existing PATCH route.
+- Fixed Panelist and Testing Allowlist screens to load their data and handle the backend's `204 No Content` mutation responses.
+- Fixed the Research Dashboard to use a real research-summary API rather than importing nonexistent client service functions.
+- Updated user search to search display names and usernames and include the user's roles for the role-management UI.
+- Verified that all local relative/alias imports in client and server source resolve and that imported named exports are present (static source check).
 
-- Performance endpoints and hooks unwrap their `{ performance }`, `{ subjects }`, `{ trend }`, `{ topics }`, and `{ insights }` response envelopes.
-- Reports use `/api/reports`, the backend's `/status` update route, and the `targetType`/`quizId` payload. Optional details are combined into the persisted `reason` because the supplied `reports` schema has no `details` column.
-- Collaboration hooks unwrap `{ collaborators }` and `{ collaborator }` responses.
-- Version history consistently uses the version UUID (`quiz_versions.id`) rather than the numeric version number.
-- Profile history and saved-quiz endpoints/repository implementations exist in this supplied version.
-- Question updates normalize database `is_correct` into API `isCorrect` before validation.
-- The supplied corrective SQL migration includes the `service_role` RPC grant and changes affected `timestamptz` defaults/triggers to `now()`.
+## Backend repairs
 
-## Validation performed
+- Removed PostgREST's dependency on the missing `quizzes -> quiz_languages -> languages` embedded relationship for quiz detail, published quiz, owner quiz, and saved quiz queries. Language tags are now loaded with separate table queries and attached to quiz records.
+- Made scheduled-access configuration GET read-only and public because the signed-in dashboard needs this non-sensitive setting to display the access window. PATCH remains Developer-only and validated.
+- Normalized scheduled-access values before storing them (`start_time` and `end_time`) so the server-side room guard reads the same shape as the settings API.
+- Added Researcher/Developer-only endpoints for aggregate research data and individual participant performance.
+- Added search role data for users returned by the existing user-search endpoint.
+- Retained `game_results` as the results table; no backend source query should reference a `results` table.
 
-- ZIP integrity checked before extraction.
-- Node syntax check passed for all 111 backend source JavaScript files.
+## Database migration
 
-## Important limitations / deployment steps
+`database/migrations/repair_service_role_permissions.sql` grants the backend's `service_role` access to the public schema's existing tables/sequences and repairs the quiz-language foreign-key metadata if missing. Review and run it in the Supabase SQL Editor using an owner/admin connection. It is not executed by this package.
 
-- This patch has not been connected to or executed against your live Supabase project, Firebase project, Render service, or Vercel deployment. The SQL migration is included for review and manual execution in Supabase SQL Editor.
-- A server syntax check is not a substitute for a Next.js production build. The client dependencies were not included in the upload, so a frontend production build was not run here.
-- The service-role Supabase key bypasses RLS. Keep it only on the backend and ensure every privileged route has server-side authentication/authorization. Never expose it in `client` environment variables.
-- Supabase relationship embeds (including `game_sessions(count)`) depend on the foreign keys being present in the live database. The supplied SQL declares the relevant quiz/session relationship; verify the live schema if the embed reports a relationship error.
+The backend must use the actual Supabase `service_role` secret in `SUPABASE_SERVICE_ROLE_KEY`. Do not expose it in Vercel/client environment variables and do not share it in chat.
+
+## Validation and limitations
+
+- All backend JavaScript files passed `node --check`.
+- A static local-import/export check reported zero unresolved local imports or missing named exports.
+- ZIP integrity is checked after packaging.
+- A Next.js production build was not run because the supplied client folder has no installed dependencies or client lockfile in this runtime. Install dependencies in `client` and run `npm run build` before deploying.
+- No live Supabase, Firebase, Render, or Vercel service was accessed or modified. The uploaded browser logs are evidence of the reported runtime failures, not proof that the live deployment has received these source changes.

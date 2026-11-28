@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { setFinalDefenseMode } from "@/services/admin.service";
 import { useModal } from "@/hooks/useModal";
 import { useToast } from "@/hooks/useToast";
 import { cn } from "@/utils/cn";
@@ -37,9 +36,9 @@ export default function FinalDefenseToggle({
       onConfirm: async () => {
         setLoading(true);
         try {
-          await setFinalDefenseMode(!enabled);
+          const saved = await onToggled(!enabled);
+          if (saved === false) throw new Error("Could not update Final Defense mode.");
           closeModal();
-          onToggled(!enabled);
           addToast({
             variant: turningOn ? "success" : "info",
             message: turningOn

@@ -22,7 +22,9 @@ export default function ProfileHeader({
     avatarUrl,
     bio,
     joinedAt,
-  } = user;
+    createdAt,
+  } = user ?? {};
+  const memberSince = joinedAt ?? createdAt;
 
   const roleConfig = ROLE_CONFIG[highestRole] ?? ROLE_CONFIG.Student;
 
@@ -62,9 +64,9 @@ export default function ProfileHeader({
             @{username ?? "unknown"}
           </span>
 
-          {joinedAt && (
+          {memberSince && (
             <span className="text-xs text-neutral-400 dark:text-neutral-500">
-              Joined {formatRelativeTime(joinedAt)}
+              Joined {formatRelativeTime(memberSince)}
             </span>
           )}
         </div>

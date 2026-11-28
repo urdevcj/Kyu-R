@@ -61,6 +61,94 @@ export async function getAllPerformanceRecords() {
   }));
 }
 
+
+export async function getResearchSummary() {
+  const records = await performanceRepository.findAllPerformanceRecords();
+  const participantIds = new Set();
+  const subjects = new Map();
+  let totalQuestionsAnswered = 0;
+  let totalCorrect = 0;
+
+  for (const record of records ?? []) {
+    participantIds.add(record.user_id);
+    const answered = Number(record.total_answered) || 0;
+    const correct = Number(record.total_correct) || 0;
+    totalQuestionsAnswered += answered;
+    totalCorrect += correct;
+    const key = record.subject_id;
+    const entry = subjects.get(key) ?? {
+      subject: record.subjects?.name ?? 'Unknown',
+      participants: new Set(),
+      answered: 0,
+      correct: 0,
+    };
+    entry.participants.add(record.user_id);
+    entry.answered += answered;
+    entry.correct += correct;
+    subjects.set(key, entry);
+  }
+
+  const { count: totalSessions, error: countError } = await supabase
+    .from('game_sessions')
+    .select('id', { count: 'exact', head: true })
+    .eq('status', 'completed');
+  if (countError) throw countError;
+
+  const { data: recentSessionRows, error: sessionsError } = await supabase
+    .from('game_sessions')
+    .select('id, quiz_id, created_at')
+    .eq('status', 'completed')
+    .order('created_at', { ascending: false })
+    .limit(10);
+  if (sessionsError) throw sessionsError;
+
+  const sessionIds = (recentSessionRows ?? []).map((session) => session.id);
+  const quizIds = [...new Set((recentSessionRows ?? []).map((session) => session.quiz_id).filter(Boolean))];
+  const [{ data: resultRows, error: resultsError }, { data: quizRows, error: quizzesError }] = await Promise.all([
+    sessionIds.length
+      ? supabase.from('game_results').select('session_id, correct_count, incorrect_count, user_id').in('session_id', sessionIds)
+      : Promise.resolve({ data: [], error: null }),
+    quizIds.length
+      ? supabase.from('quizzes').select('id, title').in('id', quizIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (resultsError) throw resultsError;
+  if (quizzesError) throw quizzesError;
+
+  const quizzesById = new Map((quizRows ?? []).map((quiz) => [quiz.id, quiz.title]));
+  const resultsBySession = new Map();
+  for (const result of resultRows ?? []) {
+    if (!resultsBySession.has(result.session_id)) resultsBySession.set(result.session_id, []);
+    resultsBySession.get(result.session_id).push(result);
+  }
+  const recentSessions = (recentSessionRows ?? []).map((session) => {
+    const results = resultsBySession.get(session.id) ?? [];
+    const correct = results.reduce((sum, row) => sum + (Number(row.correct_count) || 0), 0);
+    const total = results.reduce((sum, row) => sum + (Number(row.correct_count) || 0) + (Number(row.incorrect_count) || 0), 0);
+    return {
+      id: session.id,
+      quizTitle: quizzesById.get(session.quiz_id) ?? 'Unknown quiz',
+      playedAt: session.created_at,
+      participantCount: new Set(results.map((row) => row.user_id)).size,
+      averageAccuracy: total ? Math.round((correct / total) * 100) : 0,
+    };
+  });
+
+  return {
+    totalParticipants: participantIds.size,
+    totalSessions: totalSessions ?? 0,
+    averageAccuracy: totalQuestionsAnswered ? Math.round((totalCorrect / totalQuestionsAnswered) * 100) : 0,
+    totalQuestionsAnswered,
+    subjectBreakdown: [...subjects.values()].map((entry) => ({
+      subject: entry.subject,
+      participants: entry.participants.size,
+      averageAccuracy: entry.answered ? Math.round((entry.correct / entry.answered) * 100) : 0,
+    })),
+    recentSessions,
+    dataAsOf: new Date().toISOString(),
+  };
+}
+
 export async function getWeakSubjects(userId) {
   const records = await performanceRepository.findPerformanceByUserId(userId);
 

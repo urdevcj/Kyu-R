@@ -1,4 +1,5 @@
 import * as userRepository from '../repositories/user.repository.js';
+import * as roleRepository from '../repositories/role.repository.js';
 import { AppError }        from '../middleware/errorHandler.js';
 
 export async function getProfile(userId) {
@@ -68,10 +69,11 @@ export async function getUserPublicProfile(userId) {
 
 export async function searchUsers(query) {
   const users = await userRepository.searchUsersByUsername(query);
-  return users.map((u) => ({
-    id:          u.id,
-    username:    u.username,
-    displayName: u.display_name,
-    avatarUrl:   u.avatar_url,
-  }));
+  return Promise.all(users.map(async (user) => ({
+    id: user.id,
+    username: user.username,
+    displayName: user.display_name,
+    avatarUrl: user.avatar_url,
+    roles: await roleRepository.findRoleNamesByUserId(user.id),
+  })));
 }

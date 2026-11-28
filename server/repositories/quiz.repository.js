@@ -1,109 +1,95 @@
 import supabase from '../config/supabase.js';
 
+async function attachLanguageTags(quizzes) {
+  if (!Array.isArray(quizzes) || quizzes.length === 0) return quizzes;
+  const quizIds = quizzes.map((quiz) => quiz.id).filter(Boolean);
+  const { data: links, error: linkError } = await supabase
+    .from('quiz_languages')
+    .select('quiz_id, language_id')
+    .in('quiz_id', quizIds);
+  if (linkError) throw linkError;
+
+  const languageIds = [...new Set((links ?? []).map((link) => link.language_id).filter((id) => id != null))];
+  let languagesById = new Map();
+  if (languageIds.length) {
+    const { data: languages, error: languageError } = await supabase
+      .from('languages')
+      .select('id, name')
+      .in('id', languageIds);
+    if (languageError) throw languageError;
+    languagesById = new Map((languages ?? []).map((language) => [language.id, language]));
+  }
+
+  const linksByQuiz = new Map();
+  for (const link of links ?? []) {
+    const language = languagesById.get(link.language_id);
+    if (!linksByQuiz.has(link.quiz_id)) linksByQuiz.set(link.quiz_id, []);
+    linksByQuiz.get(link.quiz_id).push({ language_id: link.language_id, languages: language ? { name: language.name } : null });
+  }
+  return quizzes.map((quiz) => ({ ...quiz, quiz_languages: linksByQuiz.get(quiz.id) ?? [] }));
+}
+
 export async function findQuizById(quizId) {
   const { data, error } = await supabase
     .from('quizzes')
-    .select(`
-      id,
-      owner_id,
-      subject_id,
-      title,
-      description,
-      difficulty,
-      status,
-      created_at,
-      updated_at,
-      subjects ( name ),
-      quiz_languages ( language_id, languages ( name ) )
-    `)
+    .select('id, owner_id, subject_id, title, description, difficulty, status, created_at, updated_at, subjects ( name )')
     .eq('id', quizId)
-    .single();
-
+    .maybeSingle();
   if (error) throw error;
-  return data;
+  if (!data) return null;
+  return (await attachLanguageTags([data]))[0];
 }
 
 export async function findPublishedQuizzes({ subjectId, difficulty, languageId, search, limit = 20, offset = 0 }) {
   let query = supabase
     .from('quizzes')
-    .select(`
-      id,
-      owner_id,
-      subject_id,
-      title,
-      description,
-      difficulty,
-      created_at,
-      subjects ( name ),
-      quiz_languages ( language_id, languages ( name ) )
-    `, { count: 'exact' })
+    .select('id, owner_id, subject_id, title, description, difficulty, created_at, subjects ( name )', { count: 'exact' })
     .eq('status', 'published')
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
 
-  if (subjectId)   query = query.eq('subject_id', subjectId);
-  if (difficulty)  query = query.eq('difficulty', difficulty);
-  if (search)      query = query.ilike('title', `%${search}%`);
+  if (subjectId) query = query.eq('subject_id', subjectId);
+  if (difficulty) query = query.eq('difficulty', difficulty);
+  if (search) query = query.ilike('title', `%${search}%`);
   if (languageId) {
-    query = query.in('id',
-      supabase.from('quiz_languages').select('quiz_id').eq('language_id', languageId)
-    );
+    const { data: matchingLinks, error: languageError } = await supabase
+      .from('quiz_languages')
+      .select('quiz_id')
+      .eq('language_id', languageId);
+    if (languageError) throw languageError;
+    const matchingIds = [...new Set((matchingLinks ?? []).map((row) => row.quiz_id))];
+    if (!matchingIds.length) return { quizzes: [], total: 0 };
+    query = query.in('id', matchingIds);
   }
 
   const { data, error, count } = await query;
   if (error) throw error;
-  return { quizzes: data, total: count };
+  return { quizzes: await attachLanguageTags(data ?? []), total: count ?? 0 };
 }
 
 export async function findQuizzesByOwner(ownerId) {
   const { data, error } = await supabase
     .from('quizzes')
-    .select(`
-      id,
-      title,
-      description,
-      difficulty,
-      status,
-      created_at,
-      updated_at,
-      subjects ( name ),
-      quiz_languages ( language_id, languages ( name ) )
-    `)
+    .select('id, title, description, difficulty, status, created_at, updated_at, subjects ( name )')
     .eq('owner_id', ownerId)
     .order('updated_at', { ascending: false });
-
   if (error) throw error;
-  return data;
+  return attachLanguageTags(data ?? []);
 }
 
 export async function createQuiz(quiz) {
-  const { data, error } = await supabase
-    .from('quizzes')
-    .insert(quiz)
-    .select()
-    .single();
-
+  const { data, error } = await supabase.from('quizzes').insert(quiz).select().single();
   if (error) throw error;
   return data;
 }
 
 export async function updateQuiz(quizId, updates) {
-  const { data, error } = await supabase
-    .from('quizzes')
-    .update(updates)
-    .eq('id', quizId)
-    .select()
-    .single();
-
+  const { data, error } = await supabase.from('quizzes').update(updates).eq('id', quizId).select().single();
   if (error) throw error;
   return data;
 }
 
 export async function deleteQuiz(quizId) {
-  const { error } = await supabase
-    .from('quizzes')
-    .delete()
-    .eq('id', quizId);
-
+  const { error } = await supabase.from('quizzes').delete().eq('id', quizId);
   if (error) throw error;
 }

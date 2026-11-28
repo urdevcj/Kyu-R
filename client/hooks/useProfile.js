@@ -14,19 +14,22 @@ export function useProfile() {
   const [profile, setProfile] = useState(null);
   const [history, setHistory] = useState([]);
   const [savedQuizzes, setSavedQuizzes] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [savedLoading, setSavedLoading] = useState(false);
+  const loading = profileLoading || historyLoading || savedLoading;
   const { toast } = useUiStore();
   const { user } = useAuthStore();
 
   const fetchProfile = useCallback(async () => {
-    setLoading(true);
+    setProfileLoading(true);
     try {
       const data = await getMyProfile();
       setProfile(data?.user ?? data);
     } catch {
       toast.error("Could not load profile.");
     } finally {
-      setLoading(false);
+      setProfileLoading(false);
     }
   }, []);
 
@@ -43,26 +46,26 @@ export function useProfile() {
   }, []);
 
   const fetchHistory = useCallback(async (params = {}) => {
-    setLoading(true);
+    setHistoryLoading(true);
     try {
       const data = await getMyQuizHistory(params);
       setHistory(data?.history ?? []);
     } catch {
       toast.error("Could not load quiz history.");
     } finally {
-      setLoading(false);
+      setHistoryLoading(false);
     }
   }, []);
 
   const fetchSavedQuizzes = useCallback(async (params = {}) => {
-    setLoading(true);
+    setSavedLoading(true);
     try {
       const data = await getMySavedQuizzes(params);
       setSavedQuizzes(data?.quizzes ?? []);
     } catch {
       toast.error("Could not load saved quizzes.");
     } finally {
-      setLoading(false);
+      setSavedLoading(false);
     }
   }, []);
 

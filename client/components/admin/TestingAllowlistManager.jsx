@@ -143,9 +143,16 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
     setAdding(user.id);
 
     try {
-      const entry = await addToTestingAllowlist(user.id);
+      await addToTestingAllowlist(user.id);
+      const entry = {
+        userId: user.id,
+        username: user.username ?? null,
+        displayName: user.displayName ?? null,
+        avatarUrl: user.avatarUrl ?? null,
+        addedAt: new Date().toISOString(),
+      };
       setAddedIds((prev) => [...prev, user.id]);
-      onAdd(entry);
+      onAdd?.(entry);
       addToast({
         variant: "success",
         message: `${user.displayName ?? "User"} added to the testing allowlist.`,
@@ -294,7 +301,7 @@ export default function TestingAllowlistManager({
         try {
           await removeFromTestingAllowlist(userId);
           closeModal();
-          onEntryRemoved(userId);
+          onEntryRemoved?.(userId);
           addToast({ variant: "info", message: `${displayName ?? "User"} removed from allowlist.` });
         } catch (err) {
           closeModal();

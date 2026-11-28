@@ -1,6 +1,5 @@
 import { useState } from "react";
-import useAuthStore from "@/store/authStore";
-import { updateMyProfile } from "@/services/user.service";
+import { updateMyProfile, changeUsername } from "@/services/user.service";
 import { useToast } from "@/hooks/useToast";
 import { validateDisplayName, validateUsername } from "@/utils/validators";
 import { cn } from "@/utils/cn";
@@ -13,9 +12,9 @@ import ErrorMessage from "@/components/ui/ErrorMessage";
 
 const MAX_BIO_LENGTH = 160;
 
-export default function AccountSettingsForm({ user, className }) {
-  const { setUser } = useAuthStore();
+export default function AccountSettingsForm({ user = {}, className }) {
   const { addToast } = useToast();
+  const [savedUser, setSavedUser] = useState(user ?? {});
 
   const [fields, setFields] = useState({
     displayName: user.displayName ?? "",
@@ -27,9 +26,9 @@ export default function AccountSettingsForm({ user, className }) {
   const [loading, setLoading] = useState(false);
 
   const isDirty =
-    fields.displayName !== (user.displayName ?? "") ||
-    fields.username !== (user.username ?? "") ||
-    fields.bio !== (user.bio ?? "");
+    fields.displayName !== (savedUser.displayName ?? "") ||
+    fields.username !== (savedUser.username ?? "") ||
+    fields.bio !== (savedUser.bio ?? "");
 
   function setField(key, value) {
     setFields((prev) => ({ ...prev, [key]: value }));
@@ -54,13 +53,17 @@ export default function AccountSettingsForm({ user, className }) {
     setLoading(true);
 
     try {
-      const updated = await updateMyProfile({
+      const profileUpdated = await updateMyProfile({
         displayName: fields.displayName.trim(),
-        username: fields.username.trim().toLowerCase(),
         bio: fields.bio.trim(),
       });
-
-      setUser((prev) => ({ ...prev, ...updated }));
+      let usernameUpdated = null;
+      const nextUsername = fields.username.trim().toLowerCase();
+      if (nextUsername !== (savedUser.username ?? "")) {
+        usernameUpdated = await changeUsername(nextUsername);
+      }
+      const updated = { ...(profileUpdated?.user ?? profileUpdated), ...(usernameUpdated?.user ?? usernameUpdated) };
+      setSavedUser((current) => ({ ...current, ...updated }));
       addToast({ variant: "success", message: "Profile updated." });
     } catch (err) {
       // Username taken is the most common server rejection here.
@@ -72,9 +75,9 @@ export default function AccountSettingsForm({ user, className }) {
 
   function handleReset() {
     setFields({
-      displayName: user.displayName ?? "",
-      username: user.username ?? "",
-      bio: user.bio ?? "",
+      displayName: savedUser.displayName ?? "",
+      username: savedUser.username ?? "",
+      bio: savedUser.bio ?? "",
     });
     setErrors({});
     setFormError(null);
@@ -102,8 +105,8 @@ export default function AccountSettingsForm({ user, className }) {
       {/* Avatar preview — display only, upload not yet implemented */}
       <div className="flex items-center gap-4">
         <Avatar
-          src={user.avatarUrl}
-          name={fields.displayName || user.displayName || "?"}
+          src={savedUser.avatarUrl}
+          name={fields.displayName || savedUser.displayName || "?"}
           size="lg"
         />
         <div className="flex flex-col gap-0.5">

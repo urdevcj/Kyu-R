@@ -97,7 +97,7 @@ export default function PanelistManager({
         try {
           await removePanelist(userId);
           closeModal();
-          onPanelistRemoved(userId);
+          onPanelistRemoved?.(userId);
           addToast({
             variant: "info",
             message: `${displayName ?? "Panelist"} removed.`,

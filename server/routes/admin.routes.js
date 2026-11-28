@@ -36,7 +36,6 @@ router.get(
 
 router.get(
   '/settings/scheduled-access',
-  ...requireAdmin,
   adminController.getScheduledAccess
 );
 
@@ -109,7 +108,7 @@ router.post(
 
 router.get(
   '/allowlist',
-  ...requireDeveloper,
+  ...requireAdmin,
   adminController.getAllowlist
 );
 

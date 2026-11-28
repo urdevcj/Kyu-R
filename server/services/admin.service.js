@@ -14,7 +14,13 @@ export async function updateRoomCaps(caps, updatedBy) {
 }
 
 export async function updateScheduledAccess(payload, updatedBy) {
-  return adminRepository.updateSetting('scheduled_access', payload, updatedBy);
+  const value = {
+    enabled: Boolean(payload.enabled),
+    scope: payload.enabled ? payload.scope : null,
+    start_time: payload.enabled ? payload.startTime : null,
+    end_time: payload.enabled ? payload.endTime : null,
+  };
+  return adminRepository.updateSetting('scheduled_access', value, updatedBy);
 }
 
 export async function toggleFinalDefenseMode(enabled, updatedBy) {

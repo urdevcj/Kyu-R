@@ -1,78 +1,113 @@
 import api from './api';
 
-// Role management
-export async function grantRole(userId, role) {
-  return api.post('/admin/users/roles/grant', { userId, role });
+export async function grantRole(userId, role) { return api.post('/admin/users/roles/grant', { userId, role }); }
+export async function revokeRole(userId, role) { return api.post('/admin/users/roles/revoke', { userId, role }); }
+export async function getUserRoles(userId) { return api.get(`/admin/users/${userId}/roles`); }
+
+export async function getSettings() { return api.get('/admin/settings'); }
+
+function normalizeSettingsResponse(response) {
+  const rows = response?.settings ?? [];
+  const values = Object.fromEntries(rows.map((row) => [row.key, row.value]));
+  const scheduled = values.scheduled_access ?? {};
+  return {
+    roomCaps: values.room_caps ? {
+      studentCap: values.room_caps.student ?? values.room_caps.studentCap ?? 5,
+      teacherCap: values.room_caps.teacher ?? values.room_caps.teacherCap ?? 10,
+    } : null,
+    scheduledAccess: {
+      enabled: Boolean(scheduled.enabled),
+      scope: scheduled.scope ?? null,
+      startTime: scheduled.start_time ?? scheduled.startTime ?? null,
+      endTime: scheduled.end_time ?? scheduled.endTime ?? null,
+    },
+    finalDefenseEnabled: Boolean(values.final_defense_mode?.enabled),
+  };
 }
 
-export async function revokeRole(userId, role) {
-  return api.post('/admin/users/roles/revoke', { userId, role });
+export async function getPlatformSettings() {
+  return normalizeSettingsResponse(await getSettings());
 }
 
-export async function getUserRoles(userId) {
-  return api.get(`/admin/users/${userId}/roles`);
-}
-
-// Settings
-export async function getSettings() {
-  return api.get('/admin/settings');
+export async function updatePlatformSettings(data) {
+  const updates = [];
+  if (data?.roomCaps) updates.push(updateRoomCaps(data.roomCaps));
+  if (data?.scheduledAccess) updates.push(updateScheduledAccess(data.scheduledAccess));
+  if (typeof data?.finalDefenseEnabled === 'boolean') updates.push(toggleFinalDefense(data.finalDefenseEnabled));
+  await Promise.all(updates);
+  return getPlatformSettings();
 }
 
 export async function getScheduledAccess() {
-  return api.get('/admin/settings/scheduled-access');
+  const data = await api.get('/admin/settings/scheduled-access');
+  return {
+    enabled: Boolean(data?.enabled),
+    scope: data?.scope ?? null,
+    startTime: data?.start_time ?? data?.startTime ?? null,
+    endTime: data?.end_time ?? data?.endTime ?? null,
+  };
 }
 
 export async function updateScheduledAccess(data) {
-  return api.patch('/admin/settings/scheduled-access', data);
+  const payload = {
+    enabled: Boolean(data?.enabled),
+    scope: data?.scope ?? null,
+    startTime: data?.startTime ?? null,
+    endTime: data?.endTime ?? null,
+  };
+  const result = await api.patch('/admin/settings/scheduled-access', payload);
+  return {
+    enabled: Boolean(result?.enabled),
+    scope: result?.scope ?? null,
+    startTime: result?.start_time ?? result?.startTime ?? null,
+    endTime: result?.end_time ?? result?.endTime ?? null,
+  };
 }
 
-export async function getRoomCaps() {
-  return api.get('/admin/settings');
+export async function getRoomCapSettings() {
+  const settings = await getPlatformSettings();
+  return settings.roomCaps;
 }
-
+export async function getRoomCaps() { return getRoomCapSettings(); }
 export async function updateRoomCaps(data) {
-  return api.patch('/admin/settings/room-caps', data);
+  const payload = {
+    ...(data?.studentCap !== undefined ? { student: data.studentCap } : {}),
+    ...(data?.teacherCap !== undefined ? { teacher: data.teacherCap } : {}),
+    ...(data?.student !== undefined ? { student: data.student } : {}),
+    ...(data?.teacher !== undefined ? { teacher: data.teacher } : {}),
+  };
+  const result = await api.patch('/admin/settings/room-caps', payload);
+  const value = result?.setting?.value ?? result?.setting ?? result;
+  return { studentCap: value?.student ?? value?.studentCap ?? 5, teacherCap: value?.teacher ?? value?.teacherCap ?? 10 };
 }
+export async function updateRoomCapSettings(data) { return updateRoomCaps(data); }
 
-export async function getFinalDefenseStatus() {
-  return api.get('/admin/settings/final-defense-mode');
-}
+export async function getFinalDefenseStatus() { return api.get('/admin/settings/final-defense-mode'); }
+export async function toggleFinalDefense(enabled) { return api.patch('/admin/settings/final-defense-mode', { enabled }); }
+export async function setFinalDefenseMode(enabled) { return toggleFinalDefense(enabled); }
 
-export async function toggleFinalDefense(enabled) {
-  return api.patch('/admin/settings/final-defense-mode', { enabled });
-}
-
-// Convenience aliases used by hooks
-export async function setFinalDefenseMode(enabled) {
-  return toggleFinalDefense(enabled);
-}
-
-export async function updateRoomCapSettings(data) {
-  return updateRoomCaps(data);
-}
-
-// Panelists
 export async function getPanelistList() {
-  return api.get('/admin/panelists');
+  const data = await api.get('/admin/panelists');
+  return (data?.panelists ?? []).map((entry) => ({
+    userId: entry.user_id,
+    username: entry.users?.username ?? null,
+    displayName: entry.users?.display_name ?? null,
+    avatarUrl: entry.users?.avatar_url ?? null,
+    addedAt: entry.granted_at,
+  }));
 }
-
-export async function addPanelist(userId) {
-  return api.post('/admin/panelists/assign', { userId });
-}
-
-export async function removePanelist(userId) {
-  return api.post('/admin/panelists/revoke', { userId });
-}
-
-// Testing allowlist
+export async function addPanelist(userId) { return api.post('/admin/panelists/assign', { userId }); }
+export async function removePanelist(userId) { return api.post('/admin/panelists/revoke', { userId }); }
 export async function getTestingAllowlist() {
-  return api.get('/admin/allowlist');
+  const data = await api.get('/admin/allowlist');
+  return (data?.allowlist ?? []).map((entry) => ({
+    userId: entry.user_id,
+    username: entry.users?.username ?? null,
+    displayName: entry.users?.display_name ?? null,
+    addedAt: entry.granted_at,
+  }));
 }
-
-export async function addToAllowlist(userId) {
-  return api.post('/admin/allowlist/add', { userId });
-}
-
-export async function removeFromAllowlist(userId) {
-  return api.post('/admin/allowlist/remove', { userId });
-}
+export async function addToAllowlist(userId) { return api.post('/admin/allowlist/add', { userId }); }
+export async function removeFromAllowlist(userId) { return api.post('/admin/allowlist/remove', { userId }); }
+export async function addToTestingAllowlist(userId) { return addToAllowlist(userId); }
+export async function removeFromTestingAllowlist(userId) { return removeFromAllowlist(userId); }

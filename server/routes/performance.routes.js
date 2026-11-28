@@ -51,4 +51,18 @@ router.get(
   performanceController.getAllPerformanceRecords
 );
 
+router.get(
+  '/research',
+  authenticate,
+  authorize(Roles.DEVELOPER, Roles.RESEARCHER),
+  performanceController.getResearchSummary
+);
+
+router.get(
+  '/users/:userId',
+  authenticate,
+  authorize(Roles.DEVELOPER, Roles.RESEARCHER),
+  performanceController.getUserPerformance
+);
+
 export default router;

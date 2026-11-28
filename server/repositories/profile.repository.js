@@ -36,11 +36,28 @@ export async function findQuizHistory(userId, limit = 20, offset = 0) {
 export async function findSavedQuizzes(userId, limit = 20, offset = 0) {
   const { data, error } = await supabase
     .from('saved_quizzes')
-    .select(`saved_at, quizzes!inner ( id, owner_id, title, description, difficulty, status, created_at, subjects ( name ), owner:users!quizzes_owner_id_fkey ( display_name, avatar_url ), questions ( count ), game_sessions ( count ), quiz_languages ( language_id, languages ( name ) ) )`)
+    .select(`saved_at, quizzes!inner ( id, owner_id, title, description, difficulty, status, created_at, subjects ( name ), owner:users!quizzes_owner_id_fkey ( display_name, avatar_url ), questions ( count ), game_sessions ( count ) )`)
     .eq('user_id', userId)
     .order('saved_at', { ascending: false })
     .range(offset, offset + limit - 1);
   if (error) throw error;
+  const quizIds = (data ?? []).map((row) => row.quizzes?.id).filter(Boolean);
+  const { data: languageLinks, error: linksError } = quizIds.length
+    ? await supabase.from('quiz_languages').select('quiz_id, language_id').in('quiz_id', quizIds)
+    : { data: [], error: null };
+  if (linksError) throw linksError;
+  const languageIds = [...new Set((languageLinks ?? []).map((row) => row.language_id).filter((id) => id != null))];
+  const { data: languages, error: languagesError } = languageIds.length
+    ? await supabase.from('languages').select('id, name').in('id', languageIds)
+    : { data: [], error: null };
+  if (languagesError) throw languagesError;
+  const languageNames = new Map((languages ?? []).map((language) => [language.id, language.name]));
+  const tagsByQuiz = new Map();
+  for (const link of languageLinks ?? []) {
+    if (!tagsByQuiz.has(link.quiz_id)) tagsByQuiz.set(link.quiz_id, []);
+    const name = languageNames.get(link.language_id);
+    if (name) tagsByQuiz.get(link.quiz_id).push(name);
+  }
   return (data ?? []).map((row) => {
     const quiz = row.quizzes;
     return {
@@ -49,6 +66,7 @@ export async function findSavedQuizzes(userId, limit = 20, offset = 0) {
       description: quiz.description,
       subject: quiz.subjects ? { name: quiz.subjects.name } : null,
       difficulty: quiz.difficulty,
+      languages: tagsByQuiz.get(quiz.id) ?? [],
       questionCount: quiz.questions?.[0]?.count ?? 0,
       playCount: quiz.game_sessions?.[0]?.count ?? 0,
       owner: quiz.owner ? { displayName: quiz.owner.display_name, avatarUrl: quiz.owner.avatar_url } : null,

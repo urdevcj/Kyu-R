@@ -58,12 +58,14 @@ export async function updateUser(userId, updates) {
 export async function searchUsersByUsername(query, limit = 20) {
   const normalized = String(query ?? '').trim();
   if (!normalized) return [];
-  const { data, error } = await supabase
-    .from('users')
-    .select('id, username, display_name, avatar_url')
-    .ilike('username', `%${normalized}%`)
-    .order('username', { ascending: true })
-    .limit(Math.min(50, Math.max(1, limit)));
-  if (error) throw error;
-  return data ?? [];
+  const safePattern = `%${normalized.replace(/[\\%_]/g, '')}%`;
+  const [byUsername, byName] = await Promise.all([
+    supabase.from('users').select('id, username, display_name, avatar_url').ilike('username', safePattern).limit(limit),
+    supabase.from('users').select('id, username, display_name, avatar_url').ilike('display_name', safePattern).limit(limit),
+  ]);
+  if (byUsername.error) throw byUsername.error;
+  if (byName.error) throw byName.error;
+  const unique = new Map();
+  for (const user of [...(byUsername.data ?? []), ...(byName.data ?? [])]) unique.set(user.id, user);
+  return [...unique.values()].sort((a, b) => String(a.username ?? '').localeCompare(String(b.username ?? ''))).slice(0, Math.min(50, Math.max(1, limit)));
 }

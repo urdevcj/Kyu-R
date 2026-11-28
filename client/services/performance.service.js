@@ -26,3 +26,13 @@ export async function getAllPerformanceRecords(params = {}) {
   const query = new URLSearchParams(params).toString();
   return api.get(`/performance/all${query ? `?${query}` : ''}`);
 }
+
+export async function getResearchSummary() {
+  const data = await api.get('/performance/research');
+  return data?.data ?? data;
+}
+
+export async function getPlayerPerformance(userId) {
+  const data = await api.get(`/performance/users/${encodeURIComponent(userId)}`);
+  return data?.performance ?? data;
+}

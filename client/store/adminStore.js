@@ -76,10 +76,22 @@ const useAdminStore = create((set, get) => ({
     const { scheduledAccess } = get();
     if (!scheduledAccess?.enabled) return true;
 
-    const now = new Date();
-    const start = new Date(scheduledAccess.startTime);
-    const end = new Date(scheduledAccess.endTime);
-    return now >= start && now <= end;
+    const startValue = scheduledAccess.start_time ?? scheduledAccess.startTime;
+    const endValue = scheduledAccess.end_time ?? scheduledAccess.endTime;
+    if (!startValue || !endValue) return true;
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Manila",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(new Date());
+    const hour = Number(parts.find((part) => part.type === "hour")?.value);
+    const minute = Number(parts.find((part) => part.type === "minute")?.value);
+    const currentMinutes = hour * 60 + minute;
+    const [startHour, startMinute] = String(startValue).split(":").map(Number);
+    const [endHour, endMinute] = String(endValue).split(":").map(Number);
+    if ([startHour, startMinute, endHour, endMinute].some(Number.isNaN)) return true;
+    return currentMinutes >= startHour * 60 + startMinute && currentMinutes <= endHour * 60 + endMinute;
   },
 
   clear: () =>

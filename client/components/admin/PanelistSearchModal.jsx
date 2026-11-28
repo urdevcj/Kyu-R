@@ -122,9 +122,16 @@ export default function PanelistSearchModal({
     setAdding(user.id);
 
     try {
-      const panelist = await addPanelist(user.id);
+      await addPanelist(user.id);
+      const panelist = {
+        userId: user.id,
+        username: user.username ?? null,
+        displayName: user.displayName ?? null,
+        avatarUrl: user.avatarUrl ?? null,
+        addedAt: new Date().toISOString(),
+      };
       setAddedIds((prev) => [...prev, user.id]);
-      onAdd(panelist);
+      onAdd?.(panelist);
       addToast({
         variant: "success",
         message: `${user.displayName ?? "User"} added as a panelist.`,

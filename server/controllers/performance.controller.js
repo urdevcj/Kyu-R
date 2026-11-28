@@ -73,3 +73,17 @@ export async function getAllPerformanceRecords(req, res, next) {
     next(error);
   }
 }
+
+export async function getResearchSummary(req, res, next) {
+  try {
+    const data = await performanceService.getResearchSummary();
+    res.status(200).json({ data });
+  } catch (error) { next(error); }
+}
+
+export async function getUserPerformance(req, res, next) {
+  try {
+    const performance = await performanceService.getPerformanceByUser(req.params.userId);
+    res.status(200).json({ performance });
+  } catch (error) { next(error); }
+}

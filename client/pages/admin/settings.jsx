@@ -35,7 +35,7 @@ export default function AdminSettingsPage() {
         <h2 className="font-display font-semibold text-base text-[var(--color-text)]">
           Room Caps
         </h2>
-        <RoomCapSettings caps={roomCaps} onSave={saveRoomCaps} />
+        <RoomCapSettings settings={roomCaps} onSettingsUpdated={saveRoomCaps} />
       </section>
 
       <section className="space-y-4">
@@ -43,8 +43,8 @@ export default function AdminSettingsPage() {
           Scheduled Access
         </h2>
         <ScheduledAccessPanel
-          config={scheduledAccess}
-          onSave={saveScheduledAccess}
+          settings={scheduledAccess}
+          onSettingsUpdated={saveScheduledAccess}
         />
       </section>
 
@@ -54,7 +54,7 @@ export default function AdminSettingsPage() {
         </h2>
         <FinalDefenseToggle
           enabled={finalDefenseEnabled}
-          onToggle={setFinalDefense}
+          onToggled={setFinalDefense}
         />
       </section>
     </div>

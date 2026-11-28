@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { updateRoomCapSettings } from "@/services/admin.service";
+import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/useToast";
 import { Roles } from "@/utils/roles";
 import { cn } from "@/utils/cn";
@@ -14,7 +13,7 @@ const CAP_DEFINITIONS = [
       "Maximum number of active rooms hosted by Student accounts simultaneously.",
     key: "studentCap",
     min: 1,
-    max: 100,
+    max: 50,
   },
   {
     role: Roles.TEACHER,
@@ -23,7 +22,7 @@ const CAP_DEFINITIONS = [
       "Maximum number of active rooms hosted by Teacher accounts simultaneously.",
     key: "teacherCap",
     min: 1,
-    max: 500,
+    max: 50,
   },
 ];
 
@@ -133,6 +132,10 @@ export default function RoomCapSettings({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  useEffect(() => {
+    setCaps({ studentCap: settings?.studentCap ?? 5, teacherCap: settings?.teacherCap ?? 10 });
+  }, [settings?.studentCap, settings?.teacherCap]);
+
   const isDirty =
     caps.studentCap !== (settings?.studentCap ?? 5) ||
     caps.teacherCap !== (settings?.teacherCap ?? 10);
@@ -149,8 +152,8 @@ export default function RoomCapSettings({
     setLoading(true);
 
     try {
-      await updateRoomCapSettings(caps);
-      onSettingsUpdated(caps);
+      const saved = await onSettingsUpdated(caps);
+      if (saved === false) throw new Error("Could not update room caps.");
       addToast({ variant: "success", message: "Room caps updated." });
     } catch (err) {
       setError(err.message ?? "Failed to save room caps. Please try again.");

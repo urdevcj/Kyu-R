@@ -28,7 +28,10 @@ export async function updateSubject(subjectId, updates) {
     throw new AppError('Subject not found.', 404);
   }
 
-  return subjectRepository.updateSubject(subjectId, updates);
+  const dbUpdates = {};
+  if (updates.name !== undefined) dbUpdates.name = updates.name;
+  if (updates.isActive !== undefined) dbUpdates.is_active = updates.isActive;
+  return subjectRepository.updateSubject(subjectId, dbUpdates);
 }
 
 export async function deactivateSubject(subjectId) {
