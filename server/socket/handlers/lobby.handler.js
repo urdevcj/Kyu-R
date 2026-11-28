@@ -65,6 +65,17 @@ export function lobbyHandler(socket, io) {
 
       await roomService.updateRoomState(roomCode, { players: updatedPlayers });
 
+      const roomSockets = await io.in(roomCode).fetchSockets();
+      for (const roomSocket of roomSockets) {
+        if (roomSocket.userId !== userId) continue;
+
+        roomSocket.leave(roomCode);
+        roomSocket.roomCode = null;
+        roomSocket.emit('room:error', {
+          message: 'You were removed from this room by the host.',
+        });
+      }
+
       io.to(roomCode).emit('lobby:player_kicked', { userId });
     } catch {
       socket.emit('room:error', { message: 'Failed to kick player.' });
