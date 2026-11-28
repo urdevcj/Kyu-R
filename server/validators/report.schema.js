@@ -10,11 +10,10 @@ export const createReportSchema = z.object({
     .min(10,  'Reason must be at least 10 characters.')
     .max(500, 'Reason cannot exceed 500 characters.'),
 }).strict().refine(
-  data => {
-    if (data.targetType === 'question') return data.questionId !== undefined;
-    return true;
-  },
-  { message: 'Question ID is required when reporting a question.' }
+  data => data.targetType === 'question'
+    ? data.questionId !== undefined
+    : data.questionId === undefined,
+  { message: 'Provide a question ID only when reporting a question.' }
 );
 
 export const updateReportStatusSchema = z.object({
