@@ -7,8 +7,7 @@ import { AppError }           from '../middleware/errorHandler.js';
 import { retryWrite }         from '../utils/retryWrite.js';
 
 export async function recoverActiveGames(io) {
-  const recoveryCutoff = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  const [activeResult, startingResult] = await Promise.all([
+  const [activeResult, waitingResult, completedResult] = await Promise.all([
     supabase
       .from('game_sessions')
       .select('room_code, status, host_id')
@@ -19,16 +18,22 @@ export async function recoverActiveGames(io) {
       .from('game_sessions')
       .select('room_code, status, host_id')
       .eq('status', 'waiting')
-      .gte('created_at', recoveryCutoff)
-      .order('created_at', { ascending: false })
+      .order('created_at', { ascending: true })
+      .limit(1000),
+    supabase
+      .from('game_sessions')
+      .select('room_code, status, host_id')
+      .eq('status', 'completed')
+      .order('ended_at', { ascending: false })
       .limit(1000),
   ]);
 
   if (activeResult.error) throw activeResult.error;
-  if (startingResult.error) throw startingResult.error;
+  if (waitingResult.error) throw waitingResult.error;
+  if (completedResult.error) throw completedResult.error;
 
   const sessionsByCode = new Map();
-  for (const session of [...(activeResult.data ?? []), ...(startingResult.data ?? [])]) {
+  for (const session of [...(activeResult.data ?? []), ...(waitingResult.data ?? []), ...(completedResult.data ?? [])]) {
     sessionsByCode.set(session.room_code, session);
   }
 
@@ -70,6 +75,14 @@ export async function recoverActiveGames(io) {
     if (room.status !== 'in_progress') continue;
 
     if (room.mode === 'normal') {
+      const normalPlayers = Object.values(room.players ?? {});
+      if (normalPlayers.length && normalPlayers.every(player => player.finishedAt != null)) {
+        endGame(roomCode, io).catch(error => {
+          console.error(`[game-recovery] Normal finalization failed for ${roomCode}:`, error);
+        });
+        continue;
+      }
+
       for (const [userId, player] of Object.entries(room.players ?? {})) {
         if (player.finishedAt != null) continue;
 
@@ -340,6 +353,7 @@ async function finishNormalPlayer(roomCode, userId, io, knownRoom = null) {
 
 export async function startQuestion(roomCode, questionIndex, io) {
   const room = await roomService.getRoomState(roomCode);
+  if (room.status !== 'in_progress') return;
 
   if (questionIndex >= room.questionIds.length) {
     await endGame(roomCode, io);
@@ -364,11 +378,12 @@ export async function startQuestion(roomCode, questionIndex, io) {
   const startTime    = getStartTime();
   const durationMs   = question.timer_ms ?? 30_000;
 
-  await roomService.updateRoomState(roomCode, {
+  const activation = await roomService.setActiveQuestion(roomCode, {
     currentIndex: questionIndex,
     startTime,
     durationMs,
   });
+  if (!activation.ok) return;
 
   // is_correct is stripped before sending — clients never see the answer.
   io.to(roomCode).emit('game:question_start', {
@@ -388,8 +403,8 @@ export async function startQuestion(roomCode, questionIndex, io) {
 export async function endQuestion(roomCode, questionIndex, io) {
   const room = await roomService.getRoomState(roomCode);
 
-  // Guard against double-firing if the question already progressed.
-  if (room.currentIndex !== questionIndex) return;
+  // Guard against stale timers and finalization races.
+  if (room.status !== 'in_progress' || room.currentIndex !== questionIndex) return;
 
   const questionId = room.questionIds[questionIndex];
 
