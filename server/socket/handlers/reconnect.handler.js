@@ -23,12 +23,15 @@ export function reconnectHandler(socket, io) {
         return socket.emit('room:error', { message: 'This session has already ended.' });
       }
 
-      const updatedPlayers = {
-        ...room.players,
-        [socket.userId]: { ...player, isConnected: true },
-      };
-
-      await roomService.updateRoomState(roomCode, { players: updatedPlayers });
+      const reconnectUpdate = await roomService.updateRoomPlayer(
+        roomCode,
+        socket.userId,
+        { isConnected: true }
+      );
+      if (!reconnectUpdate.ok) {
+        return socket.emit('room:error', { message: 'Your room membership has expired.' });
+      }
+      const updatedPlayers = reconnectUpdate.room.players;
 
       socket.join(roomCode);
       socket.roomCode = roomCode;
