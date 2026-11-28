@@ -449,18 +449,15 @@ export async function createRoom(hostId, hostRoles, payload) {
   }
 
   try {
-    const { error } = await supabase
-      .from('game_sessions')
-      .insert({
-        room_code: roomCode,
-        host_id: hostId,
-        quiz_id: roomState.quizId,
-        mode: roomState.mode,
-        status: 'waiting',
-        is_public: roomState.isPublic,
-        player_limit: roomState.playerLimit,
-        question_count: roomState.questionIds.length,
-      });
+    const { error } = await supabase.rpc('create_game_session_with_questions', {
+      p_room_code: roomCode,
+      p_host_id: hostId,
+      p_quiz_id: roomState.quizId,
+      p_mode: roomState.mode,
+      p_is_public: roomState.isPublic,
+      p_player_limit: roomState.playerLimit,
+      p_question_ids: roomState.questionIds,
+    });
 
     if (error) throw error;
   } catch (error) {
