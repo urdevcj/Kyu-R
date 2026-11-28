@@ -14,6 +14,7 @@ export function useRoom(roomId) {
     markPlayerReconnected,
     setLocked,
     setIsHost,
+    updateRoomSettings,
     clear,
   } = useRoomStore();
   const { toast } = useUiStore();
@@ -33,6 +34,8 @@ export function useRoom(roomId) {
         setPlayers(data.players);
         setIsHost(data.isHost);
       }),
+
+      subscribe(SocketEvents.LOBBY_SETTINGS_UPDATED, updateRoomSettings),
 
       subscribe(SocketEvents.PLAYER_JOINED, (player) => {
         addPlayer(player);
