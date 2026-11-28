@@ -1,18 +1,29 @@
 import api from './api';
 
 function normalizeSubject(subject) {
-  if (!subject) return subject;
-  return { ...subject, isActive: subject.isActive ?? subject.is_active ?? false };
+  if (!subject || typeof subject !== 'object') return null;
+  return {
+    ...subject,
+    id: subject.id,
+    name: typeof subject.name === 'string' ? subject.name.trim() : '',
+    isActive: subject.isActive ?? subject.is_active ?? false,
+  };
+}
+
+function normalizeSubjectList(data) {
+  const subjects = Array.isArray(data) ? data : data?.subjects;
+  if (!Array.isArray(subjects)) return [];
+  return subjects.map(normalizeSubject).filter((subject) => subject && subject.id != null && subject.name);
 }
 
 export async function getActiveSubjects() {
   const data = await api.get('/subjects/active');
-  return (data?.subjects ?? []).map(normalizeSubject);
+  return normalizeSubjectList(data);
 }
 
 export async function getAllSubjects() {
   const data = await api.get('/subjects');
-  return (data?.subjects ?? []).map(normalizeSubject);
+  return normalizeSubjectList(data);
 }
 
 export async function createSubject(data) {

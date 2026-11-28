@@ -1,11 +1,16 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import PageHeader from "../../components/layout/PageHeader";
 import QuizGrid from "../../components/quiz/QuizGrid";
 import QuizFilters from "../../components/quiz/QuizFilters";
 import QuizSearchBar from "../../components/quiz/QuizSearchBar";
 import { useQuizLibrary } from "../../hooks/useQuizLibrary";
+import { getActiveSubjects } from "../../services/subject.service";
+import { useUiStore } from "../../store";
 
 export default function LibraryPage() {
+  const [subjects, setSubjects] = useState([]);
+  const [subjectsLoading, setSubjectsLoading] = useState(true);
+  const { toast } = useUiStore();
   const {
     quizzes,
     loading,
@@ -19,7 +24,28 @@ export default function LibraryPage() {
   } = useQuizLibrary();
 
   useEffect(() => {
-    fetchQuizzes({ page: 1 });
+    let active = true;
+
+    async function loadLibraryData() {
+      fetchQuizzes({ page: 1 });
+      setSubjectsLoading(true);
+      try {
+        const result = await getActiveSubjects();
+        if (active) {
+          setSubjects(Array.isArray(result) ? result : []);
+        }
+      } catch (error) {
+        if (active) {
+          setSubjects([]);
+          toast?.error?.(error?.message || "Could not load subjects.");
+        }
+      } finally {
+        if (active) setSubjectsLoading(false);
+      }
+    }
+
+    loadLibraryData();
+    return () => { active = false; };
   }, []);
 
   return (
@@ -39,6 +65,8 @@ export default function LibraryPage() {
         </div>
         <QuizFilters
           filters={filters}
+          subjects={subjects}
+          loading={subjectsLoading || loading}
           onFilter={applyFilter}
           onReset={resetFilters}
         />

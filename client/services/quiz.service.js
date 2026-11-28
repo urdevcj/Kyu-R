@@ -13,7 +13,18 @@ export async function getPublishedQuizzes(params = {}) {
   normalized.offset = (page - 1) * limit;
   const query = new URLSearchParams(normalized).toString();
   const data = await api.get(`/quizzes${query ? `?${query}` : ''}`);
-  const quizzes = Array.isArray(data?.quizzes) ? data.quizzes : [];
+  const quizzes = (Array.isArray(data?.quizzes) ? data.quizzes : []).map((quiz) => ({
+    ...quiz,
+    difficulty: typeof quiz?.difficulty === 'string' ? quiz.difficulty.toLowerCase() : quiz?.difficulty,
+    subject: typeof quiz?.subject === 'string'
+      ? quiz.subject
+      : quiz?.subject?.name ?? quiz?.subjects?.name ?? 'Unknown Subject',
+    questionCount: Number(quiz?.questionCount ?? quiz?.question_count ?? 0),
+    playCount: Number(quiz?.playCount ?? quiz?.play_count ?? 0),
+    createdAt: quiz?.createdAt ?? quiz?.created_at ?? null,
+    updatedAt: quiz?.updatedAt ?? quiz?.updated_at ?? null,
+    owner: quiz?.owner ?? null,
+  }));
   const total = Number(data?.total ?? quizzes.length);
   return { quizzes, total, hasMore: page * limit < total };
 }
