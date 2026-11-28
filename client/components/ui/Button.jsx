@@ -54,7 +54,8 @@ const Button = forwardRef(function Button(
       className={cn(
         // Base
         "relative inline-flex items-center justify-center rounded-lg font-medium",
-        "transition-colors duration-150",
+        "transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out",
+        "active:scale-[0.985] motion-reduce:transform-none",
         // Focus ring — only keyboard, not mouse
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
         "focus-visible:ring-offset-white dark:focus-visible:ring-offset-neutral-900",
