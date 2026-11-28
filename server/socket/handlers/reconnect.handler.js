@@ -6,8 +6,8 @@ export function reconnectHandler(socket, io) {
   socket.on('room:reconnect', async (data = {}) => {
     try {
       const roomCode = data.roomCode ?? data.roomId;
-      if (!roomCode) {
-        return socket.emit('room:error', { message: 'A room code is required.' });
+      if (typeof roomCode !== 'string' || !/^\\d{6}$/.test(roomCode)) {
+        return socket.emit('room:error', { message: 'A valid six-digit room code is required.' });
       }
 
       if (socket.roomCode && socket.roomCode !== roomCode) {
