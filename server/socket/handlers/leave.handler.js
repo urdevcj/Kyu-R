@@ -19,7 +19,11 @@ export function leaveHandler(socket, io) {
           message: 'The host has closed the room.',
         });
 
-        io.socketsLeave(roomCode);
+        const roomSockets = await io.in(roomCode).fetchSockets();
+        for (const roomSocket of roomSockets) {
+          roomSocket.leave(roomCode);
+          roomSocket.roomCode = null;
+        }
         return;
       }
 
@@ -38,7 +42,11 @@ export function leaveHandler(socket, io) {
           io.to(roomCode).emit('room:closed', {
             message: 'The host left and no connected players remain.',
           });
-          io.socketsLeave(roomCode);
+          const roomSockets = await io.in(roomCode).fetchSockets();
+        for (const roomSocket of roomSockets) {
+          roomSocket.leave(roomCode);
+          roomSocket.roomCode = null;
+        }
           return;
         }
 
