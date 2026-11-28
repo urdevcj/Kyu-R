@@ -22,7 +22,7 @@ export async function authenticate(req, res, next) {
   }
 
   try {
-    const decoded = await auth.verifyIdToken(match[1]);
+    const decoded = await auth.verifyIdToken(match[1], true);
     req.user = decoded;
     return next();
   } catch (error) {
