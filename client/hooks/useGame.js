@@ -12,6 +12,7 @@ export function useGame(roomId) {
     startQuestion,
     setQuestionResult,
     setMyScore,
+    setAnswerFeedback,
     setFinished,
     clear,
   } = useGameStore();
@@ -35,12 +36,14 @@ export function useGame(roomId) {
         }
       ),
 
-      subscribe(SocketEvents.ANSWER_RECEIVED, ({ score }) => {
+      subscribe(SocketEvents.ANSWER_RECEIVED, ({ score, isCorrect, points }) => {
         setMyScore(score);
+        setAnswerFeedback({ result: isCorrect ? 'correct' : 'incorrect', pointsEarned: points ?? 0 });
       }),
 
-      subscribe(SocketEvents.NORMAL_ANSWER_RESULT, ({ score }) => {
+      subscribe(SocketEvents.NORMAL_ANSWER_RESULT, ({ score, isCorrect, points }) => {
         setMyScore(score);
+        setAnswerFeedback({ result: isCorrect ? 'correct' : 'incorrect', pointsEarned: points ?? 0 });
       }),
 
       subscribe(SocketEvents.LEADERBOARD_UPDATE, ({ rankings }) => {
