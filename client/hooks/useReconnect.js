@@ -13,9 +13,7 @@ export function useReconnect(roomId) {
   const { user } = useAuthStore();
   const { toast } = useUiStore();
   const reconnectTimer = useRef(null);
-  const wasDisconnected = useRef(false);
-
-
+  
 
   const attemptReconnect = useCallback(async () => {
     if (!roomId || !user) return;
@@ -72,12 +70,7 @@ export function useReconnect(roomId) {
 
   useEffect(() => {
     const cleanups = [
-      subscribe(SocketEvents.DISCONNECT, () => {
-        wasDisconnected.current = true;
-      }),
       subscribe(SocketEvents.CONNECT, () => {
-        if (!wasDisconnected.current) return;
-        wasDisconnected.current = false;
         scheduleReconnect();
       }),
     ];
