@@ -29,13 +29,37 @@ export async function getPublishedQuizzes(req, res, next) {
       return res.status(400).json({ message: 'Language filters must contain valid positive integer IDs.' });
     }
 
+    const difficultyMap = {
+      easy: 'Easy',
+      medium: 'Medium',
+      hard: 'Hard',
+      expert: 'Expert',
+    };
+    const normalizedDifficulty = typeof difficulty === 'string'
+      ? difficultyMap[difficulty.trim().toLowerCase()]
+      : undefined;
+    if (difficulty && !normalizedDifficulty) {
+      return res.status(400).json({ message: 'Difficulty must be Easy, Medium, Hard, or Expert.' });
+    }
+
+    const parsedSubjectId = subjectId === undefined ? undefined : Number(subjectId);
+    const parsedLimit = limit === undefined ? 20 : Number(limit);
+    const parsedOffset = offset === undefined ? 0 : Number(offset);
+    if (
+      (parsedSubjectId !== undefined && (!Number.isSafeInteger(parsedSubjectId) || parsedSubjectId <= 0)) ||
+      !Number.isSafeInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 100 ||
+      !Number.isSafeInteger(parsedOffset) || parsedOffset < 0
+    ) {
+      return res.status(400).json({ message: 'Invalid quiz filters or pagination values.' });
+    }
+
     const result = await quizService.getPublishedQuizzes({
-      subjectId:  subjectId  ? parseInt(subjectId,  10) : undefined,
+      subjectId: parsedSubjectId,
       languageIds: parsedLanguageIds.length ? [...new Set(parsedLanguageIds)] : undefined,
-      difficulty: difficulty ?? undefined,
-      search:     search     ?? undefined,
-      limit:      limit      ? parseInt(limit,      10) : 20,
-      offset:     offset     ? parseInt(offset,     10) : 0,
+      difficulty: normalizedDifficulty,
+      search: typeof search === 'string' ? search.trim() : undefined,
+      limit: parsedLimit,
+      offset: parsedOffset,
     });
 
     res.status(200).json(result);
