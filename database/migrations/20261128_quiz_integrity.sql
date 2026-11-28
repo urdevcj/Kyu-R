@@ -18,8 +18,19 @@ BEGIN
       UNIQUE (quiz_id, position)
       DEFERRABLE INITIALLY IMMEDIATE;
   END IF;
+
+  SET CONSTRAINTS questions_quiz_position_unique DEFERRED;
+
+  WITH ranked_questions AS (
+    SELECT id, row_number() OVER (PARTITION BY quiz_id ORDER BY position, id) AS new_position
+    FROM public.questions
+  )
+  UPDATE public.questions q
+  SET position = ranked_questions.new_position::SMALLINT
+  FROM ranked_questions
+  WHERE q.id = ranked_questions.id;
 END;
-$$;
+$;
 
 CREATE OR REPLACE FUNCTION public.create_quiz_with_languages(
   p_owner_id TEXT,
@@ -141,8 +152,19 @@ BEGIN
       UNIQUE (question_id, position)
       DEFERRABLE INITIALLY IMMEDIATE;
   END IF;
+
+  SET CONSTRAINTS answer_choices_question_position_unique DEFERRED;
+
+  WITH ranked_choices AS (
+    SELECT id, row_number() OVER (PARTITION BY question_id ORDER BY position, id) AS new_position
+    FROM public.answer_choices
+  )
+  UPDATE public.answer_choices ac
+  SET position = ranked_choices.new_position::SMALLINT
+  FROM ranked_choices
+  WHERE ac.id = ranked_choices.id;
 END;
-$$;
+$;
 
 CREATE OR REPLACE FUNCTION public.save_quiz_question(
   p_quiz_id UUID,
