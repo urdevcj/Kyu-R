@@ -62,7 +62,7 @@ create or replace function public.toggle_announcement_heart(
 returns jsonb
 language plpgsql
 set search_path = public
-as $
+as $$
 declare
   v_has_hearted boolean;
   v_heart_count bigint;
@@ -89,7 +89,7 @@ begin
     'heartCount', v_heart_count
   );
 end;
-$;
+$$;
 
 
 -- Keep reaction/comment data accessible only through the authenticated backend.
