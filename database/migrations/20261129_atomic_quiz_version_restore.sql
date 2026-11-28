@@ -1,7 +1,10 @@
 -- Restore a complete quiz snapshot atomically, including question and choice rows.
+DROP FUNCTION IF EXISTS public.restore_quiz_version(UUID, JSONB);
+
 CREATE OR REPLACE FUNCTION public.restore_quiz_version(
   p_quiz_id UUID,
-  p_snapshot JSONB
+  p_snapshot JSONB,
+  p_saved_by TEXT
 )
 RETURNS VOID
 LANGUAGE plpgsql
@@ -37,6 +40,10 @@ BEGIN
      OR jsonb_typeof(p_snapshot->'quiz'->'languageIds') <> 'array' THEN
     RAISE EXCEPTION 'The selected quiz version is invalid.';
   END IF;
+
+  -- Save the current state in the same transaction and under the same quiz
+  -- row lock, so concurrent edits cannot slip between backup and restoration.
+  PERFORM public.save_quiz_version(p_quiz_id, p_saved_by);
 
   -- Never cascade-delete question or choice records already referenced by
   -- historical game answers. Abort the whole restore instead.
@@ -140,10 +147,10 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.restore_quiz_version(UUID, JSONB)
+REVOKE ALL ON FUNCTION public.restore_quiz_version(UUID, JSONB, TEXT)
 FROM PUBLIC, anon, authenticated;
 
-GRANT EXECUTE ON FUNCTION public.restore_quiz_version(UUID, JSONB)
+GRANT EXECUTE ON FUNCTION public.restore_quiz_version(UUID, JSONB, TEXT)
 TO service_role;
 
 NOTIFY pgrst, 'reload schema';
