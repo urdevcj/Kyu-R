@@ -10,6 +10,12 @@ export function reconnectHandler(socket, io) {
         return socket.emit('room:error', { message: 'A room code is required.' });
       }
 
+      if (socket.roomCode && socket.roomCode !== roomCode) {
+        return socket.emit('room:error', {
+          message: 'Leave your current room before reconnecting to another one.',
+        });
+      }
+
       const room = await roomService.getRoomState(roomCode);
       const player = room.players?.[socket.userId];
 
@@ -19,7 +25,7 @@ export function reconnectHandler(socket, io) {
         });
       }
 
-      if (room.status === 'completed') {
+      if (room.status === 'completed' || room.status === 'finishing') {
         return socket.emit('room:error', { message: 'This session has already ended.' });
       }
 
