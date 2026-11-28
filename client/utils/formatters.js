@@ -125,37 +125,6 @@ export function formatRelativeTime(date) {
 }
 
 
-export function formatCount(count) {
-  const value = Number(count);
-  if (count == null || !Number.isFinite(value)) return "0";
-  return value.toLocaleString("en-PH");
-}
-
-export function formatRelativeTime(date) {
-  if (!date) return "Unknown";
-
-  const timestamp = new Date(date).getTime();
-  if (!Number.isFinite(timestamp)) return "Unknown";
-
-  const seconds = Math.floor((Date.now() - timestamp) / 1000);
-  if (seconds < 60) return "Just now";
-
-  const units = [
-    ["y", 365 * 24 * 60 * 60],
-    ["mo", 30 * 24 * 60 * 60],
-    ["d", 24 * 60 * 60],
-    ["h", 60 * 60],
-    ["m", 60],
-  ];
-
-  for (const [label, unitSeconds] of units) {
-    const amount = Math.floor(seconds / unitSeconds);
-    if (amount >= 1) return `${amount}${label} ago`;
-  }
-
-  return "Just now";
-}
-
 export function formatDateTime(date, options = {}) {
   if (!date) return "Unknown";
 
