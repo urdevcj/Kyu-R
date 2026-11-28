@@ -12,7 +12,7 @@ const body = z.string()
 
 const audience = z.enum(['all', 'students', 'teachers']);
 const status = z.enum(['draft', 'published', 'archived']);
-const expiresAt = z.string().datetime({ offset: true }).nullable();
+const expiresAt = z.iso.datetime({ offset: true }).nullable();
 
 export const createAnnouncementSchema = z.object({
   title,
