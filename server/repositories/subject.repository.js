@@ -26,10 +26,10 @@ export async function findSubjectById(subjectId) {
     .from('subjects')
     .select('id, name, is_active')
     .eq('id', subjectId)
-    .single();
+    .maybeSingle();
 
   if (error) throw error;
-  return data;
+  return data ?? null;
 }
 
 export async function createSubject(name, createdBy) {

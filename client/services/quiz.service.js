@@ -107,16 +107,44 @@ function toApiDifficulty(value) {
   return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 }
 
+function normalizeQuizWritePayload(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('Quiz data is required.');
+  }
+
+  const payload = { ...data };
+  if (payload.subjectId !== undefined) {
+    const subjectId = Number(payload.subjectId);
+    if (!Number.isSafeInteger(subjectId) || subjectId <= 0) {
+      throw new Error('Please select a valid subject.');
+    }
+    payload.subjectId = subjectId;
+  }
+
+  if (payload.languageIds !== undefined) {
+    if (!Array.isArray(payload.languageIds)) {
+      throw new Error('Please select at least one valid language.');
+    }
+    payload.languageIds = payload.languageIds.map(Number);
+  }
+
+  if (payload.difficulty !== undefined) {
+    payload.difficulty = toApiDifficulty(payload.difficulty);
+  }
+
+  return payload;
+}
+
 export async function createQuiz(data) {
-  const payload = { ...data, difficulty: toApiDifficulty(data?.difficulty) };
+  const payload = normalizeQuizWritePayload(data);
   const result = await api.post('/quizzes', payload);
   return result?.quiz ?? result;
 }
 
 export async function updateQuiz(quizId, data) {
-  const payload = { ...data };
-  if (payload.difficulty !== undefined) payload.difficulty = toApiDifficulty(payload.difficulty);
-  const result = await api.patch(`/quizzes/${quizId}`, payload);
+  if (quizId == null || quizId === '') throw new Error('A quiz ID is required.');
+  const payload = normalizeQuizWritePayload(data);
+  const result = await api.patch(`/quizzes/${encodeURIComponent(quizId)}`, payload);
   return result?.quiz ?? result;
 }
 
