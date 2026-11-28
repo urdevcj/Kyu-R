@@ -36,7 +36,9 @@ export async function grantRole(targetUserId, role, grantedBy) {
     await roleRepository.changeRole(targetUserId, role, 'grant', grantedBy);
   } catch (error) {
     if (error.code === 'P0001') {
-      const status = /already holds/i.test(error.message) ? 409 : 422;
+      const status = /user not found/i.test(error.message)
+        ? 404
+        : /already holds/i.test(error.message) ? 409 : 422;
       throw new AppError(error.message, status);
     }
     throw error;
@@ -48,7 +50,7 @@ export async function revokeRole(targetUserId, role, revokedBy) {
     await roleRepository.changeRole(targetUserId, role, 'revoke', revokedBy);
   } catch (error) {
     if (error.code === 'P0001') {
-      const status = /does not hold/i.test(error.message) ? 404 : 422;
+      const status = /user not found|does not hold/i.test(error.message) ? 404 : 422;
       throw new AppError(error.message, status);
     }
     throw error;
