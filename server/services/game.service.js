@@ -21,6 +21,7 @@ export async function startGame(roomCode, hostId, io) {
   }
 
   const room = startResult.room;
+  await roomService.markSessionStarted(roomCode, startedAt);
   io.to(roomCode).emit('game:starting', { roomCode });
 
   if (room.mode === 'normal') {
