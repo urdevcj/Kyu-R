@@ -20,6 +20,7 @@ const RESET_ICON = (
 
 const DEFAULT_FILTERS = {
   subject: "",
+  languageIds: [],
   difficulty: "",
   sort: "popular",
 };
@@ -27,6 +28,7 @@ const DEFAULT_FILTERS = {
 export default function QuizFilters({
   filters,
   subjects,
+  languages = [],
   onChange,
   onFilter,
   onReset,
@@ -38,6 +40,8 @@ export default function QuizFilters({
     ...(subjects ?? []).map((s) => ({ value: String(s.id), label: s.name })),
   ];
 
+  const languageOptions = (languages ?? []).map((language) => ({ value: Number(language.id), label: language.name }));
+
   const difficultyOptions = [
     { value: "", label: "All difficulties" },
     ...DIFFICULTY_OPTIONS,
@@ -47,6 +51,7 @@ export default function QuizFilters({
 
   const hasActiveFilters =
     (filters?.subject ?? DEFAULT_FILTERS.subject) !== DEFAULT_FILTERS.subject ||
+    (filters?.languageIds ?? []).length > 0 ||
     (filters?.difficulty ?? DEFAULT_FILTERS.difficulty) !== DEFAULT_FILTERS.difficulty ||
     (filters?.sort ?? DEFAULT_FILTERS.sort) !== DEFAULT_FILTERS.sort;
 
@@ -75,6 +80,19 @@ export default function QuizFilters({
         options={subjectOptions.filter((option) => option.value !== "")}
         placeholder="All subjects"
         disabled={loading}
+        searchable
+        className="w-full sm:w-48"
+      />
+
+      <Selection
+        id="filter-languages"
+        label="Languages"
+        value={filters?.languageIds ?? []}
+        onChange={(value) => handleChange("languageIds", value.map(Number))}
+        options={languageOptions}
+        multiple
+        placeholder="All languages"
+        disabled={loading || languageOptions.length === 0}
         searchable
         className="w-full sm:w-48"
       />
