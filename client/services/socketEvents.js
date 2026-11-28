@@ -7,7 +7,7 @@ export const SocketEvents = {
   // room — client emits
   JOIN_ROOM: "room:join",
   LEAVE_ROOM: "room:leave",
-  KICK_PLAYER: "room:kick",
+  KICK_PLAYER: "lobby:kick_player",
 
   // room — server emits
   ROOM_JOINED: "room:joined",
