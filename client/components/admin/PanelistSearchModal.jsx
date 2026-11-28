@@ -156,7 +156,8 @@ export default function PanelistSearchModal({
     onClose();
   }
 
-  const hasResults = results.length > 0;
+  const eligibleResults = results.filter((user) => user.roles?.includes("Teacher"));
+  const hasResults = eligibleResults.length > 0;
   const showEmpty = query.trim() && !searching && !hasResults && !searchError;
 
   return (
@@ -204,7 +205,7 @@ export default function PanelistSearchModal({
         {/* Results */}
         {hasResults && (
           <div className="flex flex-col">
-            {results.map((user) => (
+            {eligibleResults.map((user) => (
               <UserResult
                 key={user.id}
                 user={user}
@@ -221,7 +222,7 @@ export default function PanelistSearchModal({
 
         {showEmpty && (
           <p className="py-2 text-center text-sm text-neutral-400 dark:text-neutral-500">
-            No users found for "{query}".
+            No Teacher accounts found for "{query}". Only users with the Teacher role can be added as panelists.
           </p>
         )}
 
