@@ -1,7 +1,7 @@
 import { DIFFICULTY_OPTIONS } from "@/utils/constants";
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
-import Select from "@/components/ui/Select";
+import Selection from "@/components/ui/Selection";
 
 export default function QuizMetaForm({
   values = {},
@@ -11,29 +11,21 @@ export default function QuizMetaForm({
   onChange = () => {},
   disabled = false,
 }) {
-  const subjectOptions = [
-    { value: "", label: "Select a subject" },
-    ...(subjects ?? []).map((s) => ({
-      value: String(s.id),
-      label: s.name,
-    })),
-  ];
-
-  const difficultyOptions = [
-    { value: "", label: "Select a difficulty" },
-    ...DIFFICULTY_OPTIONS,
-  ];
-
   function handleChange(key, value) {
     onChange({ ...values, [key]: value });
   }
 
-  function toggleLanguage(languageId) {
-    const selected = new Set((values.languageIds ?? []).map(Number));
-    if (selected.has(Number(languageId))) selected.delete(Number(languageId));
-    else selected.add(Number(languageId));
-    handleChange("languageIds", [...selected]);
-  }
+  const subjectOptions = (subjects ?? []).map((subject) => ({
+    value: String(subject.id),
+    label: subject.name,
+  }));
+
+  const languageOptions = (languages ?? []).map((language) => ({
+    value: Number(language.id),
+    label: language.name,
+  }));
+
+  const difficultyOptions = DIFFICULTY_OPTIONS.filter((option) => option.value !== "");
 
   return (
     <div className="flex flex-col gap-5">
@@ -65,51 +57,44 @@ export default function QuizMetaForm({
         fullWidth
       />
 
-      <Select
+      <Selection
         id="quiz-subject"
         label="Subject"
         value={values.subjectId ?? ""}
-        onChange={(e) => handleChange("subjectId", e.target.value)}
-        error={errors?.subjectId}
+        onChange={(value) => handleChange("subjectId", String(value ?? ""))}
+        placeholder="Select a subject"
         options={subjectOptions}
-        disabled={disabled || subjects?.length === 0}
+        error={errors?.subjectId}
+        disabled={disabled || subjectOptions.length === 0}
+        emptyMessage="No active subjects are available."
         fullWidth
       />
 
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium text-neutral-900 dark:text-neutral-50">Languages</span>
-        <p className="text-xs text-neutral-500 dark:text-neutral-400">Select at least one language used in this quiz.</p>
-        {languages.length === 0 ? (
-          <p className="text-xs text-neutral-500">No active languages are available.</p>
-        ) : (
-          <div className="grid grid-cols-2 gap-2">
-            {languages.map((language) => (
-              <label key={language.id} className="flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
-                <input
-                  type="checkbox"
-                  checked={(values.languageIds ?? []).map(Number).includes(Number(language.id))}
-                  onChange={() => toggleLanguage(language.id)}
-                  disabled={disabled}
-                  className="h-4 w-4 rounded border-neutral-300 text-brand focus:ring-brand"
-                />
-                {language.name}
-              </label>
-            ))}
-          </div>
-        )}
-        {errors?.languageIds && <p className="text-xs text-error">{errors.languageIds}</p>}
-      </div>
+      <Selection
+        id="quiz-languages"
+        label="Languages"
+        value={values.languageIds ?? []}
+        onChange={(value) => handleChange("languageIds", value.map(Number))}
+        options={languageOptions}
+        multiple
+        placeholder="Select quiz languages"
+        hint="Select at least one language used in this quiz."
+        error={errors?.languageIds}
+        disabled={disabled || languageOptions.length === 0}
+        emptyMessage="No active languages are available."
+      />
 
-      <Select
+      <Selection
         id="quiz-difficulty"
         label="Overall difficulty"
         value={values.difficulty ?? ""}
-        onChange={(e) => handleChange("difficulty", e.target.value)}
+        onChange={(value) => handleChange("difficulty", value)}
+        placeholder="Select a difficulty"
+        options={difficultyOptions}
         error={errors?.difficulty}
         hint="Sets the default difficulty for new questions. You can override per question."
-        options={difficultyOptions}
         disabled={disabled}
-        fullWidth
+        searchable={false}
       />
     </div>
   );

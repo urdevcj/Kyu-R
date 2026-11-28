@@ -2,7 +2,7 @@ import { cn } from "@/utils/cn";
 import ReportItem from "@/components/admin/ReportItem";
 import Spinner from "@/components/ui/Spinner";
 import EmptyState from "@/components/ui/EmptyState";
-import Select from "@/components/ui/Select";
+import Selection from "@/components/ui/Selection";
 
 const FLAG_ICON = (
   <svg
@@ -50,11 +50,13 @@ export default function ReportQueue({
           )}
         </span>
 
-        <Select
+        <Selection
           id="report-status-filter"
-          value={statusFilter}
-          onChange={(e) => onStatusFilterChange(e.target.value)}
+          value={statusFilter ?? "pending"}
+          onChange={(value) => onStatusFilterChange(value)}
           options={STATUS_OPTIONS}
+          searchable={false}
+          clearable={false}
           className="w-36"
         />
       </div>
