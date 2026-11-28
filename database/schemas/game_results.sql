@@ -22,6 +22,27 @@ create index game_results_user_id_idx    on game_results (user_id);
 
 alter table game_results enable row level security;
 
+-- Avoid querying game_results recursively from its own RLS policy.
+create or replace function public.is_current_user_session_participant(p_session_id UUID)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $
+  select exists (
+    select 1
+    from public.game_results gr
+    where gr.session_id = p_session_id
+      and gr.user_id = auth.uid()::text
+  );
+$;
+
+revoke all on function public.is_current_user_session_participant(UUID)
+from PUBLIC, anon;
+grant execute on function public.is_current_user_session_participant(UUID)
+to authenticated, service_role;
+
 -- Results are readable by the player who owns them and by anyone
 -- in the same session (needed for the final leaderboard).
 create policy "game_results_select_own"
@@ -34,12 +55,6 @@ create policy "game_results_select_session_participant"
   on game_results
   for select
   to authenticated
-  using (
-    exists (
-      select 1 from game_results gr
-      where gr.session_id = game_results.session_id
-        and gr.user_id = auth.uid()::text
-    )
-  );
+  using (public.is_current_user_session_participant(session_id));
 
 -- Written exclusively by the server at game end. No client insert policy.
