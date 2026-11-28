@@ -30,7 +30,7 @@ BEGIN
   FROM ranked_questions
   WHERE q.id = ranked_questions.id;
 END;
-$;
+$$;
 
 CREATE OR REPLACE FUNCTION public.create_quiz_with_languages(
   p_owner_id TEXT,
@@ -164,7 +164,7 @@ BEGIN
   FROM ranked_choices
   WHERE ac.id = ranked_choices.id;
 END;
-$;
+$$;
 
 CREATE OR REPLACE FUNCTION public.save_quiz_question(
   p_quiz_id UUID,
