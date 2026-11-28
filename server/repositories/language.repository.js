@@ -26,10 +26,20 @@ export async function findLanguageById(languageId) {
     .from('languages')
     .select('id, name, is_active')
     .eq('id', languageId)
-    .single();
+    .maybeSingle();
 
   if (error) throw error;
   return data;
+}
+
+export async function countLanguageUsage(languageId) {
+  const { count, error } = await supabase
+    .from('quiz_languages')
+    .select('quiz_id', { count: 'exact', head: true })
+    .eq('language_id', languageId);
+
+  if (error) throw error;
+  return count ?? 0;
 }
 
 export async function createLanguage(name, createdBy) {

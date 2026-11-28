@@ -20,11 +20,18 @@ export async function getQuizById(req, res, next) {
 
 export async function getPublishedQuizzes(req, res, next) {
   try {
-    const { subjectId, difficulty, languageId, search, limit, offset } = req.query;
+    const { subjectId, difficulty, languageId, languageIds, search, limit, offset } = req.query;
+    const rawLanguageIds = typeof languageIds === 'string' && languageIds.length
+      ? languageIds.split(',')
+      : languageId ? [languageId] : [];
+    const parsedLanguageIds = rawLanguageIds.map((value) => Number(value));
+    if (parsedLanguageIds.some((id) => !Number.isSafeInteger(id) || id <= 0)) {
+      return res.status(400).json({ message: 'Language filters must contain valid positive integer IDs.' });
+    }
 
     const result = await quizService.getPublishedQuizzes({
       subjectId:  subjectId  ? parseInt(subjectId,  10) : undefined,
-      languageId: languageId ? parseInt(languageId, 10) : undefined,
+      languageIds: parsedLanguageIds.length ? [...new Set(parsedLanguageIds)] : undefined,
       difficulty: difficulty ?? undefined,
       search:     search     ?? undefined,
       limit:      limit      ? parseInt(limit,      10) : 20,

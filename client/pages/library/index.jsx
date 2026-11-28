@@ -5,10 +5,12 @@ import QuizFilters from "../../components/quiz/QuizFilters";
 import QuizSearchBar from "../../components/quiz/QuizSearchBar";
 import { useQuizLibrary } from "../../hooks/useQuizLibrary";
 import { getActiveSubjects } from "../../services/subject.service";
+import { getActiveLanguages } from "../../services/language.service";
 import { useUiStore } from "../../store";
 
 export default function LibraryPage() {
   const [subjects, setSubjects] = useState([]);
+  const [languages, setLanguages] = useState([]);
   const [subjectsLoading, setSubjectsLoading] = useState(true);
   const { toast } = useUiStore();
   const {
@@ -30,13 +32,15 @@ export default function LibraryPage() {
       fetchQuizzes({ page: 1 });
       setSubjectsLoading(true);
       try {
-        const result = await getActiveSubjects();
+        const [result, languageResult] = await Promise.all([getActiveSubjects(), getActiveLanguages()]);
         if (active) {
           setSubjects(Array.isArray(result) ? result : []);
+          setLanguages(Array.isArray(languageResult) ? languageResult : []);
         }
       } catch (error) {
         if (active) {
           setSubjects([]);
+          setLanguages([]);
           toast?.error?.(error?.message || "Could not load subjects.");
         }
       } finally {
@@ -66,6 +70,7 @@ export default function LibraryPage() {
         <QuizFilters
           filters={filters}
           subjects={subjects}
+          languages={languages}
           loading={subjectsLoading || loading}
           onFilter={applyFilter}
           onReset={resetFilters}

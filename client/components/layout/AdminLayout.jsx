@@ -8,6 +8,7 @@ const ADMIN_NAV = [
   { label: "Overview", href: ROUTES.ADMIN },
   { label: "Users", href: ROUTES.ADMIN_USERS },
   { label: "Subjects", href: ROUTES.ADMIN_SUBJECTS },
+  { label: "Languages", href: ROUTES.ADMIN_LANGUAGES },
   { label: "Settings", href: ROUTES.ADMIN_SETTINGS },
   { label: "Reports", href: ROUTES.ADMIN_REPORTS },
   { label: "Research", href: ROUTES.ADMIN_RESEARCH },

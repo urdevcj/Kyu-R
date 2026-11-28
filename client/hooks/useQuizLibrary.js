@@ -9,6 +9,7 @@ export function useQuizLibrary() {
   const [hasMore, setHasMore] = useState(false);
   const [filters, setFilters] = useState({
     subject: "",
+    languageIds: [],
     difficulty: "",
     search: "",
     sort: "popular",
@@ -67,7 +68,7 @@ export function useQuizLibrary() {
   const clearSelectedQuiz = useCallback(() => setSelectedQuiz(null), []);
 
   const resetFilters = useCallback(() => {
-    fetchQuizzes({ subject: "", difficulty: "", search: "", sort: "popular", page: 1 });
+    fetchQuizzes({ subject: "", languageIds: [], difficulty: "", search: "", sort: "popular", page: 1 });
   }, [fetchQuizzes]);
 
   return {

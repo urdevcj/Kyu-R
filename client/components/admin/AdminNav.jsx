@@ -22,6 +22,11 @@ const NAV_ITEMS = [
     minRole: Roles.RESEARCHER,
   },
   {
+    label: "Languages",
+    href: ROUTES.ADMIN_LANGUAGES,
+    minRole: Roles.RESEARCHER,
+  },
+  {
     label: "Settings",
     href: ROUTES.ADMIN_SETTINGS,
     minRole: Roles.DEVELOPER,
