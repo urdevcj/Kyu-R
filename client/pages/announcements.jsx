@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import PageHeader from '../components/layout/PageHeader';
 import Badge from '../components/ui/Badge';
+import { AnnouncementRichText } from '../components/announcements/AnnouncementRichText';
 import {
   addAnnouncementComment,
   getAnnouncementComments,
@@ -260,7 +261,7 @@ export default function AnnouncementsPage() {
 
                   <div className="mt-4 pl-0 sm:pl-14">
                     <h2 className="break-words font-display text-lg font-extrabold leading-snug tracking-tight text-[var(--color-text)] sm:text-xl">{announcement.title}</h2>
-                    <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-[var(--color-text-muted)]">{announcement.body}</p>
+                    <AnnouncementRichText html={announcement.body} className="mt-2 break-words text-sm leading-7 text-[var(--color-text-muted)]" />
                     {announcement.expiresAt && (
                       <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-bg-muted)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--color-text-subtle)]">
                         <ClockIcon /> Expires {formatDate(announcement.expiresAt)}
