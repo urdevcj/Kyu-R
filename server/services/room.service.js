@@ -161,6 +161,23 @@ redis.call('SET', KEYS[1], cjson.encode(room))
 return cjson.encode({ ok = true, room = room })
 `;
 
+const SET_ACTIVE_QUESTION_SCRIPT = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
+local room = cjson.decode(raw)
+if room.status ~= 'in_progress' then
+  return cjson.encode({ ok = false, reason = 'game_not_active' })
+end
+local updates = cjson.decode(ARGV[1])
+for key, value in pairs(updates) do
+  if key == 'currentIndex' or key == 'startTime' or key == 'durationMs' then
+    room[key] = value
+  end
+end
+redis.call('SET', KEYS[1], cjson.encode(room))
+return cjson.encode({ ok = true, room = room })
+`;
+
 const UPDATE_ROOM_STATE_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return nil end
@@ -537,6 +554,15 @@ export async function updateLobbySettings(roomCode, hostId, updates) {
     UPDATE_LOBBY_SETTINGS_SCRIPT,
     [`room:${roomCode}`],
     [hostId, JSON.stringify(updates)]
+  );
+  return typeof result === 'string' ? JSON.parse(result) : result;
+}
+
+export async function setActiveQuestion(roomCode, updates) {
+  const result = await redis.eval(
+    SET_ACTIVE_QUESTION_SCRIPT,
+    [`room:${roomCode}`],
+    [JSON.stringify(updates)]
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
