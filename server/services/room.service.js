@@ -490,6 +490,12 @@ export async function closeRoom(roomCode, hostId, hostRoles) {
   return parsed;
 }
 
+export async function abandonMissingRoom(roomCode, ownerId) {
+  const hostRoles = await roleRepository.findRoleNamesByUserId(ownerId);
+  await releaseRoomCapacity(roomCode, { ownerId, hostId: ownerId, hostRole: resolveHighestRole(hostRoles) });
+  await markSessionAbandoned(roomCode);
+}
+
 async function markSessionAbandoned(roomCode) {
   await retryWrite(async () => {
     const { error } = await supabase
