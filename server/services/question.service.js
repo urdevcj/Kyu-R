@@ -1,45 +1,56 @@
 import * as questionRepository from '../repositories/question.repository.js';
-import * as validationService  from './validation.service.js';
-import supabase                from '../config/supabase.js';
-import { AppError }            from '../middleware/errorHandler.js';
+import * as validationService from './validation.service.js';
+import { AppError } from '../middleware/errorHandler.js';
 
-async function syncAnswerChoices(questionId, choices) {
-  const { error: deleteError } = await supabase.from('answer_choices').delete().eq('question_id', questionId);
-  if (deleteError) throw deleteError;
+async function runQuestionWrite(operation) {
+  try {
+    return await operation();
+  } catch (error) {
+    if (error instanceof AppError) throw error;
 
-  const { error } = await supabase
-    .from('answer_choices')
-    .insert(choices.map(choice => ({
-      question_id: questionId,
-      text:        choice.text,
-      is_correct:  choice.isCorrect,
-      position:    choice.position,
-    })));
+    if (error?.code === 'P0001') {
+      const status = error.message === 'Question not found.' || error.message === 'Quiz not found.' ? 404
+        : error.message?.startsWith('Unpublish the quiz') ? 409
+        : 422;
+      throw new AppError(error.message || 'The question operation could not be completed.', status);
+    }
 
-  if (error) throw error;
+    if (error?.code === '23505') {
+      throw new AppError('An answer choice or question position conflicts with an existing item.', 409);
+    }
+
+    if (error?.code === '23514') {
+      throw new AppError('The question or answer choice does not satisfy the database constraints.', 422);
+    }
+
+    if (error?.code === '23503') {
+      throw new AppError('The quiz or question is no longer available.', 404);
+    }
+
+    throw error;
+  }
+}
+
+function validateQuestionPayload({ text, difficulty, choices, explanation }) {
+  const validation = validationService.validateQuestion({ text, difficulty, choices, explanation });
+  if (!validation.valid) {
+    throw new AppError(validation.errors[0], 422);
+  }
 }
 
 export async function createQuestion(payload) {
   const { quizId, text, explanation, difficulty, position, choices } = payload;
+  validateQuestionPayload({ text, explanation, difficulty, choices });
 
-  const validation = validationService.validateQuestion({ text, difficulty, choices });
-
-  if (!validation.valid) {
-    throw new AppError(validation.errors[0], 422);
-  }
-
-  const question = await questionRepository.createQuestion({
-    quiz_id:     quizId,
+  return runQuestionWrite(() => questionRepository.saveQuestion({
+    quizId,
+    questionId: null,
     text,
     explanation,
     difficulty,
     position,
-    type:        'multiple_choice',
-  });
-
-  await syncAnswerChoices(question.id, choices);
-
-  return questionRepository.findQuestionById(question.id);
+    choices,
+  }));
 }
 
 export async function updateQuestion(quizId, questionId, payload) {
@@ -49,38 +60,33 @@ export async function updateQuestion(quizId, questionId, payload) {
     throw new AppError('Question not found.', 404);
   }
 
-  const updates = {};
-
-  if (payload.text        !== undefined) updates.text        = payload.text;
-  if (payload.explanation !== undefined) updates.explanation = payload.explanation;
-  if (payload.difficulty  !== undefined) updates.difficulty  = payload.difficulty;
-  if (payload.position    !== undefined) updates.position    = payload.position;
-
-  const mergedQuestion = {
-    text:       updates.text       ?? existing.text,
-    difficulty: updates.difficulty ?? existing.difficulty,
-    choices:    payload.choices    ?? existing.answer_choices.map((choice) => ({
-      text: choice.text,
-      isCorrect: choice.is_correct,
-      position: choice.position,
-    })),
+  const updates = {
+    text: payload.text ?? existing.text,
+    explanation: payload.explanation ?? existing.explanation,
+    difficulty: payload.difficulty ?? existing.difficulty,
+    position: payload.position ?? existing.position,
   };
 
-  const validation = validationService.validateQuestion(mergedQuestion);
+  const mergedChoices = payload.choices ?? existing.answer_choices.map((choice) => ({
+    id: choice.id,
+    text: choice.text,
+    isCorrect: choice.is_correct,
+    position: choice.position,
+  }));
 
-  if (!validation.valid) {
-    throw new AppError(validation.errors[0], 422);
-  }
+  validateQuestionPayload({
+    text: updates.text,
+    explanation: updates.explanation,
+    difficulty: updates.difficulty,
+    choices: mergedChoices,
+  });
 
-  if (Object.keys(updates).length > 0) {
-    await questionRepository.updateQuestion(questionId, updates);
-  }
-
-  if (payload.choices !== undefined) {
-    await syncAnswerChoices(questionId, payload.choices);
-  }
-
-  return questionRepository.findQuestionById(questionId);
+  return runQuestionWrite(() => questionRepository.saveQuestion({
+    quizId,
+    questionId,
+    ...updates,
+    choices: mergedChoices,
+  }));
 }
 
 export async function deleteQuestion(quizId, questionId) {
@@ -90,7 +96,12 @@ export async function deleteQuestion(quizId, questionId) {
     throw new AppError('Question not found.', 404);
   }
 
-  await questionRepository.deleteQuestion(questionId);
+  await runQuestionWrite(() => questionRepository.deleteQuestion(quizId, questionId));
+}
+
+export async function reorderQuestions(quizId, questionIds) {
+  const questions = await runQuestionWrite(() => questionRepository.reorderQuestions(quizId, questionIds));
+  return questions;
 }
 
 export async function getQuestionsByQuizId(quizId) {

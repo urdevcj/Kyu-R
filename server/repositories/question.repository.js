@@ -22,7 +22,7 @@ export async function findQuestionsByQuizId(quizId) {
     .order('position', { ascending: true });
 
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function findQuestionById(questionId) {
@@ -44,21 +44,35 @@ export async function findQuestionById(questionId) {
       )
     `)
     .eq('id', questionId)
-    .single();
+    .maybeSingle();
 
   if (error) throw error;
   return data;
 }
 
-export async function createQuestion(question) {
-  const { data, error } = await supabase
-    .from('questions')
-    .insert(question)
-    .select()
-    .single();
+export async function saveQuestion({ quizId, questionId, text, explanation, difficulty, position, choices }) {
+  const { data, error } = await supabase.rpc('save_quiz_question', {
+    p_quiz_id: quizId,
+    p_question_id: questionId ?? null,
+    p_text: text,
+    p_explanation: explanation ?? null,
+    p_difficulty: difficulty,
+    p_position: position,
+    p_choices: choices,
+  });
 
   if (error) throw error;
   return data;
+}
+
+export async function reorderQuestions(quizId, questionIds) {
+  const { data, error } = await supabase.rpc('reorder_quiz_questions', {
+    p_quiz_id: quizId,
+    p_question_ids: questionIds,
+  });
+
+  if (error) throw error;
+  return data ?? [];
 }
 
 export async function updateQuestion(questionId, updates) {
@@ -73,12 +87,11 @@ export async function updateQuestion(questionId, updates) {
   return data;
 }
 
-export async function deleteQuestion(questionId) {
-  const { error } = await supabase
-    .from('questions')
-    .delete()
-    .eq('id', questionId);
-
+export async function deleteQuestion(quizId, questionId) {
+  const { error } = await supabase.rpc('delete_quiz_question', {
+    p_quiz_id: quizId,
+    p_question_id: questionId,
+  });
   if (error) throw error;
 }
 
@@ -89,5 +102,5 @@ export async function countQuestionsByQuizId(quizId) {
     .eq('quiz_id', quizId);
 
   if (error) throw error;
-  return count;
+  return count ?? 0;
 }

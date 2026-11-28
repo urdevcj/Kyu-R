@@ -61,3 +61,12 @@ export async function updateQuestion(quizId, questionId, data) {
 export async function deleteQuestion(quizId, questionId) {
   return api.delete(`/quizzes/${encodeURIComponent(quizId)}/questions/${encodeURIComponent(questionId)}`);
 }
+
+export async function reorderQuestions(quizId, questionIds) {
+  if (!Array.isArray(questionIds) || questionIds.length === 0) return [];
+  const result = await api.patch(
+    `/quizzes/${encodeURIComponent(quizId)}/questions/reorder`,
+    { questionIds }
+  );
+  return result?.questions ?? [];
+}

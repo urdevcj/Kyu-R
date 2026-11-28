@@ -9,7 +9,7 @@ import DraftSaveIndicator from "../../components/editor/DraftSaveIndicator";
 import Spinner from "../../components/ui/Spinner";
 import Button from "../../components/ui/Button";
 import { getQuizById, createQuiz, updateQuiz, publishQuiz, unpublishQuiz } from "../../services/quiz.service";
-import { getQuestionsByQuiz, createQuestion, updateQuestion, deleteQuestion } from "../../services/question.service";
+import { getQuestionsByQuiz, createQuestion, updateQuestion, deleteQuestion, reorderQuestions } from "../../services/question.service";
 import { getActiveSubjects } from "../../services/subject.service";
 import { getAllLanguages } from "../../services/language.service";
 import { useUiStore } from "../../store";
@@ -49,7 +49,7 @@ function getQuizMeta(quiz) {
     title: quiz?.title ?? "",
     description: quiz?.description ?? "",
     subjectId: String(quiz?.subject_id ?? quiz?.subjectId ?? ""),
-    difficulty: quiz?.difficulty ?? "",
+    difficulty: typeof quiz?.difficulty === "string" ? quiz.difficulty.toLowerCase() : quiz?.difficulty ?? "",
     languageIds: (quiz?.quiz_languages ?? quiz?.languages ?? [])
       .map((item) => Number(item?.language_id ?? item?.id ?? item))
       .filter(Number.isFinite),
@@ -62,9 +62,9 @@ function validateQuestion(question) {
   if ((question.text ?? "").trim().length > 300) errors.text = "Question cannot exceed 300 characters.";
   const choices = Array.isArray(question.answerChoices) ? question.answerChoices : [];
   if (choices.length < 2 || choices.length > 6) errors.choices = "A question must have 2 to 6 answer choices.";
-  if (choices.some((choice) => !choice.text?.trim())) errors.choices = "Complete every answer choice.";
-  if (choices.filter((choice) => choice.isCorrect).length !== 1) errors.correct = "Select exactly one correct answer.";
-  const normalized = choices.map((choice) => choice.text.trim().toLowerCase());
+  if (choices.some((choice) => !choice?.text?.trim())) errors.choices = "Complete every answer choice.";
+  if (choices.filter((choice) => Boolean(choice?.isCorrect)).length !== 1) errors.correct = "Select exactly one correct answer.";
+  const normalized = choices.map((choice) => (choice?.text ?? "").trim().toLowerCase());
   if (new Set(normalized).size !== normalized.length) errors.choices = "Answer choices must be unique.";
   if (!question.difficulty) errors.difficulty = "Select a question difficulty.";
   return errors;
@@ -78,10 +78,11 @@ export default function QuizEditorPage() {
   const router = useRouter();
   const rawQuizId = router.query.quizId;
   const quizId = Array.isArray(rawQuizId) ? rawQuizId[0] : rawQuizId;
-  const isNew = quizId === NEW_QUIZ_SLUG;
+  const isNewRoute = quizId === NEW_QUIZ_SLUG;
   const { toast } = useUiStore();
 
   const [quiz, setQuiz] = useState(null);
+  const isNew = isNewRoute && !quiz?.id;
   const [meta, setMeta] = useState(EMPTY_META);
   const [questions, setQuestions] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(-1);
@@ -126,7 +127,7 @@ export default function QuizEditorPage() {
       setSubjects(Array.isArray(subjectData) ? subjectData : []);
       setLanguages(Array.isArray(languageData) ? languageData : []);
 
-      if (isNew) {
+      if (isNewRoute) {
         setQuiz(null);
         setMeta(EMPTY_META);
         setQuestions([]);
@@ -145,11 +146,11 @@ export default function QuizEditorPage() {
       }
     } catch (error) {
       toast.error(getErrorMessage(error, "Could not load the quiz editor."));
-      if (!isNew) router.replace("/create");
+      if (!isNewRoute) router.replace("/create");
     } finally {
       setLoading(false);
     }
-  }, [quizId, isNew, router, toast]);
+  }, [quizId, isNewRoute, router, toast]);
 
   useEffect(() => {
     if (!router.isReady || !quizId) return;
@@ -179,6 +180,7 @@ export default function QuizEditorPage() {
 
     setSavingMeta(true);
     setSaveState("saving");
+    const creating = !quiz?.id;
     try {
       const payload = {
         title: meta.title.trim(),
@@ -187,22 +189,21 @@ export default function QuizEditorPage() {
         difficulty: meta.difficulty,
         languageIds: meta.languageIds.map(Number),
       };
-      let saved;
-      if (isNew) {
-        saved = await createQuiz(payload);
+
+      if (creating) {
+        const saved = await createQuiz(payload);
         if (!saved?.id) throw new Error("The server did not return the created quiz ID.");
-        const refreshed = await getQuizById(saved.id);
-        setQuiz(refreshed);
-        setMeta(getQuizMeta(refreshed));
+        setQuiz(saved);
+        setMeta(getQuizMeta(saved));
         await router.replace(`/create/${saved.id}`, undefined, { shallow: true });
       } else {
-        await updateQuiz(quizId, payload);
-        const refreshed = await getQuizById(quizId);
-        setQuiz(refreshed);
-        setMeta(getQuizMeta(refreshed));
+        const saved = await updateQuiz(quiz.id, payload);
+        setQuiz(saved);
+        setMeta(getQuizMeta(saved));
       }
+
       setSaveState("saved");
-      toast.success(isNew ? "Quiz created." : "Quiz details saved.");
+      toast.success(creating ? "Quiz created." : "Quiz details saved.");
     } catch (error) {
       setSaveState("error");
       toast.error(getErrorMessage(error, "Could not save quiz details."));
@@ -214,6 +215,10 @@ export default function QuizEditorPage() {
   function handleAddQuestion() {
     if (!quiz?.id) {
       toast.error("Save the quiz details before adding questions.");
+      return;
+    }
+    if (questions.some((item) => String(item.id).startsWith("draft-"))) {
+      toast.error("Save or remove the current question draft before adding another.");
       return;
     }
     const question = makeEmptyQuestion(meta.difficulty, questions.length + 1);
@@ -235,14 +240,20 @@ export default function QuizEditorPage() {
         difficulty: activeQuestion.difficulty || meta.difficulty,
         position: selectedIndex + 1,
         choices: activeQuestion.answerChoices.map((choice, index) => ({
+          id: typeof choice.id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(choice.id)
+            ? choice.id
+            : undefined,
           text: choice.text.trim(),
           isCorrect: Boolean(choice.isCorrect),
           position: index + 1,
         })),
       };
-      const saved = String(activeQuestion.id).startsWith("draft-")
+      const isDraft = String(activeQuestion.id).startsWith("draft-");
+      const updatePayload = { ...payload };
+      delete updatePayload.position;
+      const saved = isDraft
         ? await createQuestion(quiz.id, { quizId: quiz.id, ...payload })
-        : await updateQuestion(quiz.id, activeQuestion.id, payload);
+        : await updateQuestion(quiz.id, activeQuestion.id, updatePayload);
       setQuestions((current) => current.map((item, index) => index === selectedIndex ? saved : item));
       setDirtyQuestionIds((current) => {
         const next = new Set(current);
@@ -262,7 +273,9 @@ export default function QuizEditorPage() {
   async function handleRemoveQuestion(index) {
     const target = questions[index];
     if (!target) return;
-    if (!String(target.id).startsWith("draft-")) {
+
+    const isPersisted = !String(target.id).startsWith("draft-");
+    if (isPersisted) {
       try {
         await deleteQuestion(quiz.id, target.id);
       } catch (error) {
@@ -270,42 +283,73 @@ export default function QuizEditorPage() {
         return;
       }
     }
-    const next = questions.filter((_, i) => i !== index).map((item, i) => ({ ...item, position: i + 1 }));
+
+    const next = questions
+      .filter((_, i) => i !== index)
+      .map((item, i) => ({ ...item, position: i + 1 }));
+
     setDirtyQuestionIds((current) => {
       const updated = new Set(current);
       updated.delete(target.id);
       return updated;
     });
     setQuestions(next);
-    setSelectedIndex(next.length ? Math.min(Math.max(0, selectedIndex === index ? index : selectedIndex > index ? selectedIndex - 1 : selectedIndex), next.length - 1) : -1);
-    try {
-      await Promise.all(next
+    setSelectedIndex(next.length
+      ? Math.min(Math.max(0, selectedIndex === index ? index : selectedIndex > index ? selectedIndex - 1 : selectedIndex), next.length - 1)
+      : -1);
+
+    if (isPersisted) {
+      const persistedIds = next
         .filter((item) => !String(item.id).startsWith("draft-"))
-        .map((item) => updateQuestion(quiz.id, item.id, { position: item.position })));
-    } catch (error) {
-      toast.error(getErrorMessage(error, "Question removed, but the remaining order could not be fully saved."));
-      return;
+        .map((item) => item.id);
+
+      if (persistedIds.length) {
+        try {
+          await reorderQuestions(quiz.id, persistedIds);
+        } catch (error) {
+          try {
+            const refreshed = await getQuestionsByQuiz(quiz.id);
+            setQuestions(refreshed);
+            setSelectedIndex(refreshed.length ? Math.min(index, refreshed.length - 1) : -1);
+          } catch {}
+          toast.error(getErrorMessage(error, "Question deleted, but the remaining order could not be saved. Reload to verify it."));
+          return;
+        }
+      }
     }
+
     toast.success("Question removed.");
   }
 
   async function handleReorder(fromIndex, toIndex) {
-    if (toIndex < 0 || toIndex >= questions.length || fromIndex === toIndex) return;
+    if (
+      toIndex < 0 ||
+      toIndex >= questions.length ||
+      fromIndex === toIndex ||
+      questions.some((item) => String(item.id).startsWith("draft-"))
+    ) return;
+
+    const previousQuestions = questions;
+    const previousSelectedIndex = selectedIndex;
     const reordered = [...questions];
     const [moved] = reordered.splice(fromIndex, 1);
     reordered.splice(toIndex, 0, moved);
     const positioned = reordered.map((item, index) => ({ ...item, position: index + 1 }));
+
+    let nextSelectedIndex = selectedIndex;
+    if (selectedIndex === fromIndex) nextSelectedIndex = toIndex;
+    else if (fromIndex < selectedIndex && toIndex >= selectedIndex) nextSelectedIndex -= 1;
+    else if (fromIndex > selectedIndex && toIndex <= selectedIndex) nextSelectedIndex += 1;
+
     setQuestions(positioned);
-    if (selectedIndex === fromIndex) setSelectedIndex(toIndex);
-    else if (fromIndex < selectedIndex && toIndex >= selectedIndex) setSelectedIndex((value) => value - 1);
-    else if (fromIndex > selectedIndex && toIndex <= selectedIndex) setSelectedIndex((value) => value + 1);
+    setSelectedIndex(nextSelectedIndex);
 
     try {
-      await Promise.all(positioned
-        .filter((item) => !String(item.id).startsWith("draft-"))
-        .map((item) => updateQuestion(quiz.id, item.id, { position: item.position })));
+      await reorderQuestions(quiz.id, positioned.map((item) => item.id));
     } catch (error) {
-      toast.error(getErrorMessage(error, "The new question order could not be fully saved. Reload to verify the order."));
+      setQuestions(previousQuestions);
+      setSelectedIndex(previousSelectedIndex);
+      toast.error(getErrorMessage(error, "Could not save the new question order."));
     }
   }
 
@@ -396,6 +440,7 @@ export default function QuizEditorPage() {
             onRemove={handleRemoveQuestion}
             onReorder={handleReorder}
             disabled={!quiz?.id || !canEdit || savingQuestion}
+            reorderDisabled={savingQuestion || questions.some((item) => String(item.id).startsWith("draft-"))}
           />
 
           {quiz?.id && (

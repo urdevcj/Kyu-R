@@ -48,3 +48,14 @@ export async function deleteQuestion(req, res, next) {
     next(error);
   }
 }
+export async function reorderQuestions(req, res, next) {
+  try {
+    const questions = await questionService.reorderQuestions(
+      req.params.quizId,
+      req.body.questionIds
+    );
+    res.status(200).json({ questions });
+  } catch (error) {
+    next(error);
+  }
+}

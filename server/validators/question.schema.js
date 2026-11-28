@@ -3,6 +3,7 @@ import { z } from 'zod';
 const difficultyValues = ['Easy', 'Medium', 'Hard', 'Expert'];
 
 const answerChoiceSchema = z.object({
+  id:        z.string().uuid('Answer choice ID must be a valid UUID.').optional(),
   text:      z.string()
     .min(1,   'Answer choice cannot be empty.')
     .max(200, 'Answer choice cannot exceed 200 characters.'),
@@ -57,10 +58,6 @@ export const updateQuestionSchema = z.object({
   difficulty:  z.enum(difficultyValues, {
     errorMap: () => ({ message: 'Difficulty must be Easy, Medium, Hard, or Expert.' }),
   }).optional(),
-  position:    z.number()
-    .int('Position must be an integer.')
-    .positive('Position must be a positive number.')
-    .optional(),
   choices:     z.array(answerChoiceSchema)
     .min(2, 'A question must have at least two answer choices.')
     .max(6, 'A question cannot have more than six answer choices.')
@@ -89,3 +86,10 @@ export const updateQuestionSchema = z.object({
   },
   { message: 'Answer choice positions must be unique.' }
 );
+
+export const reorderQuestionsSchema = z.object({
+  questionIds: z.array(z.string().uuid('Every question ID must be a valid UUID.'))
+    .min(1, 'At least one question is required to reorder.')
+    .max(32767, 'A quiz cannot contain more than 32767 questions.')
+    .refine((ids) => new Set(ids).size === ids.length, 'Duplicate question IDs are not allowed.'),
+}).strict();
