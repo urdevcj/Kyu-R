@@ -197,23 +197,6 @@ export default function Selection({
           {loading ? "Loading options..." : selectedLabel}
         </span>
         <span className="flex shrink-0 items-center gap-2 text-neutral-400">
-          {clearable && !isEmpty && !disabled && (
-            <span
-              role="button"
-              tabIndex={0}
-              aria-label="Clear selection"
-              onClick={clearSelection}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  clearSelection(event);
-                }
-              }}
-              className="rounded p-0.5 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
-            >
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-4 w-4" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" /></svg>
-            </span>
-          )}
           <ChevronIcon />
         </span>
       </button>
@@ -264,6 +247,26 @@ export default function Selection({
                     disabled={option.disabled}
                     onClick={() => commit(option)}
                     onMouseEnter={() => setActiveIndex(index)}
+                    onKeyDown={(event) => {
+                      if (event.key === "ArrowDown") {
+                        event.preventDefault();
+                        const next = Math.min(index + 1, filteredOptions.length - 1);
+                        setActiveIndex(next);
+                        optionRefs.current[next]?.focus();
+                      } else if (event.key === "ArrowUp") {
+                        event.preventDefault();
+                        if (index === 0) {
+                          searchRef.current?.focus();
+                        } else {
+                          const next = index - 1;
+                          setActiveIndex(next);
+                          optionRefs.current[next]?.focus();
+                        }
+                      } else if (event.key === "Escape") {
+                        event.preventDefault();
+                        close();
+                      }
+                    }}
                     className={cn(
                       "flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors",
                       selected ? "bg-brand/8 font-medium text-brand dark:bg-brand/15" : "text-neutral-700 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800",
