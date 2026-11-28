@@ -1,11 +1,13 @@
 const PST_TIMEZONE = 'Asia/Manila';
 
+// Date objects represent absolute instants; apply the Manila timezone only
+// when formatting or extracting wall-clock fields.
 export function nowPST() {
-  return new Date(new Date().toLocaleString('en-US', { timeZone: PST_TIMEZONE }));
+  return new Date();
 }
 
 export function toPST(date) {
-  return new Date(date.toLocaleString('en-US', { timeZone: PST_TIMEZONE }));
+  return new Date(date);
 }
 
 function parseClockTime(value) {
