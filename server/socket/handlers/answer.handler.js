@@ -17,13 +17,15 @@ export function answerHandler(socket, io) {
 
       const { questionId, choiceId } = result.data;
 
-      await gameService.submitAnswer(
+      const result = await gameService.submitAnswer(
         roomCode,
         socket.userId,
         questionId,
         choiceId,
         io
       );
+
+      if (result) socket.emit('game:answer_received', result);
     } catch (error) {
       socket.emit('room:error', {
         message: error.message ?? 'Failed to submit answer.',
