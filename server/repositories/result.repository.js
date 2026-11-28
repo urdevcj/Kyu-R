@@ -21,6 +21,18 @@ export async function createManyGameResults(results) {
   return data;
 }
 
+export async function isSessionParticipant(sessionId, userId) {
+  const { data, error } = await supabase
+    .from('game_results')
+    .select('id')
+    .eq('session_id', sessionId)
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return Boolean(data);
+}
+
 export async function findResultsBySessionId(sessionId) {
   const { data, error } = await supabase
     .from('game_results')
