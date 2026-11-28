@@ -93,9 +93,8 @@ export async function endQuestion(roomCode, questionIndex, io) {
   if (error) throw error;
 
   io.to(roomCode).emit('game:question_ended', {
-    questionIndex,
-    correctChoiceId: correct.id,
-    scores:          room.players,
+    result: { questionIndex, correctChoiceId: correct.id },
+    rankings: scoringService.buildFinalRankings(room.players),
   });
 
   await startQuestion(roomCode, questionIndex + 1, io);
