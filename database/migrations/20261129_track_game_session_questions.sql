@@ -157,4 +157,105 @@ BEGIN
 END;
 $$;
 
+-- Prevent edits from silently rewriting what players saw in completed games.
+CREATE OR REPLACE FUNCTION public.prevent_historical_quiz_content_update()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+DECLARE
+  v_quiz_id UUID;
+  v_question_ids UUID[];
+  v_has_history BOOLEAN;
+BEGIN
+  IF TG_TABLE_NAME = 'quizzes' THEN
+    IF ROW(OLD.title, OLD.subject_id, OLD.difficulty)
+       IS NOT DISTINCT FROM ROW(NEW.title, NEW.subject_id, NEW.difficulty) THEN
+      RETURN NEW;
+    END IF;
+    v_quiz_id := OLD.id;
+  ELSIF TG_TABLE_NAME = 'questions' THEN
+    IF ROW(OLD.quiz_id, OLD.text, OLD.explanation, OLD.difficulty, OLD.position)
+       IS NOT DISTINCT FROM ROW(NEW.quiz_id, NEW.text, NEW.explanation, NEW.difficulty, NEW.position) THEN
+      RETURN NEW;
+    END IF;
+    v_quiz_id := OLD.quiz_id;
+    v_question_ids := ARRAY[OLD.id, NEW.id];
+  ELSE
+    IF ROW(OLD.question_id, OLD.text, OLD.is_correct, OLD.position)
+       IS NOT DISTINCT FROM ROW(NEW.question_id, NEW.text, NEW.is_correct, NEW.position) THEN
+      RETURN NEW;
+    END IF;
+    SELECT quiz_id INTO v_quiz_id
+    FROM public.questions
+    WHERE id = OLD.question_id;
+    v_question_ids := ARRAY[OLD.question_id, NEW.question_id];
+  END IF;
+
+  SELECT
+    EXISTS (
+      SELECT 1
+      FROM public.game_sessions gs
+      WHERE gs.quiz_id = v_quiz_id
+        AND (
+          gs.status IN ('waiting', 'in_progress')
+          OR EXISTS (
+            SELECT 1 FROM public.game_results gr
+            WHERE gr.session_id = gs.id
+          )
+        )
+    )
+    OR EXISTS (
+      SELECT 1
+      FROM public.game_session_questions gsq
+      JOIN public.game_sessions gs ON gs.id = gsq.session_id
+      WHERE (
+        (TG_TABLE_NAME = 'quizzes' AND EXISTS (
+          SELECT 1 FROM public.questions q
+          WHERE q.id = gsq.question_id AND q.quiz_id = v_quiz_id
+        ))
+        OR (TG_TABLE_NAME <> 'quizzes' AND gsq.question_id = ANY(v_question_ids))
+      )
+      AND (
+        gs.status IN ('waiting', 'in_progress')
+        OR EXISTS (
+          SELECT 1 FROM public.game_results gr
+          WHERE gr.session_id = gs.id
+        )
+      )
+    )
+    OR (
+      TG_TABLE_NAME <> 'quizzes'
+      AND EXISTS (
+        SELECT 1 FROM public.game_answers ga
+        WHERE ga.question_id = ANY(v_question_ids)
+      )
+    )
+    INTO v_has_history;
+
+  IF v_has_history THEN
+    RAISE EXCEPTION 'Cannot modify quiz content while active or historical game records depend on it.';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS quizzes_preserve_game_history_update ON public.quizzes;
+CREATE TRIGGER quizzes_preserve_game_history_update
+  BEFORE UPDATE ON public.quizzes
+  FOR EACH ROW
+  EXECUTE FUNCTION public.prevent_historical_quiz_content_update();
+
+DROP TRIGGER IF EXISTS questions_preserve_game_history_update ON public.questions;
+CREATE TRIGGER questions_preserve_game_history_update
+  BEFORE UPDATE ON public.questions
+  FOR EACH ROW
+  EXECUTE FUNCTION public.prevent_historical_quiz_content_update();
+
+DROP TRIGGER IF EXISTS answer_choices_preserve_game_history_update ON public.answer_choices;
+CREATE TRIGGER answer_choices_preserve_game_history_update
+  BEFORE UPDATE ON public.answer_choices
+  FOR EACH ROW
+  EXECUTE FUNCTION public.prevent_historical_quiz_content_update();
+
 NOTIFY pgrst, 'reload schema';
