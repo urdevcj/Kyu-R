@@ -32,7 +32,7 @@ CREATE OR REPLACE FUNCTION public.create_quiz_with_languages(
 RETURNS UUID
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 DECLARE
   v_quiz_id UUID;
@@ -72,7 +72,7 @@ CREATE OR REPLACE FUNCTION public.update_quiz_with_languages(
 RETURNS UUID
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 DECLARE
   v_status public.quiz_status;
@@ -156,7 +156,7 @@ CREATE OR REPLACE FUNCTION public.save_quiz_question(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 DECLARE
   v_status public.quiz_status;
@@ -298,7 +298,7 @@ CREATE OR REPLACE FUNCTION public.reorder_quiz_questions(
 RETURNS SETOF public.questions
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 DECLARE
   v_status public.quiz_status;
@@ -369,7 +369,7 @@ CREATE OR REPLACE FUNCTION public.delete_quiz_question(
 RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 DECLARE
   v_status public.quiz_status;
@@ -403,7 +403,7 @@ CREATE OR REPLACE FUNCTION public.publish_quiz(
 RETURNS UUID
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 DECLARE
   v_question_count INTEGER;
@@ -451,7 +451,7 @@ CREATE OR REPLACE FUNCTION public.delete_quiz(
 RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 DECLARE
   v_status public.quiz_status;
