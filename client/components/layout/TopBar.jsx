@@ -75,13 +75,6 @@ export default function TopBar() {
             Kyu‑R
           </Link>
 
-          {pageTitle && (
-            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-              <span className="h-5 w-px shrink-0 bg-[var(--color-border)]" aria-hidden="true" />
-              <h1 className="truncate font-display text-base font-bold tracking-tight text-[var(--color-text)] sm:text-lg">
-                {pageTitle}
-              </h1>
-            </div>
           )}
         </div>
 
