@@ -15,7 +15,14 @@ export function scheduledAccess(scope) {
 
       const setting = data.value;
 
-      if (!setting.enabled) return next();
+      if (setting.enabled === false) return next();
+      if (setting.enabled !== true) {
+        return res.status(503).json({ message: 'Scheduled Access is misconfigured. Please contact an administrator.' });
+      }
+
+      if (!['multiplayer', 'platform_wide'].includes(setting.scope)) {
+        return res.status(503).json({ message: 'Scheduled Access is misconfigured. Please contact an administrator.' });
+      }
 
       if (setting.scope !== scope && setting.scope !== 'platform_wide') {
         return next();
