@@ -30,6 +30,8 @@ export async function disconnectHandler(socket, io) {
         const current = await roomService.getRoomState(roomCode);
         if (!current) return;
 
+        if (current.status === 'finishing') return;
+
         const player = current.players[socket.userId];
         if (!player || player.isConnected) return;
 
@@ -59,10 +61,10 @@ export async function disconnectHandler(socket, io) {
               message: 'The host disconnected and no connected players remain.',
             });
             const roomSockets = await io.in(roomCode).fetchSockets();
-          for (const roomSocket of roomSockets) {
-            roomSocket.leave(roomCode);
-            roomSocket.roomCode = null;
-          }
+            for (const roomSocket of roomSockets) {
+              roomSocket.leave(roomCode);
+              roomSocket.roomCode = null;
+            }
             return;
           }
 
