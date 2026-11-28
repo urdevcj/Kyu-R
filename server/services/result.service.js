@@ -1,9 +1,7 @@
-import redis                  from '../config/redis.js';
 import supabase               from '../config/supabase.js';
 import * as resultRepository  from '../repositories/result.repository.js';
 import { buildFinalRankings } from './scoring.service.js';
 import { retryWrite }         from '../utils/retryWrite.js';
-import { AppError }           from '../middleware/errorHandler.js';
 
 export async function saveGameResults(roomCode, room) {
   const rankings = buildFinalRankings(room.players);
@@ -57,11 +55,7 @@ export async function saveGameResults(roomCode, room) {
     if (error) throw error;
   });
 
-  // This RPC increments cumulative totals, so retrying it could double-count
-  // a partially completed batch. Keep it single-attempt until it is session-idempotent.
-  await updatePerformanceRecords(rankings, room);
-
-  await clearSessionFromRedis(roomCode);
+  await retryWrite(() => updatePerformanceRecords(rankings, room, sessionRecord.id));
 }
 
 async function createSessionRecord(roomCode, room) {
@@ -88,7 +82,7 @@ async function createSessionRecord(roomCode, room) {
   return data;
 }
 
-async function updatePerformanceRecords(rankings, room) {
+async function updatePerformanceRecords(rankings, room, sessionId) {
   const questionSubjects = await fetchQuestionSubjects(room.questionIds);
 
   for (const player of rankings) {
@@ -113,7 +107,8 @@ async function updatePerformanceRecords(rankings, room) {
     }
 
     for (const [subjectId, totals] of Object.entries(subjectTotals)) {
-      const { error } = await supabase.rpc('upsert_performance_record', {
+      const { error } = await supabase.rpc('apply_session_performance_record', {
+        p_session_id: sessionId,
         p_user_id:    player.userId,
         p_subject_id: parseInt(subjectId, 10),
         p_correct:    totals.correct,
@@ -138,6 +133,3 @@ async function fetchQuestionSubjects(questionIds) {
   );
 }
 
-async function clearSessionFromRedis(roomCode) {
-  await redis.del(`room:${roomCode}`);
-}
