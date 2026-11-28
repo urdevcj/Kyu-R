@@ -16,6 +16,24 @@ import {
 
 
 
+
+const RESERVE_ROOM_CAPACITY_SCRIPT = `
+if redis.call('EXISTS', KEYS[1]) == 1 then
+  return cjson.encode({ ok = false, reason = 'active_room' })
+end
+local role = ARGV[1]
+if role == 'student' or role == 'teacher' then
+  local count = tonumber(redis.call('GET', KEYS[2]) or '0')
+  local cap = tonumber(ARGV[3]) or 0
+  if count >= cap then
+    return cjson.encode({ ok = false, reason = 'capacity_reached' })
+  end
+  redis.call('INCR', KEYS[2])
+end
+redis.call('SET', KEYS[1], ARGV[2])
+return cjson.encode({ ok = true })
+`;
+
 const COMPLETE_ROOM_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
@@ -223,24 +241,6 @@ export async function createRoom(hostId, hostRoles, payload) {
   const highestRole = resolveHighestRole(hostRoles);
   const caps        = await getRoomCaps();
 
-  const existingRoom = await redis.get(`rooms:hosting:${hostId}`);
-  if (existingRoom) {
-    throw new AppError('You already have an active room. End your current session before creating a new one.', 409);
-  }
-
-  if (highestRole === Roles.STUDENT) {
-    const studentCount = parseInt(await redis.get('rooms:count:student') ?? '0', 10);
-    if (studentCount >= caps.student) {
-      throw new AppError('The student room limit has been reached. Please try again later.', 429);
-    }
-  }
-
-  if (highestRole === Roles.TEACHER) {
-    const teacherCount = parseInt(await redis.get('rooms:count:teacher') ?? '0', 10);
-    if (teacherCount >= caps.teacher) {
-      throw new AppError('The teacher room limit has been reached. Please try again later.', 429);
-    }
-  }
 
   const questionIds = quizSource.type === 'smart_random'
     ? await buildSmartRandomPool(quizSource.subjectIds, quizSource.questionCount)
@@ -266,15 +266,38 @@ export async function createRoom(hostId, hostRoles, payload) {
     startTime:    null,
   };
 
-  await redis.set(`room:${roomCode}`, JSON.stringify(roomState));
-  await redis.set(`rooms:hosting:${hostId}`, roomCode);
+  const countKey = highestRole === Roles.STUDENT
+    ? 'rooms:count:student'
+    : highestRole === Roles.TEACHER
+      ? 'rooms:count:teacher'
+      : 'rooms:count:unlimited';
+  const cap = highestRole === Roles.STUDENT
+    ? caps.student
+    : highestRole === Roles.TEACHER
+      ? caps.teacher
+      : 0;
 
-  if (highestRole === Roles.STUDENT) {
-    await redis.incr('rooms:count:student');
+  const reservation = await redis.eval(
+    RESERVE_ROOM_CAPACITY_SCRIPT,
+    [`rooms:hosting:${hostId}`, countKey],
+    [highestRole, roomCode, String(cap)]
+  );
+  const reservationResult = typeof reservation === 'string'
+    ? JSON.parse(reservation)
+    : reservation;
+
+  if (!reservationResult.ok) {
+    if (reservationResult.reason === 'active_room') {
+      throw new AppError('You already have an active room. End your current session before creating a new one.', 409);
+    }
+    throw new AppError('The room limit has been reached. Please try again later.', 429);
   }
 
-  if (highestRole === Roles.TEACHER) {
-    await redis.incr('rooms:count:teacher');
+  try {
+    await redis.set(`room:${roomCode}`, JSON.stringify(roomState));
+  } catch (error) {
+    await releaseRoomCapacity(roomCode, roomState).catch(() => {});
+    throw error;
   }
 
   return { id: roomCode, code: roomCode, roomCode, ...roomState };
