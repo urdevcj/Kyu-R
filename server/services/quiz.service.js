@@ -45,70 +45,35 @@ async function validateSubjectAndLanguages(subjectId, languageIds, allowedInacti
   return normalizedIds;
 }
 
-async function syncLanguageTags(quizId, languageIds) {
-  const desiredIds = [...new Set(languageIds)];
-  const { data: currentLinks, error: readError } = await supabase
-    .from('quiz_languages')
-    .select('language_id')
-    .eq('quiz_id', quizId);
-
-  if (readError) throw readError;
-
-  const currentIds = new Set((currentLinks ?? []).map((link) => Number(link.language_id)));
-  const desiredSet = new Set(desiredIds);
-  const toInsert = desiredIds.filter((id) => !currentIds.has(id));
-  const toDelete = [...currentIds].filter((id) => !desiredSet.has(id));
-
-  if (toInsert.length) {
-    const { error } = await supabase
-      .from('quiz_languages')
-      .insert(toInsert.map((languageId) => ({ quiz_id: quizId, language_id: languageId })));
-    if (error) throw error;
-  }
-
-  if (toDelete.length) {
-    const { error } = await supabase
-      .from('quiz_languages')
-      .delete()
-      .eq('quiz_id', quizId)
-      .in('language_id', toDelete);
-    if (error) throw error;
-  }
-}
-
 export async function createQuiz(ownerId, payload) {
   const { title, description, subjectId, difficulty, languageIds } = payload;
   const normalizedLanguageIds = await validateSubjectAndLanguages(subjectId, languageIds);
 
-  const quiz = await quizRepository.createQuiz({
+  const quizId = await quizRepository.createQuizWithLanguages({
     owner_id: ownerId,
     subject_id: subjectId,
     title,
     description,
     difficulty,
+    language_ids: normalizedLanguageIds,
   });
 
-  try {
-    await syncLanguageTags(quiz.id, normalizedLanguageIds);
-  } catch (error) {
-    await quizRepository.deleteQuiz(quiz.id).catch((rollbackError) => {
-      console.error('Failed to roll back quiz after language-tag creation failed:', rollbackError);
-    });
-    throw error;
-  }
-
-  return quizRepository.findQuizById(quiz.id);
+  const quiz = await quizRepository.findQuizById(quizId);
+  if (!quiz) throw new AppError('The quiz was created but could not be reloaded.', 500);
+  return quiz;
 }
 
 export async function updateQuiz(quizId, payload) {
   const existing = await quizRepository.findQuizById(quizId);
   if (!existing) throw new AppError('Quiz not found.', 404);
+  if (existing.status === 'published') {
+    throw new AppError('Unpublish the quiz before editing it.', 409);
+  }
 
   const updates = {};
   if (payload.title !== undefined) updates.title = payload.title;
   if (payload.description !== undefined) updates.description = payload.description;
   if (payload.difficulty !== undefined) updates.difficulty = payload.difficulty;
-  if (payload.status !== undefined) updates.status = payload.status;
 
   if (payload.subjectId !== undefined) {
     const subject = await subjectRepository.findSubjectById(payload.subjectId);
@@ -118,21 +83,20 @@ export async function updateQuiz(quizId, payload) {
     updates.subject_id = payload.subjectId;
   }
 
-  const nextSubjectId = payload.subjectId ?? existing.subject_id;
   const existingLanguageIds = (existing.quiz_languages ?? []).map((link) => Number(link.language_id));
   const nextLanguageIds = payload.languageIds !== undefined
-    ? await validateSubjectAndLanguages(nextSubjectId, payload.languageIds, existingLanguageIds)
+    ? await validateSubjectAndLanguages(
+      payload.subjectId ?? existing.subject_id,
+      payload.languageIds,
+      existingLanguageIds
+    )
     : null;
 
-  if (Object.keys(updates).length) {
-    await quizRepository.updateQuiz(quizId, updates);
-  }
+  await quizRepository.updateQuizWithLanguages(quizId, updates, nextLanguageIds);
 
-  if (nextLanguageIds) {
-    await syncLanguageTags(quizId, nextLanguageIds);
-  }
-
-  return quizRepository.findQuizById(quizId);
+  const updated = await quizRepository.findQuizById(quizId);
+  if (!updated) throw new AppError('The quiz was updated but could not be reloaded.', 500);
+  return updated;
 }
 
 export async function publishQuiz(quizId) {
@@ -142,11 +106,21 @@ export async function publishQuiz(quizId) {
   const validationResult = await validationService.validateQuizForPublish(quizId);
   if (!validationResult.valid) throw new AppError(validationResult.errors[0], 422);
 
-  return quizRepository.updateQuiz(quizId, { status: 'published' });
+  await quizRepository.publishQuizAtomically(quizId);
+  const published = await quizRepository.findQuizById(quizId);
+  if (!published) throw new AppError('The quiz was published but could not be reloaded.', 500);
+  return published;
 }
 
 export async function unpublishQuiz(quizId) {
-  return quizRepository.updateQuiz(quizId, { status: 'unpublished' });
+  const quiz = await quizRepository.findQuizById(quizId);
+  if (!quiz) throw new AppError('Quiz not found.', 404);
+  if (quiz.status !== 'published') {
+    throw new AppError('This quiz is not currently published.', 409);
+  }
+
+  await quizRepository.updateQuiz(quizId, { status: 'unpublished' });
+  return quizRepository.findQuizById(quizId);
 }
 
 export async function deleteQuiz(quizId) {
