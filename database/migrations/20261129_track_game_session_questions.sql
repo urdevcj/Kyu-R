@@ -135,18 +135,33 @@ BEGIN
       FROM public.game_sessions gs
       WHERE gs.quiz_id = v_quiz_id
         AND gs.status IN ('waiting', 'in_progress')
+        AND NOT EXISTS (
+          SELECT 1 FROM public.game_session_questions gsq
+          WHERE gsq.session_id = gs.id
+        )
     )
     OR EXISTS (
       SELECT 1
       FROM public.game_results gr
       JOIN public.game_sessions gs ON gs.id = gr.session_id
       WHERE gs.quiz_id = v_quiz_id
+        AND NOT EXISTS (
+          SELECT 1 FROM public.game_session_questions gsq
+          WHERE gsq.session_id = gs.id
+        )
     )
     OR EXISTS (
       SELECT 1
       FROM public.game_answers ga
       JOIN public.questions q ON q.id = ga.question_id
       WHERE q.quiz_id = v_quiz_id
+        AND (
+          TG_TABLE_NAME = 'quizzes'
+          OR q.id = CASE
+            WHEN TG_TABLE_NAME = 'questions' THEN OLD.id
+            ELSE OLD.question_id
+          END
+        )
     )
     OR CASE
       WHEN TG_TABLE_NAME IN ('questions', 'answer_choices') THEN EXISTS (
@@ -248,6 +263,13 @@ BEGIN
       FROM public.game_sessions gs
       WHERE gs.quiz_id = v_quiz_id
         AND (
+          TG_TABLE_NAME = 'quizzes'
+          OR NOT EXISTS (
+            SELECT 1 FROM public.game_session_questions gsq
+            WHERE gsq.session_id = gs.id
+          )
+        )
+        AND (
           gs.status IN ('waiting', 'in_progress')
           OR EXISTS (
             SELECT 1 FROM public.game_results gr
@@ -278,7 +300,8 @@ BEGIN
       TG_TABLE_NAME <> 'quizzes'
       AND EXISTS (
         SELECT 1 FROM public.game_answers ga
-        WHERE ga.question_id = ANY(v_question_ids)
+        WHERE TG_TABLE_NAME = 'quizzes'
+           OR ga.question_id = ANY(v_question_ids)
       )
     )
     INTO v_has_history;
