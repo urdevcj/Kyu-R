@@ -54,6 +54,10 @@ export function lobbyHandler(socket, io) {
         });
       }
 
+      if (room.status === 'finishing') {
+        return socket.emit('room:error', { message: 'The game is already being finalized.' });
+      }
+
       const { userId } = data;
 
       if (!room.players[userId]) {
