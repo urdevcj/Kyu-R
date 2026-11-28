@@ -61,16 +61,29 @@ redis.call('SET', KEYS[1], cjson.encode(room))
 return cjson.encode({ ok = true, room = room, newHostId = nextHostId })
 `;
 
-const COMPLETE_ROOM_SCRIPT = `
+const FINISH_ROOM_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
 local room = cjson.decode(raw)
-if room.status ~= 'in_progress' then
-  return cjson.encode({ ok = false, reason = 'already_completed' })
+if room.status ~= 'in_progress' and room.status ~= 'finishing' then
+  return cjson.encode({ ok = false, reason = 'already_finalized' })
 end
-room.status = 'completed'
+room.status = 'finishing'
 redis.call('SET', KEYS[1], cjson.encode(room))
 return cjson.encode({ ok = true, room = room })
+`;
+
+const RELEASE_ROOM_CAPACITY_SCRIPT = `
+if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
+redis.call('DEL', KEYS[1])
+if ARGV[2] == 'Student' then
+  local count = tonumber(redis.call('GET', KEYS[2]) or '0')
+  if count > 0 then redis.call('DECR', KEYS[2]) end
+elseif ARGV[2] == 'Teacher' then
+  local count = tonumber(redis.call('GET', KEYS[3]) or '0')
+  if count > 0 then redis.call('DECR', KEYS[3]) end
+end
+return 1
 `;
 
 const UPDATE_ROOM_STATE_SCRIPT = `
@@ -357,26 +370,20 @@ export async function closeRoom(roomCode, hostId, hostRoles) {
 
 export async function releaseRoomCapacity(roomCode, room) {
   const ownerId = room.ownerId ?? room.hostId;
-  const hostingKey = `rooms:hosting:${ownerId}`;
-  const currentRoomCode = await redis.get(hostingKey);
-
-  if (currentRoomCode !== roomCode) return;
-
-  const released = await redis.del(hostingKey);
-  if (!released) return;
-
   const hostRoles = room.hostRole
     ? [room.hostRole]
     : await roleRepository.findRoleNamesByUserId(ownerId);
   const highestRole = room.hostRole ?? resolveHighestRole(hostRoles);
 
-  if (highestRole === Roles.STUDENT) {
-    await redis.decr('rooms:count:student');
-  }
-
-  if (highestRole === Roles.TEACHER) {
-    await redis.decr('rooms:count:teacher');
-  }
+  return redis.eval(
+    RELEASE_ROOM_CAPACITY_SCRIPT,
+    [
+      `rooms:hosting:${ownerId}`,
+      'rooms:count:student',
+      'rooms:count:teacher',
+    ],
+    [roomCode, highestRole]
+  );
 }
 
 export async function getRoomState(roomCode) {
@@ -435,13 +442,17 @@ export async function addRoomPlayer(roomCode, userId, player) {
 }
 
 
-export async function markRoomCompleted(roomCode) {
+export async function markRoomFinishing(roomCode) {
   const result = await redis.eval(
-    COMPLETE_ROOM_SCRIPT,
+    FINISH_ROOM_SCRIPT,
     [`room:${roomCode}`],
     []
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
+}
+
+export async function deleteRoomState(roomCode) {
+  return redis.del(`room:${roomCode}`);
 }
 
 
