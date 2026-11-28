@@ -1,263 +1,182 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 
-// Duration in ms before a toast auto-dismisses.
-// Critical toasts (error) stay longer — players need time to read them.
-const DURATION = {
-  success: 3000,
-  error: 6000,
-  warning: 4500,
-  info: 3500,
-};
-
-const ICONS = {
-  success: (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="h-4 w-4 shrink-0"
-    >
-      <path d="M2.5 8.5l3.5 3.5 7-7" />
-    </svg>
-  ),
-  error: (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="h-4 w-4 shrink-0"
-    >
-      <path d="M8 5v4M8 11v.5" />
-      <circle cx="8" cy="8" r="6" />
-    </svg>
-  ),
-  warning: (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="h-4 w-4 shrink-0"
-    >
-      <path d="M8 3L14 13H2L8 3zM8 7v3M8 11.5v.5" />
-    </svg>
-  ),
-  info: (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="h-4 w-4 shrink-0"
-    >
-      <circle cx="8" cy="8" r="6" />
-      <path d="M8 7v4M8 5.5v.5" />
-    </svg>
-  ),
-};
-
-const variantStyles = {
+const VARIANTS = {
   success: {
-    container:
-      "bg-white border-emerald-200 dark:bg-neutral-900 dark:border-emerald-800",
-    icon: "text-emerald-600 dark:text-emerald-400",
-    progress: "bg-emerald-500 dark:bg-emerald-400",
-    title: "text-neutral-900 dark:text-neutral-100",
-    message: "text-neutral-500 dark:text-neutral-400",
+    label: "Success",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
+        <path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+    accent: "bg-emerald-500",
+    iconStyle: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
+    progress: "bg-emerald-500",
   },
   error: {
-    container:
-      "bg-white border-red-200 dark:bg-neutral-900 dark:border-red-800",
-    icon: "text-red-600 dark:text-red-400",
-    progress: "bg-red-500 dark:bg-red-400",
-    title: "text-neutral-900 dark:text-neutral-100",
-    message: "text-neutral-500 dark:text-neutral-400",
+    label: "Something went wrong",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
+        <path d="M12 8v5m0 3.5v.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+    accent: "bg-rose-500",
+    iconStyle: "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400",
+    progress: "bg-rose-500",
   },
   warning: {
-    container:
-      "bg-white border-amber-200 dark:bg-neutral-900 dark:border-amber-800",
-    icon: "text-amber-600 dark:text-amber-400",
-    progress: "bg-amber-500 dark:bg-amber-400",
-    title: "text-neutral-900 dark:text-neutral-100",
-    message: "text-neutral-500 dark:text-neutral-400",
+    label: "Heads up",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
+        <path d="M12 8v5m0 3.5v.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+    accent: "bg-amber-500",
+    iconStyle: "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400",
+    progress: "bg-amber-500",
   },
   info: {
-    container:
-      "bg-white border-neutral-200 dark:bg-neutral-900 dark:border-neutral-700",
-    icon: "text-brand dark:text-brand",
-    progress: "bg-brand dark:bg-brand",
-    title: "text-neutral-900 dark:text-neutral-100",
-    message: "text-neutral-500 dark:text-neutral-400",
+    label: "Information",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
+        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M12 11v5m0-8v.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    ),
+    accent: "bg-brand-500",
+    iconStyle: "bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300",
+    progress: "bg-brand-500",
   },
 };
 
-// Single toast item. Manages its own timer, pause-on-hover, and exit animation.
-const ToastItem = ({ id, variant = "info", title, message, onDismiss }) => {
+function ToastItem({ id, type = "info", variant, title, message, duration = 4000, onDismiss }) {
+  const kind = VARIANTS[variant || type] ? variant || type : "info";
+  const config = VARIANTS[kind];
   const [exiting, setExiting] = useState(false);
   const [paused, setPaused] = useState(false);
   const timerRef = useRef(null);
-  const remainingRef = useRef(DURATION[variant]);
-  const startedAtRef = useRef(null);
+  const exitTimerRef = useRef(null);
+  const remainingRef = useRef(Math.max(0, Number(duration) || 0));
+  const startedAtRef = useRef(0);
+  const dismissRef = useRef(null);
 
-  const styles = variantStyles[variant];
-  const duration = DURATION[variant];
-
-  const startTimer = () => {
-    startedAtRef.current = Date.now();
-    timerRef.current = setTimeout(() => dismiss(), remainingRef.current);
-  };
-
-  const pauseTimer = () => {
-    clearTimeout(timerRef.current);
-    // Track how much time is left so we resume from where we paused.
-    remainingRef.current -= Date.now() - startedAtRef.current;
-    setPaused(true);
-  };
-
-  const resumeTimer = () => {
-    setPaused(false);
-    startTimer();
-  };
-
-  const dismiss = () => {
+  const dismiss = useCallback(() => {
+    if (exiting) return;
     clearTimeout(timerRef.current);
     setExiting(true);
-    // Let the exit animation finish before removing from the DOM.
-    setTimeout(() => onDismiss(id), 250);
-  };
+    exitTimerRef.current = setTimeout(() => onDismiss?.(id), 180);
+  }, [exiting, id, onDismiss]);
+
+  dismissRef.current = dismiss;
+
+  const startTimer = useCallback(() => {
+    if (remainingRef.current <= 0) return;
+    startedAtRef.current = Date.now();
+    timerRef.current = setTimeout(() => dismissRef.current?.(), remainingRef.current);
+  }, []);
+
+  const pauseTimer = useCallback(() => {
+    if (paused || !timerRef.current) return;
+    clearTimeout(timerRef.current);
+    remainingRef.current = Math.max(0, remainingRef.current - (Date.now() - startedAtRef.current));
+    timerRef.current = null;
+    setPaused(true);
+  }, [paused]);
+
+  const resumeTimer = useCallback(() => {
+    if (!paused) return;
+    setPaused(false);
+    startTimer();
+  }, [paused, startTimer]);
 
   useEffect(() => {
     startTimer();
-    return () => clearTimeout(timerRef.current);
-  }, []);
+    return () => {
+      clearTimeout(timerRef.current);
+      clearTimeout(exitTimerRef.current);
+    };
+  }, [startTimer]);
 
   return (
     <div
-      role="alert"
-      aria-live="assertive"
+      role={kind === "error" ? "alert" : "status"}
+      aria-live={kind === "error" ? "assertive" : "polite"}
       aria-atomic="true"
       onMouseEnter={pauseTimer}
       onMouseLeave={resumeTimer}
       onFocus={pauseTimer}
-      onBlur={resumeTimer}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) resumeTimer();
+      }}
       className={cn(
-        "relative w-full overflow-hidden rounded-xl border shadow-lg",
-        "pointer-events-auto",
-        styles.container,
-        // Entrance
-        !exiting && "animate-in slide-in-from-right-4 fade-in duration-300",
-        // Exit
-        exiting && "animate-out slide-out-to-right-4 fade-out duration-250"
+        "pointer-events-auto relative w-full overflow-hidden rounded-2xl",
+        "border border-neutral-200/80 bg-white/95 shadow-[0_18px_55px_-18px_rgba(15,23,42,0.35)] backdrop-blur-xl",
+        "dark:border-neutral-700/80 dark:bg-neutral-900/95",
+        "transition-all duration-200 ease-out",
+        exiting ? "translate-x-3 scale-[0.98] opacity-0" : "animate-in slide-in-from-top-3 fade-in duration-200"
       )}
     >
-      <div className="flex items-start gap-3 px-4 py-3">
-        {/* Variant icon */}
-        <span className={cn("mt-0.5", styles.icon)}>{ICONS[variant]}</span>
+      <div className="flex items-start gap-3.5 p-4">
+        <span className={cn("mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", config.iconStyle)}>
+          {config.icon}
+        </span>
 
-        {/* Text content */}
-        <div className="flex-1 min-w-0">
-          {title && (
-            <p className={cn("text-sm font-semibold leading-snug", styles.title)}>
-              {title}
-            </p>
-          )}
+        <div className="min-w-0 flex-1 pt-0.5">
+          <p className="text-[13px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+            {title || config.label}
+          </p>
           {message && (
-            <p
-              className={cn(
-                "text-sm leading-snug",
-                title ? "mt-0.5" : "",
-                styles.message
-              )}
-            >
+            <p className="mt-1 break-words text-[13px] leading-5 text-neutral-600 dark:text-neutral-300">
               {message}
             </p>
           )}
         </div>
 
-        {/* Dismiss button */}
         <button
+          type="button"
           onClick={dismiss}
           aria-label="Dismiss notification"
-          className={cn(
-            "shrink-0 rounded-md p-1 -mt-0.5 -mr-1",
-            "text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
-            "transition-colors duration-150",
-            "dark:text-neutral-500 dark:hover:text-neutral-300 dark:hover:bg-neutral-800"
-          )}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className="h-3.5 w-3.5"
-          >
-            <path d="M3 3l10 10M13 3L3 13" />
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="h-4 w-4">
+            <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
         </button>
       </div>
 
-      {/* Progress bar — depletes over the toast's lifetime */}
-      <div
-        aria-hidden="true"
-        style={{
-          animationDuration: `${duration}ms`,
-          animationPlayState: paused ? "paused" : "running",
-        }}
-        className={cn(
-          "absolute bottom-0 left-0 h-0.5 w-full origin-left",
-          "animate-[shrink_linear_forwards]",
-          styles.progress
-        )}
-      />
+      {duration > 0 && (
+        <div className="h-[3px] w-full bg-neutral-100 dark:bg-neutral-800">
+          <div
+            className={cn("h-full origin-left", config.progress)}
+            style={{
+              width: "100%",
+              animation: `toast-countdown ${duration}ms linear forwards`,
+              animationPlayState: paused ? "paused" : "running",
+            }}
+          />
+        </div>
+      )}
     </div>
   );
-};
+}
 
-// Toast container — renders all active toasts from uiStore into a portal.
 const ToastContainer = ({ toasts = [], onDismiss }) => {
-  if (toasts.length === 0) return null;
+  if (typeof document === "undefined" || toasts.length === 0) return null;
 
   return createPortal(
-    <div
-      aria-label="Notifications"
-      className={cn(
-        "fixed z-[60] flex flex-col gap-2 pointer-events-none",
-        // Mobile: full-width strip at the top, inside safe area
-        "top-[env(safe-area-inset-top,0px)] left-0 right-0 px-4 pt-3",
-        // Tablet and above: anchored to top-right corner
-        "sm:left-auto sm:right-4 sm:top-4 sm:w-[380px] sm:px-0 sm:pt-0"
-      )}
-    >
-      {toasts.map((toast) => (
-        <ToastItem key={toast.id} {...toast} onDismiss={onDismiss} />
-      ))}
-    </div>,
+    <>
+      <style>{`@keyframes toast-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }`}</style>
+      <div
+        aria-label="Notifications"
+        className="pointer-events-none fixed inset-x-0 top-0 flex flex-col items-center gap-2 px-3 pt-[calc(env(safe-area-inset-top,0px)+12px)] sm:left-auto sm:right-5 sm:inset-x-auto sm:w-[min(420px,calc(100vw-2.5rem))] sm:items-stretch sm:pt-5"
+        style={{ zIndex: 2147483647 }}
+      >
+        {toasts.slice(-5).map((toast) => (
+          <ToastItem key={toast.id} {...toast} onDismiss={onDismiss} />
+        ))}
+      </div>
+    </>,
     document.body
   );
 };
