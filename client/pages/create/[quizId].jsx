@@ -62,9 +62,9 @@ function validateQuestion(question) {
   if ((question.text ?? "").trim().length > 300) errors.text = "Question cannot exceed 300 characters.";
   const choices = Array.isArray(question.answerChoices) ? question.answerChoices : [];
   if (choices.length < 2 || choices.length > 6) errors.choices = "A question must have 2 to 6 answer choices.";
-  if (choices.some((choice) => !choice.text?.trim())) errors.choices = "Complete every answer choice.";
-  if (choices.filter((choice) => choice.isCorrect).length !== 1) errors.correct = "Select exactly one correct answer.";
-  const normalized = choices.map((choice) => (choice.text ?? "").trim().toLowerCase());
+  if (choices.some((choice) => !choice?.text?.trim())) errors.choices = "Complete every answer choice.";
+  if (choices.filter((choice) => Boolean(choice?.isCorrect)).length !== 1) errors.correct = "Select exactly one correct answer.";
+  const normalized = choices.map((choice) => (choice?.text ?? "").trim().toLowerCase());
   if (new Set(normalized).size !== normalized.length) errors.choices = "Answer choices must be unique.";
   if (!question.difficulty) errors.difficulty = "Select a question difficulty.";
   return errors;
