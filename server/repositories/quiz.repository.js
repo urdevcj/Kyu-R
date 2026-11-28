@@ -78,14 +78,42 @@ export async function findQuizzesByOwner(ownerId) {
   return attachLanguageTags(data ?? []);
 }
 
-export async function createQuiz(quiz) {
-  const { data, error } = await supabase.from('quizzes').insert(quiz).select().single();
+export async function createQuizWithLanguages({ owner_id, subject_id, title, description, difficulty, language_ids }) {
+  const { data, error } = await supabase.rpc('create_quiz_with_languages', {
+    p_owner_id: owner_id,
+    p_subject_id: subject_id,
+    p_title: title,
+    p_description: description ?? null,
+    p_difficulty: difficulty,
+    p_language_ids: language_ids,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function updateQuizWithLanguages(quizId, updates, languageIds) {
+  const { data, error } = await supabase.rpc('update_quiz_with_languages', {
+    p_quiz_id: quizId,
+    p_updates: updates,
+    p_language_ids: languageIds,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function publishQuizAtomically(quizId) {
+  const { data, error } = await supabase.rpc('publish_quiz', { p_quiz_id: quizId });
   if (error) throw error;
   return data;
 }
 
 export async function updateQuiz(quizId, updates) {
-  const { data, error } = await supabase.from('quizzes').update(updates).eq('id', quizId).select().single();
+  const { data, error } = await supabase
+    .from('quizzes')
+    .update(updates)
+    .eq('id', quizId)
+    .select()
+    .single();
   if (error) throw error;
   return data;
 }
