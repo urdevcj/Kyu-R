@@ -60,22 +60,29 @@ export default function QuestionCard({
   className,
 }) {
   const {
-    text,
+    text = "",
     difficulty,
-    answerChoices,
+    answerChoices = [],
     explanation,
-  } = question;
+  } = question ?? {};
 
   const config = VARIANT_CONFIG[variant] ?? VARIANT_CONFIG.default;
   const isInteractive = typeof onClick === "function";
   const correctCount = answerChoices?.filter((c) => c.isCorrect).length ?? 0;
 
-  const Wrapper = isInteractive ? "button" : "div";
+  const Wrapper = "div";
 
   return (
     <Wrapper
-      type={isInteractive ? "button" : undefined}
+      role={isInteractive ? "button" : undefined}
+      tabIndex={isInteractive ? 0 : undefined}
       onClick={isInteractive ? onClick : undefined}
+      onKeyDown={isInteractive ? (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick();
+        }
+      } : undefined}
       className={cn(
         "w-full rounded-xl border p-4 text-left transition-colors",
         config.container,

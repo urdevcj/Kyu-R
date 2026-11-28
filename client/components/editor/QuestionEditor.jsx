@@ -1,5 +1,4 @@
-import { DIFFICULTY_OPTIONS, QUESTION_TIME_LIMITS } from "@/utils/constants";
-import Input from "@/components/ui/Input";
+import { DIFFICULTY_OPTIONS } from "@/utils/constants";
 import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
 import Divider from "@/components/ui/Divider";
@@ -7,21 +6,16 @@ import AnswerChoiceEditor from "@/components/editor/AnswerChoiceEditor";
 import ValidationFeedback from "@/components/question/ValidationFeedback";
 
 export default function QuestionEditor({
-  question,
-  errors,
-  warnings,
-  onChange,
+  question = { text: "", difficulty: "", answerChoices: [], explanation: "" },
+  errors = {},
+  warnings = [],
+  onChange = () => {},
   disabled = false,
 }) {
   const difficultyOptions = [
     { value: "", label: "Use quiz default" },
     ...DIFFICULTY_OPTIONS,
   ];
-
-  const timeLimitOptions = QUESTION_TIME_LIMITS.map((t) => ({
-    value: String(t.value),
-    label: t.label,
-  }));
 
   function handleField(key, value) {
     onChange({ ...question, [key]: value });
@@ -58,20 +52,8 @@ export default function QuestionEditor({
           label="Difficulty"
           value={question.difficulty ?? ""}
           onChange={(e) => handleField("difficulty", e.target.value)}
+          error={errors?.difficulty}
           options={difficultyOptions}
-          disabled={disabled}
-          fullWidth
-        />
-
-        <Select
-          id="question-time-limit"
-          label="Time limit (Rush mode)"
-          value={String(question.timeLimit ?? "")}
-          onChange={(e) =>
-            handleField("timeLimit", Number(e.target.value))
-          }
-          options={timeLimitOptions}
-          hint="Minimum 20s, maximum 5 minutes."
           disabled={disabled}
           fullWidth
         />

@@ -30,6 +30,7 @@ export async function getQuizById(quizId) {
 
   return {
     ...quiz,
+    difficulty: typeof quiz.difficulty === 'string' ? quiz.difficulty.toLowerCase() : quiz.difficulty,
     subject: typeof quiz.subject === 'string'
       ? quiz.subject
       : quiz.subject?.name ?? quiz.subjects?.name ?? 'Unknown Subject',
@@ -78,16 +79,33 @@ export async function getQuestionsByQuizId(quizId) {
 export async function getMyQuizzes(params = {}) {
   const query = new URLSearchParams(params).toString();
   const data = await api.get(`/quizzes/mine${query ? `?${query}` : ''}`);
-  return data?.quizzes ?? [];
+  const quizzes = Array.isArray(data?.quizzes) ? data.quizzes : [];
+  return quizzes.map((quiz) => ({
+    ...quiz,
+    difficulty: typeof quiz.difficulty === 'string' ? quiz.difficulty.toLowerCase() : quiz.difficulty,
+    subject: typeof quiz.subject === 'string' ? quiz.subject : quiz.subject?.name ?? quiz.subjects?.name ?? 'Unknown Subject',
+    questionCount: Number(quiz.questionCount ?? quiz.question_count ?? 0),
+    playCount: Number(quiz.playCount ?? quiz.play_count ?? 0),
+    createdAt: quiz.createdAt ?? quiz.created_at ?? null,
+    updatedAt: quiz.updatedAt ?? quiz.updated_at ?? null,
+  }));
+}
+
+function toApiDifficulty(value) {
+  if (typeof value !== 'string' || !value) return value;
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 }
 
 export async function createQuiz(data) {
-  const result = await api.post('/quizzes', data);
+  const payload = { ...data, difficulty: toApiDifficulty(data?.difficulty) };
+  const result = await api.post('/quizzes', payload);
   return result?.quiz ?? result;
 }
 
 export async function updateQuiz(quizId, data) {
-  const result = await api.patch(`/quizzes/${quizId}`, data);
+  const payload = { ...data };
+  if (payload.difficulty !== undefined) payload.difficulty = toApiDifficulty(payload.difficulty);
+  const result = await api.patch(`/quizzes/${quizId}`, payload);
   return result?.quiz ?? result;
 }
 

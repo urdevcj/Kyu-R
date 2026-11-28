@@ -38,12 +38,15 @@ const DELETE_ICON = (
 );
 
 function buildEmptyChoice() {
-  return { id: crypto.randomUUID(), text: "", isCorrect: false };
+  const id = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `choice-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return { id, text: "", isCorrect: false };
 }
 
 export default function AnswerChoiceEditor({
-  choices,
-  onChange,
+  choices = [],
+  onChange = () => {},
   disabled = false,
 }) {
   const canAdd = choices.length < LABELS.length;

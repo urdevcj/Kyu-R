@@ -57,8 +57,11 @@ export default function QuizSearchBar({
   function handleClear() {
     clearTimeout(debounceTimer.current);
     setLocalValue("");
-    onChange("");
-    onClear?.();
+    if (typeof onClear === "function") {
+      onClear();
+    } else if (typeof onChange === "function") {
+      onChange("");
+    }
   }
 
   // Clean up the pending debounce on unmount.

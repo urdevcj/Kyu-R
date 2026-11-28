@@ -28,6 +28,7 @@ export default function QuizFilters({
   filters,
   subjects,
   onChange,
+  onFilter,
   onReset,
   loading = false,
   className,
@@ -45,12 +46,19 @@ export default function QuizFilters({
   const sortOptions = SORT_OPTIONS;
 
   const hasActiveFilters =
-    filters.subject !== DEFAULT_FILTERS.subject ||
-    filters.difficulty !== DEFAULT_FILTERS.difficulty ||
-    filters.sort !== DEFAULT_FILTERS.sort;
+    (filters?.subject ?? DEFAULT_FILTERS.subject) !== DEFAULT_FILTERS.subject ||
+    (filters?.difficulty ?? DEFAULT_FILTERS.difficulty) !== DEFAULT_FILTERS.difficulty ||
+    (filters?.sort ?? DEFAULT_FILTERS.sort) !== DEFAULT_FILTERS.sort;
 
   function handleChange(key, value) {
-    onChange({ ...filters, [key]: value });
+    if (typeof onFilter === "function") {
+      onFilter(key, value);
+      return;
+    }
+
+    if (typeof onChange === "function") {
+      onChange({ ...filters, [key]: value });
+    }
   }
 
   return (
@@ -62,7 +70,7 @@ export default function QuizFilters({
       <Select
         id="filter-subject"
         label="Subject"
-        value={filters.subject}
+        value={filters?.subject ?? ""}
         onChange={(e) => handleChange("subject", e.target.value)}
         options={subjectOptions}
         disabled={loading}
@@ -72,7 +80,7 @@ export default function QuizFilters({
       <Select
         id="filter-difficulty"
         label="Difficulty"
-        value={filters.difficulty}
+        value={filters?.difficulty ?? ""}
         onChange={(e) => handleChange("difficulty", e.target.value)}
         options={difficultyOptions}
         disabled={loading}
@@ -82,7 +90,7 @@ export default function QuizFilters({
       <Select
         id="filter-sort"
         label="Sort by"
-        value={filters.sort}
+        value={filters?.sort ?? DEFAULT_FILTERS.sort}
         onChange={(e) => handleChange("sort", e.target.value)}
         options={sortOptions}
         disabled={loading}

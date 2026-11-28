@@ -42,10 +42,10 @@ export async function createQuestion(payload) {
   return questionRepository.findQuestionById(question.id);
 }
 
-export async function updateQuestion(questionId, payload) {
+export async function updateQuestion(quizId, questionId, payload) {
   const existing = await questionRepository.findQuestionById(questionId);
 
-  if (!existing) {
+  if (!existing || existing.quiz_id !== quizId) {
     throw new AppError('Question not found.', 404);
   }
 
@@ -83,10 +83,10 @@ export async function updateQuestion(questionId, payload) {
   return questionRepository.findQuestionById(questionId);
 }
 
-export async function deleteQuestion(questionId) {
+export async function deleteQuestion(quizId, questionId) {
   const existing = await questionRepository.findQuestionById(questionId);
 
-  if (!existing) {
+  if (!existing || existing.quiz_id !== quizId) {
     throw new AppError('Question not found.', 404);
   }
 
@@ -97,10 +97,10 @@ export async function getQuestionsByQuizId(quizId) {
   return questionRepository.findQuestionsByQuizId(quizId);
 }
 
-export async function getQuestionById(questionId) {
+export async function getQuestionById(quizId, questionId) {
   const question = await questionRepository.findQuestionById(questionId);
 
-  if (!question) {
+  if (!question || question.quiz_id !== quizId) {
     throw new AppError('Question not found.', 404);
   }
 

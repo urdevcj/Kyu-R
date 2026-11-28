@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/router";
 import QuizMetaForm from "../../components/editor/QuizMetaForm";
 import QuestionList from "../../components/editor/QuestionList";
@@ -7,89 +7,438 @@ import EditorToolbar from "../../components/editor/EditorToolbar";
 import PublishControls from "../../components/editor/PublishControls";
 import DraftSaveIndicator from "../../components/editor/DraftSaveIndicator";
 import Spinner from "../../components/ui/Spinner";
-import { getQuizById } from "../../services/quiz.service";
+import Button from "../../components/ui/Button";
+import { getQuizById, createQuiz, updateQuiz, publishQuiz, unpublishQuiz } from "../../services/quiz.service";
+import { getQuestionsByQuiz, createQuestion, updateQuestion, deleteQuestion } from "../../services/question.service";
+import { getActiveSubjects } from "../../services/subject.service";
+import { getActiveLanguages } from "../../services/language.service";
 import { useUiStore } from "../../store";
 
 const NEW_QUIZ_SLUG = "new";
+const EMPTY_META = {
+  title: "",
+  description: "",
+  subjectId: "",
+  difficulty: "",
+  languageIds: [],
+};
+
+function makeLocalId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return `draft-${crypto.randomUUID()}`;
+  }
+  return `draft-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function makeEmptyQuestion(difficulty, position) {
+  return {
+    id: makeLocalId(),
+    text: "",
+    explanation: "",
+    difficulty: difficulty || "medium",
+    position,
+    answerChoices: [
+      { id: makeLocalId(), text: "", isCorrect: false, position: 1 },
+      { id: makeLocalId(), text: "", isCorrect: false, position: 2 },
+    ],
+  };
+}
+
+function getQuizMeta(quiz) {
+  return {
+    title: quiz?.title ?? "",
+    description: quiz?.description ?? "",
+    subjectId: String(quiz?.subject_id ?? quiz?.subjectId ?? ""),
+    difficulty: quiz?.difficulty ?? "",
+    languageIds: (quiz?.quiz_languages ?? quiz?.languages ?? [])
+      .map((item) => Number(item?.language_id ?? item?.id ?? item))
+      .filter(Number.isFinite),
+  };
+}
+
+function validateQuestion(question) {
+  const errors = {};
+  if ((question.text ?? "").trim().length < 5) errors.text = "Question must be at least 5 characters.";
+  if ((question.text ?? "").trim().length > 300) errors.text = "Question cannot exceed 300 characters.";
+  const choices = Array.isArray(question.answerChoices) ? question.answerChoices : [];
+  if (choices.length < 2 || choices.length > 6) errors.choices = "A question must have 2 to 6 answer choices.";
+  if (choices.some((choice) => !choice.text?.trim())) errors.choices = "Complete every answer choice.";
+  if (choices.filter((choice) => choice.isCorrect).length !== 1) errors.correct = "Select exactly one correct answer.";
+  const normalized = choices.map((choice) => choice.text.trim().toLowerCase());
+  if (new Set(normalized).size !== normalized.length) errors.choices = "Answer choices must be unique.";
+  if (!question.difficulty) errors.difficulty = "Select a question difficulty.";
+  return errors;
+}
+
+function getErrorMessage(error, fallback) {
+  return error?.response?.data?.message ?? error?.data?.message ?? error?.message ?? fallback;
+}
 
 export default function QuizEditorPage() {
   const router = useRouter();
-  const { quizId } = router.query;
+  const rawQuizId = router.query.quizId;
+  const quizId = Array.isArray(rawQuizId) ? rawQuizId[0] : rawQuizId;
+  const isNew = quizId === NEW_QUIZ_SLUG;
   const { toast } = useUiStore();
 
   const [quiz, setQuiz] = useState(null);
-  const [selectedQuestionId, setSelectedQuestionId] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const isNew = quizId === NEW_QUIZ_SLUG;
+  const [meta, setMeta] = useState(EMPTY_META);
+  const [questions, setQuestions] = useState([]);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
+  const [subjects, setSubjects] = useState([]);
+  const [languages, setLanguages] = useState([]);
+  const [metaErrors, setMetaErrors] = useState({});
+  const [questionErrors, setQuestionErrors] = useState({});
+  const [dirtyQuestionIds, setDirtyQuestionIds] = useState(() => new Set());
+  const [loading, setLoading] = useState(true);
+  const [savingMeta, setSavingMeta] = useState(false);
+  const [savingQuestion, setSavingQuestion] = useState(false);
+  const [publishLoading, setPublishLoading] = useState(false);
+  const [saveState, setSaveState] = useState("idle");
+  const [publishError, setPublishError] = useState(null);
+
+  const activeQuestion = selectedIndex >= 0 ? questions[selectedIndex] ?? null : null;
+  const questionValidation = useMemo(() => {
+    const map = {};
+    for (const question of questions) {
+      const errors = validateQuestion(question);
+      if (Object.keys(errors).length) map[question.id] = { errors: Object.values(errors), warnings: [] };
+    }
+    return map;
+  }, [questions]);
+  const hasQuestionErrors = Object.keys(questionValidation).length > 0;
+  const hasUnsavedQuestions = questions.some((question) => String(question.id).startsWith("draft-")) || dirtyQuestionIds.size > 0;
+  const normalizeMetaForCompare = (value) => ({
+    ...value,
+    languageIds: [...(value?.languageIds ?? [])].map(Number).sort((a, b) => a - b),
+  });
+  const hasUnsavedMeta = Boolean(quiz) && JSON.stringify(normalizeMetaForCompare(meta)) !== JSON.stringify(normalizeMetaForCompare(getQuizMeta(quiz)));
+  const hasUnsavedChanges = hasUnsavedMeta || hasUnsavedQuestions;
+
+  const loadPage = useCallback(async () => {
+    if (!quizId) return;
+    setLoading(true);
+    try {
+      const [subjectData, languageData] = await Promise.all([
+        getActiveSubjects(),
+        getActiveLanguages(),
+      ]);
+      setSubjects(Array.isArray(subjectData) ? subjectData : []);
+      setLanguages(Array.isArray(languageData) ? languageData : []);
+
+      if (isNew) {
+        setQuiz(null);
+        setMeta(EMPTY_META);
+        setQuestions([]);
+        setDirtyQuestionIds(new Set());
+        setSelectedIndex(-1);
+      } else {
+        const [loadedQuiz, loadedQuestions] = await Promise.all([
+          getQuizById(quizId),
+          getQuestionsByQuiz(quizId),
+        ]);
+        setQuiz(loadedQuiz);
+        setMeta(getQuizMeta(loadedQuiz));
+        setQuestions(loadedQuestions);
+        setDirtyQuestionIds(new Set());
+        setSelectedIndex(loadedQuestions.length ? 0 : -1);
+      }
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Could not load the quiz editor."));
+      if (!isNew) router.replace("/create");
+    } finally {
+      setLoading(false);
+    }
+  }, [quizId, isNew, router, toast]);
 
   useEffect(() => {
-    if (!quizId || isNew) return;
+    if (!router.isReady || !quizId) return;
+    loadPage();
+  }, [router.isReady, quizId, loadPage]);
 
-    async function load() {
-      setLoading(true);
+  function updateQuestionAt(index, updated) {
+    setQuestions((current) => current.map((item, i) => i === index ? updated : item));
+    setDirtyQuestionIds((current) => new Set(current).add(updated.id));
+    setQuestionErrors({});
+  }
+
+  function validateMeta(values) {
+    const errors = {};
+    if ((values.title ?? "").trim().length < 3) errors.title = "Title must be at least 3 characters.";
+    if ((values.title ?? "").trim().length > 100) errors.title = "Title cannot exceed 100 characters.";
+    if (!values.subjectId) errors.subjectId = "Select a subject.";
+    if (!values.difficulty) errors.difficulty = "Select a difficulty.";
+    if (!values.languageIds?.length) errors.languageIds = "Select at least one language.";
+    return errors;
+  }
+
+  async function handleSaveMeta() {
+    const errors = validateMeta(meta);
+    setMetaErrors(errors);
+    if (Object.keys(errors).length) return;
+
+    setSavingMeta(true);
+    setSaveState("saving");
+    try {
+      const payload = {
+        title: meta.title.trim(),
+        description: meta.description?.trim() ?? "",
+        subjectId: Number(meta.subjectId),
+        difficulty: meta.difficulty,
+        languageIds: meta.languageIds.map(Number),
+      };
+      let saved;
+      if (isNew) {
+        saved = await createQuiz(payload);
+        if (!saved?.id) throw new Error("The server did not return the created quiz ID.");
+        const refreshed = await getQuizById(saved.id);
+        setQuiz(refreshed);
+        setMeta(getQuizMeta(refreshed));
+        await router.replace(`/create/${saved.id}`, undefined, { shallow: true });
+      } else {
+        await updateQuiz(quizId, payload);
+        const refreshed = await getQuizById(quizId);
+        setQuiz(refreshed);
+        setMeta(getQuizMeta(refreshed));
+      }
+      setSaveState("saved");
+      toast.success(isNew ? "Quiz created." : "Quiz details saved.");
+    } catch (error) {
+      setSaveState("error");
+      toast.error(getErrorMessage(error, "Could not save quiz details."));
+    } finally {
+      setSavingMeta(false);
+    }
+  }
+
+  function handleAddQuestion() {
+    if (!quiz?.id) {
+      toast.error("Save the quiz details before adding questions.");
+      return;
+    }
+    const question = makeEmptyQuestion(meta.difficulty, questions.length + 1);
+    setQuestions((current) => [...current, question]);
+    setSelectedIndex(questions.length);
+  }
+
+  async function handleSaveQuestion() {
+    if (!quiz?.id || !activeQuestion) return;
+    const errors = validateQuestion(activeQuestion);
+    setQuestionErrors(errors);
+    if (Object.keys(errors).length) return;
+
+    setSavingQuestion(true);
+    try {
+      const payload = {
+        text: activeQuestion.text.trim(),
+        explanation: activeQuestion.explanation?.trim() ?? "",
+        difficulty: activeQuestion.difficulty || meta.difficulty,
+        position: selectedIndex + 1,
+        choices: activeQuestion.answerChoices.map((choice, index) => ({
+          text: choice.text.trim(),
+          isCorrect: Boolean(choice.isCorrect),
+          position: index + 1,
+        })),
+      };
+      const saved = String(activeQuestion.id).startsWith("draft-")
+        ? await createQuestion(quiz.id, { quizId: quiz.id, ...payload })
+        : await updateQuestion(quiz.id, activeQuestion.id, payload);
+      setQuestions((current) => current.map((item, index) => index === selectedIndex ? saved : item));
+      setDirtyQuestionIds((current) => {
+        const next = new Set(current);
+        next.delete(activeQuestion.id);
+        next.delete(saved.id);
+        return next;
+      });
+      setQuestionErrors({});
+      toast.success("Question saved.");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Could not save question."));
+    } finally {
+      setSavingQuestion(false);
+    }
+  }
+
+  async function handleRemoveQuestion(index) {
+    const target = questions[index];
+    if (!target) return;
+    if (!String(target.id).startsWith("draft-")) {
       try {
-        const data = await getQuizById(quizId);
-        setQuiz(data);
-      } catch {
-        toast.error("Could not load quiz.");
-        router.replace("/create");
-      } finally {
-        setLoading(false);
+        await deleteQuestion(quiz.id, target.id);
+      } catch (error) {
+        toast.error(getErrorMessage(error, "Could not delete question."));
+        return;
       }
     }
-
-    load();
-  }, [quizId]);
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[40vh]">
-        <Spinner size="lg" />
-      </div>
-    );
+    const next = questions.filter((_, i) => i !== index).map((item, i) => ({ ...item, position: i + 1 }));
+    setDirtyQuestionIds((current) => {
+      const updated = new Set(current);
+      updated.delete(target.id);
+      return updated;
+    });
+    setQuestions(next);
+    setSelectedIndex(next.length ? Math.min(Math.max(0, selectedIndex === index ? index : selectedIndex > index ? selectedIndex - 1 : selectedIndex), next.length - 1) : -1);
+    try {
+      await Promise.all(next
+        .filter((item) => !String(item.id).startsWith("draft-"))
+        .map((item) => updateQuestion(quiz.id, item.id, { position: item.position })));
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Question removed, but the remaining order could not be fully saved."));
+      return;
+    }
+    toast.success("Question removed.");
   }
+
+  async function handleReorder(fromIndex, toIndex) {
+    if (toIndex < 0 || toIndex >= questions.length || fromIndex === toIndex) return;
+    const reordered = [...questions];
+    const [moved] = reordered.splice(fromIndex, 1);
+    reordered.splice(toIndex, 0, moved);
+    const positioned = reordered.map((item, index) => ({ ...item, position: index + 1 }));
+    setQuestions(positioned);
+    if (selectedIndex === fromIndex) setSelectedIndex(toIndex);
+    else if (fromIndex < selectedIndex && toIndex >= selectedIndex) setSelectedIndex((value) => value - 1);
+    else if (fromIndex > selectedIndex && toIndex <= selectedIndex) setSelectedIndex((value) => value + 1);
+
+    try {
+      await Promise.all(positioned
+        .filter((item) => !String(item.id).startsWith("draft-"))
+        .map((item) => updateQuestion(quiz.id, item.id, { position: item.position })));
+    } catch (error) {
+      toast.error(getErrorMessage(error, "The new question order could not be fully saved. Reload to verify the order."));
+    }
+  }
+
+  async function handlePublish() {
+    if (!quiz?.id || hasQuestionErrors || hasUnsavedChanges) {
+      toast.error("Save quiz details and all valid questions before publishing.");
+      return;
+    }
+    setPublishLoading(true);
+    setPublishError(null);
+    try {
+      const updated = await publishQuiz(quiz.id);
+      setQuiz((current) => ({ ...current, ...updated }));
+      toast.success("Quiz published.");
+    } catch (error) {
+      const message = getErrorMessage(error, "Could not publish quiz.");
+      setPublishError(message);
+      toast.error(message);
+    } finally {
+      setPublishLoading(false);
+    }
+  }
+
+  async function handleUnpublish() {
+    if (!quiz?.id) return;
+    setPublishLoading(true);
+    setPublishError(null);
+    try {
+      const updated = await unpublishQuiz(quiz.id);
+      setQuiz((current) => ({ ...current, ...updated }));
+      toast.success("Quiz unpublished.");
+    } catch (error) {
+      const message = getErrorMessage(error, "Could not unpublish quiz.");
+      setPublishError(message);
+      toast.error(message);
+    } finally {
+      setPublishLoading(false);
+    }
+  }
+
+  if (!router.isReady || loading) {
+    return <div className="flex min-h-[40vh] items-center justify-center"><Spinner size="lg" /></div>;
+  }
+
+  const status = quiz?.status ?? "draft";
+  const canEdit = status !== "published";
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <EditorToolbar
-          quiz={quiz}
-          isNew={isNew}
-          onBack={() => router.push("/create")}
-        />
-        <div className="flex items-center gap-3">
-          <DraftSaveIndicator />
-          <PublishControls quiz={quiz} onPublished={setQuiz} />
-        </div>
-      </div>
+      <EditorToolbar
+        status={status}
+        saveState={saveState}
+        hasErrors={hasQuestionErrors || !quiz || hasUnsavedChanges}
+        onPreview={() => quiz?.id && router.push(`/library/${quiz.id}`)}
+        onPublish={handlePublish}
+        onUnpublish={handleUnpublish}
+        disabled={publishLoading || savingMeta || savingQuestion || !quiz}
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         <aside className="space-y-6">
-          <QuizMetaForm
-            quiz={quiz}
-            isNew={isNew}
-            onCreated={(created) => {
-              setQuiz(created);
-              router.replace(`/create/${created.id}`, undefined, {
-                shallow: true,
-              });
-            }}
-            onUpdated={setQuiz}
-          />
+          <section className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Quiz details</h2>
+              <DraftSaveIndicator state={saveState} />
+            </div>
+            <QuizMetaForm
+              values={meta}
+              errors={metaErrors}
+              subjects={subjects}
+              languages={languages}
+              onChange={(next) => { setMeta(next); setMetaErrors({}); setSaveState("idle"); }}
+              disabled={savingMeta || !canEdit}
+            />
+            <div className="mt-4 flex justify-end">
+              <Button onClick={handleSaveMeta} loading={savingMeta} disabled={savingMeta || !canEdit}>
+                {isNew ? "Create quiz" : "Save details"}
+              </Button>
+            </div>
+          </section>
 
           <QuestionList
-            quizId={quiz?.id}
-            selectedId={selectedQuestionId}
-            onSelect={setSelectedQuestionId}
+            questions={questions}
+            activeIndex={selectedIndex}
+            validationMap={questionValidation}
+            onSelect={(index) => { setSelectedIndex(index); setQuestionErrors({}); }}
+            onAdd={handleAddQuestion}
+            onRemove={handleRemoveQuestion}
+            onReorder={handleReorder}
+            disabled={!quiz?.id || !canEdit || savingQuestion}
           />
+
+          {quiz?.id && (
+            <PublishControls
+              status={status}
+              hasErrors={hasQuestionErrors}
+              hasUnsavedChanges={hasUnsavedChanges}
+              errorCount={Object.keys(questionValidation).length}
+              questionCount={questions.length}
+              onPublish={handlePublish}
+              onUnpublish={handleUnpublish}
+              loading={publishLoading}
+              publishError={publishError}
+            />
+          )}
         </aside>
 
-        <main>
-          <QuestionEditor
-            quizId={quiz?.id}
-            questionId={selectedQuestionId}
-            onSaved={() => setSelectedQuestionId(null)}
-          />
+        <main className="min-w-0 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+          {activeQuestion ? (
+            <>
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Question {selectedIndex + 1}</h2>
+                <Button onClick={handleSaveQuestion} loading={savingQuestion} disabled={savingQuestion || !canEdit}>
+                  Save question
+                </Button>
+              </div>
+              <QuestionEditor
+                question={activeQuestion}
+                errors={questionErrors}
+                warnings={[]}
+                onChange={(next) => updateQuestionAt(selectedIndex, next)}
+                disabled={!canEdit || savingQuestion}
+              />
+              {questionErrors.choices && <p className="mt-3 text-xs text-error">{questionErrors.choices}</p>}
+              {questionErrors.correct && <p className="mt-2 text-xs text-error">{questionErrors.correct}</p>}
+            </>
+          ) : (
+            <div className="flex min-h-[280px] flex-col items-center justify-center gap-2 text-center">
+              <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-50">No question selected</h2>
+              <p className="max-w-sm text-sm text-neutral-500">Save the quiz details, then add a question to start building your quiz.</p>
+              {!quiz?.id && <p className="text-xs text-neutral-400">A quiz must be created before questions can be added.</p>}
+            </div>
+          )}
         </main>
       </div>
     </div>

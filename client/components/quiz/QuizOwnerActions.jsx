@@ -33,7 +33,9 @@ const DELETE_ICON = (
   </svg>
 );
 
-export default function QuizOwnerActions({ quizId, status }) {
+export default function QuizOwnerActions({ quiz, onDeleted, onStatusChange }) {
+  const quizId = quiz?.id;
+  const status = quiz?.status;
   const router = useRouter();
   const { addToast } = useToast();
   const { openModal, closeModal } = useModal();
@@ -46,9 +48,9 @@ export default function QuizOwnerActions({ quizId, status }) {
   async function handlePublish() {
     setPublishLoading(true);
     try {
-      await publishQuiz(quizId);
+      const updated = await publishQuiz(quizId);
+      onStatusChange?.(updated);
       addToast({ variant: "success", message: "Quiz published successfully." });
-      router.replace(router.asPath);
     } catch (err) {
       addToast({
         variant: "error",
@@ -62,9 +64,9 @@ export default function QuizOwnerActions({ quizId, status }) {
   async function handleUnpublish() {
     setUnpublishLoading(true);
     try {
-      await unpublishQuiz(quizId);
+      const updated = await unpublishQuiz(quizId);
+      onStatusChange?.(updated);
       addToast({ variant: "info", message: "Quiz removed from the library." });
-      router.replace(router.asPath);
     } catch (err) {
       addToast({
         variant: "error",
@@ -86,8 +88,8 @@ export default function QuizOwnerActions({ quizId, status }) {
         try {
           await deleteQuiz(quizId);
           closeModal();
+          onDeleted?.();
           addToast({ variant: "success", message: "Quiz deleted." });
-          router.push(ROUTES.DASHBOARD);
         } catch (err) {
           closeModal();
           addToast({
@@ -141,7 +143,8 @@ export default function QuizOwnerActions({ quizId, status }) {
         variant="destructive-ghost"
         size="sm"
         leftIcon={DELETE_ICON}
-        disabled={anyLoading}
+        disabled={anyLoading || isPublished}
+        title={isPublished ? "Unpublish the quiz before deleting it." : undefined}
         onClick={handleDeleteRequest}
         aria-label="Delete quiz"
       >

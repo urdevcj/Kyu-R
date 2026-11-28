@@ -1,7 +1,8 @@
 import api from './api';
 
 export async function getActiveLanguages() {
-  return api.get('/languages/active');
+  const data = await api.get('/languages/active');
+  return Array.isArray(data?.languages) ? data.languages : [];
 }
 
 export async function getAllLanguages() {

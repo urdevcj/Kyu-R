@@ -35,6 +35,7 @@ router.get(
 router.patch(
   '/:questionId',
   authenticate,
+  quizOwnership,
   validateBody(updateQuestionSchema),
   questionController.updateQuestion
 );
@@ -42,6 +43,7 @@ router.patch(
 router.delete(
   '/:questionId',
   authenticate,
+  quizOwnership,
   questionController.deleteQuestion
 );
 

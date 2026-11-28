@@ -4,10 +4,11 @@ import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
 
 export default function QuizMetaForm({
-  values,
-  errors,
-  subjects,
-  onChange,
+  values = {},
+  errors = {},
+  subjects = [],
+  languages = [],
+  onChange = () => {},
   disabled = false,
 }) {
   const subjectOptions = [
@@ -25,6 +26,13 @@ export default function QuizMetaForm({
 
   function handleChange(key, value) {
     onChange({ ...values, [key]: value });
+  }
+
+  function toggleLanguage(languageId) {
+    const selected = new Set((values.languageIds ?? []).map(Number));
+    if (selected.has(Number(languageId))) selected.delete(Number(languageId));
+    else selected.add(Number(languageId));
+    handleChange("languageIds", [...selected]);
   }
 
   return (
@@ -50,7 +58,7 @@ export default function QuizMetaForm({
         onChange={(e) => handleChange("description", e.target.value)}
         error={errors?.description}
         hint="Briefly describe what this quiz covers. Optional but recommended."
-        maxLength={300}
+        maxLength={500}
         showCount
         rows={3}
         disabled={disabled}
@@ -67,6 +75,30 @@ export default function QuizMetaForm({
         disabled={disabled || subjects?.length === 0}
         fullWidth
       />
+
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-medium text-neutral-900 dark:text-neutral-50">Languages</span>
+        <p className="text-xs text-neutral-500 dark:text-neutral-400">Select at least one language used in this quiz.</p>
+        {languages.length === 0 ? (
+          <p className="text-xs text-neutral-500">No active languages are available.</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            {languages.map((language) => (
+              <label key={language.id} className="flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
+                <input
+                  type="checkbox"
+                  checked={(values.languageIds ?? []).map(Number).includes(Number(language.id))}
+                  onChange={() => toggleLanguage(language.id)}
+                  disabled={disabled}
+                  className="h-4 w-4 rounded border-neutral-300 text-brand focus:ring-brand"
+                />
+                {language.name}
+              </label>
+            ))}
+          </div>
+        )}
+        {errors?.languageIds && <p className="text-xs text-error">{errors.languageIds}</p>}
+      </div>
 
       <Select
         id="quiz-difficulty"

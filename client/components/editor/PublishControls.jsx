@@ -20,6 +20,7 @@ const CHECKLIST_ITEMS = [
 export default function PublishControls({
   status,
   hasErrors,
+  hasUnsavedChanges = false,
   errorCount,
   questionCount,
   onPublish,
@@ -32,7 +33,7 @@ export default function PublishControls({
   const isDraft = status === "draft";
   const isUnpublished = status === "unpublished";
 
-  const canPublish = !hasErrors && questionCount > 0;
+  const canPublish = !hasErrors && !hasUnsavedChanges && questionCount > 0;
 
   return (
     <div
@@ -80,6 +81,10 @@ export default function PublishControls({
         <p className="text-xs text-error">
           {errorCount} {errorCount === 1 ? "question has" : "questions have"} errors that must be fixed before publishing.
         </p>
+      )}
+
+      {hasUnsavedChanges && (
+        <p className="text-xs text-warning">Save quiz details and every question edit before publishing.</p>
       )}
 
       {questionCount === 0 && (

@@ -82,6 +82,8 @@ export default function QuizGrid({
   loading = false,
   emptyVariant = "default",
   emptyAction,
+  emptyMessage,
+  renderActions,
   showSave = true,
   columns,
   className,
@@ -100,7 +102,7 @@ export default function QuizGrid({
       <EmptyState
         icon={config.icon}
         title={config.title}
-        description={config.description}
+        description={emptyMessage ?? config.description}
         action={emptyAction}
         size="md"
       />
@@ -120,8 +122,9 @@ export default function QuizGrid({
       )}
     >
       {quizzes.map((quiz) => (
-        <li key={quiz.id}>
+        <li key={quiz.id} className="flex flex-col gap-3">
           <QuizCard quiz={quiz} showSave={showSave} className="h-full" />
+          {typeof renderActions === "function" ? renderActions(quiz) : null}
         </li>
       ))}
     </ul>

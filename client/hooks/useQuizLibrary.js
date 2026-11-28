@@ -11,6 +11,7 @@ export function useQuizLibrary() {
     subject: "",
     difficulty: "",
     search: "",
+    sort: "popular",
     page: 1,
     limit: 20,
   });
@@ -66,7 +67,7 @@ export function useQuizLibrary() {
   const clearSelectedQuiz = useCallback(() => setSelectedQuiz(null), []);
 
   const resetFilters = useCallback(() => {
-    fetchQuizzes({ subject: "", difficulty: "", search: "", page: 1 });
+    fetchQuizzes({ subject: "", difficulty: "", search: "", sort: "popular", page: 1 });
   }, [fetchQuizzes]);
 
   return {

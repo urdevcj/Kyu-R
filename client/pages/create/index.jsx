@@ -3,7 +3,6 @@ import { useRouter } from "next/router";
 import PageHeader from "../../components/layout/PageHeader";
 import QuizGrid from "../../components/quiz/QuizGrid";
 import QuizOwnerActions from "../../components/quiz/QuizOwnerActions";
-import { useQuizLibrary } from "../../hooks/useQuizLibrary";
 import { getMyQuizzes } from "../../services/quiz.service";
 import { useState } from "react";
 import { ROUTES } from "../../utils/constants";
@@ -28,7 +27,7 @@ export default function CreateIndexPage() {
       }
     }
     load();
-  }, []);
+  }, [toast]);
 
   return (
     <div className="space-y-6">
@@ -48,6 +47,8 @@ export default function CreateIndexPage() {
       <QuizGrid
         quizzes={quizzes}
         loading={loading}
+        showSave={false}
+        emptyVariant="owned"
         emptyMessage="You haven't created any quizzes yet."
         renderActions={(quiz) => (
           <QuizOwnerActions
@@ -57,7 +58,7 @@ export default function CreateIndexPage() {
             }
             onStatusChange={(updated) =>
               setQuizzes((prev) =>
-                prev.map((q) => (q.id === updated.id ? updated : q))
+                prev.map((q) => (q.id === updated.id ? { ...q, ...updated } : q))
               )
             }
           />

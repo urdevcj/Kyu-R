@@ -99,39 +99,36 @@ export default function QuestionList({
                   disabled={disabled}
                 />
 
-                <div className="flex-1 min-w-0">
-                  <QuestionCard
-                    question={question}
-                    index={index}
-                    variant={
-                      isActive
-                        ? "active"
-                        : hasErrors
-                        ? "incorrect"
-                        : "default"
-                    }
-                    onClick={() => onSelect(index)}
-                    actions={
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onRemove(index);
-                        }}
-                        disabled={disabled}
-                        aria-label={`Remove question ${index + 1}`}
-                        className={cn(
-                          "flex h-7 w-7 items-center justify-center rounded-lg transition-colors",
-                          "text-neutral-400 hover:bg-error/10 hover:text-error",
-                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
-                          "dark:text-neutral-500 dark:hover:bg-error/10 dark:hover:text-error",
-                          disabled && "cursor-not-allowed opacity-30"
-                        )}
-                      >
-                        {DELETE_ICON}
-                      </button>
-                    }
-                  />
+                <div className="flex min-w-0 flex-1 items-start gap-2">
+                  <div className="min-w-0 flex-1">
+                    <QuestionCard
+                      question={question}
+                      index={index}
+                      variant={
+                        isActive
+                          ? "active"
+                          : hasErrors
+                          ? "incorrect"
+                          : "default"
+                      }
+                      onClick={() => onSelect(index)}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onRemove(index)}
+                    disabled={disabled}
+                    aria-label={`Remove question ${index + 1}`}
+                    className={cn(
+                      "mt-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors",
+                      "text-neutral-400 hover:bg-error/10 hover:text-error",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+                      "dark:text-neutral-500 dark:hover:bg-error/10 dark:hover:text-error",
+                      disabled && "cursor-not-allowed opacity-30"
+                    )}
+                  >
+                    {DELETE_ICON}
+                  </button>
                 </div>
 
                 {/* Validation indicator dot */}

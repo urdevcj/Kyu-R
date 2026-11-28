@@ -140,4 +140,4 @@ export const QUESTION_TIME_LIMITS = [
 ];
 
 export const PLAYER_LIMIT_MIN = 2;
-export const PLAYER_LIMIT_MAX = 20;
+export const PLAYER_LIMIT_MAX = 20

@@ -2,7 +2,7 @@ import * as questionService from '../services/question.service.js';
 
 export async function createQuestion(req, res, next) {
   try {
-    const question = await questionService.createQuestion(req.body);
+    const question = await questionService.createQuestion({ ...req.body, quizId: req.params.quizId });
     res.status(201).json({ question });
   } catch (error) {
     next(error);
@@ -20,7 +20,7 @@ export async function getQuestionsByQuizId(req, res, next) {
 
 export async function getQuestionById(req, res, next) {
   try {
-    const question = await questionService.getQuestionById(req.params.questionId);
+    const question = await questionService.getQuestionById(req.params.quizId, req.params.questionId);
     res.status(200).json({ question });
   } catch (error) {
     next(error);
@@ -30,6 +30,7 @@ export async function getQuestionById(req, res, next) {
 export async function updateQuestion(req, res, next) {
   try {
     const question = await questionService.updateQuestion(
+      req.params.quizId,
       req.params.questionId,
       req.body
     );
@@ -41,7 +42,7 @@ export async function updateQuestion(req, res, next) {
 
 export async function deleteQuestion(req, res, next) {
   try {
-    await questionService.deleteQuestion(req.params.questionId);
+    await questionService.deleteQuestion(req.params.quizId, req.params.questionId);
     res.status(204).send();
   } catch (error) {
     next(error);
