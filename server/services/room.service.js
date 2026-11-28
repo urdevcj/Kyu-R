@@ -18,6 +18,14 @@ import {
 
 
 
+const ROOM_JOIN_RATE_LIMIT_SCRIPT = `
+local count = redis.call('INCR', KEYS[1])
+if count == 1 then
+  redis.call('EXPIRE', KEYS[1], tonumber(ARGV[1]))
+end
+return count
+`;
+
 const RESERVE_ROOM_CAPACITY_SCRIPT = `
 if redis.call('EXISTS', KEYS[3]) == 1 then
   return cjson.encode({ ok = false, reason = 'room_code_taken' })
@@ -538,6 +546,15 @@ export async function releaseRoomCapacity(roomCode, room) {
     ],
     [roomCode, highestRole]
   );
+}
+
+export async function consumeRoomJoinAttempt(userId) {
+  const count = await redis.eval(
+    ROOM_JOIN_RATE_LIMIT_SCRIPT,
+    [`room:join-attempts:${userId}`],
+    ['60']
+  );
+  return Number(count) <= 10;
 }
 
 export async function getRoomState(roomCode) {
