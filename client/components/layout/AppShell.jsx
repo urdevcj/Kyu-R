@@ -4,40 +4,36 @@ import BottomNav from "./BottomNav";
 import TopBar from "./TopBar";
 import { useAuth } from "../../hooks/useAuth";
 
-const GAME_ROUTES = ["/room/[roomId]/game"];
-
 export default function AppShell({ children }) {
   const router = useRouter();
   const { loading, initialized } = useAuth();
 
-  const isGameRoute = GAME_ROUTES.some((pattern) =>
-    router.pathname.startsWith(pattern.replace("[roomId]", ""))
-  );
+  // Match the actual Next.js dynamic route pattern. Keep game screens immersive.
+  const isGameRoute = router.pathname === "/room/[roomId]/game";
 
   if (!initialized || loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg)]">
-        <div className="w-8 h-8 rounded-full border-2 border-[var(--color-brand)] border-t-transparent animate-spin" />
+        <div
+          role="status"
+          aria-label="Loading"
+          className="w-8 h-8 rounded-full border-2 border-[var(--color-brand)] border-t-transparent animate-spin"
+        />
       </div>
     );
   }
 
-  if (isGameRoute) {
-    return <>{children}</>;
-  }
+  if (isGameRoute) return <>{children}</>;
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] flex">
+    <div className="kyu-app-shell min-h-screen bg-[var(--color-bg)]">
       <Sidebar />
-
-      <div className="flex-1 flex flex-col lg:ml-[var(--sidebar-width)]">
+      <div className="kyu-app-content min-h-screen min-w-0 lg:ml-[var(--sidebar-width)]">
         <TopBar />
-
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-screen-2xl w-full mx-auto pb-[calc(var(--nav-height)+1.5rem)] lg:pb-6">
+        <main className="kyu-page-content w-full min-w-0 mx-auto px-4 py-5 sm:px-6 sm:py-7 xl:px-8 2xl:px-10 pb-[calc(var(--nav-height)+env(safe-area-inset-bottom)+1.5rem)] lg:pb-8">
           {children}
         </main>
       </div>
-
       <BottomNav />
     </div>
   );
