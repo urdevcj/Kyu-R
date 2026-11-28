@@ -79,10 +79,10 @@ export default function QuizEditorPage() {
   const rawQuizId = router.query.quizId;
   const quizId = Array.isArray(rawQuizId) ? rawQuizId[0] : rawQuizId;
   const isNewRoute = quizId === NEW_QUIZ_SLUG;
-  const isNew = isNewRoute && !quiz?.id;
   const { toast } = useUiStore();
 
   const [quiz, setQuiz] = useState(null);
+  const isNew = isNewRoute && !quiz?.id;
   const [meta, setMeta] = useState(EMPTY_META);
   const [questions, setQuestions] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(-1);
