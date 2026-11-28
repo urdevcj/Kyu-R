@@ -1,6 +1,6 @@
 import { useEffect, useCallback } from "react";
 import { useSocket } from "./useSocket";
-import { useRoomStore, useUiStore } from "../store";
+import { useRoomStore, useUiStore, useAuthStore } from "../store";
 import { SocketEvents } from "../services/socketEvents";
 
 export function useRoom(roomId) {
@@ -14,10 +14,12 @@ export function useRoom(roomId) {
     markPlayerReconnected,
     setLocked,
     setIsHost,
+    setHost,
     updateRoomSettings,
     clear,
   } = useRoomStore();
   const { toast } = useUiStore();
+  const { user } = useAuthStore();
 
   useEffect(() => {
     if (!roomId) return;
@@ -36,6 +38,11 @@ export function useRoom(roomId) {
       }),
 
       subscribe(SocketEvents.LOBBY_SETTINGS_UPDATED, updateRoomSettings),
+
+      subscribe(SocketEvents.HOST_CHANGED, ({ newHostId }) => {
+        setHost({ userId: newHostId });
+        setIsHost(newHostId === user?.uid);
+      }),
 
       subscribe(SocketEvents.PLAYER_JOINED, (player) => {
         addPlayer(player);
