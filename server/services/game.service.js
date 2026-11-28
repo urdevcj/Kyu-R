@@ -23,7 +23,7 @@ export async function startGame(roomCode, hostId, io) {
 
   await roomService.updateRoomState(roomCode, { status: 'in_progress' });
 
-  io.to(roomCode).emit('game:started', { roomCode });
+  io.to(roomCode).emit('game:starting', { roomCode });
 
   await startQuestion(roomCode, 0, io);
 }
@@ -61,12 +61,15 @@ export async function startQuestion(roomCode, questionIndex, io) {
   });
 
   // is_correct is stripped before sending — clients never see the answer.
-  io.to(roomCode).emit('game:question', {
-    question,
+  io.to(roomCode).emit('game:question_start', {
+    question: {
+      ...question,
+      choices: question.answer_choices ?? [],
+    },
     questionIndex,
     totalQuestions: room.questionIds.length,
     startTime,
-    durationMs,
+    duration: durationMs / 1000,
   });
 
   setTimeout(() => endQuestion(roomCode, questionIndex, io), durationMs);
