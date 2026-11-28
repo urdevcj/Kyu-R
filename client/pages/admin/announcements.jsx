@@ -1,0 +1,236 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import PageHeader from '../../components/layout/PageHeader';
+import Badge from '../../components/ui/Badge';
+import { useUiStore } from '../../store';
+import {
+  createAnnouncement,
+  deleteAnnouncement,
+  getAllAnnouncements,
+  updateAnnouncement,
+} from '../../services/announcement.service';
+
+const EMPTY_FORM = {
+  title: '',
+  body: '',
+  audience: 'all',
+  status: 'draft',
+  isPinned: false,
+  expiresAt: '',
+};
+
+function formatDate(value) {
+  if (!value) return 'No expiry';
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(value));
+}
+
+export default function AdminAnnouncementsPage() {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [editingId, setEditingId] = useState(null);
+  const [filter, setFilter] = useState('all');
+  const { toast } = useUiStore();
+
+  const loadItems = useCallback(async () => {
+    setLoading(true);
+    try {
+      setItems(await getAllAnnouncements());
+    } catch (error) {
+      toast.error(error?.message || 'Could not load announcements.');
+    } finally {
+      setLoading(false);
+    }
+  }, [toast]);
+
+  useEffect(() => { loadItems(); }, [loadItems]);
+
+  const filteredItems = useMemo(
+    () => filter === 'all' ? items : items.filter((item) => item.status === filter),
+    [filter, items]
+  );
+
+  function setField(name, value) {
+    setForm((current) => ({ ...current, [name]: value }));
+  }
+
+  function startEditing(item) {
+    setEditingId(item.id);
+    setForm({
+      title: item.title,
+      body: item.body,
+      audience: item.audience,
+      status: item.status,
+      isPinned: item.isPinned,
+      expiresAt: item.expiresAt ? new Date(item.expiresAt).toISOString().slice(0, 16) : '',
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetForm() {
+    setEditingId(null);
+    setForm(EMPTY_FORM);
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (saving) return;
+    setSaving(true);
+
+    const payload = {
+      title: form.title.trim(),
+      body: form.body.trim(),
+      audience: form.audience,
+      status: form.status,
+      isPinned: form.isPinned,
+      expiresAt: form.expiresAt ? new Date(form.expiresAt).toISOString() : null,
+    };
+
+    try {
+      if (editingId) {
+        await updateAnnouncement(editingId, payload);
+        toast.success('Announcement updated.');
+      } else {
+        await createAnnouncement(payload);
+        toast.success(payload.status === 'published' ? 'Announcement published.' : 'Draft saved.');
+      }
+      resetForm();
+      await loadItems();
+    } catch (error) {
+      toast.error(error?.message || 'Could not save announcement.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleStatusChange(item, status) {
+    try {
+      const updated = await updateAnnouncement(item.id, { status });
+      setItems((current) => current.map((entry) => entry.id === item.id ? updated : entry));
+      toast.success(status === 'published' ? 'Announcement published.' : status === 'archived' ? 'Announcement archived.' : 'Announcement moved to drafts.');
+    } catch (error) {
+      toast.error(error?.message || 'Could not update announcement.');
+    }
+  }
+
+  async function handleDelete(item) {
+    if (!window.confirm(`Delete "${item.title}"? This cannot be undone.`)) return;
+    try {
+      await deleteAnnouncement(item.id);
+      setItems((current) => current.filter((entry) => entry.id !== item.id));
+      if (editingId === item.id) resetForm();
+      toast.success('Announcement deleted.');
+    } catch (error) {
+      toast.error(error?.message || 'Could not delete announcement.');
+    }
+  }
+
+  return (
+    <div className="space-y-7">
+      <PageHeader title="Announcements" description="Create and manage updates shown to students and teachers." />
+
+      <form onSubmit={handleSubmit} className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[var(--shadow-card)] sm:p-6">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-lg font-bold text-[var(--color-text)]">{editingId ? 'Edit announcement' : 'Create announcement'}</h2>
+            <p className="mt-1 text-sm text-[var(--color-text-muted)]">Choose who should see this update and when it goes live.</p>
+          </div>
+          {editingId && <Badge variant="info">Editing</Badge>}
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block sm:col-span-2">
+            <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Title</span>
+            <input required minLength={3} maxLength={120} value={form.title} onChange={(event) => setField('title', event.target.value)} placeholder="e.g. Scheduled maintenance this weekend" className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 text-sm text-[var(--color-text)] outline-none transition focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15" />
+          </label>
+
+          <label className="block sm:col-span-2">
+            <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Message</span>
+            <textarea required maxLength={10000} rows={5} value={form.body} onChange={(event) => setField('body', event.target.value)} placeholder="Write the announcement details..." className="w-full resize-y rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-3 text-sm leading-6 text-[var(--color-text)] outline-none transition focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15" />
+            <span className="mt-1 block text-right text-xs text-[var(--color-text-subtle)]">{form.body.length.toLocaleString()} / 10,000</span>
+          </label>
+
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Audience</span>
+            <select value={form.audience} onChange={(event) => setField('audience', event.target.value)} className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15">
+              <option value="all">Everyone</option>
+              <option value="students">Students only</option>
+              <option value="teachers">Teachers only</option>
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Status</span>
+            <select value={form.status} onChange={(event) => setField('status', event.target.value)} className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15">
+              <option value="draft">Save as draft</option>
+              <option value="published">Publish now</option>
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Expiry date <span className="font-normal text-[var(--color-text-subtle)]">(optional)</span></span>
+            <input type="datetime-local" value={form.expiresAt} onChange={(event) => setField('expiresAt', event.target.value)} min={new Date(Date.now() + 60000).toISOString().slice(0, 16)} className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15" />
+          </label>
+
+          <label className="flex min-h-11 items-center gap-3 self-end rounded-xl border border-[var(--color-border)] px-3">
+            <input type="checkbox" checked={form.isPinned} onChange={(event) => setField('isPinned', event.target.checked)} className="h-4 w-4 accent-[var(--color-brand)]" />
+            <span className="text-sm font-medium text-[var(--color-text)]">Pin this announcement</span>
+          </label>
+        </div>
+
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          {editingId && <button type="button" onClick={resetForm} className="min-h-11 rounded-xl border border-[var(--color-border)] px-4 text-sm font-semibold text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)]">Cancel edit</button>}
+          <button type="submit" disabled={saving || !form.title.trim() || !form.body.trim()} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--color-brand)] px-5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'Saving…' : editingId ? 'Save changes' : form.status === 'published' ? 'Publish announcement' : 'Save draft'}</button>
+        </div>
+      </form>
+
+      <section className="space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-lg font-bold text-[var(--color-text)]">All announcements</h2>
+            <p className="mt-1 text-sm text-[var(--color-text-muted)]">{items.length} total</p>
+          </div>
+          <div className="flex flex-wrap gap-1 rounded-xl bg-[var(--color-bg-muted)] p-1">
+            {['all', 'published', 'draft', 'archived'].map((status) => (
+              <button key={status} type="button" onClick={() => setFilter(status)} className={`min-h-9 rounded-lg px-3 text-xs font-semibold capitalize transition-all ${filter === status ? 'bg-[var(--color-bg-subtle)] text-[var(--color-brand)] shadow-sm' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>{status}</button>
+            ))}
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="h-32 animate-pulse rounded-2xl bg-[var(--color-bg-muted)]" />
+        ) : filteredItems.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[var(--color-border-strong)] px-6 py-12 text-center text-sm text-[var(--color-text-muted)]">No announcements in this view yet.</div>
+        ) : (
+          <div className="space-y-3">
+            {filteredItems.map((item) => (
+              <article key={item.id} className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[var(--shadow-card)] sm:p-5">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant={item.status === 'published' ? 'success' : item.status === 'draft' ? 'warning' : 'default'}>{item.status}</Badge>
+                      <Badge variant="info">{item.audience === 'all' ? 'Everyone' : item.audience === 'teachers' ? 'Teachers' : 'Students'}</Badge>
+                      {item.isPinned && <Badge variant="warning">Pinned</Badge>}
+                    </div>
+                    <h3 className="mt-2 break-words font-display text-base font-bold text-[var(--color-text)]">{item.title}</h3>
+                    <p className="mt-1 line-clamp-3 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--color-text-muted)]">{item.body}</p>
+                    <p className="mt-3 text-xs text-[var(--color-text-subtle)]">Created {formatDate(item.createdAt)} · {item.expiresAt ? `Expires ${formatDate(item.expiresAt)}` : 'No expiry'}</p>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
+                    <button type="button" onClick={() => startEditing(item)} className="min-h-9 rounded-lg border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text)] transition-colors hover:bg-[var(--color-bg-muted)]">Edit</button>
+                    {item.status !== 'published' && <button type="button" onClick={() => handleStatusChange(item, 'published')} className="min-h-9 rounded-lg bg-[var(--color-brand)] px-3 text-xs font-semibold text-white transition-opacity hover:opacity-90">Publish</button>}
+                    {item.status === 'published' && <button type="button" onClick={() => handleStatusChange(item, 'archived')} className="min-h-9 rounded-lg border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)]">Archive</button>}
+                    {item.status === 'archived' && <button type="button" onClick={() => handleStatusChange(item, 'draft')} className="min-h-9 rounded-lg border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)]">Restore</button>}
+                    <button type="button" onClick={() => handleDelete(item)} className="min-h-9 rounded-lg border border-red-500/20 px-3 text-xs font-semibold text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-400">Delete</button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+AdminAnnouncementsPage.layout = 'admin';
