@@ -101,43 +101,6 @@ export function formatRelativeTime(date) {
 
   const seconds = Math.floor((Date.now() - timestamp) / 1000);
 
-  if (seconds < 0 || seconds < 60) return "Just now";
-
-  const minutes = Math.floor(seconds / 60);
-
-  if (minutes < 60) return `${minutes}m ago`;
-
-  const hours = Math.floor(minutes / 60);
-
-  if (hours < 24) return `${hours}h ago`;
-
-  const days = Math.floor(hours / 24);
-
-  if (days < 30) return `${days}d ago`;
-
-  const months = Math.floor(days / 30);
-
-  if (months < 12) return `${months}mo ago`;
-
-  const years = Math.floor(days / 365);
-
-  return `${years}y ago`;
-}
-
-
-export function formatCount(count) {
-  const value = Number(count);
-  if (count == null || !Number.isFinite(value)) return "0";
-  return value.toLocaleString("en-PH");
-}
-
-export function formatRelativeTime(date) {
-  if (!date) return "Unknown";
-
-  const timestamp = new Date(date).getTime();
-  if (!Number.isFinite(timestamp)) return "Unknown";
-
-  const seconds = Math.floor((Date.now() - timestamp) / 1000);
   if (seconds < 60) return "Just now";
 
   const units = [
@@ -150,6 +113,7 @@ export function formatRelativeTime(date) {
 
   for (const [label, unitSeconds] of units) {
     const amount = Math.floor(seconds / unitSeconds);
+
     if (amount >= 1) return `${amount}${label} ago`;
   }
 
@@ -160,6 +124,7 @@ export function formatDateTime(date, options = {}) {
   if (!date) return "Unknown";
 
   const timestamp = new Date(date);
+
   if (!Number.isFinite(timestamp.getTime())) return "Unknown";
 
   return timestamp.toLocaleString("en-PH", {
