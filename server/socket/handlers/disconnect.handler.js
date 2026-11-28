@@ -24,6 +24,7 @@ export async function disconnectHandler(socket, io) {
 
     socket.to(roomCode).emit('room:player_disconnected', {
       userId: socket.userId,
+      displayName: room.players[socket.userId]?.displayName,
     });
 
     // Give the player a window to reconnect before removing them.
