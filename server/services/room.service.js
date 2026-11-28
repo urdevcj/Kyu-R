@@ -61,6 +61,27 @@ redis.call('SET', KEYS[1], cjson.encode(room))
 return cjson.encode({ ok = true, room = room, newHostId = nextHostId })
 `;
 
+const START_ROOM_GAME_SCRIPT = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
+local room = cjson.decode(raw)
+if room.hostId ~= ARGV[1] then
+  return cjson.encode({ ok = false, reason = 'not_host' })
+end
+if room.status ~= 'waiting' then
+  return cjson.encode({ ok = false, reason = 'already_started' })
+end
+local count = 0
+for _ in pairs(room.players or {}) do count = count + 1 end
+if count == 0 then
+  return cjson.encode({ ok = false, reason = 'no_players' })
+end
+room.status = 'in_progress'
+room.startedAt = tonumber(ARGV[2])
+redis.call('SET', KEYS[1], cjson.encode(room))
+return cjson.encode({ ok = true, room = room })
+`;
+
 const FINISH_ROOM_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
@@ -485,6 +506,15 @@ export async function addRoomPlayer(roomCode, userId, player) {
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
 
+
+export async function startRoomGame(roomCode, hostId, startedAt) {
+  const result = await redis.eval(
+    START_ROOM_GAME_SCRIPT,
+    [`room:${roomCode}`],
+    [hostId, String(startedAt)]
+  );
+  return typeof result === 'string' ? JSON.parse(result) : result;
+}
 
 export async function markRoomFinishing(roomCode) {
   const result = await redis.eval(
