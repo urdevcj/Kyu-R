@@ -17,8 +17,33 @@ function normalizeLanguageName(value) {
   return name;
 }
 
+function mapLanguageDatabaseError(error) {
+  if (error?.code === '23505') {
+    return new AppError('A language with this name already exists.', 409);
+  }
+
+  if (error?.code === '23503') {
+    return new AppError('Your user profile could not be linked to this language. Refresh your account and try again.', 409);
+  }
+
+  if (error?.code === '42P01' || error?.code === 'PGRST205') {
+    return new AppError('The languages database table is missing. Apply database/schemas/languages.sql in Supabase, then redeploy the backend.', 503);
+  }
+
+  if (error?.code === '42501') {
+    return new AppError('The backend does not have permission to create languages. Check the Supabase service-role configuration.', 503);
+  }
+
+  return error;
+}
+
 async function assertUniqueName(name, excludeId) {
-  const languages = await languageRepository.findAllLanguages();
+  let languages;
+  try {
+    languages = await languageRepository.findAllLanguages();
+  } catch (error) {
+    throw mapLanguageDatabaseError(error);
+  }
   const normalized = name.toLocaleLowerCase();
 
   if (languages.some((language) =>
@@ -40,7 +65,11 @@ export async function getActiveLanguages() {
 export async function createLanguage(value, createdBy) {
   const name = normalizeLanguageName(value);
   await assertUniqueName(name);
-  return languageRepository.createLanguage(name, createdBy);
+  try {
+    return await languageRepository.createLanguage(name, createdBy || null);
+  } catch (error) {
+    throw mapLanguageDatabaseError(error);
+  }
 }
 
 export async function updateLanguage(languageId, updates) {
