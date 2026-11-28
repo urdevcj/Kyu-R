@@ -60,6 +60,7 @@ async function getPublicWaitingRooms(subjectId) {
       .eq('status', 'waiting')
       .eq('is_public', true)
       .order('created_at', { ascending: true })
+      .order('id', { ascending: true })
       .range(offset, offset + pageSize - 1);
 
     if (error) throw error;
