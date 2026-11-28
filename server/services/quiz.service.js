@@ -9,7 +9,7 @@ function rethrowQuizDatabaseError(error) {
 
   if (error?.code === 'P0001') {
     const status = error.message === 'Quiz not found.' ? 404
-      : error.message?.startsWith('Unpublish the quiz') ? 409
+      : error.message?.startsWith('Unpublish the quiz') || error.message?.startsWith('Cannot delete quiz content') ? 409
       : 422;
     throw new AppError(error.message || 'The quiz operation could not be completed.', status);
   }
