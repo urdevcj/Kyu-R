@@ -19,24 +19,27 @@ export async function quizReadAccess(req, res, next) {
       return next(new AppError('Quiz not found.', 404));
     }
 
-    if (quiz.status === 'published' || quiz.owner_id === req.user.uid) {
-      req.quiz = quiz;
-      return next();
+    const isOwner = quiz.owner_id === req.user.uid;
+    let isCollaborator = false;
+
+    if (!isOwner) {
+      const { data: collaborator, error: collaboratorError } = await supabase
+        .from('quiz_collaborators')
+        .select('user_id')
+        .eq('quiz_id', quizId)
+        .eq('user_id', req.user.uid)
+        .maybeSingle();
+
+      if (collaboratorError) throw collaboratorError;
+      isCollaborator = Boolean(collaborator);
     }
 
-    const { data: collaborator, error: collaboratorError } = await supabase
-      .from('quiz_collaborators')
-      .select('user_id')
-      .eq('quiz_id', quizId)
-      .eq('user_id', req.user.uid)
-      .maybeSingle();
-
-    if (collaboratorError) throw collaboratorError;
-    if (!collaborator) {
+    if (quiz.status !== 'published' && !isOwner && !isCollaborator) {
       return next(new AppError('Quiz not found.', 404));
     }
 
     req.quiz = quiz;
+    req.quizCanViewAnswers = isOwner || isCollaborator;
     return next();
   } catch (error) {
     return next(error);
