@@ -10,3 +10,7 @@ DROP POLICY IF EXISTS answer_choices_select_published ON public.answer_choices;
 -- Reports are created through the validated API. A direct client INSERT could
 -- otherwise choose its own moderation status or reviewer metadata.
 DROP POLICY IF EXISTS reports_insert_authenticated ON public.reports;
+
+-- Question explanations are also private answer material. Public question data
+-- is delivered through the API, which removes explanations and answer keys.
+DROP POLICY IF EXISTS questions_select_published ON public.questions;
