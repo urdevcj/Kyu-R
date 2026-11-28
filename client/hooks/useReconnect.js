@@ -13,6 +13,27 @@ export function useReconnect(roomId) {
   const { user } = useAuthStore();
   const { toast } = useUiStore();
   const reconnectTimer = useRef(null);
+  const wasDisconnected = useRef(false);
+
+
+
+  const attemptReconnect = useCallback(async () => {
+    if (!roomId || !user) return;
+
+    try {
+      await getRoomState(roomId);
+      send(SocketEvents.RECONNECT_ATTEMPT, { roomCode: roomId });
+    } catch {
+      toast.error("Could not reconnect. The session may have ended.");
+    }
+  }, [roomId, user, send, toast]);
+
+  const scheduleReconnect = useCallback(() => {
+    clearTimeout(reconnectTimer.current);
+    reconnectTimer.current = setTimeout(() => {
+      attemptReconnect();
+    }, 1000);
+  }, [attemptReconnect]);
 
   useEffect(() => {
     if (!roomId) return;
@@ -47,23 +68,22 @@ export function useReconnect(roomId) {
     return () => cleanups.forEach((cleanup) => cleanup());
   }, [roomId, user?.uid, subscribe, startQuestion, setMyScore, setRankings, updateMyRank, setPlayers, markPlayerReconnected, toast]);
 
-  const attemptReconnect = useCallback(async () => {
-    if (!roomId || !user) return;
 
-    try {
-      await getRoomState(roomId);
-      send(SocketEvents.RECONNECT_ATTEMPT, { roomCode: roomId });
-    } catch {
-      toast.error("Could not reconnect. The session may have ended.");
-    }
-  }, [roomId, user, send, toast]);
 
-  const scheduleReconnect = useCallback(() => {
-    clearTimeout(reconnectTimer.current);
-    reconnectTimer.current = setTimeout(() => {
-      attemptReconnect();
-    }, 1000);
-  }, [attemptReconnect]);
+  useEffect(() => {
+    const cleanups = [
+      subscribe(SocketEvents.DISCONNECT, () => {
+        wasDisconnected.current = true;
+      }),
+      subscribe(SocketEvents.CONNECT, () => {
+        if (!wasDisconnected.current) return;
+        wasDisconnected.current = false;
+        scheduleReconnect();
+      }),
+    ];
+
+    return () => cleanups.forEach((cleanup) => cleanup());
+  }, [subscribe, scheduleReconnect]);
 
   useEffect(() => {
     return () => clearTimeout(reconnectTimer.current);
