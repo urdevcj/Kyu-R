@@ -140,9 +140,24 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
     finishedAt: isLastQuestion ? Date.now() : null,
   };
 
-  const updatedRoom = await roomService.updateRoomState(roomCode, {
-    players: { ...room.players, [userId]: updatedPlayer },
-  });
+  const updateResult = await roomService.updateRoomPlayer(
+    roomCode,
+    userId,
+    {
+      incorrectCount: updatedPlayer.incorrectCount,
+      answeredQuestions: updatedPlayer.answeredQuestions,
+      currentQuestionId: null,
+      finishedAt: updatedPlayer.finishedAt,
+    },
+    {
+      expectedQuestionId: questionId,
+      expectedStartTime: startTime,
+      rejectIfAnswered: true,
+    }
+  );
+
+  if (!updateResult.ok) return;
+  const updatedRoom = updateResult.room;
 
   const sockets = await io.in(roomCode).fetchSockets();
   const playerSocket = sockets.find(candidate => candidate.userId === userId);
@@ -299,14 +314,33 @@ export async function submitAnswer(roomCode, userId, questionId, choiceId, io) {
     submittedAnswers: { ...(player.submittedAnswers ?? {}), [questionId]: choiceId },
   };
 
-  await roomService.updateRoomState(roomCode, {
-    players: { ...room.players, [userId]: updatedPlayer },
-  });
+  const updateResult = await roomService.updateRoomPlayer(
+    roomCode,
+    userId,
+    {
+      score: updatedPlayer.score,
+      correctCount: updatedPlayer.correctCount,
+      incorrectCount: updatedPlayer.incorrectCount,
+      answeredQuestions: updatedPlayer.answeredQuestions,
+      correctQuestions: updatedPlayer.correctQuestions,
+      submittedAnswers: updatedPlayer.submittedAnswers,
+    },
+    {
+      expectedQuestionId: questionId,
+      expectedStartTime: room.startTime,
+      rejectIfAnswered: true,
+    }
+  );
 
-  const rankings = scoringService.buildFinalRankings({
-    ...room.players,
-    [userId]: updatedPlayer,
-  });
+  if (!updateResult.ok) {
+    if (updateResult.reason === 'time_expired') {
+      throw new AppError('The time for this question has expired.', 409);
+    }
+    if (updateResult.reason === 'already_answered') return;
+    throw new AppError('This question is no longer active.', 409);
+  }
+
+  const rankings = scoringService.buildFinalRankings(updateResult.room.players);
 
   io.to(roomCode).emit('game:leaderboard_update', { rankings });
 
