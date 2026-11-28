@@ -41,7 +41,22 @@ export async function inviteCollaborator(quizId, targetUserId, invitedBy) {
     );
   }
 
-  const row = await collaborationRepository.addCollaborator(quizId, targetUserId, invitedBy);
+  let row;
+  try {
+    row = await collaborationRepository.addCollaborator(quizId, targetUserId, invitedBy);
+  } catch (error) {
+    if (error?.code === 'P0001') {
+      throw new AppError(error.message, 422);
+    }
+    if (error?.code === '23505') {
+      throw new AppError('User is already a collaborator on this quiz.', 409);
+    }
+    if (error?.code === '23503') {
+      throw new AppError('The quiz or user is no longer available.', 404);
+    }
+    throw error;
+  }
+
   return normalizeCollaborator({ ...row, users: { username: user.username, display_name: user.display_name, avatar_url: user.avatar_url } });
 }
 
