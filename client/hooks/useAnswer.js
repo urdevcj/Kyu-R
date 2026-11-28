@@ -5,7 +5,7 @@ import { SocketEvents } from "../services/socketEvents";
 
 export function useAnswer(roomId) {
   const { send } = useSocket();
-  const { submitAnswer, isAnswerSubmitted, questionIndex } = useGameStore();
+  const { submitAnswer, isAnswerSubmitted, currentQuestion } = useGameStore();
 
   const submit = useCallback(
     (choiceId) => {
@@ -15,11 +15,11 @@ export function useAnswer(roomId) {
 
       send(SocketEvents.SUBMIT_ANSWER, {
         roomId,
+        questionId: currentQuestion?.id,
         choiceId,
-        questionIndex,
       });
     },
-    [roomId, questionIndex, isAnswerSubmitted, submitAnswer, send]
+    [roomId, currentQuestion?.id, isAnswerSubmitted, submitAnswer, send]
   );
 
   return { submit, isAnswerSubmitted: isAnswerSubmitted() };
