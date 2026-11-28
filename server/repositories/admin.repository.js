@@ -21,6 +21,15 @@ export async function findAllSettings() {
   return data;
 }
 
+export async function updateRoomCaps(caps, updatedBy) {
+  const { data, error } = await supabase.rpc('update_room_caps', {
+    p_caps: caps,
+    p_updated_by: updatedBy,
+  });
+  if (error) throw error;
+  return data;
+}
+
 export async function updateSetting(key, value, updatedBy) {
   const { data, error } = await supabase
     .from('admin_settings')
