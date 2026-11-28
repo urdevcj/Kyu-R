@@ -3,9 +3,14 @@ import { auth } from "../config/firebase";
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
 
+if (!SOCKET_URL) {
+  throw new Error("Missing NEXT_PUBLIC_SOCKET_URL environment variable.");
+}
+
 let socket = null;
 
 async function getToken() {
+  await auth.authStateReady();
   const user = auth.currentUser;
   if (!user) throw new Error("Not authenticated.");
   return user.getIdToken();
@@ -14,12 +19,32 @@ async function getToken() {
 export async function connectSocket() {
   if (socket?.connected) return socket;
 
+  if (socket) {
+    socket.disconnect();
+    socket = null;
+  }
+
   const token = await getToken();
 
   socket = io(SOCKET_URL, {
     auth: { token },
     transports: ["websocket"],
-    reconnection: false,
+    reconnection: true,
+    reconnectionAttempts: 5,
+    reconnectionDelay: 1000,
+    reconnectionDelayMax: 5000,
+  });
+
+  socket.on("connect_error", async (err) => {
+    if (err.message === "Invalid or expired token." && socket) {
+      try {
+        const freshToken = await getToken();
+        socket.auth = { token: freshToken };
+        socket.connect();
+      } catch {
+        socket.disconnect();
+      }
+    }
   });
 
   return socket;

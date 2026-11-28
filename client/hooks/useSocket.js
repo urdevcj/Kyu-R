@@ -11,10 +11,11 @@ import { useAuthStore } from "../store";
 
 export function useSocket() {
   const { isAuthenticated } = useAuthStore();
+  const isAuth = isAuthenticated();
   const connected = useRef(false);
 
   useEffect(() => {
-    if (!isAuthenticated()) return;
+    if (!isAuth) return;
 
     let mounted = true;
 
@@ -34,7 +35,7 @@ export function useSocket() {
       disconnectSocket();
       connected.current = false;
     };
-  }, [isAuthenticated()]);
+  }, [isAuth]);
 
   const subscribe = useCallback((event, handler) => {
     on(event, handler);
