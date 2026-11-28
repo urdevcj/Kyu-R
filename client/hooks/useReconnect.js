@@ -4,13 +4,12 @@ import { useGameStore, useRoomStore, useLeaderboardStore, useUiStore } from "../
 import { useAuthStore } from "../store";
 import { SocketEvents } from "../services/socketEvents";
 import { getRoomState } from "../services/room.service";
-import { RECONNECT_WINDOW_MS } from "../utils/constants";
 
 export function useReconnect(roomId) {
   const { subscribe, send } = useSocket();
   const { startQuestion, setMyScore } = useGameStore();
-  const { setPlayers, markPlayerDisconnected } = useRoomStore();
-  const { setRankings } = useLeaderboardStore();
+  const { setPlayers, markPlayerReconnected } = useRoomStore();
+  const { setRankings, updateMyRank } = useLeaderboardStore();
   const { user } = useAuthStore();
   const { toast } = useUiStore();
   const reconnectTimer = useRef(null);
@@ -37,27 +36,27 @@ export function useReconnect(roomId) {
 
         setMyScore(myScore ?? 0);
         setRankings(rankings ?? []);
+        updateMyRank(rankings ?? [], user?.uid);
         setPlayers(players ?? []);
+        if (user?.uid) markPlayerReconnected(user.uid);
 
         toast.info("Reconnected. Resuming session.");
       }),
     ];
 
     return () => cleanups.forEach((cleanup) => cleanup());
-  }, [roomId]);
+  }, [roomId, user?.uid, subscribe, startQuestion, setMyScore, setRankings, updateMyRank, setPlayers, markPlayerReconnected, toast]);
 
   const attemptReconnect = useCallback(async () => {
     if (!roomId || !user) return;
 
     try {
-      const state = await getRoomState(roomId);
-      if (!state) return;
-
-      send(SocketEvents.RECONNECT_ATTEMPT, { roomId });
+      await getRoomState(roomId);
+      send(SocketEvents.RECONNECT_ATTEMPT, { roomCode: roomId });
     } catch {
       toast.error("Could not reconnect. The session may have ended.");
     }
-  }, [roomId, user, send]);
+  }, [roomId, user, send, toast]);
 
   const scheduleReconnect = useCallback(() => {
     clearTimeout(reconnectTimer.current);
