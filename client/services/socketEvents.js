@@ -29,7 +29,7 @@ export const SocketEvents = {
   // game — server emits
   GAME_STARTING: "game:starting",
   QUESTION_START: "game:question_start",
-  QUESTION_END: "game:question_end",
+  QUESTION_END: "game:question_ended",
   ANSWER_RECEIVED: "game:answer_received",
   LEADERBOARD_UPDATE: "game:leaderboard_update",
   GAME_FINISHED: "game:finished",
