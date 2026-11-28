@@ -4,6 +4,11 @@ import { authenticate }     from '../middleware/authenticate.js';
 import { authorize }        from '../middleware/authorize.js';
 import { validateBody }     from '../middleware/validateBody.js';
 import { Roles }            from '../utils/roles.js';
+import * as announcementController from '../controllers/announcement.controller.js';
+import {
+  createAnnouncementSchema,
+  updateAnnouncementSchema,
+} from '../validators/announcement.schema.js';
 import {
   updateRoomCapsSchema,
   updateScheduledAccessSchema,
@@ -27,6 +32,32 @@ const requireDeveloper = [
   authenticate,
   authorize(Roles.DEVELOPER),
 ];
+
+router.get(
+  '/announcements',
+  ...requireAdmin,
+  announcementController.getAllAnnouncements
+);
+
+router.post(
+  '/announcements',
+  ...requireAdmin,
+  validateBody(createAnnouncementSchema),
+  announcementController.createAnnouncement
+);
+
+router.patch(
+  '/announcements/:announcementId',
+  ...requireAdmin,
+  validateBody(updateAnnouncementSchema),
+  announcementController.updateAnnouncement
+);
+
+router.delete(
+  '/announcements/:announcementId',
+  ...requireAdmin,
+  announcementController.deleteAnnouncement
+);
 
 router.get(
   '/settings',
