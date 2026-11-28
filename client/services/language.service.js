@@ -1,24 +1,49 @@
 import api from './api';
 
+function normalizeLanguage(language) {
+  if (!language || typeof language !== 'object') return null;
+
+  return {
+    ...language,
+    id: Number(language.id),
+    name: typeof language.name === 'string' ? language.name.trim() : '',
+    isActive: language.isActive ?? language.is_active ?? true,
+  };
+}
+
+function normalizeLanguageList(response) {
+  const languages = Array.isArray(response) ? response : response?.languages;
+  if (!Array.isArray(languages)) return [];
+
+  return languages
+    .map(normalizeLanguage)
+    .filter((language) => Number.isSafeInteger(language?.id) && language.id > 0 && language.name);
+}
+
 export async function getActiveLanguages() {
-  const data = await api.get('/languages/active');
-  return Array.isArray(data?.languages) ? data.languages : [];
+  return normalizeLanguageList(await api.get('/languages/active'));
 }
 
 export async function getAllLanguages() {
-  return api.get('/languages');
+  return normalizeLanguageList(await api.get('/languages'));
 }
 
 export async function createLanguage(data) {
-  return api.post('/languages', data);
+  const result = await api.post('/languages', {
+    ...data,
+    name: typeof data?.name === 'string' ? data.name.trim() : '',
+  });
+  return normalizeLanguage(result?.language ?? result);
 }
 
 export async function updateLanguage(languageId, data) {
-  return api.patch(`/languages/${languageId}`, data);
+  const result = await api.patch(`/languages/${languageId}`, data);
+  return normalizeLanguage(result?.language ?? result);
 }
 
 export async function deactivateLanguage(languageId) {
-  return api.post(`/languages/${languageId}/deactivate`);
+  const result = await api.post(`/languages/${languageId}/deactivate`);
+  return normalizeLanguage(result?.language ?? result);
 }
 
 export async function deleteLanguage(languageId) {
