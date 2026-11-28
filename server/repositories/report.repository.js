@@ -33,6 +33,23 @@ export async function findReportsByStatus(status) {
   return data;
 }
 
+export async function findExistingReport(reporterId, quizId, questionId) {
+  let query = supabase
+    .from('reports')
+    .select('id')
+    .eq('reporter_id', reporterId);
+
+  if (questionId) {
+    query = query.eq('question_id', questionId);
+  } else {
+    query = query.eq('quiz_id', quizId).is('question_id', null);
+  }
+
+  const { data, error } = await query.maybeSingle();
+  if (error) throw error;
+  return data ?? null;
+}
+
 export async function findReportsByReporterId(reporterId) {
   const { data, error } = await supabase
     .from('reports')
@@ -62,10 +79,10 @@ export async function findReportById(reportId) {
       quiz:quizzes!reports_quiz_id_fkey ( id, title )
     `)
     .eq('id', reportId)
-    .single();
+    .maybeSingle();
 
   if (error) throw error;
-  return data;
+  return data ?? null;
 }
 
 export async function updateReportStatus(reportId, status, reviewedBy) {
