@@ -442,6 +442,10 @@ export async function endQuestion(roomCode, questionIndex, io) {
 export async function submitAnswer(roomCode, userId, questionId, choiceId, io) {
   const room = await roomService.getRoomState(roomCode);
 
+  if (room.mode !== 'rush') {
+    throw new AppError('Rush Mode answers are not accepted in this game mode.', 409);
+  }
+
   if (room.status !== 'in_progress') {
     throw new AppError('No active game in this room.', 409);
   }
