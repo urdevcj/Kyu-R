@@ -354,9 +354,10 @@ export async function submitAnswer(roomCode, userId, questionId, choiceId, io) {
 }
 
 export async function endGame(roomCode, io) {
-  const room = await roomService.getRoomState(roomCode);
+  const completion = await roomService.markRoomCompleted(roomCode);
+  if (!completion.ok) return;
 
-  await roomService.updateRoomState(roomCode, { status: 'completed' });
+  const room = completion.room;
 
   io.to(roomCode).emit('game:finished', {
     finalRankings: scoringService.buildFinalRankings(room.players),
