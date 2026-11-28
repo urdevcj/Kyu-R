@@ -7,25 +7,20 @@ import { AppError }           from '../middleware/errorHandler.js';
 import { retryWrite }         from '../utils/retryWrite.js';
 
 export async function startGame(roomCode, hostId, io) {
-  const room = await roomService.getRoomState(roomCode);
+  const startedAt = getStartTime();
+  const startResult = await roomService.startRoomGame(roomCode, hostId, startedAt);
 
-  if (room.hostId !== hostId) {
-    throw new AppError('Only the host can start the game.', 403);
-  }
-
-  if (room.status !== 'waiting') {
+  if (!startResult.ok) {
+    if (startResult.reason === 'not_host') {
+      throw new AppError('Only the host can start the game.', 403);
+    }
+    if (startResult.reason === 'no_players') {
+      throw new AppError('Cannot start a game with no players.', 422);
+    }
     throw new AppError('Game has already started.', 409);
   }
 
-  if (Object.keys(room.players).length === 0) {
-    throw new AppError('Cannot start a game with no players.', 422);
-  }
-
-  await roomService.updateRoomState(roomCode, {
-    status: 'in_progress',
-    startedAt: getStartTime(),
-  });
-
+  const room = startResult.room;
   io.to(roomCode).emit('game:starting', { roomCode });
 
   if (room.mode === 'normal') {
