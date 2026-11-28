@@ -8,7 +8,7 @@ import { AppError }           from '../middleware/errorHandler.js';
 export async function saveGameResults(roomCode, room) {
   const rankings = buildFinalRankings(room.players);
 
-  const sessionRecord = await createSessionRecord(roomCode, room);
+  const sessionRecord = await retryWrite(() => createSessionRecord(roomCode, room));
 
   await retryWrite(async () => {
     const results = rankings.map(player => ({
@@ -41,7 +41,7 @@ export async function saveGameResults(roomCode, room) {
       }
     }
     if (answerRows.length) {
-      const { error } = await supabase.from('game_answers').insert(answerRows);
+      const { error } = await supabase.from('game_answers').upsert(answerRows, { onConflict: 'session_id,user_id,question_id' });
       if (error) throw error;
     }
   });
@@ -53,7 +53,7 @@ export async function saveGameResults(roomCode, room) {
       quiz_id:    room.quizId ?? null,
     }));
 
-    const { error } = await supabase.from('quiz_history').insert(historyRows);
+    const { error } = await supabase.from('quiz_history').upsert(historyRows, { onConflict: 'user_id,session_id' });
     if (error) throw error;
   });
 
@@ -67,7 +67,7 @@ export async function saveGameResults(roomCode, room) {
 async function createSessionRecord(roomCode, room) {
   const { data, error } = await supabase
     .from('game_sessions')
-    .insert({
+    .upsert({
       room_code:      roomCode,
       host_id:        room.hostId,
       quiz_id:        room.quizId ?? null,
@@ -80,7 +80,7 @@ async function createSessionRecord(roomCode, room) {
         ? new Date(room.startedAt).toISOString()
         : null,
       ended_at: new Date().toISOString(),
-    })
+    }, { onConflict: 'room_code' })
     .select()
     .single();
 
