@@ -74,7 +74,7 @@ export async function deleteQuestion(quizId, questionId) {
     throw new AppError('Question not found.', 404);
   }
 
-  await questionRepository.deleteQuestion(questionId);
+  await questionRepository.deleteQuestion(quizId, questionId);
 }
 
 export async function reorderQuestions(quizId, questionIds) {
