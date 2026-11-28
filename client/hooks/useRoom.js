@@ -12,7 +12,6 @@ export function useRoom(roomId) {
     removePlayer,
     markPlayerDisconnected,
     markPlayerReconnected,
-    setLocked,
     setIsHost,
     setHost,
     updateRoomSettings,
