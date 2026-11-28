@@ -15,6 +15,15 @@ as $$
 declare
   collaborator_count integer;
 begin
+  perform 1
+  from quizzes
+  where id = new.quiz_id
+  for update;
+
+  if not found then
+    raise exception 'Quiz not found.';
+  end if;
+
   select count(*) into collaborator_count
   from quiz_collaborators
   where quiz_id = new.quiz_id;
