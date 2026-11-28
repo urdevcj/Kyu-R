@@ -13,6 +13,7 @@ export function useGame(roomId) {
     setQuestionResult,
     setMyScore,
     setAnswerFeedback,
+    setWaitingForOthers,
     setFinished,
     clear,
   } = useGameStore();
@@ -46,6 +47,10 @@ export function useGame(roomId) {
       subscribe(SocketEvents.ANSWER_RECEIVED, ({ score, isCorrect, points }) => {
         setMyScore(score);
         setAnswerFeedback({ result: isCorrect ? 'correct' : 'incorrect', pointsEarned: points ?? 0 });
+      }),
+
+      subscribe(SocketEvents.NORMAL_PLAYER_FINISHED, () => {
+        setWaitingForOthers();
       }),
 
       subscribe(SocketEvents.NORMAL_ANSWER_RESULT, ({ score, isCorrect, points, timedOut }) => {
