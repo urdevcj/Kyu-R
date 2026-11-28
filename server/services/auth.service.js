@@ -105,12 +105,20 @@ export async function registerUser({ uid, email, username, displayName }) {
     throw new AppError('An account with this email already exists.', 409);
   }
 
-  const user = await userRepository.createUser({
-    id:           uid,
-    email,
-    username,
-    display_name: displayName,
-  });
+  let user;
+  try {
+    user = await userRepository.createUser({
+      id:           uid,
+      email,
+      username,
+      display_name: displayName,
+    });
+  } catch (error) {
+    if (error?.code === '23505') {
+      throw new AppError('Username or email is already in use.', 409);
+    }
+    throw error;
+  }
 
   await roleRepository.assignRole(uid, Roles.STUDENT, null);
 
