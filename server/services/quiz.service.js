@@ -1,67 +1,111 @@
-import * as quizRepository    from '../repositories/quiz.repository.js';
+import * as quizRepository from '../repositories/quiz.repository.js';
 import * as subjectRepository from '../repositories/subject.repository.js';
 import * as validationService from './validation.service.js';
-import supabase               from '../config/supabase.js';
-import { AppError }           from '../middleware/errorHandler.js';
+import supabase from '../config/supabase.js';
+import { AppError } from '../middleware/errorHandler.js';
+
+function normalizeLanguageIds(languageIds) {
+  if (!Array.isArray(languageIds) || languageIds.length === 0) {
+    throw new AppError('Select at least one language for this quiz.', 422);
+  }
+
+  const normalized = languageIds.map(Number);
+  if (normalized.some((id) => !Number.isSafeInteger(id) || id <= 0)) {
+    throw new AppError('One or more selected language IDs are invalid.', 422);
+  }
+
+  if (new Set(normalized).size !== normalized.length) {
+    throw new AppError('A language cannot be selected more than once.', 422);
+  }
+
+  return normalized;
+}
 
 async function validateSubjectAndLanguages(subjectId, languageIds) {
   const subject = await subjectRepository.findSubjectById(subjectId);
-
   if (!subject || !subject.is_active) {
     throw new AppError('The selected subject is no longer available. Please choose a different one.', 422);
   }
 
+  const normalizedIds = normalizeLanguageIds(languageIds);
   const { data: languages, error } = await supabase
     .from('languages')
     .select('id')
-    .in('id', languageIds)
+    .in('id', normalizedIds)
     .eq('is_active', true);
 
   if (error) throw error;
-
-  if (languages.length !== languageIds.length) {
-    throw new AppError('One or more selected languages are no longer available.', 422);
+  if ((languages ?? []).length !== normalizedIds.length) {
+    throw new AppError('One or more selected languages are no longer available. Refresh the list and try again.', 422);
   }
+
+  return normalizedIds;
 }
 
 async function syncLanguageTags(quizId, languageIds) {
-  const { error: deleteError } = await supabase.from('quiz_languages').delete().eq('quiz_id', quizId);
-  if (deleteError) throw deleteError;
-
-  if (languageIds.length === 0) return;
-
-  const { error } = await supabase
+  const desiredIds = [...new Set(languageIds)];
+  const { data: currentLinks, error: readError } = await supabase
     .from('quiz_languages')
-    .insert(languageIds.map(id => ({ quiz_id: quizId, language_id: id })));
+    .select('language_id')
+    .eq('quiz_id', quizId);
 
-  if (error) throw error;
+  if (readError) throw readError;
+
+  const currentIds = new Set((currentLinks ?? []).map((link) => Number(link.language_id)));
+  const desiredSet = new Set(desiredIds);
+  const toInsert = desiredIds.filter((id) => !currentIds.has(id));
+  const toDelete = [...currentIds].filter((id) => !desiredSet.has(id));
+
+  if (toInsert.length) {
+    const { error } = await supabase
+      .from('quiz_languages')
+      .insert(toInsert.map((languageId) => ({ quiz_id: quizId, language_id: languageId })));
+    if (error) throw error;
+  }
+
+  if (toDelete.length) {
+    const { error } = await supabase
+      .from('quiz_languages')
+      .delete()
+      .eq('quiz_id', quizId)
+      .in('language_id', toDelete);
+    if (error) throw error;
+  }
 }
 
 export async function createQuiz(ownerId, payload) {
   const { title, description, subjectId, difficulty, languageIds } = payload;
-
-  await validateSubjectAndLanguages(subjectId, languageIds);
+  const normalizedLanguageIds = await validateSubjectAndLanguages(subjectId, languageIds);
 
   const quiz = await quizRepository.createQuiz({
-    owner_id:   ownerId,
+    owner_id: ownerId,
     subject_id: subjectId,
     title,
     description,
     difficulty,
   });
 
-  await syncLanguageTags(quiz.id, languageIds);
+  try {
+    await syncLanguageTags(quiz.id, normalizedLanguageIds);
+  } catch (error) {
+    await quizRepository.deleteQuiz(quiz.id).catch((rollbackError) => {
+      console.error('Failed to roll back quiz after language-tag creation failed:', rollbackError);
+    });
+    throw error;
+  }
 
   return quizRepository.findQuizById(quiz.id);
 }
 
 export async function updateQuiz(quizId, payload) {
-  const updates = {};
+  const existing = await quizRepository.findQuizById(quizId);
+  if (!existing) throw new AppError('Quiz not found.', 404);
 
-  if (payload.title       !== undefined) updates.title       = payload.title;
+  const updates = {};
+  if (payload.title !== undefined) updates.title = payload.title;
   if (payload.description !== undefined) updates.description = payload.description;
-  if (payload.difficulty  !== undefined) updates.difficulty  = payload.difficulty;
-  if (payload.status      !== undefined) updates.status      = payload.status;
+  if (payload.difficulty !== undefined) updates.difficulty = payload.difficulty;
+  if (payload.status !== undefined) updates.status = payload.status;
 
   if (payload.subjectId !== undefined) {
     const subject = await subjectRepository.findSubjectById(payload.subjectId);
@@ -71,18 +115,17 @@ export async function updateQuiz(quizId, payload) {
     updates.subject_id = payload.subjectId;
   }
 
-  if (Object.keys(updates).length > 0) {
+  const nextSubjectId = payload.subjectId ?? existing.subject_id;
+  const nextLanguageIds = payload.languageIds !== undefined
+    ? await validateSubjectAndLanguages(nextSubjectId, payload.languageIds)
+    : null;
+
+  if (Object.keys(updates).length) {
     await quizRepository.updateQuiz(quizId, updates);
   }
 
-  if (payload.languageIds !== undefined) {
-    if (payload.subjectId !== undefined) {
-      await validateSubjectAndLanguages(payload.subjectId, payload.languageIds);
-    } else {
-      const existing = await quizRepository.findQuizById(quizId);
-      await validateSubjectAndLanguages(existing.subject_id, payload.languageIds);
-    }
-    await syncLanguageTags(quizId, payload.languageIds);
+  if (nextLanguageIds) {
+    await syncLanguageTags(quizId, nextLanguageIds);
   }
 
   return quizRepository.findQuizById(quizId);
@@ -90,16 +133,10 @@ export async function updateQuiz(quizId, payload) {
 
 export async function publishQuiz(quizId) {
   const quiz = await quizRepository.findQuizById(quizId);
-
-  if (!quiz) {
-    throw new AppError('Quiz not found.', 404);
-  }
+  if (!quiz) throw new AppError('Quiz not found.', 404);
 
   const validationResult = await validationService.validateQuizForPublish(quizId);
-
-  if (!validationResult.valid) {
-    throw new AppError(validationResult.errors[0], 422);
-  }
+  if (!validationResult.valid) throw new AppError(validationResult.errors[0], 422);
 
   return quizRepository.updateQuiz(quizId, { status: 'published' });
 }
@@ -110,25 +147,16 @@ export async function unpublishQuiz(quizId) {
 
 export async function deleteQuiz(quizId) {
   const quiz = await quizRepository.findQuizById(quizId);
-
-  if (!quiz) {
-    throw new AppError('Quiz not found.', 404);
-  }
-
+  if (!quiz) throw new AppError('Quiz not found.', 404);
   if (quiz.status === 'published') {
     throw new AppError('Unpublish the quiz before deleting it.', 422);
   }
-
   await quizRepository.deleteQuiz(quizId);
 }
 
 export async function getQuizById(quizId) {
   const quiz = await quizRepository.findQuizById(quizId);
-
-  if (!quiz) {
-    throw new AppError('Quiz not found.', 404);
-  }
-
+  if (!quiz) throw new AppError('Quiz not found.', 404);
   return quiz;
 }
 
