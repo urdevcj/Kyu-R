@@ -1,9 +1,7 @@
+import { randomInt } from 'node:crypto';
 import { ROOM_CODE_LENGTH } from './constants.js';
 
 export function generateRoomCode() {
-  let code = '';
-  for (let i = 0; i < ROOM_CODE_LENGTH; i++) {
-    code += Math.floor(Math.random() * 10).toString();
-  }
-  return code;
+  const range = 10 ** ROOM_CODE_LENGTH;
+  return randomInt(0, range).toString().padStart(ROOM_CODE_LENGTH, '0');
 }
