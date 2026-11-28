@@ -89,3 +89,10 @@ export const updateQuestionSchema = z.object({
   },
   { message: 'Answer choice positions must be unique.' }
 );
+
+export const reorderQuestionsSchema = z.object({
+  questionIds: z.array(z.string().uuid('Every question ID must be a valid UUID.'))
+    .min(1, 'At least one question is required to reorder.')
+    .max(32767, 'A quiz cannot contain more than 32767 questions.')
+    .refine((ids) => new Set(ids).size === ids.length, 'Duplicate question IDs are not allowed.'),
+}).strict();
