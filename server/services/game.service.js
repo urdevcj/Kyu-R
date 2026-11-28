@@ -1,4 +1,3 @@
-import redis                  from '../config/redis.js';
 import supabase               from '../config/supabase.js';
 import * as roomService       from './room.service.js';
 import * as scoringService    from './scoring.service.js';
