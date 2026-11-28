@@ -9,9 +9,9 @@ import { retryWrite }         from '../utils/retryWrite.js';
 export async function recoverActiveGames(io) {
   const { data: sessions, error } = await supabase
     .from('game_sessions')
-    .select('room_code')
-    .eq('status', 'in_progress')
-    .order('started_at', { ascending: true })
+    .select('room_code, status')
+    .in('status', ['waiting', 'in_progress'])
+    .order('created_at', { ascending: true })
     .limit(100);
 
   if (error) throw error;
@@ -24,6 +24,15 @@ export async function recoverActiveGames(io) {
       room = await roomService.getRoomState(roomCode);
     } catch {
       continue;
+    }
+
+    if (room.status === 'in_progress' && session.status === 'waiting') {
+      try {
+        await roomService.markSessionStarted(roomCode, room.startedAt ?? Date.now());
+      } catch (error) {
+        console.error(`[game-recovery] Could not sync started session ${roomCode}:`, error);
+        continue;
+      }
     }
 
     if (room.status === 'finishing') {
