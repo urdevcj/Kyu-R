@@ -4,8 +4,11 @@ import RoomCapSettings from "../../components/admin/RoomCapSettings";
 import ScheduledAccessPanel from "../../components/admin/ScheduledAccessPanel";
 import FinalDefenseToggle from "../../components/admin/FinalDefenseToggle";
 import { useAdminSettings } from "../../hooks/useAdminSettings";
+import { useAuthStore } from "../../store";
 
 export default function AdminSettingsPage() {
+  const highestRole = useAuthStore((state) => state.highestRole);
+  const canManage = highestRole === "Developer";
   const {
     roomCaps,
     scheduledAccess,
@@ -55,6 +58,7 @@ export default function AdminSettingsPage() {
         <FinalDefenseToggle
           enabled={finalDefenseEnabled}
           onToggled={setFinalDefense}
+          canManage={canManage}
         />
       </section>
     </div>

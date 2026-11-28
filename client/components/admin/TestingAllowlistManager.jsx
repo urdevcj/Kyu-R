@@ -63,7 +63,7 @@ const CHECK_ICON = (
   </svg>
 );
 
-function AllowlistRow({ entry, onRemove, removing }) {
+function AllowlistRow({ entry, onRemove, removing, canManage }) {
   const isRemoving = removing === entry.userId;
 
   return (
@@ -94,7 +94,7 @@ function AllowlistRow({ entry, onRemove, removing }) {
         size="sm"
         onClick={() => onRemove(entry.userId, entry.displayName)}
         loading={isRemoving}
-        disabled={!!removing}
+        disabled={!canManage || !!removing}
         className="shrink-0 text-error hover:bg-error/10 hover:text-error dark:hover:bg-error/10"
       >
         Remove
@@ -284,6 +284,7 @@ export default function TestingAllowlistManager({
   onEntryAdded,
   onEntryRemoved,
   className,
+  canManage = true,
 }) {
   const { addToast } = useToast();
   const { openModal, closeModal } = useModal();
@@ -328,7 +329,7 @@ export default function TestingAllowlistManager({
               Testing allowlist
             </span>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              Allowlisted users can access the platform during Final Defense mode.
+              {canManage ? "Allowlisted users can access the platform during Final Defense mode." : "Only Developer accounts can manage the testing allowlist."}
             </p>
           </div>
 
@@ -338,6 +339,7 @@ export default function TestingAllowlistManager({
             size="sm"
             leftIcon={ADD_ICON}
             onClick={() => setAddModalOpen(true)}
+            disabled={!canManage}
           >
             Add user
           </Button>
@@ -362,6 +364,7 @@ export default function TestingAllowlistManager({
                 entry={entry}
                 onRemove={handleRemoveRequest}
                 removing={removing}
+                canManage={canManage}
               />
             ))}
           </div>

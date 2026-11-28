@@ -5,7 +5,8 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
-const ROLES = ['Developer', 'Researcher', 'Teacher', 'Student'];
+// Panelist is a distinct access role used by Final Defense mode.
+const ROLES = ['Developer', 'Researcher', 'Teacher', 'Student', 'Panelist'];
 
 async function seedRoles() {
   const { error } = await supabase
