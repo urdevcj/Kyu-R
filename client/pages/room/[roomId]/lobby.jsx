@@ -7,6 +7,7 @@ import RoomSettingsPanel from "../../../components/room/RoomSettingsPanel";
 import GameModeSelector from "../../../components/room/GameModeSelector";
 import Spinner from "../../../components/ui/Spinner";
 import { useRoom } from "../../../hooks/useRoom";
+import { useSocket } from "../../../hooks/useSocket";
 import { useGame } from "../../../hooks/useGame";
 import { useRoomStore, useGameStore, useAuthStore } from "../../../store";
 import { GAME_PHASE } from "../../../utils/constants";
@@ -16,6 +17,7 @@ export default function LobbyPage() {
   const { roomId } = router.query;
 
   const { joinRoom } = useRoom(roomId);
+  const { send } = useSocket();
   useGame(roomId);
 
   useEffect(() => {
@@ -82,7 +84,11 @@ export default function LobbyPage() {
 
       {isHost && (
         <div className="space-y-3">
-          <GameModeSelector />
+          <GameModeSelector
+            value={mode}
+            onChange={(nextMode) => send("lobby:update_settings", { mode: nextMode })}
+            disabled={!isHost}
+          />
           <StartGameButton
             roomId={roomId}
             playerCount={players.length}
