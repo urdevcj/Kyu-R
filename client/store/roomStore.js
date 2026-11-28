@@ -33,6 +33,14 @@ const useRoomStore = create((set, get) => ({
 
   setLocked: (locked) => set({ locked }),
 
+  updateRoomSettings: (settings) => set((state) => ({
+    mode: settings.mode ?? state.mode,
+    visibility: settings.isPublic === undefined
+      ? state.visibility
+      : settings.isPublic ? ROOM_VISIBILITY.PUBLIC : ROOM_VISIBILITY.PRIVATE,
+    playerLimit: settings.playerLimit ?? state.playerLimit,
+  })),
+
   addPlayer: (player) =>
     set((state) => {
       const playerId = player.userId ?? player.id;
