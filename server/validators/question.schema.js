@@ -57,10 +57,6 @@ export const updateQuestionSchema = z.object({
   difficulty:  z.enum(difficultyValues, {
     errorMap: () => ({ message: 'Difficulty must be Easy, Medium, Hard, or Expert.' }),
   }).optional(),
-  position:    z.number()
-    .int('Position must be an integer.')
-    .positive('Position must be a positive number.')
-    .optional(),
   choices:     z.array(answerChoiceSchema)
     .min(2, 'A question must have at least two answer choices.')
     .max(6, 'A question cannot have more than six answer choices.')
