@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import PageHeader from '../../components/layout/PageHeader';
 import Badge from '../../components/ui/Badge';
+import { AnnouncementRichText, AnnouncementRichTextEditor } from '../../components/announcements/AnnouncementRichText';
 import { useUiStore } from '../../store';
 import {
   createAnnouncement,
@@ -144,11 +145,10 @@ export default function AdminAnnouncementsPage() {
             <input required minLength={3} maxLength={120} value={form.title} onChange={(event) => setField('title', event.target.value)} placeholder="e.g. Scheduled maintenance this weekend" className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 text-sm text-[var(--color-text)] outline-none transition focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15" />
           </label>
 
-          <label className="block sm:col-span-2">
+          <div className="sm:col-span-2">
             <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Message</span>
-            <textarea required maxLength={10000} rows={5} value={form.body} onChange={(event) => setField('body', event.target.value)} placeholder="Write the announcement details..." className="w-full resize-y rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-3 text-sm leading-6 text-[var(--color-text)] outline-none transition focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15" />
-            <span className="mt-1 block text-right text-xs text-[var(--color-text-subtle)]">{form.body.length.toLocaleString()} / 10,000</span>
-          </label>
+            <AnnouncementRichTextEditor value={form.body} onChange={(value) => setField('body', value)} />
+          </div>
 
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Audience</span>
@@ -213,7 +213,7 @@ export default function AdminAnnouncementsPage() {
                       {item.isPinned && <Badge variant="warning">Pinned</Badge>}
                     </div>
                     <h3 className="mt-2 break-words font-display text-base font-bold text-[var(--color-text)]">{item.title}</h3>
-                    <p className="mt-1 line-clamp-3 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--color-text-muted)]">{item.body}</p>
+                    <AnnouncementRichText html={item.body} className="mt-1 line-clamp-3 break-words text-sm leading-6 text-[var(--color-text-muted)]" />
                     <p className="mt-3 text-xs text-[var(--color-text-subtle)]">Created {formatDate(item.createdAt)} · {item.expiresAt ? `Expires ${formatDate(item.expiresAt)}` : 'No expiry'}</p>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
