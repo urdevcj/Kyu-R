@@ -556,6 +556,25 @@ export async function addRoomPlayer(roomCode, userId, player) {
 }
 
 
+export async function markSessionStarted(roomCode, startedAt) {
+  await retryWrite(async () => {
+    const { data, error } = await supabase
+      .from('game_sessions')
+      .update({
+        status: 'in_progress',
+        started_at: new Date(startedAt).toISOString(),
+        ended_at: null,
+      })
+      .eq('room_code', roomCode)
+      .in('status', ['waiting', 'in_progress'])
+      .select('id')
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) throw new AppError('The room session record could not be found.', 500);
+  });
+}
+
 export async function startRoomGame(roomCode, hostId, startedAt) {
   const result = await redis.eval(
     START_ROOM_GAME_SCRIPT,
