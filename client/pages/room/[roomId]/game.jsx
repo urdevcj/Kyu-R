@@ -39,6 +39,7 @@ export default function GamePage() {
   } = useGameStore();
 
   const { players } = useRoomStore();
+  const waitingForOthers = useGameStore((state) => state.waitingForOthers);
 
   useEffect(() => {
     if (phase === GAME_PHASE.FINISHED) {
@@ -50,6 +51,23 @@ export default function GamePage() {
     if (!roomId) return;
     attemptReconnect();
   }, [roomId]);
+
+  if (phase === GAME_PHASE.WAITING && waitingForOthers) {
+    return (
+      <div className="min-h-screen bg-[var(--color-bg)] px-4 py-10 flex flex-col items-center justify-center gap-6">
+        <div className="text-center space-y-2">
+          <div className="mx-auto h-12 w-12 rounded-full border-4 border-[var(--color-border)] border-t-[var(--color-primary)] animate-spin" />
+          <h1 className="text-xl font-bold text-[var(--color-text)]">You're all done!</h1>
+          <p className="text-sm text-[var(--color-text-muted)]">Waiting for the other players to finish their questions.</p>
+        </div>
+        <div className="w-full max-w-md">
+          <LiveLeaderboard rankings={topRankings} />
+        </div>
+        <DisconnectedOverlay players={players} />
+        <ReconnectingOverlay onReconnect={attemptReconnect} />
+      </div>
+    );
+  }
 
   if (phase === GAME_PHASE.LOBBY || !currentQuestion) {
     return (
