@@ -29,6 +29,7 @@ AS $$
 DECLARE
   v_session_id UUID;
   v_question_count INTEGER;
+  v_question_count_found INTEGER;
 BEGIN
   IF p_question_ids IS NULL OR cardinality(p_question_ids) = 0 THEN
     RAISE EXCEPTION 'A game session must contain at least one question.';
@@ -44,6 +45,29 @@ BEGIN
   END IF;
 
   v_question_count := cardinality(p_question_ids);
+
+  -- Lock the selected question rows so content cannot change between room
+  -- creation and insertion of the durable session-question references.
+  PERFORM 1
+  FROM public.questions
+  WHERE id = ANY(p_question_ids)
+  ORDER BY id
+  FOR SHARE;
+  GET DIAGNOSTICS v_question_count_found = ROW_COUNT;
+
+  IF v_question_count_found <> v_question_count THEN
+    RAISE EXCEPTION 'One or more selected questions are no longer available.';
+  END IF;
+
+  IF p_quiz_id IS NOT NULL AND EXISTS (
+    SELECT 1
+    FROM public.questions
+    WHERE id = ANY(p_question_ids)
+      AND quiz_id <> p_quiz_id
+  ) THEN
+    RAISE EXCEPTION 'The selected questions do not belong to the specified quiz.';
+  END IF;
+
   IF v_question_count > 32767 THEN
     RAISE EXCEPTION 'The game session contains too many questions.';
   END IF;
