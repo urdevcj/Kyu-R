@@ -14,6 +14,19 @@ import {
 
 
 
+
+const UPDATE_ROOM_STATE_SCRIPT = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return nil end
+local room = cjson.decode(raw)
+local updates = cjson.decode(ARGV[1])
+for key, value in pairs(updates) do
+  room[key] = value
+end
+redis.call('SET', KEYS[1], cjson.encode(room))
+return cjson.encode(room)
+`;
+
 const ADD_ROOM_PLAYER_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
@@ -314,10 +327,14 @@ export async function getRoomState(roomCode) {
 }
 
 export async function updateRoomState(roomCode, updates) {
-  const current = await getRoomState(roomCode);
-  const updated = { ...current, ...updates };
-  await redis.set(`room:${roomCode}`, JSON.stringify(updated));
-  return updated;
+  const result = await redis.eval(
+    UPDATE_ROOM_STATE_SCRIPT,
+    [`room:${roomCode}`],
+    [JSON.stringify(updates)]
+  );
+
+  if (!result) throw new AppError('Room not found.', 404);
+  return typeof result === 'string' ? JSON.parse(result) : result;
 }
 
 export async function updateRoomPlayer(roomCode, userId, updates, options = {}) {
