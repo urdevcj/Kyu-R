@@ -12,24 +12,53 @@ export async function findReviewDataBySessionId(sessionId, userId) {
           subjects ( name ),
           questions (
             id, text, explanation, difficulty, position,
-            answer_choices ( id, text, is_correct, position )
+            answer_choices ( id, text, is_correct, position ),
+            quizzes ( title, subjects ( name ) )
           )
         )
       )
     `)
     .eq('session_id', sessionId)
     .eq('user_id', userId)
-    .single();
+    .maybeSingle();
+
   if (resultError) throw resultError;
+  if (!result) return null;
+
+  const { data: sessionQuestions, error: questionsError } = await supabase
+    .from('game_session_questions')
+    .select(`
+      position,
+      questions (
+        id, text, explanation, difficulty, position,
+        answer_choices ( id, text, is_correct, position ),
+        quizzes ( title, subjects ( name ) )
+      )
+    `)
+    .eq('session_id', sessionId)
+    .order('position', { ascending: true });
+
+  if (questionsError) throw questionsError;
+
+  const questions = (sessionQuestions ?? [])
+    .map((row) => row.questions)
+    .filter(Boolean);
 
   const { data: answers, error: answersError } = await supabase
     .from('game_answers')
     .select('question_id, selected_choice_id, is_correct')
     .eq('session_id', sessionId)
     .eq('user_id', userId);
+
   if (answersError) throw answersError;
 
-  return { ...result, answers: answers ?? [] };
+  return {
+    ...result,
+    questions: questions.length
+      ? questions
+      : (result.game_sessions?.quizzes?.questions ?? []),
+    answers: answers ?? [],
+  };
 }
 
 export async function findIncorrectAnswersBySessionId(sessionId, userId) {
