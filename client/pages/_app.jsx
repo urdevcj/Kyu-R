@@ -5,13 +5,19 @@ import "../styles/tokens.css";
 import "../styles/game.css";
 import { useAuth } from "../hooks/useAuth";
 import { useAdminStore, useAuthStore } from "../store";
+import MainLayout from "../layouts/MainLayout";
+import AuthLayout from "../layouts/AuthLayout";
+import GameLayout from "../layouts/GameLayout";
+import AdminLayout from "../layouts/AdminLayout";
+
+const PassthroughLayout = ({ children }) => <>{children}</>;
 
 const LAYOUT_MAP = {
-  main:  require("../layouts/MainLayout").default,
-  auth:  require("../layouts/AuthLayout").default,
-  game:  require("../layouts/GameLayout").default,
-  admin: require("../layouts/AdminLayout").default,
-  none:  ({ children }) => <>{children}</>,
+  main: MainLayout,
+  auth: AuthLayout,
+  game: GameLayout,
+  admin: AdminLayout,
+  none: PassthroughLayout,
 };
 
 export default function App({ Component, pageProps }) {
