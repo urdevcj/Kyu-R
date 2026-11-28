@@ -86,7 +86,12 @@ export async function updateReportStatus(reportId, status, reviewedBy) {
     throw new AppError('This report has already been reviewed.', 409);
   }
 
-  return normalizeReport(await reportRepository.updateReportStatus(reportId, status, reviewedBy));
+  const updated = await reportRepository.updateReportStatus(reportId, status, reviewedBy);
+  if (!updated) {
+    throw new AppError('This report has already been reviewed.', 409);
+  }
+
+  return normalizeReport(updated);
 }
 
 async function findExistingReport(reporterId, quizId, questionId) {
