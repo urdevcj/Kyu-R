@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-const quizStatusValues = ['draft', 'published', 'unpublished'];
 const difficultyValues  = ['Easy', 'Medium', 'Hard', 'Expert'];
 
 export const createQuizSchema = z.object({
@@ -44,9 +43,6 @@ export const updateQuizSchema = z.object({
   ).min(1, 'At least one language must be selected.')
   .refine((ids) => new Set(ids).size === ids.length, 'Duplicate languages are not allowed.')
   .optional(),
-  status:      z.enum(quizStatusValues, {
-    errorMap: () => ({ message: 'Status must be draft, published, or unpublished.' }),
-  }).optional(),
 }).strict().refine(
   data => Object.keys(data).length > 0,
   { message: 'At least one field must be provided to update.' }
