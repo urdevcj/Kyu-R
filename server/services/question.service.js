@@ -13,7 +13,7 @@ export async function createQuestion(payload) {
   const { quizId, text, explanation, difficulty, position, choices } = payload;
   validateQuestionPayload({ text, explanation, difficulty, choices });
 
-  const questionId = await questionRepository.saveQuestion({
+  return questionRepository.saveQuestion({
     quizId,
     questionId: null,
     text,
@@ -22,21 +22,6 @@ export async function createQuestion(payload) {
     position,
     choices,
   });
-
-  return {
-    id: questionId,
-    quiz_id: quizId,
-    type: 'multiple_choice',
-    text,
-    explanation: explanation ?? null,
-    difficulty,
-    position,
-    answer_choices: choices.map((choice) => ({
-      text: choice.text,
-      is_correct: Boolean(choice.isCorrect),
-      position: choice.position,
-    })),
-  };
 }
 
 export async function updateQuestion(quizId, questionId, payload) {
@@ -54,6 +39,7 @@ export async function updateQuestion(quizId, questionId, payload) {
   };
 
   const mergedChoices = payload.choices ?? existing.answer_choices.map((choice) => ({
+    id: choice.id,
     text: choice.text,
     isCorrect: choice.is_correct,
     position: choice.position,
@@ -66,22 +52,12 @@ export async function updateQuestion(quizId, questionId, payload) {
     choices: mergedChoices,
   });
 
-  await questionRepository.saveQuestion({
+  return questionRepository.saveQuestion({
     quizId,
     questionId,
     ...updates,
     choices: mergedChoices,
   });
-
-  return {
-    ...existing,
-    ...updates,
-    answer_choices: mergedChoices.map((choice) => ({
-      text: choice.text,
-      is_correct: Boolean(choice.isCorrect),
-      position: choice.position,
-    })),
-  };
 }
 
 export async function deleteQuestion(quizId, questionId) {
