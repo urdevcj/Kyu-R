@@ -100,7 +100,7 @@ export async function toggleHeart(announcementId, userId) {
     p_user_id: userId,
   });
   if (error) throw error;
-  return Boolean(data);
+  return data ?? { hasHearted: false, heartCount: 0 };
 }
 
 export async function findComments(announcementId, limit = 50) {
