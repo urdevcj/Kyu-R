@@ -279,7 +279,7 @@ RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, pg_temp
-AS $
+AS $$
 DECLARE
   v_status public.quiz_status;
 BEGIN
@@ -304,7 +304,7 @@ BEGIN
     RAISE EXCEPTION 'Question not found.';
   END IF;
 END;
-$;
+$$;
 
 CREATE OR REPLACE FUNCTION public.publish_quiz(
   p_quiz_id UUID
