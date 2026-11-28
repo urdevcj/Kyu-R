@@ -12,6 +12,20 @@ import {
 } from '../utils/constants.js';
 
 
+
+const REMOVE_ROOM_PLAYER_SCRIPT = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
+local room = cjson.decode(raw)
+local userId = ARGV[1]
+if not room.players or not room.players[userId] then
+  return cjson.encode({ ok = false, reason = 'player_missing' })
+end
+room.players[userId] = nil
+redis.call('SET', KEYS[1], cjson.encode(room))
+return cjson.encode({ ok = true, room = room })
+`;
+
 const UPDATE_ROOM_PLAYER_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
@@ -301,4 +315,14 @@ export async function updateRoomPlayer(roomCode, userId, updates, options = {}) 
 
   const parsed = typeof result === 'string' ? JSON.parse(result) : result;
   return parsed;
+}
+
+
+export async function removeRoomPlayer(roomCode, userId) {
+  const result = await redis.eval(
+    REMOVE_ROOM_PLAYER_SCRIPT,
+    [`room:${roomCode}`],
+    [userId]
+  );
+  return typeof result === 'string' ? JSON.parse(result) : result;
 }
