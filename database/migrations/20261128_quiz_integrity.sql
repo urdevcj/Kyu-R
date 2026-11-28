@@ -57,8 +57,8 @@ BEGIN
   RETURNING id INTO v_quiz_id;
 
   INSERT INTO public.quiz_languages (quiz_id, language_id)
-  SELECT v_quiz_id, language_id
-  FROM unnest(p_language_ids) AS language_id;
+  SELECT v_quiz_id, selected.language_id
+  FROM unnest(p_language_ids) AS selected(language_id);
 
   RETURN v_quiz_id;
 END;
@@ -115,8 +115,8 @@ BEGIN
       AND NOT (language_id = ANY(p_language_ids));
 
     INSERT INTO public.quiz_languages (quiz_id, language_id)
-    SELECT p_quiz_id, language_id
-    FROM unnest(p_language_ids) AS language_id
+    SELECT p_quiz_id, selected.language_id
+    FROM unnest(p_language_ids) AS selected(language_id)
     ON CONFLICT (quiz_id, language_id) DO NOTHING;
   END IF;
 
