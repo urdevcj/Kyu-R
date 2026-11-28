@@ -76,6 +76,7 @@ export function reconnectHandler(socket, io) {
         startTime: currentStartTime,
         duration: currentDurationMs ? currentDurationMs / 1000 : null,
         myScore: player.score ?? 0,
+        finishedAt: player.finishedAt ?? null,
         rankings,
         players: Object.entries(updatedPlayers).map(([userId, currentPlayer]) => ({
           id: userId,
