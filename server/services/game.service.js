@@ -17,7 +17,7 @@ export async function recoverActiveGames(io) {
       .limit(1000),
     supabase
       .from('game_sessions')
-      .select('room_code, status')
+      .select('room_code, status, host_id')
       .eq('status', 'waiting')
       .gte('created_at', recoveryCutoff)
       .order('created_at', { ascending: false })
