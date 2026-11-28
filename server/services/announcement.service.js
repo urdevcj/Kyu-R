@@ -32,6 +32,7 @@ export async function getAllAnnouncements() {
 }
 
 export async function createAnnouncement(payload, userId) {
+  validateExpiry(payload.expiresAt);
   const row = await announcementRepository.createAnnouncement(
     toDatabasePayload(payload, userId, userId)
   );
@@ -39,6 +40,7 @@ export async function createAnnouncement(payload, userId) {
 }
 
 export async function updateAnnouncement(id, payload, userId) {
+  if (payload.expiresAt !== undefined) validateExpiry(payload.expiresAt);
   const existing = await announcementRepository.findAnnouncementById(id);
   if (!existing) throw new AppError('Announcement not found.', 404);
 
@@ -64,6 +66,12 @@ export async function deleteAnnouncement(id) {
   const existing = await announcementRepository.findAnnouncementById(id);
   if (!existing) throw new AppError('Announcement not found.', 404);
   await announcementRepository.deleteAnnouncement(id);
+}
+
+function validateExpiry(expiresAt) {
+  if (expiresAt && new Date(expiresAt).getTime() <= Date.now()) {
+    throw new AppError('Expiry date must be in the future.', 422);
+  }
 }
 
 function toDatabasePayload(payload, createdBy, updatedBy) {
