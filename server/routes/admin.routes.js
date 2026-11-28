@@ -67,6 +67,7 @@ router.get(
 
 router.get(
   '/settings/scheduled-access',
+  ...requireAdmin,
   adminController.getScheduledAccess
 );
 
