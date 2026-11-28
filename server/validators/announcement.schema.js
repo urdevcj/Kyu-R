@@ -12,7 +12,7 @@ const body = z.string()
 
 const audience = z.enum(['all', 'students', 'teachers']);
 const status = z.enum(['draft', 'published', 'archived']);
-const expiresAt = z.iso.datetime({ offset: true }).nullable();
+const expiresAt = z.string().datetime({ offset: true }).nullable();
 
 export const createAnnouncementSchema = z.object({
   title,
@@ -34,3 +34,10 @@ export const updateAnnouncementSchema = z.object({
   (data) => Object.keys(data).length > 0,
   { message: 'At least one field must be provided.' }
 );
+
+export const createAnnouncementCommentSchema = z.object({
+  body: z.string()
+    .trim()
+    .min(1, 'Comment cannot be empty.')
+    .max(2000, 'Comment cannot exceed 2,000 characters.'),
+}).strict();
