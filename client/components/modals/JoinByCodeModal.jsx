@@ -44,7 +44,19 @@ export default function JoinByCodeModal() {
     setLoading(true);
 
     try {
-      const room = await getRoomByCode(code);
+      const response = await getRoomByCode(code);
+      const room = response?.room;
+
+      if (!room?.id) {
+        throw new Error('Room details could not be loaded. Please try again.');
+      }
+      if (room.status !== 'waiting') {
+        throw new Error('This room has already started.');
+      }
+      if (room.playerCount >= room.playerLimit) {
+        throw new Error('This room is full.');
+      }
+
       closeModal();
       router.push(ROUTES.ROOM_LOBBY(room.id));
     } catch (err) {
