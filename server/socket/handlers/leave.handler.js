@@ -26,6 +26,34 @@ export function leaveHandler(socket, io) {
       const updatedPlayers = { ...room.players };
       delete updatedPlayers[socket.userId];
 
+      if (isHost && room.status === 'in_progress') {
+        const nextHostId = Object.entries(updatedPlayers)
+          .find(([, player]) => player.isConnected)?.[0];
+
+        if (!nextHostId) {
+          const userRoles = await roleRepository.findRoleNamesByUserId(socket.userId);
+          await roomService.closeRoom(roomCode, socket.userId, userRoles);
+          io.to(roomCode).emit('room:closed', {
+            message: 'The host left and no connected players remain.',
+          });
+          io.socketsLeave(roomCode);
+          return;
+        }
+
+        await roomService.updateRoomState(roomCode, {
+          players: updatedPlayers,
+          hostId: nextHostId,
+        });
+
+        socket.leave(roomCode);
+        socket.roomCode = null;
+        socket.emit('room:left');
+
+        io.to(roomCode).emit('room:host_changed', { newHostId: nextHostId });
+        io.to(roomCode).emit('room:player_left', { userId: socket.userId });
+        return;
+      }
+
       await roomService.updateRoomState(roomCode, { players: updatedPlayers });
 
       socket.leave(roomCode);
