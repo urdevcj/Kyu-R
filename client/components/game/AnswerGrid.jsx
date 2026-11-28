@@ -19,7 +19,7 @@ export default function AnswerGrid({
         className
       )}
     >
-      {choices.map((choice, index) => {
+      {(Array.isArray(choices) ? choices : []).filter(Boolean).map((choice, index) => {
         const isSelected = choice.id === selectedChoiceId;
         const isCorrect = revealed && isSelected && choice.id === correctChoiceId;
         const isIncorrect = revealed && isSelected && choice.id !== correctChoiceId;

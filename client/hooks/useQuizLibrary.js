@@ -16,67 +16,57 @@ export function useQuizLibrary() {
   });
   const { toast } = useUiStore();
 
-  const fetchQuizzes = useCallback(
-    async (overrides = {}) => {
-      setLoading(true);
-      try {
-        const params = { ...filters, ...overrides };
-        const data = await getPublishedQuizzes(params);
-        const isFirstPage = (overrides.page ?? filters.page) === 1;
-
-        setQuizzes((prev) => (isFirstPage ? data.quizzes : [...prev, ...data.quizzes]));
-        setHasMore(data.hasMore ?? false);
-        setFilters((prev) => ({ ...prev, ...overrides }));
-      } catch {
-        toast.error("Could not load quizzes.");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [filters]
-  );
-
-  const fetchNextPage = useCallback(() => {
-    fetchQuizzes({ page: filters.page + 1 });
-  }, [filters.page, fetchQuizzes]);
-
-  const applyFilter = useCallback(
-    (key, value) => {
-      fetchQuizzes({ [key]: value, page: 1 });
-    },
-    [fetchQuizzes]
-  );
-
-  const search = useCallback(
-    (query) => {
-      fetchQuizzes({ search: query, page: 1 });
-    },
-    [fetchQuizzes]
-  );
-
-  const fetchQuizDetail = useCallback(async (quizId) => {
+  const fetchQuizzes = useCallback(async (overrides = {}) => {
     setLoading(true);
     try {
+      const params = { ...filters, ...overrides };
+      const data = await getPublishedQuizzes(params);
+      const items = Array.isArray(data?.quizzes) ? data.quizzes : [];
+      const requestedPage = Number(overrides.page ?? filters.page) || 1;
+      setQuizzes((previous) => requestedPage === 1 ? items : [...previous, ...items]);
+      setHasMore(Boolean(data?.hasMore));
+      setFilters((previous) => ({ ...previous, ...overrides }));
+      return items;
+    } catch (error) {
+      toast?.error?.(error?.message || "Could not load quizzes.");
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  }, [filters, toast]);
+
+  const fetchNextPage = useCallback(() => {
+    if (!loading && hasMore) fetchQuizzes({ page: filters.page + 1 });
+  }, [filters.page, fetchQuizzes, hasMore, loading]);
+
+  const applyFilter = useCallback((key, value) => {
+    fetchQuizzes({ [key]: value, page: 1 });
+  }, [fetchQuizzes]);
+
+  const search = useCallback((query) => {
+    fetchQuizzes({ search: query, page: 1 });
+  }, [fetchQuizzes]);
+
+  const fetchQuizDetail = useCallback(async (quizId) => {
+    if (quizId == null || quizId === "") return null;
+    setLoading(true);
+    setSelectedQuiz(null);
+    try {
       const data = await getQuizById(quizId);
-      setSelectedQuiz(data);
-      return data;
-    } catch {
-      toast.error("Could not load quiz details.");
+      setSelectedQuiz(data ?? null);
+      return data ?? null;
+    } catch (error) {
+      toast?.error?.(error?.message || "Could not load quiz details.");
       return null;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [toast]);
 
   const clearSelectedQuiz = useCallback(() => setSelectedQuiz(null), []);
 
   const resetFilters = useCallback(() => {
-    fetchQuizzes({
-      subject: "",
-      difficulty: "",
-      search: "",
-      page: 1,
-    });
+    fetchQuizzes({ subject: "", difficulty: "", search: "", page: 1 });
   }, [fetchQuizzes]);
 
   return {

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/router";
 import QuestionDisplay from "../../components/game/QuestionDisplay";
 import AnswerGrid from "../../components/game/AnswerGrid";
@@ -6,7 +6,7 @@ import GameTimer from "../../components/game/GameTimer";
 import QuestionResultBanner from "../../components/game/QuestionResultBanner";
 import Spinner from "../../components/ui/Spinner";
 import EmptyState from "../../components/ui/EmptyState";
-import { getQuizById } from "../../services/quiz.service";
+import { getQuizById, getQuestionsByQuizId } from "../../services/quiz.service";
 import { useUiStore } from "../../store";
 import { QUESTION_TIMER } from "../../utils/constants";
 
@@ -21,46 +21,56 @@ export default function SoloPage() {
   const [selected, setSelected] = useState(null);
   const [submitted, setSubmitted] = useState(false);
   const [result, setResult] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [finished, setFinished] = useState(false);
+  const [questionStartTime, setQuestionStartTime] = useState(Date.now());
 
   useEffect(() => {
-    if (!quizId) return;
+    if (!router.isReady || typeof quizId !== "string") return;
+
+    let cancelled = false;
 
     async function load() {
       setLoading(true);
+      setLoadError(false);
+      setQuiz(null);
+      setQuestions([]);
+      setIndex(0);
+      setSelected(null);
+      setSubmitted(false);
+      setResult(null);
+      setFinished(false);
+
       try {
-        const data = await getQuizById(quizId);
-        setQuiz(data);
-        setQuestions(data.questions ?? []);
-      } catch {
-        toast.error("Could not load quiz.");
+        const [quizData, questionData] = await Promise.all([
+          getQuizById(quizId),
+          getQuestionsByQuizId(quizId),
+        ]);
+
+        if (cancelled) return;
+        setQuiz(quizData);
+        setQuestions(questionData);
+        setQuestionStartTime(Date.now());
+      } catch (error) {
+        if (cancelled) return;
+        setLoadError(true);
+        toast?.error?.(error?.message || "Could not load quiz.");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
 
     load();
-  }, [quizId]);
+    return () => { cancelled = true; };
+  }, [router.isReady, quizId]);
 
   const currentQuestion = questions[index] ?? null;
-
-  const handleSelect = useCallback(
-    (choiceId) => {
-      if (submitted) return;
-
-      setSelected(choiceId);
-      setSubmitted(true);
-
-      const correct = currentQuestion?.choices.find((c) => c.isCorrect);
-      setResult({
-        correct: choiceId === correct?.id,
-        correctChoiceId: correct?.id,
-        explanation: currentQuestion?.explanation ?? null,
-      });
-    },
-    [submitted, currentQuestion]
+  const choices = useMemo(
+    () => Array.isArray(currentQuestion?.choices) ? currentQuestion.choices : [],
+    [currentQuestion]
   );
+  const correctChoice = choices.find((choice) => choice.isCorrect);
 
   const handleNext = useCallback(() => {
     if (index + 1 >= questions.length) {
@@ -68,11 +78,26 @@ export default function SoloPage() {
       return;
     }
 
-    setIndex((prev) => prev + 1);
+    setIndex((previous) => previous + 1);
     setSelected(null);
     setSubmitted(false);
     setResult(null);
+    setQuestionStartTime(Date.now());
   }, [index, questions.length]);
+
+  const handleSelect = useCallback((choiceId) => {
+    if (submitted || !currentQuestion) return;
+
+    setSelected(choiceId);
+    setSubmitted(true);
+    setResult(choiceId === correctChoice?.id ? "correct" : "incorrect");
+  }, [submitted, currentQuestion, correctChoice]);
+
+  const handleExpired = useCallback(() => {
+    if (submitted) return;
+    setSubmitted(true);
+    setResult("timeout");
+  }, [submitted]);
 
   if (loading) {
     return (
@@ -82,80 +107,75 @@ export default function SoloPage() {
     );
   }
 
-  if (!quiz || !questions.length) {
+  if (loadError || !quiz || questions.length === 0) {
     return (
       <EmptyState
-        title="Quiz not available"
-        description="This quiz has no questions or could not be loaded."
-        action={{ label: "Back to Library", href: "/library" }}
+        title={loadError ? "Could not load quiz" : "Quiz not available"}
+        description={loadError ? "Please try again later or return to the library." : "This quiz has no questions."}
+        action={(
+          <button type="button" onClick={() => router.push("/library")} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white">
+            Back to Library
+          </button>
+        )}
       />
     );
   }
 
   if (finished) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[var(--color-bg)] px-4">
-        <div className="text-center space-y-4 max-w-sm">
-          <h1 className="font-display font-bold text-2xl text-[var(--color-text)]">
-            Quiz complete
-          </h1>
-          <p className="text-sm text-[var(--color-text-muted)]">
-            Solo mode results are not saved. Play multiplayer to track your performance.
-          </p>
-          <button
-            onClick={() => router.push("/library")}
-            className="px-5 py-2.5 rounded-[var(--radius-btn)] bg-[var(--color-brand)] text-white text-sm font-semibold hover:bg-[var(--color-brand-hover)] transition-colors touch-target"
-          >
-            Back to Library
-          </button>
+      <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-4">
+        <div className="max-w-sm space-y-4 text-center">
+          <h1 className="font-display text-2xl font-bold text-[var(--color-text)]">Quiz complete</h1>
+          <p className="text-sm text-[var(--color-text-muted)]">Solo mode results are not saved. Play multiplayer to track your performance.</p>
+          <button type="button" onClick={() => router.push("/library")} className="rounded-[var(--radius-btn)] bg-[var(--color-brand)] px-5 py-2.5 text-sm font-semibold text-white">Back to Library</button>
         </div>
       </div>
     );
   }
 
+  if (!currentQuestion || !currentQuestion.text || choices.length === 0) {
+    return (
+      <EmptyState
+        title="Question unavailable"
+        description="This question has missing text or answer choices. Please contact the quiz creator."
+        action={<button type="button" onClick={() => router.push("/library")} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white">Back to Library</button>}
+      />
+    );
+  }
+
+  const timeLimit = Number(currentQuestion.timer ?? QUESTION_TIMER.DEFAULT);
+
   return (
     <div className="game-screen relative">
-      <header className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-[var(--color-border)]">
-        <span className="text-sm font-medium text-[var(--color-text-muted)]">
-          Solo Mode
-        </span>
+      <header className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-3 sm:px-6">
+        <span className="text-sm font-medium text-[var(--color-text-muted)]">{quiz.title || "Solo Mode"}</span>
         <GameTimer
-          startTime={Date.now()}
-          duration={currentQuestion?.timer ?? QUESTION_TIMER.DEFAULT}
-          disabled={submitted}
-          onExpired={handleNext}
+          key={`${currentQuestion.id ?? index}-${questionStartTime}`}
+          startTime={questionStartTime}
+          timeLimit={Number.isFinite(timeLimit) && timeLimit > 0 ? timeLimit : QUESTION_TIMER.DEFAULT}
+          paused={submitted}
+          onExpire={handleExpired}
         />
-        <span className="text-sm font-medium text-[var(--color-text-muted)]">
-          {index + 1} / {questions.length}
-        </span>
+        <span className="text-sm font-medium text-[var(--color-text-muted)]">{index + 1} / {questions.length}</span>
       </header>
 
-      <main className="flex-1 flex flex-col px-4 sm:px-6 py-6 gap-6 max-w-3xl mx-auto w-full">
-        <QuestionDisplay
-          question={currentQuestion}
-          index={index}
-          total={questions.length}
-        />
-
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6">
+        <QuestionDisplay question={currentQuestion} currentIndex={index} total={questions.length} />
         <AnswerGrid
-          choices={currentQuestion.choices}
-          selectedId={selected}
-          submitted={submitted}
-          result={result}
+          choices={choices}
+          selectedChoiceId={selected}
+          correctChoiceId={correctChoice?.id ?? null}
+          revealed={submitted}
+          disabled={submitted}
           onSelect={handleSelect}
         />
-
         {submitted && (
-          <button
-            onClick={handleNext}
-            className="w-full py-3 rounded-[var(--radius-btn)] bg-[var(--color-brand)] text-white font-semibold hover:bg-[var(--color-brand-hover)] transition-colors touch-target"
-          >
+          <button type="button" onClick={handleNext} className="w-full rounded-[var(--radius-btn)] bg-[var(--color-brand)] py-3 font-semibold text-white hover:bg-[var(--color-brand-hover)] touch-target">
             {index + 1 >= questions.length ? "Finish" : "Next Question"}
           </button>
         )}
       </main>
-
-      {result && <QuestionResultBanner result={result} />}
+      <QuestionResultBanner result={result} visible={Boolean(result)} />
     </div>
   );
 }

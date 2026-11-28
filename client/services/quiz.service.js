@@ -13,14 +13,66 @@ export async function getPublishedQuizzes(params = {}) {
   normalized.offset = (page - 1) * limit;
   const query = new URLSearchParams(normalized).toString();
   const data = await api.get(`/quizzes${query ? `?${query}` : ''}`);
-  const quizzes = data?.quizzes ?? [];
+  const quizzes = Array.isArray(data?.quizzes) ? data.quizzes : [];
   const total = Number(data?.total ?? quizzes.length);
   return { quizzes, total, hasMore: page * limit < total };
 }
 
 export async function getQuizById(quizId) {
-  const data = await api.get(`/quizzes/${quizId}`);
-  return data?.quiz ?? data;
+  if (quizId == null || quizId === '') throw new Error('A quiz ID is required.');
+
+  const response = await api.get(`/quizzes/${encodeURIComponent(quizId)}`);
+  const quiz = response?.quiz ?? response;
+
+  if (!quiz || typeof quiz !== 'object' || !quiz.id) {
+    throw new Error('The quiz response is missing valid quiz data.');
+  }
+
+  return {
+    ...quiz,
+    subject: typeof quiz.subject === 'string'
+      ? quiz.subject
+      : quiz.subject?.name ?? quiz.subjects?.name ?? 'Unknown Subject',
+    languages: Array.isArray(quiz.languages)
+      ? quiz.languages
+      : Array.isArray(quiz.quiz_languages)
+        ? quiz.quiz_languages.map((item) => item?.languages?.name).filter(Boolean)
+        : [],
+    questionCount: Number(quiz.questionCount ?? quiz.question_count ?? 0),
+    playCount: Number(quiz.playCount ?? quiz.play_count ?? 0),
+    createdAt: quiz.createdAt ?? quiz.created_at ?? null,
+    updatedAt: quiz.updatedAt ?? quiz.updated_at ?? null,
+    owner: quiz.owner ?? null,
+  };
+}
+
+export async function getQuestionsByQuizId(quizId) {
+  if (quizId == null || quizId === '') throw new Error('A quiz ID is required.');
+
+  const response = await api.get(`/quizzes/${encodeURIComponent(quizId)}/questions`);
+  const questions = response?.questions ?? response;
+
+  if (!Array.isArray(questions)) {
+    throw new Error('The questions response is invalid.');
+  }
+
+  return questions.map((question) => ({
+    ...question,
+    text: typeof question?.text === 'string' ? question.text : '',
+    choices: (Array.isArray(question?.choices)
+      ? question.choices
+      : Array.isArray(question?.answer_choices)
+        ? question.answer_choices
+        : []
+    )
+      .filter((choice) => choice && choice.id != null)
+      .map((choice) => ({
+        ...choice,
+        text: typeof choice.text === 'string' ? choice.text : '',
+        isCorrect: choice.isCorrect ?? choice.is_correct ?? false,
+      }))
+      .sort((a, b) => (Number(a.position) || 0) - (Number(b.position) || 0)),
+  }));
 }
 
 export async function getMyQuizzes(params = {}) {

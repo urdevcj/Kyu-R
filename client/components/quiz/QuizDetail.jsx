@@ -11,7 +11,9 @@ import QuizOwnerActions from "@/components/quiz/QuizOwnerActions";
 import QuizStatusBadge from "@/components/quiz/QuizStatusBadge";
 
 export default function QuizDetail({ quiz, onPlay }) {
-  const { user, highestRole } = useAuthStore();
+  const { user } = useAuthStore();
+
+  if (!quiz || typeof quiz !== "object") return null;
 
   const {
     id,
@@ -29,6 +31,7 @@ export default function QuizDetail({ quiz, onPlay }) {
     isSaved,
   } = quiz;
 
+  const normalizedSubject = typeof subject === "string" ? subject : subject?.name ?? "Unknown Subject";
   const isOwner = user?.id === owner?.id;
 
   return (
@@ -56,7 +59,7 @@ export default function QuizDetail({ quiz, onPlay }) {
         )}
 
         <div className="flex flex-wrap items-center gap-2">
-          <SubjectTag subject={subject} size="md" />
+          <SubjectTag subject={normalizedSubject} size="md" />
           <DifficultyBadge difficulty={difficulty} size="md" />
           {languages?.map((lang) => (
             <Badge key={lang} variant="default" style="subtle" size="md">

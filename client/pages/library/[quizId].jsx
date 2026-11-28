@@ -13,11 +13,11 @@ export default function QuizDetailPage() {
   const { toggleSaveQuiz, isSavedQuiz } = useProfile();
 
   useEffect(() => {
-    if (!quizId) return;
+    if (!router.isReady || typeof quizId !== "string") return;
     fetchQuizDetail(quizId);
-  }, [quizId]);
+  }, [router.isReady, quizId, fetchQuizDetail]);
 
-  if (loading) {
+  if (!router.isReady || loading) {
     return (
       <div className="flex items-center justify-center min-h-[40vh]">
         <Spinner size="lg" />
@@ -30,7 +30,11 @@ export default function QuizDetailPage() {
       <EmptyState
         title="Quiz not found"
         description="This quiz may have been removed or is no longer available."
-        action={{ label: "Back to Library", href: "/library" }}
+        action={(
+          <button type="button" onClick={() => router.push("/library")} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white">
+            Back to Library
+          </button>
+        )}
       />
     );
   }
@@ -40,6 +44,7 @@ export default function QuizDetailPage() {
       quiz={selectedQuiz}
       onSave={toggleSaveQuiz}
       onCheckSaved={isSavedQuiz}
+      onPlay={() => router.push(`/solo/${selectedQuiz.id}`)}
     />
   );
 }

@@ -9,7 +9,7 @@ export default function QuestionDisplay({
   total,
   className,
 }) {
-  const { text, difficulty, subject } = question;
+  const { text = "", difficulty, subject } = question ?? {};
 
   return (
     <div className={cn("flex flex-col gap-4", className)}>
