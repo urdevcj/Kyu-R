@@ -1,0 +1,80 @@
+import * as announcementRepository from '../repositories/announcement.repository.js';
+import { AppError } from '../middleware/errorHandler.js';
+
+const normalizeAnnouncement = (row) => ({
+  id: row.id,
+  title: row.title,
+  body: row.body,
+  audience: row.audience,
+  status: row.status,
+  isPinned: Boolean(row.is_pinned),
+  publishedAt: row.published_at,
+  expiresAt: row.expires_at,
+  createdBy: row.created_by,
+  createdAt: row.created_at,
+  updatedAt: row.updated_at,
+});
+
+export async function getPublishedAnnouncements(role) {
+  const audience = role === 'Teacher' ? 'teachers' : 'students';
+  const rows = await announcementRepository.findPublishedAnnouncements(
+    audience,
+    new Date().toISOString()
+  );
+  return rows.map(normalizeAnnouncement);
+}
+
+export async function getAllAnnouncements() {
+  const rows = await announcementRepository.findAllAnnouncements();
+  return rows.map(normalizeAnnouncement);
+}
+
+export async function createAnnouncement(payload, userId) {
+  const row = await announcementRepository.createAnnouncement(
+    toDatabasePayload(payload, userId, userId)
+  );
+  return normalizeAnnouncement(row);
+}
+
+export async function updateAnnouncement(id, payload, userId) {
+  const existing = await announcementRepository.findAnnouncementById(id);
+  if (!existing) throw new AppError('Announcement not found.', 404);
+
+  const updates = {};
+  if (payload.title !== undefined) updates.title = payload.title;
+  if (payload.body !== undefined) updates.body = payload.body;
+  if (payload.audience !== undefined) updates.audience = payload.audience;
+  if (payload.status !== undefined) {
+    updates.status = payload.status;
+    updates.published_at = payload.status === 'published'
+      ? (existing.published_at ?? new Date().toISOString())
+      : existing.published_at;
+  }
+  if (payload.isPinned !== undefined) updates.is_pinned = payload.isPinned;
+  if (payload.expiresAt !== undefined) updates.expires_at = payload.expiresAt;
+  updates.updated_by = userId;
+
+  const row = await announcementRepository.updateAnnouncement(id, updates);
+  return normalizeAnnouncement(row);
+}
+
+export async function deleteAnnouncement(id) {
+  const existing = await announcementRepository.findAnnouncementById(id);
+  if (!existing) throw new AppError('Announcement not found.', 404);
+  await announcementRepository.deleteAnnouncement(id);
+}
+
+function toDatabasePayload(payload, createdBy, updatedBy) {
+  const status = payload.status ?? 'draft';
+  return {
+    title: payload.title,
+    body: payload.body,
+    audience: payload.audience,
+    status,
+    is_pinned: Boolean(payload.isPinned),
+    published_at: status === 'published' ? new Date().toISOString() : null,
+    expires_at: payload.expiresAt ?? null,
+    created_by: createdBy,
+    updated_by: updatedBy,
+  };
+}
