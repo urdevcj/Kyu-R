@@ -46,21 +46,21 @@ export async function disconnectHandler(socket, io) {
         }
 
         if (isHost && current.status === 'in_progress') {
-          const remainingPlayers = Object.values(current.players).filter(
-            p => p.userId !== socket.userId && p.isConnected
-          );
+          const transfer = await roomService.transferRoomHost(roomCode, socket.userId);
 
-          if (remainingPlayers.length === 0) {
+          if (!transfer.ok && transfer.reason === 'no_connected_players') {
             const userRoles = await roleRepository.findRoleNamesByUserId(socket.userId);
             await roomService.closeRoom(roomCode, socket.userId, userRoles);
+            io.to(roomCode).emit('room:closed', {
+              message: 'The host disconnected and no connected players remain.',
+            });
+            io.socketsLeave(roomCode);
             return;
           }
 
-          const newHostId = remainingPlayers[0].userId;
-
-          await roomService.updateRoomState(roomCode, { hostId: newHostId });
-
-          io.to(roomCode).emit('room:host_changed', { newHostId });
+          if (transfer.ok) {
+            io.to(roomCode).emit('room:host_changed', { newHostId: transfer.newHostId });
+          }
           return;
         }
 
