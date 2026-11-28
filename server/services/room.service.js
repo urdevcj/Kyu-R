@@ -22,6 +22,7 @@ local updates = cjson.decode(ARGV[2])
 local expectedQuestionId = ARGV[3]
 local expectedStartTime = ARGV[4]
 local rejectAnswered = ARGV[5] == '1'
+local now = tonumber(ARGV[6])
 local player = room.players and room.players[userId]
 
 if not player then
@@ -38,8 +39,14 @@ if expectedQuestionId ~= '' then
   end
 end
 
-if expectedStartTime ~= '' and tostring(player.startTime) ~= expectedStartTime then
+local activeStartTime = player.startTime or room.startTime
+local activeDurationMs = player.durationMs or room.durationMs
+if expectedStartTime ~= '' and tostring(activeStartTime) ~= expectedStartTime then
   return cjson.encode({ ok = false, reason = 'timer_changed' })
+end
+if expectedQuestionId ~= '' and activeStartTime and activeDurationMs
+  and now >= (tonumber(activeStartTime) + tonumber(activeDurationMs)) then
+  return cjson.encode({ ok = false, reason = 'time_expired' })
 end
 
 if rejectAnswered and player.answeredQuestions then
@@ -288,6 +295,7 @@ export async function updateRoomPlayer(roomCode, userId, updates, options = {}) 
       options.expectedQuestionId ?? '',
       options.expectedStartTime == null ? '' : String(options.expectedStartTime),
       options.rejectIfAnswered ? '1' : '0',
+      String(Date.now()),
     ]
   );
 
