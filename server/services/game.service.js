@@ -377,11 +377,19 @@ export async function endGame(roomCode, io) {
   // Every write in saveGameResults is keyed by the stable session ID and is
   // safe to retry. Keep Redis room state until persistence and capacity release
   // have both succeeded so a later finalization attempt can recover.
-  await retryWrite(async () => {
-    await resultService.saveGameResults(roomCode, room);
-    await roomService.releaseRoomCapacity(roomCode, room);
-    await roomService.deleteRoomState(roomCode);
-  });
+  try {
+    await retryWrite(async () => {
+      await resultService.saveGameResults(roomCode, room);
+      await roomService.releaseRoomCapacity(roomCode, room);
+      await roomService.deleteRoomState(roomCode);
+    });
+  } catch (error) {
+    // Keep retrying a finishing room after an extended database or Redis outage.
+    setTimeout(() => {
+      endGame(roomCode, io).catch(() => {});
+    }, 30_000);
+    throw error;
+  }
 
   io.to(roomCode).emit('game:finished', {
     finalRankings: scoringService.buildFinalRankings(room.players),
