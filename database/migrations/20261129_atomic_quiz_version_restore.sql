@@ -41,6 +41,52 @@ BEGIN
     RAISE EXCEPTION 'The selected quiz version is invalid.';
   END IF;
 
+  IF EXISTS (
+    SELECT 1
+    FROM jsonb_array_elements(p_snapshot->'questions') AS question(value)
+    WHERE jsonb_typeof(question.value) <> 'object'
+       OR jsonb_typeof(question.value->'choices') IS DISTINCT FROM 'array'
+       OR question.value->>'id' IS NULL
+  ) THEN
+    RAISE EXCEPTION 'The selected quiz version contains an invalid question.';
+  END IF;
+
+  IF EXISTS (
+    SELECT (question.value->>'id')::UUID
+    FROM jsonb_array_elements(p_snapshot->'questions') AS question(value)
+    GROUP BY (question.value->>'id')::UUID
+    HAVING count(*) > 1
+  ) OR EXISTS (
+    SELECT (choice.value->>'id')::UUID
+    FROM jsonb_array_elements(p_snapshot->'questions') AS question(value)
+    CROSS JOIN LATERAL jsonb_array_elements(question.value->'choices') AS choice(value)
+    GROUP BY (choice.value->>'id')::UUID
+    HAVING count(*) > 1
+  ) THEN
+    RAISE EXCEPTION 'The selected quiz version contains duplicate question or choice IDs.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM jsonb_array_elements(p_snapshot->'questions') AS question(value)
+    JOIN public.questions existing
+      ON existing.id = (question.value->>'id')::UUID
+    WHERE existing.quiz_id <> p_quiz_id
+  ) THEN
+    RAISE EXCEPTION 'The selected quiz version references a question now owned by another quiz.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM jsonb_array_elements(p_snapshot->'questions') AS question(value)
+    CROSS JOIN LATERAL jsonb_array_elements(question.value->'choices') AS choice(value)
+    JOIN public.answer_choices existing
+      ON existing.id = (choice.value->>'id')::UUID
+    WHERE existing.question_id <> (question.value->>'id')::UUID
+  ) THEN
+    RAISE EXCEPTION 'The selected quiz version references an answer choice now owned by another question.';
+  END IF;
+
   -- Save the current state in the same transaction and under the same quiz
   -- row lock, so concurrent edits cannot slip between backup and restoration.
   PERFORM public.save_quiz_version(p_quiz_id, p_saved_by);
