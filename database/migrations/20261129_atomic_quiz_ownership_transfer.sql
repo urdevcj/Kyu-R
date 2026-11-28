@@ -50,10 +50,15 @@ BEGIN
   SET owner_id = p_new_owner_id
   WHERE id = p_quiz_id;
 
-  INSERT INTO public.quiz_collaborators (quiz_id, user_id, invited_by)
-  VALUES (p_quiz_id, p_current_owner_id, p_new_owner_id)
-  ON CONFLICT (quiz_id, user_id)
-  DO UPDATE SET invited_by = EXCLUDED.invited_by;
+  UPDATE public.quiz_collaborators
+  SET invited_by = p_new_owner_id
+  WHERE quiz_id = p_quiz_id
+    AND user_id = p_current_owner_id;
+
+  IF NOT FOUND THEN
+    INSERT INTO public.quiz_collaborators (quiz_id, user_id, invited_by)
+    VALUES (p_quiz_id, p_current_owner_id, p_new_owner_id);
+  END IF;
 END;
 $$;
 
