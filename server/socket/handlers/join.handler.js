@@ -5,7 +5,7 @@ export function joinHandler(socket, io) {
   socket.on('room:join', async (data) => {
     try {
       const roomCode = data?.roomCode ?? data?.roomId;
-      if (typeof roomCode !== 'string' || !/^\\d{6}$/.test(roomCode)) {
+      if (typeof roomCode !== 'string' || !/^\d{6}$/.test(roomCode)) {
         return socket.emit('room:error', { message: 'A valid six-digit room code is required.' });
       }
 
