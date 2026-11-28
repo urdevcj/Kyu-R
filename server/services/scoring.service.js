@@ -25,12 +25,9 @@ export async function calcNormalPoints(room, questionId, userId) {
 
   if (error) throw error;
 
-  const players       = Object.values(room.players);
-  const totalPlayers  = players.length;
-  const finishPosition = players
-    .filter(p => p.finishedAt !== null)
-    .sort((a, b) => a.finishedAt - b.finishedAt)
-    .findIndex(p => p.userId === userId) + 1;
+  const players = Object.values(room.players);
+  const totalPlayers = players.length;
+  const finishPosition = players.filter(p => p.finishedAt !== null).length + 1;
 
   return calcNormalScore(question.difficulty, finishPosition, totalPlayers);
 }
