@@ -19,19 +19,16 @@ export async function registerWithEmail(email, password, displayName, username) 
 
 export async function loginWithEmail(email, password) {
   const credential = await signInWithEmailAndPassword(auth, email, password);
-  await api.post("/auth/login");
   return credential.user;
 }
 
 export async function loginWithGoogle() {
   const provider = new GoogleAuthProvider();
   const credential = await signInWithPopup(auth, provider);
-  await api.post("/auth/login");
   return credential.user;
 }
 
 export async function logout() {
-  await api.post("/auth/logout");
   await signOut(auth);
 }
 

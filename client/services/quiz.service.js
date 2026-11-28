@@ -1,7 +1,12 @@
 import api from "./api";
 
 export async function getPublishedQuizzes(params = {}) {
-  const query = new URLSearchParams(params).toString();
+  const normalizedParams = { ...params };
+  if (normalizedParams.subject !== undefined && normalizedParams.subjectId === undefined) {
+    normalizedParams.subjectId = normalizedParams.subject;
+    delete normalizedParams.subject;
+  }
+  const query = new URLSearchParams(normalizedParams).toString();
   return api.get(`/quizzes${query ? `?${query}` : ""}`);
 }
 
@@ -11,7 +16,7 @@ export async function getQuizById(quizId) {
 
 export async function getMyQuizzes(params = {}) {
   const query = new URLSearchParams(params).toString();
-  return api.get(`/quizzes/me${query ? `?${query}` : ""}`);
+  return api.get(`/quizzes/mine${query ? `?${query}` : ""}`);
 }
 
 export async function createQuiz(data) {

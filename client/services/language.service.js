@@ -1,11 +1,11 @@
 import api from "./api";
 
 export async function getActiveLanguages() {
-  return api.get("/languages");
+  return api.get("/languages/active");
 }
 
 export async function getAllLanguages() {
-  return api.get("/languages/all");
+  return api.get("/languages");
 }
 
 export async function createLanguage(data) {
@@ -17,7 +17,7 @@ export async function updateLanguage(languageId, data) {
 }
 
 export async function deactivateLanguage(languageId) {
-  return api.patch(`/languages/${languageId}/deactivate`);
+  return api.post(`/languages/${languageId}/deactivate`);
 }
 
 export async function reactivateLanguage(languageId) {

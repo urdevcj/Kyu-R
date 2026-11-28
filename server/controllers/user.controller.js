@@ -1,4 +1,5 @@
 import * as userService from '../services/user.service.js';
+import * as roleRepository from '../repositories/role.repository.js';
 
 export async function getProfile(req, res, next) {
   try {
@@ -13,6 +14,16 @@ export async function getOwnProfile(req, res, next) {
   try {
     const user = await userService.getProfile(req.user.uid);
     res.status(200).json({ user });
+  } catch (error) {
+    next(error);
+  }
+}
+
+
+export async function getOwnRoles(req, res, next) {
+  try {
+    const roles = await roleRepository.findRoleNamesByUserId(req.user.uid);
+    res.status(200).json({ roles });
   } catch (error) {
     next(error);
   }

@@ -10,11 +10,11 @@ export async function getUserById(userId) {
 }
 
 export async function grantRole(userId, role) {
-  return api.post(`/admin/users/${userId}/roles`, { role });
+  return api.post("/admin/users/roles/grant", { userId, role });
 }
 
 export async function revokeRole(userId, role) {
-  return api.delete(`/admin/users/${userId}/roles/${role}`);
+  return api.post("/admin/users/roles/revoke", { userId, role });
 }
 
 export async function getPlatformSettings() {
@@ -34,11 +34,11 @@ export async function updateScheduledAccess(data) {
 }
 
 export async function getFinalDefenseStatus() {
-  return api.get("/admin/settings/final-defense");
+  return api.get("/admin/settings/final-defense-mode");
 }
 
 export async function toggleFinalDefense(enabled) {
-  return api.patch("/admin/settings/final-defense", { enabled });
+  return api.patch("/admin/settings/final-defense-mode", { enabled });
 }
 
 export async function getPanelistList() {
@@ -46,23 +46,23 @@ export async function getPanelistList() {
 }
 
 export async function addPanelist(userId) {
-  return api.post("/admin/panelists", { userId });
+  return api.post("/admin/panelists/assign", { userId });
 }
 
 export async function removePanelist(userId) {
-  return api.delete(`/admin/panelists/${userId}`);
+  return api.post("/admin/panelists/revoke", { userId });
 }
 
 export async function getTestingAllowlist() {
-  return api.get("/admin/testing-allowlist");
+  return api.get("/admin/allowlist");
 }
 
 export async function addToTestingAllowlist(userId) {
-  return api.post("/admin/testing-allowlist", { userId });
+  return api.post("/admin/allowlist/add", { userId });
 }
 
 export async function removeFromTestingAllowlist(userId) {
-  return api.delete(`/admin/testing-allowlist/${userId}`);
+  return api.post("/admin/allowlist/remove", { userId });
 }
 
 export async function getRoomCapSettings() {

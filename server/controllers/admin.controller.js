@@ -11,6 +11,25 @@ export async function getSettings(req, res, next) {
   }
 }
 
+
+export async function getScheduledAccess(req, res, next) {
+  try {
+    const scheduledAccess = await adminService.getScheduledAccess();
+    res.status(200).json(scheduledAccess);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getFinalDefenseMode(req, res, next) {
+  try {
+    const status = await adminService.getFinalDefenseMode();
+    res.status(200).json(status);
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function updateRoomCaps(req, res, next) {
   try {
     const setting = await adminService.updateRoomCaps(req.body, req.user.uid);
@@ -23,7 +42,7 @@ export async function updateRoomCaps(req, res, next) {
 export async function updateScheduledAccess(req, res, next) {
   try {
     const setting = await adminService.updateScheduledAccess(req.body, req.user.uid);
-    res.status(200).json({ setting });
+    res.status(200).json(setting.value);
   } catch (error) {
     next(error);
   }

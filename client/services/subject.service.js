@@ -1,11 +1,11 @@
 import api from "./api";
 
 export async function getActiveSubjects() {
-  return api.get("/subjects");
+  return api.get("/subjects/active");
 }
 
 export async function getAllSubjects() {
-  return api.get("/subjects/all");
+  return api.get("/subjects");
 }
 
 export async function createSubject(data) {

@@ -34,6 +34,18 @@ router.get(
   adminController.getSettings
 );
 
+router.get(
+  '/settings/scheduled-access',
+  ...requireAdmin,
+  adminController.getScheduledAccess
+);
+
+router.get(
+  '/settings/final-defense-mode',
+  ...requireAdmin,
+  adminController.getFinalDefenseMode
+);
+
 router.patch(
   '/settings/room-caps',
   ...requireDeveloper,

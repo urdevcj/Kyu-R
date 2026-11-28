@@ -1,6 +1,15 @@
 import { auth } from "../config/firebase";
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const configuredBaseUrl = process.env.NEXT_PUBLIC_API_URL;
+
+if (!configuredBaseUrl) {
+  throw new Error("Missing NEXT_PUBLIC_API_URL environment variable.");
+}
+
+const normalizedBaseUrl = configuredBaseUrl.replace(/\/+$/, "");
+const BASE_URL = normalizedBaseUrl.endsWith("/api")
+  ? normalizedBaseUrl
+  : `${normalizedBaseUrl}/api`;
 
 async function getAuthHeader() {
   const user = auth.currentUser;
@@ -10,6 +19,10 @@ async function getAuthHeader() {
 }
 
 async function request(method, path, body) {
+  if (!BASE_URL) {
+    throw new Error("Missing NEXT_PUBLIC_API_URL environment variable.");
+  }
+
   const authHeader = await getAuthHeader();
 
   const options = {

@@ -75,3 +75,13 @@ export async function revokeRole(targetUserId, role, revokedBy) {
 export async function getUserRoles(targetUserId) {
   return roleRepository.findRolesByUserId(targetUserId);
 }
+
+export async function getScheduledAccess() {
+  const setting = await adminRepository.findSettingByKey('scheduled_access');
+  return setting.value;
+}
+
+export async function getFinalDefenseMode() {
+  const setting = await adminRepository.findSettingByKey('final_defense_mode');
+  return { enabled: Boolean(setting.value?.enabled) };
+}

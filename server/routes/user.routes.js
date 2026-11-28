@@ -9,6 +9,12 @@ import {
 const router = Router();
 
 router.get(
+  '/me/roles',
+  authenticate,
+  userController.getOwnRoles
+);
+
+router.get(
   '/me',
   authenticate,
   userController.getOwnProfile
