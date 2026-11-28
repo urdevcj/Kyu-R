@@ -1,3 +1,4 @@
+
 import { auth } from "../config/firebase";
 
 const configuredBaseUrl = process.env.NEXT_PUBLIC_API_URL;
@@ -11,19 +12,24 @@ const BASE_URL = normalizedBaseUrl.endsWith("/api")
   ? normalizedBaseUrl
   : `${normalizedBaseUrl}/api`;
 
-async function getAuthHeader() {
-  const user = auth.currentUser;
-  if (!user) return {};
-  const token = await user.getIdToken();
-  return { Authorization: `Bearer ${token}` };
-}
-
-async function request(method, path, body) {
-  if (!BASE_URL) {
-    throw new Error("Missing NEXT_PUBLIC_API_URL environment variable.");
+async function getAuthHeader(token) {
+  if (token) {
+    return { Authorization: `Bearer ${token}` };
   }
 
-  const authHeader = await getAuthHeader();
+  await auth.authStateReady();
+
+  const user = auth.currentUser;
+
+  if (!user) return {};
+
+  const idToken = await user.getIdToken();
+
+  return { Authorization: `Bearer ${idToken}` };
+}
+
+async function request(method, path, body, token) {
+  const authHeader = await getAuthHeader(token);
 
   const options = {
     method,
@@ -41,12 +47,12 @@ async function request(method, path, body) {
 
   if (!response.ok) {
     let message = `Request failed: ${response.status}`;
+
     try {
       const data = await response.json();
       message = data.message ?? message;
-    } catch {
-      // response body is not JSON — use the default message
-    }
+    } catch {}
+
     const error = new Error(message);
     error.status = response.status;
     throw error;
@@ -57,11 +63,11 @@ async function request(method, path, body) {
 }
 
 const api = {
-  get: (path) => request("GET", path),
-  post: (path, body) => request("POST", path, body),
-  put: (path, body) => request("PUT", path, body),
-  patch: (path, body) => request("PATCH", path, body),
-  delete: (path) => request("DELETE", path),
+  get: (path, token) => request("GET", path, undefined, token),
+  post: (path, body, token) => request("POST", path, body, token),
+  put: (path, body, token) => request("PUT", path, body, token),
+  patch: (path, body, token) => request("PATCH", path, body, token),
+  delete: (path, token) => request("DELETE", path, undefined, token),
 };
 
 export default api;

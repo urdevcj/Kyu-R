@@ -13,7 +13,13 @@ import api from "./api";
 export async function registerWithEmail(email, password, displayName, username) {
   const credential = await createUserWithEmailAndPassword(auth, email, password);
   await updateProfile(credential.user, { displayName });
-  await api.post("/auth/register", { displayName, username });
+  const token = await credential.user.getIdToken();
+
+  await api.post(
+   "/auth/register",
+   { displayName, username },
+  token
+  );
   return credential.user;
 }
 

@@ -27,7 +27,7 @@ export function useAuth() {
 
       try {
         const token = await firebaseUser.getIdToken();
-        const { roles: userRoles } = await getMyRoles();
+        const { roles: userRoles } = await getMyRoles(token);
         hydrate(firebaseUser, userRoles, token);
       } catch {
         // If role fetch fails, hydrate with an empty role array so the

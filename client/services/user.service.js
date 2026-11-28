@@ -8,8 +8,8 @@ export async function updateMyProfile(data) {
   return api.patch("/users/me", data);
 }
 
-export async function getMyRoles() {
-  return api.get("/users/me/roles");
+export function getMyRoles(token) {
+  return api.get("/users/me/roles", token);
 }
 
 export async function getUserByUsername(username) {
