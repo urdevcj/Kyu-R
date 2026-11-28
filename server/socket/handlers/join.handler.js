@@ -9,6 +9,13 @@ export function joinHandler(socket, io) {
         return socket.emit('room:error', { message: 'A valid six-digit room code is required.' });
       }
 
+      const withinRateLimit = await roomService.consumeRoomJoinAttempt(socket.userId);
+      if (!withinRateLimit) {
+        return socket.emit('room:error', {
+          message: 'Too many room join attempts. Please wait a minute before trying again.',
+        });
+      }
+
       if (socket.roomCode && socket.roomCode !== roomCode) {
         return socket.emit('room:error', {
           message: 'Leave your current room before joining another one.',
