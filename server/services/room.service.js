@@ -13,6 +13,27 @@ import {
 
 
 
+
+const ADD_ROOM_PLAYER_SCRIPT = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
+local room = cjson.decode(raw)
+if room.status ~= 'waiting' then return cjson.encode({ ok = false, reason = 'game_started' }) end
+local userId = ARGV[1]
+if room.players and room.players[userId] then
+  return cjson.encode({ ok = false, reason = 'already_joined' })
+end
+local count = 0
+for _ in pairs(room.players or {}) do count = count + 1 end
+if count >= tonumber(room.playerLimit or 0) then
+  return cjson.encode({ ok = false, reason = 'room_full' })
+end
+room.players = room.players or {}
+room.players[userId] = cjson.decode(ARGV[2])
+redis.call('SET', KEYS[1], cjson.encode(room))
+return cjson.encode({ ok = true, room = room })
+`;
+
 const REMOVE_ROOM_PLAYER_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
@@ -323,6 +344,16 @@ export async function removeRoomPlayer(roomCode, userId) {
     REMOVE_ROOM_PLAYER_SCRIPT,
     [`room:${roomCode}`],
     [userId]
+  );
+  return typeof result === 'string' ? JSON.parse(result) : result;
+}
+
+
+export async function addRoomPlayer(roomCode, userId, player) {
+  const result = await redis.eval(
+    ADD_ROOM_PLAYER_SCRIPT,
+    [`room:${roomCode}`],
+    [userId, JSON.stringify(player)]
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
