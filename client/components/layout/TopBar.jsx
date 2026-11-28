@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import { useAuthStore } from "../../store";
-import { useModal } from "../../hooks/useModal";
 import { logout } from "../../services/auth.service";
 import { ROUTES } from "../../utils/constants";
 import { cn } from "../../utils/cn";
@@ -10,7 +9,6 @@ import { cn } from "../../utils/cn";
 export default function TopBar() {
   const router = useRouter();
   const { user, highestRole, clear } = useAuthStore();
-  const { openModal } = useModal();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const menuRef = useRef(null);
@@ -29,9 +27,7 @@ export default function TopBar() {
     if (!menuOpen) return undefined;
 
     function handlePointerDown(event) {
-      if (!menuRef.current?.contains(event.target)) {
-        setMenuOpen(false);
-      }
+      if (!menuRef.current?.contains(event.target)) setMenuOpen(false);
     }
 
     function handleKeyDown(event) {
@@ -89,33 +85,7 @@ export default function TopBar() {
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <button
-            type="button"
-            onClick={() => openModal("quickJoin")}
-            className={cn(
-              "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 sm:px-4 text-sm font-semibold",
-              "bg-[var(--color-brand)] text-white shadow-sm shadow-[var(--color-brand)]/15",
-              "transition-[transform,background-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-[var(--color-brand-hover)] hover:shadow-md active:translate-y-0",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2"
-            )}
-          >
-            <JoinIcon className="h-4 w-4 shrink-0" />
-            <span>Quick Join</span>
-          </button>
-
-          <Link
-            href={ROUTES.ROOM_CREATE}
-            className={cn(
-              "hidden min-h-10 items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] px-4 text-sm font-semibold text-[var(--color-text-muted)] md:inline-flex",
-              "transition-[transform,color,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-brand)]/40 hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)] active:translate-y-0",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2"
-            )}
-          >
-            <PlusIcon className="h-4 w-4" />
-            Host Game
-          </Link>
-
+        <div className="flex shrink-0 items-center">
           <div className="relative" ref={menuRef}>
             <button
               ref={menuButtonRef}
@@ -134,11 +104,7 @@ export default function TopBar() {
               aria-controls="topbar-account-menu"
             >
               {user?.photoURL ? (
-                <img
-                  src={user.photoURL}
-                  alt=""
-                  className="h-full w-full rounded-full object-cover"
-                />
+                <img src={user.photoURL} alt="" className="h-full w-full rounded-full object-cover" />
               ) : (
                 initials || "?"
               )}
@@ -159,9 +125,7 @@ export default function TopBar() {
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-[var(--color-text)]">
-                        {displayName}
-                      </p>
+                      <p className="truncate text-sm font-bold text-[var(--color-text)]">{displayName}</p>
                       <p className="mt-0.5 truncate text-xs font-medium text-[var(--color-text-muted)]">
                         {highestRole || "Player"}
                       </p>
@@ -236,14 +200,6 @@ function IconBase({ children, className = "h-4 w-4" }) {
   );
 }
 
-function JoinIcon({ className }) {
-  return <IconBase className={className}><path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none" /></IconBase>;
-}
-
-function PlusIcon({ className }) {
-  return <IconBase className={className}><path d="M12 5v14M5 12h14" /></IconBase>;
-}
-
 function UserIcon() {
   return <IconBase><path d="M20 21a8 8 0 0 0-16 0" /><circle cx="12" cy="8" r="4" /></IconBase>;
 }
@@ -276,9 +232,7 @@ function getPageTitle(pathname) {
   };
 
   for (const [pattern, title] of Object.entries(titles)) {
-    if (pathname === pattern || pathname.startsWith(pattern + "/")) {
-      return title;
-    }
+    if (pathname === pattern || pathname.startsWith(pattern + "/")) return title;
   }
 
   return null;
