@@ -3,6 +3,7 @@ import { z } from 'zod';
 const difficultyValues = ['Easy', 'Medium', 'Hard', 'Expert'];
 
 const answerChoiceSchema = z.object({
+  id:        z.string().uuid('Answer choice ID must be a valid UUID.').optional(),
   text:      z.string()
     .min(1,   'Answer choice cannot be empty.')
     .max(200, 'Answer choice cannot exceed 200 characters.'),
