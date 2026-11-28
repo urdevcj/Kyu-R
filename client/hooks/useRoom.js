@@ -71,7 +71,7 @@ export function useRoom(roomId) {
   }, [roomId]);
 
   const joinRoom = useCallback(() => {
-    send(SocketEvents.JOIN_ROOM, { roomId });
+    send(SocketEvents.JOIN_ROOM, { roomCode: roomId });
   }, [roomId, send]);
 
   const leaveRoom = useCallback(() => {
@@ -81,7 +81,7 @@ export function useRoom(roomId) {
 
   const kickPlayer = useCallback(
     (playerId) => {
-      send(SocketEvents.KICK_PLAYER, { roomId, playerId });
+      send(SocketEvents.KICK_PLAYER, { roomCode: roomId, userId: playerId });
     },
     [roomId, send]
   );
