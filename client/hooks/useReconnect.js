@@ -7,7 +7,7 @@ import { getRoomState } from "../services/room.service";
 
 export function useReconnect(roomId) {
   const { subscribe, send } = useSocket();
-  const { startQuestion, setMyScore } = useGameStore();
+  const { startQuestion, setMyScore, setWaitingForOthers } = useGameStore();
   const { setPlayers, markPlayerReconnected } = useRoomStore();
   const { setRankings, updateMyRank } = useLeaderboardStore();
   const { user } = useAuthStore();
@@ -47,10 +47,14 @@ export function useReconnect(roomId) {
           myScore,
           rankings,
           players,
+          mode,
+          finishedAt,
         } = data;
 
         if (question) {
           startQuestion(question, questionIndex, totalQuestions, startTime, duration);
+        } else if (mode === 'normal' && finishedAt) {
+          setWaitingForOthers();
         }
 
         setMyScore(myScore ?? 0);
