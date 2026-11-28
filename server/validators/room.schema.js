@@ -2,7 +2,6 @@ import { z } from 'zod';
 import {
   MIN_PLAYER_LIMIT,
   MAX_PLAYER_LIMIT,
-  SMART_RANDOM_MIN_QUIZZES,
   SMART_RANDOM_MIN_QUESTIONS,
 } from '../utils/constants.js';
 
@@ -11,7 +10,7 @@ const gameModeValues = ['rush', 'normal'];
 const manualSelectionSchema = z.object({
   type:     z.literal('manual'),
   quizIds:  z.array(z.string().uuid())
-    .min(SMART_RANDOM_MIN_QUIZZES, `Select at least ${SMART_RANDOM_MIN_QUIZZES} quizzes.`),
+    .min(1, 'Select at least one quiz.'),
 }).strict();
 
 const smartRandomSchema = z.object({
