@@ -139,6 +139,10 @@ export async function createRoom(hostId, hostRoles, payload) {
     hostRole: highestRole,
     mode,
     isPublic,
+    quizId: quizSource.type === 'manual' && quizSource.quizIds.length === 1
+      ? quizSource.quizIds[0]
+      : null,
+    quizIds: quizSource.type === 'manual' ? quizSource.quizIds : [],
     playerLimit:  playerLimit ?? DEFAULT_PLAYER_LIMIT,
     status:       'waiting',
     players:      {},
