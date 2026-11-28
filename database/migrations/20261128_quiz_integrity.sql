@@ -445,12 +445,41 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.delete_quiz(
+  p_quiz_id UUID
+)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $
+DECLARE
+  v_status public.quiz_status;
+BEGIN
+  SELECT status INTO v_status
+  FROM public.quizzes
+  WHERE id = p_quiz_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Quiz not found.';
+  END IF;
+
+  IF v_status = 'published' THEN
+    RAISE EXCEPTION 'Unpublish the quiz before deleting it.';
+  END IF;
+
+  DELETE FROM public.quizzes WHERE id = p_quiz_id;
+END;
+$;
+
 REVOKE ALL ON FUNCTION public.create_quiz_with_languages(TEXT, SMALLINT, TEXT, TEXT, TEXT, SMALLINT[]) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.update_quiz_with_languages(UUID, JSONB, SMALLINT[]) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.save_quiz_question(UUID, UUID, TEXT, TEXT, TEXT, SMALLINT, JSONB) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.reorder_quiz_questions(UUID, UUID[]) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.publish_quiz(UUID) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.delete_quiz_question(UUID, UUID) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.delete_quiz(UUID) FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION public.create_quiz_with_languages(TEXT, SMALLINT, TEXT, TEXT, TEXT, SMALLINT[]) TO service_role;
 GRANT EXECUTE ON FUNCTION public.update_quiz_with_languages(UUID, JSONB, SMALLINT[]) TO service_role;
@@ -458,3 +487,4 @@ GRANT EXECUTE ON FUNCTION public.save_quiz_question(UUID, UUID, TEXT, TEXT, TEXT
 GRANT EXECUTE ON FUNCTION public.reorder_quiz_questions(UUID, UUID[]) TO service_role;
 GRANT EXECUTE ON FUNCTION public.publish_quiz(UUID) TO service_role;
 GRANT EXECUTE ON FUNCTION public.delete_quiz_question(UUID, UUID) TO service_role;
+GRANT EXECUTE ON FUNCTION public.delete_quiz(UUID) TO service_role;
