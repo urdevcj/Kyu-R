@@ -76,3 +76,11 @@ async function pruneOldVersions(quizId) {
 
   if (deleteError) throw deleteError;
 }
+export async function restoreVersionSnapshot(quizId, snapshot) {
+  const { error } = await supabase.rpc('restore_quiz_version', {
+    p_quiz_id: quizId,
+    p_snapshot: snapshot,
+  });
+
+  if (error) throw error;
+}
