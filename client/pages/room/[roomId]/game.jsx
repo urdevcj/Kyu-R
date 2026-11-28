@@ -35,6 +35,7 @@ export default function GamePage() {
     duration,
     myAnswer,
     questionResult,
+    answerFeedback,
   } = useGameStore();
 
   const { players } = useRoomStore();
@@ -81,9 +82,10 @@ export default function GamePage() {
 
         <AnswerGrid
           choices={currentQuestion.choices}
-          selectedId={myAnswer}
-          submitted={isAnswerSubmitted}
-          result={questionResult}
+          selectedChoiceId={myAnswer}
+          correctChoiceId={questionResult?.correctChoiceId}
+          revealed={Boolean(questionResult)}
+          disabled={phase !== GAME_PHASE.QUESTION || isAnswerSubmitted}
           onSelect={submit}
         />
       </main>
@@ -92,14 +94,18 @@ export default function GamePage() {
         <LiveLeaderboard rankings={topRankings} />
       </aside>
 
-      {phase === GAME_PHASE.RESULTS && questionResult && (
-        <QuestionResultBanner result={questionResult} />
-      )}
-
       <AnswerResultOverlay
-        submitted={isAnswerSubmitted}
-        answer={myAnswer}
-        result={questionResult}
+        result={answerFeedback?.result}
+        pointsEarned={answerFeedback?.pointsEarned}
+        visible={Boolean(answerFeedback)}
+      />
+
+      <QuestionResultBanner
+        result={answerFeedback?.result ?? (myAnswer ? 'incorrect' : 'timeout')}
+        pointsEarned={answerFeedback?.pointsEarned}
+        rank={myRank}
+        totalPlayers={players.length}
+        visible={phase === GAME_PHASE.RESULTS}
       />
 
       <DisconnectedOverlay players={players} />
