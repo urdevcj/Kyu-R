@@ -208,6 +208,7 @@ export default function Selection({
           <div className={cn(
             "fixed inset-x-0 bottom-0 z-50 flex max-h-[82dvh] flex-col rounded-t-2xl border border-neutral-200 bg-white p-4 shadow-2xl",
             "dark:border-neutral-700 dark:bg-neutral-900",
+            "kyu-selection-panel",
             "sm:absolute sm:inset-x-0 sm:bottom-auto sm:top-full sm:mt-2 sm:max-h-80 sm:rounded-xl sm:p-2 sm:shadow-xl"
           )}>
             <div className="mb-3 flex items-center justify-between gap-3 sm:hidden">
