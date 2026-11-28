@@ -337,9 +337,8 @@ CREATE TRIGGER answer_choices_preserve_game_history_update
 CREATE OR REPLACE FUNCTION public.lock_quiz_parent_before_child_write()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 DECLARE
-  v_question_id UUID;
   v_quiz_ids UUID[];
 BEGIN
   IF TG_TABLE_NAME = 'questions' THEN
@@ -375,7 +374,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS questions_lock_quiz_parent_write ON public.questions;
 CREATE TRIGGER questions_lock_quiz_parent_write
