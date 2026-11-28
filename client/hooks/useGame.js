@@ -36,6 +36,13 @@ export function useGame(roomId) {
         }
       ),
 
+      subscribe(
+        SocketEvents.NORMAL_NEXT_QUESTION,
+        ({ question, questionIndex, totalQuestions, startTime, duration }) => {
+          startQuestion(question, questionIndex, totalQuestions, startTime, duration);
+        }
+      ),
+
       subscribe(SocketEvents.ANSWER_RECEIVED, ({ score, isCorrect, points }) => {
         setMyScore(score);
         setAnswerFeedback({ result: isCorrect ? 'correct' : 'incorrect', pointsEarned: points ?? 0 });
