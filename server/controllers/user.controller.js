@@ -1,9 +1,10 @@
 import * as profileService from '../services/profile.service.js';
 import * as userService    from '../services/user.service.js';
-import * as roleRepository from '../repositories/role.repository.js';
+import * as authService    from '../services/auth.service.js';
 
 export async function getOwnProfile(req, res, next) {
   try {
+    await authService.ensureUserProfile(req.user);
     const user = await userService.getProfile(req.user.uid);
     res.status(200).json({ user });
   } catch (error) {
@@ -13,7 +14,7 @@ export async function getOwnProfile(req, res, next) {
 
 export async function getOwnRoles(req, res, next) {
   try {
-    const roles = await roleRepository.findRoleNamesByUserId(req.user.uid);
+    const { roles } = await authService.getUserWithRoles(req.user.uid, req.user);
     res.status(200).json({ roles });
   } catch (error) {
     next(error);

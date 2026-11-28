@@ -15,7 +15,7 @@ export async function register(req, res, next) {
 
 export async function getMe(req, res, next) {
   try {
-    const user = await authService.getUserWithRoles(req.user.uid);
+    const user = await authService.getUserWithRoles(req.user.uid, req.user);
 
     res.status(200).json({ user });
   } catch (error) {
