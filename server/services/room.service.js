@@ -59,17 +59,16 @@ async function buildSmartRandomPool(subjectIds, questionCount) {
 }
 
 async function buildManualPool(quizIds) {
-  const counts = await Promise.all(
-    quizIds.map(id => questionRepository.countQuestionsByQuizId(id))
-  );
+  const { data: availableQuizzes, error: quizError } = await supabase
+    .from('quizzes')
+    .select('id')
+    .in('id', quizIds)
+    .eq('status', 'published');
 
-  const total = counts.reduce((sum, count) => sum + count, 0);
+  if (quizError) throw quizError;
 
-  if (total < SMART_RANDOM_MIN_QUESTIONS) {
-    throw new AppError(
-      `Selected quizzes do not have enough questions. Minimum required: ${SMART_RANDOM_MIN_QUESTIONS}.`,
-      422
-    );
+  if ((availableQuizzes ?? []).length !== quizIds.length) {
+    throw new AppError('One or more selected quizzes are unavailable or unpublished.', 422);
   }
 
   const { data, error } = await supabase
@@ -78,7 +77,15 @@ async function buildManualPool(quizIds) {
     .in('quiz_id', quizIds);
 
   if (error) throw error;
-  return data.map(q => q.id);
+
+  if ((data ?? []).length < SMART_RANDOM_MIN_QUESTIONS) {
+    throw new AppError(
+      `Selected quizzes do not have enough questions. Minimum required: ${SMART_RANDOM_MIN_QUESTIONS}.`,
+      422
+    );
+  }
+
+  return (data ?? []).map((question) => question.id);
 }
 
 export async function createRoom(hostId, hostRoles, payload) {
