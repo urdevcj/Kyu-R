@@ -11,6 +11,54 @@ import {
   DEFAULT_PLAYER_LIMIT,
 } from '../utils/constants.js';
 
+
+const UPDATE_ROOM_PLAYER_SCRIPT = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
+
+local room = cjson.decode(raw)
+local userId = ARGV[1]
+local updates = cjson.decode(ARGV[2])
+local expectedQuestionId = ARGV[3]
+local expectedStartTime = ARGV[4]
+local rejectAnswered = ARGV[5] == '1'
+local player = room.players and room.players[userId]
+
+if not player then
+  return cjson.encode({ ok = false, reason = 'player_missing' })
+end
+
+if expectedQuestionId ~= '' then
+  local activeQuestionId = player.currentQuestionId
+  if activeQuestionId == nil and room.questionIds then
+    activeQuestionId = room.questionIds[(room.currentIndex or 0) + 1]
+  end
+  if activeQuestionId ~= expectedQuestionId then
+    return cjson.encode({ ok = false, reason = 'question_changed' })
+  end
+end
+
+if expectedStartTime ~= '' and tostring(player.startTime) ~= expectedStartTime then
+  return cjson.encode({ ok = false, reason = 'timer_changed' })
+end
+
+if rejectAnswered and player.answeredQuestions then
+  for _, answeredId in ipairs(player.answeredQuestions) do
+    if answeredId == expectedQuestionId then
+      return cjson.encode({ ok = false, reason = 'already_answered' })
+    end
+  end
+end
+
+for key, value in pairs(updates) do
+  player[key] = value
+end
+
+room.players[userId] = player
+redis.call('SET', KEYS[1], cjson.encode(room))
+return cjson.encode({ ok = true, room = room, player = player })
+`;
+
 async function getRoomCaps() {
   const setting = await adminRepository.findSettingByKey('room_caps');
   return setting.value;
@@ -228,4 +276,21 @@ export async function updateRoomState(roomCode, updates) {
   const updated = { ...current, ...updates };
   await redis.set(`room:${roomCode}`, JSON.stringify(updated));
   return updated;
+}
+
+export async function updateRoomPlayer(roomCode, userId, updates, options = {}) {
+  const result = await redis.eval(
+    UPDATE_ROOM_PLAYER_SCRIPT,
+    [`room:${roomCode}`],
+    [
+      userId,
+      JSON.stringify(updates),
+      options.expectedQuestionId ?? '',
+      options.expectedStartTime == null ? '' : String(options.expectedStartTime),
+      options.rejectIfAnswered ? '1' : '0',
+    ]
+  );
+
+  const parsed = typeof result === 'string' ? JSON.parse(result) : result;
+  return parsed;
 }
