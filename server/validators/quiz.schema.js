@@ -18,7 +18,10 @@ export const createQuizSchema = z.object({
   }),
   languageIds: z.array(
     z.number().int().positive()
-  ).min(1, 'At least one language must be selected.'),
+  ).min(1, 'At least one language must be selected.').refine(
+    (ids) => new Set(ids).size === ids.length,
+    'Duplicate languages are not allowed.'
+  ),
 }).strict();
 
 export const updateQuizSchema = z.object({
@@ -39,6 +42,7 @@ export const updateQuizSchema = z.object({
   languageIds: z.array(
     z.number().int().positive()
   ).min(1, 'At least one language must be selected.')
+  .refine((ids) => new Set(ids).size === ids.length, 'Duplicate languages are not allowed.')
   .optional(),
   status:      z.enum(quizStatusValues, {
     errorMap: () => ({ message: 'Status must be draft, published, or unpublished.' }),
