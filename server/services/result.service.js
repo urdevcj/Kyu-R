@@ -57,9 +57,9 @@ export async function saveGameResults(roomCode, room) {
     if (error) throw error;
   });
 
-  await retryWrite(async () => {
-    await updatePerformanceRecords(rankings, room);
-  });
+  // This RPC increments cumulative totals, so retrying it could double-count
+  // a partially completed batch. Keep it single-attempt until it is session-idempotent.
+  await updatePerformanceRecords(rankings, room);
 
   await clearSessionFromRedis(roomCode);
 }
