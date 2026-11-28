@@ -23,3 +23,21 @@ export async function updateAnnouncement(id, payload) {
 export async function deleteAnnouncement(id) {
   return api.delete(`/admin/announcements/${id}`);
 }
+
+export async function toggleAnnouncementHeart(id) {
+  return api.post(`/announcements/${id}/heart`, {});
+}
+
+export async function getAnnouncementComments(id) {
+  const data = await api.get(`/announcements/${id}/comments`);
+  return data?.comments ?? [];
+}
+
+export async function addAnnouncementComment(id, body) {
+  const data = await api.post(`/announcements/${id}/comments`, { body });
+  return data?.comment;
+}
+
+export async function deleteAnnouncementComment(announcementId, commentId) {
+  return api.delete(`/announcements/${announcementId}/comments/${commentId}`);
+}
