@@ -136,7 +136,7 @@ BEGIN
       SELECT 1
       FROM public.game_sessions gs
       WHERE gs.quiz_id = v_quiz_id
-        AND gs.status IN ('waiting', 'in_progress')
+        AND gs.status IN ('waiting', 'in_progress', 'completed')
         AND NOT EXISTS (
           SELECT 1 FROM public.game_session_questions gsq
           WHERE gsq.session_id = gs.id
@@ -175,7 +175,7 @@ BEGIN
           ELSE OLD.question_id
         END
           AND (
-            gs.status IN ('waiting', 'in_progress')
+            gs.status IN ('waiting', 'in_progress', 'completed')
             OR EXISTS (
               SELECT 1 FROM public.game_results gr
               WHERE gr.session_id = gs.id
@@ -189,7 +189,7 @@ BEGIN
         JOIN public.game_sessions gs ON gs.id = gsq.session_id
         WHERE q.quiz_id = v_quiz_id
           AND (
-            gs.status IN ('waiting', 'in_progress')
+            gs.status IN ('waiting', 'in_progress', 'completed')
             OR EXISTS (
               SELECT 1 FROM public.game_results gr
               WHERE gr.session_id = gs.id
@@ -274,7 +274,7 @@ BEGIN
           )
         )
         AND (
-          gs.status IN ('waiting', 'in_progress')
+          gs.status IN ('waiting', 'in_progress', 'completed')
           OR EXISTS (
             SELECT 1 FROM public.game_results gr
             WHERE gr.session_id = gs.id
@@ -293,7 +293,7 @@ BEGIN
         OR (TG_TABLE_NAME <> 'quizzes' AND gsq.question_id = ANY(v_question_ids))
       )
       AND (
-        gs.status IN ('waiting', 'in_progress')
+        gs.status IN ('waiting', 'in_progress', 'completed')
         OR EXISTS (
           SELECT 1 FROM public.game_results gr
           WHERE gr.session_id = gs.id
