@@ -125,9 +125,17 @@ export function normalModeHandler(socket, io) {
         const allFinished = Object.values(updatedRoom.players).every(
           candidate => candidate.finishedAt != null
         );
-        if (allFinished) await gameService.endGame(roomCode, io);
+        if (allFinished) {
+          setTimeout(() => gameService.endGame(roomCode, io).catch(() => {}), 1400);
+        } else {
+          socket.emit('normal:player_finished', { waitingForOthers: true });
+        }
       } else {
-        await gameService.sendNormalQuestion(roomCode, socket.userId, nextIndex, io);
+        setTimeout(() => {
+          gameService.sendNormalQuestion(roomCode, socket.userId, nextIndex, io).catch(() => {
+            socket.emit('room:error', { message: 'Unable to load your next question.' });
+          });
+        }, 1400);
       }
     } catch (error) {
       socket.emit('room:error', {
