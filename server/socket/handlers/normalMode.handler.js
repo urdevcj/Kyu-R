@@ -128,7 +128,9 @@ export function normalModeHandler(socket, io) {
         if (allFinished) {
           setTimeout(() => gameService.endGame(roomCode, io).catch(() => {}), 1400);
         } else {
-          socket.emit('normal:player_finished', { waitingForOthers: true });
+          setTimeout(() => {
+            socket.emit('normal:player_finished', { waitingForOthers: true });
+          }, 1400);
         }
       } else {
         setTimeout(() => {
