@@ -60,10 +60,10 @@ export function lobbyHandler(socket, io) {
         return socket.emit('room:error', { message: 'Player not found in this room.' });
       }
 
-      const updatedPlayers = { ...room.players };
-      delete updatedPlayers[userId];
-
-      await roomService.updateRoomState(roomCode, { players: updatedPlayers });
+      const removal = await roomService.removeRoomPlayer(roomCode, userId);
+      if (!removal.ok) {
+        return socket.emit('room:error', { message: 'Player is no longer in this room.' });
+      }
 
       const roomSockets = await io.in(roomCode).fetchSockets();
       for (const roomSocket of roomSockets) {
