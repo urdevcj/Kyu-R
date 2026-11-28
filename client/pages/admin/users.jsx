@@ -4,9 +4,11 @@ import UserRoleManager from "../../components/admin/UserRoleManager";
 import PanelistManager from "../../components/admin/PanelistManager";
 import TestingAllowlistManager from "../../components/admin/TestingAllowlistManager";
 import { getPanelistList, getTestingAllowlist } from "../../services/admin.service";
-import { useUiStore } from "../../store";
+import { useUiStore, useAuthStore } from "../../store";
 
 export default function AdminUsersPage() {
+  const highestRole = useAuthStore((state) => state.highestRole);
+  const canManage = highestRole === "Developer";
   const [allowlist, setAllowlist] = useState([]);
   const [panelists, setPanelists] = useState([]);
   const [allowlistLoading, setAllowlistLoading] = useState(true);
@@ -38,6 +40,7 @@ export default function AdminUsersPage() {
         <PanelistManager
           panelists={panelists}
           loading={panelistsLoading}
+          canManage={canManage}
           onPanelistAdded={(panelist) => setPanelists((current) => current.some((item) => item.userId === panelist.userId) ? current : [...current, panelist])}
           onPanelistRemoved={(userId) => setPanelists((current) => current.filter((item) => item.userId !== userId))}
         />
@@ -47,6 +50,7 @@ export default function AdminUsersPage() {
         <TestingAllowlistManager
           entries={allowlist}
           loading={allowlistLoading}
+          canManage={canManage}
           onEntryAdded={(entry) => setAllowlist((current) => current.some((item) => item.userId === entry.userId) ? current : [...current, entry])}
           onEntryRemoved={(userId) => setAllowlist((current) => current.filter((entry) => entry.userId !== userId))}
         />
