@@ -386,4 +386,10 @@ export async function endGame(roomCode, io) {
   io.to(roomCode).emit('game:finished', {
     finalRankings: scoringService.buildFinalRankings(room.players),
   });
+
+  const roomSockets = await io.in(roomCode).fetchSockets();
+  for (const roomSocket of roomSockets) {
+    roomSocket.leave(roomCode);
+    roomSocket.roomCode = null;
+  }
 }
