@@ -18,45 +18,5 @@ create policy "languages_select_authenticated"
   using (true);
 
 -- Same admin-only write pattern as subjects.
-create policy "languages_insert_admin"
-  on languages
-  for insert
-  to authenticated
-  with check (
-    exists (
-      select 1 from user_roles
-      where user_id = auth.uid()::text
-        and role in ('Developer', 'Researcher')
-    )
-  );
 
-create policy "languages_update_admin"
-  on languages
-  for update
-  to authenticated
-  using (
-    exists (
-      select 1 from user_roles
-      where user_id = auth.uid()::text
-        and role in ('Developer', 'Researcher')
-    )
-  )
-  with check (
-    exists (
-      select 1 from user_roles
-      where user_id = auth.uid()::text
-        and role in ('Developer', 'Researcher')
-    )
-  );
 
-create policy "languages_delete_admin"
-  on languages
-  for delete
-  to authenticated
-  using (
-    exists (
-      select 1 from user_roles
-      where user_id = auth.uid()::text
-        and role in ('Developer', 'Researcher')
-    )
-  );
