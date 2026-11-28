@@ -34,21 +34,14 @@ async function fetchAllSessionsByStatus(status) {
 }
 
 export async function recoverActiveGames(io) {
-  const [activeSessions, waitingSessions, completedResult] = await Promise.all([
+  const [activeSessions, waitingSessions, completedSessions] = await Promise.all([
     fetchAllSessionsByStatus('in_progress'),
     fetchAllSessionsByStatus('waiting'),
-    supabase
-      .from('game_sessions')
-      .select('room_code, status, host_id')
-      .eq('status', 'completed')
-      .order('ended_at', { ascending: false })
-      .limit(1000),
+    fetchAllSessionsByStatus('completed'),
   ]);
 
-  if (completedResult.error) throw completedResult.error;
-
   const sessionsByCode = new Map();
-  for (const session of [...activeSessions, ...waitingSessions, ...(completedResult.data ?? [])]) {
+  for (const session of [...activeSessions, ...waitingSessions, ...completedSessions]) {
     sessionsByCode.set(session.room_code, session);
   }
 
