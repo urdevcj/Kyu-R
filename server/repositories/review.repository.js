@@ -52,11 +52,13 @@ export async function findReviewDataBySessionId(sessionId, userId) {
 
   if (answersError) throw answersError;
 
+  const legacyQuestions = (result.game_sessions?.quizzes?.questions ?? [])
+    .slice()
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+
   return {
     ...result,
-    questions: questions.length
-      ? questions
-      : (result.game_sessions?.quizzes?.questions ?? []),
+    questions: questions.length ? questions : legacyQuestions,
     answers: answers ?? [],
   };
 }
