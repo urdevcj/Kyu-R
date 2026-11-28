@@ -134,11 +134,12 @@ export async function createComment(announcementId, userId, body) {
   return data;
 }
 
-export async function deleteComment(commentId, userId) {
+export async function deleteComment(announcementId, commentId, userId) {
   const { data, error } = await supabase
     .from('announcement_comments')
     .delete()
     .eq('id', commentId)
+    .eq('announcement_id', announcementId)
     .eq('user_id', userId)
     .select('id')
     .maybeSingle();
