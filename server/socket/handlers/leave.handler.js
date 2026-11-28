@@ -23,8 +23,13 @@ export function leaveHandler(socket, io) {
         return;
       }
 
-      const updatedPlayers = { ...room.players };
-      delete updatedPlayers[socket.userId];
+      const removal = await roomService.removeRoomPlayer(roomCode, socket.userId);
+      if (!removal.ok) {
+        socket.leave(roomCode);
+        socket.roomCode = null;
+        return socket.emit('room:left');
+      }
+      const updatedPlayers = removal.room.players;
 
       if (isHost && room.status === 'in_progress') {
         const nextHostId = Object.entries(updatedPlayers)
@@ -40,10 +45,7 @@ export function leaveHandler(socket, io) {
           return;
         }
 
-        await roomService.updateRoomState(roomCode, {
-          players: updatedPlayers,
-          hostId: nextHostId,
-        });
+        await roomService.updateRoomState(roomCode, { hostId: nextHostId });
 
         socket.leave(roomCode);
         socket.roomCode = null;
@@ -53,8 +55,6 @@ export function leaveHandler(socket, io) {
         io.to(roomCode).emit('room:player_left', { userId: socket.userId });
         return;
       }
-
-      await roomService.updateRoomState(roomCode, { players: updatedPlayers });
 
       socket.leave(roomCode);
       socket.roomCode = null;
