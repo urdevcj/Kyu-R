@@ -9,7 +9,7 @@ const router = Router();
 router.get(
   '/',
   authenticate,
-  authorize(Roles.STUDENT, Roles.TEACHER),
+  authorize(Roles.STUDENT, Roles.TEACHER, Roles.DEVELOPER, Roles.RESEARCHER),
   announcementController.getPublishedAnnouncements
 );
 
