@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/router";
 import PageHeader from "../components/layout/PageHeader";
 import QuizGrid from "../components/quiz/QuizGrid";
 import { useAuthStore } from "../store";
@@ -44,7 +43,6 @@ function QuickAction({ href, title, description, icon, tone = "brand" }) {
 }
 
 export default function DashboardPage() {
-  const router = useRouter();
   const { user, highestRole } = useAuthStore();
   const { openModal } = useModal();
   const { quizzes, loading, fetchQuizzes } = useQuizLibrary();
