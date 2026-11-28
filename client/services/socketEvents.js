@@ -16,6 +16,7 @@ export const SocketEvents = {
   PLAYER_LEFT: "room:player_left",
   PLAYER_KICKED: "room:player_kicked",
   ROOM_UPDATED: "room:updated",
+  HOST_CHANGED: "room:host_changed",
 
   // lobby — server emits
   LOBBY_STATE: "lobby:state",
