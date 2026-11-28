@@ -77,15 +77,9 @@ export function useAdminSettings() {
   }, []);
 
   const setFinalDefense = useCallback(async (enabled) => {
-    try {
-      await toggleFinalDefense(enabled);
-      setFinalDefenseEnabled(enabled);
-      toast.success(`Final defense mode ${enabled ? "enabled" : "disabled"}.`);
-      return true;
-    } catch {
-      toast.error("Could not update final defense mode.");
-      return false;
-    }
+    await toggleFinalDefense(enabled);
+    setFinalDefenseEnabled(enabled);
+    return true;
   }, []);
 
   const fetchRoomCaps = useCallback(async () => {
