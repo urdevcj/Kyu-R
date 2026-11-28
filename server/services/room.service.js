@@ -33,29 +33,42 @@ async function generateUniqueRoomCode() {
 }
 
 async function buildSmartRandomPool(subjectIds, questionCount) {
+  const { data: publishedQuizzes, error: quizError } = await supabase
+    .from('quizzes')
+    .select('id')
+    .eq('status', 'published')
+    .in('subject_id', subjectIds);
+
+  if (quizError) throw quizError;
+
+  const quizIds = (publishedQuizzes ?? []).map(quiz => quiz.id);
+  if (quizIds.length === 0) {
+    throw new AppError('No published quizzes are available for the selected subjects.', 422);
+  }
+
+  const requiredQuestions = Math.max(SMART_RANDOM_MIN_QUESTIONS, questionCount);
   const { data, error } = await supabase
     .from('questions')
     .select('id, difficulty, quiz_id')
-    .in('quiz_id',
-      supabase
-        .from('quizzes')
-        .select('id')
-        .eq('status', 'published')
-        .in('subject_id', subjectIds)
-    )
-    .limit(questionCount * 3);
+    .in('quiz_id', quizIds)
+    .limit(Math.max(questionCount * 3, requiredQuestions));
 
   if (error) throw error;
 
-  if (data.length < SMART_RANDOM_MIN_QUESTIONS) {
+  if ((data ?? []).length < requiredQuestions) {
     throw new AppError(
-      `Not enough questions available for the selected subjects. Minimum required: ${SMART_RANDOM_MIN_QUESTIONS}.`,
+      `Not enough questions available for the selected subjects. Required: ${requiredQuestions}.`,
       422
     );
   }
 
-  const shuffled = data.sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, questionCount).map(q => q.id);
+  const shuffled = [...data];
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+  }
+
+  return shuffled.slice(0, questionCount).map(question => question.id);
 }
 
 async function buildManualPool(quizIds) {
