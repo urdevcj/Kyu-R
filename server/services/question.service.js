@@ -2,6 +2,35 @@ import * as questionRepository from '../repositories/question.repository.js';
 import * as validationService from './validation.service.js';
 import { AppError } from '../middleware/errorHandler.js';
 
+async function runQuestionWrite(operation) {
+  try {
+    return await operation();
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+
+    if (error?.code === 'P0001') {
+      const status = error.message === 'Question not found.' || error.message === 'Quiz not found.' ? 404
+        : error.message?.startsWith('Unpublish the quiz') ? 409
+        : 422;
+      throw new AppError(error.message || 'The question operation could not be completed.', status);
+    }
+
+    if (error?.code === '23505') {
+      throw new AppError('An answer choice or question position conflicts with an existing item.', 409);
+    }
+
+    if (error?.code === '23514') {
+      throw new AppError('The question or answer choice does not satisfy the database constraints.', 422);
+    }
+
+    if (error?.code === '23503') {
+      throw new AppError('The quiz or question is no longer available.', 404);
+    }
+
+    throw error;
+  }
+}
+
 function validateQuestionPayload({ text, difficulty, choices, explanation }) {
   const validation = validationService.validateQuestion({ text, difficulty, choices, explanation });
   if (!validation.valid) {
@@ -13,7 +42,7 @@ export async function createQuestion(payload) {
   const { quizId, text, explanation, difficulty, position, choices } = payload;
   validateQuestionPayload({ text, explanation, difficulty, choices });
 
-  return questionRepository.saveQuestion({
+  return runQuestionWrite(() => questionRepository.saveQuestion({
     quizId,
     questionId: null,
     text,
@@ -21,7 +50,7 @@ export async function createQuestion(payload) {
     difficulty,
     position,
     choices,
-  });
+  }));
 }
 
 export async function updateQuestion(quizId, questionId, payload) {
@@ -52,12 +81,12 @@ export async function updateQuestion(quizId, questionId, payload) {
     choices: mergedChoices,
   });
 
-  return questionRepository.saveQuestion({
+  return runQuestionWrite(() => questionRepository.saveQuestion({
     quizId,
     questionId,
     ...updates,
     choices: mergedChoices,
-  });
+  }));
 }
 
 export async function deleteQuestion(quizId, questionId) {
@@ -67,11 +96,11 @@ export async function deleteQuestion(quizId, questionId) {
     throw new AppError('Question not found.', 404);
   }
 
-  await questionRepository.deleteQuestion(quizId, questionId);
+  await runQuestionWrite(() => questionRepository.deleteQuestion(quizId, questionId));
 }
 
 export async function reorderQuestions(quizId, questionIds) {
-  const questions = await questionRepository.reorderQuestions(quizId, questionIds);
+  const questions = await runQuestionWrite(() => questionRepository.reorderQuestions(quizId, questionIds));
   return questions;
 }
 
