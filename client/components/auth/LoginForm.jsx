@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
-import { useAuthStore } from "@/store/authStore";
+import useAuthStore from "@/store/authStore";
 import { loginWithEmail, loginWithGoogle } from "@/services/auth.service";
 import { ROUTES } from "@/utils/constants";
 import { validateEmail, validatePassword } from "@/utils/validators";

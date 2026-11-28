@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import PageHeader from "../../components/layout/PageHeader";
-import { ProfileHeader } from "../../components/profile/ProfileHeader";
-import { ProfileStats } from "../../components/profile/ProfileStats";
-import { QuizHistoryList } from "../../components/profile/QuizHistoryList";
+import ProfileHeader from "../../components/profile/ProfileHeader";
+import ProfileStats from "../../components/profile/ProfileStats";
+import QuizHistoryList from "../../components/profile/QuizHistoryList";
 import { useProfile } from "../../hooks/useProfile";
 
 export default function ProfilePage() {

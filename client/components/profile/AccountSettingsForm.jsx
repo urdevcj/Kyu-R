@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useAuthStore } from "@/store/authStore";
-import { updateProfile } from "@/services/user.service";
+import useAuthStore from "@/store/authStore";
+import { updateMyProfile } from "@/services/user.service";
 import { useToast } from "@/hooks/useToast";
 import { validateDisplayName, validateUsername } from "@/utils/validators";
 import { cn } from "@/utils/cn";
@@ -54,7 +54,7 @@ export default function AccountSettingsForm({ user, className }) {
     setLoading(true);
 
     try {
-      const updated = await updateProfile({
+      const updated = await updateMyProfile({
         displayName: fields.displayName.trim(),
         username: fields.username.trim().toLowerCase(),
         bio: fields.bio.trim(),

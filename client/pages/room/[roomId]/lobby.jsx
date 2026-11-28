@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 import { useRouter } from "next/router";
-import { RoomCodeDisplay } from "../../../components/room/RoomCodeDisplay";
-import { PlayerList } from "../../../components/room/PlayerList";
-import { StartGameButton } from "../../../components/room/StartGameButton";
-import { RoomSettingsPanel } from "../../../components/room/RoomSettingsPanel";
-import { GameModeSelector } from "../../../components/room/GameModeSelector";
-import { Spinner } from "../../../components/ui/Spinner";
+import RoomCodeDisplay from "../../../components/room/RoomCodeDisplay";
+import PlayerList from "../../../components/room/PlayerList";
+import StartGameButton from "../../../components/room/StartGameButton";
+import RoomSettingsPanel from "../../../components/room/RoomSettingsPanel";
+import GameModeSelector from "../../../components/room/GameModeSelector";
+import Spinner from "../../../components/ui/Spinner";
 import { useRoom } from "../../../hooks/useRoom";
 import { useGame } from "../../../hooks/useGame";
 import { useRoomStore, useGameStore } from "../../../store";

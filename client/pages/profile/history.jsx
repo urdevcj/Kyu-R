@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import PageHeader from "../../components/layout/PageHeader";
-import { QuizHistoryList } from "../../components/profile/QuizHistoryList";
+import QuizHistoryList from "../../components/profile/QuizHistoryList";
 import { useProfile } from "../../hooks/useProfile";
 
 export default function HistoryPage() {

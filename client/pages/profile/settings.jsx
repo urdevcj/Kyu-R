@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import PageHeader from "../../components/layout/PageHeader";
-import { AccountSettingsForm } from "../../components/profile/AccountSettingsForm";
+import AccountSettingsForm from "../../components/profile/AccountSettingsForm";
 import { useProfile } from "../../hooks/useProfile";
 
 export default function SettingsPage() {

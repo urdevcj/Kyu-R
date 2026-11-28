@@ -60,7 +60,7 @@ module.exports = {
       },
       minHeight: {
         touch:    "44px",
-        touch-tv: "56px",
+        "touch-tv": "56px",
       },
       borderRadius: {
         card: "0.75rem",

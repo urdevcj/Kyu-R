@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { useRouter } from "next/router";
-import { QuizDetail } from "../../components/quiz/QuizDetail";
+import QuizDetail from "../../components/quiz/QuizDetail";
 import { useQuizLibrary } from "../../hooks/useQuizLibrary";
 import { useProfile } from "../../hooks/useProfile";
-import { Spinner } from "../../components/ui/Spinner";
-import { EmptyState } from "../../components/ui/EmptyState";
+import Spinner from "../../components/ui/Spinner";
+import EmptyState from "../../components/ui/EmptyState";
 
 export default function QuizDetailPage() {
   const router = useRouter();

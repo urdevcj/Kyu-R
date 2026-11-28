@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RegisterForm } from "../../components/auth/RegisterForm";
+import RegisterForm from "../../components/auth/RegisterForm";
 import { ROUTES } from "../../utils/constants";
 
 export default function RegisterPage() {

@@ -1,23 +1,27 @@
-import { useEffect } from "react";
 import { useRouter } from "next/router";
 import Sidebar from "./Sidebar";
 import BottomNav from "./BottomNav";
 import TopBar from "./TopBar";
 import { useAuth } from "../../hooks/useAuth";
-import { useAuthStore } from "../../store";
-import { Toast } from "../ui/Toast";
 import { useUiStore } from "../../store";
+import ToastContainer from "../ui/Toast";
 
 const GAME_ROUTES = ["/room/[roomId]/game"];
 
 export default function AppShell({ children }) {
   const router = useRouter();
   const { loading, initialized } = useAuth();
-  const { toasts, removeToast } = useUiStore();
+  const toasts = useUiStore((state) => state.toasts);
+  const removeToast = useUiStore((state) => state.removeToast);
 
   const isGameRoute = GAME_ROUTES.some((pattern) =>
     router.pathname.startsWith(pattern.replace("[roomId]", ""))
   );
+
+  const toastItems = toasts.map((toast) => ({
+    ...toast,
+    variant: toast.type,
+  }));
 
   if (!initialized || loading) {
     return (
@@ -31,7 +35,7 @@ export default function AppShell({ children }) {
     return (
       <>
         {children}
-        <ToastContainer toasts={toasts} onRemove={removeToast} />
+        <ToastContainer toasts={toastItems} onDismiss={removeToast} />
       </>
     );
   }
@@ -50,27 +54,7 @@ export default function AppShell({ children }) {
 
       <BottomNav />
 
-      <ToastContainer toasts={toasts} onRemove={removeToast} />
-    </div>
-  );
-}
-
-function ToastContainer({ toasts, onRemove }) {
-  if (!toasts.length) return null;
-
-  return (
-    <div
-      className="fixed bottom-6 right-4 sm:right-6 z-[var(--z-toast)] flex flex-col gap-2 items-end"
-      aria-live="polite"
-    >
-      {toasts.map((toast) => (
-        <Toast
-          key={toast.id}
-          message={toast.message}
-          type={toast.type}
-          onClose={() => onRemove(toast.id)}
-        />
-      ))}
+      <ToastContainer toasts={toastItems} onDismiss={removeToast} />
     </div>
   );
 }

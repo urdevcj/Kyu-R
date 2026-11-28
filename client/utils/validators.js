@@ -108,3 +108,17 @@ export function isQuestionValid(question) {
   const errors = validateQuestion(question);
   return Object.values(errors).every((e) => e === null);
 }
+
+export function validateUsername(value) {
+  if (!value || !value.trim()) return "Username is required.";
+
+  const username = value.trim();
+
+  if (username.length < 3) return "Username must be at least 3 characters.";
+  if (username.length > 30) return "Username cannot exceed 30 characters.";
+  if (!/^[a-z0-9_]+$/.test(username)) {
+    return "Username can contain only lowercase letters, numbers, and underscores.";
+  }
+
+  return null;
+}

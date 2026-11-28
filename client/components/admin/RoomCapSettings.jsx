@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { updateRoomCaps } from "@/services/admin.service";
+import { updateRoomCapSettings } from "@/services/admin.service";
 import { useToast } from "@/hooks/useToast";
 import { Roles } from "@/utils/roles";
 import { cn } from "@/utils/cn";
@@ -149,7 +149,7 @@ export default function RoomCapSettings({
     setLoading(true);
 
     try {
-      await updateRoomCaps(caps);
+      await updateRoomCapSettings(caps);
       onSettingsUpdated(caps);
       addToast({ variant: "success", message: "Room caps updated." });
     } catch (err) {

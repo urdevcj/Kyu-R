@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { ROUTES } from "@/utils/constants";
-import { useAuthStore } from "@/store/authStore";
+import useAuthStore from "@/store/authStore";
 import { Roles } from "@/utils/roles";
 import { cn } from "@/utils/cn";
 

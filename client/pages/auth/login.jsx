@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LoginForm } from "../../components/auth/LoginForm";
+import LoginForm from "../../components/auth/LoginForm";
 import { ROUTES } from "../../utils/constants";
 
 export default function LoginPage() {
