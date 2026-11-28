@@ -6,7 +6,15 @@ export async function findQuizHistory(userId, limit = 20, offset = 0) {
     .select(`
       id, quiz_id, session_id, played_at,
       quizzes ( id, title, difficulty ),
-      game_sessions ( mode, question_count, game_results ( user_id, score, correct_count, incorrect_count, finish_rank ) )
+      game_sessions (
+        mode,
+        question_count,
+        game_results ( user_id, score, correct_count, incorrect_count, finish_rank ),
+        game_session_questions (
+          position,
+          questions ( quizzes ( title ) )
+        )
+      )
     `)
     .eq('user_id', userId)
     .order('played_at', { ascending: false })
@@ -17,10 +25,16 @@ export async function findQuizHistory(userId, limit = 20, offset = 0) {
     const session = row.game_sessions ?? {};
     const results = session.game_results ?? [];
     const ownResult = results.find((result) => result.user_id === userId);
+    const sessionQuizTitles = [...new Set((session.game_session_questions ?? [])
+      .map((item) => item.questions?.quizzes?.title)
+      .filter(Boolean))];
+    const quizTitle = row.quizzes?.title
+      ?? (sessionQuizTitles.length === 1 ? sessionQuizTitles[0]
+        : sessionQuizTitles.length > 1 ? 'Mixed Quiz' : null);
     return {
       id: row.session_id,
       quizId: row.quiz_id,
-      quizTitle: row.quizzes?.title ?? null,
+      quizTitle,
       difficulty: row.quizzes?.difficulty ?? null,
       playedAt: row.played_at,
       gameMode: session.mode ?? null,
