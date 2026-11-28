@@ -59,12 +59,6 @@ export function normalModeHandler(socket, io) {
         return socket.emit('room:error', { message: 'Choice does not belong to this question.' });
       }
 
-      const finishedPlayers = Object.values(room.players).filter(
-        p => p.finishedAt !== null
-      ).length;
-
-      const finishPosition = finishedPlayers + 1;
-
       const points = choice.is_correct
         ? await scoringService.calcNormalPoints(room, questionId, socket.userId)
         : 0;
