@@ -6,6 +6,12 @@ export function joinHandler(socket, io) {
     try {
       const roomCode = data?.roomCode ?? data?.roomId;
 
+      if (socket.roomCode && socket.roomCode !== roomCode) {
+        return socket.emit('room:error', {
+          message: 'Leave your current room before joining another one.',
+        });
+      }
+
       const room = await roomService.getRoomState(roomCode);
 
       if (room.status !== 'waiting') {
