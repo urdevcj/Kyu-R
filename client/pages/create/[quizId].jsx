@@ -241,9 +241,11 @@ export default function QuizEditorPage() {
           position: index + 1,
         })),
       };
-      const saved = String(activeQuestion.id).startsWith("draft-")
+      const isDraft = String(activeQuestion.id).startsWith("draft-");
+      const { position, ...updatePayload } = payload;
+      const saved = isDraft
         ? await createQuestion(quiz.id, { quizId: quiz.id, ...payload })
-        : await updateQuestion(quiz.id, activeQuestion.id, payload);
+        : await updateQuestion(quiz.id, activeQuestion.id, updatePayload);
       setQuestions((current) => current.map((item, index) => index === selectedIndex ? saved : item));
       setDirtyQuestionIds((current) => {
         const next = new Set(current);
