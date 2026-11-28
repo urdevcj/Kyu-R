@@ -15,6 +15,19 @@ import {
 
 
 
+
+const COMPLETE_ROOM_SCRIPT = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
+local room = cjson.decode(raw)
+if room.status ~= 'in_progress' then
+  return cjson.encode({ ok = false, reason = 'already_completed' })
+end
+room.status = 'completed'
+redis.call('SET', KEYS[1], cjson.encode(room))
+return cjson.encode({ ok = true, room = room })
+`;
+
 const UPDATE_ROOM_STATE_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return nil end
@@ -371,6 +384,16 @@ export async function addRoomPlayer(roomCode, userId, player) {
     ADD_ROOM_PLAYER_SCRIPT,
     [`room:${roomCode}`],
     [userId, JSON.stringify(player)]
+  );
+  return typeof result === 'string' ? JSON.parse(result) : result;
+}
+
+
+export async function markRoomCompleted(roomCode) {
+  const result = await redis.eval(
+    COMPLETE_ROOM_SCRIPT,
+    [`room:${roomCode}`],
+    []
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
