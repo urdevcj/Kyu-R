@@ -18,6 +18,8 @@ returns trigger
 language plpgsql
 as $$
 begin
+  perform 1 from users where id = new.user_id for update;
+
   if new.role = 'Student' and exists (
     select 1 from user_roles
     where user_id = new.user_id and role = 'Teacher'
@@ -49,6 +51,7 @@ declare
   panelist_count integer;
 begin
   if new.role = 'Panelist' then
+    perform pg_advisory_xact_lock(731904221);
     select count(*) into panelist_count
     from user_roles
     where role = 'Panelist';
@@ -98,28 +101,5 @@ create policy "user_roles_select_own"
   to authenticated
   using (auth.uid()::text = user_id);
 
--- Fine-grained rules (e.g. Researcher cannot assign Developer) are in
--- the application layer. This policy gates the database action only.
-create policy "user_roles_insert_admin"
-  on user_roles
-  for insert
-  to authenticated
-  with check (
-    exists (
-      select 1 from user_roles ur
-      where ur.user_id = auth.uid()::text
-        and ur.role in ('Developer', 'Researcher')
-    )
-  );
-
-create policy "user_roles_delete_admin"
-  on user_roles
-  for delete
-  to authenticated
-  using (
-    exists (
-      select 1 from user_roles ur
-      where ur.user_id = auth.uid()::text
-        and ur.role in ('Developer', 'Researcher')
-    )
-  );
+-- Role writes are server-only. The API uses service_role and a transactional
+-- RPC to enforce role dependencies; authenticated clients cannot mutate roles.
