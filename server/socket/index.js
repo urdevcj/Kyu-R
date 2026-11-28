@@ -1,6 +1,7 @@
 import { Server }           from 'socket.io';
 import admin                from '../config/firebase.js';
 import { registerHandlers } from './rooms.js';
+import { recoverActiveGames } from '../services/game.service.js';
 
 export function initSocket(server) {
   const io = new Server(server, {
@@ -26,6 +27,10 @@ export function initSocket(server) {
     } catch {
       next(new Error('Invalid or expired token.'));
     }
+  });
+
+  recoverActiveGames(io).catch(error => {
+    console.error('[game-recovery] Startup recovery failed:', error);
   });
 
   io.on('connection', socket => {
