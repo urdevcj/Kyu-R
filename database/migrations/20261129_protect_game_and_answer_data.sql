@@ -6,3 +6,7 @@ DROP POLICY IF EXISTS game_sessions_select_authenticated ON public.game_sessions
 -- Published answer choices must never expose the is_correct flag to learners.
 -- Public question delivery goes through the API, which strips answer keys.
 DROP POLICY IF EXISTS answer_choices_select_published ON public.answer_choices;
+
+-- Reports are created through the validated API. A direct client INSERT could
+-- otherwise choose its own moderation status or reviewer metadata.
+DROP POLICY IF EXISTS reports_insert_authenticated ON public.reports;
