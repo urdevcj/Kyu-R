@@ -101,9 +101,13 @@ export async function updateQuiz(quizId, payload) {
 
   await quizRepository.updateQuizWithLanguages(quizId, updates, nextLanguageIds);
 
-  const updated = await quizRepository.findQuizById(quizId);
-  if (!updated) throw new AppError('The quiz was updated but could not be reloaded.', 500);
-  return updated;
+  return {
+    ...existing,
+    ...updates,
+    quiz_languages: nextLanguageIds
+      ? nextLanguageIds.map((language_id) => ({ language_id }))
+      : existing.quiz_languages ?? [],
+  };
 }
 
 export async function publishQuiz(quizId) {
@@ -114,9 +118,7 @@ export async function publishQuiz(quizId) {
   if (!validationResult.valid) throw new AppError(validationResult.errors[0], 422);
 
   await quizRepository.publishQuizAtomically(quizId);
-  const published = await quizRepository.findQuizById(quizId);
-  if (!published) throw new AppError('The quiz was published but could not be reloaded.', 500);
-  return published;
+  return { ...quiz, status: 'published' };
 }
 
 export async function unpublishQuiz(quizId) {
@@ -127,7 +129,7 @@ export async function unpublishQuiz(quizId) {
   }
 
   await quizRepository.updateQuiz(quizId, { status: 'unpublished' });
-  return quizRepository.findQuizById(quizId);
+  return { ...quiz, status: 'unpublished' };
 }
 
 export async function deleteQuiz(quizId) {
