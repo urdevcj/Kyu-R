@@ -25,14 +25,20 @@ export function useAuth() {
         return;
       }
 
+      let token;
+
       try {
-        const token = await firebaseUser.getIdToken();
+        token = await firebaseUser.getIdToken();
+      } catch {
+        hydrate(firebaseUser, [], null);
+        return;
+      }
+
+      try {
         const { roles: userRoles } = await getMyRoles(token);
         hydrate(firebaseUser, userRoles, token);
       } catch {
-        // If role fetch fails, hydrate with an empty role array so the
-        // user is not stuck on a loading screen. Role repair runs on next login.
-        hydrate(firebaseUser, [], null);
+        hydrate(firebaseUser, [], token);
       }
     });
 
