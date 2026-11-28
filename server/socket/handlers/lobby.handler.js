@@ -29,8 +29,23 @@ export function lobbyHandler(socket, io) {
         });
       }
 
-      const updated = await roomService.updateRoomState(roomCode, result.data);
+      const updateResult = await roomService.updateLobbySettings(
+        roomCode,
+        socket.userId,
+        result.data
+      );
 
+      if (!updateResult.ok) {
+        const messages = {
+          not_host: 'Only the host can update room settings.',
+          game_started: 'Room settings cannot be changed after the game has started.',
+        };
+        return socket.emit('room:error', {
+          message: messages[updateResult.reason] ?? 'Unable to update room settings.',
+        });
+      }
+
+      const updated = updateResult.room;
       io.to(roomCode).emit('lobby:settings_updated', {
         isPublic:    updated.isPublic,
         playerLimit: updated.playerLimit,
