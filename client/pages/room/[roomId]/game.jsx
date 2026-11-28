@@ -14,7 +14,7 @@ import { useGame } from "../../../hooks/useGame";
 import { useAnswer } from "../../../hooks/useAnswer";
 import { useLeaderboard } from "../../../hooks/useLeaderboard";
 import { useReconnect } from "../../../hooks/useReconnect";
-import { useGameStore, useRoomStore } from "../../../store";
+import { useGameStore, useRoomStore, useAuthStore } from "../../../store";
 import { GAME_PHASE } from "../../../utils/constants";
 
 export default function GamePage() {
@@ -39,6 +39,7 @@ export default function GamePage() {
   } = useGameStore();
 
   const { players } = useRoomStore();
+  const { user } = useAuthStore();
   const waitingForOthers = useGameStore((state) => state.waitingForOthers);
 
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function GamePage() {
           <p className="text-sm text-[var(--color-text-muted)]">Waiting for the other players to finish their questions.</p>
         </div>
         <div className="w-full max-w-md">
-          <LiveLeaderboard rankings={topRankings} />
+          <LiveLeaderboard players={topRankings} currentUserId={user?.uid} />
         </div>
         <DisconnectedOverlay players={players} />
         <ReconnectingOverlay onReconnect={attemptReconnect} />
