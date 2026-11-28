@@ -124,6 +124,26 @@ BEGIN
 END;
 $$;
 
+DROP FUNCTION IF EXISTS public.save_quiz_question(UUID, UUID, TEXT, TEXT, TEXT, SMALLINT, JSONB);
+
+DROP INDEX IF EXISTS public.answer_choices_question_position_idx;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conrelid = 'public.answer_choices'::regclass
+      AND conname = 'answer_choices_question_position_unique'
+  ) THEN
+    ALTER TABLE public.answer_choices
+      ADD CONSTRAINT answer_choices_question_position_unique
+      UNIQUE (question_id, position)
+      DEFERRABLE INITIALLY IMMEDIATE;
+  END IF;
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION public.save_quiz_question(
   p_quiz_id UUID,
   p_question_id UUID,
@@ -133,7 +153,7 @@ CREATE OR REPLACE FUNCTION public.save_quiz_question(
   p_position SMALLINT,
   p_choices JSONB
 )
-RETURNS UUID
+RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, pg_temp
@@ -141,6 +161,11 @@ AS $$
 DECLARE
   v_status public.quiz_status;
   v_question_id UUID;
+  v_choice_id UUID;
+  v_choice JSONB;
+  v_keep_choice_ids UUID[] := ARRAY[]::UUID[];
+  v_correct_count INTEGER;
+  v_result JSONB;
 BEGIN
   SELECT status INTO v_status
   FROM public.quizzes
@@ -157,6 +182,14 @@ BEGIN
 
   IF p_choices IS NULL OR jsonb_typeof(p_choices) <> 'array' OR jsonb_array_length(p_choices) < 2 THEN
     RAISE EXCEPTION 'A question must have at least two answer choices.';
+  END IF;
+
+  SELECT count(*) FILTER (WHERE (choice->>'isCorrect')::BOOLEAN)
+  INTO v_correct_count
+  FROM jsonb_array_elements(p_choices) AS choices(choice);
+
+  IF v_correct_count <> 1 THEN
+    RAISE EXCEPTION 'Exactly one answer choice must be marked as correct.';
   END IF;
 
   IF p_question_id IS NULL THEN
@@ -182,21 +215,79 @@ BEGIN
       RAISE EXCEPTION 'Question not found.';
     END IF;
 
-    DELETE FROM public.answer_choices
+    UPDATE public.answer_choices
+    SET is_correct = FALSE
     WHERE question_id = v_question_id;
   END IF;
 
-  INSERT INTO public.answer_choices (
-    question_id, text, is_correct, position
-  )
-  SELECT
-    v_question_id,
-    choice->>'text',
-    (choice->>'isCorrect')::BOOLEAN,
-    (choice->>'position')::SMALLINT
-  FROM jsonb_array_elements(p_choices) AS choices(choice);
+  SET CONSTRAINTS answer_choices_question_position_unique DEFERRED;
 
-  RETURN v_question_id;
+  FOR v_choice IN
+    SELECT choice
+    FROM jsonb_array_elements(p_choices) AS choices(choice)
+  LOOP
+    v_choice_id := NULLIF(v_choice->>'id', '')::UUID;
+
+    IF v_choice_id IS NOT NULL AND EXISTS (
+      SELECT 1
+      FROM public.answer_choices
+      WHERE id = v_choice_id
+        AND question_id = v_question_id
+    ) THEN
+      UPDATE public.answer_choices
+      SET
+        text = v_choice->>'text',
+        is_correct = (v_choice->>'isCorrect')::BOOLEAN,
+        position = (v_choice->>'position')::SMALLINT
+      WHERE id = v_choice_id
+        AND question_id = v_question_id;
+    ELSE
+      INSERT INTO public.answer_choices (
+        question_id, text, is_correct, position
+      )
+      VALUES (
+        v_question_id,
+        v_choice->>'text',
+        (v_choice->>'isCorrect')::BOOLEAN,
+        (v_choice->>'position')::SMALLINT
+      )
+      RETURNING id INTO v_choice_id;
+    END IF;
+
+    v_keep_choice_ids := array_append(v_keep_choice_ids, v_choice_id);
+  END LOOP;
+
+  DELETE FROM public.answer_choices
+  WHERE question_id = v_question_id
+    AND NOT (id = ANY(v_keep_choice_ids));
+
+  SELECT jsonb_build_object(
+    'id', q.id,
+    'quiz_id', q.quiz_id,
+    'type', q.type,
+    'text', q.text,
+    'explanation', q.explanation,
+    'difficulty', q.difficulty,
+    'position', q.position,
+    'answer_choices', COALESCE(
+      jsonb_agg(
+        jsonb_build_object(
+          'id', ac.id,
+          'text', ac.text,
+          'is_correct', ac.is_correct,
+          'position', ac.position
+        ) ORDER BY ac.position
+      ) FILTER (WHERE ac.id IS NOT NULL),
+      '[]'::JSONB
+    )
+  )
+  INTO v_result
+  FROM public.questions q
+  LEFT JOIN public.answer_choices ac ON ac.question_id = q.id
+  WHERE q.id = v_question_id
+  GROUP BY q.id;
+
+  RETURN v_result;
 END;
 $$;
 
