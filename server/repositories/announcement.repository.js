@@ -1,0 +1,71 @@
+import supabase from '../config/supabase.js';
+
+const ANNOUNCEMENT_FIELDS = 'id, title, body, audience, status, is_pinned, published_at, expires_at, created_by, updated_by, created_at, updated_at';
+
+export async function findPublishedAnnouncements(audience, now) {
+  const { data, error } = await supabase
+    .from('announcements')
+    .select(ANNOUNCEMENT_FIELDS)
+    .eq('status', 'published')
+    .in('audience', ['all', audience])
+    .lte('published_at', now)
+    .or(`expires_at.is.null,expires_at.gt.${now}`)
+    .order('is_pinned', { ascending: false })
+    .order('published_at', { ascending: false });
+
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function findAllAnnouncements() {
+  const { data, error } = await supabase
+    .from('announcements')
+    .select(ANNOUNCEMENT_FIELDS)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function findAnnouncementById(id) {
+  const { data, error } = await supabase
+    .from('announcements')
+    .select(ANNOUNCEMENT_FIELDS)
+    .eq('id', id)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data ?? null;
+}
+
+export async function createAnnouncement(payload) {
+  const { data, error } = await supabase
+    .from('announcements')
+    .insert(payload)
+    .select(ANNOUNCEMENT_FIELDS)
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function updateAnnouncement(id, payload) {
+  const { data, error } = await supabase
+    .from('announcements')
+    .update(payload)
+    .eq('id', id)
+    .select(ANNOUNCEMENT_FIELDS)
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteAnnouncement(id) {
+  const { error } = await supabase
+    .from('announcements')
+    .delete()
+    .eq('id', id);
+
+  if (error) throw error;
+}
