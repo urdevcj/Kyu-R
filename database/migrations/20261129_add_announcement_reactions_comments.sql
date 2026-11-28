@@ -67,6 +67,12 @@ declare
   v_has_hearted boolean;
   v_heart_count bigint;
 begin
+  -- Serialize toggles for this exact user/announcement pair so two rapid
+  -- requests behave as two ordered toggles rather than a duplicate insert.
+  perform pg_advisory_xact_lock(
+    hashtextextended(p_announcement_id::text || ':' || p_user_id, 0)
+  );
+
   delete from public.announcement_hearts
   where announcement_id = p_announcement_id
     and user_id = p_user_id;
