@@ -40,7 +40,7 @@ export async function findQuizById(quizId) {
   return (await attachLanguageTags([data]))[0];
 }
 
-export async function findPublishedQuizzes({ subjectId, difficulty, languageId, search, limit = 20, offset = 0 }) {
+export async function findPublishedQuizzes({ subjectId, difficulty, languageIds = [], languageId, search, limit = 20, offset = 0 }) {
   let query = supabase
     .from('quizzes')
     .select('id, owner_id, subject_id, title, description, difficulty, created_at, subjects ( name )', { count: 'exact' })
@@ -51,11 +51,12 @@ export async function findPublishedQuizzes({ subjectId, difficulty, languageId, 
   if (subjectId) query = query.eq('subject_id', subjectId);
   if (difficulty) query = query.eq('difficulty', difficulty);
   if (search) query = query.ilike('title', `%${search}%`);
-  if (languageId) {
+  const selectedLanguageIds = [...new Set((languageIds.length ? languageIds : languageId ? [languageId] : []).map(Number).filter((id) => Number.isSafeInteger(id) && id > 0))];
+  if (selectedLanguageIds.length) {
     const { data: matchingLinks, error: languageError } = await supabase
       .from('quiz_languages')
       .select('quiz_id')
-      .eq('language_id', languageId);
+      .in('language_id', selectedLanguageIds);
     if (languageError) throw languageError;
     const matchingIds = [...new Set((matchingLinks ?? []).map((row) => row.quiz_id))];
     if (!matchingIds.length) return { quizzes: [], total: 0 };
