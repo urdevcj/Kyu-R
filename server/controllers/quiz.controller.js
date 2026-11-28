@@ -20,11 +20,15 @@ export async function getQuizById(req, res, next) {
 
 export async function getPublishedQuizzes(req, res, next) {
   try {
-    const { subjectId, difficulty, languageId, search, limit, offset } = req.query;
+    const { subjectId, difficulty, languageId, languageIds, search, limit, offset } = req.query;
+    const parsedLanguageIds = typeof languageIds === 'string'
+      ? languageIds.split(',').map((value) => Number.parseInt(value, 10)).filter(Number.isSafeInteger)
+      : [];
+    if (!parsedLanguageIds.length && languageId) parsedLanguageIds.push(Number.parseInt(languageId, 10));
 
     const result = await quizService.getPublishedQuizzes({
       subjectId:  subjectId  ? parseInt(subjectId,  10) : undefined,
-      languageId: languageId ? parseInt(languageId, 10) : undefined,
+      languageIds: parsedLanguageIds.length ? [...new Set(parsedLanguageIds)] : undefined,
       difficulty: difficulty ?? undefined,
       search:     search     ?? undefined,
       limit:      limit      ? parseInt(limit,      10) : 20,
