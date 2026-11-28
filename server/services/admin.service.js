@@ -8,9 +8,7 @@ export async function getSettings() {
 }
 
 export async function updateRoomCaps(caps, updatedBy) {
-  const current = await adminRepository.findSettingByKey('room_caps');
-  const updated = { ...current.value, ...caps };
-  return adminRepository.updateSetting('room_caps', updated, updatedBy);
+  return adminRepository.updateRoomCaps(caps, updatedBy);
 }
 
 export async function updateScheduledAccess(payload, updatedBy) {
