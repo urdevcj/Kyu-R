@@ -41,24 +41,34 @@ export async function quickJoin(userId, filters = {}) {
 }
 
 async function getPublicWaitingRooms(subjectId) {
-  const { data, error } = await supabase
-    .from('game_sessions')
-    .select(`
-      room_code,
-      quizzes ( title, subject_id ),
-      game_session_questions (
-        questions (
-          quizzes ( title, subject_id )
-        )
-      )
-    `)
-    .eq('status', 'waiting')
-    .eq('is_public', true)
-    .order('created_at', { ascending: true })
-    .limit(100);
+  const pageSize = 100;
+  const rows = [];
+  let offset = 0;
 
-  if (error) throw error;
-  const rows = data ?? [];
+  while (true) {
+    const { data, error } = await supabase
+      .from('game_sessions')
+      .select(`
+        room_code,
+        quizzes ( title, subject_id ),
+        game_session_questions (
+          questions (
+            quizzes ( title, subject_id )
+          )
+        )
+      `)
+      .eq('status', 'waiting')
+      .eq('is_public', true)
+      .order('created_at', { ascending: true })
+      .range(offset, offset + pageSize - 1);
+
+    if (error) throw error;
+    const page = data ?? [];
+    rows.push(...page);
+    if (page.length < pageSize) break;
+    offset += pageSize;
+  }
+
   if (!Number.isSafeInteger(subjectId) || subjectId <= 0) return rows;
 
   return rows.filter((row) => {
