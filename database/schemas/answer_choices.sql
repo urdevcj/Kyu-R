@@ -31,19 +31,7 @@ create trigger answer_choices_set_updated_at
 
 alter table answer_choices enable row level security;
 
-create policy "answer_choices_select_published"
-  on answer_choices
-  for select
-  to authenticated
-  using (
-    exists (
-      select 1 from questions q
-      join quizzes qz on qz.id = q.quiz_id
-      where q.id = answer_choices.question_id
-        and qz.status = 'published'
-    )
-  );
-
+-- Published answer choices are delivered by the API, which strips answer keys.
 create policy "answer_choices_select_own"
   on answer_choices
   for select
