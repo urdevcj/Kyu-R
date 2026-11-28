@@ -6,6 +6,7 @@ import { generateRoomCode }    from '../utils/roomCode.js';
 import { resolveHighestRole }  from '../utils/roles.js';
 import { Roles }               from '../utils/roles.js';
 import { AppError }            from '../middleware/errorHandler.js';
+import { retryWrite }          from '../utils/retryWrite.js';
 import {
   SMART_RANDOM_MIN_QUESTIONS,
   DEFAULT_PLAYER_LIMIT,
@@ -425,7 +426,10 @@ export async function createRoom(hostId, hostRoles, payload) {
 
 export async function closeRoom(roomCode, hostId, hostRoles) {
   const raw = await redis.get(`room:${roomCode}`);
-  if (!raw) return;
+  if (!raw) {
+    await markSessionAbandoned(roomCode);
+    return;
+  }
 
   const room = JSON.parse(raw);
   const ownerId = room.ownerId ?? room.hostId;
@@ -451,7 +455,20 @@ export async function closeRoom(roomCode, hostId, hostRoles) {
   if (!parsed.ok && parsed.reason === 'room_not_closable') {
     throw new AppError('The room is already being finalized or has ended.', 409);
   }
+  if (parsed.ok) await markSessionAbandoned(roomCode);
   return parsed;
+}
+
+async function markSessionAbandoned(roomCode) {
+  await retryWrite(async () => {
+    const { error } = await supabase
+      .from('game_sessions')
+      .update({ status: 'abandoned', ended_at: new Date().toISOString() })
+      .eq('room_code', roomCode)
+      .in('status', ['waiting', 'in_progress']);
+
+    if (error) throw error;
+  });
 }
 
 export async function releaseRoomCapacity(roomCode, room) {
