@@ -12,17 +12,17 @@ import { useAuthStore } from "../store";
 export function useSocket() {
   const { isAuthenticated } = useAuthStore();
   const isAuth = isAuthenticated();
-  const connected = useRef(false);
-
   useEffect(() => {
-    if (!isAuth) return;
+    if (!isAuth) {
+      disconnectSocket();
+      return;
+    }
 
     let mounted = true;
 
     async function connect() {
       try {
         await connectSocket();
-        if (mounted) connected.current = true;
       } catch (err) {
         console.error("Socket connection failed:", err.message);
       }
@@ -32,8 +32,6 @@ export function useSocket() {
 
     return () => {
       mounted = false;
-      disconnectSocket();
-      connected.current = false;
     };
   }, [isAuth]);
 
