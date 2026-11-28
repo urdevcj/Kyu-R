@@ -18,10 +18,7 @@ create table if not exists public.announcements (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint announcements_title_not_blank check (char_length(btrim(title)) >= 3),
-  constraint announcements_body_not_blank check (char_length(btrim(body)) > 0),
-  constraint announcements_expiry_after_creation check (
-    expires_at is null or expires_at > created_at
-  )
+  constraint announcements_body_not_blank check (char_length(btrim(body)) > 0)
 );
 
 create index if not exists announcements_feed_idx
