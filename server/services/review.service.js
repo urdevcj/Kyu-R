@@ -8,9 +8,7 @@ export async function getSmartReview(sessionId, userId) {
   const session = data.game_sessions ?? {};
   const quiz = session.quizzes ?? {};
   const answerByQuestion = new Map((data.answers ?? []).map((answer) => [answer.question_id, answer]));
-  const sourceQuestions = (data.questions ?? [])
-    .slice()
-    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  const sourceQuestions = data.questions ?? [];
 
   const questions = sourceQuestions.map((question) => {
     const answer = answerByQuestion.get(question.id);
