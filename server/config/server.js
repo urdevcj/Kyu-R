@@ -61,6 +61,7 @@ app.use('/api/review',      reviewRoutes);
 app.use('/api/performance', performanceRoutes);
 app.use('/api/admin',       adminRoutes);
 app.use('/api/reports',     reportRoutes);
+app.use('/api/announcements', announcementRoutes);
 
 app.use(errorHandler);
 
