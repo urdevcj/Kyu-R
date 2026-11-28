@@ -16,11 +16,13 @@ const normalizeAnnouncement = (row) => ({
 });
 
 export async function getPublishedAnnouncements(role) {
-  const audience = role === 'Teacher' ? 'teachers' : 'students';
-  const rows = await announcementRepository.findPublishedAnnouncements(
-    audience,
-    new Date().toISOString()
-  );
+  const now = new Date().toISOString();
+  const rows = role === 'Developer' || role === 'Researcher'
+    ? await announcementRepository.findAllPublishedAnnouncements(now)
+    : await announcementRepository.findPublishedAnnouncements(
+        role === 'Teacher' ? 'teachers' : 'students',
+        now
+      );
   return rows.map(normalizeAnnouncement);
 }
 
