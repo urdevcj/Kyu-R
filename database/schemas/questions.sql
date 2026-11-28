@@ -31,17 +31,7 @@ create trigger questions_set_updated_at
 alter table questions enable row level security;
 
 -- Readable if the parent quiz is published or the reader owns it.
-create policy "questions_select_published"
-  on questions
-  for select
-  to authenticated
-  using (
-    exists (
-      select 1 from quizzes
-      where quizzes.id = questions.quiz_id
-        and quizzes.status = 'published'
-    )
-  );
+-- Public question data is served through the API to protect explanations.
 
 create policy "questions_select_own"
   on questions
