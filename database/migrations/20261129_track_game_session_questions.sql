@@ -129,6 +129,8 @@ BEGIN
     WHERE id = OLD.question_id;
   END IF;
 
+  PERFORM 1 FROM public.quizzes WHERE id = v_quiz_id FOR UPDATE;
+
   SELECT
     EXISTS (
       SELECT 1
@@ -256,6 +258,8 @@ BEGIN
     WHERE id = OLD.question_id;
     v_question_ids := ARRAY[OLD.question_id, NEW.question_id];
   END IF;
+
+  PERFORM 1 FROM public.quizzes WHERE id = v_quiz_id FOR UPDATE;
 
   SELECT
     EXISTS (
