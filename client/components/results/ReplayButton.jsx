@@ -35,12 +35,14 @@ export default function ReplayButton({
 
     setLoading(true);
     try {
-      const room = await createRoom({
-        quizId,
-        gameMode,
+      const { room } = await createRoom({
+        mode: gameMode,
         isPublic,
         playerLimit,
-        hostId: user.uid,
+        quizSource: {
+          type: "manual",
+          quizIds: [quizId],
+        },
       });
 
       router.push(ROUTES.ROOM_LOBBY(room.id));
