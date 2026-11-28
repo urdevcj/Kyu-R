@@ -98,8 +98,12 @@ export function joinHandler(socket, io) {
         ...updatedPlayers[socket.userId],
         userId: socket.userId,
       });
-    } catch {
-      socket.emit('room:error', { message: 'Failed to join room.' });
+    } catch (error) {
+      socket.emit('room:error', {
+        message: Number.isInteger(error?.status)
+          ? error.message
+          : 'Failed to join room.',
+      });
     }
   });
 }
