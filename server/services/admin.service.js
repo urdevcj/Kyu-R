@@ -32,50 +32,27 @@ export async function toggleFinalDefenseMode(enabled, updatedBy) {
 }
 
 export async function grantRole(targetUserId, role, grantedBy) {
-  const currentRoles = await roleRepository.findRoleNamesByUserId(targetUserId);
-
-  if (currentRoles.includes(role)) {
-    throw new AppError(`User already holds the ${role} role.`, 409);
+  try {
+    await roleRepository.changeRole(targetUserId, role, 'grant', grantedBy);
+  } catch (error) {
+    if (error.code === 'P0001') {
+      const status = /already holds/i.test(error.message) ? 409 : 422;
+      throw new AppError(error.message, status);
+    }
+    throw error;
   }
-
-  // Student and Teacher are mutually exclusive.
-  if (role === Roles.TEACHER && currentRoles.includes(Roles.STUDENT)) {
-    await roleRepository.revokeRole(targetUserId, Roles.STUDENT);
-  }
-
-  if (role === Roles.STUDENT && currentRoles.includes(Roles.TEACHER)) {
-    await roleRepository.revokeRole(targetUserId, Roles.TEACHER);
-  }
-
-  // Researcher and Developer auto-assign Student if not already present.
-  if (
-    (role === Roles.RESEARCHER || role === Roles.DEVELOPER) &&
-    !currentRoles.includes(Roles.STUDENT)
-  ) {
-    await roleRepository.assignRole(targetUserId, Roles.STUDENT, grantedBy);
-  }
-
-  // Developer auto-assigns Researcher if not already present.
-  if (role === Roles.DEVELOPER && !currentRoles.includes(Roles.RESEARCHER)) {
-    await roleRepository.assignRole(targetUserId, Roles.RESEARCHER, grantedBy);
-  }
-
-  return roleRepository.assignRole(targetUserId, role, grantedBy);
 }
 
 export async function revokeRole(targetUserId, role, revokedBy) {
-  const currentRoles = await roleRepository.findRoleNamesByUserId(targetUserId);
-
-  if (!currentRoles.includes(role)) {
-    throw new AppError(`User does not hold the ${role} role.`, 404);
+  try {
+    await roleRepository.changeRole(targetUserId, role, 'revoke', revokedBy);
+  } catch (error) {
+    if (error.code === 'P0001') {
+      const status = /does not hold/i.test(error.message) ? 404 : 422;
+      throw new AppError(error.message, status);
+    }
+    throw error;
   }
-
-  // Student cannot be revoked if it is the account's only role.
-  if (role === Roles.STUDENT && currentRoles.length === 1) {
-    throw new AppError('Cannot revoke Student from an account with no other roles.', 422);
-  }
-
-  await roleRepository.revokeRole(targetUserId, role);
 }
 
 export async function getUserRoles(targetUserId) {
