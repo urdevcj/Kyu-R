@@ -33,9 +33,19 @@ export function reconnectHandler(socket, io) {
       socket.join(roomCode);
       socket.roomCode = roomCode;
 
+      const isNormalMode = room.mode === 'normal';
+      const currentQuestionId = isNormalMode
+        ? player.currentQuestionId
+        : room.questionIds?.[room.currentIndex];
+      const currentQuestionIndex = isNormalMode
+        ? (player.currentIndex ?? 0)
+        : (room.currentIndex ?? 0);
+      const currentStartTime = isNormalMode ? player.startTime : room.startTime;
+      const currentDurationMs = isNormalMode ? player.durationMs : room.durationMs;
+
       let question = null;
       if (room.status === 'in_progress') {
-        const questionId = room.questionIds?.[room.currentIndex];
+        const questionId = currentQuestionId;
         if (questionId) {
           const { data: currentQuestion, error } = await supabase
             .from('questions')
@@ -58,10 +68,10 @@ export function reconnectHandler(socket, io) {
         status: room.status,
         mode: room.mode,
         question,
-        questionIndex: room.currentIndex ?? 0,
-        totalQuestions: room.questionIds?.length ?? 0,
-        startTime: room.startTime,
-        duration: room.durationMs ? room.durationMs / 1000 : null,
+        questionIndex: currentQuestionIndex,
+        totalQuestions: (isNormalMode ? player.questionIds : room.questionIds)?.length ?? 0,
+        startTime: currentStartTime,
+        duration: currentDurationMs ? currentDurationMs / 1000 : null,
         myScore: player.score ?? 0,
         rankings,
         players: Object.entries(updatedPlayers).map(([userId, currentPlayer]) => ({
