@@ -29,8 +29,6 @@ export function leaveHandler(socket, io) {
         socket.roomCode = null;
         return socket.emit('room:left');
       }
-      const updatedPlayers = removal.room.players;
-
       if (isHost && room.status === 'in_progress') {
         const transfer = await roomService.transferRoomHost(roomCode, socket.userId);
 
