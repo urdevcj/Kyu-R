@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { label: "Library", href: ROUTES.LIBRARY, icon: BookIcon },
   { label: "Create", href: ROUTES.CREATE, icon: PlusIcon },
   { label: "Stats", href: ROUTES.PERFORMANCE, icon: ChartIcon },
-  { label: "News", href: ROUTES.ANNOUNCEMENTS, icon: BellIcon },
+  { label: "Updates", href: ROUTES.ANNOUNCEMENTS, icon: BellIcon },
   { label: "Profile", href: ROUTES.PROFILE, icon: UserIcon },
 ];
 
