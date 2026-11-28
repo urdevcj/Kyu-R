@@ -23,6 +23,7 @@ export const ROUTES = {
   ADMIN: "/admin",
   ADMIN_USERS: "/admin/users",
   ADMIN_SUBJECTS: "/admin/subjects",
+  ADMIN_LANGUAGES: "/admin/languages",
   ADMIN_SETTINGS: "/admin/settings",
   ADMIN_REPORTS: "/admin/reports",
   ADMIN_RESEARCH: "/admin/research",
