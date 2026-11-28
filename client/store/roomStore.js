@@ -29,6 +29,8 @@ const useRoomStore = create((set, get) => ({
 
   setIsHost: (isHost) => set({ isHost }),
 
+  setHost: (host) => set({ host }),
+
   setQuiz: (quiz) => set({ quiz }),
 
   setLocked: (locked) => set({ locked }),
