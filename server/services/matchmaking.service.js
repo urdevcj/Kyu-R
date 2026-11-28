@@ -45,7 +45,7 @@ async function getPublicWaitingRooms(subjectId) {
     .from('game_sessions')
     .select(`
       room_code,
-      quizzes ( title ),
+      quizzes ( title, subject_id ),
       game_session_questions (
         questions (
           quizzes ( title, subject_id )
