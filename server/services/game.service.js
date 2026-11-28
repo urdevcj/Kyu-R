@@ -21,11 +21,163 @@ export async function startGame(roomCode, hostId, io) {
     throw new AppError('Cannot start a game with no players.', 422);
   }
 
-  await roomService.updateRoomState(roomCode, { status: 'in_progress' });
+  await roomService.updateRoomState(roomCode, {
+    status: 'in_progress',
+    startedAt: getStartTime(),
+  });
 
   io.to(roomCode).emit('game:starting', { roomCode });
 
+  if (room.mode === 'normal') {
+    await startNormalMode(roomCode, io);
+    return;
+  }
+
   await startQuestion(roomCode, 0, io);
+}
+
+export async function startNormalMode(roomCode, io) {
+  const room = await roomService.getRoomState(roomCode);
+  const userIds = Object.keys(room.players);
+
+  for (const userId of userIds) {
+    const current = await roomService.getRoomState(roomCode);
+    const player = current.players[userId];
+    if (!player) continue;
+
+    const questionIds = [...current.questionIds];
+    for (let index = questionIds.length - 1; index > 0; index--) {
+      const randomIndex = Math.floor(Math.random() * (index + 1));
+      [questionIds[index], questionIds[randomIndex]] = [questionIds[randomIndex], questionIds[index]];
+    }
+
+    await roomService.updateRoomState(roomCode, {
+      players: {
+        ...current.players,
+        [userId]: {
+          ...player,
+          questionIds,
+          currentIndex: 0,
+          currentQuestionId: null,
+          startTime: null,
+          durationMs: null,
+        },
+      },
+    });
+
+    await sendNormalQuestion(roomCode, userId, 0, io);
+  }
+}
+
+export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
+  const room = await roomService.getRoomState(roomCode);
+  const player = room.players[userId];
+  if (!player || room.status !== 'in_progress') return;
+
+  const questionIds = player.questionIds ?? room.questionIds;
+  if (questionIndex >= questionIds.length) {
+    await finishNormalPlayer(roomCode, userId, io);
+    return;
+  }
+
+  const questionId = questionIds[questionIndex];
+  const { data: question, error } = await supabase
+    .from('questions')
+    .select('id, text, difficulty, answer_choices ( id, text, position )')
+    .eq('id', questionId)
+    .single();
+
+  if (error) throw error;
+
+  const startTime = getStartTime();
+  const durationMs = question.timer_ms ?? 30_000;
+  const updatedPlayer = {
+    ...player,
+    currentIndex: questionIndex,
+    currentQuestionId: questionId,
+    startTime,
+    durationMs,
+  };
+
+  await roomService.updateRoomState(roomCode, {
+    players: { ...room.players, [userId]: updatedPlayer },
+  });
+
+  const sockets = await io.in(roomCode).fetchSockets();
+  const playerSocket = sockets.find(candidate => candidate.userId === userId);
+  playerSocket?.emit('normal:next_question', {
+    question: {
+      ...question,
+      choices: question.answer_choices ?? [],
+    },
+    questionIndex,
+    totalQuestions: questionIds.length,
+    startTime,
+    duration: durationMs / 1000,
+  });
+
+  setTimeout(() => expireNormalQuestion(roomCode, userId, questionId, startTime, io), durationMs);
+}
+
+async function expireNormalQuestion(roomCode, userId, questionId, startTime, io) {
+  const room = await roomService.getRoomState(roomCode);
+  const player = room.players[userId];
+
+  if (
+    room.status !== 'in_progress' ||
+    !player ||
+    player.currentQuestionId !== questionId ||
+    player.startTime !== startTime ||
+    player.answeredQuestions?.includes(questionId)
+  ) return;
+
+  const nextIndex = (player.currentIndex ?? 0) + 1;
+  const isLastQuestion = nextIndex >= (player.questionIds ?? room.questionIds).length;
+  const updatedPlayer = {
+    ...player,
+    incorrectCount: (player.incorrectCount ?? 0) + 1,
+    answeredQuestions: [...(player.answeredQuestions ?? []), questionId],
+    currentQuestionId: null,
+    finishedAt: isLastQuestion ? Date.now() : null,
+  };
+
+  const updatedRoom = await roomService.updateRoomState(roomCode, {
+    players: { ...room.players, [userId]: updatedPlayer },
+  });
+
+  const sockets = await io.in(roomCode).fetchSockets();
+  const playerSocket = sockets.find(candidate => candidate.userId === userId);
+  playerSocket?.emit('normal:answer_result', {
+    questionId,
+    isCorrect: false,
+    points: 0,
+    score: updatedPlayer.score ?? 0,
+    timedOut: true,
+  });
+
+  if (isLastQuestion) {
+    await finishNormalPlayer(roomCode, userId, io, updatedRoom);
+  } else {
+    await sendNormalQuestion(roomCode, userId, nextIndex, io);
+  }
+}
+
+async function finishNormalPlayer(roomCode, userId, io, knownRoom = null) {
+  const room = knownRoom ?? await roomService.getRoomState(roomCode);
+  const player = room.players[userId];
+  if (!player || player.finishedAt) return;
+
+  const updatedPlayer = {
+    ...player,
+    currentQuestionId: null,
+    finishedAt: Date.now(),
+  };
+  const updatedRoom = await roomService.updateRoomState(roomCode, {
+    players: { ...room.players, [userId]: updatedPlayer },
+  });
+
+  const allFinished = Object.values(updatedRoom.players).every(candidate => candidate.finishedAt != null);
+  if (allFinished) await endGame(roomCode, io);
 }
 
 export async function startQuestion(roomCode, questionIndex, io) {
