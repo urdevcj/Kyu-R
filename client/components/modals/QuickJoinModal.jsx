@@ -6,7 +6,7 @@ import { ROUTES } from "@/utils/constants";
 import { cn } from "@/utils/cn";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
-import Select from "@/components/ui/Select";
+import Selection from "@/components/ui/Selection";
 
 const SUBJECT_ALL = "";
 
@@ -104,13 +104,15 @@ export default function QuickJoinModal({ subjects }) {
       <div className="flex flex-col gap-5">
         {/* Subject filter */}
         {!searching && !result && (
-          <Select
+          <Selection
             id="quickjoin-subject"
             label="Subject preference"
             value={subjectFilter}
-            onChange={(e) => setSubjectFilter(e.target.value)}
-            options={subjectOptions}
+            onChange={(value) => setSubjectFilter(value ?? SUBJECT_ALL)}
+            options={subjectOptions.filter((option) => option.value !== "")}
+            placeholder="Any subject"
             hint="Optional. Leave as 'Any subject' to match any available room."
+            searchable
             fullWidth
           />
         )}
