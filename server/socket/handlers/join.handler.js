@@ -1,5 +1,6 @@
 import * as roomService from '../../services/room.service.js';
 import * as userRepository from '../../repositories/user.repository.js';
+import * as multiplayerAccessService from '../../services/multiplayerAccess.service.js';
 
 export function joinHandler(socket, io) {
   socket.on('room:join', async (data) => {
@@ -21,6 +22,8 @@ export function joinHandler(socket, io) {
           message: 'Leave your current room before joining another one.',
         });
       }
+
+      await multiplayerAccessService.assertCanJoinMultiplayer(socket.userId);
 
       const room = await roomService.getRoomState(roomCode);
 
