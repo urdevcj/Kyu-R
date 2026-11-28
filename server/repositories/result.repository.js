@@ -14,7 +14,7 @@ export async function createGameResult(result) {
 export async function createManyGameResults(results) {
   const { data, error } = await supabase
     .from('game_results')
-    .insert(results)
+    .upsert(results, { onConflict: 'session_id,user_id' })
     .select();
 
   if (error) throw error;
