@@ -84,27 +84,5 @@ create policy "quiz_collaborators_select_participant"
   );
 
 -- Only the quiz owner can invite collaborators.
-create policy "quiz_collaborators_insert_owner"
-  on quiz_collaborators
-  for insert
-  to authenticated
-  with check (
-    exists (
-      select 1 from quizzes
-      where quizzes.id = quiz_collaborators.quiz_id
-        and quizzes.owner_id = auth.uid()::text
-    )
-  );
 
 -- Only the quiz owner can remove collaborators.
-create policy "quiz_collaborators_delete_owner"
-  on quiz_collaborators
-  for delete
-  to authenticated
-  using (
-    exists (
-      select 1 from quizzes
-      where quizzes.id = quiz_collaborators.quiz_id
-        and quizzes.owner_id = auth.uid()::text
-    )
-  );
