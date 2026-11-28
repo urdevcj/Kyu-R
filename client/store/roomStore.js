@@ -35,39 +35,40 @@ const useRoomStore = create((set, get) => ({
 
   addPlayer: (player) =>
     set((state) => {
-      const exists = state.players.some((p) => p.id === player.id);
+      const playerId = player.userId ?? player.id;
+      const exists = state.players.some((p) => (p.userId ?? p.id) === playerId);
       if (exists) return state;
       return { players: [...state.players, player] };
     }),
 
   removePlayer: (playerId) =>
     set((state) => ({
-      players: state.players.filter((p) => p.id !== playerId),
+      players: state.players.filter((p) => (p.userId ?? p.id) !== playerId),
     })),
 
   updatePlayerStatus: (playerId, status) =>
     set((state) => ({
       players: state.players.map((p) =>
-        p.id === playerId ? { ...p, status } : p
+        (p.userId ?? p.id) === playerId ? { ...p, status } : p
       ),
     })),
 
   markPlayerDisconnected: (playerId) =>
     set((state) => ({
       players: state.players.map((p) =>
-        p.id === playerId ? { ...p, status: PLAYER_STATUS.DISCONNECTED } : p
+        (p.userId ?? p.id) === playerId ? { ...p, status: PLAYER_STATUS.DISCONNECTED, isConnected: false } : p
       ),
     })),
 
   markPlayerReconnected: (playerId) =>
     set((state) => ({
       players: state.players.map((p) =>
-        p.id === playerId ? { ...p, status: PLAYER_STATUS.CONNECTED } : p
+        (p.userId ?? p.id) === playerId ? { ...p, status: PLAYER_STATUS.CONNECTED, isConnected: true } : p
       ),
     })),
 
   getPlayer: (playerId) =>
-    get().players.find((p) => p.id === playerId) ?? null,
+    get().players.find((p) => (p.userId ?? p.id) === playerId) ?? null,
 
   getPlayerCount: () => get().players.length,
 
