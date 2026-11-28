@@ -8,29 +8,34 @@ import GameModeSelector from "../../../components/room/GameModeSelector";
 import Spinner from "../../../components/ui/Spinner";
 import { useRoom } from "../../../hooks/useRoom";
 import { useGame } from "../../../hooks/useGame";
-import { useRoomStore, useGameStore } from "../../../store";
+import { useRoomStore, useGameStore, useAuthStore } from "../../../store";
 import { GAME_PHASE } from "../../../utils/constants";
 
 export default function LobbyPage() {
   const router = useRouter();
   const { roomId } = router.query;
 
-  const { joinRoom } = useRoom(roomId);
-  const { startGame } = useGame(roomId);
+  useRoom(roomId);
+  useGame(roomId);
 
-  const { roomCode, players, isHost, quiz, mode } = useRoomStore();
+  const {
+    roomCode,
+    players,
+    isHost,
+    quiz,
+    mode,
+    visibility,
+    playerLimit,
+    host,
+  } = useRoomStore();
   const { phase } = useGameStore();
-
-  useEffect(() => {
-    if (!roomId) return;
-    joinRoom();
-  }, [roomId]);
+  const { user } = useAuthStore();
 
   useEffect(() => {
     if (phase === GAME_PHASE.STARTING || phase === GAME_PHASE.QUESTION) {
       router.replace(`/room/${roomId}/game`);
     }
-  }, [phase, roomId]);
+  }, [phase, roomId, router]);
 
   if (!roomCode) {
     return (
@@ -54,16 +59,30 @@ export default function LobbyPage() {
       <RoomCodeDisplay code={roomCode} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <RoomSettingsPanel quiz={quiz} mode={mode} isHost={isHost} />
-        <PlayerList players={players} />
+        <RoomSettingsPanel
+          room={{
+            gameMode: mode,
+            isPublic: visibility === "public",
+            playerLimit,
+            questionCount: quiz?.questionCount,
+            quizTitle: quiz?.title,
+          }}
+        />
+        <PlayerList
+          players={players}
+          hostId={host?.userId}
+          currentUserId={user?.uid}
+          playerLimit={playerLimit}
+        />
       </div>
 
       {isHost && (
         <div className="space-y-3">
           <GameModeSelector />
           <StartGameButton
-            onStart={startGame}
-            disabled={players.length < 1}
+            roomId={roomId}
+            playerCount={players.length}
+            minPlayers={1}
           />
         </div>
       )}
