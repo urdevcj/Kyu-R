@@ -227,7 +227,7 @@ CREATE TRIGGER answer_choices_preserve_game_history
 CREATE OR REPLACE FUNCTION public.prevent_historical_quiz_content_update()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 DECLARE
   v_quiz_id UUID;
   v_question_ids UUID[];
@@ -296,13 +296,12 @@ BEGIN
         )
       )
     )
-    OR (
-      TG_TABLE_NAME <> 'quizzes'
-      AND EXISTS (
-        SELECT 1 FROM public.game_answers ga
-        WHERE TG_TABLE_NAME = 'quizzes'
-           OR ga.question_id = ANY(v_question_ids)
-      )
+    OR EXISTS (
+      SELECT 1
+      FROM public.game_answers ga
+      JOIN public.questions q ON q.id = ga.question_id
+      WHERE (TG_TABLE_NAME = 'quizzes' AND q.quiz_id = v_quiz_id)
+         OR (TG_TABLE_NAME <> 'quizzes' AND ga.question_id = ANY(v_question_ids))
     )
     INTO v_has_history;
 
@@ -312,7 +311,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS quizzes_preserve_game_history_update ON public.quizzes;
 CREATE TRIGGER quizzes_preserve_game_history_update
