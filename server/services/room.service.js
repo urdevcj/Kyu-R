@@ -172,7 +172,10 @@ export async function closeRoom(roomCode, hostId, hostRoles) {
 
   const highestRole = room.hostRole ?? resolveHighestRole(hostRoles);
   const hostingKey = `rooms:hosting:${hostId}`;
-  const released = await redis.del(hostingKey);
+  const currentRoomCode = await redis.get(hostingKey);
+  const released = currentRoomCode === roomCode
+    ? await redis.del(hostingKey)
+    : 0;
 
   await redis.del(`room:${roomCode}`);
 
