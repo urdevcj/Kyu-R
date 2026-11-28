@@ -19,7 +19,10 @@ export async function getRoomState(roomCode) {
 // Quick join is a GET — the server performs matchmaking and returns a room.
 // Filters are passed as query params, not a request body.
 export async function quickJoin(filters = {}) {
-  const query = new URLSearchParams(filters).toString();
+  const cleanFilters = Object.fromEntries(
+    Object.entries(filters).filter(([, value]) => value !== null && value !== undefined && value !== "")
+  );
+  const query = new URLSearchParams(cleanFilters).toString();
   return api.get(`/rooms/quick-join${query ? `?${query}` : ''}`);
 }
 
