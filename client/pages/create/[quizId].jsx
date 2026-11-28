@@ -11,7 +11,7 @@ import Button from "../../components/ui/Button";
 import { getQuizById, createQuiz, updateQuiz, publishQuiz, unpublishQuiz } from "../../services/quiz.service";
 import { getQuestionsByQuiz, createQuestion, updateQuestion, deleteQuestion } from "../../services/question.service";
 import { getActiveSubjects } from "../../services/subject.service";
-import { getActiveLanguages } from "../../services/language.service";
+import { getAllLanguages } from "../../services/language.service";
 import { useUiStore } from "../../store";
 
 const NEW_QUIZ_SLUG = "new";
@@ -121,7 +121,7 @@ export default function QuizEditorPage() {
     try {
       const [subjectData, languageData] = await Promise.all([
         getActiveSubjects(),
-        getActiveLanguages(),
+        getAllLanguages(),
       ]);
       setSubjects(Array.isArray(subjectData) ? subjectData : []);
       setLanguages(Array.isArray(languageData) ? languageData : []);
