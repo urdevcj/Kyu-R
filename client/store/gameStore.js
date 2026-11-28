@@ -13,6 +13,7 @@ const useGameStore = create((set, get) => ({
   myScore: 0,
   questionResult: null,
   answerFeedback: null,
+  waitingForOthers: false,
 
   setPhase: (phase) => set({ phase }),
 
@@ -28,6 +29,7 @@ const useGameStore = create((set, get) => ({
       myAnswerSubmitted: false,
       questionResult: null,
       answerFeedback: null,
+      waitingForOthers: false,
     }),
 
   submitAnswer: (choiceId) => {
@@ -39,6 +41,8 @@ const useGameStore = create((set, get) => ({
     set({ phase: GAME_PHASE.RESULTS, questionResult: result }),
 
   setAnswerFeedback: (feedback) => set({ answerFeedback: feedback }),
+
+  setWaitingForOthers: () => set({ phase: GAME_PHASE.WAITING, waitingForOthers: true }),
 
   setMyScore: (score) => set({ myScore: score }),
 
@@ -72,6 +76,7 @@ const useGameStore = create((set, get) => ({
       myScore: 0,
       questionResult: null,
       answerFeedback: null,
+      waitingForOthers: false,
     }),
 }));
 
