@@ -1,30 +1,37 @@
-import redis    from '../config/redis.js';
+import redis from '../config/redis.js';
 import supabase from '../config/supabase.js';
 import { AppError } from '../middleware/errorHandler.js';
 
-export async function findAvailableRoom(userId) {
-  const rooms = await getPublicWaitingRooms();
+export async function findAvailableRoom(userId, { subjectId } = {}) {
+  const rooms = await getPublicWaitingRooms(subjectId);
 
-  if (rooms.length === 0) {
-    return null;
-  }
+  for (const candidate of rooms) {
+    const state = await getRoomState(candidate.room_code);
 
-  for (const room of rooms) {
-    const state = await getRoomState(room.room_code);
-
-    if (!state) continue;
-    if (state.status !== 'waiting') continue;
+    if (!state || state.status !== 'waiting') continue;
     if (isRoomFull(state)) continue;
     if (isPlayerInRoom(state, userId)) continue;
 
-    return { roomCode: room.room_code, ...state };
+    const titles = new Set();
+    if (candidate.quizzes?.title) titles.add(candidate.quizzes.title);
+    for (const item of candidate.game_session_questions ?? []) {
+      const title = item.questions?.quizzes?.title;
+      if (title) titles.add(title);
+    }
+
+    return {
+      roomCode: candidate.room_code,
+      quizTitle: titles.size === 1 ? [...titles][0]
+        : titles.size > 1 ? 'Mixed Quiz' : 'Quiz session',
+      ...state,
+    };
   }
 
   return null;
 }
 
-export async function quickJoin(userId) {
-  const room = await findAvailableRoom(userId);
+export async function quickJoin(userId, filters = {}) {
+  const room = await findAvailableRoom(userId, filters);
 
   if (!room) {
     throw new AppError('No available rooms at the moment. Try creating one instead.', 404);
@@ -33,17 +40,33 @@ export async function quickJoin(userId) {
   return room;
 }
 
-async function getPublicWaitingRooms() {
+async function getPublicWaitingRooms(subjectId) {
   const { data, error } = await supabase
     .from('game_sessions')
-    .select('room_code')
+    .select(`
+      room_code,
+      quizzes ( title ),
+      game_session_questions (
+        questions (
+          quizzes ( title, subject_id )
+        )
+      )
+    `)
     .eq('status', 'waiting')
     .eq('is_public', true)
     .order('created_at', { ascending: true })
-    .limit(20);
+    .limit(100);
 
   if (error) throw error;
-  return data;
+  const rows = data ?? [];
+  if (!Number.isSafeInteger(subjectId) || subjectId <= 0) return rows;
+
+  return rows.filter((row) => {
+    if (row.quizzes?.subject_id === subjectId) return true;
+    return (row.game_session_questions ?? []).some(
+      (item) => item.questions?.quizzes?.subject_id === subjectId
+    );
+  });
 }
 
 async function getRoomState(roomCode) {
@@ -58,9 +81,9 @@ async function getRoomState(roomCode) {
 }
 
 function isRoomFull(state) {
-  return Object.keys(state.players).length >= state.playerLimit;
+  return Object.keys(state.players ?? {}).length >= state.playerLimit;
 }
 
 function isPlayerInRoom(state, userId) {
-  return userId in state.players;
+  return Object.hasOwn(state.players ?? {}, userId);
 }
