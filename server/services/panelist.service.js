@@ -23,7 +23,15 @@ export async function assignPanelist(targetUserId, grantedBy) {
     throw new AppError('The Panelist cap has been reached. Maximum 6 Panelist accounts are allowed.', 422);
   }
 
-  return panelistRepository.assignPanelist(targetUserId, grantedBy);
+  try {
+    return await panelistRepository.assignPanelist(targetUserId, grantedBy);
+  } catch (error) {
+    if (error.code === 'P0001') {
+      const status = /cap has been reached/i.test(error.message) ? 422 : 409;
+      throw new AppError(error.message, status);
+    }
+    throw error;
+  }
 }
 
 export async function revokePanelist(targetUserId) {
@@ -33,7 +41,12 @@ export async function revokePanelist(targetUserId) {
     throw new AppError('User does not hold the Panelist role.', 404);
   }
 
-  await panelistRepository.revokePanelist(targetUserId);
+  try {
+    await panelistRepository.revokePanelist(targetUserId);
+  } catch (error) {
+    if (error.code === 'P0001') throw new AppError(error.message, 409);
+    throw error;
+  }
 }
 
 export async function isPanelist(userId) {
