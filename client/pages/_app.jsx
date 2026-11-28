@@ -1,11 +1,11 @@
-
 import { useEffect } from "react";
 import "../styles/globals.css";
 import "../styles/tokens.css";
 import "../styles/game.css";
 import { useAuth } from "../hooks/useAuth";
 import { useAdminSettings } from "../hooks/useAdminSettings";
-import { useAdminStore, useAuthStore } from "../store";
+import { useAdminStore, useAuthStore, useUiStore } from "../store";
+import ToastContainer from "../components/ui/Toast";
 import MainLayout from "../layouts/MainLayout";
 import AuthLayout from "../layouts/AuthLayout";
 import GameLayout from "../layouts/GameLayout";
@@ -26,6 +26,8 @@ export default function App({ Component, pageProps }) {
 
   const isAdmin = useAuthStore((state) => state.isAdmin());
   const settingsLoaded = useAdminStore((state) => state.settingsLoaded);
+  const toasts = useUiStore((state) => state.toasts);
+  const removeToast = useUiStore((state) => state.removeToast);
   const { fetchSettings } = useAdminSettings();
 
   useEffect(() => {
@@ -38,8 +40,11 @@ export default function App({ Component, pageProps }) {
   const Layout = LAYOUT_MAP[layoutKey] ?? LAYOUT_MAP.main;
 
   return (
-    <Layout>
-      <Component {...pageProps} />
-    </Layout>
+    <>
+      <Layout>
+        <Component {...pageProps} />
+      </Layout>
+      <ToastContainer toasts={toasts} onDismiss={removeToast} />
+    </>
   );
 }
