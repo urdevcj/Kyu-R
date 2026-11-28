@@ -359,10 +359,10 @@ export async function endGame(roomCode, io) {
 
   const room = completion.room;
 
+  await resultService.saveGameResults(roomCode, room);
+  await roomService.releaseRoomCapacity(roomCode, room);
+
   io.to(roomCode).emit('game:finished', {
     finalRankings: scoringService.buildFinalRankings(room.players),
   });
-
-  await resultService.saveGameResults(roomCode, room);
-  await roomService.releaseRoomCapacity(roomCode, room);
 }
