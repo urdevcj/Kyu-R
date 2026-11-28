@@ -27,9 +27,12 @@ export default function BottomNav() {
     <>
       <div className="fixed bottom-0 inset-x-0 z-[var(--z-sticky)] lg:hidden bg-[var(--color-bg)] border-t border-[var(--color-border)] safe-bottom">
         <nav
-          className="flex items-stretch h-[var(--nav-height)]"
+          className="relative flex items-stretch h-[var(--nav-height)]"
           aria-label="Main navigation"
         >
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5">
+            <span className="block h-full w-1/5 rounded-full bg-[var(--color-brand)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ transform: `translateX(${Math.max(0, NAV_ITEMS.findIndex(({ href }) => isActive(href))) * 100}%)` }} />
+          </span>
           {NAV_ITEMS.map(({ label, href, icon: Icon }) => (
             <Link
               key={href}
@@ -44,8 +47,8 @@ export default function BottomNav() {
             >
               <Icon
                 className={cn(
-                  "w-5 h-5 transition-transform",
-                  isActive(href) && "scale-110"
+                  "w-5 h-5 transition-[transform,color] duration-300 ease-out",
+                  isActive(href) && "scale-110 -translate-y-0.5"
                 )}
               />
               <span className="text-[10px] font-medium leading-none">{label}</span>

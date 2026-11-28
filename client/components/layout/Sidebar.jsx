@@ -40,7 +40,7 @@ export default function Sidebar() {
               <Link
                 href={href}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-btn)] text-sm font-medium transition-colors",
+                  "flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-btn)] text-sm font-medium transition-[color,background-color,transform] duration-200 ease-out hover:translate-x-0.5",
                   isActive(href)
                     ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
                     : "text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
@@ -64,7 +64,7 @@ export default function Sidebar() {
                   <Link
                     href={href}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-btn)] text-sm font-medium transition-colors",
+                      "flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-btn)] text-sm font-medium transition-[color,background-color,transform] duration-200 ease-out hover:translate-x-0.5",
                       isActive(href)
                         ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
                         : "text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
