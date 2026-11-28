@@ -103,6 +103,11 @@ FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_change_user_role(TEXT, TEXT, TEXT, TEXT)
 TO service_role;
 
+-- Role mutations must go through the authenticated server API and its
+-- transactional RPC. Do not expose direct role writes to Supabase clients.
+DROP POLICY IF EXISTS user_roles_insert_admin ON public.user_roles;
+DROP POLICY IF EXISTS user_roles_delete_admin ON public.user_roles;
+
 -- Keep direct Panelist inserts serialized too, including writes outside this RPC.
 CREATE OR REPLACE FUNCTION public.enforce_panelist_cap()
 RETURNS TRIGGER
