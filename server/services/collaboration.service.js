@@ -77,9 +77,17 @@ export async function transferOwnership(quizId, newOwnerId, currentOwnerId) {
   // Snapshot the quiz before ownership changes hands.
   await versionHistoryService.saveVersion(quizId, currentOwnerId);
 
-  await collaborationRepository.removeCollaborator(quizId, newOwnerId);
-  await collaborationRepository.transferOwnership(quizId, newOwnerId);
-  await collaborationRepository.addCollaborator(quizId, currentOwnerId, newOwnerId);
+  try {
+    await collaborationRepository.transferOwnership(quizId, currentOwnerId, newOwnerId);
+  } catch (error) {
+    if (error?.code === 'P0001' && error.message?.includes('ownership has changed')) {
+      throw new AppError('Quiz ownership has changed. Refresh and try again.', 409);
+    }
+    if (error?.code === 'P0001' && error.message?.includes('existing collaborator')) {
+      throw new AppError('Ownership can only be transferred to an existing collaborator.', 422);
+    }
+    throw error;
+  }
 }
 function normalizeCollaborator(row) {
   return {
