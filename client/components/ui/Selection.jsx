@@ -104,11 +104,12 @@ export default function Selection({
   }, [open]);
 
   useEffect(() => {
-    if (open && searchable) {
-      const frame = requestAnimationFrame(() => searchRef.current?.focus());
-      return () => cancelAnimationFrame(frame);
-    }
-    return undefined;
+    if (!open) return undefined;
+    const frame = requestAnimationFrame(() => {
+      if (searchable) searchRef.current?.focus();
+      else optionRefs.current[0]?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
   }, [open, searchable]);
 
   useEffect(() => {
