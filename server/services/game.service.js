@@ -429,7 +429,7 @@ export async function endQuestion(roomCode, questionIndex, io) {
 
   io.to(roomCode).emit('game:question_ended', {
     result: { questionIndex, correctChoiceId: correct.id },
-    rankings: scoringService.buildFinalRankings(room.players),
+    rankings: scoringService.buildPublicRankings(room.players),
   });
 
   setTimeout(() => {
@@ -516,7 +516,7 @@ export async function submitAnswer(roomCode, userId, questionId, choiceId, io) {
     throw new AppError('This question is no longer active.', 409);
   }
 
-  const rankings = scoringService.buildFinalRankings(updateResult.room.players);
+  const rankings = scoringService.buildPublicRankings(updateResult.room.players);
 
   io.to(roomCode).emit('game:leaderboard_update', { rankings });
 
@@ -551,7 +551,7 @@ export async function endGame(roomCode, io) {
   }
 
   io.to(roomCode).emit('game:finished', {
-    finalRankings: scoringService.buildFinalRankings(room.players),
+    finalRankings: scoringService.buildPublicRankings(room.players),
   });
 
   const roomSockets = await io.in(roomCode).fetchSockets();
