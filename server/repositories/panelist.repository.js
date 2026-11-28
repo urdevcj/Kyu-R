@@ -33,22 +33,21 @@ export async function isPanelistCapReached() {
 }
 
 export async function assignPanelist(userId, grantedBy) {
-  const { data, error } = await supabase
-    .from('user_roles')
-    .insert({ user_id: userId, role: 'Panelist', granted_by: grantedBy })
-    .select()
-    .single();
-
+  const { error } = await supabase.rpc('admin_change_user_role', {
+    p_user_id: userId,
+    p_role: 'Panelist',
+    p_action: 'grant',
+    p_granted_by: grantedBy,
+  });
   if (error) throw error;
-  return data;
 }
 
 export async function revokePanelist(userId) {
-  const { error } = await supabase
-    .from('user_roles')
-    .delete()
-    .eq('user_id', userId)
-    .eq('role', 'Panelist');
-
+  const { error } = await supabase.rpc('admin_change_user_role', {
+    p_user_id: userId,
+    p_role: 'Panelist',
+    p_action: 'revoke',
+    p_granted_by: null,
+  });
   if (error) throw error;
 }
