@@ -76,7 +76,7 @@ export function lobbyHandler(socket, io) {
         });
       }
 
-      io.to(roomCode).emit('lobby:player_kicked', { userId });
+      io.to(roomCode).emit('room:player_kicked', { userId, playerId: userId });
     } catch {
       socket.emit('room:error', { message: 'Failed to kick player.' });
     }
