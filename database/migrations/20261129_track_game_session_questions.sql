@@ -355,10 +355,15 @@ BEGIN
       v_quiz_ids := ARRAY[OLD.quiz_id, NEW.quiz_id];
     END IF;
   ELSE
-    v_question_id := COALESCE(NEW.question_id, OLD.question_id);
-    SELECT ARRAY[quiz_id] INTO v_quiz_ids
-    FROM public.questions
-    WHERE id = v_question_id;
+    IF TG_OP = 'UPDATE' THEN
+      SELECT array_agg(DISTINCT quiz_id) INTO v_quiz_ids
+      FROM public.questions
+      WHERE id = ANY(ARRAY[OLD.question_id, NEW.question_id]);
+    ELSE
+      SELECT ARRAY[quiz_id] INTO v_quiz_ids
+      FROM public.questions
+      WHERE id = NEW.question_id;
+    END IF;
   END IF;
 
   PERFORM id
