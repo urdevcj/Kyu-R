@@ -76,9 +76,9 @@ export default function TopBar() {
           </Link>
 
           {pageTitle && (
-            <div className="hidden min-w-0 items-center gap-3 lg:flex">
-              <span className="h-5 w-px bg-[var(--color-border)]" aria-hidden="true" />
-              <h1 className="truncate font-display text-lg font-bold tracking-tight text-[var(--color-text)]">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+              <span className="h-5 w-px shrink-0 bg-[var(--color-border)]" aria-hidden="true" />
+              <h1 className="truncate font-display text-base font-bold tracking-tight text-[var(--color-text)] sm:text-lg">
                 {pageTitle}
               </h1>
             </div>
