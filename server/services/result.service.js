@@ -56,6 +56,7 @@ export async function saveGameResults(roomCode, room) {
   });
 
   await retryWrite(() => updatePerformanceRecords(rankings, room, sessionRecord.id));
+  await retryWrite(() => completeSessionRecord(sessionRecord.id));
 }
 
 async function createSessionRecord(roomCode, room) {
@@ -66,20 +67,32 @@ async function createSessionRecord(roomCode, room) {
       host_id:        room.hostId,
       quiz_id:        room.quizId ?? null,
       mode:           room.mode,
-      status:         'completed',
+      status:         'in_progress',
       is_public:      room.isPublic,
       player_limit:   room.playerLimit,
       question_count: room.questionIds.length,
       started_at:     room.startedAt
         ? new Date(room.startedAt).toISOString()
         : null,
-      ended_at: new Date().toISOString(),
+      ended_at: null,
     }, { onConflict: 'room_code' })
     .select()
     .single();
 
   if (error) throw error;
   return data;
+}
+
+async function completeSessionRecord(sessionId) {
+  const { error } = await supabase
+    .from('game_sessions')
+    .update({
+      status: 'completed',
+      ended_at: new Date().toISOString(),
+    })
+    .eq('id', sessionId);
+
+  if (error) throw error;
 }
 
 async function updatePerformanceRecords(rankings, room, sessionId) {
