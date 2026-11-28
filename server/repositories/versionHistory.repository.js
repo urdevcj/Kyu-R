@@ -23,10 +23,10 @@ export async function findVersionById(quizId, versionId) {
     .select('id, version_num, snapshot, saved_by, saved_at')
     .eq('quiz_id', quizId)
     .eq('id', versionId)
-    .single();
+    .maybeSingle();
 
   if (error) throw error;
-  return data;
+  return data ?? null;
 }
 
 export async function createVersion(quizId, savedBy) {
