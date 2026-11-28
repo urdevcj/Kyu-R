@@ -43,24 +43,6 @@ create policy "admin_settings_select_admin"
   );
 
 -- Only Developer can update settings.
-create policy "admin_settings_update_developer"
-  on admin_settings
-  for update
-  to authenticated
-  using (
-    exists (
-      select 1 from user_roles
-      where user_id = auth.uid()::text
-        and role = 'Developer'
-    )
-  )
-  with check (
-    exists (
-      select 1 from user_roles
-      where user_id = auth.uid()::text
-        and role = 'Developer'
-    )
-  );
 
 -- No insert or delete policies. Rows are seeded once and never added
 -- or removed at runtime.
