@@ -20,9 +20,11 @@ export default function QuizMetaForm({
     label: subject.name,
   }));
 
+  const selectedLanguageIds = new Set((values.languageIds ?? []).map(Number));
   const languageOptions = (languages ?? []).map((language) => ({
     value: Number(language.id),
     label: language.isActive === false ? `${language.name} (Inactive)` : language.name,
+    disabled: language.isActive === false && !selectedLanguageIds.has(Number(language.id)),
   }));
 
   const difficultyOptions = DIFFICULTY_OPTIONS.filter((option) => option.value !== "");
