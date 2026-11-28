@@ -56,6 +56,16 @@ export async function recoverActiveGames(io) {
       continue;
     }
 
+    if (session.status === 'completed' && room.status !== 'finishing') {
+      try {
+        await roomService.releaseRoomCapacity(roomCode, room);
+        await roomService.deleteRoomState(roomCode);
+      } catch (cleanupError) {
+        console.error(`[game-recovery] Could not clean completed room ${roomCode}:`, cleanupError);
+      }
+      continue;
+    }
+
     if (room.status === 'in_progress' && session.status === 'waiting') {
       try {
         await roomService.markSessionStarted(roomCode, room.startedAt ?? Date.now());
