@@ -10,9 +10,15 @@ function getBaseUrl() {
   return normalized.endsWith("/api") ? normalized : `${normalized}/api`;
 }
 
+function normalizeToken(value) {
+  if (typeof value !== "string") return "";
+  return value.trim().replace(/^Bearer\s+/i, "").trim();
+}
+
 async function getAuthHeader(token) {
-  if (token) {
-    return { Authorization: `Bearer ${token}` };
+  const suppliedToken = normalizeToken(token);
+  if (suppliedToken) {
+    return { Authorization: `Bearer ${suppliedToken}` };
   }
 
   await auth.authStateReady();
@@ -20,12 +26,11 @@ async function getAuthHeader(token) {
   const user = auth.currentUser;
 
   if (user) {
-    const idToken = await user.getIdToken();
-    return { Authorization: `Bearer ${idToken}` };
+    const idToken = normalizeToken(await user.getIdToken());
+    if (idToken) return { Authorization: `Bearer ${idToken}` };
   }
 
-  const storedToken = useAuthStore.getState().token;
-
+  const storedToken = normalizeToken(useAuthStore.getState().token);
   if (storedToken) {
     return { Authorization: `Bearer ${storedToken}` };
   }
@@ -40,6 +45,7 @@ async function request(method, path, body, token) {
   const options = {
     method,
     headers: {
+      Accept: "application/json",
       "Content-Type": "application/json",
       ...authHeader,
     },
@@ -63,6 +69,8 @@ async function request(method, path, body, token) {
     error.status = response.status;
     throw error;
   }
+
+  if (response.status === 204) return null;
 
   const text = await response.text();
   return text ? JSON.parse(text) : null;
