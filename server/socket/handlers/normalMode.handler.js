@@ -111,7 +111,7 @@ export function normalModeHandler(socket, io) {
       const updatedRoom = updateResult.room;
 
       io.to(roomCode).emit('game:leaderboard_update', {
-        rankings: scoringService.buildFinalRankings(updatedRoom.players),
+        rankings: scoringService.buildPublicRankings(updatedRoom.players),
       });
 
       socket.emit('normal:answer_result', {
