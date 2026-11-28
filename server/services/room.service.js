@@ -141,6 +141,26 @@ end
 return 1
 `;
 
+const UPDATE_LOBBY_SETTINGS_SCRIPT = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
+local room = cjson.decode(raw)
+if room.hostId ~= ARGV[1] then
+  return cjson.encode({ ok = false, reason = 'not_host' })
+end
+if room.status ~= 'waiting' then
+  return cjson.encode({ ok = false, reason = 'game_started' })
+end
+local updates = cjson.decode(ARGV[2])
+for key, value in pairs(updates) do
+  if key == 'isPublic' or key == 'playerLimit' or key == 'mode' then
+    room[key] = value
+  end
+end
+redis.call('SET', KEYS[1], cjson.encode(room))
+return cjson.encode({ ok = true, room = room })
+`;
+
 const UPDATE_ROOM_STATE_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return nil end
@@ -504,6 +524,15 @@ export async function getRoomState(roomCode) {
   const raw = await redis.get(`room:${roomCode}`);
   if (!raw) throw new AppError('Room not found.', 404);
   return JSON.parse(raw);
+}
+
+export async function updateLobbySettings(roomCode, hostId, updates) {
+  const result = await redis.eval(
+    UPDATE_LOBBY_SETTINGS_SCRIPT,
+    [`room:${roomCode}`],
+    [hostId, JSON.stringify(updates)]
+  );
+  return typeof result === 'string' ? JSON.parse(result) : result;
 }
 
 export async function updateRoomState(roomCode, updates) {
