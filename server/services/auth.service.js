@@ -1,4 +1,5 @@
 import admin from '../config/firebase.js';
+import supabase from '../config/supabase.js';
 import * as userRepository from '../repositories/user.repository.js';
 import * as roleRepository from '../repositories/role.repository.js';
 import { Roles } from '../utils/roles.js';
@@ -134,7 +135,7 @@ export async function deleteAccount(uid) {
   // Firebase identity deletion is performed first; the database cleanup is
   // one transaction so profile anonymization and role revocation cannot split.
   await admin.auth().deleteUser(uid);
-  const { error } = await (await import('../config/supabase.js')).default.rpc('anonymize_deleted_user', {
+  const { error } = await supabase.rpc('anonymize_deleted_user', {
     p_user_id: uid,
   });
   if (error) throw error;
