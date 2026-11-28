@@ -15,8 +15,12 @@ export default function LobbyPage() {
   const router = useRouter();
   const { roomId } = router.query;
 
-  useRoom(roomId);
+  const { joinRoom } = useRoom(roomId);
   useGame(roomId);
+
+  useEffect(() => {
+    if (roomId) joinRoom();
+  }, [roomId, joinRoom]);
 
   const {
     roomCode,
