@@ -17,6 +17,20 @@ export async function findPublishedAnnouncements(audience, now) {
   return data ?? [];
 }
 
+export async function findAllPublishedAnnouncements(now) {
+  const { data, error } = await supabase
+    .from('announcements')
+    .select(ANNOUNCEMENT_FIELDS)
+    .eq('status', 'published')
+    .lte('published_at', now)
+    .or(`expires_at.is.null,expires_at.gt.${now}`)
+    .order('is_pinned', { ascending: false })
+    .order('published_at', { ascending: false });
+
+  if (error) throw error;
+  return data ?? [];
+}
+
 export async function findAllAnnouncements() {
   const { data, error } = await supabase
     .from('announcements')
