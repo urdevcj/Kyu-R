@@ -20,7 +20,7 @@ export function initSocket(server) {
     }
 
     try {
-      const decoded    = await admin.auth().verifyIdToken(token);
+      const decoded    = await admin.auth().verifyIdToken(token, true);
       socket.user      = decoded;
       socket.userId    = decoded.uid;
       next();
