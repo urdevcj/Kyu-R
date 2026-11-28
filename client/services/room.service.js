@@ -40,5 +40,5 @@ export function kickPlayer(roomId, playerId) {
   if (!roomId || !playerId) {
     throw new Error('A room ID and player ID are required.');
   }
-  emit(SocketEvents.KICK_PLAYER, { roomId, playerId });
+  emit(SocketEvents.KICK_PLAYER, { roomId, userId: playerId });
 }
