@@ -7,16 +7,32 @@ import { AppError }           from '../middleware/errorHandler.js';
 import { retryWrite }         from '../utils/retryWrite.js';
 
 export async function recoverActiveGames(io) {
-  const { data: sessions, error } = await supabase
-    .from('game_sessions')
-    .select('room_code, status')
-    .in('status', ['waiting', 'in_progress'])
-    .order('created_at', { ascending: true })
-    .limit(100);
+  const recoveryCutoff = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const [activeResult, startingResult] = await Promise.all([
+    supabase
+      .from('game_sessions')
+      .select('room_code, status')
+      .eq('status', 'in_progress')
+      .order('started_at', { ascending: true })
+      .limit(1000),
+    supabase
+      .from('game_sessions')
+      .select('room_code, status')
+      .eq('status', 'waiting')
+      .gte('created_at', recoveryCutoff)
+      .order('created_at', { ascending: false })
+      .limit(1000),
+  ]);
 
-  if (error) throw error;
+  if (activeResult.error) throw activeResult.error;
+  if (startingResult.error) throw startingResult.error;
 
-  for (const session of sessions ?? []) {
+  const sessionsByCode = new Map();
+  for (const session of [...(activeResult.data ?? []), ...(startingResult.data ?? [])]) {
+    sessionsByCode.set(session.room_code, session);
+  }
+
+  for (const session of sessionsByCode.values()) {
     const roomCode = session.room_code;
     let room;
 
