@@ -14,7 +14,6 @@ const answerChoiceSchema = z.object({
 }).strict();
 
 export const createQuestionSchema = z.object({
-  quizId:      z.string().uuid('Quiz ID must be a valid UUID.'),
   text:        z.string()
     .min(5,   'Question text must be at least 5 characters.')
     .max(300, 'Question text cannot exceed 300 characters.'),
