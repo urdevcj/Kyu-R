@@ -51,7 +51,7 @@ export async function updateAnnouncement(id, payload, userId) {
   if (payload.status !== undefined) {
     updates.status = payload.status;
     updates.published_at = payload.status === 'published'
-      ? (existing.published_at ?? new Date().toISOString())
+      ? (existing.status === 'published' ? existing.published_at : new Date().toISOString())
       : existing.published_at;
   }
   if (payload.isPinned !== undefined) updates.is_pinned = payload.isPinned;
