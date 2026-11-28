@@ -135,6 +135,7 @@ export async function createRoom(hostId, hostRoles, payload) {
 
   const roomState = {
     hostId,
+    ownerId: hostId,
     hostRole: highestRole,
     mode,
     isPublic,
@@ -171,7 +172,8 @@ export async function closeRoom(roomCode, hostId, hostRoles) {
   }
 
   const highestRole = room.hostRole ?? resolveHighestRole(hostRoles);
-  const hostingKey = `rooms:hosting:${hostId}`;
+  const ownerId = room.ownerId ?? hostId;
+  const hostingKey = `rooms:hosting:${ownerId}`;
   const currentRoomCode = await redis.get(hostingKey);
   const released = currentRoomCode === roomCode
     ? await redis.del(hostingKey)
@@ -189,7 +191,8 @@ export async function closeRoom(roomCode, hostId, hostRoles) {
 }
 
 export async function releaseRoomCapacity(roomCode, room) {
-  const hostingKey = `rooms:hosting:${room.hostId}`;
+  const ownerId = room.ownerId ?? room.hostId;
+  const hostingKey = `rooms:hosting:${ownerId}`;
   const currentRoomCode = await redis.get(hostingKey);
 
   if (currentRoomCode !== roomCode) return;
@@ -199,7 +202,7 @@ export async function releaseRoomCapacity(roomCode, room) {
 
   const hostRoles = room.hostRole
     ? [room.hostRole]
-    : await roleRepository.findRoleNamesByUserId(room.hostId);
+    : await roleRepository.findRoleNamesByUserId(ownerId);
   const highestRole = room.hostRole ?? resolveHighestRole(hostRoles);
 
   if (highestRole === Roles.STUDENT) {
