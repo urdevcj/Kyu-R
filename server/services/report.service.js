@@ -1,8 +1,16 @@
 import * as reportRepository from '../repositories/report.repository.js';
+import * as questionRepository from '../repositories/question.repository.js';
 import { AppError }          from '../middleware/errorHandler.js';
 
 export async function submitReport(reporterId, payload) {
   const { targetType, quizId, questionId, reason } = payload;
+
+  if (targetType === 'question') {
+    const question = await questionRepository.findQuestionById(questionId);
+    if (!question || question.quiz_id !== quizId) {
+      throw new AppError('The selected question does not belong to this quiz.', 404);
+    }
+  }
 
   const existing = targetType === 'question'
     ? await findExistingReport(reporterId, null, questionId)
@@ -12,13 +20,20 @@ export async function submitReport(reporterId, payload) {
     throw new AppError('You have already reported this content.', 409);
   }
 
-  return reportRepository.createReport({
-    reporter_id:  reporterId,
-    target_type:  targetType,
-    quiz_id:      quizId,
-    question_id:  questionId ?? null,
-    reason,
-  });
+  try {
+    return await reportRepository.createReport({
+      reporter_id:  reporterId,
+      target_type:  targetType,
+      quiz_id:      quizId,
+      question_id:  questionId ?? null,
+      reason,
+    });
+  } catch (error) {
+    if (error?.code === '23505') {
+      throw new AppError('You have already reported this content.', 409);
+    }
+    throw error;
+  }
 }
 
 export async function getPendingReports() {
