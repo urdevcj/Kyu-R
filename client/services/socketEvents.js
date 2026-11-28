@@ -19,6 +19,7 @@ export const SocketEvents = {
 
   // lobby — server emits
   LOBBY_STATE: "lobby:state",
+  LOBBY_SETTINGS_UPDATED: "lobby:settings_updated",
   LOBBY_PLAYER_READY: "lobby:player_ready",
 
   // game — client emits
