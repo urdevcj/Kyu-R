@@ -3,7 +3,9 @@
 create table if not exists game_session_questions (
   session_id  uuid not null references game_sessions(id) on delete cascade,
   question_id uuid not null references questions(id) on delete cascade,
-  primary key (session_id, question_id)
+  position    smallint not null check (position > 0),
+  primary key (session_id, question_id),
+  unique (session_id, position)
 );
 
 create index if not exists game_session_questions_question_id_idx
