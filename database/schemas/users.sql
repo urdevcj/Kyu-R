@@ -51,13 +51,6 @@ create policy "users_select_own"
   to authenticated
   using (auth.uid()::text = id);
 
--- Users can only update their own row.
-create policy "users_update_own"
-  on users
-  for update
-  to authenticated
-  using (auth.uid()::text = id)
-  with check (auth.uid()::text = id);
 
 -- Insert is handled server-side during registration, not by the client.
 -- No client-facing insert policy is defined.
