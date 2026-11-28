@@ -12,6 +12,7 @@ const useGameStore = create((set, get) => ({
   myAnswerSubmitted: false,
   myScore: 0,
   questionResult: null,
+  answerFeedback: null,
 
   setPhase: (phase) => set({ phase }),
 
@@ -26,6 +27,7 @@ const useGameStore = create((set, get) => ({
       myAnswer: null,
       myAnswerSubmitted: false,
       questionResult: null,
+      answerFeedback: null,
     }),
 
   submitAnswer: (choiceId) => {
@@ -35,6 +37,8 @@ const useGameStore = create((set, get) => ({
 
   setQuestionResult: (result) =>
     set({ phase: GAME_PHASE.RESULTS, questionResult: result }),
+
+  setAnswerFeedback: (feedback) => set({ answerFeedback: feedback }),
 
   setMyScore: (score) => set({ myScore: score }),
 
@@ -67,6 +71,7 @@ const useGameStore = create((set, get) => ({
       myAnswerSubmitted: false,
       myScore: 0,
       questionResult: null,
+      answerFeedback: null,
     }),
 }));
 
