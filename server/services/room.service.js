@@ -80,6 +80,16 @@ local room = cjson.decode(raw)
 if room.hostId ~= ARGV[1] then
   return cjson.encode({ ok = false, reason = 'host_changed' })
 end
+if room.status ~= 'waiting' then
+  if room.status ~= 'in_progress' then
+    return cjson.encode({ ok = false, reason = 'room_not_closable' })
+  end
+  for _, player in pairs(room.players or {}) do
+    if player.isConnected == true then
+      return cjson.encode({ ok = false, reason = 'connected_players_remain' })
+    end
+  end
+end
 local ownerId = room.ownerId or room.hostId
 if redis.call('GET', KEYS[2]) == ARGV[2] then
   redis.call('DEL', KEYS[2])
@@ -392,6 +402,12 @@ export async function closeRoom(roomCode, hostId, hostRoles) {
   const parsed = typeof result === 'string' ? JSON.parse(result) : result;
   if (!parsed.ok && parsed.reason === 'host_changed') {
     throw new AppError('Only the current room host can close this room.', 403);
+  }
+  if (!parsed.ok && parsed.reason === 'connected_players_remain') {
+    throw new AppError('The room still has connected players and cannot be closed.', 409);
+  }
+  if (!parsed.ok && parsed.reason === 'room_not_closable') {
+    throw new AppError('The room is already being finalized or has ended.', 409);
   }
   return parsed;
 }
