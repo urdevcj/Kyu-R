@@ -47,7 +47,14 @@ export async function changeUsername(userId, newUsername) {
     throw new AppError('Username is already taken.', 409);
   }
 
-  return normalizeUser(await userRepository.updateUser(userId, { username: newUsername }));
+  try {
+    return normalizeUser(await userRepository.updateUser(userId, { username: newUsername }));
+  } catch (error) {
+    if (error?.code === '23505') {
+      throw new AppError('Username is already taken.', 409);
+    }
+    throw error;
+  }
 }
 
 export async function getUserPublicProfile(userId) {
