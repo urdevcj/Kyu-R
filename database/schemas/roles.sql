@@ -1,8 +1,7 @@
 -- Roles reference table.
--- Stores the four exact role strings the platform recognizes.
+-- Stores the four standard platform roles plus the Panelist access role.
 -- Casing is enforced at the application layer (server/utils/roles.js).
--- New rows are never inserted at runtime — this is seeded once and treated
--- as a read-only lookup by all application code.
+-- New rows are seeded once and treated as a read-only lookup by application code.
 
 create table if not exists roles (
   id    smallint generated always as identity primary key,
@@ -22,6 +21,6 @@ create policy "roles_select_authenticated"
 -- No insert, update, or delete policies are defined.
 -- Application code never writes to this table after seeding.
 
-comment on table  roles      is 'Reference table for the four platform roles. Treated as read-only after initial seed.';
+comment on table  roles      is 'Reference table for the platform roles, including Panelist.';
 comment on column roles.id   is 'Internal surrogate key. Not used for role identity — use name instead.';
-comment on column roles.name is 'Exact role string: Developer, Researcher, Teacher, or Student. Casing is enforced.';
+comment on column roles.name is 'Exact role string: Developer, Researcher, Teacher, Student, or Panelist. Casing is enforced.';
