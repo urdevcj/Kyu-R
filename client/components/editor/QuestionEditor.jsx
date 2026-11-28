@@ -1,6 +1,6 @@
 import { DIFFICULTY_OPTIONS } from "@/utils/constants";
 import Textarea from "@/components/ui/Textarea";
-import Select from "@/components/ui/Select";
+import Selection from "@/components/ui/Selection";
 import Divider from "@/components/ui/Divider";
 import AnswerChoiceEditor from "@/components/editor/AnswerChoiceEditor";
 import ValidationFeedback from "@/components/question/ValidationFeedback";
@@ -47,15 +47,17 @@ export default function QuestionEditor({
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Select
+        <Selection
           id="question-difficulty"
           label="Difficulty"
           value={question.difficulty ?? ""}
-          onChange={(e) => handleField("difficulty", e.target.value)}
+          onChange={(value) => handleField("difficulty", value ?? "")}
           error={errors?.difficulty}
-          options={difficultyOptions}
+          options={difficultyOptions.filter((option) => option.value !== "")}
+          placeholder="Use quiz default"
           disabled={disabled}
           fullWidth
+          searchable={false}
         />
       </div>
 
