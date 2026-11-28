@@ -48,9 +48,12 @@ export function useGame(roomId) {
         setAnswerFeedback({ result: isCorrect ? 'correct' : 'incorrect', pointsEarned: points ?? 0 });
       }),
 
-      subscribe(SocketEvents.NORMAL_ANSWER_RESULT, ({ score, isCorrect, points }) => {
+      subscribe(SocketEvents.NORMAL_ANSWER_RESULT, ({ score, isCorrect, points, timedOut }) => {
         setMyScore(score);
-        setAnswerFeedback({ result: isCorrect ? 'correct' : 'incorrect', pointsEarned: points ?? 0 });
+        setAnswerFeedback({
+          result: timedOut ? 'timeout' : isCorrect ? 'correct' : 'incorrect',
+          pointsEarned: points ?? 0,
+        });
       }),
 
       subscribe(SocketEvents.LEADERBOARD_UPDATE, ({ rankings }) => {
