@@ -1,0 +1,29 @@
+# Supabase migration order
+
+These SQL files are source-controlled only. Merging or deploying the application does **not** execute them. Apply each required migration once in the Supabase SQL Editor, in the dependency order below, and confirm it completes before moving to the next file.
+
+## Required order
+
+1. `20261128_quiz_integrity.sql` — establishes the deferred question/choice position constraints used by atomic quiz writes and version restoration.
+2. `20261129_create_announcements.sql` — creates the announcement tables.
+3. `20261129_add_announcement_reactions_comments.sql` — adds hearts, comments, and their RPCs; requires the announcement tables.
+4. `20261129_atomic_admin_role_changes.sql` — installs the transactional role grant/revoke RPC and role invariants.
+5. `20261129_anonymize_deleted_accounts.sql` — installs the account-deletion anonymization RPC.
+6. `20261129_atomic_quiz_ownership_transfer.sql` — installs transactional quiz ownership transfer.
+7. `20261129_serialize_quiz_collaborator_cap.sql` — serializes the per-quiz collaborator limit.
+8. `20261129_atomic_room_caps.sql` — installs atomic room-cap settings updates.
+9. `20261129_fix_game_results_rls.sql` — replaces the recursive participant-read policy with a security-definer check.
+10. `20261129_idempotent_game_finalization.sql` — installs idempotent performance-record finalization.
+11. `20261129_track_game_session_questions.sql` — creates durable session-question ordering, the game-session creation RPC, and historical-content protections. The application now requires this migration to create new rooms.
+12. `20261129_atomic_quiz_version_save.sql` — installs consistent version snapshots.
+13. `20261129_atomic_quiz_version_restore.sql` — installs version restoration and calls the save RPC from step 12, so it must run after that migration.
+
+## Superseded migration
+
+`20261129_preserve_quiz_game_history.sql` is superseded by step 11, which replaces its deletion guard with the session-question-aware implementation. If it has not already been applied, skip it. If it was applied earlier, step 11 replaces its function and triggers.
+
+## After applying
+
+- Restart/redeploy the server after all migrations complete so PostgREST can refresh its schema cache and the application uses the new RPCs.
+- Do not manually run the SQL files repeatedly unless the file explicitly supports reapplication; most use `CREATE OR REPLACE` or `IF NOT EXISTS`, but that does not make every DDL operation universally repeatable.
+- Keep a record of which migrations were applied. The repository does not currently maintain an automated migration ledger.
