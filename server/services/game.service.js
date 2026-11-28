@@ -171,7 +171,9 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
     if (allFinished) {
       setTimeout(() => endGame(roomCode, io).catch(() => {}), 1400);
     } else {
-      playerSocket?.emit('normal:player_finished', { waitingForOthers: true });
+      setTimeout(() => {
+        playerSocket?.emit('normal:player_finished', { waitingForOthers: true });
+      }, 1400);
     }
   } else {
     setTimeout(() => {
