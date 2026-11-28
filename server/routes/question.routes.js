@@ -1,20 +1,21 @@
-import { Router }              from 'express';
+import { Router } from 'express';
 import * as questionController from '../controllers/question.controller.js';
-import { authenticate }        from '../middleware/authenticate.js';
-import { validateBody }        from '../middleware/validateBody.js';
-import { quizOwnership }       from '../middleware/quizOwnership.js';
+import { authenticate } from '../middleware/authenticate.js';
+import { validateBody } from '../middleware/validateBody.js';
+import { quizOwnership } from '../middleware/quizOwnership.js';
+import { quizReadAccess } from '../middleware/quizReadAccess.js';
 import {
   createQuestionSchema,
   updateQuestionSchema,
+  reorderQuestionsSchema,
 } from '../validators/question.schema.js';
 
-// Mounted at /api/quizzes/:quizId/questions via quiz.routes.js
-// mergeParams: true lets us read :quizId from the parent router.
 const router = Router({ mergeParams: true });
 
 router.get(
   '/',
   authenticate,
+  quizReadAccess,
   questionController.getQuestionsByQuizId
 );
 
@@ -26,9 +27,18 @@ router.post(
   questionController.createQuestion
 );
 
+router.patch(
+  '/reorder',
+  authenticate,
+  quizOwnership,
+  validateBody(reorderQuestionsSchema),
+  questionController.reorderQuestions
+);
+
 router.get(
   '/:questionId',
   authenticate,
+  quizReadAccess,
   questionController.getQuestionById
 );
 
