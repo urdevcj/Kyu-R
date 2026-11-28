@@ -242,7 +242,8 @@ export default function QuizEditorPage() {
         })),
       };
       const isDraft = String(activeQuestion.id).startsWith("draft-");
-      const { position, ...updatePayload } = payload;
+      const updatePayload = { ...payload };
+      delete updatePayload.position;
       const saved = isDraft
         ? await createQuestion(quiz.id, { quizId: quiz.id, ...payload })
         : await updateQuestion(quiz.id, activeQuestion.id, updatePayload);
