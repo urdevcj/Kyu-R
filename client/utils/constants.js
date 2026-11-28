@@ -52,6 +52,7 @@ export const GAME_PHASE = {
   STARTING: "starting",
   QUESTION: "question",
   RESULTS: "results",
+  WAITING: "waiting",
   FINISHED: "finished",
 };
 
