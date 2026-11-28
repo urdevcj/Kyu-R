@@ -1,6 +1,6 @@
 import supabase from '../../config/supabase.js';
 import * as roomService from '../../services/room.service.js';
-import { buildFinalRankings } from '../../services/scoring.service.js';
+import { buildPublicRankings } from '../../services/scoring.service.js';
 
 export function reconnectHandler(socket, io) {
   socket.on('room:reconnect', async (data = {}) => {
@@ -70,7 +70,7 @@ export function reconnectHandler(socket, io) {
         }
       }
 
-      const rankings = buildFinalRankings(updatedPlayers);
+      const rankings = buildPublicRankings(updatedPlayers);
 
       socket.emit('reconnect:state', {
         roomCode,
@@ -86,7 +86,15 @@ export function reconnectHandler(socket, io) {
         rankings,
         players: Object.entries(updatedPlayers).map(([userId, currentPlayer]) => ({
           id: userId,
-          ...currentPlayer,
+          userId,
+          username: currentPlayer.username ?? null,
+          displayName: currentPlayer.displayName ?? null,
+          avatarUrl: currentPlayer.avatarUrl ?? null,
+          score: currentPlayer.score ?? 0,
+          correctCount: currentPlayer.correctCount ?? 0,
+          incorrectCount: currentPlayer.incorrectCount ?? 0,
+          isConnected: currentPlayer.isConnected === true,
+          finishedAt: currentPlayer.finishedAt ?? null,
         })),
       });
 
