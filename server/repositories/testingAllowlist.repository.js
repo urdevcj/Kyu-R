@@ -26,14 +26,15 @@ export async function isUserAllowlisted(userId) {
 }
 
 export async function addToAllowlist(userId, grantedBy) {
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('testing_allowlist')
-    .insert({ user_id: userId, granted_by: grantedBy })
-    .select()
-    .single();
+    .upsert(
+      { user_id: userId, granted_by: grantedBy },
+      { onConflict: 'user_id', ignoreDuplicates: true }
+    );
 
   if (error) throw error;
-  return data;
+  return { user_id: userId };
 }
 
 export async function removeFromAllowlist(userId) {
