@@ -66,7 +66,6 @@ export function useRoom(roomId) {
 
     return () => {
       cleanups.forEach((cleanup) => cleanup());
-      clear();
     };
   }, [roomId]);
 
