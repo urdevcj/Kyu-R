@@ -18,6 +18,9 @@ import {
 
 
 const RESERVE_ROOM_CAPACITY_SCRIPT = `
+if redis.call('EXISTS', KEYS[3]) == 1 then
+  return cjson.encode({ ok = false, reason = 'room_code_taken' })
+end
 if redis.call('EXISTS', KEYS[1]) == 1 then
   return cjson.encode({ ok = false, reason = 'active_room' })
 end
@@ -31,6 +34,7 @@ if role == 'Student' or role == 'Teacher' then
   redis.call('INCR', KEYS[2])
 end
 redis.call('SET', KEYS[1], ARGV[2])
+redis.call('SET', KEYS[3], ARGV[4])
 return cjson.encode({ ok = true })
 `;
 
@@ -279,25 +283,21 @@ export async function createRoom(hostId, hostRoles, payload) {
 
   const reservation = await redis.eval(
     RESERVE_ROOM_CAPACITY_SCRIPT,
-    [`rooms:hosting:${hostId}`, countKey],
-    [highestRole, roomCode, String(cap)]
+    [`rooms:hosting:${hostId}`, countKey, `room:${roomCode}`],
+    [highestRole, roomCode, String(cap), JSON.stringify(roomState)]
   );
   const reservationResult = typeof reservation === 'string'
     ? JSON.parse(reservation)
     : reservation;
 
   if (!reservationResult.ok) {
+    if (reservationResult.reason === 'room_code_taken') {
+      throw new AppError('The generated room code was just taken. Please try creating the room again.', 409);
+    }
     if (reservationResult.reason === 'active_room') {
       throw new AppError('You already have an active room. End your current session before creating a new one.', 409);
     }
     throw new AppError('The room limit has been reached. Please try again later.', 429);
-  }
-
-  try {
-    await redis.set(`room:${roomCode}`, JSON.stringify(roomState));
-  } catch (error) {
-    await releaseRoomCapacity(roomCode, roomState).catch(() => {});
-    throw error;
   }
 
   return { id: roomCode, code: roomCode, roomCode, ...roomState };
