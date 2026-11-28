@@ -6,7 +6,7 @@ function getBaseUrl() {
   if (!configured) {
     throw new Error("Missing NEXT_PUBLIC_API_URL environment variable.");
   }
-  const normalized = configured.replace(/\\/+$/, "");
+  const normalized = configured.replace(/\/+$/, "");
   return normalized.endsWith("/api") ? normalized : `${normalized}/api`;
 }
 
