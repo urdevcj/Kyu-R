@@ -70,26 +70,9 @@ export async function revertToVersion(quizId, versionId, revertedBy) {
     throw new AppError('Version not found.', 404);
   }
 
-  // Save current state before overwriting it.
+  // Snapshot the current state first, then restore the selected version atomically.
   await saveVersion(quizId, revertedBy);
-
-  const { quiz, questions } = version.snapshot;
-
-  await quizRepository.updateQuiz(quizId, {
-    title:       quiz.title,
-    description: quiz.description,
-    difficulty:  quiz.difficulty,
-    subject_id:  quiz.subjectId,
-  });
-
-  for (const question of questions) {
-    await questionRepository.updateQuestion(question.id, {
-      text:        question.text,
-      explanation: question.explanation,
-      difficulty:  question.difficulty,
-      position:    question.position,
-    });
-  }
+  await versionHistoryRepository.restoreVersionSnapshot(quizId, version.snapshot);
 
   return quizRepository.findQuizById(quizId);
 }
