@@ -87,8 +87,11 @@ export async function updateQuestion(questionId, updates) {
   return data;
 }
 
-export async function deleteQuestion(questionId) {
-  const { error } = await supabase.from('questions').delete().eq('id', questionId);
+export async function deleteQuestion(quizId, questionId) {
+  const { error } = await supabase.rpc('delete_quiz_question', {
+    p_quiz_id: quizId,
+    p_question_id: questionId,
+  });
   if (error) throw error;
 }
 
