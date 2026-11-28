@@ -18,6 +18,13 @@ export async function getRoomState(req, res, next) {
   try {
     const roomCode = req.params.roomCode;
     const room = await roomService.getRoomState(roomCode);
+    const isMember = Boolean(room.players?.[req.user.uid]);
+    const isHost = room.ownerId === req.user.uid || room.hostId === req.user.uid;
+
+    if (!room.isPublic && !isMember && !isHost) {
+      return res.status(404).json({ message: 'Room not found.' });
+    }
+
     const roomPreview = {
       id: roomCode,
       code: roomCode,
