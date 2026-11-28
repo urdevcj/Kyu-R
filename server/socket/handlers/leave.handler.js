@@ -49,10 +49,10 @@ export function leaveHandler(socket, io) {
             message: 'The host left and no connected players remain.',
           });
           const roomSockets = await io.in(roomCode).fetchSockets();
-        for (const roomSocket of roomSockets) {
-          roomSocket.leave(roomCode);
-          roomSocket.roomCode = null;
-        }
+          for (const roomSocket of roomSockets) {
+            roomSocket.leave(roomCode);
+            roomSocket.roomCode = null;
+          }
           return;
         }
 
