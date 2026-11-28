@@ -6,6 +6,106 @@ import { getStartTime, isExpired } from '../utils/timer.js';
 import { AppError }           from '../middleware/errorHandler.js';
 import { retryWrite }         from '../utils/retryWrite.js';
 
+export async function recoverActiveGames(io) {
+  const { data: sessions, error } = await supabase
+    .from('game_sessions')
+    .select('room_code')
+    .eq('status', 'in_progress')
+    .order('started_at', { ascending: true })
+    .limit(100);
+
+  if (error) throw error;
+
+  for (const session of sessions ?? []) {
+    const roomCode = session.room_code;
+    let room;
+
+    try {
+      room = await roomService.getRoomState(roomCode);
+    } catch {
+      continue;
+    }
+
+    if (room.status === 'finishing') {
+      endGame(roomCode, io).catch(error => {
+        console.error(`[game-recovery] Failed to finalize ${roomCode}:`, error);
+      });
+      continue;
+    }
+
+    if (room.status !== 'in_progress') continue;
+
+    if (room.mode === 'normal') {
+      for (const [userId, player] of Object.entries(room.players ?? {})) {
+        if (player.finishedAt != null) continue;
+
+        if (player.currentQuestionId && player.startTime != null && player.durationMs != null) {
+          const remaining = Math.max(
+            0,
+            Number(player.startTime) + Number(player.durationMs) - Date.now()
+          );
+          setTimeout(() => {
+            expireNormalQuestion(
+              roomCode,
+              userId,
+              player.currentQuestionId,
+              player.startTime,
+              io
+            ).catch(error => {
+              console.error(`[game-recovery] Normal timer failed for ${roomCode}:`, error);
+            });
+          }, remaining);
+          continue;
+        }
+
+        let questionIds = player.questionIds;
+        if (!Array.isArray(questionIds) || questionIds.length === 0) {
+          questionIds = [...room.questionIds];
+          for (let index = questionIds.length - 1; index > 0; index--) {
+            const randomIndex = Math.floor(Math.random() * (index + 1));
+            [questionIds[index], questionIds[randomIndex]] = [questionIds[randomIndex], questionIds[index]];
+          }
+          await roomService.updateRoomPlayer(roomCode, userId, {
+            questionIds,
+            currentIndex: 0,
+          });
+        }
+
+        const nextIndex = Math.min(
+          (player.answeredQuestions ?? []).length,
+          questionIds.length
+        );
+        await sendNormalQuestion(roomCode, userId, nextIndex, io);
+      }
+      continue;
+    }
+
+    const questionIndex = room.currentIndex ?? 0;
+    if (questionIndex >= room.questionIds.length) {
+      endGame(roomCode, io).catch(error => {
+        console.error(`[game-recovery] Rush finalization failed for ${roomCode}:`, error);
+      });
+      continue;
+    }
+
+    if (room.startTime != null && room.durationMs != null) {
+      const remaining = Math.max(
+        0,
+        Number(room.startTime) + Number(room.durationMs) - Date.now()
+      );
+      setTimeout(() => {
+        endQuestion(roomCode, questionIndex, io).catch(error => {
+          console.error(`[game-recovery] Rush timer failed for ${roomCode}:`, error);
+        });
+      }, remaining);
+    } else {
+      startQuestion(roomCode, questionIndex, io).catch(error => {
+        console.error(`[game-recovery] Rush question failed for ${roomCode}:`, error);
+      });
+    }
+  }
+}
+
 export async function startGame(roomCode, hostId, io) {
   const startedAt = getStartTime();
   const startResult = await roomService.startRoomGame(roomCode, hostId, startedAt);
