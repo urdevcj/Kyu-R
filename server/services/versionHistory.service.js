@@ -72,7 +72,15 @@ export async function revertToVersion(quizId, versionId, revertedBy) {
 
   // Snapshot the current state first, then restore the selected version atomically.
   await saveVersion(quizId, revertedBy);
-  await versionHistoryRepository.restoreVersionSnapshot(quizId, version.snapshot);
+
+  try {
+    await versionHistoryRepository.restoreVersionSnapshot(quizId, version.snapshot);
+  } catch (error) {
+    if (error?.code === 'P0001') {
+      throw new AppError(error.message || 'This quiz version cannot be restored.', 409);
+    }
+    throw error;
+  }
 
   return quizRepository.findQuizById(quizId);
 }
