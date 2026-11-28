@@ -75,6 +75,18 @@ export async function reorderQuestions(quizId, questionIds) {
   return data ?? [];
 }
 
+export async function updateQuestion(questionId, updates) {
+  const { data, error } = await supabase
+    .from('questions')
+    .update(updates)
+    .eq('id', questionId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
 export async function deleteQuestion(questionId) {
   const { error } = await supabase.from('questions').delete().eq('id', questionId);
   if (error) throw error;
