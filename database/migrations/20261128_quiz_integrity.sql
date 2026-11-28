@@ -510,3 +510,5 @@ GRANT EXECUTE ON FUNCTION public.reorder_quiz_questions(UUID, UUID[]) TO service
 GRANT EXECUTE ON FUNCTION public.publish_quiz(UUID) TO service_role;
 GRANT EXECUTE ON FUNCTION public.delete_quiz_question(UUID, UUID) TO service_role;
 GRANT EXECUTE ON FUNCTION public.delete_quiz(UUID) TO service_role;
+
+NOTIFY pgrst, 'reload schema';
