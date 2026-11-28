@@ -21,3 +21,17 @@ This patch addresses the import/export and prerender problems found in the suppl
 
 ## Backend compatibility to verify
 The client now calls `/users/search`, `/admin/reports`, `/admin/reports/:reportId`, and `/quizzes/:quizId/reports`. Confirm that the Kyu-R server implements these endpoints and returns the shapes expected by the UI. Also keep the frontend player limit (2–100) aligned with server-side room validation.
+
+## Additional results-page fixes
+- Aligned `ScoreSummaryCard` props with its actual API (`correctCount` and `totalQuestions`).
+- Aligned `FinalLeaderboard` props with its actual API (`players` and `currentUserId`).
+- Passed the calculated incorrect-answer count to `SmartReviewPrompt` only when the result response provides the required correct/total counts.
+- Made room-results loading handle Next.js router readiness and invalid room IDs, and prevented state updates after the page unmounts.
+- Disabled replay when no quiz ID is available and corrected the replay request's host identifier to use Firebase's `user.uid`.
+
+## Additional results-page fixes
+- Aligned `ScoreSummaryCard` props with its actual API (`correctCount` and `totalQuestions`).
+- Aligned `FinalLeaderboard` props with its actual API (`players` and `currentUserId`).
+- Passed the calculated incorrect-answer count to `SmartReviewPrompt` only when correct and total counts are available.
+- Made room-results loading handle router readiness and invalid room IDs, and prevent state updates after unmount.
+- Disabled replay when no quiz ID is available and corrected the replay request to use Firebase `user.uid`.

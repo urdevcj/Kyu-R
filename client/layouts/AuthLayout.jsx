@@ -6,16 +6,16 @@ import { ROUTES } from "../utils/constants";
 
 export default function AuthLayout({ children }) {
   const router = useRouter();
-  const initialized = useAuthStore((state) => state.initialized);
-  const loading = useAuthStore((state) => state.loading);
-  const user = useAuthStore((state) => state.user);
+  const { initialized, loading, user } = useAuthStore();
 
   useEffect(() => {
-    if (!router.isReady || !initialized || loading || !user) return;
-    router.replace(ROUTES.DASHBOARD);
-  }, [router, router.isReady, initialized, loading, user]);
+    if (!initialized || loading) return;
+    if (user) router.replace(ROUTES.DASHBOARD);
+  }, [initialized, loading, user]);
 
-  if (!initialized || loading || user) return null;
+  if (!initialized || loading) return null;
+
+  if (user) return null;
 
   return <AuthLayoutComponent>{children}</AuthLayoutComponent>;
 }

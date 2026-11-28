@@ -1,5 +1,4 @@
 import { cn } from "@/utils/cn";
-import { SUBJECTS } from "@/utils/constants";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Divider from "@/components/ui/Divider";

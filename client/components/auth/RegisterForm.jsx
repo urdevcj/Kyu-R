@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
-import { useAuthStore } from "@/store/authStore";
+import Link from "next/link";
+import useAuthStore from "@/store/authStore";
 import { register } from "@/services/auth.service";
 import { ROUTES } from "@/utils/constants";
 import {
@@ -169,6 +170,15 @@ export default function RegisterForm() {
         </Button>
       </form>
 
+      <p className="text-center text-sm text-neutral-500 dark:text-neutral-400">
+        Already have an account?{" "}
+        <Link
+          href={ROUTES.LOGIN}
+          className="font-medium text-brand hover:underline focus-visible:outline-none focus-visible:underline"
+        >
+          Log in
+        </Link>
+      </p>
     </div>
   );
 }

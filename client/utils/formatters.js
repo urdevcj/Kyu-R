@@ -124,14 +124,47 @@ export function formatRelativeTime(date) {
   return `${years}y ago`;
 }
 
-export function formatDateTime(value) {
-  if (!value) return "Unknown";
 
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return "Unknown";
+export function formatCount(count) {
+  const value = Number(count);
+  if (count == null || !Number.isFinite(value)) return "0";
+  return value.toLocaleString("en-PH");
+}
 
-  return date.toLocaleString("en-PH", {
+export function formatRelativeTime(date) {
+  if (!date) return "Unknown";
+
+  const timestamp = new Date(date).getTime();
+  if (!Number.isFinite(timestamp)) return "Unknown";
+
+  const seconds = Math.floor((Date.now() - timestamp) / 1000);
+  if (seconds < 60) return "Just now";
+
+  const units = [
+    ["y", 365 * 24 * 60 * 60],
+    ["mo", 30 * 24 * 60 * 60],
+    ["d", 24 * 60 * 60],
+    ["h", 60 * 60],
+    ["m", 60],
+  ];
+
+  for (const [label, unitSeconds] of units) {
+    const amount = Math.floor(seconds / unitSeconds);
+    if (amount >= 1) return `${amount}${label} ago`;
+  }
+
+  return "Just now";
+}
+
+export function formatDateTime(date, options = {}) {
+  if (!date) return "Unknown";
+
+  const timestamp = new Date(date);
+  if (!Number.isFinite(timestamp.getTime())) return "Unknown";
+
+  return timestamp.toLocaleString("en-PH", {
     dateStyle: "medium",
     timeStyle: "short",
+    ...options,
   });
 }

@@ -1,43 +1,59 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import { FinalLeaderboard } from "../../../components/results/FinalLeaderboard";
-import { ScoreSummaryCard } from "../../../components/results/ScoreSummaryCard";
-import { SmartReviewPrompt } from "../../../components/results/SmartReviewPrompt";
-import { ReplayButton } from "../../../components/results/ReplayButton";
-import { Spinner } from "../../../components/ui/Spinner";
-import { useLeaderboardStore, useAuthStore } from "../../../store";
+import FinalLeaderboard from "../../../components/results/FinalLeaderboard";
+import ScoreSummaryCard from "../../../components/results/ScoreSummaryCard";
+import SmartReviewPrompt from "../../../components/results/SmartReviewPrompt";
+import ReplayButton from "../../../components/results/ReplayButton";
+import Spinner from "../../../components/ui/Spinner";
+import { useLeaderboardStore, useAuthStore, useUiStore } from "../../../store";
 import { getResultsByRoom } from "../../../services/result.service";
-import { useUiStore } from "../../../store";
 
 export default function ResultsPage() {
   const router = useRouter();
   const { roomId } = router.query;
-  const { finalRankings } = useLeaderboardStore();
-  const { user } = useAuthStore();
-  const { toast } = useUiStore();
+  const storedRankings = useLeaderboardStore((state) => state.finalRankings);
+  const finalRankings = Array.isArray(storedRankings) ? storedRankings : [];
+  const user = useAuthStore((state) => state.user);
+  const toast = useUiStore((state) => state.toast);
 
   const [result, setResult] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!roomId) return;
+    if (!router.isReady) return;
+    if (typeof roomId !== "string" || !roomId) {
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
 
     async function load() {
       setLoading(true);
       try {
         const data = await getResultsByRoom(roomId);
-        setResult(data);
+        if (!cancelled) setResult(data);
       } catch {
-        toast.error("Could not load session results.");
+        if (!cancelled) toast.error("Could not load session results.");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
 
     load();
-  }, [roomId]);
 
-  const myEntry = finalRankings.find((r) => r.userId === user?.uid) ?? null;
+    return () => {
+      cancelled = true;
+    };
+  }, [router.isReady, roomId, toast]);
+
+  const myEntry = finalRankings.find((entry) => entry?.userId === user?.uid) ?? null;
+  const correctCount = Number.isFinite(result?.myCorrect) ? result.myCorrect : null;
+  const totalQuestions = Number.isFinite(result?.totalQuestions) ? result.totalQuestions : null;
+  const incorrectCount =
+    correctCount !== null && totalQuestions !== null
+      ? Math.max(0, totalQuestions - correctCount)
+      : 0;
   const sessionId = result?.sessionId ?? null;
 
   if (loading) {
@@ -64,22 +80,26 @@ export default function ResultsPage() {
           <ScoreSummaryCard
             rank={myEntry.rank}
             score={myEntry.score}
-            correct={result?.myCorrect ?? 0}
-            total={result?.totalQuestions ?? 0}
+            correctCount={correctCount}
+            totalQuestions={totalQuestions}
+            totalPlayers={finalRankings.length}
           />
         )}
 
-        <FinalLeaderboard rankings={finalRankings} myUserId={user?.uid} />
+        <FinalLeaderboard players={finalRankings} currentUserId={user?.uid} />
 
         <div className="flex flex-col sm:flex-row gap-3">
-          {sessionId && (
+          {sessionId && incorrectCount > 0 && (
             <SmartReviewPrompt
               sessionId={sessionId}
+              incorrectCount={incorrectCount}
               className="flex-1"
             />
           )}
           <ReplayButton
             quizId={result?.quizId}
+            gameMode={result?.gameMode}
+            disabled={!result?.quizId || !user?.uid}
             className="flex-1"
           />
         </div>

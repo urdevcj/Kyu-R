@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
 import { createRoom } from "@/services/room.service";
-import { useAuthStore } from "@/store/authStore";
+import useAuthStore from "@/store/authStore";
 import { useToast } from "@/hooks/useToast";
 import { ROUTES } from "@/utils/constants";
 import { cn } from "@/utils/cn";
@@ -31,7 +31,7 @@ export default function ReplayButton({
   const [loading, setLoading] = useState(false);
 
   async function handleReplay() {
-    if (loading || disabled) return;
+    if (loading || disabled || !quizId || !user?.uid) return;
 
     setLoading(true);
     try {
@@ -40,7 +40,7 @@ export default function ReplayButton({
         gameMode,
         isPublic,
         playerLimit,
-        hostId: user.id,
+        hostId: user.uid,
       });
 
       router.push(ROUTES.ROOM_LOBBY(room.id));

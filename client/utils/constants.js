@@ -12,6 +12,12 @@ export const ROUTES = {
   PROFILE: "/profile",
   PROFILE_SETTINGS: "/profile/settings",
   PROFILE_HISTORY: "/profile/history",
+  HISTORY: "/profile/history",
+  FORGOT_PASSWORD: "/auth/forgot-password",
+  QUIZ_DETAIL: (quizId) => `/library/${quizId}`,
+  QUIZ_EDIT: (quizId) => `/create/${quizId}`,
+  REVIEW: (sessionId) => `/review/${sessionId}`,
+  ROOM_LOBBY: (roomId) => `/room/${roomId}/lobby`,
   PROFILE_SAVED: "/profile/saved",
   PERFORMANCE: "/performance",
   ADMIN: "/admin",
@@ -111,3 +117,27 @@ export const REPORT_REASONS = [
 ];
 
 export const PST_OFFSET_MS = 8 * 60 * 60 * 1000;
+
+export const DIFFICULTY_OPTIONS = Object.entries(DIFFICULTY_LABELS).map(
+  ([value, label]) => ({ value, label })
+);
+
+export const SORT_OPTIONS = [
+  { value: "popular", label: "Most popular" },
+  { value: "newest", label: "Newest" },
+  { value: "oldest", label: "Oldest" },
+];
+
+export const QUESTION_TIME_LIMITS = [
+  { value: 20, label: "20 seconds" },
+  { value: 30, label: "30 seconds" },
+  { value: 45, label: "45 seconds" },
+  { value: 60, label: "1 minute" },
+  { value: 90, label: "1 minute 30 seconds" },
+  { value: 120, label: "2 minutes" },
+  { value: 180, label: "3 minutes" },
+  { value: 300, label: "5 minutes" },
+];
+
+export const PLAYER_LIMIT_MIN = 2;
+export const PLAYER_LIMIT_MAX = 100;

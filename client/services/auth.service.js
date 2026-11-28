@@ -6,42 +6,32 @@ import {
   signInWithPopup,
   sendPasswordResetEmail,
   updateProfile,
-  deleteUser,
 } from "firebase/auth";
 import { auth } from "../config/firebase";
 import api from "./api";
 
-export async function register({ email, password, displayName, username }) {
+export async function registerWithEmail(email, password, displayName, username) {
   const credential = await createUserWithEmailAndPassword(auth, email, password);
-
-  try {
-    await updateProfile(credential.user, { displayName });
-    await api.post("/auth/register", {
-      email: credential.user.email,
-      displayName,
-      username,
-    });
-    return credential.user;
-  } catch (error) {
-    await deleteUser(credential.user).catch((cleanupError) => {
-      console.error("Failed to roll back incomplete Firebase registration:", cleanupError);
-    });
-    throw error;
-  }
+  await updateProfile(credential.user, { displayName });
+  await api.post("/auth/register", { displayName, username });
+  return credential.user;
 }
 
 export async function loginWithEmail(email, password) {
   const credential = await signInWithEmailAndPassword(auth, email, password);
+  await api.post("/auth/login");
   return credential.user;
 }
 
 export async function loginWithGoogle() {
   const provider = new GoogleAuthProvider();
   const credential = await signInWithPopup(auth, provider);
+  await api.post("/auth/login");
   return credential.user;
 }
 
 export async function logout() {
+  await api.post("/auth/logout");
   await signOut(auth);
 }
 
@@ -49,6 +39,6 @@ export async function resetPassword(email) {
   await sendPasswordResetEmail(auth, email);
 }
 
-export async function getMyAuthProfile() {
-  return api.get("/auth/me");
+export async function register({ email, password, displayName, username }) {
+  return registerWithEmail(email, password, displayName, username);
 }

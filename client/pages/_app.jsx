@@ -1,41 +1,33 @@
 import { useEffect } from "react";
+import { useRouter } from "next/router";
 import "../styles/globals.css";
 import "../styles/tokens.css";
 import "../styles/game.css";
 import { useAuth } from "../hooks/useAuth";
 import { useAdminStore, useAuthStore } from "../store";
-import MainLayout from "../layouts/MainLayout";
-import AuthLayout from "../layouts/AuthLayout";
-import GameLayout from "../layouts/GameLayout";
-import AdminLayout from "../layouts/AdminLayout";
-
-const EmptyLayout = ({ children }) => children;
 
 const LAYOUT_MAP = {
-  main: MainLayout,
-  auth: AuthLayout,
-  game: GameLayout,
-  admin: AdminLayout,
-  none: EmptyLayout,
+  main:  require("../layouts/MainLayout").default,
+  auth:  require("../layouts/AuthLayout").default,
+  game:  require("../layouts/GameLayout").default,
+  admin: require("../layouts/AdminLayout").default,
+  none:  ({ children }) => <>{children}</>,
 };
 
 export default function App({ Component, pageProps }) {
   useAuth();
 
-  const isAdmin = useAuthStore((state) => state.isAdmin);
-  const settingsLoaded = useAdminStore((state) => state.settingsLoaded);
-  const fetchSettings = useAdminStore((state) => state.fetchSettings);
+  const { isAdmin } = useAuthStore();
+  const { settingsLoaded, fetchSettings } = useAdminStore();
 
   useEffect(() => {
-    if (!isAdmin() || settingsLoaded) return;
-
-    fetchSettings().catch((error) => {
-      console.error("Failed to load admin settings:", error);
-    });
-  }, [isAdmin, settingsLoaded, fetchSettings]);
+    if (isAdmin() && !settingsLoaded) {
+      fetchSettings().catch(() => {});
+    }
+  }, [isAdmin()]);
 
   const layoutKey = Component.layout ?? "main";
-  const Layout = LAYOUT_MAP[layoutKey] ?? MainLayout;
+  const Layout = LAYOUT_MAP[layoutKey] ?? LAYOUT_MAP.main;
 
   return (
     <Layout>

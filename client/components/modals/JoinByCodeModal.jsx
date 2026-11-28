@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
-import { validateRoomCode } from "@/services/room.service";
+import { getRoomByCode } from "@/services/room.service";
 import { useToast } from "@/hooks/useToast";
 import { useModal } from "@/hooks/useModal";
 import { ROUTES } from "@/utils/constants";
@@ -44,7 +44,7 @@ export default function JoinByCodeModal() {
     setLoading(true);
 
     try {
-      const room = await validateRoomCode(code);
+      const room = await getRoomByCode(code);
       closeModal();
       router.push(ROUTES.ROOM_LOBBY(room.id));
     } catch (err) {

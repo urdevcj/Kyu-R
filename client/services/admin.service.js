@@ -72,3 +72,19 @@ export async function getRoomCapSettings() {
 export async function updateRoomCapSettings(data) {
   return api.patch("/admin/settings/room-caps", data);
 }
+
+export async function setFinalDefenseMode(enabled) {
+  return toggleFinalDefense(enabled);
+}
+
+export async function updateRoomCaps(data) {
+  return updateRoomCapSettings(data);
+}
+
+export async function addToAllowlist(userId) {
+  return addToTestingAllowlist(userId);
+}
+
+export async function removeFromAllowlist(userId) {
+  return removeFromTestingAllowlist(userId);
+}

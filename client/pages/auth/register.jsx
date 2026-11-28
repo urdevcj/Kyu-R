@@ -8,7 +8,9 @@ export default function RegisterPage() {
       <h2 className="font-display font-bold text-xl text-[var(--color-text)] mb-6">
         Create an account
       </h2>
+
       <RegisterForm />
+
       <p className="mt-6 text-center text-sm text-[var(--color-text-muted)]">
         Already have an account?{" "}
         <Link
