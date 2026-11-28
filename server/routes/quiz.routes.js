@@ -12,16 +12,19 @@ import {
 
 const router = Router();
 
-router.get(
-  '/',
-  authenticate,
-  quizController.getPublishedQuizzes
-);
+// Static paths MUST come before /:quizId — otherwise Express treats
+// "mine", "validate", etc. as a quizId and hits the wrong handler.
 
 router.get(
   '/mine',
   authenticate,
   quizController.getOwnQuizzes
+);
+
+router.get(
+  '/',
+  authenticate,
+  quizController.getPublishedQuizzes
 );
 
 router.get(

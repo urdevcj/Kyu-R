@@ -1,5 +1,5 @@
 import * as userRepository from '../repositories/user.repository.js';
-import { AppError } from '../middleware/errorHandler.js';
+import { AppError }        from '../middleware/errorHandler.js';
 
 export async function getProfile(userId) {
   const user = await userRepository.findUserById(userId);
@@ -52,4 +52,14 @@ export async function getUserPublicProfile(userId) {
     bio:         user.bio,
     createdAt:   user.created_at,
   };
+}
+
+export async function searchUsers(query) {
+  const users = await userRepository.searchUsersByUsername(query);
+  return users.map((u) => ({
+    id:          u.id,
+    username:    u.username,
+    displayName: u.display_name,
+    avatarUrl:   u.avatar_url,
+  }));
 }

@@ -1,10 +1,36 @@
-import { Router }                from 'express';
+import { Router }                 from 'express';
 import * as performanceController from '../controllers/performance.controller.js';
 import { authenticate }           from '../middleware/authenticate.js';
 import { authorize }              from '../middleware/authorize.js';
 import { Roles }                  from '../utils/roles.js';
 
 const router = Router();
+
+// All /me/* sub-routes before /me itself, and before any wildcard.
+
+router.get(
+  '/me/subjects',
+  authenticate,
+  performanceController.getSubjectAccuracy
+);
+
+router.get(
+  '/me/trend',
+  authenticate,
+  performanceController.getImprovementTrend
+);
+
+router.get(
+  '/me/weak-topics',
+  authenticate,
+  performanceController.getWeakTopics
+);
+
+router.get(
+  '/me/insights',
+  authenticate,
+  performanceController.getInsights
+);
 
 router.get(
   '/me',

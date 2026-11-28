@@ -8,6 +8,8 @@ import {
 
 const router = Router();
 
+// Static /me/* routes must come before /:userId to avoid collisions.
+
 router.get(
   '/me/roles',
   authenticate,
@@ -32,6 +34,14 @@ router.patch(
   authenticate,
   validateBody(updateProfileSchema),
   userController.changeUsername
+);
+
+// Search must come before /:userId — "search" would otherwise be
+// treated as a userId param and hit the profile lookup.
+router.get(
+  '/search',
+  authenticate,
+  userController.searchUsers
 );
 
 router.get(
