@@ -43,7 +43,7 @@ BEGIN
 
   IF cardinality(p_language_ids) <> (
     SELECT count(DISTINCT language_id)
-    FROM unnest(p_language_ids) AS language_id
+    FROM unnest(p_language_ids) AS selected(language_id)
   ) THEN
     RAISE EXCEPTION 'Duplicate language IDs are not allowed.';
   END IF;
@@ -238,16 +238,16 @@ BEGIN
 
   IF cardinality(p_question_ids) <> (
     SELECT count(DISTINCT question_id)
-    FROM unnest(p_question_ids) AS question_id
+    FROM unnest(p_question_ids) AS submitted(question_id)
   ) THEN
     RAISE EXCEPTION 'A question cannot appear more than once in the order.';
   END IF;
 
   IF EXISTS (
     SELECT 1
-    FROM unnest(p_question_ids) AS submitted_id
+    FROM unnest(p_question_ids) AS submitted(submitted_id)
     LEFT JOIN public.questions q
-      ON q.id = submitted_id
+      ON q.id = submitted.submitted_id
      AND q.quiz_id = p_quiz_id
     WHERE q.id IS NULL
   ) THEN
