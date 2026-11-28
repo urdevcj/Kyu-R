@@ -399,6 +399,27 @@ export async function createRoom(hostId, hostRoles, payload) {
     throw new AppError('The room limit has been reached. Please try again later.', 429);
   }
 
+  try {
+    const { error } = await supabase
+      .from('game_sessions')
+      .insert({
+        room_code: roomCode,
+        host_id: hostId,
+        quiz_id: roomState.quizId,
+        mode: roomState.mode,
+        status: 'waiting',
+        is_public: roomState.isPublic,
+        player_limit: roomState.playerLimit,
+        question_count: roomState.questionIds.length,
+      });
+
+    if (error) throw error;
+  } catch (error) {
+    await releaseRoomCapacity(roomCode, roomState);
+    await redis.del(`room:${roomCode}`);
+    throw error;
+  }
+
   return { id: roomCode, code: roomCode, roomCode, ...roomState };
 }
 
