@@ -16,8 +16,19 @@ export async function createRoom(req, res, next) {
 
 export async function getRoomState(req, res, next) {
   try {
-    const room = await roomService.getRoomState(req.params.roomCode);
-    res.status(200).json({ room });
+    const roomCode = req.params.roomCode;
+    const room = await roomService.getRoomState(roomCode);
+    const roomPreview = {
+      id: roomCode,
+      code: roomCode,
+      mode: room.mode,
+      isPublic: room.isPublic,
+      status: room.status,
+      playerLimit: room.playerLimit,
+      playerCount: Object.keys(room.players ?? {}).length,
+      hostId: room.hostId,
+    };
+    res.status(200).json({ room: roomPreview });
   } catch (error) {
     next(error);
   }
