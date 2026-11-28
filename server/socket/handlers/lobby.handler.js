@@ -69,11 +69,15 @@ export function lobbyHandler(socket, io) {
         });
       }
 
-      if (room.status === 'finishing') {
-        return socket.emit('room:error', { message: 'The game is already being finalized.' });
+      if (room.status !== 'waiting') {
+        return socket.emit('room:error', { message: 'Players can only be removed before the game starts.' });
       }
 
-      const { userId } = data;
+      const { userId } = data ?? {};
+
+      if (!userId || userId === socket.userId) {
+        return socket.emit('room:error', { message: 'You cannot remove yourself from the host controls.' });
+      }
 
       if (!room.players[userId]) {
         return socket.emit('room:error', { message: 'Player not found in this room.' });
