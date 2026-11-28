@@ -33,7 +33,9 @@ export const SocketEvents = {
   LEADERBOARD_UPDATE: "game:leaderboard_update",
   GAME_FINISHED: "game:finished",
 
-  // normal mode — server emits
+  // normal mode
+  NORMAL_SUBMIT_ANSWER: "normal:submit_answer",
+  NORMAL_ANSWER_RESULT: "normal:answer_result",
   NORMAL_NEXT_QUESTION: "normal:next_question",
   NORMAL_PLAYER_FINISHED: "normal:player_finished",
 
