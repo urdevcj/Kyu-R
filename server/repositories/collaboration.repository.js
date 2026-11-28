@@ -59,14 +59,12 @@ export async function removeCollaborator(quizId, userId) {
   if (error) throw error;
 }
 
-export async function transferOwnership(quizId, newOwnerId) {
-  const { data, error } = await supabase
-    .from('quizzes')
-    .update({ owner_id: newOwnerId })
-    .eq('id', quizId)
-    .select()
-    .single();
+export async function transferOwnership(quizId, currentOwnerId, newOwnerId) {
+  const { error } = await supabase.rpc('transfer_quiz_ownership', {
+    p_quiz_id: quizId,
+    p_current_owner_id: currentOwnerId,
+    p_new_owner_id: newOwnerId,
+  });
 
   if (error) throw error;
-  return data;
 }
