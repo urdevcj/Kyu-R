@@ -89,7 +89,7 @@ end
 
 local activeStartTime = player.startTime or room.startTime
 local activeDurationMs = player.durationMs or room.durationMs
-if expectedStartTime ~= '' and tostring(activeStartTime) ~= expectedStartTime then
+if expectedStartTime ~= '' and tonumber(activeStartTime) ~= tonumber(expectedStartTime) then
   return cjson.encode({ ok = false, reason = 'timer_changed' })
 end
 if expectedQuestionId ~= '' and activeStartTime and activeDurationMs
