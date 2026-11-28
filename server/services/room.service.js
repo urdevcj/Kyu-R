@@ -265,9 +265,20 @@ async function generateUniqueRoomCode() {
     if (attempts > 10) {
       throw new AppError('Failed to generate a unique room code. Please try again.', 500);
     }
-  } while (await redis.exists(`room:${code}`));
 
-  return code;
+    if (await redis.exists(`room:${code}`)) continue;
+
+    const { data: existingSession, error } = await supabase
+      .from('game_sessions')
+      .select('id')
+      .eq('room_code', code)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (existingSession) continue;
+
+    return code;
+  } while (true);
 }
 
 async function buildSmartRandomPool(subjectIds, questionCount) {
