@@ -11,12 +11,13 @@ AS $$
 DECLARE
   v_current JSONB;
   v_updated JSONB;
+  v_updated_at TIMESTAMPTZ;
 BEGIN
   IF p_caps IS NULL OR jsonb_typeof(p_caps) <> 'object'
      OR p_caps = '{}'::JSONB
      OR EXISTS (
        SELECT 1
-       FROM jsonb_object_keys(p_caps) AS setting_key
+       FROM jsonb_object_keys(p_caps) AS keys(setting_key)
        WHERE setting_key NOT IN ('student', 'teacher')
      ) THEN
     RAISE EXCEPTION 'Invalid room-cap update.';
@@ -51,12 +52,14 @@ BEGIN
 
   UPDATE public.admin_settings
   SET value = v_updated, updated_by = p_updated_by
-  WHERE key = 'room_caps';
+  WHERE key = 'room_caps'
+  RETURNING updated_at INTO v_updated_at;
 
   RETURN jsonb_build_object(
     'key', 'room_caps',
     'value', v_updated,
-    'updated_by', p_updated_by
+    'updated_by', p_updated_by,
+    'updated_at', v_updated_at
   );
 END;
 $$;
