@@ -45,9 +45,14 @@ BEGIN
     ELSIF p_role = 'Student' THEN
       DELETE FROM public.user_roles WHERE user_id = p_user_id AND role = 'Teacher';
     ELSIF p_role IN ('Researcher', 'Developer') THEN
-      INSERT INTO public.user_roles (user_id, role, granted_by)
-      VALUES (p_user_id, 'Student', p_granted_by)
-      ON CONFLICT (user_id, role) DO NOTHING;
+      IF NOT EXISTS (
+        SELECT 1 FROM public.user_roles
+        WHERE user_id = p_user_id AND role = 'Teacher'
+      ) THEN
+        INSERT INTO public.user_roles (user_id, role, granted_by)
+        VALUES (p_user_id, 'Student', p_granted_by)
+        ON CONFLICT (user_id, role) DO NOTHING;
+      END IF;
       IF p_role = 'Developer' THEN
         INSERT INTO public.user_roles (user_id, role, granted_by)
         VALUES (p_user_id, 'Researcher', p_granted_by)
