@@ -1,6 +1,6 @@
 import { DIFFICULTY_OPTIONS, SORT_OPTIONS } from "@/utils/constants";
 import { cn } from "@/utils/cn";
-import Select from "@/components/ui/Select";
+import Selection from "@/components/ui/Selection";
 import Button from "@/components/ui/Button";
 
 const RESET_ICON = (
@@ -67,33 +67,40 @@ export default function QuizFilters({
       aria-label="Filter quizzes"
       className={cn("flex flex-wrap items-end gap-3", className)}
     >
-      <Select
+      <Selection
         id="filter-subject"
         label="Subject"
         value={filters?.subject ?? ""}
-        onChange={(e) => handleChange("subject", e.target.value)}
-        options={subjectOptions}
+        onChange={(value) => handleChange("subject", String(value ?? ""))}
+        options={subjectOptions.filter((option) => option.value !== "")}
+        placeholder="All subjects"
         disabled={loading}
+        searchable
         className="w-full sm:w-48"
       />
 
-      <Select
+      <Selection
         id="filter-difficulty"
         label="Difficulty"
         value={filters?.difficulty ?? ""}
-        onChange={(e) => handleChange("difficulty", e.target.value)}
-        options={difficultyOptions}
+        onChange={(value) => handleChange("difficulty", value ?? "")}
+        options={difficultyOptions.filter((option) => option.value !== "")}
+        placeholder="All difficulties"
         disabled={loading}
+        searchable={false}
         className="w-full sm:w-40"
       />
 
-      <Select
+      <Selection
         id="filter-sort"
         label="Sort by"
         value={filters?.sort ?? DEFAULT_FILTERS.sort}
-        onChange={(e) => handleChange("sort", e.target.value)}
+        onChange={(value) => handleChange("sort", value)}
         options={sortOptions}
+        placeholder="Popular"
         disabled={loading}
+        searchable={false}
+        clearable={false}
         className="w-full sm:w-44"
       />
 
