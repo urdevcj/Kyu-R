@@ -29,14 +29,14 @@ language sql
 stable
 security definer
 set search_path = pg_catalog, public, pg_temp
-as $
+as $$
   select exists (
     select 1
     from public.game_results gr
     where gr.session_id = p_session_id
       and gr.user_id = auth.uid()::text
   );
-$;
+$$;
 
 revoke all on function public.is_current_user_session_participant(UUID)
 from PUBLIC, anon;
