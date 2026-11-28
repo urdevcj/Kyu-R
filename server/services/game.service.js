@@ -4,6 +4,7 @@ import * as scoringService    from './scoring.service.js';
 import * as resultService     from './result.service.js';
 import { getStartTime, isExpired } from '../utils/timer.js';
 import { AppError }           from '../middleware/errorHandler.js';
+import { retryWrite }         from '../utils/retryWrite.js';
 
 export async function startGame(roomCode, hostId, io) {
   const room = await roomService.getRoomState(roomCode);
@@ -376,9 +377,11 @@ export async function endGame(roomCode, io) {
   // Every write in saveGameResults is keyed by the stable session ID and is
   // safe to retry. Keep Redis room state until persistence and capacity release
   // have both succeeded so a later finalization attempt can recover.
-  await resultService.saveGameResults(roomCode, room);
-  await roomService.releaseRoomCapacity(roomCode, room);
-  await roomService.deleteRoomState(roomCode);
+  await retryWrite(async () => {
+    await resultService.saveGameResults(roomCode, room);
+    await roomService.releaseRoomCapacity(roomCode, room);
+    await roomService.deleteRoomState(roomCode);
+  });
 
   io.to(roomCode).emit('game:finished', {
     finalRankings: scoringService.buildFinalRankings(room.players),
