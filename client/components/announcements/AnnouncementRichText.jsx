@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 
 const ALLOWED_TAGS = new Set(['P', 'DIV', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H2', 'H3', 'A']);
-const BLOCK_TAGS = new Set(['P', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H2', 'H3']);
 
 export function sanitizeAnnouncementHtml(value = '') {
   if (typeof window === 'undefined' || !value) return '';
@@ -54,7 +53,6 @@ const TOOLS = [
 
 export function AnnouncementRichTextEditor({ value, onChange, maxLength = 10000 }) {
   const editorRef = useRef(null);
-  const selectionRef = useRef(null);
 
   useEffect(() => {
     if (!editorRef.current || document.activeElement === editorRef.current) return;
