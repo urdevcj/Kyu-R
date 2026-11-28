@@ -103,6 +103,32 @@ FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_change_user_role(TEXT, TEXT, TEXT, TEXT)
 TO service_role;
 
+-- Serialize Student/Teacher exclusion checks against every role insert.
+CREATE OR REPLACE FUNCTION public.enforce_student_teacher_exclusion()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  PERFORM 1 FROM public.users WHERE id = NEW.user_id FOR UPDATE;
+
+  IF NEW.role = 'Student' AND EXISTS (
+    SELECT 1 FROM public.user_roles
+    WHERE user_id = NEW.user_id AND role = 'Teacher'
+  ) THEN
+    RAISE EXCEPTION 'Cannot assign Student to an account that already holds Teacher.';
+  END IF;
+
+  IF NEW.role = 'Teacher' AND EXISTS (
+    SELECT 1 FROM public.user_roles
+    WHERE user_id = NEW.user_id AND role = 'Student'
+  ) THEN
+    RAISE EXCEPTION 'Cannot assign Teacher to an account that already holds Student.';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
 -- Role mutations must go through the authenticated server API and its
 -- transactional RPC. Do not expose direct role writes to Supabase clients.
 DROP POLICY IF EXISTS user_roles_insert_admin ON public.user_roles;
