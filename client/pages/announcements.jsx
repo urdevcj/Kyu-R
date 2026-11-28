@@ -136,7 +136,7 @@ export default function AnnouncementsPage() {
     setCommentLoading((current) => ({ ...current, [announcementId]: true }));
     try {
       const comments = await getAnnouncementComments(announcementId);
-      setCommentsByAnnouncement((current) => ({ ...current, [announcementId]: comments }));
+      setCommentsByAnnouncement((current) => ({\n        ...current,\n        [announcementId]: [...comments, ...(current[announcementId] ?? []).filter((item) => !comments.some((loaded) => loaded.id === item.id))],\n      }));
       setLoadedComments((current) => ({ ...current, [announcementId]: true }));
     } catch (requestError) {
       toast.error(requestError?.message || 'Could not load comments.');
