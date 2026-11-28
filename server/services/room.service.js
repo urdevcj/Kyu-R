@@ -2,6 +2,7 @@ import redis                   from '../config/redis.js';
 import supabase                from '../config/supabase.js';
 import * as questionRepository from '../repositories/question.repository.js';
 import * as adminRepository    from '../repositories/admin.repository.js';
+import * as roleRepository     from '../repositories/role.repository.js';
 import { generateRoomCode }    from '../utils/roomCode.js';
 import { resolveHighestRole }  from '../utils/roles.js';
 import { Roles }               from '../utils/roles.js';
@@ -134,6 +135,7 @@ export async function createRoom(hostId, hostRoles, payload) {
 
   const roomState = {
     hostId,
+    hostRole: highestRole,
     mode,
     isPublic,
     playerLimit:  playerLimit ?? DEFAULT_PLAYER_LIMIT,
@@ -168,10 +170,34 @@ export async function closeRoom(roomCode, hostId, hostRoles) {
     throw new AppError('Only the room host can close this room.', 403);
   }
 
-  const highestRole = resolveHighestRole(hostRoles);
+  const highestRole = room.hostRole ?? resolveHighestRole(hostRoles);
+  const hostingKey = `rooms:hosting:${hostId}`;
+  const released = await redis.del(hostingKey);
 
   await redis.del(`room:${roomCode}`);
-  await redis.del(`rooms:hosting:${hostId}`);
+
+  if (released && highestRole === Roles.STUDENT) {
+    await redis.decr('rooms:count:student');
+  }
+
+  if (released && highestRole === Roles.TEACHER) {
+    await redis.decr('rooms:count:teacher');
+  }
+}
+
+export async function releaseRoomCapacity(roomCode, room) {
+  const hostingKey = `rooms:hosting:${room.hostId}`;
+  const currentRoomCode = await redis.get(hostingKey);
+
+  if (currentRoomCode !== roomCode) return;
+
+  const released = await redis.del(hostingKey);
+  if (!released) return;
+
+  const hostRoles = room.hostRole
+    ? [room.hostRole]
+    : await roleRepository.findRoleNamesByUserId(room.hostId);
+  const highestRole = room.hostRole ?? resolveHighestRole(hostRoles);
 
   if (highestRole === Roles.STUDENT) {
     await redis.decr('rooms:count:student');
