@@ -34,11 +34,8 @@ create index game_sessions_quickjoin_idx
 
 alter table game_sessions enable row level security;
 
-create policy "game_sessions_select_authenticated"
-  on game_sessions
-  for select
-  to authenticated
-  using (true);
+-- Session details and room codes are served through the API, not directly
+-- to authenticated browser clients. No client SELECT policy is defined.
 
 -- host_id uses on delete restrict — a host account deletion should not
 -- silently wipe session history.
