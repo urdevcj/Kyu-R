@@ -107,7 +107,7 @@ TO service_role;
 CREATE OR REPLACE FUNCTION public.enforce_student_teacher_exclusion()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   PERFORM 1 FROM public.users WHERE id = NEW.user_id FOR UPDATE;
 
@@ -127,7 +127,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 -- Role mutations must go through the authenticated server API and its
 -- transactional RPC. Do not expose direct role writes to Supabase clients.
