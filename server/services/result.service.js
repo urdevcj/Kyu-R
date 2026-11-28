@@ -1,7 +1,6 @@
 import redis                  from '../config/redis.js';
 import supabase               from '../config/supabase.js';
 import * as resultRepository  from '../repositories/result.repository.js';
-import * as roomService       from './room.service.js';
 import { buildFinalRankings } from './scoring.service.js';
 import { retryWrite }         from '../utils/retryWrite.js';
 import { AppError }           from '../middleware/errorHandler.js';
