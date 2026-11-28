@@ -51,7 +51,8 @@ export async function getQuestionById(quizId, questionId) {
 }
 
 export async function createQuestion(quizId, data) {
-  return unwrapQuestion(await api.post(`/quizzes/${encodeURIComponent(quizId)}/questions`, toApiPayload(data)));
+  const { quizId: _payloadQuizId, ...payload } = toApiPayload(data);
+  return unwrapQuestion(await api.post(`/quizzes/${encodeURIComponent(quizId)}/questions`, payload));
 }
 
 export async function updateQuestion(quizId, questionId, data) {
