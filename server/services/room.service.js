@@ -73,6 +73,30 @@ redis.call('SET', KEYS[1], cjson.encode(room))
 return cjson.encode({ ok = true, room = room })
 `;
 
+const CLOSE_ROOM_SCRIPT = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
+local room = cjson.decode(raw)
+if room.hostId ~= ARGV[1] then
+  return cjson.encode({ ok = false, reason = 'host_changed' })
+end
+local ownerId = room.ownerId or room.hostId
+local hostKey = 'rooms:hosting:' .. ownerId
+if redis.call('GET', hostKey) == ARGV[2] then
+  redis.call('DEL', hostKey)
+  local role = room.hostRole or ARGV[3]
+  if role == 'Student' then
+    local count = tonumber(redis.call('GET', KEYS[2]) or '0')
+    if count > 0 then redis.call('DECR', KEYS[2]) end
+  elseif role == 'Teacher' then
+    local count = tonumber(redis.call('GET', KEYS[3]) or '0')
+    if count > 0 then redis.call('DECR', KEYS[3]) end
+  end
+end
+redis.call('DEL', KEYS[1])
+return cjson.encode({ ok = true, room = room })
+`;
+
 const RELEASE_ROOM_CAPACITY_SCRIPT = `
 if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
 redis.call('DEL', KEYS[1])
@@ -343,32 +367,22 @@ export async function createRoom(hostId, hostRoles, payload) {
 }
 
 export async function closeRoom(roomCode, hostId, hostRoles) {
-  const raw = await redis.get(`room:${roomCode}`);
-  if (!raw) return;
+  const fallbackRole = resolveHighestRole(hostRoles);
+  const result = await redis.eval(
+    CLOSE_ROOM_SCRIPT,
+    [
+      `room:${roomCode}`,
+      'rooms:count:student',
+      'rooms:count:teacher',
+    ],
+    [hostId, roomCode, fallbackRole]
+  );
 
-  const room = JSON.parse(raw);
-
-  if (room.hostId !== hostId) {
-    throw new AppError('Only the room host can close this room.', 403);
+  const parsed = typeof result === 'string' ? JSON.parse(result) : result;
+  if (!parsed.ok && parsed.reason === 'host_changed') {
+    throw new AppError('Only the current room host can close this room.', 403);
   }
-
-  const highestRole = room.hostRole ?? resolveHighestRole(hostRoles);
-  const ownerId = room.ownerId ?? hostId;
-  const hostingKey = `rooms:hosting:${ownerId}`;
-  const currentRoomCode = await redis.get(hostingKey);
-  const released = currentRoomCode === roomCode
-    ? await redis.del(hostingKey)
-    : 0;
-
-  await redis.del(`room:${roomCode}`);
-
-  if (released && highestRole === Roles.STUDENT) {
-    await redis.decr('rooms:count:student');
-  }
-
-  if (released && highestRole === Roles.TEACHER) {
-    await redis.decr('rooms:count:teacher');
-  }
+  return parsed;
 }
 
 export async function releaseRoomCapacity(roomCode, room) {
