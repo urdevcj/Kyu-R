@@ -1,5 +1,20 @@
 import * as questionService from '../services/question.service.js';
 
+function applyQuestionAnswerAccess(question, canViewAnswers) {
+  if (canViewAnswers || !question) return question;
+
+  return {
+    ...question,
+    answer_choices: (question.answer_choices ?? []).map(({ is_correct, ...choice }) => choice),
+  };
+}
+
+function applyQuestionListAnswerAccess(questions, canViewAnswers) {
+  return (questions ?? []).map(question =>
+    applyQuestionAnswerAccess(question, canViewAnswers)
+  );
+}
+
 export async function createQuestion(req, res, next) {
   try {
     const question = await questionService.createQuestion({ ...req.body, quizId: req.params.quizId });
@@ -12,7 +27,9 @@ export async function createQuestion(req, res, next) {
 export async function getQuestionsByQuizId(req, res, next) {
   try {
     const questions = await questionService.getQuestionsByQuizId(req.params.quizId);
-    res.status(200).json({ questions });
+    res.status(200).json({
+      questions: applyQuestionListAnswerAccess(questions, req.quizCanViewAnswers),
+    });
   } catch (error) {
     next(error);
   }
@@ -21,7 +38,9 @@ export async function getQuestionsByQuizId(req, res, next) {
 export async function getQuestionById(req, res, next) {
   try {
     const question = await questionService.getQuestionById(req.params.quizId, req.params.questionId);
-    res.status(200).json({ question });
+    res.status(200).json({
+      question: applyQuestionAnswerAccess(question, req.quizCanViewAnswers),
+    });
   } catch (error) {
     next(error);
   }
