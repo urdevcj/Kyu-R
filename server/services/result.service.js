@@ -62,7 +62,7 @@ export async function saveGameResults(roomCode, room) {
     await updatePerformanceRecords(rankings, room);
   });
 
-  await clearSessionFromRedis(roomCode, room.hostId);
+  await clearSessionFromRedis(roomCode);
 }
 
 async function createSessionRecord(roomCode, room) {
@@ -139,7 +139,6 @@ async function fetchQuestionSubjects(questionIds) {
   );
 }
 
-async function clearSessionFromRedis(roomCode, hostId) {
+async function clearSessionFromRedis(roomCode) {
   await redis.del(`room:${roomCode}`);
-  await redis.del(`rooms:hosting:${hostId}`);
 }
