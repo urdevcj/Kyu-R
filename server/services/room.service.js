@@ -81,16 +81,15 @@ if room.hostId ~= ARGV[1] then
   return cjson.encode({ ok = false, reason = 'host_changed' })
 end
 local ownerId = room.ownerId or room.hostId
-local hostKey = 'rooms:hosting:' .. ownerId
-if redis.call('GET', hostKey) == ARGV[2] then
-  redis.call('DEL', hostKey)
+if redis.call('GET', KEYS[2]) == ARGV[2] then
+  redis.call('DEL', KEYS[2])
   local role = room.hostRole or ARGV[3]
   if role == 'Student' then
-    local count = tonumber(redis.call('GET', KEYS[2]) or '0')
-    if count > 0 then redis.call('DECR', KEYS[2]) end
-  elseif role == 'Teacher' then
     local count = tonumber(redis.call('GET', KEYS[3]) or '0')
     if count > 0 then redis.call('DECR', KEYS[3]) end
+  elseif role == 'Teacher' then
+    local count = tonumber(redis.call('GET', KEYS[4]) or '0')
+    if count > 0 then redis.call('DECR', KEYS[4]) end
   end
 end
 redis.call('DEL', KEYS[1])
@@ -367,11 +366,17 @@ export async function createRoom(hostId, hostRoles, payload) {
 }
 
 export async function closeRoom(roomCode, hostId, hostRoles) {
-  const fallbackRole = resolveHighestRole(hostRoles);
+  const raw = await redis.get(`room:${roomCode}`);
+  if (!raw) return;
+
+  const room = JSON.parse(raw);
+  const ownerId = room.ownerId ?? room.hostId;
+  const fallbackRole = room.hostRole ?? resolveHighestRole(hostRoles);
   const result = await redis.eval(
     CLOSE_ROOM_SCRIPT,
     [
       `room:${roomCode}`,
+      `rooms:hosting:${ownerId}`,
       'rooms:count:student',
       'rooms:count:teacher',
     ],
