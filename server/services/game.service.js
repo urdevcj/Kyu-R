@@ -368,13 +368,17 @@ export async function submitAnswer(roomCode, userId, questionId, choiceId, io) {
 }
 
 export async function endGame(roomCode, io) {
-  const completion = await roomService.markRoomCompleted(roomCode);
+  const completion = await roomService.markRoomFinishing(roomCode);
   if (!completion.ok) return;
 
   const room = completion.room;
 
+  // Every write in saveGameResults is keyed by the stable session ID and is
+  // safe to retry. Keep Redis room state until persistence and capacity release
+  // have both succeeded so a later finalization attempt can recover.
   await resultService.saveGameResults(roomCode, room);
   await roomService.releaseRoomCapacity(roomCode, room);
+  await roomService.deleteRoomState(roomCode);
 
   io.to(roomCode).emit('game:finished', {
     finalRankings: scoringService.buildFinalRankings(room.players),
