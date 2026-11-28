@@ -5,6 +5,7 @@ function applyQuestionAnswerAccess(question, canViewAnswers) {
 
   return {
     ...question,
+    explanation: null,
     answer_choices: (question.answer_choices ?? []).map(({ is_correct, ...choice }) => choice),
   };
 }
