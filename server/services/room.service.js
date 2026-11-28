@@ -149,6 +149,12 @@ export async function closeRoom(roomCode, hostId, hostRoles) {
   const raw = await redis.get(`room:${roomCode}`);
   if (!raw) return;
 
+  const room = JSON.parse(raw);
+
+  if (room.hostId !== hostId) {
+    throw new AppError('Only the room host can close this room.', 403);
+  }
+
   const highestRole = resolveHighestRole(hostRoles);
 
   await redis.del(`room:${roomCode}`);
