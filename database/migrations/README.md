@@ -10,7 +10,7 @@ These SQL files are source-controlled only. Merging or deploying the application
 4. `20261129_atomic_admin_role_changes.sql` — installs the transactional role grant/revoke RPC and role invariants.
 5. `20261129_anonymize_deleted_accounts.sql` — installs the account-deletion anonymization RPC.
 6. `20261129_restrict_user_email_visibility.sql` — removes direct authenticated reads of other users' private email addresses; public profile fields remain available through the API.
-7. `20261129_protect_game_and_answer_data.sql` — removes direct browser reads of private room codes and published answer keys, and prevents direct report moderation-field spoofing.
+7. `20261129_protect_game_and_answer_data.sql` — removes direct browser reads of private room codes, published answer keys, and question explanations, and prevents direct report moderation-field spoofing.
 8. `20261129_server_only_table_writes.sql` — removes client-side write policies from protected application tables so validation, moderation, and atomic changes must pass through the server API.
 9. `20261129_atomic_quiz_ownership_transfer.sql` — installs transactional quiz ownership transfer.
 10. `20261129_serialize_quiz_collaborator_cap.sql` — serializes the per-quiz collaborator limit.
