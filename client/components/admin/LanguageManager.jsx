@@ -17,7 +17,7 @@ function LanguageRow({ language, onToggle, toggling }) {
         <p className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-50">{language.name}</p>
         <p className="text-xs text-[var(--color-text-muted)]">ID: {language.id}</p>
       </div>
-      <div className="flex shrink-0 items-center gap-3">
+      <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
         <Badge variant={language.isActive ? "success" : "default"} style="subtle" size="sm">
           {language.isActive ? "Active" : "Inactive"}
         </Badge>
@@ -70,12 +70,12 @@ export default function LanguageManager({ languages = [], loading = false, onLan
 
   return (
     <section className={cn("flex flex-col gap-5 rounded-2xl border border-[var(--color-border)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Languages</h2>
           <p className="text-xs text-neutral-500 dark:text-[var(--color-text-muted)]">Manage the languages quiz creators can assign to quizzes.</p>
         </div>
-        <Button type="button" size="sm" onClick={() => setShowForm((value) => !value)}>
+        <Button type="button" size="md" className="w-full sm:w-fit" onClick={() => setShowForm((value) => !value)}>
           {showForm ? "Cancel" : "Add language"}
         </Button>
       </div>
