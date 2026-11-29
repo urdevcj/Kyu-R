@@ -10,7 +10,7 @@ These SQL files are source-controlled only. Merging or deploying the application
 4. `20261129_add_announcement_reactions_comments.sql` — adds announcement reactions, comments, and their RPCs; requires the announcement tables.
 5. `20261129_add_announcement_comment_replies_likes.sql` — adds one-level threaded replies and per-comment likes; requires the announcement comments migration.
 6. `20261129_announcement_author_like_indicator.sql` — identifies when the announcement creator likes a comment or reply; requires the comment-reactions migration.
-8. `20261129_atomic_admin_role_changes.sql` — installs the transactional role grant/revoke RPC and role invariants.
+7. `20261129_atomic_admin_role_changes.sql` — installs the transactional role grant/revoke RPC and role invariants.
 8. `20261129_preserve_role_invariants.sql` — reapplies the role RPC with last-Developer protection, Developer/Researcher dependency checks, and automatic Student fallback if a role revocation would otherwise leave an account roleless.
 9. `20261129_anonymize_deleted_accounts.sql` — installs the account-deletion anonymization RPC and blocks deletion while the user still owns quizzes or holds the Developer role.
 10. `20261129_restrict_user_email_visibility.sql` — removes direct authenticated reads of other users' private email addresses; public profile fields remain available through the API.
