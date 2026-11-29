@@ -33,9 +33,9 @@ export default function AdminReportsPage() {
     try {
       await resolveReport(reportId, data);
       setReports((prev) => prev.filter((r) => r.id !== reportId));
-      toast.success("Report resolved.");
+      return true;
     } catch {
-      toast.error("Could not resolve report.");
+      return false;
     }
   }
 
@@ -43,9 +43,9 @@ export default function AdminReportsPage() {
     try {
       await resolveReport(reportId, "dismissed");
       setReports((prev) => prev.filter((r) => r.id !== reportId));
-      toast.success("Report dismissed.");
+      return true;
     } catch {
-      toast.error("Could not dismiss report.");
+      return false;
     }
   }
 
