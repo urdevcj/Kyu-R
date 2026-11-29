@@ -41,8 +41,8 @@ export default function QuizHistoryItem({ session, className }) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4 transition-colors",
-        "hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700",
+        "flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md",
+        "hover:border-fuchsia-200 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-fuchsia-900/60",
         className
       )}
     >
@@ -53,7 +53,7 @@ export default function QuizHistoryItem({ session, className }) {
             href={ROUTES.QUIZ_DETAIL(quizId)}
             className={cn(
               "truncate text-sm font-semibold text-neutral-900 dark:text-neutral-50",
-              "hover:text-brand dark:hover:text-brand/90 focus-visible:outline-none focus-visible:underline",
+              "hover:text-fuchsia-700 dark:hover:text-fuchsia-300 focus-visible:outline-none focus-visible:underline",
               "transition-colors"
             )}
           >
@@ -125,7 +125,7 @@ export default function QuizHistoryItem({ session, className }) {
             <Link
               href={ROUTES.REVIEW(id)}
               className={cn(
-                "text-xs font-medium text-brand transition-colors",
+                "text-xs font-semibold text-fuchsia-700 transition-colors dark:text-fuchsia-300",
                 "hover:text-brand/80 focus-visible:outline-none focus-visible:underline",
                 "dark:text-brand/90 dark:hover:text-brand/70"
               )}
