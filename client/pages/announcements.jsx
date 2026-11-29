@@ -178,7 +178,7 @@ export default function AnnouncementsPage() {
             type="button"
             onClick={loadAnnouncements}
             disabled={loading}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-4 text-sm font-semibold text-[var(--color-text)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-brand)]/40 hover:shadow-md disabled:opacity-50"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-4 text-sm font-semibold text-[var(--color-text)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-fuchsia-300/70 hover:shadow-md disabled:opacity-50"
           >
             <RefreshIcon />
             Refresh
@@ -186,15 +186,15 @@ export default function AnnouncementsPage() {
         }
       />
 
-      <div className="flex items-center gap-3 rounded-2xl border border-[var(--color-brand)]/15 bg-[var(--color-brand-light)]/60 px-4 py-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand)] text-white shadow-sm">
+      <div className="flex items-center gap-3 rounded-2xl border border-fuchsia-400/20 bg-gradient-to-r from-pink-500/10 via-fuchsia-500/8 to-violet-500/10 dark:from-pink-400/10 dark:via-fuchsia-400/10 dark:to-violet-400/10 px-4 py-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-sm">
           <AnnouncementIcon />
         </div>
         <div className="min-w-0">
           <p className="text-sm font-bold text-[var(--color-text)]">Your community bulletin</p>
           <p className="text-xs text-[var(--color-text-muted)]">Updates, reminders, and important news in one place.</p>
         </div>
-        <div className="ml-auto hidden text-xs font-semibold text-[var(--color-brand)] sm:block">KYU-R UPDATES</div>
+        <div className="ml-auto hidden text-xs font-semibold text-fuchsia-700 dark:text-fuchsia-300 sm:block">KYU-R UPDATES</div>
       </div>
 
       {loading ? (
@@ -218,7 +218,7 @@ export default function AnnouncementsPage() {
         </div>
       ) : announcements.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-6 py-16 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-brand-light)] text-[var(--color-brand)]"><AnnouncementIcon /></div>
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 dark:from-pink-400/15 dark:via-fuchsia-400/15 dark:to-violet-400/15 text-fuchsia-700 dark:text-fuchsia-300"><AnnouncementIcon /></div>
           <h2 className="mt-4 font-display text-lg font-bold text-[var(--color-text)]">You're all caught up</h2>
           <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--color-text-muted)]">When the Kyu-R team shares something new, you'll find it here.</p>
         </div>
@@ -233,17 +233,17 @@ export default function AnnouncementsPage() {
               <article
                 key={announcement.id}
                 style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
-                className="kyu-feed-enter group overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--color-brand)]/25 hover:shadow-[0_12px_34px_rgba(31,24,67,0.09)]"
+                className="kyu-feed-enter group overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-0.5 hover:border-fuchsia-300/50 dark:hover:border-fuchsia-400/25 hover:shadow-[0_12px_34px_rgba(31,24,67,0.09)]"
               >
                 <div className="p-4 sm:p-5">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 via-[var(--color-brand)] to-indigo-600 text-white shadow-md shadow-violet-500/20 ring-4 ring-[var(--color-brand-light)]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-white shadow-md shadow-violet-500/20 ring-4 ring-[var(--color-brand-light)]">
                       <AnnouncementIcon />
                     </div>
                     <div className="min-w-0 flex-1 pt-0.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-extrabold tracking-tight text-[var(--color-text)]">Kyu-R Team</span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-brand-light)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-brand)]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-fuchsia-700 dark:from-pink-400/15 dark:via-fuchsia-400/15 dark:to-violet-400/15 dark:text-fuchsia-300">
                           <VerifiedIcon /> Official
                         </span>
                         {announcement.isPinned && <Badge variant="warning">Pinned</Badge>}
@@ -300,7 +300,7 @@ export default function AnnouncementsPage() {
                     type="button"
                     onClick={() => toggleComments(announcement.id)}
                     aria-expanded={isCommentsOpen}
-                    className={`flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold transition-all duration-200 hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)] active:scale-[.97] ${isCommentsOpen ? 'bg-[var(--color-brand-light)] text-[var(--color-brand)]' : 'text-[var(--color-text-muted)]'}`}
+                    className={`flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold transition-all duration-200 hover:bg-fuchsia-500/10 hover:text-fuchsia-700 dark:hover:text-fuchsia-300 active:scale-[.97] ${isCommentsOpen ? 'bg-[var(--color-brand-light)] text-[var(--color-brand)]' : 'text-[var(--color-text-muted)]'}`}
                   >
                     <CommentIcon /> Comment
                   </button>
@@ -319,11 +319,11 @@ export default function AnnouncementsPage() {
                           maxLength={2000}
                           rows={2}
                           placeholder="Write something..."
-                          className="w-full resize-y rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-4 py-3 text-sm leading-6 text-[var(--color-text)] outline-none transition-all placeholder:text-[var(--color-text-subtle)] focus:border-[var(--color-brand)] focus:ring-4 focus:ring-[var(--color-brand)]/10"
+                          className="w-full resize-y rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-4 py-3 text-sm leading-6 text-[var(--color-text)] outline-none transition-all placeholder:text-[var(--color-text-subtle)] focus:border-fuchsia-500 focus:ring-4 focus:ring-fuchsia-500/10"
                         />
                         <div className="mt-2 flex items-center justify-between gap-3">
                           <span className="text-[11px] text-[var(--color-text-subtle)]">{(commentDrafts[announcement.id] ?? '').length.toLocaleString()} / 2,000</span>
-                          <button type="submit" disabled={Boolean(commentSubmitting[announcement.id]) || !(commentDrafts[announcement.id] ?? '').trim()} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-[var(--color-brand)] px-4 text-xs font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50">
+                          <button type="submit" disabled={Boolean(commentSubmitting[announcement.id]) || !(commentDrafts[announcement.id] ?? '').trim()} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-pink-500 via-fuchsia-600 to-violet-600 px-4 text-xs font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50">
                             {commentSubmitting[announcement.id] ? 'Posting…' : 'Post comment'} <SendIcon />
                           </button>
                         </div>
