@@ -64,10 +64,10 @@ const Switch = forwardRef(function Switch(
         <span
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute left-1/2 top-1/2 z-0 h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full",
+            "pointer-events-none absolute left-[-0.5rem] top-1/2 z-0 h-10 w-10 -translate-y-1/2 rounded-full",
             "bg-[var(--md-sys-color-on-surface)] opacity-0 transition-opacity duration-[var(--md-sys-motion-duration-short3)]",
             "peer-hover:opacity-[0.08] peer-focus-visible:opacity-[0.10] peer-active:opacity-[0.10]",
-            "peer-checked:bg-[var(--md-sys-color-primary)]",
+            "peer-checked:left-auto peer-checked:-right-1 peer-checked:bg-[var(--md-sys-color-primary)]",
             "peer-disabled:hidden"
           )}
         />
