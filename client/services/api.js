@@ -1,4 +1,5 @@
-import { auth, signOut } from "../config/firebase";
+import { auth } from "../config/firebase";
+import { signOut } from "firebase/auth";
 import { useAuthStore } from "../store";
 import { getDeviceId } from "./deviceIdentity.service";
 
