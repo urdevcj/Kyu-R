@@ -30,37 +30,8 @@ export async function changeRole(userId, role, action, grantedBy = null) {
   if (error) throw error;
 }
 
-export async function assignRole(userId, role, grantedBy) {
-  const { data, error } = await supabase
-    .from('user_roles')
-    .upsert(
-      { user_id: userId, role, granted_by: grantedBy },
-      { onConflict: 'user_id,role', ignoreDuplicates: true }
-    )
-    .select()
-    .maybeSingle();
-
-  if (error) throw error;
-  return data;
-}
-
-export async function revokeRole(userId, role) {
-  const { error } = await supabase
-    .from('user_roles')
-    .delete()
-    .eq('user_id', userId)
-    .eq('role', role);
-
-  if (error) throw error;
-}
-
-export async function revokeAllRoles(userId) {
-  const { error } = await supabase
-    .from('user_roles')
-    .delete()
-    .eq('user_id', userId);
-
-  if (error) throw error;
+export async function assignRole(userId, role, grantedBy = null) {
+  return changeRole(userId, role, 'grant', grantedBy);
 }
 
 export async function hasRole(userId, role) {
