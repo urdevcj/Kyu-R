@@ -40,7 +40,7 @@ export function reconnectHandler(socket, io) {
       const reconnectUpdate = await roomService.updateRoomPlayer(
         roomCode,
         socket.userId,
-        { isConnected: true, disconnectToken: null, socketId: socket.id },
+        { isConnected: true, disconnectToken: null, disconnectedAt: null, socketId: socket.id },
         { rejectIfForfeited: true }
       );
       if (!reconnectUpdate.ok) {
