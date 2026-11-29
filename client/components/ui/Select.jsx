@@ -84,7 +84,7 @@ const Select = forwardRef(function Select(
           }
           className={cn(
             // Base — full width to fill the wrapper div
-            "w-full appearance-none rounded-lg border bg-white font-normal outline-none",
+            "w-full appearance-none rounded-xl border border-neutral-200 bg-white font-normal outline-none shadow-sm shadow-neutral-900/[0.02]",
             // Extra right padding so text never slides under the chevron
             "pr-9",
             "transition-colors duration-150",
@@ -98,13 +98,13 @@ const Select = forwardRef(function Select(
               : "text-neutral-900 dark:text-neutral-100",
             // Default border + hover
             !hasError && [
-              "border-neutral-300 dark:border-neutral-700",
-              "hover:border-neutral-400 dark:hover:border-neutral-600",
+              "border-neutral-200 dark:border-neutral-700",
+              "hover:border-neutral-300 dark:hover:border-neutral-600",
             ],
             // Focus
             !hasError && [
-              "focus:border-brand focus:ring-2 focus:ring-brand/20",
-              "dark:focus:border-brand dark:focus:ring-brand/20",
+              "focus:border-brand focus:ring-2 focus:ring-fuchsia-500/15",
+              "dark:focus:border-brand dark:focus:ring-fuchsia-400/20",
             ],
             // Error
             hasError && [
