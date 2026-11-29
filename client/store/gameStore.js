@@ -37,6 +37,12 @@ const useGameStore = create((set, get) => ({
     set({ myAnswer: choiceId, myAnswerSubmitted: true });
   },
 
+  rejectAnswer: (questionId) => {
+    const state = get();
+    if (state.currentQuestion?.id !== questionId || !state.myAnswerSubmitted) return;
+    set({ myAnswer: null, myAnswerSubmitted: false });
+  },
+
   setQuestionResult: (result) =>
     set({ phase: GAME_PHASE.RESULTS, questionResult: result }),
 
