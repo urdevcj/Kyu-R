@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/useToast";
 import { cn } from "@/utils/cn";
 import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
+import DateTimePicker from "@/components/ui/DateTimePicker";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import Switch from "@/components/ui/Switch";
 import Select from "@/components/ui/Select";
@@ -54,16 +54,31 @@ export default function ScheduledAccessPanel({ settings, onSettingsUpdated, clas
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5", className)}>
-      <div>
-        <h3 className="text-sm font-semibold text-[var(--color-text)]">Scheduled access</h3>
-        <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-secondary)]">Restrict access to a time window in Philippine Standard Time.</p>
-      </div>
+      <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+        Restrict access to a daily time window in Philippine Standard Time (UTC+08:00).
+      </p>
       <div className="rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] px-4 py-3"><Switch label="Enable scheduled access" description="Apply the configured access window to the selected scope." checked={enabled} onChange={(event) => setEnabled(event.target.checked)} disabled={loading} /></div>
       {enabled && <>
         <Select label="Access scope" fullWidth value={scope} onChange={(event) => setScope(event.target.value)} disabled={loading} options={[{ value: "multiplayer", label: "Multiplayer only" }, { value: "platform_wide", label: "Entire platform" }]} />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Input id="scheduled-access-start" label="Start time (PHT)" type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} disabled={loading} fullWidth />
-          <Input id="scheduled-access-end" label="End time (PHT)" type="time" value={endTime} onChange={(event) => setEndTime(event.target.value)} disabled={loading} fullWidth />
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+          <DateTimePicker
+            id="scheduled-access-start"
+            mode="time"
+            timeLabel="Start time"
+            value={startTime}
+            onChange={setStartTime}
+            disabled={loading}
+            hint="Philippine Standard Time (UTC+08:00)."
+          />
+          <DateTimePicker
+            id="scheduled-access-end"
+            mode="time"
+            timeLabel="End time"
+            value={endTime}
+            onChange={setEndTime}
+            disabled={loading}
+            hint="Philippine Standard Time (UTC+08:00)."
+          />
         </div>
       </>}
       {error && <ErrorMessage variant="banner" message={error} />}
