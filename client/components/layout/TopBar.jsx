@@ -40,7 +40,7 @@ export default function TopBar({
 
   return (
     <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]/90 shadow-[0_1px_0_rgb(0_0_0/0.02)] backdrop-blur-xl safe-top">
-      <div className="mx-auto flex h-16 max-w-[1920px] items-center gap-3 px-[clamp(1rem,2.5vw,2.5rem)]">
+      <div className="mx-auto flex h-16 max-w-[1920px] items-center gap-2 px-3 sm:gap-3 sm:px-[clamp(1rem,2.5vw,2.5rem)]">
         <button
           ref={menuButtonRef}
           type="button"
@@ -78,7 +78,7 @@ export default function TopBar({
             <BellIcon />
           </TopBarLink>
           {!isProfileSection && (
-            <TopBarLink href={ROUTES.PROFILE} label="My profile" active={false}>
+            <TopBarLink className="hidden sm:flex" href={ROUTES.PROFILE} label="My profile" active={false}>
               <ProfileIcon />
             </TopBarLink>
           )}
@@ -111,7 +111,7 @@ export default function TopBar({
   );
 }
 
-function TopBarLink({ href, label, active, children }) {
+function TopBarLink({ href, label, active, children, className }) {
   return (
     <Link
       href={href}
@@ -119,7 +119,8 @@ function TopBarLink({ href, label, active, children }) {
       title={label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-11 w-11 items-center justify-center rounded-xl border shadow-sm transition-[transform,background-color,color,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
+        "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border shadow-sm transition-[transform,background-color,color,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
+        className,
         active
           ? "border-transparent bg-brand-gradient text-white shadow-md shadow-fuchsia-500/20"
           : "border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] hover:border-fuchsia-300/60 hover:bg-gradient-to-r hover:from-pink-500/10 hover:via-fuchsia-500/10 hover:to-violet-500/10 hover:text-fuchsia-700 dark:hover:text-fuchsia-300"
