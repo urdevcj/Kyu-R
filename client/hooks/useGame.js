@@ -44,18 +44,25 @@ export function useGame(roomId) {
         }
       ),
 
-      subscribe(SocketEvents.ANSWER_RECEIVED, ({ score, isCorrect, points }) => {
+      subscribe(SocketEvents.ANSWER_RECEIVED, ({ questionId, score, isCorrect, points }) => {
+        if (useGameStore.getState().currentQuestion?.id !== questionId) return;
         setMyScore(score);
-        setAnswerFeedback({ result: isCorrect ? 'correct' : 'incorrect', pointsEarned: points ?? 0 });
+        setAnswerFeedback({
+          questionId,
+          result: isCorrect ? 'correct' : 'incorrect',
+          pointsEarned: points ?? 0,
+        });
       }),
 
       subscribe(SocketEvents.NORMAL_PLAYER_FINISHED, () => {
         setWaitingForOthers();
       }),
 
-      subscribe(SocketEvents.NORMAL_ANSWER_RESULT, ({ score, isCorrect, points, timedOut }) => {
+      subscribe(SocketEvents.NORMAL_ANSWER_RESULT, ({ questionId, score, isCorrect, points, timedOut }) => {
+        if (useGameStore.getState().currentQuestion?.id !== questionId) return;
         setMyScore(score);
         setAnswerFeedback({
+          questionId,
           result: timedOut ? 'timeout' : isCorrect ? 'correct' : 'incorrect',
           pointsEarned: points ?? 0,
         });
