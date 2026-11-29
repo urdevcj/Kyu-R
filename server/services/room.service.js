@@ -55,9 +55,11 @@ local room = cjson.decode(raw)
 if room.hostId ~= ARGV[1] then
   return cjson.encode({ ok = false, reason = 'host_changed' })
 end
-if ARGV[2] ~= '' then
+if ARGV[2] ~= '' or ARGV[3] == '1' then
   local hostPlayer = room.players and room.players[ARGV[1]]
-  if not hostPlayer or hostPlayer.socketId ~= ARGV[2] then
+  if not hostPlayer
+    or (ARGV[2] ~= '' and hostPlayer.socketId ~= ARGV[2])
+    or (ARGV[3] == '1' and hostPlayer.isConnected == true) then
     return cjson.encode({ ok = false, reason = 'socket_changed' })
   end
 end
@@ -126,9 +128,11 @@ local room = cjson.decode(raw)
 if room.hostId ~= ARGV[1] then
   return cjson.encode({ ok = false, reason = 'host_changed' })
 end
-if ARGV[5] ~= '' then
+if ARGV[5] ~= '' or ARGV[6] == '1' then
   local hostPlayer = room.players and room.players[ARGV[1]]
-  if not hostPlayer or hostPlayer.socketId ~= ARGV[5] then
+  if not hostPlayer
+    or (ARGV[5] ~= '' and hostPlayer.socketId ~= ARGV[5])
+    or (ARGV[6] == '1' and hostPlayer.isConnected == true) then
     return cjson.encode({ ok = false, reason = 'socket_changed' })
   end
 end
@@ -278,6 +282,9 @@ end
 if ARGV[2] ~= '' and player.socketId ~= ARGV[2] then
   return cjson.encode({ ok = false, reason = 'socket_changed' })
 end
+if ARGV[5] == '1' and player.isConnected == true then
+  return cjson.encode({ ok = false, reason = 'socket_changed' })
+end
 room.players[userId] = nil
 redis.call('SET', KEYS[1], cjson.encode(room))
 return cjson.encode({ ok = true, room = room })
@@ -296,6 +303,9 @@ local now = tonumber(ARGV[3])
 local player = room.players and room.players[userId]
 if not player then
   return cjson.encode({ ok = false, reason = 'player_missing' })
+end
+if player.isConnected == true then
+  return cjson.encode({ ok = false, reason = 'socket_changed' })
 end
 if expectedSocketId ~= '' and player.socketId ~= expectedSocketId then
   return cjson.encode({ ok = false, reason = 'socket_changed' })
@@ -602,7 +612,7 @@ export async function createRoom(hostId, hostRoles, payload) {
   return { id: roomCode, code: roomCode, roomCode, ...roomState };
 }
 
-export async function closeRoom(roomCode, hostId, hostRoles, expectedSocketId = '') {
+export async function closeRoom(roomCode, hostId, hostRoles, expectedSocketId = '', requireDisconnected = false) {
   const raw = await redis.get(`room:${roomCode}`);
   if (!raw) {
     throw new AppError('Room not found or has already expired.', 404);
@@ -619,7 +629,7 @@ export async function closeRoom(roomCode, hostId, hostRoles, expectedSocketId = 
       'rooms:count:student',
       'rooms:count:teacher',
     ],
-    [hostId, roomCode, fallbackRole, '', expectedSocketId]
+    [hostId, roomCode, fallbackRole, '', expectedSocketId, requireDisconnected ? '1' : '0']
   );
 
   const parsed = typeof result === 'string' ? JSON.parse(result) : result;
@@ -748,11 +758,11 @@ export async function forfeitRoomPlayer(roomCode, userId, expectedSocketId = '')
   return parseRedisResult(result);
 }
 
-export async function removeRoomPlayer(roomCode, userId, expectedSocketId = '', actorHostId = '', actorSocketId = '') {
+export async function removeRoomPlayer(roomCode, userId, expectedSocketId = '', actorHostId = '', actorSocketId = '', requireDisconnected = false) {
   const result = await redis.eval(
     REMOVE_ROOM_PLAYER_SCRIPT,
     [`room:${roomCode}`],
-    [userId, expectedSocketId, actorHostId, actorSocketId]
+    [userId, expectedSocketId, actorHostId, actorSocketId, requireDisconnected ? '1' : '0']
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
@@ -810,11 +820,11 @@ export async function deleteRoomState(roomCode) {
 }
 
 
-export async function transferRoomHost(roomCode, currentHostId, expectedSocketId = '') {
+export async function transferRoomHost(roomCode, currentHostId, expectedSocketId = '', requireDisconnected = false) {
   const result = await redis.eval(
     TRANSFER_ROOM_HOST_SCRIPT,
     [`room:${roomCode}`],
-    [currentHostId, expectedSocketId]
+    [currentHostId, expectedSocketId, requireDisconnected ? '1' : '0']
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
