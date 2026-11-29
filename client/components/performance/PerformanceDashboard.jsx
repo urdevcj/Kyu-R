@@ -99,14 +99,14 @@ export default function PerformanceDashboard({
             detail="Subjects with recorded accuracy"
           />
           <OverviewMetric
-            label="Sessions tracked"
+            label="Weeks tracked"
             value={trend.length}
-            detail="Points in your accuracy history"
+            detail="Weekly accuracy records"
           />
           <OverviewMetric
-            label="Topics to review"
+            label="Subjects to review"
             value={weakTopics.length}
-            detail="Topics flagged for another look"
+            detail="Lowest-scoring subjects with enough answers"
           />
         </div>
       </section>
@@ -151,8 +151,8 @@ export default function PerformanceDashboard({
           <SectionHeading
             id="performance-review-heading"
             eyebrow="Next steps"
-            title="Topics to review"
-            description="Use these results to decide which topics deserve more practice."
+            title="Subjects to review"
+            description="Use your lowest-scoring subjects as a starting point for your next practice session."
           />
           <WeakTopicsPanel topics={weakTopics} />
         </section>
