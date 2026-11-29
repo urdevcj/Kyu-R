@@ -131,7 +131,7 @@ export default function AnswerChoiceEditor({
                   ? "border-correct/50 bg-correct/5 dark:border-correct/40 dark:bg-correct/5"
                   : inputError
                     ? "border-error/40 bg-error/[0.03] dark:border-error/30"
-                    : "border-neutral-200/90 bg-white shadow-[0_0.125rem_0.625rem_rgb(20_20_40/0.03)] hover:border-fuchsia-200 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-fuchsia-900/60"
+                    : "border-neutral-200/90 bg-white shadow-[0_0.125rem_0.625rem_rgb(20_20_40/0.03)] hover:border-[var(--color-brand)]/30 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-fuchsia-900/60"
               )}
             >
               <span
@@ -187,7 +187,7 @@ export default function AnswerChoiceEditor({
                   title={canRemove ? `Remove choice ${label}` : `At least ${minChoices} choices are required`}
                   className={cn(
                     "flex h-9 w-9 items-center justify-center rounded-lg text-neutral-400 transition-colors",
-                    "hover:bg-fuchsia-50 hover:text-fuchsia-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2 dark:hover:bg-fuchsia-950/30 dark:hover:text-fuchsia-300",
+                    "hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 dark:hover:bg-[var(--color-brand-light)] dark:hover:text-[var(--color-brand)]",
                     "dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200",
                     (disabled || !canRemove) && "cursor-not-allowed opacity-30"
                   )}
