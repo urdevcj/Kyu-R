@@ -4,56 +4,62 @@ import { ROUTES } from "../../utils/constants";
 
 export default function AuthLayout({ children, className }) {
   return (
-    <main className="relative min-h-screen min-h-[100dvh] bg-[var(--color-bg-subtle)] safe-top safe-bottom">
-      <div className="mx-auto grid min-h-screen min-h-[100dvh] w-full max-w-[100rem] grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(420px,0.95fr)]">
-        <section className="relative hidden min-h-full flex-col justify-between overflow-hidden bg-brand-gradient px-10 py-12 text-white lg:flex xl:px-16 xl:py-16">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full border-[56px] border-white/10" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-28 h-[28rem] w-[28rem] rounded-full border-[72px] border-white/10" />
-          <div aria-hidden="true" className="pointer-events-none absolute right-16 top-[38%] h-24 w-24 rotate-12 rounded-3xl border border-white/15 bg-white/5" />
-
-          <Link href={ROUTES.LOGIN} className="relative z-10 inline-flex w-fit items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--color-brand)]">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-lg font-black text-[var(--color-brand)] shadow-lg">K</span>
-            <span className="font-display text-2xl font-extrabold tracking-tight">Kyu-R</span>
+    <main className="min-h-screen min-h-[100dvh] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] safe-top safe-bottom">
+      <div className="mx-auto grid min-h-screen min-h-[100dvh] w-full max-w-[100rem] grid-cols-1 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+        <aside className="hidden min-h-full flex-col justify-between border-r border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-8 py-10 lg:flex xl:px-14 xl:py-12">
+          <Link
+            href={ROUTES.LOGIN}
+            aria-label="Kyu-R home"
+            className="inline-flex w-fit items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-4"
+          >
+            <span className="flex size-10 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary)] font-display text-lg font-extrabold text-[var(--md-sys-color-on-primary)]">
+              K
+            </span>
+            <span className="font-display text-xl font-bold tracking-tight">Kyu-R</span>
           </Link>
 
-          <div className="relative z-10 my-16 max-w-xl">
-            <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-white/70">Your learning space</p>
-            <h1 className="font-display text-4xl font-extrabold leading-[1.12] tracking-tight xl:text-5xl">
-              Learn smarter.
-              <br />
-              Play together.
-              <br />
-              Grow further.
-            </h1>
-            <p className="mt-6 max-w-md text-base leading-7 text-white/80 xl:text-lg">
-              Create quizzes, practice at your own pace, and challenge your friends on Kyu-R.
+          <div className="my-16 max-w-lg">
+            <p className="mb-4 text-sm font-semibold text-[var(--md-sys-color-primary)]">
+              Learn. Compete. Grow.
             </p>
-            <div className="mt-10 flex flex-wrap gap-2 text-xs font-semibold text-white/90">
-              <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2">Learn</span>
-              <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2">Compete</span>
-              <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2">Grow</span>
-            </div>
+            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-[var(--md-sys-color-on-surface)] xl:text-4xl">
+              Make every practice session count.
+            </h1>
+            <p className="mt-5 max-w-md text-base leading-7 text-[var(--md-sys-color-on-surface-variant)]">
+              Build quizzes, study at your own pace, and play learning games with your friends.
+            </p>
+            <div className="mt-8 h-px w-16 bg-[var(--md-sys-color-primary)]" />
           </div>
 
-          <p className="relative z-10 text-xs text-white/60">Kyu-R · Learn. Compete. Grow.</p>
-        </section>
+          <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+            Your Kyu-R account keeps your learning activity together.
+          </p>
+        </aside>
 
         <section className="flex min-w-0 flex-col items-center justify-center px-4 py-8 sm:px-8 sm:py-12 lg:px-10 xl:px-16">
-          <div className="mb-7 flex w-full max-w-md items-center justify-center gap-3 lg:hidden">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-gradient text-base font-black text-white shadow-md">K</span>
-            <span className="font-display text-2xl font-extrabold tracking-tight text-[var(--color-text)]">Kyu-R</span>
-          </div>
+          <Link
+            href={ROUTES.LOGIN}
+            aria-label="Kyu-R home"
+            className="mb-8 inline-flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-4 lg:hidden"
+          >
+            <span className="flex size-10 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary)] font-display text-lg font-extrabold text-[var(--md-sys-color-on-primary)]">
+              K
+            </span>
+            <span className="font-display text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+              Kyu-R
+            </span>
+          </Link>
 
           <div className="w-full max-w-md">
             <div
               className={cn(
-                "w-full min-w-0 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5 shadow-[0_1.125rem_3.75rem_rgb(31_24_67/0.09)] sm:rounded-3xl sm:p-8 lg:p-9",
+                "w-full min-w-0 rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] p-5 shadow-sm sm:p-8 lg:p-9",
                 className
               )}
             >
               {children}
             </div>
-            <p className="mt-6 px-2 text-center text-xs leading-5 text-[var(--color-text-subtle)]">
+            <p className="mt-6 px-2 text-center text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
               By continuing, you agree to use Kyu-R responsibly and respectfully.
             </p>
           </div>
