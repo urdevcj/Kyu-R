@@ -6,6 +6,8 @@ export function useQuizLibrary() {
   const [quizzes, setQuizzes] = useState([]);
   const [selectedQuiz, setSelectedQuiz] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [total, setTotal] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [filters, setFilters] = useState({
     subject: "",
@@ -19,26 +21,35 @@ export function useQuizLibrary() {
   const { toast } = useUiStore();
 
   const fetchQuizzes = useCallback(async (overrides = {}) => {
+    const params = { ...filters, ...overrides };
+    const requestedPage = Math.max(1, Number(params.page) || 1);
+    const appendResults = requestedPage > 1;
+
     setLoading(true);
+    setLoadingMore(appendResults);
+
     try {
-      const params = { ...filters, ...overrides };
       const data = await getPublishedQuizzes(params);
       const items = Array.isArray(data?.quizzes) ? data.quizzes : [];
-      const requestedPage = Number(overrides.page ?? filters.page) || 1;
-      setQuizzes((previous) => requestedPage === 1 ? items : [...previous, ...items]);
+
+      setQuizzes((previous) => appendResults ? [...previous, ...items] : items);
+      setTotal(Number.isFinite(Number(data?.total)) ? Number(data.total) : items.length);
       setHasMore(Boolean(data?.hasMore));
-      setFilters((previous) => ({ ...previous, ...overrides }));
+      setFilters((previous) => ({ ...previous, ...overrides, page: requestedPage }));
       return items;
     } catch (error) {
       toast?.error?.(error?.message || "Could not load quizzes.");
       return [];
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
   }, [filters, toast]);
 
   const fetchNextPage = useCallback(() => {
-    if (!loading && hasMore) fetchQuizzes({ page: filters.page + 1 });
+    if (!loading && hasMore) {
+      fetchQuizzes({ page: filters.page + 1 });
+    }
   }, [filters.page, fetchQuizzes, hasMore, loading]);
 
   const applyFilter = useCallback((key, value) => {
@@ -68,13 +79,22 @@ export function useQuizLibrary() {
   const clearSelectedQuiz = useCallback(() => setSelectedQuiz(null), []);
 
   const resetFilters = useCallback(() => {
-    fetchQuizzes({ subject: "", languageIds: [], difficulty: "", search: "", sort: "popular", page: 1 });
+    fetchQuizzes({
+      subject: "",
+      languageIds: [],
+      difficulty: "",
+      search: "",
+      sort: "popular",
+      page: 1,
+    });
   }, [fetchQuizzes]);
 
   return {
     quizzes,
     selectedQuiz,
     loading,
+    loadingMore,
+    total,
     hasMore,
     filters,
     fetchQuizzes,
