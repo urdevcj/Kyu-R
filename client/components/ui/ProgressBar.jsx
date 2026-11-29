@@ -17,7 +17,7 @@ const radiusStyles = {
 const variantStyles = {
   brand: {
     track: "bg-neutral-100 dark:bg-neutral-800",
-    fill:  "bg-brand",
+    fill:  "bg-brand-gradient",
   },
   success: {
     track: "bg-neutral-100 dark:bg-neutral-800",
@@ -47,7 +47,7 @@ const variantStyles = {
 // what percentage of the bar remains.
 const resolveAdaptiveFill = (value, max) => {
   const pct = max > 0 ? value / max : 0;
-  if (pct > 0.5) return "bg-brand";
+  if (pct > 0.5) return "bg-brand-gradient";
   if (pct > 0.25) return "bg-amber-500 dark:bg-amber-400";
   return "bg-red-500 dark:bg-red-400";
 };
