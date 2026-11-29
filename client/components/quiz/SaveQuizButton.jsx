@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import useAuthStore from "@/store/authStore";
 import { saveQuiz, unsaveQuiz } from "@/services/user.service";
 import { useToast } from "@/hooks/useToast";
@@ -11,25 +11,25 @@ export default function SaveQuizButton({ quizId, isSaved: initialIsSaved, classN
   const [saved, setSaved] = useState(initialIsSaved ?? false);
   const [loading, setLoading] = useState(false);
 
-  // Not rendered for guests — no account to save to.
+  useEffect(() => {
+    setSaved(initialIsSaved ?? false);
+  }, [quizId, initialIsSaved]);
+
   if (!user) return null;
 
   async function handleToggle(e) {
-    // Prevent the card's Link from triggering when this button is clicked.
     e.preventDefault();
     e.stopPropagation();
 
-    if (loading) return;
+    if (loading || !quizId) return;
     setLoading(true);
 
-    // Optimistic update so the UI responds instantly.
     const next = !saved;
     setSaved(next);
 
     try {
       await (next ? saveQuiz(quizId) : unsaveQuiz(quizId));
     } catch {
-      // Revert on failure and let the user know.
       setSaved(!next);
       addToast({
         variant: "error",
@@ -46,7 +46,7 @@ export default function SaveQuizButton({ quizId, isSaved: initialIsSaved, classN
     <button
       type="button"
       onClick={handleToggle}
-      disabled={loading}
+      disabled={loading || !quizId}
       aria-label={saved ? "Unsave quiz" : "Save quiz"}
       aria-pressed={saved}
       className={cn(
@@ -59,19 +59,8 @@ export default function SaveQuizButton({ quizId, isSaved: initialIsSaved, classN
         className
       )}
     >
-      <svg
-        viewBox="0 0 20 20"
-        className="h-4 w-4"
-        fill={saved ? "currentColor" : "none"}
-        stroke="currentColor"
-        strokeWidth={1.5}
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M17 3H3a1 1 0 0 0-1 1v13.586a.5.5 0 0 0 .854.353L10 11l7.146 6.939A.5.5 0 0 0 18 17.586V4a1 1 0 0 0-1-1z"
-        />
+      <svg viewBox="0 0 20 20" className="h-4 w-4" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M17 3H3a1 1 0 0 0-1 1v13.586a.5.5 0 0 0 .854.353L10 11l7.146 6.939A.5.5 0 0 0 18 17.586V4a1 1 0 0 0-1-1z" />
       </svg>
     </button>
   );
