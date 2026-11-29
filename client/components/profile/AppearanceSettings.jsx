@@ -59,7 +59,7 @@ export default function AppearanceSettings() {
     <section className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] shadow-sm">
       <div className="border-b border-[var(--color-border)] p-4 sm:p-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-light)] text-[var(--color-brand)]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 text-fuchsia-700 dark:from-pink-400/15 dark:via-fuchsia-400/15 dark:to-violet-400/15 dark:text-fuchsia-300">
             <AppearanceIcon />
           </div>
           <div>
@@ -80,7 +80,7 @@ export default function AppearanceSettings() {
             value={preferences.theme}
             disabled={!ready}
             onChange={(event) => updatePreferences({ theme: event.target.value })}
-            className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-3 text-sm font-medium text-[var(--color-text)] outline-none transition focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15 sm:w-44"
+            className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-3 text-sm font-medium text-[var(--color-text)] outline-none transition focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/15 sm:w-44"
           >
             <option value="system">System default</option>
             <option value="light">Light</option>
@@ -100,7 +100,7 @@ export default function AppearanceSettings() {
             aria-label="Reduce motion"
             disabled={!ready}
             onClick={() => updatePreferences({ reducedMotion: !preferences.reducedMotion })}
-            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 disabled:opacity-50 ${preferences.reducedMotion ? "bg-[var(--color-brand)]" : "bg-[var(--color-border-strong)]"}`}
+            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2 disabled:opacity-50 ${preferences.reducedMotion ? "bg-gradient-to-r from-pink-500 via-fuchsia-600 to-violet-600" : "bg-[var(--color-border-strong)]"}`}
           >
             <span className={`h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${preferences.reducedMotion ? "translate-x-6" : "translate-x-1"}`} />
           </button>
