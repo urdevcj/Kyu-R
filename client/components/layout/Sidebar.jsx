@@ -42,10 +42,10 @@ export default function Sidebar({
           href={href}
           aria-current={active ? "page" : undefined}
           aria-label={label}
-          title={isDesktopNav && isCollapsed ? label : undefined}
+          data-tooltip={isDesktopNav && isCollapsed ? label : undefined}
           onClick={onNavigate}
           className={cn(
-            "group relative flex items-center gap-3 min-h-12 rounded-full px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow,gap] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] md:hover:translate-x-0",
+            "kyu-sidebar-link group relative flex items-center gap-3 min-h-12 rounded-full px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow,gap] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] md:hover:translate-x-0",
             isCollapsed ? "md:justify-center md:gap-0 md:px-2.5" : "",
             active
               ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
@@ -80,7 +80,7 @@ export default function Sidebar({
       inert={!isDesktopNav && !isMobileOpen ? "" : undefined}
       tabIndex={-1}
       className={cn(
-        "fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] pt-[env(safe-area-inset-top)] shadow-2xl transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:z-[var(--z-sticky)] md:shadow-none md:translate-x-0",
+        "fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] pt-[env(safe-area-inset-top)] shadow-2xl transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:z-[var(--z-sticky)] md:shadow-none md:translate-x-0",
         isMobileOpen ? "translate-x-0" : "-translate-x-full",
         isCollapsed ? "md:w-[4.75rem]" : "md:w-[var(--sidebar-width)]"
       )}
@@ -116,7 +116,7 @@ export default function Sidebar({
           type="button"
           onClick={onClose}
           aria-label="Close navigation"
-          className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] md:hidden"
+          className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] md:hidden"
         >
           <CloseIcon />
         </button>
@@ -202,7 +202,7 @@ function MenuIcon() {
 
 function CloseIcon() {
   return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
       <path d="m6 6 12 12M18 6 6 18" />
     </svg>
   );
