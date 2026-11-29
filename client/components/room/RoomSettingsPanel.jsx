@@ -30,18 +30,18 @@ function SettingRow({ label, value, description, badge }) {
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
+        <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-on-surface-variant)]">
           {label}
         </span>
         {description && (
-          <span className="mt-1 block max-w-[13.75rem] text-xs leading-relaxed text-[var(--color-text-muted)]">
+          <span className="mt-1 block max-w-[13.75rem] text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
             {description}
           </span>
         )}
       </div>
       <div className="shrink-0 text-right">
         {badge ?? (
-          <span className="text-sm font-semibold text-[var(--color-text)]">
+          <span className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
             {value}
           </span>
         )}
@@ -59,18 +59,18 @@ export default function RoomSettingsPanel({ room, className }) {
     <section
       aria-labelledby="room-settings-title"
       className={cn(
-        "relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_0.5rem_1.625rem_rgb(20_20_40/0.045)] sm:p-5",
+        "relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-[0_0.5rem_1.625rem_rgb(20_20_40/0.045)] sm:p-5",
         className
       )}
     >
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">Session overview</p>
-        <h2 id="room-settings-title" className="mt-1 font-display text-lg font-bold text-[var(--color-text)]">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Session overview</p>
+        <h2 id="room-settings-title" className="mt-1 font-display text-lg font-bold text-[var(--md-sys-color-on-surface)]">
           Room details
         </h2>
       </div>
 
-      <div className="flex min-w-0 flex-col divide-y divide-[var(--color-border)]">
+      <div className="flex min-w-0 flex-col divide-y divide-[var(--md-sys-color-outline-variant)]">
         {quizTitle && (
           <div className="pb-4">
             <SettingRow label="Selected quiz" value={quizTitle} />
