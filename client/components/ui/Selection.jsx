@@ -92,8 +92,7 @@ export default function Selection({
     };
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
-        setOpen(false);
-        setQuery("");
+        close();
       }
     };
     document.addEventListener("pointerdown", handlePointerDown);
