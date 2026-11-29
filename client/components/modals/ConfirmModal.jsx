@@ -85,11 +85,12 @@ export default function ConfirmModal() {
           </p>
         )}
 
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            size="md"
+            className="w-full sm:w-fit"
             onClick={closeModal}
             disabled={loading}
           >
@@ -99,7 +100,8 @@ export default function ConfirmModal() {
           <Button
             type="button"
             variant={variantConfig.confirm}
-            size="sm"
+            size="md"
+            className="w-full sm:w-fit"
             onClick={handleConfirm}
             loading={loading}
             disabled={loading}
