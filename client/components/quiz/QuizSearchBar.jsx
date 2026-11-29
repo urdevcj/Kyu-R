@@ -52,7 +52,7 @@ export default function QuizSearchBar({
   return (
     <div role="search" className={cn("relative flex min-w-0 items-center", className)}>
       <label htmlFor="quiz-library-search" className="sr-only">Search community quizzes</label>
-      <span className="pointer-events-none absolute left-3.5 text-[var(--color-text-subtle)]">
+      <span className="pointer-events-none absolute left-3.5 text-[var(--md-sys-color-on-surface-variant)]">
         {SEARCH_ICON}
       </span>
       <input
