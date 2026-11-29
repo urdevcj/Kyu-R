@@ -51,7 +51,7 @@ export default function AdminReportsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader
         title="Reports"
         description="Review and act on community-submitted reports."
@@ -63,10 +63,10 @@ export default function AdminReportsPage() {
             key={status}
             onClick={() => setFilter(status)}
             aria-pressed={filter === status}
-            className={`shrink-0 rounded-xl px-4 py-2 text-sm font-semibold capitalize transition-all touch-target ${
+            className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/30 ${
               filter === status
-                ? "bg-gradient-to-r from-pink-500 via-fuchsia-600 to-violet-600 text-white shadow-sm shadow-fuchsia-500/20"
-                : "border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] hover:border-fuchsia-300 hover:bg-fuchsia-500/5 hover:text-[var(--color-text)] dark:hover:border-fuchsia-400/30"
+                ? "bg-[var(--color-brand)] text-white"
+                : "border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
             }`}
           >
             {status}
