@@ -86,8 +86,9 @@ export default function SubjectManager({
   async function handleToggle(subjectId, currentlyActive) {
     setToggling(subjectId);
     try {
-      await toggleSubjectActive(subjectId, !currentlyActive);
-      onSubjectToggled(subjectId, !currentlyActive);
+      const updated = await toggleSubjectActive(subjectId, !currentlyActive);
+      if (!updated?.id) throw new Error("The subject update returned an invalid response.");
+      onSubjectToggled(subjectId, updated.isActive);
       addToast({
         variant: "info",
         message: currentlyActive
@@ -107,6 +108,7 @@ export default function SubjectManager({
   async function handleCreate(name) {
     try {
       const created = await createSubject({ name });
+      if (!created?.id) throw new Error("The subject could not be created. Please try again.");
       onSubjectCreated(created);
       setShowForm(false);
       addToast({ variant: "success", message: `Subject "${name}" created.` });
