@@ -127,7 +127,9 @@ export default function Sidebar({
 
         {isAdmin() && (
           <div className={cn("mt-6 border-t border-[var(--color-border)] pt-5", isCollapsed && "md:mt-4 md:pt-4")}>
-            <p className={cn(
+            <p
+              aria-hidden={isDesktopNav && isCollapsed}
+              className={cn(
               "mb-2 overflow-hidden whitespace-nowrap px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)] transition-[max-height,opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
               isCollapsed
                 ? "md:max-h-0 md:-translate-y-1 md:opacity-0 md:pointer-events-none"
