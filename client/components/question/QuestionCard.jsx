@@ -34,7 +34,7 @@ const WRONG_ICON = (
 
 const VARIANT_CONFIG = {
   default: {
-    container: "border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900",
+    container: "border-neutral-200/90 bg-white shadow-[0_2px_8px_rgb(20_20_40/0.035)] dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none",
     index: "text-neutral-400 dark:text-neutral-500",
   },
   correct: {
@@ -46,7 +46,7 @@ const VARIANT_CONFIG = {
     index: "text-error dark:text-error",
   },
   active: {
-    container: "border-brand/40 bg-brand/5 dark:border-brand/30 dark:bg-brand/10",
+    container: "border-brand-magenta/40 bg-gradient-to-br from-pink-500/[0.06] via-fuchsia-500/[0.04] to-violet-500/[0.06] shadow-[0_4px_14px_rgb(192_38_211/0.07)] dark:border-fuchsia-400/30 dark:from-pink-400/[0.08] dark:via-fuchsia-400/[0.06] dark:to-violet-400/[0.08]",
     index: "text-brand dark:text-brand",
   },
 };
@@ -87,10 +87,10 @@ export default function QuestionCard({
         }
       } : undefined}
       className={cn(
-        "w-full rounded-xl border p-4 text-left transition-colors",
+        "w-full rounded-2xl border p-4 text-left transition-all duration-200 sm:p-5",
         config.container,
-        isInteractive && "cursor-pointer hover:border-brand/40 hover:bg-brand/5 dark:hover:border-brand/30 dark:hover:bg-brand/10",
-        isInteractive && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
+        isInteractive && "cursor-pointer hover:-translate-y-px hover:border-brand-magenta/40 hover:shadow-[0_6px_18px_rgb(192_38_211/0.08)] dark:hover:border-fuchsia-400/30",
+        isInteractive && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-magenta focus-visible:ring-offset-2",
         className
       )}
     >
