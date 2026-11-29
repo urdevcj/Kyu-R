@@ -60,7 +60,7 @@ export async function inviteCollaborator(quizId, targetUserId, invitedBy) {
   return normalizeCollaborator({ ...row, users: { username: user.username, display_name: user.display_name, avatar_url: user.avatar_url } });
 }
 
-export async function removeCollaborator(quizId, targetUserId) {
+export async function removeCollaborator(quizId, targetUserId, currentOwnerId) {
   const existing = await collaborationRepository.findCollaboratorByQuizAndUser(
     quizId,
     targetUserId
@@ -70,7 +70,19 @@ export async function removeCollaborator(quizId, targetUserId) {
     throw new AppError('User is not a collaborator on this quiz.', 404);
   }
 
-  await collaborationRepository.removeCollaborator(quizId, targetUserId);
+  try {
+    const removed = await collaborationRepository.removeCollaborator(
+      quizId,
+      targetUserId,
+      currentOwnerId
+    );
+    if (!removed) throw new AppError('User is not a collaborator on this quiz.', 404);
+  } catch (error) {
+    if (error?.code === 'P0001') {
+      throw new AppError('Quiz ownership has changed. Refresh and try again.', 409);
+    }
+    throw error;
+  }
 }
 
 export async function transferOwnership(quizId, newOwnerId, currentOwnerId) {
