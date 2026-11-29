@@ -84,8 +84,7 @@ export default function AdminNav({ className }) {
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] focus-visible:ring-offset-2",
                   isActive
                     ? "bg-[var(--color-brand)]/10 text-[var(--color-brand)]"
-                    : "text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]",
-                  ""
+                    : "text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
                 )}
               >
                 {item.label}
