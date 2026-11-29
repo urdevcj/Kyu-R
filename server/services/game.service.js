@@ -667,6 +667,7 @@ export async function submitAnswer(roomCode, userId, socketId, questionId, choic
       expectedStartTime: room.startTime,
       expectedSocketId: socketId,
       rejectIfAnswered: true,
+      rejectIfForfeited: true,
     }
   );
 
