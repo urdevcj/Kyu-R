@@ -149,6 +149,14 @@ export async function getUserWithRoles(uid, firebaseUser = {}) {
 }
 
 export async function deleteAccount(uid) {
+  const ownedQuizCount = await quizRepository.countOwnedQuizzes(uid);
+  if (ownedQuizCount > 0) {
+    throw new AppError(
+      'Transfer ownership or delete all quizzes you own before deleting your account.',
+      409
+    );
+  }
+
   // Firebase identity deletion happens first so a failed database cleanup
   // cannot leave a deleted profile with a still-authenticating identity.
   await disconnectUserSockets(uid);
