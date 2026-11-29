@@ -11,7 +11,7 @@ const Switch = forwardRef(function Switch(
 
   return (
     <label htmlFor={id} className={cn("inline-flex min-w-0 items-center gap-3", disabled && "cursor-not-allowed opacity-[0.38]", className)}>
-      <span className="relative inline-flex h-8 w-[52px] shrink-0 items-center">
+      <span className="relative inline-flex h-8 w-[3.25rem] shrink-0 items-center">
         <input
           ref={ref}
           id={id}
