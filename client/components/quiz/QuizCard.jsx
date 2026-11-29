@@ -48,10 +48,10 @@ export default function QuizCard({ quiz, showSave = true, className }) {
         className
       )}
     >
-      <div aria-hidden="true" className="h-1 w-full bg-brand-gradient" />
+      <div aria-hidden="true" className="h-1.5 w-full bg-brand-gradient" />
 
       {showSave && (
-        <div className="absolute right-3 top-4 z-10 rounded-full bg-[var(--color-bg-subtle)] shadow-sm ring-1 ring-[var(--color-border)]">
+        <div className="absolute right-3 top-4 z-10 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-subtle)] shadow-md">
           <SaveQuizButton quizId={id} isSaved={isSaved} />
         </div>
       )}
