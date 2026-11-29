@@ -40,7 +40,7 @@ export default function ReportQueue({
   return (
     <div className={cn("flex flex-col gap-4", className)}>
       {/* Toolbar */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
           Report queue
           {!loading && reports?.length > 0 && (
@@ -82,7 +82,7 @@ export default function ReportQueue({
           size="md"
         />
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           {reports.map((report) => (
             <ReportItem
               key={report.id}
