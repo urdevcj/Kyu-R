@@ -209,7 +209,10 @@ export default function Selection({
           type="button"
           aria-label="Clear selection"
           onClick={clearSelection}
-          className={cn("absolute right-9 z-10 flex size-8 items-center justify-center rounded-full", hint || error ? "bottom-7" : "bottom-1.5", text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]")}
+          className={cn(
+            "absolute right-9 z-10 flex size-8 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]",
+            hint || error ? "bottom-7" : "bottom-1.5"
+          )}
         >
           <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="m6 6 8 8M14 6l-8 8" /></svg>
         </button>
