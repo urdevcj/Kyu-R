@@ -41,7 +41,7 @@ export default function QuestionList({
 
   return (
     <section className={cn("flex min-w-0 flex-col gap-3", className)} aria-labelledby="question-list-heading">
-      <div className="flex min-w-0 items-center justify-between gap-3">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id="question-list-heading" className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Questions</h2>
@@ -55,7 +55,7 @@ export default function QuestionList({
             </p>
           )}
         </div>
-        <Button type="button" variant="primary" size="sm" leftIcon={ADD_ICON} onClick={onAdd} disabled={disabled}>
+        <Button type="button" variant="primary" size="sm" leftIcon={ADD_ICON} onClick={onAdd} disabled={disabled} className="shrink-0">
           Add question
         </Button>
       </div>
@@ -78,7 +78,7 @@ export default function QuestionList({
               const questionLabel = (question.text ?? "").trim() || "Untitled question";
 
               return (
-                <li key={question.id} className="group flex min-w-0 items-start gap-1.5">
+                <li key={question.id} className="group flex min-w-0 items-start gap-1">
                   <QuestionReorderHandle index={index} total={items.length} onReorder={onReorder} disabled={disabled || reorderDisabled} />
                   <div className="flex min-w-0 flex-1 items-start gap-1.5">
                     <div className="min-w-0 flex-1">
