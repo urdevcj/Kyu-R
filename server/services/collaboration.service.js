@@ -16,6 +16,9 @@ export async function inviteCollaborator(quizId, targetUserId, invitedBy) {
   if (!user) {
     throw new AppError('User not found.', 404);
   }
+  if (user.email?.endsWith('@deleted.invalid')) {
+    throw new AppError('Deleted accounts cannot be invited as collaborators.', 422);
+  }
 
   const quiz = await quizRepository.findQuizById(quizId);
 
