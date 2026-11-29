@@ -128,7 +128,8 @@ export default function LibraryPage() {
           <div>
             <h2 className="text-lg font-semibold tracking-tight text-[var(--color-text)]">Community quizzes</h2>
             <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
-              {filters.search ? `Results for “${filters.search}”` : "Hand-picked knowledge, made by the community."}\n              {Number.isFinite(total) ? ` · ${total.toLocaleString()} ${total === 1 ? "quiz" : "quizzes"}` : ""}
+              {filters.search ? `Results for “${filters.search}”` : "Hand-picked knowledge, made by the community."}
+              {Number.isFinite(total) ? ` · ${total.toLocaleString()} ${total === 1 ? "quiz" : "quizzes"}` : ""}
             </p>
           </div>
         </div>
