@@ -2,7 +2,7 @@ import { cn } from "@/utils/cn";
 import ProgressBar from "@/components/ui/ProgressBar";
 
 function accuracyColor(accuracy) {
-  if (accuracy >= 80) return "correct";
+  if (accuracy >= 80) return "success";
   if (accuracy >= 50) return "brand";
   return "error";
 }
@@ -58,8 +58,8 @@ export default function SubjectAccuracyChart({ data = [], className }) {
                   value={accuracy}
                   max={100}
                   size="sm"
-                  color={accuracyColor(accuracy)}
-                  aria-label={`${subject}: ${accuracy}% accuracy`}
+                  variant={accuracyColor(accuracy)}
+                  ariaLabel={`${subject}: ${accuracy}% accuracy`}
                 />
               </li>
             );
