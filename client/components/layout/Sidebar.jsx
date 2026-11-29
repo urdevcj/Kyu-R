@@ -44,19 +44,19 @@ export default function Sidebar({
           title={isDesktopNav && isCollapsed ? label : undefined}
           onClick={onNavigate}
           className={cn(
-            "group relative flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] xl:hover:translate-x-0",
-            isCollapsed ? "xl:justify-center xl:px-2.5" : "",
+            "group relative flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] md:hover:translate-x-0",
+            isCollapsed ? "md:justify-center md:px-2.5" : "",
             active
               ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
               : "text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
           )}
         >
           <Icon className="h-5 w-5 shrink-0" />
-          <span className={cn("min-w-0 truncate", isCollapsed && "xl:hidden")}>{label}</span>
+          <span className={cn("min-w-0 truncate", isCollapsed && "md:hidden")}>{label}</span>
           {active && isCollapsed && (
             <span
               aria-hidden="true"
-              className="absolute right-1.5 top-1/2 hidden h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[var(--color-brand)] xl:block"
+              className="absolute right-1.5 top-1/2 hidden h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[var(--color-brand)] md:block"
             />
           )}
         </Link>
@@ -75,14 +75,14 @@ export default function Sidebar({
       inert={!isDesktopNav && !isMobileOpen ? "" : undefined}
       tabIndex={-1}
       className={cn(
-        "fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] pt-[env(safe-area-inset-top)] shadow-2xl transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] xl:z-[var(--z-sticky)] xl:shadow-none xl:translate-x-0",
+        "fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] pt-[env(safe-area-inset-top)] shadow-2xl transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:z-[var(--z-sticky)] md:shadow-none md:translate-x-0",
         isMobileOpen ? "translate-x-0" : "-translate-x-full",
-        isCollapsed ? "xl:w-[4.75rem]" : "xl:w-[var(--sidebar-width)]"
+        isCollapsed ? "md:w-[4.75rem]" : "md:w-[var(--sidebar-width)]"
       )}
     >
       <div className={cn(
         "flex h-16 shrink-0 items-center justify-between border-b border-[var(--color-border)] px-5",
-        isCollapsed && "xl:justify-center xl:px-2"
+        isCollapsed && "md:justify-center md:px-2"
       )}>
         <Link
           href={ROUTES.DASHBOARD}
@@ -91,13 +91,13 @@ export default function Sidebar({
           className="flex min-w-0 items-center gap-2 font-display text-lg font-extrabold tracking-tight text-[var(--color-text)] hover:text-[var(--color-brand)]"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-sm font-extrabold text-white">K</span>
-          <span className={cn("truncate", isCollapsed && "xl:hidden")}>Kyu-R</span>
+          <span className={cn("truncate", isCollapsed && "md:hidden")}>Kyu-R</span>
         </Link>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close navigation"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] xl:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] md:hidden"
         >
           <CloseIcon />
         </button>
@@ -107,10 +107,10 @@ export default function Sidebar({
         <ul className="space-y-1">{NAV_ITEMS.map(renderNavItem)}</ul>
 
         {isAdmin() && (
-          <div className={cn("mt-6 border-t border-[var(--color-border)] pt-5", isCollapsed && "xl:mt-4 xl:pt-4")}>
+          <div className={cn("mt-6 border-t border-[var(--color-border)] pt-5", isCollapsed && "md:mt-4 md:pt-4")}>
             <p className={cn(
               "mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]",
-              isCollapsed && "xl:hidden"
+              isCollapsed && "md:hidden"
             )}>
               Admin
             </p>
@@ -121,16 +121,16 @@ export default function Sidebar({
 
       <div className={cn(
         "shrink-0 border-t border-[var(--color-border)] px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
-        isCollapsed && "xl:px-2"
+        isCollapsed && "md:px-2"
       )}>
         <div className={cn(
           "flex items-center gap-3 rounded-[var(--radius-btn)] px-2 py-2",
-          isCollapsed && "xl:justify-center xl:px-0"
+          isCollapsed && "md:justify-center md:px-0"
         )}>
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-light)] text-xs font-bold text-[var(--color-brand)] ring-1 ring-[var(--color-border)]">
             {user?.displayName?.[0]?.toUpperCase() ?? "?"}
           </div>
-          <div className={cn("min-w-0 flex-1", isCollapsed && "xl:hidden")}>
+          <div className={cn("min-w-0 flex-1", isCollapsed && "md:hidden")}>
             <p className="truncate text-sm font-medium text-[var(--color-text)]">
               {user?.displayName ?? "Player"}
             </p>
