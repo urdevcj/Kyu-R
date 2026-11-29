@@ -179,7 +179,7 @@ const Modal = ({
         >
           {/* Header */}
           {(title || !hideCloseButton) && (
-            <div className="flex items-start justify-between gap-4 border-b border-neutral-100 px-5 pb-4 pt-5 sm:px-6 sm:pt-6 dark:border-neutral-800">
+            <div className="flex items-start justify-between gap-4 border-b border-[var(--md-sys-color-outline-variant)] px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
               <div className="flex flex-col gap-1">
                 {title && (
                   <h2
@@ -206,9 +206,9 @@ const Modal = ({
                   aria-label="Close"
                   className={cn(
                     "-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                    "text-neutral-500 transition-colors duration-150 hover:bg-pink-50 hover:text-fuchsia-700",
+                    "text-[var(--md-sys-color-on-surface-variant)] transition-colors duration-150 hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)]",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2",
-                    "dark:text-neutral-400 dark:hover:bg-fuchsia-500/10 dark:hover:text-fuchsia-200 dark:focus-visible:ring-offset-neutral-900",
+                    "focus-visible:ring-offset-[var(--md-sys-color-surface-container-high)]",
                     !dismissable && "cursor-not-allowed opacity-30"
                   )}
                 >
