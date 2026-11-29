@@ -25,6 +25,7 @@ const PAGE_CONTEXT = [
 export default function TopBar({
   onToggleSidebar,
   isMobileSidebarOpen = false,
+  menuButtonRef,
 }) {
   const router = useRouter();
   const pathname = router.pathname;
@@ -39,6 +40,7 @@ export default function TopBar({
     <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]/90 shadow-[0_1px_0_rgb(0_0_0/0.02)] backdrop-blur-xl safe-top">
       <div className="mx-auto flex h-16 max-w-[1920px] items-center gap-3 px-[clamp(1rem,2.5vw,2.5rem)]">
         <button
+          ref={menuButtonRef}
           type="button"
           onClick={onToggleSidebar}
           aria-label="Toggle navigation"
