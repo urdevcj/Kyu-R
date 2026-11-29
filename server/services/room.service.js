@@ -676,7 +676,7 @@ async function markSessionAbandoned(roomCode) {
       .from('game_sessions')
       .update({ status: 'abandoned', ended_at: new Date().toISOString() })
       .eq('room_code', roomCode)
-      .in('status', ['waiting', 'in_progress']);
+      .in('status', ['waiting', 'in_progress', 'finishing']);
 
     if (error) throw error;
   });
