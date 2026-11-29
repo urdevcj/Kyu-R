@@ -54,7 +54,7 @@ export default function TopBar({
           title={isDesktopNav
             ? (isSidebarCollapsed ? "Expand navigation" : "Collapse navigation")
             : (isMobileSidebarOpen ? "Close navigation" : "Open navigation")}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-btn)] text-[var(--color-text-muted)] transition-colors duration-150 hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] active:bg-[var(--color-brand-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-btn)] text-[var(--color-text-muted)] transition-colors duration-150 hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] active:bg-[var(--color-brand-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2"
         >
           {isMobileSidebarOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
@@ -64,7 +64,7 @@ export default function TopBar({
           className="flex min-w-0 shrink-0 items-center gap-2 font-display text-base font-extrabold tracking-tight text-[var(--color-text)] transition-colors hover:text-[var(--color-brand)] xl:hidden"
           aria-label="Kyu-R dashboard"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-gradient text-sm font-extrabold text-white">K</span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient text-sm font-extrabold text-white">K</span>
           <span>Kyu-R</span>
         </Link>
 
@@ -117,7 +117,7 @@ function TopBarLink({ href, label, active, children, className }) {
       title={label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-btn)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
+        "flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-btn)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
         className,
         active
           ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
@@ -147,7 +147,7 @@ function CloseIcon() {
 
 function BellIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
       <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
     </svg>
   );
