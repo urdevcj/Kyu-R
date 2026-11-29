@@ -109,7 +109,7 @@ export default function GamePage() {
         />
       </main>
 
-      <aside className="hidden lg:block fixed right-6 top-24 w-64">
+      <aside className="hidden xl:block fixed right-6 top-24 w-64">
         <LiveLeaderboard players={topRankings} currentUserId={user?.uid} />
       </aside>
 
