@@ -4,6 +4,7 @@ import * as userRepository from '../repositories/user.repository.js';
 import * as roleRepository from '../repositories/role.repository.js';
 import { Roles } from '../utils/roles.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { retryWrite } from '../utils/retryWrite.js';
 
 
 function makeUsernameBase(firebaseUser) {
@@ -146,11 +147,16 @@ export async function getUserWithRoles(uid, firebaseUser = {}) {
 }
 
 export async function deleteAccount(uid) {
-  // Firebase identity deletion is performed first; the database cleanup is
-  // one transaction so profile anonymization and role revocation cannot split.
+  // Firebase identity deletion happens first so a failed database cleanup
+  // cannot leave a deleted profile with a still-authenticating identity.
   await admin.auth().deleteUser(uid);
-  const { error } = await supabase.rpc('anonymize_deleted_user', {
-    p_user_id: uid,
+
+  // The database RPC is idempotent; retry transient failures because the
+  // Firebase identity is already gone and the user cannot submit this again.
+  await retryWrite(async () => {
+    const { error } = await supabase.rpc('anonymize_deleted_user', {
+      p_user_id: uid,
+    });
+    if (error) throw error;
   });
-  if (error) throw error;
 }
