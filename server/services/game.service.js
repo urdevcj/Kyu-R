@@ -601,16 +601,27 @@ export async function endQuestion(roomCode, questionIndex, expectedStartTime, io
 
   if (error) throw error;
 
-  io.to(roomCode).emit('game:question_ended', {
-    result: { questionIndex, correctChoiceId: correct.id },
-    rankings: scoringService.buildPublicRankings(room.players),
-  });
+  const transition = await roomService.claimRushQuestionEnd(
+    roomCode,
+    questionIndex,
+    expectedStartTime
+  );
+  if (!transition.ok) return;
 
-  setTimeout(() => {
-    startQuestion(roomCode, questionIndex + 1, io).catch(() => {
-      io.to(roomCode).emit('game:error', { message: 'Unable to load the next question.' });
+  try {
+    io.to(roomCode).emit('game:question_ended', {
+      result: { questionIndex, correctChoiceId: correct.id },
+      rankings: scoringService.buildPublicRankings(room.players),
     });
-  }, 1400);
+
+    setTimeout(() => {
+      startQuestion(roomCode, questionIndex + 1, io).catch(() => {
+        io.to(roomCode).emit('game:error', { message: 'Unable to load the next question.' });
+      });
+    }, 1400);
+  } finally {
+    await roomService.releaseRushQuestionEnd(roomCode, transition.lockToken);
+  }
 }
 
 export async function submitAnswer(roomCode, userId, socketId, questionId, choiceId, io) {
