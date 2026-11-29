@@ -11,11 +11,11 @@ import {
 } from '../services/announcement.service';
 import { useUiStore } from '../store';
 
-function formatRelativeTime(value) {
+function formatRelativeTime(value, now = Date.now()) {
   if (!value) return '';
   const timestamp = new Date(value).getTime();
   if (!Number.isFinite(timestamp)) return '';
-  const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+  const seconds = Math.max(0, Math.floor((now - timestamp) / 1000));
   if (seconds < 60) return `${seconds || 1} ${seconds === 1 ? 'second' : 'seconds'} ago`;
   const minutes = Math.floor(seconds / 60);
   if (minutes < 60) return `${minutes} ${minutes === 1 ? 'min' : 'mins'} ago`;
@@ -70,6 +70,7 @@ function AnimatedNumber({ value }) {
 
 export default function AnnouncementsPage() {
   const [announcements, setAnnouncements] = useState([]);
+  const [relativeTimeNow, setRelativeTimeNow] = useState(() => Date.now());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [expandedComments, setExpandedComments] = useState(null);
@@ -100,6 +101,16 @@ export default function AnnouncementsPage() {
   }, [toast]);
 
   useEffect(() => { loadAnnouncements(); }, [loadAnnouncements]);
+
+  useEffect(() => {
+    const refreshRelativeTimes = () => setRelativeTimeNow(Date.now());
+    const intervalId = window.setInterval(refreshRelativeTimes, 15_000);
+    document.addEventListener('visibilitychange', refreshRelativeTimes);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', refreshRelativeTimes);
+    };
+  }, []);
 
   const handleHeart = async (announcement) => {
     const id = announcement.id;
@@ -319,7 +330,7 @@ export default function AnnouncementsPage() {
                         {announcement.isPinned && <Badge variant="warning">Pinned</Badge>}
                       </div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--color-text-subtle)]">
-                        <time dateTime={announcement.publishedAt || undefined}>{formatRelativeTime(announcement.publishedAt)}</time>
+                        <time dateTime={announcement.publishedAt || undefined}>{formatRelativeTime(announcement.publishedAt, relativeTimeNow)}</time>
                         <span aria-hidden="true">·</span>
                         <span>{audience}</span>
                         <span aria-hidden="true">·</span>
@@ -421,7 +432,7 @@ export default function AnnouncementsPage() {
                                 <div className="rounded-2xl rounded-tl-md bg-[var(--color-bg-subtle)] px-3.5 py-2.5 shadow-sm">
                                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                                     <span className="text-xs font-extrabold text-[var(--color-text)]">{author}</span>
-                                    <time dateTime={comment.createdAt || undefined} className="text-[10px] text-[var(--color-text-subtle)]">{formatRelativeTime(comment.createdAt)}</time>
+                                    <time dateTime={comment.createdAt || undefined} className="text-[10px] text-[var(--color-text-subtle)]">{formatRelativeTime(comment.createdAt, relativeTimeNow)}</time>
                                   </div>
                                   <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--color-text-muted)]">{comment.body}</p>
                                 </div>
@@ -451,7 +462,7 @@ export default function AnnouncementsPage() {
                                       <div className="min-w-0 flex-1 rounded-xl rounded-tl-sm bg-[var(--color-bg-subtle)] px-3 py-2">
                                         <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                                           <span className="text-[11px] font-extrabold text-[var(--color-text)]">{replyAuthor}</span>
-                                          <time dateTime={reply.createdAt || undefined} className="text-[10px] text-[var(--color-text-subtle)]">{formatRelativeTime(reply.createdAt)}</time>
+                                          <time dateTime={reply.createdAt || undefined} className="text-[10px] text-[var(--color-text-subtle)]">{formatRelativeTime(reply.createdAt, relativeTimeNow)}</time>
                                         </div>
                                         <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-[var(--color-text-muted)]">{reply.body}</p>
                                         <div className="mt-1">
