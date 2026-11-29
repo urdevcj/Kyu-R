@@ -59,7 +59,7 @@ export default function QuizHistoryList({
           size="md"
         />
       ) : (
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2">
           <ul role="list" className="flex flex-col gap-2">
             {sessions.map((session) => (
               <li key={session.id}>
