@@ -36,6 +36,9 @@ export default function LanguageManager({ languages = [], loading = false, onLan
 
   async function handleCreate(name) {
     const created = await createLanguage({ name });
+    if (!created?.id || !created?.name) {
+      throw new Error("The language could not be created. Please try again.");
+    }
     onLanguageCreated?.(created);
     setShowForm(false);
     addToast({ variant: "success", message: `Language "${name}" created.` });
@@ -45,6 +48,9 @@ export default function LanguageManager({ languages = [], loading = false, onLan
     setToggling(language.id);
     try {
       const updated = await updateLanguage(language.id, { isActive: !language.isActive });
+      if (!updated?.id || !updated?.name) {
+        throw new Error("The language update returned an invalid response.");
+      }
       onLanguageUpdated?.(updated);
       addToast({
         variant: "info",
