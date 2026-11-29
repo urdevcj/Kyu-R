@@ -1,0 +1,128 @@
+import { randomUUID } from 'node:crypto';
+import supabase from '../config/supabase.js';
+import { AppError } from '../middleware/errorHandler.js';
+import { requestDeviceTakeover } from '../socket/index.js';
+
+const REQUEST_TTL_MS = 60_000;
+
+export async function claimDeviceSession(userId, deviceId) {
+  const { data, error } = await supabase.rpc('claim_device_session', {
+    p_user_id: userId,
+    p_device_id: deviceId,
+  });
+
+  if (error) throw error;
+  return data;
+}
+
+export async function requestDeviceSession(userId, deviceId) {
+  const claim = await claimDeviceSession(userId, deviceId);
+  if (claim?.status === 'granted') return { status: 'granted' };
+
+  const activeDeviceId = claim?.active_device_id;
+  if (!activeDeviceId || !requestDeviceTakeover(userId, activeDeviceId, {
+    type: 'session:takeover-request',
+  })) {
+    throw new AppError(
+      'This account is still active on another device. Sign out from that device before signing in here.',
+      409,
+      'SESSION_ACTIVE_OFFLINE'
+    );
+  }
+
+  const requestId = randomUUID();
+  const { error } = await supabase
+    .from('device_session_login_requests')
+    .insert({
+      id: requestId,
+      user_id: userId,
+      requesting_device_id: deviceId,
+      active_device_id: activeDeviceId,
+      status: 'pending',
+      expires_at: new Date(Date.now() + REQUEST_TTL_MS).toISOString(),
+    });
+
+  if (error) {
+    if (error.code === '23505') {
+      throw new AppError('Another sign-in request is already waiting for this account.', 409, 'SESSION_REQUEST_PENDING');
+    }
+    throw error;
+  }
+
+  const delivered = requestDeviceTakeover(userId, activeDeviceId, {
+    type: 'session:takeover-request',
+    requestId,
+    expiresAt: new Date(Date.now() + REQUEST_TTL_MS).toISOString(),
+  });
+
+  if (!delivered) {
+    await supabase.from('device_session_login_requests').update({ status: 'expired' }).eq('id', requestId);
+    throw new AppError(
+      'This account is still active on another device, but that device is currently offline. Sign out there before signing in here.',
+      409,
+      'SESSION_ACTIVE_OFFLINE'
+    );
+  }
+
+  return { status: 'pending', requestId, expiresInMs: REQUEST_TTL_MS };
+}
+
+export async function respondToDeviceSessionRequest(userId, activeDeviceId, requestId, approve) {
+  const { data, error } = await supabase.rpc('respond_device_session_request', {
+    p_user_id: userId,
+    p_active_device_id: activeDeviceId,
+    p_request_id: requestId,
+    p_approve: approve,
+  });
+
+  if (error) throw error;
+
+  if (data?.status === 'approved') {
+    requestDeviceTakeover(userId, activeDeviceId, {
+      type: 'session:revoked',
+      requestId,
+      reason: 'SESSION_REPLACED',
+    });
+  }
+
+  return data;
+}
+
+export async function getDeviceSessionRequest(userId, requestId) {
+  const { data, error } = await supabase
+    .from('device_session_login_requests')
+    .select('status, requesting_device_id, expires_at')
+    .eq('id', requestId)
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) throw new AppError('Sign-in request was not found.', 404, 'SESSION_REQUEST_NOT_FOUND');
+
+  if (data.status === 'pending' && new Date(data.expires_at).getTime() <= Date.now()) {
+    await supabase.from('device_session_login_requests').update({ status: 'expired' }).eq('id', requestId).eq('status', 'pending');
+    return { status: 'expired' };
+  }
+
+  return { status: data.status };
+}
+
+export async function releaseDeviceSession(userId, deviceId) {
+  const { error } = await supabase
+    .from('active_device_sessions')
+    .delete()
+    .eq('user_id', userId)
+    .eq('device_id', deviceId);
+
+  if (error) throw error;
+}
+
+export async function isDeviceSessionActive(userId, deviceId) {
+  const { data, error } = await supabase.rpc('is_device_session_active', {
+    p_user_id: userId,
+    p_device_id: deviceId,
+  });
+
+  if (error) throw error;
+  return data === true;
+}
