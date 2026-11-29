@@ -78,6 +78,15 @@ export async function findQuizzesByOwner(ownerId) {
   return attachLanguageTags(data ?? []);
 }
 
+export async function countOwnedQuizzes(ownerId) {
+  const { count, error } = await supabase
+    .from('quizzes')
+    .select('id', { count: 'exact', head: true })
+    .eq('owner_id', ownerId);
+  if (error) throw error;
+  return count ?? 0;
+}
+
 export async function createQuizWithLanguages({ owner_id, subject_id, title, description, difficulty, language_ids }) {
   const { data, error } = await supabase.rpc('create_quiz_with_languages', {
     p_owner_id: owner_id,
