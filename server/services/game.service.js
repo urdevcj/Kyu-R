@@ -156,7 +156,7 @@ export async function recoverActiveGames(io) {
             room = await roomService.getRoomState(roomCode);
           } else if (transfer.ok) {
             if (hostPlayer) {
-              await roomService.forfeitRoomPlayer(roomCode, room.hostId, hostPlayer.socketId ?? '');
+              await roomService.forfeitRoomPlayer(roomCode, room.hostId, hostPlayer.socketId ?? '', true);
               io.to(roomCode).emit('room:player_left', {
                 userId: room.hostId,
                 forfeited: true,
