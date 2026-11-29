@@ -35,13 +35,13 @@ function SubjectRow({ subject, onToggle, toggling }) {
   const isToggling = toggling === subject.id;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] py-4 last:border-b-0">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] py-4 last:border-b-0">
       <div className="flex flex-col gap-0.5 min-w-0">
-        <span className="truncate text-sm font-medium text-[var(--color-text)]">
+        <span className="truncate text-sm font-medium text-[var(--md-sys-color-on-surface)]">
           {subject.name}
         </span>
         {subject.questionCount != null && (
-          <span className="text-xs text-[var(--color-text-muted)]">
+          <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
             {subject.questionCount}{" "}
             {subject.questionCount === 1 ? "question" : "questions"}
           </span>
@@ -123,17 +123,17 @@ export default function SubjectManager({
   return (
     <div
       className={cn(
-        "flex flex-col gap-5 rounded-2xl border border-[var(--color-border)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5",
+        "flex flex-col gap-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5",
         className
       )}
     >
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-semibold text-[var(--color-text)]">
+          <span className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
             Subjects
           </span>
-          <p className="text-xs text-[var(--color-text-muted)]">
+          <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
             Manage the subject categories available for quiz creation.
           </p>
         </div>
@@ -189,11 +189,11 @@ export default function SubjectManager({
             <div className="flex flex-col">
               {activeSubjects.length > 0 && (
                 <div className="my-3 flex items-center gap-2">
-                  <div className="h-px flex-1 bg-[var(--color-border)]" />
-                  <span className="text-xs text-[var(--color-text-muted)]">
+                  <div className="h-px flex-1 bg-[var(--md-sys-color-outline-variant)]" />
+                  <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                     Inactive
                   </span>
-                  <div className="h-px flex-1 bg-[var(--color-border)]" />
+                  <div className="h-px flex-1 bg-[var(--md-sys-color-outline-variant)]" />
                 </div>
               )}
               <div className="flex flex-col ">
