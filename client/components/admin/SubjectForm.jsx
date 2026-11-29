@@ -53,12 +53,11 @@ export default function SubjectForm({ onSubmit, onCancel, className }) {
       onSubmit={handleSubmit}
       noValidate
       className={cn(
-        "flex flex-col gap-3 rounded-xl border border-fuchsia-300/40 bg-gradient-to-r from-pink-500/5 via-fuchsia-500/5 to-violet-500/5 p-4",
-        "dark:border-fuchsia-400/20 dark:from-pink-400/5 dark:via-fuchsia-400/5 dark:to-violet-400/5",
+        "flex flex-col gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--md-sys-color-surface-container-low)] p-4"
         className
       )}
     >
-      <span className="text-xs font-semibold text-fuchsia-700 dark:text-fuchsia-300">
+      <span className="text-sm font-semibold text-[var(--color-text)]">
         New subject
       </span>
 
