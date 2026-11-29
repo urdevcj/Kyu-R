@@ -91,7 +91,7 @@ function AllowlistRow({ entry, onRemove, removing, canManage }) {
       <Button
         type="button"
         variant="ghost"
-        size="sm"
+        size="md"
         onClick={() => onRemove(entry.userId, entry.displayName)}
         loading={isRemoving}
         disabled={!canManage || !!removing}
@@ -223,7 +223,7 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
               return (
                 <div
                   key={user.id}
-                  className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-[var(--color-bg-muted)] dark:hover:bg-neutral-800"
+                  className="flex flex-wrap items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-[var(--md-sys-color-surface-container)]"
                 >
                   <Avatar
                     src={user.avatarUrl}
@@ -248,7 +248,8 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
                     <Button
                       type="button"
                       variant="secondary"
-                      size="sm"
+                      size="md"
+                      className="ml-auto"
                       onClick={() => handleAdd(user)}
                       loading={adding === user.id}
                       disabled={!!adding}
@@ -268,8 +269,8 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
           </p>
         )}
 
-        <div className="flex justify-end border-t border-neutral-100 pt-3 ">
-          <Button type="button" variant="secondary" size="sm" onClick={handleClose}>
+        <div className="flex border-t border-[var(--md-sys-color-outline-variant)] pt-3">
+          <Button type="button" variant="secondary" size="md" className="w-full sm:w-fit sm:ml-auto" onClick={handleClose}>
             Done
           </Button>
         </div>
