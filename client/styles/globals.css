@@ -29,7 +29,7 @@
     --radius-card: 1rem;
     --radius-btn: 0.75rem;
     --nav-height: 64px;
-    --sidebar-width: 264px;
+    --sidebar-width: clamp(15rem, 18vw, 18rem);
     --page-max-width: 1600px;
   }
 
@@ -65,7 +65,7 @@
 
   body {
     margin: 0;
-    min-width: 320px;
+    min-width: 280px;
     min-height: 100vh;
     overflow-x: hidden;
     font-family: 'Inter', system-ui, sans-serif;
@@ -263,4 +263,54 @@
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+}
+
+
+/* Fluid layout safeguards shared by every route. */
+@layer base {
+  html,
+  body,
+  #__next {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  :where(button, input, textarea, select) {
+    max-width: 100%;
+  }
+
+  :where(pre, code) {
+    overflow-wrap: anywhere;
+  }
+
+  :where(iframe, video, canvas) {
+    max-width: 100%;
+  }
+}
+
+@layer components {
+  .kyu-page-content {
+    width: 100%;
+    min-width: 0;
+    margin-inline: auto;
+  }
+
+  .kyu-page-content :where(img, video, iframe, canvas) {
+    height: auto;
+    max-width: 100%;
+  }
+
+  .kyu-page-content :where(table) {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 359px) {
+  .kyu-page-content {
+    padding-inline: 0.75rem;
+  }
 }

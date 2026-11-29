@@ -9,7 +9,6 @@ const NAV_ITEMS = [
   { label: "Library", href: ROUTES.LIBRARY, icon: BookIcon },
   { label: "Create", href: ROUTES.CREATE, icon: PlusIcon },
   { label: "Performance", href: ROUTES.PERFORMANCE, icon: ChartIcon },
-  { label: "Announcements", href: ROUTES.ANNOUNCEMENTS, icon: BellIcon },
   { label: "Profile", href: ROUTES.PROFILE, icon: UserIcon },
 ];
 
@@ -17,7 +16,12 @@ const ADMIN_ITEMS = [
   { label: "Admin", href: ROUTES.ADMIN, icon: ShieldIcon },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({
+  isCollapsed = false,
+  isMobileOpen = false,
+  onNavigate,
+  onClose,
+}) {
   const router = useRouter();
   const { isAdmin, user } = useAuthStore();
 
@@ -26,70 +30,94 @@ export default function Sidebar() {
       ? router.pathname === href
       : router.pathname.startsWith(href);
 
+  const renderNavItem = ({ label, href, icon: Icon }) => {
+    const active = isActive(href);
+
+    return (
+      <li key={href}>
+        <Link
+          href={href}
+          aria-current={active ? "page" : undefined}
+          aria-label={label}
+          title={isCollapsed ? label : undefined}
+          onClick={onNavigate}
+          className={cn(
+            "group flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-2.5 text-sm font-medium transition-[color,background-color,transform] duration-200 ease-out hover:translate-x-0.5 xl:hover:translate-x-0",
+            isCollapsed ? "xl:justify-center xl:px-2.5" : "",
+            active
+              ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
+              : "text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
+          )}
+        >
+          <Icon className="h-5 w-5 shrink-0" />
+          <span className={cn("min-w-0 truncate", isCollapsed && "xl:hidden")}>{label}</span>
+        </Link>
+      </li>
+    );
+  };
+
   return (
-    <aside className="hidden lg:flex fixed inset-y-0 left-0 z-[var(--z-sticky)] w-[var(--sidebar-width)] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)]">
-      <div className="flex items-center gap-2 px-6 h-16 border-b border-[var(--color-border)] shrink-0">
-        <span className="font-display font-800 text-lg text-[var(--color-text)] tracking-tight">
-          Kyu‑R
-        </span>
+    <aside
+      id="kyu-r-sidebar"
+      aria-label="Main navigation"
+      className={cn(
+        "fixed inset-y-0 left-0 z-[60] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] shadow-2xl transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] xl:shadow-none xl:translate-x-0",
+        isMobileOpen ? "translate-x-0" : "-translate-x-full",
+        isCollapsed ? "xl:w-[4.75rem]" : "xl:w-[var(--sidebar-width)]"
+      )}
+    >
+      <div className={cn(
+        "flex h-16 shrink-0 items-center justify-between border-b border-[var(--color-border)] px-5",
+        isCollapsed && "xl:justify-center xl:px-2"
+      )}>
+        <Link
+          href={ROUTES.DASHBOARD}
+          onClick={onNavigate}
+          aria-label="Kyu-R dashboard"
+          className="flex min-w-0 items-center gap-2 font-display text-lg font-extrabold tracking-tight text-[var(--color-text)] hover:text-[var(--color-brand)]"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand)] text-sm font-extrabold text-white shadow-sm">K</span>
+          <span className={cn("truncate", isCollapsed && "xl:hidden")}>Kyu-R</span>
+        </Link>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close navigation"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] xl:hidden"
+        >
+          <CloseIcon />
+        </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto py-4 px-3">
-        <ul className="space-y-1">
-          {NAV_ITEMS.map(({ label, href, icon: Icon }) => (
-            <li key={href}>
-              <Link
-                href={href}
-                aria-current={isActive(href) ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-btn)] text-sm font-medium transition-[color,background-color,transform] duration-200 ease-out hover:translate-x-0.5",
-                  isActive(href)
-                    ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
-                    : "text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
-                )}
-              >
-                <Icon className="w-5 h-5 shrink-0" />
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Main">
+        <ul className="space-y-1">{NAV_ITEMS.map(renderNavItem)}</ul>
 
         {isAdmin() && (
-          <div className="mt-6 pt-6 border-t border-[var(--color-border)]">
-            <p className="px-3 mb-2 text-xs font-semibold text-[var(--color-text-subtle)] uppercase tracking-wider">
+          <div className={cn("mt-6 border-t border-[var(--color-border)] pt-5", isCollapsed && "xl:mt-4 xl:pt-4")}>
+            <p className={cn(
+              "mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]",
+              isCollapsed && "xl:hidden"
+            )}>
               Admin
             </p>
-            <ul className="space-y-1">
-              {ADMIN_ITEMS.map(({ label, href, icon: Icon }) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    aria-current={isActive(href) ? "page" : undefined}
-                    className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-btn)] text-sm font-medium transition-[color,background-color,transform] duration-200 ease-out hover:translate-x-0.5",
-                      isActive(href)
-                        ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
-                        : "text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
-                    )}
-                  >
-                    <Icon className="w-5 h-5 shrink-0" />
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <ul className="space-y-1">{ADMIN_ITEMS.map(renderNavItem)}</ul>
           </div>
         )}
       </nav>
 
-      <div className="shrink-0 px-4 py-4 border-t border-[var(--color-border)]">
-        <div className="flex items-center gap-3 px-2 py-2 rounded-[var(--radius-btn)]">
-          <div className="w-8 h-8 rounded-full bg-[var(--color-brand-light)] flex items-center justify-center text-xs font-bold text-[var(--color-brand)] shrink-0">
+      <div className={cn(
+        "shrink-0 border-t border-[var(--color-border)] px-4 py-4",
+        isCollapsed && "xl:px-2"
+      )}>
+        <div className={cn(
+          "flex items-center gap-3 rounded-[var(--radius-btn)] px-2 py-2",
+          isCollapsed && "xl:justify-center xl:px-0"
+        )}>
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-light)] text-xs font-bold text-[var(--color-brand)]">
             {user?.displayName?.[0]?.toUpperCase() ?? "?"}
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-[var(--color-text)] truncate">
+          <div className={cn("min-w-0 flex-1", isCollapsed && "xl:hidden")}>
+            <p className="truncate text-sm font-medium text-[var(--color-text)]">
               {user?.displayName ?? "Player"}
             </p>
           </div>
@@ -131,14 +159,6 @@ function ChartIcon({ className }) {
   );
 }
 
-function BellIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
-    </svg>
-  );
-}
-
 function UserIcon({ className }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -151,6 +171,14 @@ function ShieldIcon({ className }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+      <path d="m6 6 12 12M18 6 6 18" />
     </svg>
   );
 }

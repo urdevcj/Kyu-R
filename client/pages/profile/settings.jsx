@@ -62,7 +62,7 @@ export default function SettingsPage() {
       {profile && <PrivacySettings profileVisibility={profile.profileVisibility} />}
 
       {isAdmin?.() && (
-        <section className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] shadow-sm lg:hidden">
+        <section className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] shadow-sm xl:hidden">
           <Link
             href={ROUTES.ADMIN}
             className="group flex items-center gap-3 p-4 transition-colors hover:bg-[var(--color-bg-muted)] sm:p-5"
