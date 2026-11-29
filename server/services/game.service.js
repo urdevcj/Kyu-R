@@ -543,6 +543,7 @@ export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
   }, {
     rejectIfForfeited: true,
     rejectIfQuestionActive: true,
+    rejectIfFinished: true,
   });
   if (!questionUpdate.ok) return;
 
