@@ -210,17 +210,24 @@ async function recoverDisconnectedPlayer(roomCode, userId, expectedSocketId, dis
   }
 }
 
-function scheduleDisconnectedPlayerRecovery(roomCode, userId, player, io) {
+async function scheduleDisconnectedPlayerRecovery(roomCode, userId, player, io) {
   if (!player.disconnectToken) return false;
-  const disconnectedAt = Number(player.disconnectedAt);
-  if (!Number.isFinite(disconnectedAt)) return false;
+  let disconnectedAt = Number(player.disconnectedAt);
+  if (!Number.isFinite(disconnectedAt)) {
+    disconnectedAt = Date.now();
+    const timestampUpdate = await roomService.updateRoomPlayer(roomCode, userId, {
+      disconnectedAt,
+    });
+    if (!timestampUpdate.ok) return true;
+  }
+
   const remaining = Math.max(0, disconnectedAt + RECONNECT_WINDOW_MS - Date.now());
   const taskKey = `disconnect:${roomCode}:${userId}:${player.disconnectToken}`;
 
   scheduleOwnedRecoveryTimer(taskKey, remaining, () =>
     recoverDisconnectedPlayer(roomCode, userId, player.socketId ?? '', player.disconnectToken, io),
   { roomCode, userId, operation: 'disconnect_recovery' });
-  return remaining > 0;
+  return true;
 }
 
 export async function recoverActiveGames(io) {
@@ -268,7 +275,7 @@ export async function recoverActiveGames(io) {
     if (room.status === 'waiting') {
       const hostPlayer = room.players?.[room.hostId];
       const hostInGrace = hostPlayer && hostPlayer.isConnected !== true &&
-        scheduleDisconnectedPlayerRecovery(roomCode, room.hostId, hostPlayer, io);
+        await scheduleDisconnectedPlayerRecovery(roomCode, room.hostId, hostPlayer, io);
       if ((!hostPlayer || hostPlayer.isConnected !== true) && !hostInGrace) {
         try {
           const closed = await roomService.closeRoom(
@@ -383,7 +390,7 @@ export async function recoverActiveGames(io) {
 
       for (const [userId, player] of Object.entries(room.players ?? {})) {
         if (userId === room.hostId || player.isConnected === true || player.isForfeited === true || player.leftAt != null) continue;
-        if (scheduleDisconnectedPlayerRecovery(roomCode, userId, player, io)) continue;
+        if (await scheduleDisconnectedPlayerRecovery(roomCode, userId, player, io)) continue;
         try {
           const forfeiture = await roomService.forfeitRoomPlayer(
             roomCode,
