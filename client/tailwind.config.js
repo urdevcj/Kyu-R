@@ -9,16 +9,37 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Keep utility classes aligned with the CSS design tokens in globals.css.
+        // Keep utility classes aligned with the pink-to-violet brand tokens in globals.css.
         brand: {
-          DEFAULT: "#7c3aed",
-          hover: "#6d28d9",
-          active: "#5b21b6",
-          subtle: "#f5f3ff",
-          "subtle-active": "#ede9fe",
+          DEFAULT: "#c026d3",
+          hover: "#a21caf",
+          active: "#86198f",
+          pink: "#ec4899",
+          magenta: "#c026d3",
+          violet: "#7c3aed",
+          subtle: "#fdf2f8",
+          "subtle-active": "#fce7f3",
+          50: "#fdf4ff",
+          100: "#fae8ff",
+          200: "#f5d0fe",
+          300: "#f0abfc",
+          400: "#e879f9",
+          500: "#d946ef",
+          600: "#c026d3",
+          700: "#a21caf",
+          800: "#86198f",
+          900: "#701a75",
+        },
+        pink: {
+          50: "#fdf2f8",
+          100: "#fce7f3",
+          500: "#ec4899",
+          600: "#db2777",
+          700: "#be185d",
+        },
+        violet: {
           50: "#f5f3ff",
           100: "#ede9fe",
-          200: "#ddd6fe",
           300: "#c4b5fd",
           400: "#a78bfa",
           500: "#8b5cf6",
@@ -72,6 +93,10 @@ module.exports = {
       borderRadius: {
         card: "1rem",
         btn: "0.75rem",
+      },
+      backgroundImage: {
+        "brand-gradient": "linear-gradient(110deg, #ec4899 0%, #c026d3 48%, #7c3aed 100%)",
+        "brand-gradient-hover": "linear-gradient(110deg, #db2777 0%, #a21caf 48%, #6d28d9 100%)",
       },
       boxShadow: {
         card: "0 2px 10px rgb(31 24 67 / 0.045), 0 1px 2px rgb(31 24 67 / 0.035)",
