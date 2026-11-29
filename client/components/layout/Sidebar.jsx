@@ -58,7 +58,6 @@ export default function Sidebar({
     <aside
       id="kyu-r-sidebar"
       aria-label="Main navigation"
-      aria-hidden={!isMobileOpen && undefined}
       className={cn(
         "fixed inset-y-0 left-0 z-[60] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] transition-[transform,width] duration-200 ease-out xl:translate-x-0 xl:shadow-none",
         isMobileOpen ? "translate-x-0 shadow-xl" : "-translate-x-full",
