@@ -9,6 +9,8 @@ if (!SOCKET_URL) {
 }
 
 let socket = null;
+let socketUserId = null;
+let socketDeviceId = null;
 let connectionPromise = null;
 let connectionGeneration = 0;
 
@@ -19,21 +21,44 @@ async function getCredentials() {
   return {
     token: await user.getIdToken(),
     deviceId: getDeviceId(),
+    userId: user.uid,
   };
 }
 
 export async function connectSocket() {
-  if (socket?.connected) return socket;
+  const credentials = await getCredentials();
+
+  if (
+    socket?.connected &&
+    socketUserId === credentials.userId &&
+    socketDeviceId === credentials.deviceId
+  ) {
+    return socket;
+  }
+
+  if (socket && (socketUserId !== credentials.userId || socketDeviceId !== credentials.deviceId)) {
+    socket.disconnect();
+    socket = null;
+    socketUserId = null;
+    socketDeviceId = null;
+    connectionGeneration += 1;
+    connectionPromise = null;
+  }
+
   if (connectionPromise) return connectionPromise;
 
   const generation = connectionGeneration;
   const attempt = (async () => {
-    const credentials = await getCredentials();
     if (generation !== connectionGeneration) return null;
-    if (socket?.connected) return socket;
+    if (socket?.connected && socketUserId === credentials.userId && socketDeviceId === credentials.deviceId) {
+      return socket;
+    }
 
     const activeSocket = io(SOCKET_URL, {
-      auth: credentials,
+      auth: {
+        token: credentials.token,
+        deviceId: credentials.deviceId,
+      },
       transports: ["websocket"],
       reconnection: true,
       reconnectionAttempts: 5,
@@ -42,12 +67,23 @@ export async function connectSocket() {
     });
 
     socket = activeSocket;
+    socketUserId = credentials.userId;
+    socketDeviceId = credentials.deviceId;
+
     activeSocket.on("connect_error", async (err) => {
       if (err.message !== "Invalid or expired token." || socket !== activeSocket) return;
       try {
         const freshCredentials = await getCredentials();
-        if (socket !== activeSocket || generation !== connectionGeneration) return;
-        activeSocket.auth = freshCredentials;
+        if (
+          socket !== activeSocket ||
+          generation !== connectionGeneration ||
+          freshCredentials.userId !== socketUserId ||
+          freshCredentials.deviceId !== socketDeviceId
+        ) return;
+        activeSocket.auth = {
+          token: freshCredentials.token,
+          deviceId: freshCredentials.deviceId,
+        };
         activeSocket.connect();
       } catch {
         if (socket === activeSocket) activeSocket.disconnect();
@@ -71,6 +107,8 @@ export function disconnectSocket() {
   if (!socket) return;
   socket.disconnect();
   socket = null;
+  socketUserId = null;
+  socketDeviceId = null;
 }
 
 export function getSocket() {
