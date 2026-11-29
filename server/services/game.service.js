@@ -6,6 +6,42 @@ import { getStartTime, isExpired } from '../utils/timer.js';
 import { AppError }           from '../middleware/errorHandler.js';
 import { retryWrite }         from '../utils/retryWrite.js';
 
+function logGameFailure(operation, error, metadata = {}) {
+  console.error('[game-operation]', {
+    operation,
+    ...metadata,
+    errorName: error?.name ?? 'Error',
+    errorCode: error?.code ?? null,
+  });
+}
+
+function scheduleRushQuestionStart(roomCode, questionIndex, io, attempt = 0) {
+  const delays = [1000, 3000, 7000];
+  const delay = delays[attempt];
+  if (delay == null) {
+    logGameFailure('rush_next_question_retries_exhausted', null, {
+      roomCode,
+      questionIndex,
+      attempts: delays.length,
+    });
+    io.to(roomCode).emit('game:error', {
+      message: 'Unable to load the next question. Please restart the session.',
+    });
+    return;
+  }
+
+  setTimeout(() => {
+    startQuestion(roomCode, questionIndex, io).catch(error => {
+      logGameFailure('rush_next_question_start', error, {
+        roomCode,
+        questionIndex,
+        attempt: attempt + 1,
+      });
+      scheduleRushQuestionStart(roomCode, questionIndex, io, attempt + 1);
+    });
+  }, delay);
+}
+
 async function fetchAllSessionsByStatus(status) {
   const pageSize = 1000;
   const sessions = [];
@@ -623,8 +659,13 @@ export async function endQuestion(roomCode, questionIndex, expectedStartTime, io
   });
 
   setTimeout(() => {
-    startQuestion(roomCode, questionIndex + 1, io).catch(() => {
-      io.to(roomCode).emit('game:error', { message: 'Unable to load the next question.' });
+    startQuestion(roomCode, questionIndex + 1, io).catch(error => {
+      logGameFailure('rush_next_question_start', error, {
+        roomCode,
+        questionIndex: questionIndex + 1,
+        attempt: 0,
+      });
+      scheduleRushQuestionStart(roomCode, questionIndex + 1, io);
     });
   }, 1400);
 }
