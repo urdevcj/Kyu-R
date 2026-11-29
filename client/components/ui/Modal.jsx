@@ -150,7 +150,7 @@ const Modal = ({
         onClick={handleOverlayClick}
         className={cn(
           "fixed inset-0 z-50 flex items-end justify-center",
-          "bg-black/50 backdrop-blur-sm",
+          "bg-[var(--md-sys-color-scrim)]/40",
           // Center on tablet and above; bottom-sheet on mobile
           "sm:items-center",
           // Entrance animation
@@ -162,12 +162,12 @@ const Modal = ({
           ref={panelRef}
           tabIndex={-1}
           className={cn(
-            "relative w-full overflow-hidden rounded-t-3xl border border-neutral-200/80 bg-white outline-none",
-            "shadow-[0_24px_80px_-20px_rgba(15,23,42,0.38)]",
+            "relative w-full overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] outline-none",
+            "shadow-[var(--md-sys-elevation-level3)]",
             // Dark mode
-            "dark:border-neutral-700/80 dark:bg-neutral-900",
+            "",
             // Rounded on all sides on tablet and above
-            "sm:rounded-2xl",
+            "sm:rounded-[var(--md-sys-shape-corner-extra-large)]",
             // Size cap
             sizeStyles[size],
             // Entrance animation — slides up on mobile, scales in on desktop
@@ -184,7 +184,7 @@ const Modal = ({
                 {title && (
                   <h2
                     id={titleId}
-                    className="text-base font-semibold tracking-tight text-neutral-950 dark:text-white"
+                    className="text-lg font-semibold tracking-normal text-[var(--md-sys-color-on-surface)]"
                   >
                     {title}
                   </h2>
@@ -192,7 +192,7 @@ const Modal = ({
                 {description && (
                   <p
                     id={descriptionId}
-                    className="text-sm text-neutral-500 dark:text-neutral-400"
+                    className="text-sm text-[var(--md-sys-color-on-surface-variant)]"
                   >
                     {description}
                   </p>
