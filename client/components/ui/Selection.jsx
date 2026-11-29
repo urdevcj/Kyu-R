@@ -52,6 +52,7 @@ export default function Selection({
   const id = externalId ?? generatedId;
   const listboxId = `${id}-listbox`;
   const rootRef = useRef(null);
+  const triggerRef = useRef(null);
   const searchRef = useRef(null);
   const optionRefs = useRef([]);
   const [open, setOpen] = useState(false);
@@ -119,6 +120,7 @@ export default function Selection({
   function close() {
     setOpen(false);
     setQuery("");
+    triggerRef.current?.focus();
   }
 
   function commit(option) {
@@ -174,6 +176,7 @@ export default function Selection({
       )}
 
       <button
+        ref={triggerRef}
         id={id}
         type="button"
         name={name}
