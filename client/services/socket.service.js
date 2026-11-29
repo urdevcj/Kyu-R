@@ -8,6 +8,8 @@ if (!SOCKET_URL) {
 }
 
 let socket = null;
+let connectionPromise = null;
+let connectionGeneration = 0;
 
 async function getToken() {
   await auth.authStateReady();
@@ -18,39 +20,55 @@ async function getToken() {
 
 export async function connectSocket() {
   if (socket?.connected) return socket;
+  if (connectionPromise) return connectionPromise;
 
-  if (socket) {
-    socket.disconnect();
-    socket = null;
-  }
+  const generation = connectionGeneration;
+  const attempt = (async () => {
+    const token = await getToken();
 
-  const token = await getToken();
+    if (generation !== connectionGeneration) return null;
+    if (socket?.connected) return socket;
 
-  socket = io(SOCKET_URL, {
-    auth: { token },
-    transports: ["websocket"],
-    reconnection: true,
-    reconnectionAttempts: 5,
-    reconnectionDelay: 1000,
-    reconnectionDelayMax: 5000,
-  });
+    const activeSocket = io(SOCKET_URL, {
+      auth: { token },
+      transports: ["websocket"],
+      reconnection: true,
+      reconnectionAttempts: 5,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 5000,
+    });
 
-  socket.on("connect_error", async (err) => {
-    if (err.message === "Invalid or expired token." && socket) {
+    socket = activeSocket;
+
+    activeSocket.on("connect_error", async (err) => {
+      if (err.message !== "Invalid or expired token." || socket !== activeSocket) return;
+
       try {
         const freshToken = await getToken();
-        socket.auth = { token: freshToken };
-        socket.connect();
+        if (socket !== activeSocket || generation !== connectionGeneration) return;
+        activeSocket.auth = { token: freshToken };
+        activeSocket.connect();
       } catch {
-        socket.disconnect();
+        if (socket === activeSocket) activeSocket.disconnect();
       }
-    }
-  });
+    });
 
-  return socket;
+    return activeSocket;
+  })();
+
+  connectionPromise = attempt;
+
+  try {
+    return await attempt;
+  } finally {
+    if (connectionPromise === attempt) connectionPromise = null;
+  }
 }
 
 export function disconnectSocket() {
+  connectionGeneration += 1;
+  connectionPromise = null;
+
   if (!socket) return;
   socket.disconnect();
   socket = null;
