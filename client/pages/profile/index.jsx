@@ -4,13 +4,11 @@ import ProfileHeader from "@/components/profile/ProfileHeader";
 import ProfileStats from "@/components/profile/ProfileStats";
 import QuizHistoryList from "@/components/profile/QuizHistoryList";
 import SavedQuizList from "@/components/profile/SavedQuizList";
-import AccountSettingsForm from "@/components/profile/AccountSettingsForm";
 import PerformanceDashboard from "@/components/performance/PerformanceDashboard";
 import { useProfile } from "@/hooks/useProfile";
 import { usePerformance } from "@/hooks/usePerformance";
 import { useAuthStore } from "@/store";
 import {
-  PROFILE_HISTORY_PAGE_SIZE,
   PROFILE_OVERVIEW_HISTORY_LIMIT,
   PROFILE_TAB_ITEMS,
   PROFILE_TABS,
@@ -39,10 +37,6 @@ function ProfilePageContent() {
   } = usePerformance();
   const { highestRole, roles } = useAuthStore();
   const [activeTab, setActiveTab] = useState(PROFILE_TABS.OVERVIEW);
-  const [fullHistory, setFullHistory] = useState([]);
-  const [historyPage, setHistoryPage] = useState(1);
-  const [hasMoreHistory, setHasMoreHistory] = useState(false);
-  const [loadingMoreHistory, setLoadingMoreHistory] = useState(false);
 
   useEffect(() => {
     void Promise.allSettled([
@@ -51,59 +45,15 @@ function ProfilePageContent() {
     ]);
   }, [fetchProfile, fetchHistory]);
 
-  useEffect(() => {
-    if (activeTab !== PROFILE_TABS.HISTORY) return;
-    if (historyPage === 1) {
-      setFullHistory(history);
-    } else {
-      setFullHistory((current) => {
-        const existingIds = new Set(current.map((session) => session.id));
-        return [
-          ...current,
-          ...history.filter((session) => !existingIds.has(session.id)),
-        ];
-      });
-    }
-    setHasMoreHistory(history.length >= PROFILE_HISTORY_PAGE_SIZE);
-    setLoadingMoreHistory(false);
-  }, [activeTab, history, historyPage]);
-
   const selectTab = useCallback(async (tab) => {
     setActiveTab(tab);
-
     try {
-      if (tab === PROFILE_TABS.HISTORY) {
-        setFullHistory([]);
-        setHistoryPage(1);
-        setLoadingMoreHistory(true);
-        await fetchHistory({ page: 1, limit: PROFILE_HISTORY_PAGE_SIZE });
-      } else if (tab === PROFILE_TABS.SAVED) {
-        await fetchSavedQuizzes();
-      } else if (tab === PROFILE_TABS.PERFORMANCE) {
-        await Promise.all([fetchPerformance(), fetchTrend()]);
-      }
+      if (tab === PROFILE_TABS.SAVED) await fetchSavedQuizzes();
+      else if (tab === PROFILE_TABS.PERFORMANCE) await Promise.all([fetchPerformance(), fetchTrend()]);
     } catch (error) {
       console.error("Could not load the selected profile section:", error);
-      setLoadingMoreHistory(false);
     }
-  }, [fetchHistory, fetchSavedQuizzes, fetchPerformance, fetchTrend]);
-
-  const handleLoadMoreHistory = useCallback(async () => {
-    if (loadingMoreHistory || !hasMoreHistory) return;
-    const nextPage = historyPage + 1;
-    setLoadingMoreHistory(true);
-    setHistoryPage(nextPage);
-
-    try {
-      await fetchHistory({
-        page: nextPage,
-        limit: PROFILE_HISTORY_PAGE_SIZE,
-      });
-    } catch (error) {
-      console.error("Could not load more quiz history:", error);
-      setLoadingMoreHistory(false);
-    }
-  }, [fetchHistory, hasMoreHistory, historyPage, loadingMoreHistory]);
+  }, [fetchSavedQuizzes, fetchPerformance, fetchTrend]);
 
   const performanceData = {
     summary,
@@ -173,23 +123,15 @@ function ProfilePageContent() {
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
-                    Keep it going
+                    Activity
                   </p>
                   <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-text)]">
-                    Recent quiz activity
+                    Recent sessions
                   </h2>
                   <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-                    A quick look at your latest learning sessions.
+                    Your latest learning activity at a glance.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void selectTab(PROFILE_TABS.HISTORY)}
-                  className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-[var(--color-brand)] transition-colors hover:bg-[var(--color-brand)]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]"
-                >
-                  View all history
-                  <span aria-hidden="true" className="ml-2">→</span>
-                </button>
               </div>
               <QuizHistoryList
                 sessions={history.slice(0, PROFILE_OVERVIEW_HISTORY_LIMIT)}
@@ -199,39 +141,8 @@ function ProfilePageContent() {
           </div>
         )}
 
-        {activeTab === PROFILE_TABS.HISTORY && (
-          <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
-            <div className="mb-5">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
-                Your activity
-              </p>
-              <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-text)]">
-                Quiz history
-              </h2>
-              <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-                Revisit your previous quiz sessions.
-              </p>
-            </div>
-            <QuizHistoryList
-              sessions={fullHistory}
-              loading={loading && fullHistory.length === 0}
-              loadingMore={loadingMoreHistory}
-              hasMore={hasMoreHistory}
-              onLoadMore={handleLoadMoreHistory}
-            />
-          </section>
-        )}
-
         {activeTab === PROFILE_TABS.SAVED && (
           <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
-            <div className="mb-5">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
-                Your collection
-              </p>
-              <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-text)]">
-                Saved quizzes
-              </h2>
-            </div>
             <SavedQuizList quizzes={savedQuizzes} loading={loading} />
           </section>
         )}
@@ -256,19 +167,6 @@ function ProfilePageContent() {
           </section>
         )}
 
-        {activeTab === PROFILE_TABS.SETTINGS && (
-          <section className="max-w-3xl rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
-            <div className="mb-5">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
-                Account
-              </p>
-              <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-text)]">
-                Profile settings
-              </h2>
-            </div>
-            <AccountSettingsForm user={profile ?? {}} />
-          </section>
-        )}
       </section>
     </div>
   );

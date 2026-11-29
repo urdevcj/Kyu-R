@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Select from "@/components/ui/Select";
 
 const STORAGE_KEY = "kyu-r:appearance:v1";
 const DEFAULT_PREFERENCES = { theme: "system", reducedMotion: false };
@@ -75,17 +76,19 @@ export default function AppearanceSettings() {
             <label htmlFor="kyur-theme" className="text-sm font-semibold text-[var(--color-text)]">Color theme</label>
             <p className="mt-1 text-sm text-[var(--color-text-muted)]">Choose light, dark, or follow your device setting.</p>
           </div>
-          <select
+          <Select
             id="kyur-theme"
             value={preferences.theme}
             disabled={!ready}
             onChange={(event) => updatePreferences({ theme: event.target.value })}
-            className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-3 text-sm font-medium text-[var(--color-text)] outline-none transition focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand-focus)] sm:w-44"
-          >
-            <option value="system">System default</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
+            fullWidth
+            className="sm:max-w-56"
+            options={[
+              { value: "system", label: "System default" },
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+            ]}
+          />
         </div>
 
         <div className="flex items-center justify-between gap-4 p-4 sm:p-5">

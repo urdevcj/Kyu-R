@@ -23,9 +23,10 @@ export default function Sidebar({
   isMobileOpen = false,
   onNavigate,
   onClose,
+  onToggleSidebar,
 }) {
   const router = useRouter();
-  const { isAdmin, user } = useAuthStore();
+  const { isAdmin } = useAuthStore();
 
   const isActive = (href) =>
     href === ROUTES.DASHBOARD
@@ -44,21 +45,15 @@ export default function Sidebar({
           title={isDesktopNav && isCollapsed ? label : undefined}
           onClick={onNavigate}
           className={cn(
-            "group relative flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] md:hover:translate-x-0",
+            "group relative flex items-center gap-3 min-h-12 rounded-full px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] md:hover:translate-x-0",
             isCollapsed ? "md:justify-center md:px-2.5" : "",
             active
-              ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
-              : "text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
+              ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+              : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
           )}
         >
           <Icon className="h-5 w-5 shrink-0" />
           <span className={cn("min-w-0 truncate", isCollapsed && "md:hidden")}>{label}</span>
-          {active && isCollapsed && (
-            <span
-              aria-hidden="true"
-              className="absolute right-1.5 top-1/2 hidden h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[var(--color-brand)] md:block"
-            />
-          )}
         </Link>
       </li>
     );
@@ -81,23 +76,32 @@ export default function Sidebar({
       )}
     >
       <div className={cn(
-        "flex h-16 shrink-0 items-center justify-between border-b border-[var(--color-border)] px-5",
-        isCollapsed && "md:justify-center md:px-2"
+        "flex h-16 shrink-0 items-center border-b border-[var(--color-border)] px-3",
+        isCollapsed ? "md:justify-center" : "md:justify-between md:px-4"
       )}>
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          aria-label={isCollapsed ? "Expand navigation" : "Collapse navigation"}
+          title={isCollapsed ? "Expand navigation" : "Collapse navigation"}
+          aria-expanded={!isCollapsed}
+          className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] md:inline-flex"
+        >
+          <MenuIcon />
+        </button>
         <Link
           href={ROUTES.DASHBOARD}
           onClick={onNavigate}
           aria-label="Kyu-R dashboard"
-          className="flex min-w-0 items-center gap-2 font-display text-lg font-extrabold tracking-tight text-[var(--color-text)] hover:text-[var(--color-brand)]"
+          className={cn("flex min-w-0 items-center font-display text-lg font-bold tracking-tight text-[var(--color-text)] hover:text-[var(--color-brand)]", isCollapsed && "md:hidden")}
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-sm font-extrabold text-white">K</span>
-          <span className={cn("truncate", isCollapsed && "md:hidden")}>Kyu-R</span>
+          Kyu-R
         </Link>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close navigation"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] md:hidden"
+          className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] md:hidden"
         >
           <CloseIcon />
         </button>
@@ -119,24 +123,6 @@ export default function Sidebar({
         )}
       </nav>
 
-      <div className={cn(
-        "shrink-0 border-t border-[var(--color-border)] px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
-        isCollapsed && "md:px-2"
-      )}>
-        <div className={cn(
-          "flex items-center gap-3 rounded-[var(--radius-btn)] px-2 py-2",
-          isCollapsed && "md:justify-center md:px-0"
-        )}>
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-light)] text-xs font-bold text-[var(--color-brand)] ring-1 ring-[var(--color-border)]">
-            {user?.displayName?.[0]?.toUpperCase() ?? "?"}
-          </div>
-          <div className={cn("min-w-0 flex-1", isCollapsed && "md:hidden")}>
-            <p className="truncate text-sm font-medium text-[var(--color-text)]">
-              {user?.displayName ?? "Player"}
-            </p>
-          </div>
-        </div>
-      </div>
     </aside>
   );
 }
@@ -185,6 +171,14 @@ function ShieldIcon({ className }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+    </svg>
+  );
+}
+
+function MenuIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
+      <path d="M4 6h16M4 12h16M4 18h16" />
     </svg>
   );
 }

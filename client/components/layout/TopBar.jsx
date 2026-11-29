@@ -53,18 +53,10 @@ export default function TopBar({
           aria-controls="kyu-r-sidebar"
           aria-expanded={isDesktopNav ? !isSidebarCollapsed : isMobileSidebarOpen}
           title={toggleLabel}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] active:bg-[var(--color-brand-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] active:bg-[var(--color-brand-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] md:hidden"
         >
           {isMobileSidebarOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
-
-        <Link
-          href={ROUTES.DASHBOARD}
-          aria-label="Kyu-R dashboard"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-gradient font-display text-sm font-extrabold text-white md:hidden"
-        >
-          K
-        </Link>
 
         <div key={pathname} className="min-w-0 flex-1">
           <h1 title={page.title} className="truncate font-display text-sm font-semibold tracking-tight text-[var(--color-text)] sm:text-base">
@@ -111,7 +103,7 @@ function TopBarLink({ href, label, active, children, className }) {
       title={label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]",
+        "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]",
         className,
         active
           ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
