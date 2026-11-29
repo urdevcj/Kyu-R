@@ -10,7 +10,7 @@ These SQL files are source-controlled only. Merging or deploying the application
 4. `20261129_add_announcement_reactions_comments.sql` — adds hearts, comments, and their RPCs; requires the announcement tables.
 5. `20261129_atomic_admin_role_changes.sql` — installs the transactional role grant/revoke RPC and role invariants.
 6. `20261129_preserve_role_invariants.sql` — reapplies the role RPC with last-Developer protection, Developer/Researcher dependency checks, and automatic Student fallback if a role revocation would otherwise leave an account roleless.
-7. `20261129_anonymize_deleted_accounts.sql` — installs the account-deletion anonymization RPC.
+7. `20261129_anonymize_deleted_accounts.sql` — installs the account-deletion anonymization RPC and blocks deletion while the user still owns quizzes or holds the Developer role.
 8. `20261129_restrict_user_email_visibility.sql` — removes direct authenticated reads of other users' private email addresses; public profile fields remain available through the API.
 9. `20261129_protect_game_and_answer_data.sql` — removes direct browser reads of private room codes, published answer keys, and question explanations, and prevents direct report moderation-field spoofing.
 10. `20261129_server_only_table_writes.sql` — removes client-side write policies from protected application tables so validation, moderation, and atomic changes must pass through the server API.
