@@ -67,7 +67,7 @@ export default function LanguageManager({ languages = [], loading = false, onLan
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Languages</h2>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">Manage the languages quiz creators can assign to quizzes.</p>
+          <p className="text-xs text-neutral-500 dark:text-[var(--color-text-muted)]">Manage the languages quiz creators can assign to quizzes.</p>
         </div>
         <Button type="button" size="sm" onClick={() => setShowForm((value) => !value)}>
           {showForm ? "Cancel" : "Add language"}
@@ -82,10 +82,10 @@ export default function LanguageManager({ languages = [], loading = false, onLan
         <EmptyState title="No languages yet" description="Add a language to make it available in quiz creation." size="sm" />
       ) : (
         <div className="flex flex-col">
-          {active.length > 0 && <div className="">{active.map((language) => <LanguageRow key={language.id} language={language} onToggle={handleToggle} toggling={toggling} />)}</div>}
+          {active.length > 0 && <div className="flex flex-col">{active.map((language) => <LanguageRow key={language.id} language={language} onToggle={handleToggle} toggling={toggling} />)}</div>}
           {inactive.length > 0 && (
             <div>
-              {active.length > 0 && <div className="my-3 flex items-center gap-2"><div className="h-px flex-1 bg-neutral-100 dark:bg-neutral-800" /><span className="text-xs text-neutral-400">Inactive</span><div className="h-px flex-1 bg-neutral-100 dark:bg-neutral-800" /></div>}
+              {active.length > 0 && <div className="my-3 flex items-center gap-2"><div className="h-px flex-1 bg-[var(--color-border)]" /><span className="text-xs text-[var(--color-text-muted)]">Inactive</span><div className="h-px flex-1 bg-[var(--color-border)]" /></div>}
               <div className="flex flex-col">{inactive.map((language) => <LanguageRow key={language.id} language={language} onToggle={handleToggle} toggling={toggling} />)}</div>
             </div>
           )}
