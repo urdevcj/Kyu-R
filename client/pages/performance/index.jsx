@@ -38,7 +38,7 @@ export default function PerformancePage() {
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--color-text-muted)] sm:text-base">
             Understand how you are doing across subjects, follow your accuracy over time,
-            and find topics that may need another look.
+            and find subjects that may need another look.
           </p>
         </div>
       </header>
