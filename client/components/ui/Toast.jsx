@@ -44,9 +44,9 @@ const VARIANTS = {
         <path d="M12 11v5m0-8v.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
     ),
-    accent: "bg-brand-gradient",
-    iconStyle: "bg-gradient-to-br from-pink-50 to-violet-50 text-fuchsia-700 dark:from-pink-500/15 dark:to-violet-500/15 dark:text-fuchsia-200",
-    progress: "bg-brand-gradient",
+    accent: "bg-[var(--md-sys-color-primary)]",
+    iconStyle: "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]",
+    progress: "bg-[var(--md-sys-color-primary)]",
   },
 };
 
