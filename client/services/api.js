@@ -1,7 +1,5 @@
 import { auth } from "../config/firebase";
-import { signOut } from "firebase/auth";
 import { useAuthStore } from "../store";
-import { getDeviceId } from "./deviceIdentity.service";
 
 function getBaseUrl() {
   const configured = process.env.NEXT_PUBLIC_API_URL;
@@ -39,7 +37,6 @@ async function request(method, path, body, token) {
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",
-      "X-Device-Id": getDeviceId(),
       ...authHeader,
     },
   };
@@ -64,10 +61,6 @@ async function request(method, path, body, token) {
       const data = await response.json();
       message = data.message ?? message;
       code = data.code ?? null;
-      if (code === "SESSION_REPLACED") {
-        useAuthStore.getState().clear();
-        await signOut(auth).catch(() => {});
-      }
     } catch {}
 
     const error = new Error(message);
