@@ -10,23 +10,25 @@ function announcementPlainText(value) {
     .replace(/<br\s*\/?\s*>/gi, '\n')
     .replace(/<\/?(?:p|div|li|blockquote|h2|h3)\b[^>]*>/gi, '\n')
     .replace(/<[^>]*>/g, '')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&#(\d+);/g, (_, value) => {
-      const codePoint = Number(value);
+    .replace(/&(?:nbsp|amp|lt|gt|quot|apos);|&#(?:\d+|x[\da-f]+);/gi, (entity) => {
+      const normalized = entity.toLowerCase();
+      const named = {
+        '&nbsp;': ' ',
+        '&amp;': '&',
+        '&lt;': '<',
+        '&gt;': '>',
+        '&quot;': '"',
+        '&#39;': "'",
+        '&apos;': "'",
+      };
+      if (Object.hasOwn(named, normalized)) return named[normalized];
+
+      const codePoint = normalized.startsWith('&#x')
+        ? Number.parseInt(normalized.slice(3, -1), 16)
+        : Number(normalized.slice(2, -1));
       return Number.isInteger(codePoint) && codePoint >= 0 && codePoint <= 0x10FFFF
         ? String.fromCodePoint(codePoint)
-        : '';
-    })
-    .replace(/&#x([\da-f]+);/gi, (_, value) => {
-      const codePoint = Number.parseInt(value, 16);
-      return Number.isInteger(codePoint) && codePoint >= 0 && codePoint <= 0x10FFFF
-        ? String.fromCodePoint(codePoint)
-        : '';
+        : '\uFFFD';
     });
 }
 
