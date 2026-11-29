@@ -123,7 +123,7 @@ export default function AppShell({ children }) {
           aria-live="polite"
           aria-label="Loading page"
         >
-          <span className="block h-full w-2/5 animate-[route-progress_1.2s_ease-in-out_infinite] bg-brand-gradient" />
+          <span className="block h-full w-full animate-pulse bg-brand-gradient" />
         </div>
       )}
 
