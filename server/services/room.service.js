@@ -77,6 +77,10 @@ local room = cjson.decode(raw)
 if room.hostId ~= ARGV[1] then
   return cjson.encode({ ok = false, reason = 'not_host' })
 end
+local hostPlayer = room.players and room.players[ARGV[1]]
+if not hostPlayer or hostPlayer.socketId ~= ARGV[3] then
+  return cjson.encode({ ok = false, reason = 'socket_changed' })
+end
 if room.status ~= 'waiting' then
   return cjson.encode({ ok = false, reason = 'already_started' })
 end
@@ -155,6 +159,10 @@ if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
 local room = cjson.decode(raw)
 if room.hostId ~= ARGV[1] then
   return cjson.encode({ ok = false, reason = 'not_host' })
+end
+local hostPlayer = room.players and room.players[ARGV[1]]
+if not hostPlayer or hostPlayer.socketId ~= ARGV[3] then
+  return cjson.encode({ ok = false, reason = 'socket_changed' })
 end
 if room.status ~= 'waiting' then
   return cjson.encode({ ok = false, reason = 'game_started' })
@@ -236,8 +244,12 @@ if room.status == 'finishing' then
   return cjson.encode({ ok = false, reason = 'game_finishing' })
 end
 local userId = ARGV[1]
-if not room.players or not room.players[userId] then
+local player = room.players and room.players[userId]
+if not player then
   return cjson.encode({ ok = false, reason = 'player_missing' })
+end
+if ARGV[2] ~= '' and player.socketId ~= ARGV[2] then
+  return cjson.encode({ ok = false, reason = 'socket_changed' })
 end
 room.players[userId] = nil
 redis.call('SET', KEYS[1], cjson.encode(room))
@@ -262,6 +274,9 @@ local player = room.players and room.players[userId]
 
 if not player then
   return cjson.encode({ ok = false, reason = 'player_missing' })
+end
+if ARGV[7] ~= '' and player.socketId ~= ARGV[7] then
+  return cjson.encode({ ok = false, reason = 'socket_changed' })
 end
 
 if expectedQuestionId ~= '' then
@@ -615,11 +630,11 @@ export async function getRoomState(roomCode) {
   return JSON.parse(raw);
 }
 
-export async function updateLobbySettings(roomCode, hostId, updates) {
+export async function updateLobbySettings(roomCode, hostId, updates, socketId) {
   const result = await redis.eval(
     UPDATE_LOBBY_SETTINGS_SCRIPT,
     [`room:${roomCode}`],
-    [hostId, JSON.stringify(updates)]
+    [hostId, JSON.stringify(updates), socketId ?? '']
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
@@ -655,6 +670,7 @@ export async function updateRoomPlayer(roomCode, userId, updates, options = {}) 
       options.expectedStartTime == null ? '' : String(options.expectedStartTime),
       options.rejectIfAnswered ? '1' : '0',
       String(Date.now()),
+      options.expectedSocketId ?? '',
     ]
   );
 
@@ -663,11 +679,11 @@ export async function updateRoomPlayer(roomCode, userId, updates, options = {}) 
 }
 
 
-export async function removeRoomPlayer(roomCode, userId) {
+export async function removeRoomPlayer(roomCode, userId, expectedSocketId = '') {
   const result = await redis.eval(
     REMOVE_ROOM_PLAYER_SCRIPT,
     [`room:${roomCode}`],
-    [userId]
+    [userId, expectedSocketId]
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
@@ -702,11 +718,11 @@ export async function markSessionStarted(roomCode, startedAt) {
   });
 }
 
-export async function startRoomGame(roomCode, hostId, startedAt) {
+export async function startRoomGame(roomCode, hostId, startedAt, socketId) {
   const result = await redis.eval(
     START_ROOM_GAME_SCRIPT,
     [`room:${roomCode}`],
-    [hostId, String(startedAt)]
+    [hostId, String(startedAt), socketId ?? '']
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
