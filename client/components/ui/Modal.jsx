@@ -207,7 +207,7 @@ const Modal = ({
                   className={cn(
                     "-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
                     "text-[var(--md-sys-color-on-surface-variant)] transition-colors duration-150 hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)]",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2",
                     "focus-visible:ring-offset-[var(--md-sys-color-surface-container-high)]",
                     !dismissable && "cursor-not-allowed opacity-30"
                   )}
