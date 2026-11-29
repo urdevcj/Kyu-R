@@ -51,7 +51,7 @@ export default function QuestionList({
           </div>
           {!isEmpty && (
             <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-              {issueCount > 0 ? `${issueCount} need ${issueCount === 1 ? "attention" : "attention"}` : "All questions pass validation"}
+              {issueCount > 0 ? `${issueCount} ${issueCount === 1 ? "question needs" : "questions need"} attention` : "All questions pass validation"}
             </p>
           )}
         </div>
