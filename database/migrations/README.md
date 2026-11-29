@@ -28,10 +28,11 @@ These SQL files are source-controlled only. Merging or deploying the application
 22. `20261129_atomic_quiz_version_restore.sql` — installs version restoration and calls the save RPC from step 20, so it must run after that migration.
 23. `20261129_enforce_quiz_owner_mutations.sql` — redefines quiz, question, and version mutation RPCs to verify the current owner under the same row lock, closing ownership-transfer races.
 24. `20261129_fix_report_target_uniqueness.sql` — allows distinct question reports within the same quiz while preventing duplicate reports for the same quiz target.
+25. `20261129_enforce_role_actor.sql` — reapplies the role RPC with a transaction-locked check that the acting administrator still holds the Developer role.
 
 ## Superseded migration
 
-`20261129_preserve_quiz_game_history.sql` is superseded by step 16, which replaces its deletion guard with the session-question-aware implementation. If it has not already been applied, skip it. If it was applied earlier, step 17 replaces its function and triggers.
+`20261129_preserve_quiz_game_history.sql` is superseded by step 17, which replaces its deletion guard with the session-question-aware implementation. If it has not already been applied, skip it. If it was applied earlier, step 17 replaces its function and triggers.
 
 ## After applying
 
