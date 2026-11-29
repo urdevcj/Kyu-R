@@ -64,11 +64,11 @@ module.exports = {
           dark: "#a16207",
         },
         surface: {
-          DEFAULT: "#ffffff",
-          subtle: "#f8f9fc",
-          muted: "#f1f2f8",
-          border: "#e7e8f0",
-          "border-strong": "#d5d7e5",
+          DEFAULT: "var(--md-sys-color-surface)",
+          subtle: "var(--color-bg-subtle)",
+          muted: "var(--color-bg-muted)",
+          border: "var(--color-border)",
+          "border-strong": "var(--color-border-strong)",
         },
       },
       fontFamily: {
