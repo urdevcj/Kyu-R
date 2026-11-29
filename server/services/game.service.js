@@ -5,6 +5,7 @@ import * as resultService     from './result.service.js';
 import { getStartTime, isExpired } from '../utils/timer.js';
 import { AppError }           from '../middleware/errorHandler.js';
 import { retryWrite }         from '../utils/retryWrite.js';
+import { randomUUID }          from 'node:crypto';
 
 function logGameFailure(operation, error, metadata = {}) {
   console.error('[game-operation]', {
@@ -12,6 +13,47 @@ function logGameFailure(operation, error, metadata = {}) {
     ...metadata,
     errorName: error?.name ?? 'Error',
     errorCode: error?.code ?? null,
+  });
+}
+
+function scheduleOwnedRecoveryTimer(taskKey, delay, callback, metadata = {}) {
+  const lockToken = randomUUID();
+  const leaseMs = Math.max(30_000, delay + 30_000);
+
+  const schedule = async (isFallback = false) => {
+    let claimed;
+    try {
+      claimed = await roomService.claimRecoveryTimer(taskKey, lockToken, leaseMs);
+    } catch (error) {
+      logGameFailure('recovery_timer_claim', error, metadata);
+      if (!isFallback) setTimeout(() => schedule(true), 5000);
+      return;
+    }
+
+    if (!claimed) {
+      if (!isFallback) {
+        setTimeout(() => schedule(true), leaseMs + 1000);
+      }
+      return;
+    }
+
+    setTimeout(async () => {
+      try {
+        await callback();
+      } catch (error) {
+        logGameFailure('recovery_timer_callback', error, metadata);
+      } finally {
+        try {
+          await roomService.releaseRecoveryTimer(taskKey, lockToken);
+        } catch (error) {
+          logGameFailure('recovery_timer_release', error, metadata);
+        }
+      }
+    }, delay);
+  };
+
+  schedule().catch(error => {
+    logGameFailure('recovery_timer_schedule', error, metadata);
   });
 }
 
@@ -325,17 +367,14 @@ export async function recoverActiveGames(io) {
             0,
             Number(player.startTime) + Number(player.durationMs) - Date.now()
           );
-          setTimeout(() => {
-            expireNormalQuestion(
-              roomCode,
-              userId,
-              player.currentQuestionId,
-              player.startTime,
-              io
-            ).catch(error => {
-              console.error(`[game-recovery] Normal timer failed for ${roomCode}:`, error);
-            });
-          }, remaining);
+          const questionId = player.currentQuestionId;
+          const startTime = player.startTime;
+          scheduleOwnedRecoveryTimer(
+            `normal:${roomCode}:${userId}:${questionId}:${startTime}`,
+            remaining,
+            () => expireNormalQuestion(roomCode, userId, questionId, startTime, io),
+            { roomCode, userId, questionIndex: player.currentIndex ?? 0 }
+          );
           continue;
         }
 
@@ -382,11 +421,13 @@ export async function recoverActiveGames(io) {
         0,
         Number(room.startTime) + Number(room.durationMs) - Date.now()
       );
-      setTimeout(() => {
-        endQuestion(roomCode, questionIndex, room.startTime, io).catch(error => {
-          console.error(`[game-recovery] Rush timer failed for ${roomCode}:`, error);
-        });
-      }, remaining);
+      const startTime = room.startTime;
+      scheduleOwnedRecoveryTimer(
+        `rush:${roomCode}:${questionIndex}:${startTime}`,
+        remaining,
+        () => endQuestion(roomCode, questionIndex, startTime, io),
+        { roomCode, questionIndex }
+      );
     } else {
       startQuestion(roomCode, questionIndex, io).catch(error => {
         console.error(`[game-recovery] Rush question failed for ${roomCode}:`, error);
