@@ -20,7 +20,7 @@ const STEPS = [
 
 export default function CreateRoomPage() {
   return (
-    <main className="mx-auto w-full max-w-[1280px] space-y-7 pb-6">
+    <main className="mx-auto w-full max-w-[1280px] space-y-7 pb-6">\n      <div className="h-1 w-full rounded-full bg-brand-gradient" aria-hidden="true" />
       <header className="max-w-3xl">
         <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--color-brand)]/20 bg-[var(--color-brand-light)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand)]">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-brand)]" />
@@ -38,9 +38,9 @@ export default function CreateRoomPage() {
       <div className="grid min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-7">
         <section
           aria-labelledby="room-setup-heading"
-          className="min-w-0 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[var(--shadow-card)] sm:p-6 lg:p-7"
+          className="relative min-w-0 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_10px_34px_rgb(20_20_40/0.055)] sm:p-6 lg:p-7"
         >
-          <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" aria-hidden="true" />\n          <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">
                 Room setup
@@ -63,8 +63,8 @@ export default function CreateRoomPage() {
         </section>
 
         <aside className="space-y-4 xl:sticky xl:top-6">
-          <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-5 shadow-[var(--shadow-card)] sm:p-6">
-            <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-light)] text-[var(--color-brand)]">
+          <section className="relative overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-5 shadow-[0_8px_28px_rgb(20_20_40/0.05)] sm:p-6">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" aria-hidden="true" />\n            <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-sm shadow-fuchsia-500/20">
               <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
                 <path d="M12 3v18m9-9H3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
               </svg>
@@ -78,7 +78,7 @@ export default function CreateRoomPage() {
             <ol className="mt-5 space-y-4">
               {STEPS.map((step) => (
                 <li key={step.number} className="flex gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-light)] text-xs font-bold tabular-nums text-[var(--color-brand)]">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-pink-100 via-fuchsia-100 to-violet-100 text-xs font-bold tabular-nums text-fuchsia-700 dark:from-pink-950/50 dark:via-fuchsia-950/50 dark:to-violet-950/50 dark:text-fuchsia-200">
                     {step.number}
                   </span>
                   <div className="min-w-0 pt-0.5">
