@@ -71,7 +71,7 @@ export default function ReviewAnswerDiff({
             )}
           >
             {didTimeout
-              ? "You didn't answer in time."
+              ? "No answer was recorded for this question."
               : (submittedChoice?.text ?? "Unknown answer")}
           </span>
         </div>
