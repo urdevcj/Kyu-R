@@ -32,7 +32,7 @@ export function reconnectHandler(socket, io) {
       const reconnectUpdate = await roomService.updateRoomPlayer(
         roomCode,
         socket.userId,
-        { isConnected: true }
+        { isConnected: true, disconnectToken: null }
       );
       if (!reconnectUpdate.ok) {
         return socket.emit('room:error', { message: 'Your room membership has expired.' });
