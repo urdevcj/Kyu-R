@@ -31,10 +31,10 @@ function QuickAction({ href, title, description, icon, tone = "brand" }) {
     >
       <ActionIcon className={tones[tone]}>{icon}</ActionIcon>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-[var(--color-text)]">{title}</span>
-        <span className="mt-0.5 block text-xs leading-relaxed text-[var(--color-text-muted)]">{description}</span>
+        <span className="block text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{title}</span>
+        <span className="mt-0.5 block text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">{description}</span>
       </span>
-      <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4 shrink-0 text-[var(--color-text-subtle)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--color-brand)]" aria-hidden="true">
+      <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--md-sys-color-primary)]" aria-hidden="true">
         <path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </Link>
@@ -89,13 +89,13 @@ export default function DashboardPage() {
       </section>
 
       {checked && !allowed && (
-        <div role="status" className="flex items-start gap-3 rounded-2xl border border-[var(--color-warning)]/40 bg-[var(--color-warning-bg)] px-4 py-4 sm:px-5">
-          <ActionIcon className="h-9 w-9 rounded-lg bg-[var(--color-warning)]/10 text-[var(--color-warning)]">
+        <div role="status" className="flex items-start gap-3 rounded-2xl border border-[var(--md-sys-color-on-tertiary-container)]/40 bg-[var(--md-sys-color-tertiary-container)] px-4 py-4 sm:px-5">
+          <ActionIcon className="h-9 w-9 rounded-lg bg-[var(--md-sys-color-on-tertiary-container)]/10 text-[var(--md-sys-color-on-tertiary-container)]">
             <path d="M12 9v4m0 3h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
           </ActionIcon>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[var(--color-warning)]">Scheduled access is currently closed</p>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--color-text-muted)]">Quiz sessions are unavailable outside the platform's scheduled access window. You can still browse available content.</p>
+            <p className="text-sm font-semibold text-[var(--md-sys-color-on-tertiary-container)]">Scheduled access is currently closed</p>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">Quiz sessions are unavailable outside the platform's scheduled access window. You can still browse available content.</p>
           </div>
         </div>
       )}
