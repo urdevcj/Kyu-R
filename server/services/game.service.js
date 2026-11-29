@@ -74,6 +74,123 @@ export async function recoverActiveGames(io) {
       continue;
     }
 
+    if (room.status === 'waiting') {
+      const hostPlayer = room.players?.[room.hostId];
+      if (!hostPlayer || hostPlayer.isConnected !== true) {
+        try {
+          const closed = await roomService.closeRoom(
+            roomCode,
+            room.hostId,
+            [],
+            hostPlayer?.socketId ?? '',
+            Boolean(hostPlayer)
+          );
+          if (closed?.ok !== false) {
+            io.to(roomCode).emit('room:closed', {
+              message: 'The room was closed because its host did not reconnect.',
+            });
+          }
+        } catch (cleanupError) {
+          console.error(`[game-recovery] Could not close orphaned waiting room ${roomCode}:`, cleanupError);
+        }
+        continue;
+      }
+
+      for (const [userId, player] of Object.entries(room.players ?? {})) {
+        if (userId === room.hostId || player.isConnected === true) continue;
+        try {
+          const removal = await roomService.removeRoomPlayer(
+            roomCode,
+            userId,
+            player.socketId ?? '',
+            '',
+            '',
+            true
+          );
+          if (removal.ok) io.to(roomCode).emit('room:player_left', { userId });
+        } catch (cleanupError) {
+          console.error(`[game-recovery] Could not remove stale waiting player ${userId} from ${roomCode}:`, cleanupError);
+        }
+      }
+      room = await roomService.getRoomState(roomCode);
+    }
+
+    if (room.status === 'in_progress') {
+      const hostPlayer = room.players?.[room.hostId];
+      if (!hostPlayer || hostPlayer.isConnected !== true) {
+        try {
+          const transfer = await roomService.transferRoomHost(
+            roomCode,
+            room.hostId,
+            hostPlayer?.socketId ?? '',
+            Boolean(hostPlayer)
+          );
+
+          if (!transfer.ok && transfer.reason === 'no_connected_players') {
+            if (hostPlayer) {
+              const removal = await roomService.removeRoomPlayer(
+                roomCode,
+                room.hostId,
+                hostPlayer.socketId ?? '',
+                '',
+                '',
+                true
+              );
+              if (!removal.ok) {
+                room = await roomService.getRoomState(roomCode);
+              } else {
+                await roomService.closeRoom(roomCode, room.hostId, []);
+                io.to(roomCode).emit('room:closed', {
+                  message: 'The game was closed because no connected players remained.',
+                });
+                continue;
+              }
+            } else {
+              await roomService.closeRoom(roomCode, room.hostId, []);
+              io.to(roomCode).emit('room:closed', {
+                message: 'The game was closed because no connected players remained.',
+              });
+              continue;
+            }
+          } else if (transfer.reason === 'socket_changed') {
+            room = await roomService.getRoomState(roomCode);
+          } else if (transfer.ok) {
+            if (hostPlayer) {
+              await roomService.forfeitRoomPlayer(roomCode, room.hostId, hostPlayer.socketId ?? '');
+              io.to(roomCode).emit('room:player_left', {
+                userId: room.hostId,
+                forfeited: true,
+              });
+            }
+            io.to(roomCode).emit('room:host_changed', { newHostId: transfer.newHostId });
+            room = await roomService.getRoomState(roomCode);
+          }
+        } catch (cleanupError) {
+          console.error(`[game-recovery] Could not recover disconnected host in ${roomCode}:`, cleanupError);
+        }
+      }
+
+      for (const [userId, player] of Object.entries(room.players ?? {})) {
+        if (userId === room.hostId || player.isConnected === true || player.isForfeited === true) continue;
+        try {
+          const forfeiture = await roomService.forfeitRoomPlayer(
+            roomCode,
+            userId,
+            player.socketId ?? ''
+          );
+          if (forfeiture.ok) {
+            io.to(roomCode).emit('room:player_left', {
+              userId,
+              forfeited: forfeiture.player?.isForfeited === true,
+            });
+          }
+        } catch (cleanupError) {
+          console.error(`[game-recovery] Could not forfeit disconnected player ${userId} in ${roomCode}:`, cleanupError);
+        }
+      }
+      room = await roomService.getRoomState(roomCode);
+    }
+
     if (room.status === 'in_progress' && session.status === 'waiting') {
       try {
         await roomService.markSessionStarted(roomCode, room.startedAt ?? Date.now());
