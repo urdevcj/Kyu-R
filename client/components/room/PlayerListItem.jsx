@@ -97,21 +97,21 @@ export default function PlayerListItem({
       <div className="flex shrink-0 items-center gap-1.5">
         {isDisconnected && (
           <span
-            aria-label="Disconnected"
             title="Player disconnected"
             className="text-[var(--color-text-muted)]"
           >
             {DISCONNECTED_ICON}
+            <span className="sr-only">Disconnected</span>
           </span>
         )}
 
         {isHost && (
           <span
-            aria-label="Host"
             title="Room host"
             className="text-warning"
           >
             {HOST_ICON}
+            <span className="sr-only">Host</span>
           </span>
         )}
 
