@@ -2,6 +2,22 @@ import { useEffect, useRef, useId } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 
+const FOCUSABLE_SELECTOR = [
+  "button:not(:disabled)",
+  "a[href]",
+  "input:not(:disabled):not([type=\"hidden\"])",
+  "select:not(:disabled)",
+  "textarea:not(:disabled)",
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ");
+
+const getFocusableElements = (container) =>
+  Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+    (element) =>
+      !element.matches(":disabled, [aria-disabled=\"true\"]") &&
+      !element.closest("[hidden], [inert], [aria-hidden=\"true\"]")
+  );
+
 const sizeStyles = {
   sm: "max-w-sm",
   md: "max-w-md",
@@ -58,9 +74,7 @@ const Modal = ({
   useEffect(() => {
     if (!open || !panelRef.current) return;
 
-    const firstFocusable = panelRef.current.querySelector(
-      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled])'
-    );
+    const firstFocusable = getFocusableElements(panelRef.current)[0];
 
     // Slight delay so the panel has finished its entrance transition
     // before we move focus — avoids a flash of focus ring mid-animation.
@@ -89,11 +103,7 @@ const Modal = ({
 
       if (e.key !== "Tab") return;
 
-      const focusable = Array.from(
-        panelRef.current.querySelectorAll(
-          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled])'
-        )
-      );
+      const focusable = getFocusableElements(panelRef.current);
 
       if (focusable.length === 0) {
         e.preventDefault();
