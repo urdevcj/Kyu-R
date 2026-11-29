@@ -336,73 +336,116 @@ async function generateUniqueRoomCode() {
   } while (true);
 }
 
+const QUESTION_QUERY_PAGE_SIZE = 500;
+
+async function fetchAllQuestionPoolRows(queryFactory) {
+  const rows = [];
+  let offset = 0;
+
+  while (true) {
+    const { data, error } = await queryFactory()
+      .range(offset, offset + QUESTION_QUERY_PAGE_SIZE - 1);
+
+    if (error) throw error;
+
+    const page = data ?? [];
+    rows.push(...page);
+    if (page.length < QUESTION_QUERY_PAGE_SIZE) break;
+    offset += QUESTION_QUERY_PAGE_SIZE;
+  }
+
+  return rows;
+}
+
 async function buildSmartRandomPool(subjectIds, questionCount) {
-  const { data: publishedQuizzes, error: quizError } = await supabase
-    .from('quizzes')
-    .select('id')
-    .eq('status', 'published')
-    .in('subject_id', subjectIds);
+  const publishedQuizzes = await fetchAllQuestionPoolRows(() =>
+    supabase
+      .from('quizzes')
+      .select('id')
+      .eq('status', 'published')
+      .in('subject_id', subjectIds)
+      .order('id', { ascending: true })
+  );
 
-  if (quizError) throw quizError;
-
-  const quizIds = (publishedQuizzes ?? []).map(quiz => quiz.id);
+  const quizIds = publishedQuizzes.map(quiz => quiz.id);
   if (quizIds.length === 0) {
     throw new AppError('No published quizzes are available for the selected subjects.', 422);
   }
 
+  const questions = await fetchAllQuestionPoolRows(() =>
+    supabase
+      .from('questions')
+      .select('id, difficulty, quiz_id')
+      .in('quiz_id', quizIds)
+      .order('id', { ascending: true })
+  );
+
   const requiredQuestions = Math.max(SMART_RANDOM_MIN_QUESTIONS, questionCount);
-  const { data, error } = await supabase
-    .from('questions')
-    .select('id, difficulty, quiz_id')
-    .in('quiz_id', quizIds)
-    .limit(Math.max(questionCount * 3, requiredQuestions));
-
-  if (error) throw error;
-
-  if ((data ?? []).length < requiredQuestions) {
+  if (questions.length < requiredQuestions) {
     throw new AppError(
       `Not enough questions available for the selected subjects. Required: ${requiredQuestions}.`,
       422
     );
   }
 
-  const shuffled = [...data];
-  for (let index = shuffled.length - 1; index > 0; index--) {
-    const randomIndex = Math.floor(Math.random() * (index + 1));
-    [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+  // Reservoir sampling avoids bias toward the first PostgREST page while
+  // keeping the selected set bounded by the requested question count.
+  const selected = [];
+  let seen = 0;
+
+  for (const question of questions) {
+    seen += 1;
+    if (selected.length < questionCount) {
+      selected.push(question);
+      continue;
+    }
+
+    const index = Math.floor(Math.random() * seen);
+    if (index < questionCount) selected[index] = question;
   }
 
-  return shuffled.slice(0, questionCount).map(question => question.id);
+  for (let index = selected.length - 1; index > 0; index--) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [selected[index], selected[randomIndex]] = [selected[randomIndex], selected[index]];
+  }
+
+  return selected.map(question => question.id);
 }
 
 async function buildManualPool(quizIds) {
-  const { data: availableQuizzes, error: quizError } = await supabase
-    .from('quizzes')
-    .select('id')
-    .in('id', quizIds)
-    .eq('status', 'published');
+  const availableQuizzes = await fetchAllQuestionPoolRows(() =>
+    supabase
+      .from('quizzes')
+      .select('id')
+      .in('id', quizIds)
+      .eq('status', 'published')
+      .order('id', { ascending: true })
+  );
 
-  if (quizError) throw quizError;
-
-  if ((availableQuizzes ?? []).length !== quizIds.length) {
+  if (availableQuizzes.length !== quizIds.length) {
     throw new AppError('One or more selected quizzes are unavailable or unpublished.', 422);
   }
 
-  const { data, error } = await supabase
-    .from('questions')
-    .select('id')
-    .in('quiz_id', quizIds);
+  const questions = await fetchAllQuestionPoolRows(() =>
+    supabase
+      .from('questions')
+      .select('id')
+      .in('quiz_id', quizIds)
+      .order('id', { ascending: true })
+  );
 
-  if (error) throw error;
-
-  if ((data ?? []).length < SMART_RANDOM_MIN_QUESTIONS) {
+  if (questions.length < SMART_RANDOM_MIN_QUESTIONS) {
     throw new AppError(
       `Selected quizzes do not have enough questions. Minimum required: ${SMART_RANDOM_MIN_QUESTIONS}.`,
       422
     );
   }
 
-  return (data ?? []).map((question) => question.id);
+  if (questions.length > 32767) {
+    throw new AppError('The selected quizzes contain more questions than a single game session supports.', 422);
+  }
+
+  return questions.map(question => question.id);
 }
 
 export async function createRoom(hostId, hostRoles, payload) {
