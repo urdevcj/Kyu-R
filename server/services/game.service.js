@@ -238,7 +238,7 @@ export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
   const questionId = questionIds[questionIndex];
   const { data: question, error } = await supabase
     .from('questions')
-    .select('id, text, difficulty, answer_choices ( id, text, position )')
+    .select('id, text, difficulty, timer_ms, answer_choices ( id, text, position )')
     .eq('id', questionId)
     .single();
 
@@ -386,6 +386,7 @@ export async function startQuestion(roomCode, questionIndex, io) {
       id,
       text,
       difficulty,
+      timer_ms,
       answer_choices ( id, text, position )
     `)
     .eq('id', questionId)
