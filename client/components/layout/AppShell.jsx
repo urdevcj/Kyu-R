@@ -11,7 +11,7 @@ export default function AppShell({ children }) {
   const router = useRouter();
   const { loading, initialized } = useAuth();
   const isGameRoute = router.pathname === "/room/[roomId]/game";
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [isSidebarPreferenceReady, setIsSidebarPreferenceReady] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isDesktopNav, setIsDesktopNav] = useState(false);
@@ -34,9 +34,8 @@ export default function AppShell({ children }) {
 
   useEffect(() => {
     try {
-      setIsSidebarCollapsed(
-        window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === "true"
-      );
+      const savedPreference = window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY);
+      setIsSidebarCollapsed(savedPreference === null ? true : savedPreference === "true");
     } catch {
       // Keep the in-memory preference when browser storage is unavailable.
     } finally {
