@@ -1,3 +1,4 @@
+import { randomUUID }          from 'node:crypto';
 import redis                   from '../config/redis.js';
 import supabase                from '../config/supabase.js';
 import * as adminRepository    from '../repositories/admin.repository.js';
@@ -116,9 +117,20 @@ local room = cjson.decode(raw)
 if room.status ~= 'in_progress' and room.status ~= 'finishing' then
   return cjson.encode({ ok = false, reason = 'already_finalized' })
 end
+local acquired = redis.call('SET', KEYS[2], ARGV[1], 'NX', 'PX', ARGV[2])
+if not acquired then
+  return cjson.encode({ ok = false, reason = 'finalization_in_progress' })
+end
 room.status = 'finishing'
 redis.call('SET', KEYS[1], cjson.encode(room))
-return cjson.encode({ ok = true, room = room })
+return cjson.encode({ ok = true, room = room, lockToken = ARGV[1] })
+`;
+
+const RELEASE_FINALIZATION_LOCK_SCRIPT = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  return redis.call('DEL', KEYS[1])
+end
+return 0
 `;
 
 const CLOSE_ROOM_SCRIPT = `
@@ -811,12 +823,22 @@ export async function startRoomGame(roomCode, hostId, startedAt, socketId) {
 }
 
 export async function markRoomFinishing(roomCode) {
+  const lockToken = randomUUID();
   const result = await redis.eval(
     FINISH_ROOM_SCRIPT,
-    [`room:${roomCode}`],
-    []
+    [`room:${roomCode}`, `room:finalization-lock:${roomCode}`],
+    [lockToken, String(10 * 60 * 1000)]
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
+}
+
+export async function releaseRoomFinalizationLock(roomCode, lockToken) {
+  if (!lockToken) return 0;
+  return redis.eval(
+    RELEASE_FINALIZATION_LOCK_SCRIPT,
+    [`room:finalization-lock:${roomCode}`],
+    [lockToken]
+  );
 }
 
 export async function deleteRoomState(roomCode) {
