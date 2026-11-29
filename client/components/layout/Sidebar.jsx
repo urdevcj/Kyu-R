@@ -45,11 +45,11 @@ export default function Sidebar({
           title={isDesktopNav && isCollapsed ? label : undefined}
           onClick={onNavigate}
           className={cn(
-            "group relative flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] md:hover:translate-x-0",
+            "group relative flex items-center gap-3 min-h-12 rounded-full px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] md:hover:translate-x-0",
             isCollapsed ? "md:justify-center md:px-2.5" : "",
             active
-              ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
-              : "text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
+              ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+              : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
           )}
         >
           <Icon className="h-5 w-5 shrink-0" />
