@@ -356,7 +356,7 @@ export default function AnnouncementsPage() {
               <article
                 key={announcement.id}
                 style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
-                className="kyu-feed-enter group overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-0.5 hover:border-fuchsia-300/50 dark:hover:border-fuchsia-400/25 hover:shadow-[0_12px_34px_rgba(31,24,67,0.09)]"
+                className="kyu-feed-enter group overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-0.5 hover:border-fuchsia-300/50 dark:hover:border-fuchsia-400/25 hover:shadow-[0_0.75rem_2.125rem_rgba(31,24,67,0.09)]"
               >
                 <div className="p-4 sm:p-5">
                   <div className="flex items-start gap-3">
@@ -366,7 +366,7 @@ export default function AnnouncementsPage() {
                     <div className="min-w-0 flex-1 pt-0.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-extrabold tracking-tight text-[var(--color-text)]">Kyu-R Team</span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-fuchsia-700 dark:from-pink-400/15 dark:via-fuchsia-400/15 dark:to-violet-400/15 dark:text-fuchsia-300">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider text-fuchsia-700 dark:from-pink-400/15 dark:via-fuchsia-400/15 dark:to-violet-400/15 dark:text-fuchsia-300">
                           <VerifiedIcon /> Official
                         </span>
                         {announcement.isPinned && <Badge variant="warning">Pinned</Badge>}
@@ -386,7 +386,7 @@ export default function AnnouncementsPage() {
                     <h2 className="break-words font-display text-lg font-extrabold leading-snug tracking-tight text-[var(--color-text)] sm:text-xl">{announcement.title}</h2>
                     <AnnouncementRichText html={announcement.body} className="mt-2 break-words text-sm leading-7 text-[var(--color-text-muted)]" />
                     {announcement.expiresAt && (
-                      <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-bg-muted)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--color-text-subtle)]">
+                      <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-bg-muted)] px-2.5 py-1.5 text-[0.6875rem] font-medium text-[var(--color-text-subtle)]">
                         <ClockIcon /> Expires {formatDate(announcement.expiresAt)}
                       </div>
                     )}
@@ -445,7 +445,7 @@ export default function AnnouncementsPage() {
                           className="w-full resize-y rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-4 py-3 text-sm leading-6 text-[var(--color-text)] outline-none transition-all placeholder:text-[var(--color-text-subtle)] focus:border-fuchsia-500 focus:ring-4 focus:ring-fuchsia-500/10"
                         />
                         <div className="mt-2 flex items-center justify-between gap-3">
-                          <span className="text-[11px] text-[var(--color-text-subtle)]">{(commentDrafts[announcement.id] ?? '').length.toLocaleString()} / 2,000</span>
+                          <span className="text-[0.6875rem] text-[var(--color-text-subtle)]">{(commentDrafts[announcement.id] ?? '').length.toLocaleString()} / 2,000</span>
                           <button type="submit" disabled={Boolean(commentSubmitting[announcement.id]) || !(commentDrafts[announcement.id] ?? '').trim()} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-pink-500 via-fuchsia-600 to-violet-600 px-4 text-xs font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50">
                             {commentSubmitting[announcement.id] ? 'Posting…' : 'Post comment'} <SendIcon />
                           </button>
@@ -474,17 +474,17 @@ export default function AnnouncementsPage() {
                                 <div className="rounded-2xl rounded-tl-md bg-[var(--color-bg-subtle)] px-3.5 py-2.5 shadow-sm">
                                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                                     <span className="text-xs font-extrabold text-[var(--color-text)]">{author}</span>
-                                    <RelativeTime value={comment.createdAt} className="text-[10px] text-[var(--color-text-subtle)]" />
+                                    <RelativeTime value={comment.createdAt} className="text-[0.625rem] text-[var(--color-text-subtle)]" />
                                   </div>
                                   <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--color-text-muted)]">{comment.body}</p>
                                 </div>
                                 <div className="mt-1 flex items-center gap-3 pl-2">
-                                  <button type="button" onClick={() => setReplyOpen((current) => ({ ...current, [comment.id]: !current[comment.id] }))} aria-expanded={isReplyOpen} className="text-[11px] font-bold text-[var(--color-text-subtle)] transition hover:text-[var(--color-brand)]">Reply</button>
-                                  <button type="button" onClick={() => handleCommentHeart(announcement.id, comment)} disabled={Boolean(commentHeartPending[comment.id])} aria-pressed={Boolean(comment.hasHearted)} aria-label={comment.hasHearted ? 'Unlike comment' : 'Like comment'} className={`inline-flex min-h-7 items-center gap-1.5 rounded-md px-1 text-[11px] transition hover:bg-rose-500/10 disabled:opacity-50 ${comment.hasHearted ? 'text-rose-500' : 'text-[var(--color-text-subtle)] hover:text-rose-500'}`}>
+                                  <button type="button" onClick={() => setReplyOpen((current) => ({ ...current, [comment.id]: !current[comment.id] }))} aria-expanded={isReplyOpen} className="text-[0.6875rem] font-bold text-[var(--color-text-subtle)] transition hover:text-[var(--color-brand)]">Reply</button>
+                                  <button type="button" onClick={() => handleCommentHeart(announcement.id, comment)} disabled={Boolean(commentHeartPending[comment.id])} aria-pressed={Boolean(comment.hasHearted)} aria-label={comment.hasHearted ? 'Unlike comment' : 'Like comment'} className={`inline-flex min-h-[1.75rem] items-center gap-1.5 rounded-md px-1 text-[0.6875rem] transition hover:bg-rose-500/10 disabled:opacity-50 ${comment.hasHearted ? 'text-rose-500' : 'text-[var(--color-text-subtle)] hover:text-rose-500'}`}>
                                     <HeartIcon filled={comment.hasHearted} />
                                     {Number(comment.heartCount ?? 0) > 0 && <span>{comment.heartCount}</span>}
                                   </button>
-                                  {comment.authorHasHearted && <span className="text-[10px] font-semibold text-rose-500">Liked by the author</span>}
+                                  {comment.authorHasHearted && <span className="text-[0.625rem] font-semibold text-rose-500">Liked by the author</span>}
                                 </div>
                               </div>
                             </div>
@@ -501,19 +501,19 @@ export default function AnnouncementsPage() {
                                   const replyAuthor = reply.author?.displayName || reply.author?.username || 'Kyu-R user';
                                   return (
                                     <div key={reply.id} className="flex items-start gap-2">
-                                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-light)] text-[11px] font-extrabold text-[var(--color-brand)]">{replyAuthor.slice(0, 1).toUpperCase()}</div>
+                                      <div className="flex h-[1.75rem] w-[1.75rem] shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-light)] text-[0.6875rem] font-extrabold text-[var(--color-brand)]">{replyAuthor.slice(0, 1).toUpperCase()}</div>
                                       <div className="min-w-0 flex-1 rounded-xl rounded-tl-sm bg-[var(--color-bg-subtle)] px-3 py-2">
                                         <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                                          <span className="text-[11px] font-extrabold text-[var(--color-text)]">{replyAuthor}</span>
-                                          <RelativeTime value={reply.createdAt} className="text-[10px] text-[var(--color-text-subtle)]" />
+                                          <span className="text-[0.6875rem] font-extrabold text-[var(--color-text)]">{replyAuthor}</span>
+                                          <RelativeTime value={reply.createdAt} className="text-[0.625rem] text-[var(--color-text-subtle)]" />
                                         </div>
                                         <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-[var(--color-text-muted)]">{reply.body}</p>
                                         <div className="mt-1">
-                                          <button type="button" onClick={() => handleCommentHeart(announcement.id, reply)} disabled={Boolean(commentHeartPending[reply.id])} aria-pressed={Boolean(reply.hasHearted)} aria-label={reply.hasHearted ? 'Unlike reply' : 'Like reply'} className={`inline-flex min-h-6 items-center gap-1 rounded-md px-1 text-[10px] transition hover:bg-rose-500/10 disabled:opacity-50 ${reply.hasHearted ? 'text-rose-500' : 'text-[var(--color-text-subtle)] hover:text-rose-500'}`}>
+                                          <button type="button" onClick={() => handleCommentHeart(announcement.id, reply)} disabled={Boolean(commentHeartPending[reply.id])} aria-pressed={Boolean(reply.hasHearted)} aria-label={reply.hasHearted ? 'Unlike reply' : 'Like reply'} className={`inline-flex min-h-[1.5rem] items-center gap-1 rounded-md px-1 text-[0.625rem] transition hover:bg-rose-500/10 disabled:opacity-50 ${reply.hasHearted ? 'text-rose-500' : 'text-[var(--color-text-subtle)] hover:text-rose-500'}`}>
                                             <HeartIcon filled={reply.hasHearted} />
                                             {Number(reply.heartCount ?? 0) > 0 && <span>{reply.heartCount}</span>}
                                           </button>
-                                          {reply.authorHasHearted && <span className="text-[10px] font-semibold text-rose-500">Liked by the author</span>}
+                                          {reply.authorHasHearted && <span className="text-[0.625rem] font-semibold text-rose-500">Liked by the author</span>}
                                         </div>
                                       </div>
                                     </div>
@@ -542,10 +542,10 @@ function AnnouncementIcon() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M4 11V7a2 2 0 0 1 2-2h3l8-3v20l-8-3H6a2 2 0 0 1-2-2v-3" /><path d="M9 19v2a2 2 0 0 0 2 2h1M18 9a3 3 0 0 1 0 6" /></svg>;
 }
 function HeartIcon({ filled }) {
-  return <svg viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`h-[19px] w-[19px] transition-transform duration-300 ${filled ? 'scale-110 animate-[kyu-heart-pop_360ms_ease-out]' : 'group-hover/action:scale-110'}`} aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" /></svg>;
+  return <svg viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`h-[1.1875rem] w-[1.1875rem] transition-transform duration-300 ${filled ? 'scale-110 animate-[kyu-heart-pop_360ms_ease-out]' : 'group-hover/action:scale-110'}`} aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" /></svg>;
 }
 function HeartMiniIcon() { return <svg viewBox="0 0 16 16" fill="currentColor" className="h-3 w-3" aria-hidden="true"><path d="M8 14s-6-3.7-6-8a3.3 3.3 0 0 1 6-1.9A3.3 3.3 0 0 1 14 6c0 4.3-6 8-6 8Z" /></svg>; }
-function CommentIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" /></svg>; }
+function CommentIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-[1.125rem] w-[1.125rem]" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" /></svg>; }
 function RefreshIcon() { return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-4 w-4" aria-hidden="true"><path d="M16.5 7.5A6.5 6.5 0 0 0 5 5L3.5 6.5M3.5 6.5V3.5m0 3h3M3.5 12.5A6.5 6.5 0 0 0 15 15l1.5-1.5m0 0v3m0-3h-3" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
 function VerifiedIcon() { return <svg viewBox="0 0 16 16" fill="currentColor" className="h-3 w-3" aria-hidden="true"><path d="m8 1 1.5 1 1.8-.1.8 1.6 1.6.8-.1 1.8 1 1.5-1 1.5.1 1.8-1.6.8-.8 1.6-1.8-.1-1.5 1-1.5-1-1.8.1-.8-1.6-1.6-.8.1-1.8-1-1.5 1-1.5-.1-1.8 1.6-.8.8-1.6 1.8.1L8 1Z" /><path d="m5 8 2 2 4-4" fill="none" stroke="white" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
 function GlobeIcon() { return <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" className="h-3 w-3" aria-hidden="true"><circle cx="8" cy="8" r="6" /><path d="M2 8h12M8 2a10 10 0 0 1 0 12M8 2a10 10 0 0 0 0 12" /></svg>; }
