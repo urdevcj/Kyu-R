@@ -12,6 +12,7 @@ export const generalLimiter = rateLimit({
 
     return `ip:${ipKeyGenerator(req.ip)}`;
   },
+  skip: (req) => req.path === '/health' || req.path === '/ready',
   message:          { message: 'Too many requests. Please try again later.' },
 });
 
