@@ -76,7 +76,21 @@ export async function findResultsByUserId(userId) {
 export async function findResultSummaryByRoomCode(roomCode, userId) {
   const { data, error } = await supabase
     .from('game_sessions')
-    .select(`id, quiz_id, mode, question_count, game_results ( user_id, correct_count )`)
+    .select(`
+      id,
+      quiz_id,
+      mode,
+      question_count,
+      game_results (
+        user_id,
+        score,
+        correct_count,
+        incorrect_count,
+        finish_rank,
+        finished_at,
+        users ( username, display_name, avatar_url )
+      )
+    `)
     .eq('room_code', roomCode)
     .maybeSingle();
   if (error) throw error;
@@ -89,5 +103,19 @@ export async function findResultSummaryByRoomCode(roomCode, userId) {
     gameMode: data.mode,
     totalQuestions: data.question_count,
     myCorrect: ownResult.correct_count,
+    rankings: (data.game_results ?? [])
+      .slice()
+      .sort((a, b) => (a.finish_rank ?? Number.MAX_SAFE_INTEGER) - (b.finish_rank ?? Number.MAX_SAFE_INTEGER))
+      .map((row) => ({
+        userId: row.user_id,
+        username: row.users?.username ?? null,
+        displayName: row.users?.display_name ?? row.users?.username ?? null,
+        avatarUrl: row.users?.avatar_url ?? null,
+        score: row.score ?? 0,
+        correctCount: row.correct_count ?? 0,
+        incorrectCount: row.incorrect_count ?? 0,
+        rank: row.finish_rank ?? null,
+        finishedAt: row.finished_at ?? null,
+      })),
   };
 }
