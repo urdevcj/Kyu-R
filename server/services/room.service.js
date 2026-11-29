@@ -177,6 +177,16 @@ if room.status ~= 'in_progress' then
   return cjson.encode({ ok = false, reason = 'game_not_active' })
 end
 local updates = cjson.decode(ARGV[1])
+local requestedIndex = tonumber(updates.currentIndex)
+local currentIndex = tonumber(room.currentIndex or 0)
+
+if not requestedIndex or requestedIndex < currentIndex or requestedIndex > currentIndex + 1 then
+  return cjson.encode({ ok = false, reason = 'stale_question' })
+end
+if requestedIndex == currentIndex and room.startTime ~= nil then
+  return cjson.encode({ ok = false, reason = 'question_already_active' })
+end
+
 for key, value in pairs(updates) do
   if key == 'currentIndex' or key == 'startTime' or key == 'durationMs' then
     room[key] = value
