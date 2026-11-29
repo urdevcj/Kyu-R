@@ -31,7 +31,9 @@ const sizeStyles = {
 let openModalCount = 0;
 
 const Modal = ({
-  open = false,
+  open: openProp = false,
+  isOpen,
+  onOpen,
   onClose,
   title,
   description,
@@ -41,6 +43,7 @@ const Modal = ({
   className,
   children,
 }) => {
+  const open = isOpen ?? openProp;
   const titleId = useId();
   const descriptionId = useId();
   const overlayRef = useRef(null);
@@ -62,6 +65,11 @@ const Modal = ({
       }
     };
   }, [open]);
+
+  // Notify callers after the modal has entered its open state.
+  useEffect(() => {
+    if (open) onOpen?.();
+  }, [open, onOpen]);
 
   // Save focus position before the modal opens so we can restore it on close.
   useEffect(() => {
