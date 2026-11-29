@@ -79,7 +79,8 @@ export async function disconnectHandler(socket, io) {
           return;
         }
 
-        await roomService.removeRoomPlayer(roomCode, socket.userId, socket.id);
+        const removal = await roomService.removeRoomPlayer(roomCode, socket.userId, socket.id);
+        if (!removal.ok) return;
 
         socket.to(roomCode).emit('room:player_removed', {
           userId: socket.userId,
