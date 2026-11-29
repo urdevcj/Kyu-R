@@ -5,12 +5,14 @@ import TopBar from "./TopBar";
 import { useAuth } from "../../hooks/useAuth";
 
 const DESKTOP_NAV_QUERY = "(min-width: 1280px)";
+const SIDEBAR_COLLAPSED_STORAGE_KEY = "kyu-r:sidebar-collapsed:v1";
 
 export default function AppShell({ children }) {
   const router = useRouter();
   const { loading, initialized } = useAuth();
   const isGameRoute = router.pathname === "/room/[roomId]/game";
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarPreferenceReady, setIsSidebarPreferenceReady] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isDesktopNav, setIsDesktopNav] = useState(false);
   const [isRouteChanging, setIsRouteChanging] = useState(false);
@@ -29,6 +31,31 @@ export default function AppShell({ children }) {
   const closeMobileSidebar = useCallback(() => {
     setIsMobileSidebarOpen(false);
   }, []);
+
+  useEffect(() => {
+    try {
+      setIsSidebarCollapsed(
+        window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === "true"
+      );
+    } catch {
+      // Keep the in-memory preference when browser storage is unavailable.
+    } finally {
+      setIsSidebarPreferenceReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isSidebarPreferenceReady) return;
+
+    try {
+      window.localStorage.setItem(
+        SIDEBAR_COLLAPSED_STORAGE_KEY,
+        String(isSidebarCollapsed)
+      );
+    } catch {
+      // Sidebar collapse remains functional for the current session.
+    }
+  }, [isSidebarCollapsed, isSidebarPreferenceReady]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(DESKTOP_NAV_QUERY);
