@@ -11,7 +11,7 @@ import {
 } from "firebase/auth";
 import { auth } from "../config/firebase";
 import api from "./api";
-import { ensureDeviceSession } from "./deviceSession.service";
+import { ensureDeviceSession, isTerminalDeviceSessionError } from "./deviceSession.service";
 
 const PENDING_REGISTRATION_KEY = "kyu-r-pending-registration-v1";
 
@@ -54,7 +54,9 @@ async function requireVerifiedEmail(user) {
   try {
     await ensureDeviceSession();
   } catch (error) {
-    await signOut(auth);
+    if (isTerminalDeviceSessionError(error)) {
+      await signOut(auth);
+    }
     throw error;
   }
 }

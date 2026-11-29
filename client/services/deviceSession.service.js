@@ -42,6 +42,16 @@ async function claimSession() {
   throw error;
 }
 
+export function isTerminalDeviceSessionError(error) {
+  return [
+    "SESSION_REPLACED",
+    "SESSION_TAKEOVER_DENIED",
+    "SESSION_REQUEST_EXPIRED",
+    "SESSION_REQUEST_TIMEOUT",
+    "SESSION_ACTIVE_OFFLINE",
+  ].includes(error?.code);
+}
+
 let pendingClaim = null;
 
 export function ensureDeviceSession() {
