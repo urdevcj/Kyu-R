@@ -84,7 +84,7 @@ export function scheduleNormalQuestionStart(roomCode, userId, questionIndex, io,
     io.in(roomCode).fetchSockets().then(sockets => {
       const playerSocket = sockets.find(candidate => candidate.userId === userId);
       playerSocket?.emit('room:error', {
-        message: 'Unable to load your next question. Please reconnect or leave the session.',
+        message: 'Your next question is taking longer than expected. We are still trying to resume the session.',
       });
     }).catch(error => {
       logGameFailure('normal_retry_failure_notification', error, {
@@ -93,6 +93,16 @@ export function scheduleNormalQuestionStart(roomCode, userId, questionIndex, io,
         questionIndex,
       });
     });
+    setTimeout(() => {
+      sendNormalQuestion(roomCode, userId, questionIndex, io).catch(error => {
+        logGameFailure('normal_next_question_recovery_retry', error, {
+          roomCode,
+          userId,
+          questionIndex,
+        });
+        scheduleNormalQuestionStart(roomCode, userId, questionIndex, io);
+      });
+    }, 30_000);
     return;
   }
 
@@ -119,8 +129,14 @@ function scheduleRushQuestionStart(roomCode, questionIndex, io, attempt = 0) {
       attempts: delays.length,
     });
     io.to(roomCode).emit('game:error', {
-      message: 'Unable to load the next question. Please restart the session.',
+      message: 'The next question is taking longer than expected. The server is still trying to resume the session.',
     });
+    setTimeout(() => {
+      startQuestion(roomCode, questionIndex, io).catch(error => {
+        logGameFailure('rush_next_question_recovery_retry', error, { roomCode, questionIndex });
+        scheduleRushQuestionStart(roomCode, questionIndex, io);
+      });
+    }, 30_000);
     return;
   }
 
