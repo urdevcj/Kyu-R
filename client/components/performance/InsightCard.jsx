@@ -1,6 +1,28 @@
 import { cn } from "@/utils/cn";
 
 const INSIGHT_CONFIG = {
+  strength: {
+    label: "Strength",
+    icon: (
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3 14.5 7.2 10l3 2.7L17 5.5M12.5 5.5H17v4.5" />
+      </svg>
+    ),
+    iconBg: "bg-correct/10 dark:bg-correct/15",
+    iconColor: "text-correct",
+    marker: "bg-correct",
+  },
+  weakness: {
+    label: "Needs practice",
+    icon: (
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M10 6.5v4m0 3h.01M8.3 3.4 2.7 13a2 2 0 0 0 1.7 3h11.2a2 2 0 0 0 1.7-3L11.7 3.4a2 2 0 0 0-3.4 0Z" />
+      </svg>
+    ),
+    iconBg: "bg-warning/10 dark:bg-warning/15",
+    iconColor: "text-warning",
+    marker: "bg-warning",
+  },
   improvement: {
     label: "Improvement",
     icon: (
@@ -51,8 +73,8 @@ const INSIGHT_CONFIG = {
 export default function InsightCard({ insight, className }) {
   const type = insight?.type;
   const config = INSIGHT_CONFIG[type] ?? INSIGHT_CONFIG.info;
-  const title = insight?.title || "Learning insight";
-  const body = insight?.body || "Keep practicing to build a clearer picture of your progress.";
+  const title = insight?.title || (type === "strength" ? "Your strongest subject" : type === "weakness" ? "An area to practice" : "Learning insight");
+  const body = insight?.body || insight?.message || "Keep practicing to build a clearer picture of your progress.";
 
   return (
     <article
