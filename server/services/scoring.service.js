@@ -25,9 +25,10 @@ export async function calcNormalPoints(room, questionId, userId) {
 
   if (error) throw error;
 
-  const players = Object.values(room.players);
+  const players = Object.values(room.players)
+    .filter(player => player.isForfeited !== true);
   const totalPlayers = players.length;
-  const finishPosition = players.filter(p => p.finishedAt != null && p.isForfeited !== true).length + 1;
+  const finishPosition = players.filter(player => player.finishedAt != null).length + 1;
 
   return calcNormalScore(question.difficulty, finishPosition, totalPlayers);
 }
@@ -39,7 +40,7 @@ function compareRankings(a, b) {
   const aFinishValue = a.finishedAt == null ? Number.POSITIVE_INFINITY : Number(a.finishedAt);
   const bFinishValue = b.finishedAt == null ? Number.POSITIVE_INFINITY : Number(b.finishedAt);
   const aFinish = Number.isFinite(aFinishValue) ? aFinishValue : Number.POSITIVE_INFINITY;
-  const bFinish = Number.isFinite(bFinishValue) ? bFinishValue : Number.POSITIVE_INFINITY;
+  const bFinish = Number.isFinite(bFinishValue) ? Number(b.finishedAt) : Number.POSITIVE_INFINITY;
 
   if (aFinish !== bFinish) return aFinish < bFinish ? -1 : 1;
   return String(a.userId).localeCompare(String(b.userId));
