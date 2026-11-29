@@ -20,6 +20,7 @@ function normalizeUser(user) {
     displayName: user.display_name,
     avatarUrl: user.avatar_url,
     bio: user.bio,
+    profileVisibility: user.profile_visibility ?? 'public',
     createdAt: user.created_at,
   };
 }
@@ -36,6 +37,7 @@ export async function updateProfile(userId, updates) {
   if (updates.displayName !== undefined) dbUpdates.display_name = updates.displayName;
   if (updates.bio         !== undefined) dbUpdates.bio          = updates.bio;
   if (updates.avatarUrl   !== undefined) dbUpdates.avatar_url   = updates.avatarUrl;
+  if (updates.profileVisibility !== undefined) dbUpdates.profile_visibility = updates.profileVisibility;
 
   return normalizeUser(await userRepository.updateUser(userId, dbUpdates));
 }
@@ -62,6 +64,10 @@ export async function getUserPublicProfile(userId) {
 
   if (!user) {
     throw new AppError('User not found.', 404);
+  }
+
+  if ((user.profile_visibility ?? 'public') === 'private') {
+    throw new AppError('This profile is private.', 404);
   }
 
   return {
