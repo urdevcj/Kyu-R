@@ -178,7 +178,7 @@ export default function AdminAnnouncementsPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-[clamp(1.25rem,3vw,2rem)]">
+    <div className="admin-page mx-auto w-full max-w-6xl space-y-[clamp(1.25rem,3vw,2rem)]">
       <PageHeader title="Announcements" description="Create and manage updates shown to students and teachers." />
 
       <form onSubmit={handleSubmit} className="min-w-0 rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-[clamp(1rem,2.5vw,1.75rem)] shadow-[var(--md-sys-elevation-level1)]">
