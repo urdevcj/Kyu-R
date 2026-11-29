@@ -1,70 +1,81 @@
-import { useState } from 'react';
-import { useRouter } from 'next/router';
-import { createRoom } from '@/services/room.service';
-import { useToast } from '@/hooks/useToast';
-import { ROUTES, GAME_MODES, PLAYER_LIMIT_MIN, PLAYER_LIMIT_MAX } from '@/utils/constants';
-import { cn } from '@/utils/cn';
-import Button from '@/components/ui/Button';
-import Divider from '@/components/ui/Divider';
-import ErrorMessage from '@/components/ui/ErrorMessage';
-import GameModeSelector from '@/components/room/GameModeSelector';
-import QuizSelectionPanel from '@/components/room/QuizSelectionPanel';
-import RoomVisibilityToggle from '@/components/room/RoomVisibilityToggle';
-import PlayerLimitInput from '@/components/room/PlayerLimitInput';
+import { useState } from "react";
+import { createRoom } from "@/services/room.service";
+import { ROUTES, GAME_MODES } from "@/utils/constants";
+import { cn } from "@/utils/cn";
+import Button from "@/components/ui/Button";
+import ErrorMessage from "@/components/ui/ErrorMessage";
+import GameModeSelector from "@/components/room/GameModeSelector";
+import QuizSelectionPanel from "@/components/room/QuizSelectionPanel";
+import RoomVisibilityToggle from "@/components/room/RoomVisibilityToggle";
+import PlayerLimitInput from "@/components/room/PlayerLimitInput";
 
 const DEFAULT_FORM = {
-  quizId:      null,
-  gameMode:    GAME_MODES.RUSH,
-  isPublic:    true,
+  quizId: null,
+  gameMode: GAME_MODES.RUSH,
+  isPublic: true,
   playerLimit: 8,
 };
 
-export default function CreateRoomForm({ className }) {
-  const router = useRouter();
-  const { addToast } = useToast();
+function SectionHeading({ number, title, description }) {
+  return (
+    <div className="mb-4 flex items-start gap-3">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-light)] text-xs font-bold tabular-nums text-[var(--color-brand)]">
+        {number}
+      </span>
+      <div className="min-w-0">
+        <h3 className="text-sm font-bold text-[var(--color-text)]">{title}</h3>
+        {description && (
+          <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-text-muted)]">
+            {description}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
 
-  const [form, setForm]         = useState(DEFAULT_FORM);
-  const [errors, setErrors]     = useState({});
+export default function CreateRoomForm({ className }) {
+  const [form, setForm] = useState(DEFAULT_FORM);
+  const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState(null);
-  const [loading, setLoading]   = useState(false);
+  const [loading, setLoading] = useState(false);
 
   function setField(key, value) {
     setForm((prev) => ({ ...prev, [key]: value }));
     if (errors[key]) setErrors((prev) => ({ ...prev, [key]: null }));
+    if (formError) setFormError(null);
   }
 
   function validate() {
     const next = {};
-    if (!form.quizId) next.quizId = 'Select a quiz before creating a room.';
+    if (!form.quizId) next.quizId = "Select a quiz before creating a room.";
     setErrors(next);
     return Object.keys(next).length === 0;
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!validate()) return;
+    if (!validate() || loading) return;
 
     setFormError(null);
     setLoading(true);
 
     try {
-      // The server schema uses `mode` not `gameMode`, and quizSource
-      // wraps the quiz ID in the manual selection shape it expects.
+      // The server schema expects mode and a manual quizSource selection.
       const payload = {
-        mode:        form.gameMode,
-        isPublic:    form.isPublic,
+        mode: form.gameMode,
+        isPublic: form.isPublic,
         playerLimit: form.playerLimit,
         quizSource: {
-          type:    'manual',
+          type: "manual",
           quizIds: [form.quizId],
         },
       };
 
       const { room } = await createRoom(payload);
-      router.push(ROUTES.ROOM_LOBBY(room.id));
+      window.location.assign(ROUTES.ROOM_LOBBY(room.id));
     } catch (err) {
-      // The server returns specific messages for cap violations and validation failures.
-      setFormError(err.message ?? 'Failed to create room. Please try again.');
+      setFormError(err.message ?? "Failed to create room. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -74,72 +85,95 @@ export default function CreateRoomForm({ className }) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className={cn('flex flex-col gap-6', className)}
+      aria-busy={loading}
+      className={cn("flex min-w-0 flex-col gap-4", className)}
     >
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50">
-          Create a room
-        </h1>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400">
-          Configure your session and invite players to join.
-        </p>
-      </div>
-
       {formError && (
-        <ErrorMessage variant="banner" message={formError} />
+        <div role="alert" aria-live="assertive">
+          <ErrorMessage variant="banner" message={formError} />
+        </div>
       )}
 
-      <div className="flex flex-col gap-1.5">
+      <section
+        aria-labelledby="room-quiz-heading"
+        className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5"
+      >
+        <div id="room-quiz-heading">
+          <SectionHeading
+            number="01"
+            title="Choose your quiz"
+            description="Select one of your published quizzes for this session."
+          />
+        </div>
         <QuizSelectionPanel
           selectedQuizId={form.quizId}
-          onSelect={(quizId) => setField('quizId', quizId)}
+          onSelect={(quizId) => setField("quizId", quizId)}
           error={errors.quizId}
         />
-      </div>
+      </section>
 
-      <Divider decorative />
-
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium text-neutral-900 dark:text-neutral-50">
-          Game mode
-        </span>
+      <section
+        aria-labelledby="room-mode-heading"
+        className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5"
+      >
+        <div id="room-mode-heading">
+          <SectionHeading
+            number="02"
+            title="Choose a game mode"
+            description="Decide how everyone will move through the quiz."
+          />
+        </div>
         <GameModeSelector
           value={form.gameMode}
-          onChange={(mode) => setField('gameMode', mode)}
+          onChange={(mode) => setField("gameMode", mode)}
           disabled={loading}
         />
-      </div>
+      </section>
 
-      <Divider decorative />
-
-      <div className="flex flex-col gap-4">
-        <span className="text-sm font-medium text-neutral-900 dark:text-neutral-50">
-          Room settings
-        </span>
-
-        <RoomVisibilityToggle
-          value={form.isPublic}
-          onChange={(isPublic) => setField('isPublic', isPublic)}
-          disabled={loading}
-        />
-
-        <PlayerLimitInput
-          value={form.playerLimit}
-          onChange={(limit) => setField('playerLimit', limit)}
-          disabled={loading}
-        />
-      </div>
-
-      <Button
-        type="submit"
-        variant="primary"
-        size="md"
-        fullWidth
-        loading={loading}
-        disabled={loading}
+      <section
+        aria-labelledby="room-settings-heading"
+        className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5"
       >
-        Create room
-      </Button>
+        <div id="room-settings-heading">
+          <SectionHeading
+            number="03"
+            title="Room settings"
+            description="Control who can join and how many players can participate."
+          />
+        </div>
+        <div className="space-y-5">
+          <RoomVisibilityToggle
+            value={form.isPublic}
+            onChange={(isPublic) => setField("isPublic", isPublic)}
+            disabled={loading}
+          />
+          <div className="border-t border-[var(--color-border)]" />
+          <PlayerLimitInput
+            value={form.playerLimit}
+            onChange={(limit) => setField("playerLimit", limit)}
+            disabled={loading}
+          />
+        </div>
+      </section>
+
+      <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center sm:justify-between">
+        <p className="order-2 text-xs leading-relaxed text-[var(--color-text-muted)] sm:order-1">
+          You can invite players after your room is created.
+        </p>
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          loading={loading}
+          disabled={loading}
+          className="order-1 w-full shrink-0 sm:order-2 sm:w-auto sm:min-w-48"
+        >
+          Create room
+          <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
+            <path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </Button>
+      </div>
     </form>
   );
 }
