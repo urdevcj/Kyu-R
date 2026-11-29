@@ -394,3 +394,54 @@
   transition-duration: var(--kyu-layout-transition-duration);
   transition-timing-function: var(--kyu-layout-transition-easing);
 }
+
+
+/* Admin workspace: shared responsive Material 3 page foundation. */
+@layer components {
+  .admin-workspace {
+    --admin-content-gutter: clamp(1rem, 2.8vw, 2rem);
+  }
+
+  .admin-page-content,
+  .admin-page-content > * {
+    min-width: 0;
+  }
+
+  .admin-page-content {
+    width: 100%;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .admin-page-content :where(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+    border-radius: var(--md-sys-shape-corner-small);
+  }
+
+  .admin-page-content :where(input:not([type="checkbox"]):not([type="radio"]), textarea, select):focus-visible {
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+  }
+
+  .admin-page-content :where(button, a) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .admin-page-content :where(button, a):focus-visible {
+    outline-color: var(--md-sys-color-primary);
+  }
+
+  .admin-page-content :where(table) {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .admin-page-content :where(img, svg, canvas, video) {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 639px) {
+  .admin-workspace header a[aria-label="Kyu-R administration overview"] {
+    gap: 0.625rem;
+  }
+}
