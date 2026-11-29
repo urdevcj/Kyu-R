@@ -18,6 +18,7 @@ const PAGE_CONTEXT = [
   { matches: (path) => path === ROUTES.ADMIN || path.startsWith("/admin/"), title: "Administration", description: "Manage and oversee Kyu-R" },
   { matches: (path) => path === ROUTES.ROOM_CREATE, title: "Create a Room", description: "Set up a multiplayer session" },
   { matches: (path) => path.startsWith("/room/") && path.endsWith("/lobby"), title: "Room Lobby", description: "Get ready to play together" },
+  { matches: (path) => path.startsWith("/room/") && path.endsWith("/results"), title: "Room Results", description: "See how everyone performed" },
   { matches: (path) => path.startsWith("/review/"), title: "Quiz Review", description: "Review your quiz session" },
   { matches: (path) => path.startsWith("/solo/"), title: "Solo Practice", description: "Practice at your own pace" },
 ];
@@ -96,7 +97,7 @@ export default function TopBar({
 
       <div className="mx-auto flex min-h-[3.75rem] max-w-[1920px] items-center px-[clamp(1rem,2.5vw,2.5rem)] py-2 xl:min-h-[4rem]">
         <div key={pathname} className="min-w-0 animate-in fade-in slide-in-from-bottom-1 duration-200">
-          <h1 className="truncate font-display text-lg font-semibold tracking-tight text-[var(--color-text)] sm:text-xl">
+          <h1 title={page.title} className="max-w-full truncate font-display text-lg font-semibold tracking-tight text-[var(--color-text)] sm:text-xl">
             {page.title}
           </h1>
           <p className="mt-0.5 hidden text-xs text-[var(--color-text-muted)] sm:block sm:text-sm">
