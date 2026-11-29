@@ -25,7 +25,7 @@ function StatCard({ label, value, sub, className }) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-1 rounded-2xl border border-[var(--color-border)] bg-[var(--md-sys-color-surface)] p-4"
+        "flex flex-col gap-1 rounded-2xl border border-[var(--color-border)] bg-[var(--md-sys-color-surface)] p-4",
         className
       )}
     >
