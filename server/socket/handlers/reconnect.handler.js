@@ -67,6 +67,12 @@ export function reconnectHandler(socket, io) {
         : (room.currentIndex ?? 0);
       const currentStartTime = isNormalMode ? player.startTime : room.startTime;
       const currentDurationMs = isNormalMode ? player.durationMs : room.durationMs;
+      const hasAnswered = Boolean(
+        currentQuestionId && player.answeredQuestions?.includes(currentQuestionId)
+      );
+      const submittedAnswer = hasAnswered
+        ? player.submittedAnswers?.[currentQuestionId] ?? null
+        : null;
 
       let question = null;
       if (room.status === 'in_progress') {
@@ -93,6 +99,8 @@ export function reconnectHandler(socket, io) {
         status: room.status,
         mode: room.mode,
         question,
+        myAnswer: submittedAnswer,
+        hasAnswered,
         questionIndex: currentQuestionIndex,
         totalQuestions: (isNormalMode ? player.questionIds : room.questionIds)?.length ?? 0,
         startTime: currentStartTime,
