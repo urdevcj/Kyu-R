@@ -40,7 +40,7 @@ export async function revertToVersion(quizId, versionId, revertedBy) {
   }
 
   try {
-    await versionHistoryRepository.restoreVersionSnapshot(quizId, version.snapshot, revertedBy);
+    await versionHistoryRepository.restoreVersionSnapshot(quizId, revertedBy, version.snapshot);
   } catch (error) {
     if (error?.code === 'P0001') {
       throw new AppError(error.message || 'This quiz version cannot be restored.', 409);
