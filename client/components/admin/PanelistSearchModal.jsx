@@ -62,7 +62,7 @@ function UserResult({ user, isAlreadyPanelist, onAdd, adding }) {
         <Button
           type="button"
           variant="secondary"
-          size="sm"
+          size="md"
           onClick={() => onAdd(user)}
           loading={isAdding}
           disabled={!!adding}
@@ -227,11 +227,12 @@ export default function PanelistSearchModal({
         )}
 
         {/* Footer */}
-        <div className="flex justify-end border-t border-neutral-100 pt-3 dark:border-neutral-800">
+        <div className="flex border-t border-[var(--md-sys-color-outline-variant)] pt-3 dark:border-neutral-800">
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            size="md"
+            className="w-full sm:w-fit sm:ml-auto"
             onClick={handleClose}
           >
             Done
