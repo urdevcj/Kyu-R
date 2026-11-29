@@ -15,28 +15,28 @@ const PLACEMENT = {
       top: trigger.top - tooltip.height - 8,
       left: trigger.left + trigger.width / 2 - tooltip.width / 2,
     }),
-    arrow: "bottom-[-4px] left-1/2 -translate-x-1/2 border-t-[var(--md-sys-color-inverse-surface)] border-l-transparent border-r-transparent border-b-transparent",
+    arrow: "bottom-[-0.25rem] left-1/2 -translate-x-1/2 border-t-[var(--md-sys-color-inverse-surface)] border-l-transparent border-r-transparent border-b-transparent",
   },
   bottom: {
     getPosition: (trigger, tooltip) => ({
       top: trigger.bottom + 8,
       left: trigger.left + trigger.width / 2 - tooltip.width / 2,
     }),
-    arrow: "top-[-4px] left-1/2 -translate-x-1/2 border-b-[var(--md-sys-color-inverse-surface)] border-l-transparent border-r-transparent border-t-transparent",
+    arrow: "top-[-0.25rem] left-1/2 -translate-x-1/2 border-b-[var(--md-sys-color-inverse-surface)] border-l-transparent border-r-transparent border-t-transparent",
   },
   left: {
     getPosition: (trigger, tooltip) => ({
       top: trigger.top + trigger.height / 2 - tooltip.height / 2,
       left: trigger.left - tooltip.width - 8,
     }),
-    arrow: "right-[-4px] top-1/2 -translate-y-1/2 border-l-[var(--md-sys-color-inverse-surface)] border-t-transparent border-b-transparent border-r-transparent",
+    arrow: "right-[-0.25rem] top-1/2 -translate-y-1/2 border-l-[var(--md-sys-color-inverse-surface)] border-t-transparent border-b-transparent border-r-transparent",
   },
   right: {
     getPosition: (trigger, tooltip) => ({
       top: trigger.top + trigger.height / 2 - tooltip.height / 2,
       left: trigger.right + 8,
     }),
-    arrow: "left-[-4px] top-1/2 -translate-y-1/2 border-r-[var(--md-sys-color-inverse-surface)] border-t-transparent border-b-transparent border-l-transparent",
+    arrow: "left-[-0.25rem] top-1/2 -translate-y-1/2 border-r-[var(--md-sys-color-inverse-surface)] border-t-transparent border-b-transparent border-l-transparent",
   },
 };
 
