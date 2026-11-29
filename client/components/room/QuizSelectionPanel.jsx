@@ -59,7 +59,7 @@ function QuizOption({ quiz, isSelected, onSelect }) {
         "flex w-full items-start gap-3 rounded-xl border-2 p-3.5 text-left shadow-sm transition-all",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1",
         isSelected
-          ? "border-fuchsia-400 bg-gradient-to-br from-pink-50/80 via-fuchsia-50/60 to-violet-50/80 shadow-[0_5px_16px_rgb(192_38_211/0.07)] dark:border-fuchsia-700 dark:from-fuchsia-950/30 dark:via-fuchsia-950/20 dark:to-violet-950/30"
+          ? "border-fuchsia-400 bg-gradient-to-br from-pink-50/80 via-fuchsia-50/60 to-violet-50/80 shadow-[0_0.3125rem_1rem_rgb(192_38_211/0.07)] dark:border-fuchsia-700 dark:from-fuchsia-950/30 dark:via-fuchsia-950/20 dark:to-violet-950/30"
           : "border-neutral-200 bg-white hover:border-brand/40 hover:bg-brand/5 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-brand/30"
       )}
     >
