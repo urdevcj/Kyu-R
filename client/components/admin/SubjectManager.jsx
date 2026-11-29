@@ -37,7 +37,7 @@ function SubjectRow({ subject, onToggle, toggling }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] py-4 last:border-b-0">
       <div className="flex flex-col gap-0.5 min-w-0">
-        <span className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-50">
+        <span className="truncate text-sm font-medium text-[var(--color-text)]">
           {subject.name}
         </span>
         {subject.questionCount != null && (
@@ -128,10 +128,10 @@ export default function SubjectManager({
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+          <span className="text-sm font-semibold text-[var(--color-text)]">
             Subjects
           </span>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">
+          <p className="text-xs text-[var(--color-text-muted)]">
             Manage the subject categories available for quiz creation.
           </p>
         </div>
@@ -186,14 +186,14 @@ export default function SubjectManager({
             <div className="flex flex-col">
               {activeSubjects.length > 0 && (
                 <div className="my-3 flex items-center gap-2">
-                  <div className="h-px flex-1 bg-neutral-100 dark:bg-neutral-800" />
-                  <span className="text-xs text-neutral-400 dark:text-neutral-500">
+                  <div className="h-px flex-1 bg-[var(--color-border)]" />
+                  <span className="text-xs text-[var(--color-text-muted)]">
                     Inactive
                   </span>
-                  <div className="h-px flex-1 bg-neutral-100 dark:bg-neutral-800" />
+                  <div className="h-px flex-1 bg-[var(--color-border)]" />
                 </div>
               )}
-              <div className="flex flex-col divide-y divide-neutral-100 dark:divide-neutral-800">
+              <div className="flex flex-col ">
                 {inactiveSubjects.map((subject) => (
                   <SubjectRow
                     key={subject.id}
