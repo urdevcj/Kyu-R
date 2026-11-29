@@ -173,7 +173,7 @@ const Modal = ({
             // Entrance animation — slides up on mobile, scales in on desktop
             "kyu-modal-panel",
             // Safe area padding for mobile home indicator
-            "pb-[env(safe-area-inset-bottom,0px)]",
+            "pb-[env(safe-area-inset-bottom,0)]",
             className
           )}
         >
