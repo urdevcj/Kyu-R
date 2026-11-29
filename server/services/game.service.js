@@ -454,7 +454,12 @@ export async function startNormalMode(roomCode, io) {
 export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
   const room = await roomService.getRoomState(roomCode);
   const player = room.players[userId];
-  if (!player || player.isForfeited || room.status !== 'in_progress') return;
+  if (
+    !player ||
+    player.isForfeited ||
+    player.finishedAt != null ||
+    room.status !== 'in_progress'
+  ) return;
 
   const questionIds = player.questionIds ?? room.questionIds;
   if (questionIndex >= questionIds.length) {
@@ -463,6 +468,8 @@ export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
   }
 
   const questionId = questionIds[questionIndex];
+  if (player.answeredQuestions?.includes(questionId)) return;
+
   const { data: question, error } = await supabase
     .from('questions')
     .select('id, text, difficulty, timer_ms, answer_choices ( id, text, position )')
