@@ -48,7 +48,7 @@ function SubjectRow({ subject, onToggle, toggling }) {
         )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-3">
+      <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
         <Badge
           variant={subject.isActive ? "success" : "default"}
           style="subtle"
@@ -128,7 +128,7 @@ export default function SubjectManager({
       )}
     >
       {/* Header */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-semibold text-[var(--color-text)]">
             Subjects
@@ -141,7 +141,8 @@ export default function SubjectManager({
         <Button
           type="button"
           variant="primary"
-          size="sm"
+          size="md"
+          className="w-full sm:w-fit"
           leftIcon={ADD_ICON}
           onClick={() => setShowForm((prev) => !prev)}
         >
