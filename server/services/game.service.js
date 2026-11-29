@@ -404,7 +404,10 @@ export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
     currentQuestionId: updatedPlayer.currentQuestionId,
     startTime: updatedPlayer.startTime,
     durationMs: updatedPlayer.durationMs,
-  }, { rejectIfForfeited: true });
+  }, {
+    rejectIfForfeited: true,
+    rejectIfQuestionActive: true,
+  });
   if (!questionUpdate.ok) return;
 
   const sockets = await io.in(roomCode).fetchSockets();
