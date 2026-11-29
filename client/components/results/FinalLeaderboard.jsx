@@ -15,35 +15,32 @@ const SHARE_ICON = (
   </svg>
 );
 
-function PodiumCard({ player, rank }) {
+function PodiumCard({ player, rank, isCurrentUser }) {
   const medal = MEDAL_CONFIG[rank];
 
   return (
     <div
       aria-label={`${medal.label}: ${player.displayName ?? "Unknown"} with ${player.score} points`}
       className={cn(
-        "flex flex-col items-center gap-2 rounded-xl border border-neutral-200 p-4 text-center",
+        "flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-neutral-200 p-3 text-center sm:p-5",
         "dark:border-neutral-800",
-        medal.bg
+        medal.bg,
+        isCurrentUser && "ring-2 ring-brand ring-offset-2 ring-offset-[var(--color-bg-subtle)]",
+        rank === 1 && "sm:-translate-y-3 sm:pb-7"
       )}
     >
-      <span className="text-2xl" aria-hidden="true">{medal.emoji}</span>
-
+      <span className="text-2xl sm:text-3xl" aria-hidden="true">{medal.emoji}</span>
       <div className={cn("rounded-full ring-4", medal.ringColor)}>
-        <Avatar
-          src={player.avatarUrl}
-          name={player.displayName ?? "Unknown"}
-          size="lg"
-        />
+        <Avatar src={player.avatarUrl} name={player.displayName ?? "Unknown"} size="lg" />
       </div>
-
-      <div className="flex flex-col gap-0.5">
-        <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50 truncate max-w-[100px]">
+      <div className="flex w-full min-w-0 flex-col gap-1">
+        <span className="truncate text-xs font-bold text-neutral-900 dark:text-neutral-50 sm:text-sm">
           {player.displayName ?? "Unknown"}
         </span>
         <span className="text-xs font-bold tabular-nums text-neutral-500 dark:text-neutral-400">
           {formatScore(player.score)} pts
         </span>
+        {isCurrentUser && <span className="text-[10px] font-bold uppercase tracking-wide text-brand">You</span>}
       </div>
     </div>
   );
@@ -54,99 +51,70 @@ function ResultRow({ player, rank, isCurrentUser }) {
     <div
       aria-label={`Rank ${rank}: ${player.displayName ?? "Unknown"}, ${player.score} points`}
       className={cn(
-        "flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors",
-        isCurrentUser && "bg-brand/5 dark:bg-brand/10"
+        "flex items-center gap-3 rounded-xl border border-transparent px-3 py-3 transition-colors",
+        isCurrentUser && "border-brand/15 bg-brand/5 dark:bg-brand/10"
       )}
     >
-      <span className="w-6 shrink-0 text-center text-sm font-bold tabular-nums text-neutral-400 dark:text-neutral-500" aria-hidden="true">
-        {rank}
-      </span>
-
-      <Avatar
-        src={player.avatarUrl}
-        name={player.displayName ?? "Unknown"}
-        size="sm"
-      />
-
-      <span className={cn(
-        "flex-1 truncate text-sm font-medium",
-        isCurrentUser
-          ? "text-brand dark:text-brand/90"
-          : "text-neutral-900 dark:text-neutral-50"
-      )}>
+      <span className="w-7 shrink-0 text-center text-sm font-bold tabular-nums text-neutral-400 dark:text-neutral-500" aria-hidden="true">{rank}</span>
+      <Avatar src={player.avatarUrl} name={player.displayName ?? "Unknown"} size="sm" />
+      <span className={cn("min-w-0 flex-1 truncate text-sm font-medium", isCurrentUser ? "text-brand dark:text-brand/90" : "text-neutral-900 dark:text-neutral-50")}>
         {player.displayName ?? "Unknown"}
-        {isCurrentUser && (
-          <span className="ml-1.5 text-xs text-brand/60 dark:text-brand/50">(You)</span>
-        )}
+        {isCurrentUser && <span className="ml-1.5 text-xs text-brand/60 dark:text-brand/50">(You)</span>}
       </span>
-
-      <span className="shrink-0 text-sm font-bold tabular-nums text-neutral-900 dark:text-neutral-50" aria-hidden="true">
-        {formatScore(player.score)}
-      </span>
+      <span className="shrink-0 text-sm font-bold tabular-nums text-neutral-900 dark:text-neutral-50">{formatScore(player.score)}</span>
     </div>
   );
 }
 
-export default function FinalLeaderboard({
-  players,
-  currentUserId,
-  onShare,
-  className,
-}) {
-  const sorted = [...(players ?? [])].sort((a, b) => b.score - a.score);
+export default function FinalLeaderboard({ players, currentUserId, onShare, className }) {
+  const sorted = [...(players ?? [])].sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
   const podium = sorted.slice(0, 3);
   const remaining = sorted.slice(3);
+  const podiumOrder = podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium;
 
   return (
     <div className={cn("flex flex-col gap-6", className)}>
-      {/* Header */}
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-xl font-bold text-neutral-900 dark:text-neutral-50">
-          Final Results
-        </h2>
-
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-brand">The scoreboard</p>
+          <h2 className="mt-1 text-xl font-bold text-neutral-900 dark:text-neutral-50 sm:text-2xl">Final rankings</h2>
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{sorted.length} {sorted.length === 1 ? "player" : "players"} in this match</p>
+        </div>
         {onShare && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            leftIcon={SHARE_ICON}
-            onClick={onShare}
-          >
+          <Button type="button" variant="ghost" size="sm" leftIcon={SHARE_ICON} onClick={onShare}>
             Share
           </Button>
         )}
       </div>
 
-      {/* Podium — top 3 */}
       {podium.length > 0 && (
         <div className={cn(
-          "grid gap-3",
+          "grid items-end gap-2 sm:gap-4",
           podium.length === 1 && "grid-cols-1 max-w-xs mx-auto",
-          podium.length === 2 && "grid-cols-2",
-          podium.length === 3 && "grid-cols-3",
+          podium.length === 2 && "grid-cols-2 max-w-xl mx-auto",
+          podium.length === 3 && "grid-cols-3"
         )}>
-          {podium.map((player, index) => (
-            <PodiumCard
-              key={player.userId}
-              player={player}
-              rank={index + 1}
-            />
-          ))}
+          {podiumOrder.map((player) => {
+            const rank = sorted.indexOf(player) + 1;
+            return (
+              <PodiumCard
+                key={player.userId}
+                player={player}
+                rank={rank}
+                isCurrentUser={player.userId === currentUserId}
+              />
+            );
+          })}
         </div>
       )}
 
-      {/* Remaining players */}
       {remaining.length > 0 && (
-        <div className="flex flex-col gap-1">
-          {remaining.map((player, index) => (
-            <ResultRow
-              key={player.userId}
-              player={player}
-              rank={index + 4}
-              isCurrentUser={player.userId === currentUserId}
-            />
-          ))}
+        <div className="space-y-1 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+          <p className="mb-2 px-3 text-xs font-bold uppercase tracking-wide text-neutral-400 dark:text-neutral-500">Other players</p>
+          {remaining.map((player) => {
+            const rank = sorted.indexOf(player) + 1;
+            return <ResultRow key={player.userId} player={player} rank={rank} isCurrentUser={player.userId === currentUserId} />;
+          })}
         </div>
       )}
     </div>
