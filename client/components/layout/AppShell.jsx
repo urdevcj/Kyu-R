@@ -14,9 +14,9 @@ export default function AppShell({ children }) {
 
   return <div className="kyu-app-shell min-h-screen bg-[var(--color-bg)]">
     <Sidebar />
-    <div className="kyu-app-content min-h-screen min-w-0 lg:ml-[var(--sidebar-width)]">
+    <div className="kyu-app-content min-h-screen min-w-0 xl:ml-[var(--sidebar-width)]">
       <TopBar />
-      <main className="kyu-page-content w-full min-w-0 mx-auto px-4 py-5 sm:px-6 sm:py-7 xl:px-8 2xl:px-10 pb-[calc(var(--nav-height)+env(safe-area-inset-bottom)+1.5rem)] lg:pb-8">{children}</main>
+      <main className="kyu-page-content w-full min-w-0 mx-auto px-4 py-5 sm:px-6 sm:py-7 px-[clamp(1rem,2.5vw,2.5rem)] pb-[calc(var(--nav-height)+env(safe-area-inset-bottom)+1.5rem)] xl:pb-8">{children}</main>
     </div>
     <BottomNav />
   </div>;
