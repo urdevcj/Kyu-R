@@ -164,11 +164,11 @@ async function fetchAllSessionsByStatus(status) {
 }
 
 async function finalizeNormalRoomIfComplete(roomCode, room, io) {
-  if (room?.mode !== 'normal') return;
+  if (room?.mode !== 'normal') return false;
   const players = Object.values(room.players ?? {});
-  if (players.length && players.every(player => player.finishedAt != null)) {
-    await endGame(roomCode, io);
-  }
+  if (!players.length || !players.every(player => player.finishedAt != null)) return false;
+  await endGame(roomCode, io);
+  return true;
 }
 
 async function recoverDisconnectedPlayer(roomCode, userId, expectedSocketId, disconnectToken, io) {
@@ -202,11 +202,13 @@ async function recoverDisconnectedPlayer(roomCode, userId, expectedSocketId, dis
       if (transfer.reason === 'no_connected_players') {
         const forfeiture = await roomService.forfeitRoomPlayer(roomCode, userId, expectedSocketId, true);
         if (forfeiture.ok) {
-          await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
-          await roomService.closeRoom(roomCode, userId, []);
-          io.to(roomCode).emit('room:closed', {
-            message: 'The game was closed because no connected players remained.',
-          });
+          const finalized = await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
+          if (!finalized) {
+            await roomService.closeRoom(roomCode, userId, []);
+            io.to(roomCode).emit('room:closed', {
+              message: 'The game was closed because no connected players remained.',
+            });
+          }
         }
       }
       return;
