@@ -4,7 +4,7 @@ import { auth } from "../config/firebase";
 import { useAuthStore } from "../store";
 import { getMyRoles } from "../services/user.service";
 import { completePendingRegistration } from "../services/auth.service";
-import { ensureDeviceSession } from "../services/deviceSession.service";
+import { ensureDeviceSession, isTerminalDeviceSessionError } from "../services/deviceSession.service";
 
 export function useAuth() {
   const {
@@ -33,14 +33,41 @@ export function useAuth() {
       try {
         await firebaseUser.reload();
         token = await firebaseUser.getIdToken(true);
-        await ensureDeviceSession();
+
+        let retryDelay = 1000;
+        while (
+          currentGeneration === generation &&
+          auth.currentUser?.uid === firebaseUser.uid
+        ) {
+          try {
+            await ensureDeviceSession();
+            break;
+          } catch (error) {
+            if (currentGeneration !== generation) return;
+            if (isTerminalDeviceSessionError(error)) {
+              console.error("[auth] Device session was rejected:", error?.message ?? error);
+              clear();
+              await signOut(auth).catch(() => {});
+              return;
+            }
+
+            console.error(
+              "[auth] Device session verification failed temporarily; keeping Firebase authentication and retrying:",
+              error?.message ?? error
+            );
+            await new Promise((resolve) => setTimeout(resolve, retryDelay));
+            retryDelay = Math.min(retryDelay * 2, 15000);
+          }
+        }
       } catch (error) {
         if (currentGeneration !== generation) return;
-        console.error("[auth] Device session could not be established:", error?.message ?? error);
+        console.error("[auth] Could not refresh the Firebase identity:", error?.message ?? error);
         clear();
         await signOut(auth).catch(() => {});
         return;
       }
+
+      if (currentGeneration !== generation || auth.currentUser?.uid !== firebaseUser.uid) return;
 
       if (currentGeneration !== generation || auth.currentUser?.uid !== firebaseUser.uid) return;
 
