@@ -68,7 +68,7 @@ export default function QuizSearchBar({
         className={cn(
           "h-12 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] pl-11 pr-11 text-sm text-[var(--color-text)] shadow-sm outline-none",
           "placeholder:text-[var(--color-text-subtle)] transition duration-150",
-          "hover:border-brand/35 focus:border-brand focus:ring-4 focus:ring-brand/10",
+          "hover:border-fuchsia-300 focus:border-fuchsia-500 focus:ring-4 focus:ring-fuchsia-500/10",
           "disabled:cursor-not-allowed disabled:opacity-50",
           "[&::-webkit-search-cancel-button]:hidden"
         )}
@@ -80,7 +80,7 @@ export default function QuizSearchBar({
           onClick={handleClear}
           disabled={disabled}
           aria-label="Clear quiz search"
-          className="absolute right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-text-subtle)] transition hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed"
+          className="absolute right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-text-subtle)] transition hover:bg-fuchsia-50 hover:text-fuchsia-700 dark:hover:bg-fuchsia-950/30 dark:hover:text-fuchsia-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 disabled:cursor-not-allowed"
         >
           {CLEAR_ICON}
         </button>
