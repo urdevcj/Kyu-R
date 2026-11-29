@@ -29,6 +29,8 @@ const sizeStyles = {
 // Tracks how many modals are currently open so the body scroll lock
 // is only released when the last one closes.
 let openModalCount = 0;
+let previousBodyOverflow = "";
+const openModalStack = [];
 
 const Modal = ({
   open: openProp = false,
@@ -55,13 +57,17 @@ const Modal = ({
   useEffect(() => {
     if (!open) return;
 
+    if (openModalCount === 0) {
+      previousBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    }
     openModalCount++;
-    document.body.style.overflow = "hidden";
 
     return () => {
-      openModalCount--;
+      openModalCount = Math.max(0, openModalCount - 1);
       if (openModalCount === 0) {
-        document.body.style.overflow = "";
+        document.body.style.overflow = previousBodyOverflow;
+        previousBodyOverflow = "";
       }
     };
   }, [open]);
@@ -82,18 +88,32 @@ const Modal = ({
   useEffect(() => {
     if (!open || !panelRef.current) return;
 
-    const firstFocusable = getFocusableElements(panelRef.current)[0];
+    const panel = panelRef.current;
+    openModalStack.push(panel);
+    const firstFocusable = getFocusableElements(panel)[0];
 
     // Slight delay so the panel has finished its entrance transition
     // before we move focus — avoids a flash of focus ring mid-animation.
     const timer = setTimeout(() => {
-      (firstFocusable ?? panelRef.current).focus();
+      if (openModalStack[openModalStack.length - 1] === panel) {
+        (firstFocusable ?? panel).focus();
+      }
     }, 50);
 
     return () => {
       clearTimeout(timer);
-      if (previousFocusRef.current) {
-        previousFocusRef.current.focus();
+      const wasTopModal = openModalStack[openModalStack.length - 1] === panel;
+      const stackIndex = openModalStack.lastIndexOf(panel);
+      if (stackIndex !== -1) openModalStack.splice(stackIndex, 1);
+
+      const previousFocus = previousFocusRef.current;
+      const nextTopModal = openModalStack[openModalStack.length - 1];
+      if (
+        wasTopModal &&
+        previousFocus?.isConnected &&
+        (!nextTopModal || nextTopModal.contains(previousFocus))
+      ) {
+        previousFocus.focus();
       }
     };
   }, [open]);
@@ -103,6 +123,8 @@ const Modal = ({
     if (!open || !panelRef.current) return;
 
     const handleKeyDown = (e) => {
+      if (openModalStack[openModalStack.length - 1] !== panelRef.current) return;
+
       if (e.key === "Escape" && dismissable) {
         e.stopPropagation();
         onClose?.();
@@ -116,6 +138,12 @@ const Modal = ({
       if (focusable.length === 0) {
         e.preventDefault();
         panelRef.current?.focus();
+        return;
+      }
+
+      if (!panelRef.current.contains(document.activeElement)) {
+        e.preventDefault();
+        focusable[0].focus();
         return;
       }
 
