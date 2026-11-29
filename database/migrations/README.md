@@ -20,10 +20,11 @@ These SQL files are source-controlled only. Merging or deploying the application
 14. `20261129_fix_game_results_rls.sql` — replaces the recursive participant-read policy with a security-definer check.
 15. `20261129_idempotent_game_finalization.sql` — installs idempotent performance-record finalization.
 16. `20261129_track_game_session_questions.sql` — creates durable session-question ordering, the game-session creation RPC, and historical-content protections. The application now requires this migration to create new rooms.
-17. `20261129_atomic_quiz_version_save.sql` — installs consistent version snapshots.
-18. `20261129_auto_capture_quiz_versions.sql` — records a pre-edit snapshot inside the same transaction as quiz, question, answer-choice, and language mutations.
-19. `20261129_atomic_quiz_version_restore.sql` — installs version restoration and calls the save RPC from step 17, so it must run after that migration.
-20. `20261129_fix_report_target_uniqueness.sql` — allows distinct question reports within the same quiz while preventing duplicate reports for the same quiz target.
+17. `20261129_preserve_abandoned_game_history.sql` — keeps selected question content immutable when a game has started and is later marked abandoned.
+18. `20261129_atomic_quiz_version_save.sql` — installs consistent version snapshots.
+19. `20261129_auto_capture_quiz_versions.sql` — records a pre-edit snapshot inside the same transaction as quiz, question, answer-choice, and language mutations.
+20. `20261129_atomic_quiz_version_restore.sql` — installs version restoration and calls the save RPC from step 18, so it must run after that migration.
+21. `20261129_fix_report_target_uniqueness.sql` — allows distinct question reports within the same quiz while preventing duplicate reports for the same quiz target.
 
 ## Superseded migration
 
