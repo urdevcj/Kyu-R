@@ -33,7 +33,7 @@ export default function QuizDetailPage() {
 
   if (!selectedQuiz) {
     return (
-      <div className="mx-auto flex min-h-[45vh] w-full max-w-3xl items-center justify-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-4">
+      <div className="mx-auto flex min-h-[45vh] w-full max-w-3xl items-center justify-center rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4">
         <EmptyState
           title="Quiz not found"
           description="This quiz may have been removed or is no longer available."
@@ -50,13 +50,13 @@ export default function QuizDetailPage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-5 sm:space-y-6">
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm">
-        <Link href="/library" className="rounded-sm font-medium text-[var(--color-text-muted)] transition hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+        <Link href="/library" className="rounded-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
           Community library
         </Link>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className="h-3.5 w-3.5 text-[var(--color-text-subtle)]">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className="h-3.5 w-3.5 text-[var(--md-sys-color-on-surface-variant)]">
           <path d="m6 3 5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <span className="min-w-0 truncate font-medium text-[var(--color-text)]">Quiz details</span>
+        <span className="min-w-0 truncate font-medium text-[var(--md-sys-color-on-surface)]">Quiz details</span>
       </nav>
 
       <QuizDetail
