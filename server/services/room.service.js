@@ -110,6 +110,29 @@ redis.call('SET', KEYS[1], cjson.encode(room))
 return cjson.encode({ ok = true, room = room })
 `;
 
+const CLAIM_RUSH_QUESTION_END_SCRIPT = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
+local room = cjson.decode(raw)
+if room.status ~= 'in_progress'
+  or tonumber(room.currentIndex) ~= tonumber(ARGV[1])
+  or tonumber(room.startTime) ~= tonumber(ARGV[2]) then
+  return cjson.encode({ ok = false, reason = 'stale_question' })
+end
+local acquired = redis.call('SET', KEYS[2], ARGV[3], 'NX', 'PX', ARGV[4])
+if not acquired then
+  return cjson.encode({ ok = false, reason = 'transition_in_progress' })
+end
+return cjson.encode({ ok = true, lockToken = ARGV[3] })
+`;
+
+const RELEASE_RUSH_QUESTION_END_SCRIPT = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  return redis.call('DEL', KEYS[1])
+end
+return 0
+`;
+
 const FINISH_ROOM_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
@@ -828,6 +851,25 @@ export async function startRoomGame(roomCode, hostId, startedAt, socketId) {
     [hostId, String(startedAt), socketId ?? '']
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
+}
+
+export async function claimRushQuestionEnd(roomCode, questionIndex, expectedStartTime) {
+  const lockToken = randomUUID();
+  const result = await redis.eval(
+    CLAIM_RUSH_QUESTION_END_SCRIPT,
+    [`room:${roomCode}`, `room:question-end-lock:${roomCode}`],
+    [String(questionIndex), String(expectedStartTime), lockToken, String(30_000)]
+  );
+  return typeof result === 'string' ? JSON.parse(result) : result;
+}
+
+export async function releaseRushQuestionEnd(roomCode, lockToken) {
+  if (!lockToken) return 0;
+  return redis.eval(
+    RELEASE_RUSH_QUESTION_END_SCRIPT,
+    [`room:question-end-lock:${roomCode}`],
+    [lockToken]
+  );
 }
 
 export async function markRoomFinishing(roomCode) {
