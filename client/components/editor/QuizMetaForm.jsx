@@ -87,7 +87,7 @@ export default function QuizMetaForm({
         />
       </div>
 
-      <div className="rounded-2xl border border-neutral-200/80 bg-neutral-50/60 p-4 dark:border-neutral-800 dark:bg-neutral-900/40 sm:p-5">
+      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-muted)] p-4 dark:border-[var(--color-border)] dark:bg-[var(--color-bg-muted)] sm:p-5">
         <div className="mb-4">
           <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">Classification</h3>
           <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
