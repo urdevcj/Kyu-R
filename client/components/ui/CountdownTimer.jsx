@@ -4,17 +4,17 @@ import { cn } from "@/utils/cn";
 const sizeStyles = {
   sm: {
     number:  "text-4xl font-bold tabular-nums leading-none",
-    label:   "text-xs font-medium text-neutral-500 dark:text-neutral-400",
+    label:   "text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]",
     wrapper: "gap-1",
   },
   md: {
     number:  "text-7xl font-bold tabular-nums leading-none",
-    label:   "text-sm font-medium text-neutral-500 dark:text-neutral-400",
+    label:   "text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]",
     wrapper: "gap-2",
   },
   lg: {
     number:  "text-9xl font-bold tabular-nums leading-none",
-    label:   "text-sm font-medium text-neutral-500 dark:text-neutral-400",
+    label:   "text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]",
     wrapper: "gap-3",
   },
 };
