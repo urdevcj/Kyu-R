@@ -287,6 +287,14 @@
     max-width: 100%;
   }
 
+  :where(main, section, article, aside, form, header, footer, nav) {
+    min-width: 0;
+  }
+
+  :where(p, h1, h2, h3, h4, h5, h6, a, td, th) {
+    overflow-wrap: anywhere;
+  }
+
   :where(pre, code) {
     overflow-wrap: anywhere;
   }
