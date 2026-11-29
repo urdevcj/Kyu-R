@@ -31,7 +31,7 @@ export default function ReviewQuestionCard({
   return (
     <article
       className={cn(
-        "flex flex-col gap-5 rounded-2xl border border-neutral-200/90 bg-white p-5 shadow-[0_6px_22px_rgb(20_20_40/0.045)] sm:p-6",
+        "flex flex-col gap-5 rounded-2xl border border-neutral-200/90 bg-white p-5 shadow-[0_0.375rem_1.375rem_rgb(20_20_40/0.045)] sm:p-6",
         "dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none",
         className
       )}
