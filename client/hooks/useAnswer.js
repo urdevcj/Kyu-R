@@ -1,13 +1,21 @@
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useSocket } from "./useSocket";
-import { useGameStore, useRoomStore } from "../store";
+import { useGameStore, useRoomStore, useUiStore } from "../store";
 import { GAME_MODES } from "../utils/constants";
 import { SocketEvents } from "../services/socketEvents";
 
 export function useAnswer(roomId) {
-  const { send, getSocketInstance } = useSocket();
-  const { submitAnswer, isAnswerSubmitted, currentQuestion } = useGameStore();
+  const { send, getSocketInstance, subscribe } = useSocket();
+  const { submitAnswer, rejectAnswer, isAnswerSubmitted, currentQuestion } = useGameStore();
+  const { toast } = useUiStore();
   const { mode } = useRoomStore();
+
+  useEffect(() => {
+    return subscribe(SocketEvents.ANSWER_REJECTED, ({ questionId, message, retryable }) => {
+      if (retryable && questionId) rejectAnswer(questionId);
+      if (message) toast.error(message);
+    });
+  }, [subscribe, rejectAnswer, toast]);
 
   const submit = useCallback(
     (choiceId) => {
