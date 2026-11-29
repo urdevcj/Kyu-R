@@ -41,6 +41,16 @@ begin
     raise exception 'Invalid session performance payload.';
   end if;
 
+  -- Historical results remain, but deleted accounts no longer accumulate
+  -- profile performance records when a delayed game finalization retries.
+  if exists (
+    select 1 from public.users
+    where id = p_user_id
+      and split_part(email, '@', 2) = 'deleted.invalid'
+  ) then
+    return false;
+  end if;
+
   insert into public.performance_record_events (
     session_id, user_id, subject_id, correct_count, incorrect_count
   )
