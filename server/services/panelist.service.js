@@ -42,7 +42,7 @@ export async function revokePanelist(targetUserId, grantedBy) {
   }
 
   try {
-    await panelistRepository.revokePanelist(targetUserId);
+    await panelistRepository.revokePanelist(targetUserId, grantedBy);
   } catch (error) {
     if (error.code === 'P0001') throw new AppError(error.message, 409);
     throw error;
