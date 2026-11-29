@@ -2,6 +2,7 @@ import admin from '../config/firebase.js';
 import supabase from '../config/supabase.js';
 import * as userRepository from '../repositories/user.repository.js';
 import * as roleRepository from '../repositories/role.repository.js';
+import * as quizRepository from '../repositories/quiz.repository.js';
 import { Roles } from '../utils/roles.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { retryWrite } from '../utils/retryWrite.js';
