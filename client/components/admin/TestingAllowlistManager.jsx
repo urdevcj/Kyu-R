@@ -67,7 +67,7 @@ function AllowlistRow({ entry, onRemove, removing, canManage }) {
   const isRemoving = removing === entry.userId;
 
   return (
-    <div className="flex items-center gap-3 py-3.5">
+    <div className="flex flex-wrap items-center gap-3 py-3.5">
       <Avatar
         src={entry.avatarUrl}
         name={entry.displayName ?? "Unknown"}
@@ -95,7 +95,7 @@ function AllowlistRow({ entry, onRemove, removing, canManage }) {
         onClick={() => onRemove(entry.userId, entry.displayName)}
         loading={isRemoving}
         disabled={!canManage || !!removing}
-        className="shrink-0 text-error hover:bg-error/10 hover:text-error dark:hover:bg-error/10"
+        className="ml-auto min-h-11 shrink-0 text-error hover:bg-error/10 hover:text-error dark:hover:bg-error/10"
       >
         Remove
       </Button>
@@ -336,7 +336,8 @@ export default function TestingAllowlistManager({
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            size="md"
+            className="w-full sm:w-fit"
             leftIcon={ADD_ICON}
             onClick={() => setAddModalOpen(true)}
             disabled={!canManage}
