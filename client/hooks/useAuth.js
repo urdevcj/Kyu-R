@@ -29,7 +29,8 @@ export function useAuth() {
       let token;
 
       try {
-        token = await firebaseUser.getIdToken();
+        await firebaseUser.reload();
+        token = await firebaseUser.getIdToken(true);
       } catch {
         hydrate(firebaseUser, [], null);
         return;
