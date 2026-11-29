@@ -127,7 +127,7 @@ export async function releaseDeviceSession(userId, deviceId) {
   });
   if (error) throw error;
 
-  if (data?.status === 'transferred') {
+  if (data?.status === 'released') {
     await requestDeviceTakeover(userId, deviceId, {
       type: 'session:revoked',
       reason: 'SESSION_RELEASED',
