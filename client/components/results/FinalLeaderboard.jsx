@@ -67,7 +67,12 @@ function ResultRow({ player, rank, isCurrentUser }) {
 }
 
 export default function FinalLeaderboard({ players, currentUserId, onShare, className }) {
-  const sorted = [...(players ?? [])].sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+  const sorted = [...(players ?? [])].sort((a, b) => {
+    if (Number.isFinite(a.rank) && Number.isFinite(b.rank)) {
+      return a.rank - b.rank;
+    }
+    return (b.score ?? 0) - (a.score ?? 0);
+  });
   const podium = sorted.slice(0, 3);
   const remaining = sorted.slice(3);
   const podiumOrder = podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium;
