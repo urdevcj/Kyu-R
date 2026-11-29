@@ -8,7 +8,7 @@ export function gameHandler(socket, io) {
       if (!roomCode) return;
 
       await multiplayerAccessService.assertCanJoinMultiplayer(socket.userId);
-      await gameService.startGame(roomCode, socket.userId, io);
+      await gameService.startGame(roomCode, socket.userId, socket.id, io);
     } catch (error) {
       socket.emit('room:error', {
         message: Number.isInteger(error?.status)
