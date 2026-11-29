@@ -3,6 +3,16 @@ import admin                from '../config/firebase.js';
 import { registerHandlers } from './rooms.js';
 import { recoverActiveGames } from '../services/game.service.js';
 
+let ioInstance = null;
+
+export async function disconnectUserSockets(userId) {
+  if (!ioInstance) return;
+  const sockets = await ioInstance.fetchSockets();
+  for (const socket of sockets) {
+    if (socket.userId === userId) socket.disconnect(true);
+  }
+}
+
 export function initSocket(server) {
   const io = new Server(server, {
     cors: {
@@ -10,6 +20,8 @@ export function initSocket(server) {
       credentials: true,
     },
   });
+
+  ioInstance = io;
 
   // Authenticate every connection at handshake time.
   io.use(async (socket, next) => {
