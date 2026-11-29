@@ -53,7 +53,7 @@ export default function ScheduledAccessPanel({ settings, onSettingsUpdated, clas
   }
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-5", className)}>
       <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
         Restrict access to a daily time window in Philippine Standard Time (UTC+08:00).
       </p>
