@@ -7,6 +7,12 @@ import { AppError }           from '../middleware/errorHandler.js';
 import { retryWrite }         from '../utils/retryWrite.js';
 import { randomUUID }          from 'node:crypto';
 
+async function emitToRoomPlayer(roomCode, userId, event, payload, io) {
+  const sockets = await io.in(roomCode).fetchSockets();
+  const activeSocket = sockets.find(candidate => candidate.userId === userId);
+  activeSocket?.emit(event, payload);
+}
+
 function logGameFailure(operation, error, metadata = {}) {
   console.error('[game-operation]', {
     operation,
@@ -623,7 +629,15 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
       setTimeout(() => endGame(roomCode, io).catch(() => {}), 1400);
     } else {
       setTimeout(() => {
-        playerSocket?.emit('normal:player_finished', { waitingForOthers: true });
+        emitToRoomPlayer(
+          roomCode,
+          userId,
+          'normal:player_finished',
+          { waitingForOthers: true },
+          io
+        ).catch(error => {
+          logGameFailure('normal_player_finished_notification', error, { roomCode, userId });
+        });
       }, 1400);
     }
   } else {
