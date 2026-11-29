@@ -9,6 +9,12 @@ export function leaveHandler(socket, io) {
 
       const room = await roomService.getRoomState(roomCode);
 
+      if (room.players?.[socket.userId]?.socketId !== socket.id) {
+        socket.leave(roomCode);
+        socket.roomCode = null;
+        return socket.emit('room:left');
+      }
+
       if (room.status === 'finishing') {
         socket.leave(roomCode);
         socket.roomCode = null;
