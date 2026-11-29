@@ -2,82 +2,97 @@ import { cn } from "@/utils/cn";
 import ProgressBar from "@/components/ui/ProgressBar";
 import SubjectTag from "@/components/ui/SubjectTag";
 
-const WARNING_ICON = (
-  <svg
-    viewBox="0 0 20 20"
-    fill="currentColor"
-    className="h-4 w-4 shrink-0"
-    aria-hidden="true"
-  >
-    <path
-      fillRule="evenodd"
-      d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"
-      clipRule="evenodd"
-    />
+const REVIEW_ICON = (
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-5 w-5" aria-hidden="true">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M10 6.5v4m0 3h.01M8.3 3.4 2.7 13a2 2 0 0 0 1.7 3h11.2a2 2 0 0 0 1.7-3L11.7 3.4a2 2 0 0 0-3.4 0Z" />
   </svg>
 );
 
-export default function WeakTopicsPanel({ topics, className }) {
-  const sorted = [...topics].sort((a, b) => a.accuracy - b.accuracy);
+export default function WeakTopicsPanel({ topics = [], className }) {
+  const sorted = [...topics]
+    .filter((topic) => topic && Number.isFinite(Number(topic.accuracy)))
+    .sort((a, b) => Number(a.accuracy) - Number(b.accuracy));
 
   return (
-    <div
+    <section
+      aria-labelledby="weak-topics-heading"
       className={cn(
-        "flex flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-4",
-        "dark:border-neutral-800 dark:bg-neutral-900",
+        "flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--color-border)]",
+        "bg-[var(--color-bg-subtle)] p-4 shadow-sm sm:p-5",
         className
       )}
     >
-      <div className="flex items-center gap-2">
-        <span className="text-warning">{WARNING_ICON}</span>
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+      <div className="flex items-start gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning/10 text-warning dark:bg-warning/15">
+          {REVIEW_ICON}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 id="weak-topics-heading" className="text-sm font-bold text-[var(--color-text)]">
             Topics to review
-          </span>
-          <p className="text-xs text-neutral-400 dark:text-neutral-500">
-            Subjects where you score below 60%.
+          </h3>
+          <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-muted)]">
+            Subjects with accuracy below 60%, ordered from lowest to highest.
           </p>
         </div>
+        {sorted.length > 0 && (
+          <span className="shrink-0 rounded-full bg-warning/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-warning dark:bg-warning/15">
+            {sorted.length} {sorted.length === 1 ? "topic" : "topics"}
+          </span>
+        )}
       </div>
 
-      <div className="flex flex-col gap-4">
-        {sorted.map((topic) => (
-          <div key={topic.subject} className="flex flex-col gap-2">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 min-w-0">
-                <SubjectTag subject={topic.subject} size="sm" />
-                <span className="text-xs text-neutral-400 dark:text-neutral-500 shrink-0">
-                  {topic.questionsAnswered}{" "}
-                  {topic.questionsAnswered === 1 ? "question" : "questions"}
-                </span>
-              </div>
+      {sorted.length > 0 ? (
+        <ul className="flex flex-col divide-y divide-[var(--color-border)]" aria-label="Topics with lower accuracy">
+          {sorted.map((topic, index) => {
+            const accuracy = Math.min(100, Math.max(0, Number(topic.accuracy)));
+            const questionsAnswered = Number(topic.questionsAnswered);
+            const missedCount = Number(topic.missedCount);
+            const hasQuestionCount = Number.isFinite(questionsAnswered);
+            const hasMissedCount = topic.missedCount != null && Number.isFinite(missedCount);
+            const subject = topic.subject || "Unnamed subject";
 
-              <span className="shrink-0 text-sm font-bold tabular-nums text-error dark:text-error/90">
-                {topic.accuracy}%
-              </span>
-            </div>
+            return (
+              <li key={topic.subject ?? `topic-${index}`} className="py-4 first:pt-0 last:pb-0">
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <SubjectTag subject={subject} size="sm" />
+                    <span className="truncate text-xs text-[var(--color-text-muted)]">
+                      {hasQuestionCount && `${questionsAnswered} ${questionsAnswered === 1 ? "question" : "questions"}`}
+                    </span>
+                  </div>
+                  <span className="text-sm font-bold tabular-nums text-[var(--color-text)]">
+                    {accuracy.toFixed(accuracy % 1 === 0 ? 0 : 1)}%
+                  </span>
+                </div>
 
-            <ProgressBar
-              value={topic.accuracy}
-              max={100}
-              size="sm"
-              color="error"
-              aria-label={`${topic.subject}: ${topic.accuracy}% accuracy`}
-            />
+                <div className="mt-3">
+                  <ProgressBar
+                    value={accuracy}
+                    max={100}
+                    size="sm"
+                    color="error"
+                    aria-label={`${subject}: ${accuracy}% accuracy`}
+                  />
+                </div>
 
-            {topic.missedCount != null && (
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                Missed{" "}
-                <span className="font-semibold text-error">
-                  {topic.missedCount}
-                </span>{" "}
-                {topic.missedCount === 1 ? "question" : "questions"} in this
-                topic.
-              </p>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
+                {hasMissedCount && (
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--color-text-muted)]">
+                    {missedCount} {missedCount === 1 ? "question" : "questions"} missed
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="rounded-xl border border-dashed border-[var(--color-border)] px-4 py-6 text-center text-sm text-[var(--color-text-muted)]">
+          No review topics are available right now. Keep completing quizzes to update this section.
+        </p>
+      )}
+
+      <p className="text-[11px] leading-relaxed text-[var(--color-text-muted)]">
+        Use these results as a guide for choosing what to practice next. Your scores may change as you complete more quizzes.
+      </p>
+    </section>
   );
 }
