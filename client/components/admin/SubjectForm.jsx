@@ -81,7 +81,7 @@ export default function SubjectForm({ onSubmit, onCancel, className }) {
           variant="ghost"
           size="md"
           className="w-full sm:w-fit"
-          onClick={onCancel
+          onClick={onCancel}
           disabled={loading}
         >
           Cancel
