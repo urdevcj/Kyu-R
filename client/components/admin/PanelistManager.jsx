@@ -47,14 +47,14 @@ function PanelistRow({ panelist, onRemove, removing, canManage }) {
 
       <div className="flex flex-1 flex-col gap-0.5 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-50">
+          <span className="truncate text-sm font-medium text-[var(--color-text)]">
             {panelist.displayName ?? "Unknown"}
           </span>
           <Badge variant="brand" style="subtle" size="sm">
             Panelist
           </Badge>
         </div>
-        <span className="truncate text-xs text-neutral-400 dark:text-neutral-500">
+        <span className="truncate text-xs text-[var(--color-text-subtle)]">
           Added {formatRelativeTime(panelist.addedAt)}
         </span>
       </div>
@@ -120,18 +120,18 @@ export default function PanelistManager({
     <>
       <div
         className={cn(
-          "flex flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)]",
-          "dark:border-neutral-800",
+          "flex flex-col gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 sm:p-5",
+          "",
           className
         )}
       >
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+            <span className="text-sm font-semibold text-[var(--color-text)]">
               Panelists
             </span>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            <p className="text-xs text-[var(--color-text-muted)]">
               {canManage ? "Panelists retain access during Final Defense mode." : "Only Developer accounts can manage panelists."}
             </p>
           </div>
@@ -161,7 +161,7 @@ export default function PanelistManager({
             size="sm"
           />
         ) : (
-          <div className="flex flex-col divide-y divide-neutral-100 dark:divide-neutral-800">
+          <div className="flex flex-col divide-y divide-[var(--color-border)]">
             {panelists.map((panelist) => (
               <PanelistRow
                 key={panelist.userId}
