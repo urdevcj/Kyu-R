@@ -23,6 +23,14 @@ BEGIN
     RAISE EXCEPTION 'Only the current quiz owner can invite collaborators.';
   END IF;
 
+  IF EXISTS (
+    SELECT 1 FROM public.users
+    WHERE id = NEW.user_id
+      AND split_part(email, '@', 2) = 'deleted.invalid'
+  ) THEN
+    RAISE EXCEPTION 'Deleted accounts cannot be collaborators.';
+  END IF;
+
   SELECT count(*)
   INTO collaborator_count
   FROM public.quiz_collaborators
