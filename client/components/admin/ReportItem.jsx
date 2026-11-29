@@ -140,12 +140,13 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
 
       {/* Actions — only for pending reports */}
       {isPending && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] pt-3">
+        <div className="flex flex-col gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-3 sm:flex-row sm:flex-wrap">
           <Button
             type="button"
             variant="ghost"
-            size="sm"
-            onClick={handleDismiss}
+            size="md"
+            className="w-full sm:w-fit"
+            onClick={handleDismiss
             loading={loading === "dismiss"}
             disabled={!!loading}
           >
@@ -155,8 +156,9 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
           <Button
             type="button"
             variant="secondary"
-            size="sm"
-            onClick={handleMarkReviewed}
+            size="md"
+            className="w-full sm:w-fit"
+            onClick={handleMarkReviewed
             loading={loading === "review"}
             disabled={!!loading}
           >
@@ -166,8 +168,9 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
           <Button
             type="button"
             variant="destructive-ghost"
-            size="sm"
-            onClick={handleRemoveQuiz}
+            size="md"
+            className="w-full sm:w-fit"
+            onClick={handleRemoveQuiz
             loading={loading === "remove"}
             disabled={!!loading || !quiz?.id}
           >
