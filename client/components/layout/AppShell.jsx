@@ -51,7 +51,7 @@ export default function AppShell({ children }) {
           type="button"
           aria-label="Close navigation"
           tabIndex={-1}
-          className="fixed inset-0 z-[55] animate-in fade-in duration-200 bg-neutral-950/45 backdrop-blur-sm xl:hidden"
+          className="fixed inset-0 z-[55] animate-in fade-in duration-200 bg-neutral-950/35 xl:hidden"
           onClick={closeMobileSidebar}
         />
       )}
