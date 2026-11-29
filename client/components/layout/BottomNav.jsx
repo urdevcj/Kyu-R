@@ -9,7 +9,6 @@ const NAV_ITEMS = [
   { label: "Library", href: ROUTES.LIBRARY, icon: BookIcon },
   { label: "Create", href: ROUTES.CREATE, icon: PlusIcon },
   { label: "Stats", href: ROUTES.PERFORMANCE, icon: ChartIcon },
-  { label: "Updates", href: ROUTES.ANNOUNCEMENTS, icon: BellIcon },
   { label: "Profile", href: ROUTES.PROFILE, icon: UserIcon },
 ];
 
@@ -24,40 +23,43 @@ export default function BottomNav() {
       ? router.pathname === href
       : router.pathname.startsWith(href);
 
+  const activeIndex = NAV_ITEMS.findIndex(({ href }) => isActive(href));
+
   return (
-    <>
-      <div className="fixed bottom-0 inset-x-0 z-[var(--z-sticky)] xl:hidden bg-[var(--color-bg)] border-t border-[var(--color-border)] safe-bottom">
-        <nav
-          className="relative flex items-stretch h-[var(--nav-height)]"
-          aria-label="Main navigation"
-        >
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5">
-            <span className="block h-full w-1/6 rounded-full bg-[var(--color-brand)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ transform: `translateX(${Math.max(0, NAV_ITEMS.findIndex(({ href }) => isActive(href))) * 100}%)` }} />
-          </span>
-          {NAV_ITEMS.map(({ label, href, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
+    <div className="fixed bottom-0 inset-x-0 z-[var(--z-sticky)] xl:hidden bg-[var(--color-bg)] border-t border-[var(--color-border)] safe-bottom">
+      <nav
+        className="relative flex items-stretch h-[var(--nav-height)]"
+        aria-label="Main navigation"
+      >
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5">
+          <span
+            className="absolute top-0 left-0 block h-full w-1/5 rounded-full bg-[var(--color-brand)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{ transform: `translateX(${Math.max(0, activeIndex) * 500}%)` }}
+          />
+        </span>
+        {NAV_ITEMS.map(({ label, href, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className={cn(
+              "flex-1 flex flex-col items-center justify-center gap-0.5 touch-target transition-colors",
+              isActive(href)
+                ? "text-[var(--color-brand)]"
+                : "text-[var(--color-text-subtle)] hover:text-[var(--color-text-muted)]"
+            )}
+            aria-current={isActive(href) ? "page" : undefined}
+          >
+            <Icon
               className={cn(
-                "flex-1 flex flex-col items-center justify-center gap-0.5 touch-target transition-colors",
-                isActive(href)
-                  ? "text-[var(--color-brand)]"
-                  : "text-[var(--color-text-subtle)] hover:text-[var(--color-text-muted)]"
+                "w-5 h-5 transition-[transform,color] duration-300 ease-out",
+                isActive(href) && "scale-110 -translate-y-0.5"
               )}
-              aria-current={isActive(href) ? "page" : undefined}
-            >
-              <Icon
-                className={cn(
-                  "w-5 h-5 transition-[transform,color] duration-300 ease-out",
-                  isActive(href) && "scale-110 -translate-y-0.5"
-                )}
-              />
-              <span className="text-[10px] font-medium leading-none">{label}</span>
-            </Link>
-          ))}
-        </nav>
-      </div>
-    </>
+            />
+            <span className="text-[10px] font-medium leading-none">{label}</span>
+          </Link>
+        ))}
+      </nav>
+    </div>
   );
 }
 
@@ -89,14 +91,6 @@ function ChartIcon({ className }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
-    </svg>
-  );
-}
-
-function BellIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
     </svg>
   );
 }
