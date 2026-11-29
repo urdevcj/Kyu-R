@@ -36,7 +36,7 @@ export async function connectSocket() {
     return socket;
   }
 
-  if (socket && (socketUserId !== credentials.userId || socketDeviceId !== credentials.deviceId)) {
+  if (socket && (!socket.connected || socketUserId !== credentials.userId || socketDeviceId !== credentials.deviceId)) {
     socket.disconnect();
     socket = null;
     socketUserId = null;
