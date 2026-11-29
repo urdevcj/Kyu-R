@@ -103,7 +103,7 @@ export async function createQuiz(ownerId, payload) {
   };
 }
 
-export async function updateQuiz(quizId, payload) {
+export async function updateQuiz(quizId, payload, ownerId) {
   const existing = await quizRepository.findQuizById(quizId);
   if (!existing) throw new AppError('Quiz not found.', 404);
   if (existing.status === 'published') {
@@ -132,7 +132,7 @@ export async function updateQuiz(quizId, payload) {
     )
     : null;
 
-  await runQuizWrite(() => quizRepository.updateQuizWithLanguages(quizId, updates, nextLanguageIds));
+  await runQuizWrite(() => quizRepository.updateQuizWithLanguages(quizId, ownerId, updates, nextLanguageIds));
 
   return {
     ...existing,
@@ -143,35 +143,35 @@ export async function updateQuiz(quizId, payload) {
   };
 }
 
-export async function publishQuiz(quizId) {
+export async function publishQuiz(quizId, ownerId) {
   const quiz = await quizRepository.findQuizById(quizId);
   if (!quiz) throw new AppError('Quiz not found.', 404);
 
   const validationResult = await validationService.validateQuizForPublish(quizId);
   if (!validationResult.valid) throw new AppError(validationResult.errors[0], 422);
 
-  await runQuizWrite(() => quizRepository.publishQuizAtomically(quizId));
+  await runQuizWrite(() => quizRepository.publishQuizAtomically(quizId, ownerId));
   return { ...quiz, status: 'published' };
 }
 
-export async function unpublishQuiz(quizId) {
+export async function unpublishQuiz(quizId, ownerId) {
   const quiz = await quizRepository.findQuizById(quizId);
   if (!quiz) throw new AppError('Quiz not found.', 404);
   if (quiz.status !== 'published') {
     throw new AppError('This quiz is not currently published.', 409);
   }
 
-  await runQuizWrite(() => quizRepository.updateQuiz(quizId, { status: 'unpublished' }));
+  await runQuizWrite(() => quizRepository.unpublishQuizAtomically(quizId, ownerId));
   return { ...quiz, status: 'unpublished' };
 }
 
-export async function deleteQuiz(quizId) {
+export async function deleteQuiz(quizId, ownerId) {
   const quiz = await quizRepository.findQuizById(quizId);
   if (!quiz) throw new AppError('Quiz not found.', 404);
   if (quiz.status === 'published') {
     throw new AppError('Unpublish the quiz before deleting it.', 422);
   }
-  await runQuizWrite(() => quizRepository.deleteQuiz(quizId));
+  await runQuizWrite(() => quizRepository.deleteQuiz(quizId, ownerId));
 }
 
 export async function getQuizById(quizId) {
