@@ -121,17 +121,29 @@ export default function AdminAnnouncementsPage() {
   }
 
   async function handleStatusChange(item, status) {
+    if (busyItemIdsRef.current.has(item.id)) return;
+    busyItemIdsRef.current.add(item.id);
+    setBusyItemIds(new Set(busyItemIdsRef.current));
     try {
       const updated = await updateAnnouncement(item.id, { status });
+      if (!updated?.id || updated.id !== item.id) {
+        throw new Error('The server did not return the updated announcement.');
+      }
       setItems((current) => current.map((entry) => entry.id === item.id ? updated : entry));
       toast.success(status === 'published' ? 'Announcement published.' : status === 'archived' ? 'Announcement archived.' : 'Announcement moved to drafts.');
     } catch (error) {
       toast.error(error?.message || 'Could not update announcement.');
+    } finally {
+      busyItemIdsRef.current.delete(item.id);
+      setBusyItemIds(new Set(busyItemIdsRef.current));
     }
   }
 
   async function handleDelete(item) {
+    if (busyItemIdsRef.current.has(item.id)) return;
     if (!window.confirm(`Delete "${item.title}"? This cannot be undone.`)) return;
+    busyItemIdsRef.current.add(item.id);
+    setBusyItemIds(new Set(busyItemIdsRef.current));
     try {
       await deleteAnnouncement(item.id);
       setItems((current) => current.filter((entry) => entry.id !== item.id));
@@ -139,6 +151,9 @@ export default function AdminAnnouncementsPage() {
       toast.success('Announcement deleted.');
     } catch (error) {
       toast.error(error?.message || 'Could not delete announcement.');
+    } finally {
+      busyItemIdsRef.current.delete(item.id);
+      setBusyItemIds(new Set(busyItemIdsRef.current));
     }
   }
 
