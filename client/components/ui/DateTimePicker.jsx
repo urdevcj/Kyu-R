@@ -325,9 +325,9 @@ export default function DateTimePicker({
               </button>
             </div>
 
-            <div className="max-w-full overflow-x-auto scrollbar-hide"><div ref={calendarGridRef} role="grid" aria-label={monthLabel} onKeyDown={handleCalendarKeyDown} className="grid min-w-[21rem] grid-cols-7 gap-0">
+            <div className="max-w-full overflow-x-auto scrollbar-hide"><div ref={calendarGridRef} role="grid" aria-label={monthLabel} onKeyDown={handleCalendarKeyDown} className="grid w-full min-w-0 grid-cols-7 gap-0">
               {WEEKDAYS.map((day) => (
-                <div key={day} role="columnheader" className="flex h-12 w-12 items-center justify-center text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{day}</div>
+                <div key={day} role="columnheader" className="flex h-10 w-full items-center justify-center text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] sm:h-12">{day}</div>
               ))}
               {calendarDays.map(({ date, outsideMonth }) => {
                 const dateString = toDateString(date);
@@ -352,7 +352,7 @@ export default function DateTimePicker({
                       if (outsideMonth) setVisibleMonth(date);
                     }}
                     className={cn(
-                      "relative mx-auto flex h-12 w-12 items-center justify-center rounded-full text-sm tabular-nums transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]",
+                      "relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm tabular-nums transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:h-12 sm:w-12",
                       selected ? "bg-[var(--md-sys-color-primary)] font-semibold text-[var(--md-sys-color-on-primary)]" : "text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08]",
                       outsideMonth && !selected && "text-[var(--md-sys-color-on-surface-variant)] opacity-45",
                       isToday && !selected && "font-semibold ring-1 ring-inset ring-[var(--md-sys-color-primary)]",
