@@ -21,22 +21,22 @@ const ICON_PATHS = {
 
 function StatCard({ stat, value, icon }) {
   return (
-    <article className="group rounded-2xl border border-fuchsia-100 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-fuchsia-300 hover:shadow-lg hover:shadow-fuchsia-950/5 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-fuchsia-800 dark:hover:shadow-black/20 sm:p-5">
+    <article className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-colors duration-200 hover:border-[var(--color-brand)]/40 sm:p-5">
       {icon && (
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 text-fuchsia-700 transition-transform duration-200 group-hover:scale-105 dark:from-pink-400/15 dark:via-fuchsia-400/15 dark:to-violet-400/15 dark:text-fuchsia-300">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
             {ICON_PATHS[icon]}
           </svg>
         </div>
       )}
-      <p className="mt-5 text-[clamp(1.5rem,3vw,2.25rem)] font-extrabold tracking-tight tabular-nums bg-gradient-to-r from-pink-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
+      <p className="mt-5 text-[clamp(1.5rem,3vw,2.25rem)] font-bold tracking-tight tabular-nums text-[var(--color-text)]">
         {value}
       </p>
-      <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-100">
+      <p className="mt-1 text-sm font-semibold text-[var(--color-text)]">
         {stat.label}
       </p>
       {stat.hint && (
-        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
           {stat.hint}
         </p>
       )}
@@ -71,14 +71,14 @@ export default function ProfileStats({ stats, columns, className }) {
     <section className={cn("space-y-4", className)}>
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-fuchsia-700 dark:text-fuchsia-300">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
             Your progress
           </p>
-          <h2 className="mt-1 font-display text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-text)]">
             Learning overview
           </h2>
         </div>
-        <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
+        <span className="text-xs font-medium text-[var(--color-text-muted)]">
           {visibleStats.length} metrics
         </span>
       </div>
