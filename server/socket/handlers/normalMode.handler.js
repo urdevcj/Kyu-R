@@ -167,13 +167,7 @@ export function normalModeHandler(socket, io) {
       } else {
         setTimeout(() => {
           gameService.sendNormalQuestion(roomCode, socket.userId, nextIndex, io).catch(() => {
-            emitToActiveRoomSocket(
-              io,
-              roomCode,
-              socket.userId,
-              'room:error',
-              { message: 'Unable to load your next question.' }
-            ).catch(() => {});
+            gameService.scheduleNormalQuestionStart(roomCode, socket.userId, nextIndex, io);
           });
         }, 1400);
       }
