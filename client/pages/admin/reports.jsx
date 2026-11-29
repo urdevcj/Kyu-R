@@ -50,7 +50,7 @@ export default function AdminReportsPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="admin-page space-y-8">
       <PageHeader
         title="Reports"
         description="Review and act on community-submitted reports."
