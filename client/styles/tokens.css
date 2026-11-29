@@ -397,7 +397,6 @@
 
 
 /* Reusable Material 3 role utilities for gradual component migration. */
-@layer components {
   .md3-display-large { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: var(--md-sys-typescale-display-large-size); line-height: var(--md-sys-typescale-display-large-line-height); font-weight: 700; letter-spacing: -0.035em; }
   .md3-display-medium { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: var(--md-sys-typescale-display-medium-size); line-height: var(--md-sys-typescale-display-medium-line-height); font-weight: 700; letter-spacing: -0.03em; }
   .md3-display-small { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: var(--md-sys-typescale-display-small-size); line-height: var(--md-sys-typescale-display-small-line-height); font-weight: 700; letter-spacing: -0.025em; }
@@ -418,7 +417,6 @@
   .md3-surface-container-low { color: var(--md-sys-color-on-surface); background: var(--md-sys-color-surface-container-low); }
   .md3-surface-container { color: var(--md-sys-color-on-surface); background: var(--md-sys-color-surface-container); }
   .md3-surface-container-high { color: var(--md-sys-color-on-surface); background: var(--md-sys-color-surface-container-high); }
-}
 
 /* Honor the operating system's reduced-motion preference across the app. */
 @media (prefers-reduced-motion: reduce) {
