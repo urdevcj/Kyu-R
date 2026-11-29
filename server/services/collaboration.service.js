@@ -102,10 +102,10 @@ export async function transferOwnership(quizId, newOwnerId, currentOwnerId) {
     throw new AppError('Ownership can only be transferred to an existing collaborator.', 422);
   }
 
-  // Snapshot the quiz before ownership changes hands.
-  await versionHistoryService.saveVersion(quizId, currentOwnerId);
-
   try {
+    // Snapshot the quiz before ownership changes hands. The database RPC
+    // verifies the owner under the quiz row lock before accepting the snapshot.
+    await versionHistoryService.saveVersion(quizId, currentOwnerId);
     await collaborationRepository.transferOwnership(quizId, currentOwnerId, newOwnerId);
   } catch (error) {
     if (error?.code === 'P0001' && error.message?.includes('ownership has changed')) {
