@@ -62,10 +62,16 @@ if ARGV[2] ~= '' then
   end
 end
 local nextHostId = nil
+local nextJoinedAt = math.huge
 for userId, player in pairs(room.players or {}) do
   if userId ~= ARGV[1] and player.isConnected == true then
-    nextHostId = userId
-    break
+    local joinedAt = tonumber(player.joinedAt) or math.huge
+    if not nextHostId
+      or joinedAt < nextJoinedAt
+      or (joinedAt == nextJoinedAt and userId < nextHostId) then
+      nextHostId = userId
+      nextJoinedAt = joinedAt
+    end
   end
 end
 if not nextHostId then
