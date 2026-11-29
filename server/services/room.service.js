@@ -355,7 +355,10 @@ local rejectIfQuestionActive = ARGV[9] == '1'
 if not player then
   return cjson.encode({ ok = false, reason = 'player_missing' })
 end
-if rejectIfQuestionActive and player.currentQuestionId ~= nil then
+if rejectIfQuestionActive
+  and player.currentQuestionId ~= nil
+  and player.currentQuestionId ~= cjson.null
+  and player.currentQuestionId ~= '' then
   return cjson.encode({ ok = false, reason = 'question_already_active' })
 end
 if ARGV[7] ~= '' and player.socketId ~= ARGV[7] then
