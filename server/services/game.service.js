@@ -689,6 +689,8 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
       expectedQuestionId: questionId,
       expectedStartTime: startTime,
       rejectIfAnswered: true,
+      rejectIfForfeited: true,
+      rejectIfFinished: true,
     }
   );
 
@@ -752,6 +754,9 @@ async function finishNormalPlayer(roomCode, userId, io, knownRoom = null) {
     : await roomService.updateRoomPlayer(roomCode, userId, {
         currentQuestionId: null,
         finishedAt: updatedPlayer.finishedAt,
+      }, {
+        rejectIfForfeited: true,
+        rejectIfFinished: true,
       });
   if (!updateResult.ok) return;
   const updatedRoom = updateResult.room;
