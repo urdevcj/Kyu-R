@@ -80,6 +80,7 @@ const EMPTY_CONFIGS = {
 export default function QuizGrid({
   quizzes,
   loading = false,
+  loadingMore = false,
   emptyVariant = "default",
   emptyAction,
   emptyMessage,
@@ -127,6 +128,12 @@ export default function QuizGrid({
           {typeof renderActions === "function" ? renderActions(quiz) : null}
         </li>
       ))}
+      {loadingMore && (
+        <li className="col-span-full flex items-center justify-center gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-4 py-5 text-sm text-[var(--color-text-muted)]" aria-live="polite">
+          <Spinner size="sm" color="brand" label="Loading more quizzes..." />
+          Loading more quizzes
+        </li>
+      )}
     </ul>
   );
 }
