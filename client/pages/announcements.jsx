@@ -339,10 +339,10 @@ export default function AnnouncementsPage() {
           <button onClick={loadAnnouncements} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-medium text-[var(--md-sys-color-on-primary)] transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">Try again</button>
         </div>
       ) : announcements.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-6 py-16 text-center">
+        <div className="rounded-[var(--md-sys-shape-corner-extra-large)] border border-dashed border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-6 py-12 text-center sm:py-16">
           <div className="mx-auto flex aspect-square w-[clamp(3rem,8vw,3.5rem)] items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><AnnouncementIcon /></div>
-          <h2 className="mt-4 font-display text-lg font-bold text-[var(--color-text)]">You're all caught up</h2>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--color-text-muted)]">When the Kyu-R team shares something new, you'll find it here.</p>
+          <h2 className="mt-4 font-display text-lg font-semibold text-[var(--md-sys-color-on-surface)]">You're all caught up</h2>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--md-sys-color-on-surface-variant)]">When the Kyu-R team shares something new, you'll find it here.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -495,7 +495,7 @@ export default function AnnouncementsPage() {
                               </form>
                             )}
                             {replies.length > 0 && (
-                              <div className="ml-11 space-y-2 border-l-2 border-[var(--color-border)] pl-3">
+                              <div className="ml-0 space-y-2 border-l-2 border-[var(--color-border)] pl-3 sm:ml-11">
                                 {replies.map((reply) => {
                                   const replyAuthor = reply.author?.displayName || reply.author?.username || 'Kyu-R user';
                                   return (
