@@ -88,7 +88,7 @@ export default function QuizGrid({
   columns,
   className,
 }) {
-  if (loading) {
+  if (loading && (!Array.isArray(quizzes) || quizzes.length === 0)) {
     return (
       <div className="flex items-center justify-center py-20">
         <Spinner size="lg" color="brand" label="Loading quizzes..." />
