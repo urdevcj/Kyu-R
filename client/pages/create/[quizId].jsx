@@ -14,6 +14,7 @@ import { getQuestionsByQuiz, createQuestion, updateQuestion, deleteQuestion, reo
 import { getActiveSubjects } from "../../services/subject.service";
 import { getAllLanguages } from "../../services/language.service";
 import { useUiStore } from "../../store";
+import { QUIZ_CONSTRAINTS } from "../../utils/constants";
 
 const NEW_QUIZ_SLUG = "new";
 const EMPTY_META = {
@@ -505,8 +506,6 @@ export default function QuizEditorPage() {
                   onChange={(next) => updateQuestionAt(selectedIndex, next)}
                   disabled={!canEdit || savingQuestion}
                 />
-                {questionErrors.choices && <p className="mt-3 text-xs text-error">{questionErrors.choices}</p>}
-                {questionErrors.correct && <p className="mt-2 text-xs text-error">{questionErrors.correct}</p>}
               </>
             ) : (
               <div className="flex min-h-[280px] flex-col items-center justify-center gap-2 px-2 py-10 text-center sm:min-h-[420px]">
