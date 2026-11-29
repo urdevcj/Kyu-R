@@ -87,8 +87,8 @@ module.exports = {
         "safe-bottom": "env(safe-area-inset-bottom, 0px)",
       },
       minHeight: {
-        touch: "44px",
-        "touch-tv": "56px",
+        touch: "2.75rem",
+        "touch-tv": "3.5rem",
       },
       borderRadius: {
         card: "1rem",
@@ -128,7 +128,7 @@ module.exports = {
         },
       },
       screens: {
-        tv: "1440px",
+        tv: "90rem",
       },
     },
   },
