@@ -75,12 +75,23 @@ async function createSessionRecord(roomCode, room) {
         ? new Date(room.startedAt).toISOString()
         : null,
       ended_at: null,
-    }, { onConflict: 'room_code' })
+    }, { onConflict: 'room_code', ignoreDuplicates: true })
     .select()
-    .single();
+    .maybeSingle();
 
   if (error) throw error;
-  return data;
+  if (data) return data;
+
+  // A retry or concurrent finalizer may have created this session already.
+  // Never overwrite its status or ended_at when recovering the existing row.
+  const { data: existing, error: lookupError } = await supabase
+    .from('game_sessions')
+    .select('*')
+    .eq('room_code', roomCode)
+    .single();
+
+  if (lookupError) throw lookupError;
+  return existing;
 }
 
 async function completeSessionRecord(sessionId) {
