@@ -128,12 +128,12 @@ export default function LibraryPage() {
           <div>
             <h2 className="text-lg font-semibold tracking-tight text-[var(--color-text)]">Community quizzes</h2>
             <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
-              {filters.search ? `Results for “${filters.search}”` : "Hand-picked knowledge, made by the community."}
+              {filters.search ? `Results for “${filters.search}”` : "Hand-picked knowledge, made by the community."}\n              {Number.isFinite(total) ? ` · ${total.toLocaleString()} ${total === 1 ? "quiz" : "quizzes"}` : ""}
             </p>
           </div>
         </div>
 
-        <QuizGrid quizzes={quizzes} loading={loading} />
+        <QuizGrid quizzes={quizzes} loading={loading && quizzes.length === 0} loadingMore={loadingMore} />
 
         {hasMore && (
           <div className="flex justify-center pt-2">
@@ -143,7 +143,7 @@ export default function LibraryPage() {
               disabled={loading}
               className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-6 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-sm transition hover:border-brand/40 hover:bg-brand/5 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading ? "Loading…" : "Load more quizzes"}
+              {loadingMore ? "Loading…" : "Load more quizzes"}
             </button>
           </div>
         )}
