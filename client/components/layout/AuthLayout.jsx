@@ -4,7 +4,7 @@ import { ROUTES } from "../../utils/constants";
 
 export default function AuthLayout({ children, className }) {
   return (
-    <main className="relative min-h-screen min-h-[100dvh] overflow-x-hidden bg-[var(--color-bg-subtle)] safe-top safe-bottom">
+    <main className="relative min-h-screen min-h-[100dvh] bg-[var(--color-bg-subtle)] safe-top safe-bottom">
       <div className="mx-auto grid min-h-screen min-h-[100dvh] w-full max-w-[100rem] grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(420px,0.95fr)]">
         <section className="relative hidden min-h-full flex-col justify-between overflow-hidden bg-brand-gradient px-10 py-12 text-white lg:flex xl:px-16 xl:py-16">
           <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full border-[56px] border-white/10" />
