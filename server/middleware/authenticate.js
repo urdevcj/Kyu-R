@@ -1,6 +1,5 @@
 import { getAuth } from 'firebase-admin/auth';
 import app from '../config/firebase.js';
-import { isDeviceSessionActive } from '../repositories/deviceSession.repository.js';
 
 const auth = getAuth(app);
 
@@ -11,11 +10,6 @@ function getBearerToken(req) {
     : null;
 
   return match?.[1] ?? null;
-}
-
-export function allowUnclaimedDeviceSession(req, res, next) {
-  req.allowUnclaimedDeviceSession = true;
-  next();
 }
 
 export async function identifyRateLimitUser(req, res, next) {
@@ -70,16 +64,6 @@ export async function authenticate(req, res, next) {
         code: 'EMAIL_NOT_VERIFIED',
         message: 'Please verify your email address before using Kyu-R.',
       });
-    }
-
-    if (!req.allowUnclaimedDeviceSession) {
-      const deviceId = String(req.get('x-device-id') ?? '').trim();
-      if (!deviceId || !(await isDeviceSessionActive(decoded.uid, deviceId))) {
-        return res.status(401).json({
-          code: 'SESSION_REPLACED',
-          message: 'This device no longer owns the active Kyu-R session. Please sign in again.',
-        });
-      }
     }
 
     req.user = decoded;
