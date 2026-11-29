@@ -45,6 +45,7 @@ export function reconnectHandler(socket, io) {
         return socket.emit('room:error', { message: 'Your room membership has expired.' });
       }
       const updatedPlayers = reconnectUpdate.room.players;
+      const reconnectedPlayer = updatedPlayers[socket.userId] ?? player;
 
       socket.join(roomCode);
       socket.roomCode = roomCode;
@@ -61,18 +62,18 @@ export function reconnectHandler(socket, io) {
 
       const isNormalMode = room.mode === 'normal';
       const currentQuestionId = isNormalMode
-        ? player.currentQuestionId
+        ? reconnectedPlayer.currentQuestionId
         : room.questionIds?.[room.currentIndex];
       const currentQuestionIndex = isNormalMode
-        ? (player.currentIndex ?? 0)
+        ? (reconnectedPlayer.currentIndex ?? 0)
         : (room.currentIndex ?? 0);
-      const currentStartTime = isNormalMode ? player.startTime : room.startTime;
-      const currentDurationMs = isNormalMode ? player.durationMs : room.durationMs;
+      const currentStartTime = isNormalMode ? reconnectedPlayer.startTime : room.startTime;
+      const currentDurationMs = isNormalMode ? reconnectedPlayer.durationMs : room.durationMs;
       const hasAnswered = Boolean(
-        currentQuestionId && player.answeredQuestions?.includes(currentQuestionId)
+        currentQuestionId && reconnectedPlayer.answeredQuestions?.includes(currentQuestionId)
       );
       const submittedAnswer = hasAnswered
-        ? player.submittedAnswers?.[currentQuestionId] ?? null
+        ? reconnectedPlayer.submittedAnswers?.[currentQuestionId] ?? null
         : null;
 
       let question = null;
@@ -94,12 +95,12 @@ export function reconnectHandler(socket, io) {
       }
 
       const resultQuestionId = isNormalMode
-        ? (!player.currentQuestionId
-          ? player.questionIds?.[player.currentIndex] ?? null
+        ? (!reconnectedPlayer.currentQuestionId
+          ? reconnectedPlayer.questionIds?.[reconnectedPlayer.currentIndex] ?? null
           : null)
         : (hasAnswered ? currentQuestionId : null);
       const myAnswerResult = resultQuestionId
-        ? player.answerResults?.[resultQuestionId] ?? null
+        ? reconnectedPlayer.answerResults?.[resultQuestionId] ?? null
         : null;
       let questionResult = null;
 
@@ -137,11 +138,11 @@ export function reconnectHandler(socket, io) {
         resultQuestionId,
         myAnswerResult,
         questionIndex: currentQuestionIndex,
-        totalQuestions: (isNormalMode ? player.questionIds : room.questionIds)?.length ?? 0,
+        totalQuestions: (isNormalMode ? reconnectedPlayer.questionIds : room.questionIds)?.length ?? 0,
         startTime: currentStartTime,
         duration: currentDurationMs ? currentDurationMs / 1000 : null,
-        myScore: player.score ?? 0,
-        finishedAt: player.finishedAt ?? null,
+        myScore: reconnectedPlayer.score ?? 0,
+        finishedAt: reconnectedPlayer.finishedAt ?? null,
         rankings,
         players: Object.entries(updatedPlayers).map(([userId, currentPlayer]) => ({
           id: userId,
