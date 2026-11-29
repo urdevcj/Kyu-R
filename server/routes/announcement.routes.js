@@ -37,6 +37,12 @@ router.post(
   announcementController.addComment
 );
 
+router.post(
+  '/:announcementId/comments/:commentId/heart',
+  ...requireAnnouncementUser,
+  announcementController.toggleCommentHeart
+);
+
 router.delete(
   '/:announcementId/comments/:commentId',
   ...requireAnnouncementUser,

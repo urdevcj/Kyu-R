@@ -69,7 +69,8 @@ export async function getComments(req, res, next) {
   try {
     const comments = await announcementService.getAnnouncementComments(
       req.params.announcementId,
-      req.highestRole
+      req.highestRole,
+      req.user.uid
     );
     res.status(200).json({ comments });
   } catch (error) {
@@ -83,9 +84,24 @@ export async function addComment(req, res, next) {
       req.params.announcementId,
       req.highestRole,
       req.user.uid,
-      req.body.body
+      req.body.body,
+      req.body.parentCommentId ?? null
     );
     res.status(201).json({ comment });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function toggleCommentHeart(req, res, next) {
+  try {
+    const result = await announcementService.toggleAnnouncementCommentHeart(
+      req.params.announcementId,
+      req.params.commentId,
+      req.highestRole,
+      req.user.uid
+    );
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }

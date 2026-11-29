@@ -33,9 +33,13 @@ export async function getAnnouncementComments(id) {
   return data?.comments ?? [];
 }
 
-export async function addAnnouncementComment(id, body) {
-  const data = await api.post(`/announcements/${id}/comments`, { body });
+export async function addAnnouncementComment(id, body, parentCommentId = null) {
+  const data = await api.post(`/announcements/${id}/comments`, { body, parentCommentId });
   return data?.comment;
+}
+
+export async function toggleAnnouncementCommentHeart(announcementId, commentId) {
+  return api.post(`/announcements/${announcementId}/comments/${commentId}/heart`, {});
 }
 
 export async function deleteAnnouncementComment(announcementId, commentId) {

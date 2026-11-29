@@ -106,7 +106,7 @@ export async function toggleHeart(announcementId, userId) {
 export async function findComments(announcementId, limit = 50) {
   const { data, error } = await supabase
     .from('announcement_comments')
-    .select('id, announcement_id, user_id, body, created_at')
+    .select('id, announcement_id, user_id, parent_comment_id, body, created_at')
     .eq('announcement_id', announcementId)
     .order('created_at', { ascending: false })
     .limit(limit);
@@ -124,11 +124,40 @@ export async function findUsersByIds(userIds) {
   return data ?? [];
 }
 
-export async function createComment(announcementId, userId, body) {
+export async function getCommentReactionSummary(commentIds, userId) {
+  if (!commentIds.length) return [];
+  const { data, error } = await supabase.rpc('get_announcement_comment_reaction_summary', {
+    p_comment_ids: commentIds,
+    p_user_id: userId,
+  });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function toggleCommentHeart(commentId, userId) {
+  const { data, error } = await supabase.rpc('toggle_announcement_comment_heart', {
+    p_comment_id: commentId,
+    p_user_id: userId,
+  });
+  if (error) throw error;
+  return data ?? { hasHearted: false, heartCount: 0 };
+}
+
+export async function findCommentById(commentId) {
   const { data, error } = await supabase
     .from('announcement_comments')
-    .insert({ announcement_id: announcementId, user_id: userId, body })
-    .select('id, announcement_id, user_id, body, created_at')
+    .select('id, announcement_id, parent_comment_id')
+    .eq('id', commentId)
+    .maybeSingle();
+  if (error) throw error;
+  return data ?? null;
+}
+
+export async function createComment(announcementId, userId, body, parentCommentId = null) {
+  const { data, error } = await supabase
+    .from('announcement_comments')
+    .insert({ announcement_id: announcementId, user_id: userId, body, parent_comment_id: parentCommentId })
+    .select('id, announcement_id, user_id, parent_comment_id, body, created_at')
     .single();
   if (error) throw error;
   return data;

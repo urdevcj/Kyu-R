@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import PageHeader from '../components/layout/PageHeader';
 import Badge from '../components/ui/Badge';
 import { AnnouncementRichText } from '../components/announcements/AnnouncementRichText';
@@ -7,8 +7,66 @@ import {
   getAnnouncementComments,
   getAnnouncements,
   toggleAnnouncementHeart,
+  toggleAnnouncementCommentHeart,
 } from '../services/announcement.service';
 import { useUiStore } from '../store';
+
+function formatRelativeTime(value, now = Date.now()) {
+  if (!value) return '';
+  const timestamp = new Date(value).getTime();
+  if (!Number.isFinite(timestamp)) return '';
+  const seconds = Math.max(0, Math.floor((now - timestamp) / 1000));
+  if (seconds < 60) return `${seconds || 1} ${seconds === 1 ? 'second' : 'seconds'} ago`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} ${minutes === 1 ? 'min' : 'mins'} ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} ${hours === 1 ? 'hr' : 'hrs'} ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days} d ago`;
+  const months = Math.floor(days / 30.4375);
+  if (months < 12) return `${months} mo ago`;
+  const years = Math.floor(days / 365.25);
+  return `${years} ${years === 1 ? 'yr' : 'yrs'} ago`;
+}
+
+let relativeTimeNow = Date.now();
+const relativeTimeSubscribers = new Set();
+let relativeTimeInterval = null;
+
+function notifyRelativeTimeSubscribers() {
+  relativeTimeNow = Date.now();
+  relativeTimeSubscribers.forEach((subscriber) => subscriber());
+}
+
+function subscribeToRelativeTime(subscriber) {
+  relativeTimeSubscribers.add(subscriber);
+  if (relativeTimeSubscribers.size === 1) {
+    relativeTimeNow = Date.now();
+    relativeTimeInterval = window.setInterval(notifyRelativeTimeSubscribers, 15_000);
+    document.addEventListener('visibilitychange', notifyRelativeTimeSubscribers);
+  }
+
+  return () => {
+    relativeTimeSubscribers.delete(subscriber);
+    if (relativeTimeSubscribers.size === 0) {
+      window.clearInterval(relativeTimeInterval);
+      relativeTimeInterval = null;
+      document.removeEventListener('visibilitychange', notifyRelativeTimeSubscribers);
+    }
+  };
+}
+
+const RelativeTime = memo(function RelativeTime({ value, className }) {
+  const [now, setNow] = useState(relativeTimeNow);
+
+  useEffect(() => subscribeToRelativeTime(() => setNow(relativeTimeNow)), []);
+
+  return (
+    <time dateTime={value || undefined} className={className}>
+      {formatRelativeTime(value, now)}
+    </time>
+  );
+});
 
 function formatDate(value) {
   if (!value) return '';
@@ -57,6 +115,10 @@ export default function AnnouncementsPage() {
   const [commentsByAnnouncement, setCommentsByAnnouncement] = useState({});
   const [loadedComments, setLoadedComments] = useState({});
   const [commentDrafts, setCommentDrafts] = useState({});
+  const [replyDrafts, setReplyDrafts] = useState({});
+  const [replyOpen, setReplyOpen] = useState({});
+  const [replySubmitting, setReplySubmitting] = useState({});
+  const [commentHeartPending, setCommentHeartPending] = useState({});
   const [commentLoading, setCommentLoading] = useState({});
   const [commentSubmitting, setCommentSubmitting] = useState({});
   const [heartPending, setHeartPending] = useState({});
@@ -77,6 +139,7 @@ export default function AnnouncementsPage() {
   }, [toast]);
 
   useEffect(() => { loadAnnouncements(); }, [loadAnnouncements]);
+
 
   const handleHeart = async (announcement) => {
     const id = announcement.id;
@@ -143,14 +206,20 @@ export default function AnnouncementsPage() {
     }
   };
 
-  const submitComment = async (event, announcementId) => {
+  const submitComment = async (event, announcementId, parentCommentId = null) => {
     event.preventDefault();
-    const body = (commentDrafts[announcementId] ?? '').trim();
-    if (!body || commentSubmitting[announcementId]) return;
+    const draftKey = parentCommentId || announcementId;
+    const body = (parentCommentId ? replyDrafts[draftKey] ?? '' : commentDrafts[announcementId] ?? '').trim();
+    const submitting = parentCommentId ? replySubmitting[draftKey] : commentSubmitting[announcementId];
+    if (!body || submitting) return;
 
-    setCommentSubmitting((current) => ({ ...current, [announcementId]: true }));
+    if (parentCommentId) {
+      setReplySubmitting((current) => ({ ...current, [draftKey]: true }));
+    } else {
+      setCommentSubmitting((current) => ({ ...current, [announcementId]: true }));
+    }
     try {
-      const comment = await addAnnouncementComment(announcementId, body);
+      const comment = await addAnnouncementComment(announcementId, body, parentCommentId);
       setCommentsByAnnouncement((current) => ({
         ...current,
         [announcementId]: [...(current[announcementId] ?? []), comment],
@@ -160,11 +229,52 @@ export default function AnnouncementsPage() {
         ...item,
         commentCount: Number(item.commentCount ?? 0) + 1,
       } : item));
-      setCommentDrafts((current) => ({ ...current, [announcementId]: '' }));
+      if (parentCommentId) {
+        setReplyDrafts((current) => ({ ...current, [draftKey]: '' }));
+        setReplyOpen((current) => ({ ...current, [draftKey]: false }));
+      } else {
+        setCommentDrafts((current) => ({ ...current, [announcementId]: '' }));
+      }
     } catch (requestError) {
-      toast.error(requestError?.message || 'Could not post your comment.');
+      toast.error(requestError?.message || (parentCommentId ? 'Could not post your reply.' : 'Could not post your comment.'));
     } finally {
-      setCommentSubmitting((current) => ({ ...current, [announcementId]: false }));
+      if (parentCommentId) {
+        setReplySubmitting((current) => ({ ...current, [draftKey]: false }));
+      } else {
+        setCommentSubmitting((current) => ({ ...current, [announcementId]: false }));
+      }
+    }
+  };
+
+  const handleCommentHeart = async (announcementId, comment) => {
+    if (commentHeartPending[comment.id]) return;
+    setCommentHeartPending((current) => ({ ...current, [comment.id]: true }));
+    const previousLiked = Boolean(comment.hasHearted);
+    const previousCount = Number(comment.heartCount ?? 0);
+    setCommentsByAnnouncement((current) => ({
+      ...current,
+      [announcementId]: (current[announcementId] ?? []).map((item) => item.id === comment.id
+        ? { ...item, hasHearted: !previousLiked, heartCount: Math.max(0, previousCount + (previousLiked ? -1 : 1)) }
+        : item),
+    }));
+    try {
+      const result = await toggleAnnouncementCommentHeart(announcementId, comment.id);
+      setCommentsByAnnouncement((current) => ({
+        ...current,
+        [announcementId]: (current[announcementId] ?? []).map((item) => item.id === comment.id
+          ? { ...item, hasHearted: Boolean(result.hasHearted), heartCount: Number(result.heartCount ?? 0), authorHasHearted: Boolean(result.authorHasHearted) }
+          : item),
+      }));
+    } catch (requestError) {
+      setCommentsByAnnouncement((current) => ({
+        ...current,
+        [announcementId]: (current[announcementId] ?? []).map((item) => item.id === comment.id
+          ? { ...item, hasHearted: previousLiked, heartCount: previousCount }
+          : item),
+      }));
+      toast.error(requestError?.message || 'Could not update the comment reaction.');
+    } finally {
+      setCommentHeartPending((current) => ({ ...current, [comment.id]: false }));
     }
   };
 
@@ -249,7 +359,7 @@ export default function AnnouncementsPage() {
                         {announcement.isPinned && <Badge variant="warning">Pinned</Badge>}
                       </div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--color-text-subtle)]">
-                        <time dateTime={announcement.publishedAt || undefined}>{formatDate(announcement.publishedAt)}</time>
+                        <RelativeTime value={announcement.publishedAt} />
                         <span aria-hidden="true">·</span>
                         <span>{audience}</span>
                         <span aria-hidden="true">·</span>
@@ -276,7 +386,7 @@ export default function AnnouncementsPage() {
                     {Number(announcement.heartCount ?? 0) > 0 && (
                       <span className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-white"><HeartMiniIcon /></span>
                     )}
-                    <span>{Number(announcement.heartCount ?? 0) > 0 ? <><AnimatedNumber value={announcement.heartCount} /> {Number(announcement.heartCount) === 1 ? 'heart' : 'hearts'}</> : 'Be the first to react'}</span>
+                    <span>{Number(announcement.heartCount ?? 0) > 0 ? <><AnimatedNumber value={announcement.heartCount} /> {Number(announcement.heartCount) === 1 ? 'like' : 'likes'}</> : 'Be the first to react'}</span>
                   </div>
                   <button type="button" onClick={() => toggleComments(announcement.id)} className="shrink-0 rounded-md transition-colors hover:text-[var(--color-brand)]">
                     <AnimatedNumber value={announcement.commentCount ?? 0} /> {Number(announcement.commentCount ?? 0) === 1 ? 'comment' : 'comments'}
@@ -290,11 +400,11 @@ export default function AnnouncementsPage() {
                     onClick={() => handleHeart(announcement)}
                     disabled={Boolean(heartPending[announcement.id])}
                     aria-pressed={Boolean(announcement.hasHearted)}
-                    aria-label={announcement.hasHearted ? 'Remove heart' : 'Heart announcement'}
+                    aria-label={announcement.hasHearted ? 'Unlike announcement' : 'Like announcement'}
                     className={`group/action flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold transition-all duration-200 hover:bg-rose-500/10 active:scale-[.97] disabled:cursor-wait disabled:opacity-60 ${announcement.hasHearted ? 'bg-rose-500/10 text-rose-500' : 'text-[var(--color-text-muted)] hover:text-rose-500'}`}
                   >
                     <HeartIcon filled={announcement.hasHearted} />
-                    {announcement.hasHearted ? 'Hearted' : 'Heart'}
+                    Like
                   </button>
                   <button
                     type="button"
@@ -339,18 +449,65 @@ export default function AnnouncementsPage() {
                           <p className="mt-2 text-sm font-semibold text-[var(--color-text)]">No comments yet</p>
                           <p className="mt-0.5 text-xs text-[var(--color-text-subtle)]">Start the conversation.</p>
                         </div>
-                      ) : comments.map((comment) => {
+                      ) : comments.filter((comment) => !comment.parentCommentId).map((comment) => {
                         const author = comment.author?.displayName || comment.author?.username || 'Kyu-R user';
+                        const replies = comments.filter((reply) => reply.parentCommentId === comment.id);
+                        const isReplyOpen = Boolean(replyOpen[comment.id]);
                         return (
-                          <div key={comment.id} className="flex items-start gap-2.5">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-light)] text-sm font-extrabold text-[var(--color-brand)]">{author.slice(0, 1).toUpperCase()}</div>
-                            <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md bg-[var(--color-bg-subtle)] px-3.5 py-2.5 shadow-sm">
-                              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                                <span className="text-xs font-extrabold text-[var(--color-text)]">{author}</span>
-                                <time className="text-[10px] text-[var(--color-text-subtle)]">{formatDate(comment.createdAt)}</time>
+                          <div key={comment.id} className="space-y-2">
+                            <div className="flex items-start gap-2.5">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-light)] text-sm font-extrabold text-[var(--color-brand)]">{author.slice(0, 1).toUpperCase()}</div>
+                              <div className="min-w-0 flex-1">
+                                <div className="rounded-2xl rounded-tl-md bg-[var(--color-bg-subtle)] px-3.5 py-2.5 shadow-sm">
+                                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                                    <span className="text-xs font-extrabold text-[var(--color-text)]">{author}</span>
+                                    <RelativeTime value={comment.createdAt} className="text-[10px] text-[var(--color-text-subtle)]" />
+                                  </div>
+                                  <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--color-text-muted)]">{comment.body}</p>
+                                </div>
+                                <div className="mt-1 flex items-center gap-3 pl-2">
+                                  <button type="button" onClick={() => setReplyOpen((current) => ({ ...current, [comment.id]: !current[comment.id] }))} aria-expanded={isReplyOpen} className="text-[11px] font-bold text-[var(--color-text-subtle)] transition hover:text-[var(--color-brand)]">Reply</button>
+                                  <button type="button" onClick={() => handleCommentHeart(announcement.id, comment)} disabled={Boolean(commentHeartPending[comment.id])} aria-pressed={Boolean(comment.hasHearted)} aria-label={comment.hasHearted ? 'Unlike comment' : 'Like comment'} className={`inline-flex min-h-7 items-center gap-1.5 rounded-md px-1 text-[11px] transition hover:bg-rose-500/10 disabled:opacity-50 ${comment.hasHearted ? 'text-rose-500' : 'text-[var(--color-text-subtle)] hover:text-rose-500'}`}>
+                                    <HeartIcon filled={comment.hasHearted} />
+                                    {Number(comment.heartCount ?? 0) > 0 && <span>{comment.heartCount}</span>}
+                                  </button>
+                                  {comment.authorHasHearted && <span className="text-[10px] font-semibold text-rose-500">Liked by the author</span>}
+                                </div>
                               </div>
-                              <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--color-text-muted)]">{comment.body}</p>
                             </div>
+                            {isReplyOpen && (
+                              <form onSubmit={(event) => submitComment(event, announcement.id, comment.id)} className="ml-11 flex items-start gap-2">
+                                <label htmlFor={`reply-${comment.id}`} className="sr-only">Write a reply</label>
+                                <textarea id={`reply-${comment.id}`} value={replyDrafts[comment.id] ?? ''} onChange={(event) => setReplyDrafts((current) => ({ ...current, [comment.id]: event.target.value }))} maxLength={2000} rows={2} placeholder="Write a reply..." className="min-w-0 flex-1 resize-y rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs leading-5 text-[var(--color-text)] outline-none transition placeholder:text-[var(--color-text-subtle)] focus:border-fuchsia-500 focus:ring-4 focus:ring-fuchsia-500/10" />
+                                <button type="submit" disabled={Boolean(replySubmitting[comment.id]) || !(replyDrafts[comment.id] ?? '').trim()} className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-full bg-brand-gradient px-3 text-xs font-bold text-white disabled:opacity-50">{replySubmitting[comment.id] ? 'Sending…' : 'Reply'}</button>
+                              </form>
+                            )}
+                            {replies.length > 0 && (
+                              <div className="ml-11 space-y-2 border-l-2 border-[var(--color-border)] pl-3">
+                                {replies.map((reply) => {
+                                  const replyAuthor = reply.author?.displayName || reply.author?.username || 'Kyu-R user';
+                                  return (
+                                    <div key={reply.id} className="flex items-start gap-2">
+                                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-light)] text-[11px] font-extrabold text-[var(--color-brand)]">{replyAuthor.slice(0, 1).toUpperCase()}</div>
+                                      <div className="min-w-0 flex-1 rounded-xl rounded-tl-sm bg-[var(--color-bg-subtle)] px-3 py-2">
+                                        <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                                          <span className="text-[11px] font-extrabold text-[var(--color-text)]">{replyAuthor}</span>
+                                          <RelativeTime value={reply.createdAt} className="text-[10px] text-[var(--color-text-subtle)]" />
+                                        </div>
+                                        <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-[var(--color-text-muted)]">{reply.body}</p>
+                                        <div className="mt-1">
+                                          <button type="button" onClick={() => handleCommentHeart(announcement.id, reply)} disabled={Boolean(commentHeartPending[reply.id])} aria-pressed={Boolean(reply.hasHearted)} aria-label={reply.hasHearted ? 'Unlike reply' : 'Like reply'} className={`inline-flex min-h-6 items-center gap-1 rounded-md px-1 text-[10px] transition hover:bg-rose-500/10 disabled:opacity-50 ${reply.hasHearted ? 'text-rose-500' : 'text-[var(--color-text-subtle)] hover:text-rose-500'}`}>
+                                            <HeartIcon filled={reply.hasHearted} />
+                                            {Number(reply.heartCount ?? 0) > 0 && <span>{reply.heartCount}</span>}
+                                          </button>
+                                          {reply.authorHasHearted && <span className="text-[10px] font-semibold text-rose-500">Liked by the author</span>}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
                           </div>
                         );
                       })}

@@ -78,4 +78,5 @@ export const createAnnouncementCommentSchema = z.object({
     .trim()
     .min(1, 'Comment cannot be empty.')
     .max(2000, 'Comment cannot exceed 2,000 characters.'),
+  parentCommentId: z.uuid().nullable().optional(),
 }).strict();
