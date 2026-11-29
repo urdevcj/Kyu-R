@@ -30,11 +30,11 @@ function SettingRow({ label, value, description, badge }) {
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
+        <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
           {label}
         </span>
         {description && (
-          <span className="mt-1 block max-w-[220px] text-xs leading-relaxed text-[var(--color-text-muted)]">
+          <span className="mt-1 block max-w-[13.75rem] text-xs leading-relaxed text-[var(--color-text-muted)]">
             {description}
           </span>
         )}
@@ -59,7 +59,7 @@ export default function RoomSettingsPanel({ room, className }) {
     <section
       aria-labelledby="room-settings-title"
       className={cn(
-        "relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_8px_26px_rgb(20_20_40/0.045)] sm:p-5",
+        "relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_0.5rem_1.625rem_rgb(20_20_40/0.045)] sm:p-5",
         className
       )}
     >
