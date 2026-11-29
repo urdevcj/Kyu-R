@@ -262,7 +262,7 @@ export default function AnnouncementsPage() {
       setCommentsByAnnouncement((current) => ({
         ...current,
         [announcementId]: (current[announcementId] ?? []).map((item) => item.id === comment.id
-          ? { ...item, hasHearted: Boolean(result.hasHearted), heartCount: Number(result.heartCount ?? 0) }
+          ? { ...item, hasHearted: Boolean(result.hasHearted), heartCount: Number(result.heartCount ?? 0), authorHasHearted: Boolean(result.authorHasHearted) }
           : item),
       }));
     } catch (requestError) {
