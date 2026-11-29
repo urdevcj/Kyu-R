@@ -38,7 +38,7 @@ function PanelistRow({ panelist, onRemove, removing, canManage }) {
   const isRemoving = removing === panelist.userId;
 
   return (
-    <div className="flex items-center gap-3 py-3">
+    <div className="flex items-center gap-3 py-3.5">
       <Avatar
         src={panelist.avatarUrl}
         name={panelist.displayName ?? "Unknown"}
@@ -120,13 +120,13 @@ export default function PanelistManager({
     <>
       <div
         className={cn(
-          "flex flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-4",
-          "dark:border-neutral-800 dark:bg-neutral-900",
+          "flex flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)]",
+          "dark:border-neutral-800",
           className
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
             <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
               Panelists
