@@ -169,7 +169,7 @@ export default function AnnouncementsPage() {
   const submitComment = async (event, announcementId, parentCommentId = null) => {
     event.preventDefault();
     const draftKey = parentCommentId || announcementId;
-    const body = (parentCommentId ? replyDrafts[draftKey] : commentDrafts[announcementId] ?? '').trim();
+    const body = (parentCommentId ? replyDrafts[draftKey] ?? '' : commentDrafts[announcementId] ?? '').trim();
     const submitting = parentCommentId ? replySubmitting[draftKey] : commentSubmitting[announcementId];
     if (!body || submitting) return;
 
