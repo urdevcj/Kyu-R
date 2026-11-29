@@ -28,16 +28,17 @@ function scheduleOwnedRecoveryTimer(taskKey, delay, callback, metadata = {}) {
   const leaseMs = Math.max(30_000, delay + 30_000);
 
   const schedule = async (isFallback = false) => {
-    let claimed;
+    let claimResult;
     try {
-      claimed = await roomService.claimRecoveryTimer(taskKey, lockToken, leaseMs);
+      claimResult = await roomService.claimRecoveryTimer(taskKey, lockToken, leaseMs);
     } catch (error) {
       logGameFailure('recovery_timer_claim', error, metadata);
       if (!isFallback) setTimeout(() => schedule(true), 5000);
       return;
     }
 
-    if (!claimed) {
+    if (claimResult === -1) return;
+    if (claimResult !== 1) {
       if (!isFallback) {
         setTimeout(() => schedule(true), leaseMs + 1000);
       }
@@ -45,13 +46,19 @@ function scheduleOwnedRecoveryTimer(taskKey, delay, callback, metadata = {}) {
     }
 
     setTimeout(async () => {
+      let completed = false;
       try {
         await callback();
+        completed = true;
       } catch (error) {
         logGameFailure('recovery_timer_callback', error, metadata);
       } finally {
         try {
-          await roomService.releaseRecoveryTimer(taskKey, lockToken);
+          if (completed) {
+            await roomService.completeRecoveryTimer(taskKey, lockToken);
+          } else {
+            await roomService.releaseRecoveryTimer(taskKey, lockToken);
+          }
         } catch (error) {
           logGameFailure('recovery_timer_release', error, metadata);
         }
