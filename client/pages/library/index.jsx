@@ -67,7 +67,7 @@ export default function LibraryPage() {
   }, []);
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-7 sm:space-y-8">
+    <div className="mx-auto w-full max-w-[90rem] space-y-7 sm:space-y-8">
       <header className="relative overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-6 sm:px-7 sm:py-8 lg:px-9">
         <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full bg-[var(--md-sys-color-primary)]/[0.08] blur-3xl sm:h-72 sm:w-72" />
         <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-1/4 h-24 w-24 rounded-full bg-[var(--md-sys-color-tertiary)]/[0.06] blur-2xl" />
