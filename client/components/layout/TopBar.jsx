@@ -54,7 +54,7 @@ export default function TopBar({
           title={isDesktopNav
             ? (isSidebarCollapsed ? "Expand navigation" : "Collapse navigation")
             : (isMobileSidebarOpen ? "Close navigation" : "Open navigation")}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-btn)] text-[var(--color-text-muted)] transition-colors duration-150 hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] active:bg-[var(--color-brand-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-btn)] text-[var(--color-text-muted)] transition-colors duration-150 hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] active:bg-[var(--color-brand-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
         >
           {isMobileSidebarOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
