@@ -120,6 +120,7 @@ export function normalModeHandler(socket, io) {
           expectedSocketId: socket.id,
           rejectIfAnswered: true,
           rejectIfForfeited: true,
+          rejectIfFinished: true,
         }
       );
 
