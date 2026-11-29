@@ -66,7 +66,7 @@ const Textarea = forwardRef(function Textarea(
             <label
               htmlFor={id}
               className={cn(
-                "font-medium text-neutral-700 dark:text-neutral-300",
+                "font-medium text-[var(--md-sys-color-on-surface-variant)]",
                 labelSizeStyles[size],
                 disabled && "opacity-50 cursor-not-allowed"
               )}
@@ -83,12 +83,12 @@ const Textarea = forwardRef(function Textarea(
                 "shrink-0 tabular-nums transition-colors duration-150",
                 labelSizeStyles[size],
                 // Neutral until approaching limit
-                !isNearLimit && "text-neutral-400 dark:text-neutral-600",
+                !isNearLimit && "text-[var(--md-sys-color-on-surface-variant)]",
                 // Warning band: 85–99%
                 isNearLimit && !isAtLimit &&
-                  "text-amber-600 dark:text-amber-400",
+                  "text-[var(--color-warning)]",
                 // At or over limit
-                isAtLimit && "font-medium text-red-600 dark:text-red-400"
+                isAtLimit && "font-medium text-[var(--md-sys-color-error)]"
               )}
             >
               {currentLength ?? 0}/{maxLength}
@@ -111,11 +111,11 @@ const Textarea = forwardRef(function Textarea(
         }
         className={cn(
           // Base
-          "w-full rounded-xl border border-neutral-200 bg-white font-normal text-neutral-900 outline-none shadow-sm shadow-neutral-900/[0.02]",
-          "placeholder:text-neutral-400 leading-relaxed",
-          "transition-colors duration-150",
+          "w-full rounded-[var(--md-sys-shape-corner-extra-small)] border border-[var(--md-sys-color-outline)] bg-transparent font-normal text-[var(--md-sys-color-on-surface)] outline-none",
+          "placeholder:text-[var(--md-sys-color-on-surface-variant)] leading-relaxed",
+          "transition-[border-color,box-shadow] duration-[var(--md-sys-motion-duration-short3)] ease-[var(--md-sys-motion-easing-standard)]",
           // Dark mode base
-          "dark:bg-neutral-900 dark:text-neutral-100 dark:placeholder:text-neutral-600",
+          "",
           // Size
           textSizeStyles[size],
           // Resize
@@ -124,31 +124,31 @@ const Textarea = forwardRef(function Textarea(
           "min-h-[80px]",
           // Default border + hover
           !hasError && [
-            "border-neutral-200 dark:border-neutral-700",
-            "hover:border-neutral-300 dark:hover:border-neutral-600",
+            "border-[var(--md-sys-color-outline)]",
+            "hover:border-[var(--md-sys-color-on-surface)]",
           ],
           // Focus
           !hasError && [
-            "focus:border-brand focus:ring-2 focus:ring-fuchsia-500/15",
-            "dark:focus:border-brand dark:focus:ring-fuchsia-400/20",
+            "focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]",
+            "",
           ],
           // Error
           hasError && [
-            "border-red-500 dark:border-red-500",
-            "focus:border-red-500 focus:ring-2 focus:ring-red-500/20",
+            "border-[var(--md-sys-color-error)]",
+            "focus:border-[var(--md-sys-color-error)] focus:ring-1 focus:ring-[var(--md-sys-color-error)]",
           ],
           // Disabled
           disabled && [
             "cursor-not-allowed opacity-50",
-            "bg-neutral-50 dark:bg-neutral-800",
-            "border-neutral-200 dark:border-neutral-700",
+            "bg-[var(--md-sys-color-surface-container)]",
+            "border-[var(--md-sys-color-outline)]",
           ],
           // Read-only
           readOnly && [
             "cursor-default",
-            "bg-neutral-50 dark:bg-neutral-800",
-            "border-neutral-200 dark:border-neutral-700",
-            "focus:border-neutral-200 focus:ring-0",
+            "bg-[var(--md-sys-color-surface-container)]",
+            "border-[var(--md-sys-color-outline)]",
+            "focus:border-[var(--md-sys-color-outline)] focus:ring-0",
           ],
           className
         )}
@@ -159,14 +159,14 @@ const Textarea = forwardRef(function Textarea(
         <p
           id={errorId}
           role="alert"
-          className={cn("text-xs text-red-600 dark:text-red-400")}
+          className={cn("text-xs text-[var(--md-sys-color-error)]")}
         >
           {error}
         </p>
       ) : hint ? (
         <p
           id={hintId}
-          className={cn("text-xs text-neutral-500 dark:text-neutral-500")}
+          className={cn("text-xs text-[var(--md-sys-color-on-surface-variant)]")}
         >
           {hint}
         </p>
