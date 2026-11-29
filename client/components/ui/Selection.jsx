@@ -189,7 +189,7 @@ export default function Selection({
         onKeyDown={handleTriggerKeyDown}
         className={cn(
           "flex w-full items-center justify-between gap-3 rounded-xl border bg-white text-left outline-none transition duration-150",
-          "border-neutral-200 hover:border-neutral-300 focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20",
+          "border-neutral-200 shadow-sm shadow-neutral-900/[0.02] hover:border-fuchsia-300 focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-fuchsia-500/15",
           "dark:border-neutral-700 dark:bg-neutral-900 dark:hover:border-neutral-600",
           "disabled:cursor-not-allowed disabled:opacity-50",
           controlSize,
@@ -273,8 +273,8 @@ export default function Selection({
                     }}
                     className={cn(
                       "flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors",
-                      selected ? "bg-brand/8 font-medium text-brand dark:bg-brand/15" : "text-neutral-700 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset",
+                      selected ? "bg-fuchsia-50 font-semibold text-fuchsia-700 dark:bg-fuchsia-950/35 dark:text-fuchsia-300" : "text-neutral-700 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-inset",
                       option.disabled && "cursor-not-allowed opacity-40"
                     )}
                   >
