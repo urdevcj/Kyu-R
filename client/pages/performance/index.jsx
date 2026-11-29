@@ -26,7 +26,7 @@ export default function PerformancePage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-7 pb-4 sm:space-y-8">
+    <div className="mx-auto w-full max-w-[90rem] space-y-7 pb-4 sm:space-y-8">
       <header className="relative overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-6 sm:px-7 sm:py-8 lg:px-9">
         <div className="relative max-w-3xl">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
