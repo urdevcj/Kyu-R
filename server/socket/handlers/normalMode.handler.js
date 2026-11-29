@@ -172,7 +172,8 @@ export function normalModeHandler(socket, io) {
         }, 1400);
       }
     } catch (error) {
-      rejectAnswer(socket, data, error.message ?? 'Failed to submit answer.');
+      const retryable = !Number.isInteger(error.status) || error.status >= 500;
+      rejectAnswer(socket, data, error.message ?? 'Failed to submit answer.', retryable);
     }
   });
 }
