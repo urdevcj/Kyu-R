@@ -20,7 +20,7 @@ const DEFAULT_FORM = {
 function SectionHeading({ number, title, description }) {
   return (
     <div className="mb-4 flex items-start gap-3">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-light)] text-xs font-bold tabular-nums text-[var(--color-brand)]">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-pink-100 via-fuchsia-100 to-violet-100 text-xs font-bold tabular-nums text-fuchsia-700 shadow-sm shadow-fuchsia-500/10 dark:from-pink-950/50 dark:via-fuchsia-950/50 dark:to-violet-950/50 dark:text-fuchsia-200">
         {number}
       </span>
       <div className="min-w-0">
@@ -98,7 +98,7 @@ export default function CreateRoomForm({ className }) {
 
       <section
         aria-labelledby="room-quiz-heading"
-        className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5"
+        className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 shadow-sm transition-shadow sm:p-5"
       >
         <div id="room-quiz-heading">
           <SectionHeading
@@ -158,7 +158,7 @@ export default function CreateRoomForm({ className }) {
         </div>
       </section>
 
-      <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 border-t border-[var(--color-border)] pt-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="order-2 text-xs leading-relaxed text-[var(--color-text-muted)] sm:order-1">
           You can invite players after your room is created.
         </p>
@@ -168,7 +168,7 @@ export default function CreateRoomForm({ className }) {
           size="lg"
           loading={loading}
           disabled={loading}
-          className="order-1 w-full shrink-0 sm:order-2 sm:w-auto sm:min-w-48"
+          className="order-1 w-full shrink-0 shadow-md shadow-fuchsia-500/15 sm:order-2 sm:w-auto sm:min-w-48"
         >
           Create room
           <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
