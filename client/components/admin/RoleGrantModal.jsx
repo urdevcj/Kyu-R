@@ -39,10 +39,10 @@ function RoleOption({ role, config, isSelected, onSelect }) {
       aria-pressed={isSelected}
       className={cn(
         "flex w-full flex-col gap-1.5 rounded-xl border-2 p-3 text-left transition-colors",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-1",
         isSelected
-          ? "border-brand bg-brand/5 dark:border-brand/70 dark:bg-brand/10"
-          : "border-neutral-200 bg-white hover:border-brand/40 dark:border-neutral-800 dark:bg-neutral-900"
+          ? "border-fuchsia-500 bg-gradient-to-r from-pink-500/5 via-fuchsia-500/5 to-violet-500/5 dark:border-fuchsia-400 dark:from-pink-400/10 dark:via-fuchsia-400/10 dark:to-violet-400/10"
+          : "border-neutral-200 bg-white hover:border-fuchsia-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-fuchsia-400/40"
       )}
     >
       <div className="flex items-center justify-between gap-2">
@@ -50,7 +50,7 @@ function RoleOption({ role, config, isSelected, onSelect }) {
           className={cn(
             "text-sm font-semibold",
             isSelected
-              ? "text-brand dark:text-brand/90"
+              ? "text-fuchsia-700 dark:text-fuchsia-300"
               : "text-neutral-900 dark:text-neutral-50"
           )}
         >
@@ -61,7 +61,7 @@ function RoleOption({ role, config, isSelected, onSelect }) {
           className={cn(
             "h-3 w-3 shrink-0 rounded-full border-2 transition-colors",
             isSelected
-              ? "border-brand bg-brand"
+              ? "border-fuchsia-600 bg-gradient-to-r from-pink-500 via-fuchsia-600 to-violet-600"
               : "border-neutral-300 dark:border-neutral-600"
           )}
           aria-hidden="true"
