@@ -99,7 +99,9 @@ export default function GamePage() {
         {answerFeedback?.result ? (
           <div className="w-full max-w-lg space-y-4 text-center">
             <p className="text-sm font-semibold text-[var(--color-text-muted)]">
-              Your answer has been recorded.
+              {answerFeedback.result === "timeout"
+                ? "This question has ended."
+                : "Your answer has been recorded."}
             </p>
             <AnswerResultOverlay
               result={answerFeedback.result}
