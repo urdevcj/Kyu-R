@@ -15,9 +15,9 @@ AS $$
 DECLARE
   v_role_count INTEGER;
 BEGIN
-  IF p_user_id IS NULL OR p_user_id = ''
-     OR p_role NOT IN ('Developer', 'Researcher', 'Teacher', 'Student', 'Panelist')
-     OR p_action NOT IN ('grant', 'revoke') THEN
+  IF p_user_id IS NULL OR btrim(p_user_id) = ''
+     OR p_role IS NULL OR p_role NOT IN ('Developer', 'Researcher', 'Teacher', 'Student', 'Panelist')
+     OR p_action IS NULL OR p_action NOT IN ('grant', 'revoke') THEN
     RAISE EXCEPTION 'Invalid role change request.';
   END IF;
 
