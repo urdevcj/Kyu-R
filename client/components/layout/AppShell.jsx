@@ -170,6 +170,7 @@ export default function AppShell({ children }) {
         isMobileOpen={isMobileSidebarOpen}
         onNavigate={closeMobileSidebar}
         onClose={closeMobileSidebar}
+        onToggleSidebar={toggleSidebar}
       />
       <div className={cn(
         "kyu-app-content min-h-screen min-w-0 w-full transition-[margin,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
