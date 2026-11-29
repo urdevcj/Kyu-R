@@ -37,7 +37,7 @@ export default function TeamScoreBar({
   return (
     <div
       aria-label="Team scores"
-      className={cn("flex flex-col gap-3", className)}
+      className={cn("flex flex-col gap-4 rounded-2xl border border-neutral-200/80 bg-white/80 p-4 dark:border-neutral-800 dark:bg-neutral-900/70", className)}
     >
       {/* Stacked proportion bar */}
       <div
@@ -48,7 +48,7 @@ export default function TeamScoreBar({
             return `${config.label}: ${t.score ?? 0} points`;
           })
           .join(", ")}
-        className="flex h-3 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800"
+        className="flex h-3.5 w-full overflow-hidden rounded-full bg-neutral-100 shadow-inner dark:bg-neutral-800"
       >
         {totalScore > 0
           ? teams.map((team, index) => {
