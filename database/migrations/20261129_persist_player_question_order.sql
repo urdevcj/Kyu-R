@@ -15,5 +15,8 @@ CREATE INDEX IF NOT EXISTS game_session_player_questions_user_order_idx
 
 ALTER TABLE public.game_session_player_questions ENABLE ROW LEVEL SECURITY;
 
+REVOKE ALL ON TABLE public.game_session_player_questions FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.game_session_player_questions TO service_role;
+
 -- Server-only access through the service role.
 NOTIFY pgrst, 'reload schema';
