@@ -172,8 +172,10 @@ export default function AppShell({ children }) {
         onClose={closeMobileSidebar}
       />
       <div className={cn(
-        "kyu-app-content min-h-screen min-w-0 transition-[margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-        isSidebarCollapsed ? "xl:ml-[4.75rem]" : "xl:ml-[var(--sidebar-width)]"
+        "kyu-app-content min-h-screen min-w-0 w-full transition-[margin,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        isSidebarCollapsed
+          ? "xl:ml-[4.75rem] xl:w-[calc(100%-4.75rem)]"
+          : "xl:ml-[var(--sidebar-width)] xl:w-[calc(100%-var(--sidebar-width))]"
       )}>
         <TopBar
           menuButtonRef={menuButtonRef}
