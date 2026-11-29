@@ -29,16 +29,14 @@ export default function QuestionDisplay({
       </div>
 
       {/* Question text */}
-      <div
-        role="heading"
-        aria-level={2}
+      <h2
         className={cn(
           "text-lg font-semibold leading-snug text-neutral-900 dark:text-neutral-50",
           "sm:text-xl lg:text-2xl"
         )}
       >
         {text}
-      </div>
+      </h2>
     </div>
   );
 }
