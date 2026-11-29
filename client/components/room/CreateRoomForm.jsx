@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useRouter } from "next/router";
 import { createRoom } from "@/services/room.service";
 import { ROUTES, GAME_MODES } from "@/utils/constants";
 import { cn } from "@/utils/cn";
@@ -35,6 +36,7 @@ function SectionHeading({ number, title, description }) {
 }
 
 export default function CreateRoomForm({ className }) {
+  const router = useRouter();
   const [form, setForm] = useState(DEFAULT_FORM);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState(null);
@@ -73,7 +75,7 @@ export default function CreateRoomForm({ className }) {
       };
 
       const { room } = await createRoom(payload);
-      window.location.assign(ROUTES.ROOM_LOBBY(room.id));
+      router.push(ROUTES.ROOM_LOBBY(room.id));
     } catch (err) {
       setFormError(err.message ?? "Failed to create room. Please try again.");
     } finally {
