@@ -1,6 +1,6 @@
 import { auth } from "../config/firebase";
 import { useAuthStore } from "../store";
-import { getDeviceId } from "./deviceSession.service";
+import { getDeviceId } from "./deviceIdentity.service";
 
 function getBaseUrl() {
   const configured = process.env.NEXT_PUBLIC_API_URL;
