@@ -125,7 +125,8 @@ export default function SoloPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-4 py-10">
         <div className="w-full max-w-md space-y-5 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-7 text-center shadow-[0_0.75rem_2.5rem_rgb(20_20_40/0.07)] sm:p-9">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-gradient text-2xl font-bold text-white shadow-lg" aria-hidden="true">✓</div>\n          <h1 className="font-display text-2xl font-bold text-[var(--color-text)]">Quiz complete</h1>
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-gradient text-2xl font-bold text-white shadow-lg" aria-hidden="true">✓</div>
+          <h1 className="font-display text-2xl font-bold text-[var(--color-text)]">Quiz complete</h1>
           <p className="text-sm text-[var(--color-text-muted)]">Solo mode results are not saved. Play multiplayer to track your performance.</p>
           <button type="button" onClick={() => router.push("/library")} className="w-full rounded-[var(--radius-btn)] bg-brand-gradient px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2">Back to Library</button>
         </div>
