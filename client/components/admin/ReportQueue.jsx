@@ -38,13 +38,13 @@ export default function ReportQueue({
   const isEmpty = !reports || reports.length === 0;
 
   return (
-    <div className={cn("flex flex-col gap-4", className)}>
+    <div className={cn("flex flex-col gap-5", className)}>
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+        <span className="text-sm font-semibold text-[var(--color-text)]">
           Report queue
           {!loading && reports?.length > 0 && (
-            <span className="ml-1.5 text-xs font-normal text-neutral-400 dark:text-neutral-500">
+            <span className="ml-1.5 text-xs font-normal text-[var(--color-text-subtle)]">
               ({reports.length})
             </span>
           )}
@@ -82,7 +82,7 @@ export default function ReportQueue({
           size="md"
         />
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
           {reports.map((report) => (
             <ReportItem
               key={report.id}
