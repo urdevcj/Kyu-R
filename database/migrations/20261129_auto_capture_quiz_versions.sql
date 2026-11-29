@@ -28,6 +28,8 @@ BEGIN
       v_quiz_id := NEW.quiz_id;
       v_should_save := EXISTS (
         SELECT 1 FROM public.quiz_versions WHERE quiz_id = v_quiz_id
+      ) OR EXISTS (
+        SELECT 1 FROM public.questions WHERE quiz_id = v_quiz_id
       );
     ELSE
       v_quiz_id := OLD.quiz_id;
@@ -64,6 +66,8 @@ BEGIN
       WHERE id = NEW.question_id;
       v_should_save := EXISTS (
         SELECT 1 FROM public.quiz_versions WHERE quiz_id = v_quiz_id
+      ) OR EXISTS (
+        SELECT 1 FROM public.answer_choices WHERE question_id = NEW.question_id
       );
     ELSE
       SELECT quiz_id INTO v_quiz_id
@@ -76,6 +80,8 @@ BEGIN
       v_quiz_id := NEW.quiz_id;
       v_should_save := EXISTS (
         SELECT 1 FROM public.quiz_versions WHERE quiz_id = v_quiz_id
+      ) OR EXISTS (
+        SELECT 1 FROM public.questions WHERE quiz_id = v_quiz_id
       );
     ELSIF TG_OP = 'DELETE' THEN
       v_quiz_id := OLD.quiz_id;
