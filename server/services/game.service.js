@@ -15,6 +15,44 @@ function logGameFailure(operation, error, metadata = {}) {
   });
 }
 
+function scheduleNormalQuestionStart(roomCode, userId, questionIndex, io, attempt = 0) {
+  const delays = [1000, 3000, 7000];
+  const delay = delays[attempt];
+  if (delay == null) {
+    logGameFailure('normal_next_question_retries_exhausted', null, {
+      roomCode,
+      userId,
+      questionIndex,
+      attempts: delays.length,
+    });
+    io.in(roomCode).fetchSockets().then(sockets => {
+      const playerSocket = sockets.find(candidate => candidate.userId === userId);
+      playerSocket?.emit('room:error', {
+        message: 'Unable to load your next question. Please reconnect or leave the session.',
+      });
+    }).catch(error => {
+      logGameFailure('normal_retry_failure_notification', error, {
+        roomCode,
+        userId,
+        questionIndex,
+      });
+    });
+    return;
+  }
+
+  setTimeout(() => {
+    sendNormalQuestion(roomCode, userId, questionIndex, io).catch(error => {
+      logGameFailure('normal_next_question_start', error, {
+        roomCode,
+        userId,
+        questionIndex,
+        attempt: attempt + 1,
+      });
+      scheduleNormalQuestionStart(roomCode, userId, questionIndex, io, attempt + 1);
+    });
+  }, delay);
+}
+
 function scheduleRushQuestionStart(roomCode, questionIndex, io, attempt = 0) {
   const delays = [1000, 3000, 7000];
   const delay = delays[attempt];
@@ -318,7 +356,15 @@ export async function recoverActiveGames(io) {
           (player.answeredQuestions ?? []).length,
           questionIds.length
         );
-        await sendNormalQuestion(roomCode, userId, nextIndex, io);
+        sendNormalQuestion(roomCode, userId, nextIndex, io).catch(error => {
+          logGameFailure('normal_recovery_question_start', error, {
+            roomCode,
+            userId,
+            questionIndex: nextIndex,
+            attempt: 0,
+          });
+          scheduleNormalQuestionStart(roomCode, userId, nextIndex, io);
+        });
       }
       continue;
     }
@@ -534,8 +580,14 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
     }
   } else {
     setTimeout(() => {
-      sendNormalQuestion(roomCode, userId, nextIndex, io).catch(() => {
-        playerSocket?.emit('room:error', { message: 'Unable to load your next question.' });
+      sendNormalQuestion(roomCode, userId, nextIndex, io).catch(error => {
+        logGameFailure('normal_next_question_start', error, {
+          roomCode,
+          userId,
+          questionIndex: nextIndex,
+          attempt: 0,
+        });
+        scheduleNormalQuestionStart(roomCode, userId, nextIndex, io);
       });
     }, 1400);
   }
