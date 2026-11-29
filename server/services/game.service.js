@@ -161,11 +161,18 @@ export async function recoverActiveGames(io) {
             room = await roomService.getRoomState(roomCode);
           } else if (transfer.ok) {
             if (hostPlayer) {
-              await roomService.forfeitRoomPlayer(roomCode, room.hostId, hostPlayer.socketId ?? '', true);
-              io.to(roomCode).emit('room:player_left', {
-                userId: room.hostId,
-                forfeited: true,
-              });
+              const hostForfeiture = await roomService.forfeitRoomPlayer(
+                roomCode,
+                room.hostId,
+                hostPlayer.socketId ?? '',
+                true
+              );
+              if (hostForfeiture.ok) {
+                io.to(roomCode).emit('room:player_left', {
+                  userId: room.hostId,
+                  forfeited: hostForfeiture.player?.isForfeited === true,
+                });
+              }
             }
             io.to(roomCode).emit('room:host_changed', { newHostId: transfer.newHostId });
             room = await roomService.getRoomState(roomCode);
@@ -182,7 +189,7 @@ export async function recoverActiveGames(io) {
       }
 
       for (const [userId, player] of Object.entries(room.players ?? {})) {
-        if (userId === room.hostId || player.isConnected === true || player.isForfeited === true) continue;
+        if (userId === room.hostId || player.isConnected === true || player.isForfeited === true || player.leftAt != null) continue;
         try {
           const forfeiture = await roomService.forfeitRoomPlayer(
             roomCode,
