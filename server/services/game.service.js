@@ -112,7 +112,12 @@ export async function recoverActiveGames(io) {
           console.error(`[game-recovery] Could not remove stale waiting player ${userId} from ${roomCode}:`, cleanupError);
         }
       }
-      room = await roomService.getRoomState(roomCode);
+      try {
+        room = await roomService.getRoomState(roomCode);
+      } catch (error) {
+        if (error.status === 404) continue;
+        throw error;
+      }
     }
 
     if (room.status === 'in_progress') {
@@ -168,6 +173,12 @@ export async function recoverActiveGames(io) {
         } catch (cleanupError) {
           console.error(`[game-recovery] Could not recover disconnected host in ${roomCode}:`, cleanupError);
         }
+        try {
+          room = await roomService.getRoomState(roomCode);
+        } catch (error) {
+          if (error.status === 404) continue;
+          throw error;
+        }
       }
 
       for (const [userId, player] of Object.entries(room.players ?? {})) {
@@ -189,7 +200,12 @@ export async function recoverActiveGames(io) {
           console.error(`[game-recovery] Could not forfeit disconnected player ${userId} in ${roomCode}:`, cleanupError);
         }
       }
-      room = await roomService.getRoomState(roomCode);
+      try {
+        room = await roomService.getRoomState(roomCode);
+      } catch (error) {
+        if (error.status === 404) continue;
+        throw error;
+      }
     }
 
     if (room.status === 'in_progress' && session.status === 'waiting') {
