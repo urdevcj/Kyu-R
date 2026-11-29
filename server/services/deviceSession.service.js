@@ -5,6 +5,16 @@ import { isDeviceConnected, requestDeviceTakeover } from '../socket/index.js';
 import { isDeviceSessionActive } from '../repositories/deviceSession.repository.js';
 
 const REQUEST_TTL_MS = 60_000;
+const PRESENCE_WAIT_MS = 1_500;
+
+async function waitForDeviceConnection(userId, deviceId) {
+  const deadline = Date.now() + PRESENCE_WAIT_MS;
+  while (Date.now() < deadline) {
+    if (await isDeviceConnected(userId, deviceId)) return true;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  return isDeviceConnected(userId, deviceId);
+}
 
 export async function claimDeviceSession(userId, deviceId) {
   const { data, error } = await supabase.rpc('claim_device_session', {
@@ -20,7 +30,7 @@ export async function requestDeviceSession(userId, deviceId) {
   if (claim?.status === 'granted') return { status: 'granted' };
 
   const activeDeviceId = claim?.active_device_id;
-  if (!activeDeviceId || !(await isDeviceConnected(userId, activeDeviceId))) {
+  if (!activeDeviceId || !(await waitForDeviceConnection(userId, activeDeviceId))) {
     throw new AppError(
       'This account is still active on another device, but that device is offline. Sign out from the active device before signing in here.',
       409,
