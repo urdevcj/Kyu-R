@@ -42,9 +42,10 @@ export default function TopBar({
           type="button"
           onClick={onToggleSidebar}
           aria-label="Toggle navigation"
-          aria-controls="kyu-r-sidebar"\n          aria-expanded={isMobileSidebarOpen}
+          aria-controls="kyu-r-sidebar"
+          aria-expanded={isMobileSidebarOpen}
           title="Toggle navigation"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] shadow-sm transition-[transform,background-color,color,border-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--color-brand)]/35 hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] shadow-sm transition-[transform,background-color,color,border-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--color-brand)]/35 hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2"
         >
           {isMobileSidebarOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
@@ -110,7 +111,7 @@ function TopBarLink({ href, label, active, children }) {
       title={label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-10 w-10 items-center justify-center rounded-xl border shadow-sm transition-[transform,background-color,color,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
+        "flex h-11 w-11 items-center justify-center rounded-xl border shadow-sm transition-[transform,background-color,color,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
         active
           ? "border-transparent bg-brand-gradient text-white shadow-md shadow-fuchsia-500/20"
           : "border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] hover:border-fuchsia-300/60 hover:bg-gradient-to-r hover:from-pink-500/10 hover:via-fuchsia-500/10 hover:to-violet-500/10 hover:text-fuchsia-700 dark:hover:text-fuchsia-300"
