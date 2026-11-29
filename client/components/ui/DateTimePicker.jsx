@@ -311,7 +311,7 @@ export default function DateTimePicker({
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
               <button type="button" onClick={() => setVisibleMonth((current) => shiftMonth(current, -1))} aria-label="Previous month"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true"><path d="m14.5 5-7 7 7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
               <h3 aria-live="polite" className="min-w-0 text-center text-base font-semibold text-[var(--md-sys-color-on-surface)]">{monthLabel}</h3>
@@ -321,9 +321,9 @@ export default function DateTimePicker({
               </button>
             </div>
 
-            <div ref={calendarGridRef} role="grid" aria-label={monthLabel} onKeyDown={handleCalendarKeyDown} className="grid grid-cols-7 gap-1">
+            <div className="max-w-full overflow-x-auto scrollbar-hide"><div ref={calendarGridRef} role="grid" aria-label={monthLabel} onKeyDown={handleCalendarKeyDown} className="grid min-w-[21rem] grid-cols-7 gap-0">
               {WEEKDAYS.map((day) => (
-                <div key={day} role="columnheader" className="flex h-9 items-center justify-center text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{day}</div>
+                <div key={day} role="columnheader" className="flex h-12 w-12 items-center justify-center text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{day}</div>
               ))}
               {calendarDays.map(({ date, outsideMonth }) => {
                 const dateString = toDateString(date);
@@ -348,7 +348,7 @@ export default function DateTimePicker({
                       if (outsideMonth) setVisibleMonth(date);
                     }}
                     className={cn(
-                      "relative mx-auto flex aspect-square w-full max-w-12 items-center justify-center rounded-full text-sm tabular-nums transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]",
+                      "relative mx-auto flex h-12 w-12 items-center justify-center rounded-full text-sm tabular-nums transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]",
                       selected ? "bg-[var(--md-sys-color-primary)] font-semibold text-[var(--md-sys-color-on-primary)]" : "text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08]",
                       outsideMonth && !selected && "text-[var(--md-sys-color-on-surface-variant)] opacity-45",
                       isToday && !selected && "font-semibold ring-1 ring-inset ring-[var(--md-sys-color-primary)]",
