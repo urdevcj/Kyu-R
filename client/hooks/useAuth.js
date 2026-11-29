@@ -69,8 +69,6 @@ export function useAuth() {
 
       if (currentGeneration !== generation || auth.currentUser?.uid !== firebaseUser.uid) return;
 
-      if (currentGeneration !== generation || auth.currentUser?.uid !== firebaseUser.uid) return;
-
       try {
         const { roles: userRoles } = await getMyRoles(token);
         try {
