@@ -3,6 +3,22 @@ import { useRouter } from "next/router";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
 import { useAuth } from "../../hooks/useAuth";
+import { cn } from "../../utils/cn";
+
+const FOCUSABLE_SELECTOR = [
+  'a[href]:not([tabindex="-1"])',
+  'button:not([disabled]):not([tabindex="-1"])',
+  'input:not([disabled]):not([type="hidden"]):not([tabindex="-1"])',
+  'select:not([disabled]):not([tabindex="-1"])',
+  'textarea:not([disabled]):not([tabindex="-1"])',
+  '[tabindex]:not([tabindex="-1"])',
+  '[contenteditable]:not([contenteditable="false"])',
+].join(", ");
+
+const getVisibleFocusableElements = (container) =>
+  Array.from(container?.querySelectorAll(FOCUSABLE_SELECTOR) ?? []).filter(
+    (element) => !element.hasAttribute("hidden") && element.getClientRects().length > 0
+  );
 
 const DESKTOP_NAV_QUERY = "(min-width: 1280px)";
 
@@ -74,13 +90,7 @@ export default function AppShell({ children }) {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    const getFocusableElements = () =>
-      Array.from(
-        sidebarRef.current?.querySelectorAll(
-          'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([type="hidden"]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"])'
-        ) ?? []
-      ).filter((element) => !element.hasAttribute("hidden") && element.getClientRects().length > 0);
-
+    const getFocusableElements = () => getVisibleFocusableElements(sidebarRef.current);
     const firstFocusable = sidebarRef.current?.querySelector("button:not([disabled])") ?? getFocusableElements()[0];
     firstFocusable?.focus();
 
@@ -161,7 +171,10 @@ export default function AppShell({ children }) {
         onNavigate={closeMobileSidebar}
         onClose={closeMobileSidebar}
       />
-      <div className={`kyu-app-content min-h-screen min-w-0 transition-[margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isSidebarCollapsed ? "xl:ml-[4.75rem]" : "xl:ml-[var(--sidebar-width)]"}`}>
+      <div className={cn(
+        "kyu-app-content min-h-screen min-w-0 transition-[margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        isSidebarCollapsed ? "xl:ml-[4.75rem]" : "xl:ml-[var(--sidebar-width)]"
+      )}>
         <TopBar
           menuButtonRef={menuButtonRef}
           onToggleSidebar={toggleSidebar}
