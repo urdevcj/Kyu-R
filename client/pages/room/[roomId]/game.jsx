@@ -1,30 +1,31 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import QuestionDisplay from "../../../components/game/QuestionDisplay";
 import AnswerGrid from "../../../components/game/AnswerGrid";
 import GameTimer from "../../../components/game/GameTimer";
 import ScoreDisplay from "../../../components/game/ScoreDisplay";
 import LiveLeaderboard from "../../../components/game/LiveLeaderboard";
-import AnswerResultOverlay from "../../../components/game/AnswerResultOverlay";
 import DisconnectedOverlay from "../../../components/game/DisconnectedOverlay";
-import ReconnectingOverlay from "../../../components/game/ReconnectingOverlay";
-import QuestionResultBanner from "../../../components/game/QuestionResultBanner";
 import Spinner from "../../../components/ui/Spinner";
 import { useGame } from "../../../hooks/useGame";
 import { useAnswer } from "../../../hooks/useAnswer";
 import { useLeaderboard } from "../../../hooks/useLeaderboard";
 import { useReconnect } from "../../../hooks/useReconnect";
+import { useSocket } from "../../../hooks/useSocket";
 import { useGameStore, useRoomStore, useAuthStore } from "../../../store";
 import { GAME_PHASE } from "../../../utils/constants";
+import { SocketEvents } from "../../../services/socketEvents";
 
 export default function GamePage() {
   const router = useRouter();
   const { roomId } = router.query;
+  const [isConnected, setIsConnected] = useState(true);
 
   useGame(roomId);
   const { submit, isAnswerSubmitted } = useAnswer(roomId);
   const { myScore, myRank, topRankings } = useLeaderboard();
   const { attemptReconnect } = useReconnect(roomId);
+  const { subscribe, getSocketInstance } = useSocket();
 
   const {
     phase,
@@ -43,92 +44,156 @@ export default function GamePage() {
   const waitingForOthers = useGameStore((state) => state.waitingForOthers);
 
   useEffect(() => {
-    if (phase === GAME_PHASE.FINISHED) {
+    if (phase === GAME_PHASE.FINISHED && roomId) {
       router.replace(`/room/${roomId}/results`);
     }
-  }, [phase, roomId]);
+  }, [phase, roomId, router]);
 
   useEffect(() => {
     if (!roomId) return;
     attemptReconnect();
-  }, [roomId]);
+  }, [roomId, attemptReconnect]);
+
+  useEffect(() => {
+    const socket = getSocketInstance();
+    setIsConnected(Boolean(socket?.connected));
+
+    const cleanups = [
+      subscribe(SocketEvents.CONNECT, () => setIsConnected(true)),
+      subscribe(SocketEvents.DISCONNECT, () => setIsConnected(false)),
+    ];
+
+    return () => cleanups.forEach((cleanup) => cleanup());
+  }, [getSocketInstance, subscribe]);
 
   if (phase === GAME_PHASE.WAITING && waitingForOthers) {
     return (
-      <div className="min-h-screen bg-[var(--color-bg)] px-4 py-10 flex flex-col items-center justify-center gap-6">
-        <div className="text-center space-y-2">
-          <div className="mx-auto h-12 w-12 rounded-full border-4 border-[var(--color-border)] border-t-[var(--color-primary)] animate-spin" />
-          <h1 className="text-xl font-bold text-[var(--color-text)]">You're all done!</h1>
-          <p className="text-sm text-[var(--color-text-muted)]">Waiting for the other players to finish their questions.</p>
+      <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-6 bg-[var(--color-bg)] px-4 py-10 sm:px-6">
+        <div className="w-full max-w-lg space-y-2 text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-brand-light)] text-2xl" aria-hidden="true">✓</span>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand)]">Question completed</p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text)] sm:text-3xl">You're all done!</h1>
+          <p className="text-sm leading-6 text-[var(--color-text-muted)]">Your answers are in. The game will continue when the other players finish.</p>
         </div>
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-lg rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-3 shadow-sm sm:p-5">
           <LiveLeaderboard players={topRankings} currentUserId={user?.uid} />
         </div>
-        <DisconnectedOverlay players={players} />
-        <ReconnectingOverlay onReconnect={attemptReconnect} />
+        <DisconnectedOverlay visible={!isConnected} />
       </div>
     );
   }
 
   if (phase === GAME_PHASE.LOBBY || !currentQuestion) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[var(--color-bg)]">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--color-bg)]">
         <Spinner size="lg" />
       </div>
     );
   }
 
+  const hasAnswered = Boolean(myAnswer) || isAnswerSubmitted;
+  const resultLabel = answerFeedback?.result === "correct"
+    ? "Correct answer"
+    : answerFeedback?.result === "incorrect"
+      ? "Answer submitted"
+      : answerFeedback?.result === "timeout"
+        ? "Time is up"
+        : hasAnswered
+          ? "Waiting for results"
+          : "Choose your answer";
+
   return (
-    <div className="game-screen relative">
-      <header className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-[var(--color-border)]">
-        <ScoreDisplay score={myScore} rank={myRank} />
-        <GameTimer
-          startTime={startTime}
-          duration={duration}
-          disabled={phase !== GAME_PHASE.QUESTION}
-        />
-        <div className="text-sm font-medium text-[var(--color-text-muted)]">
-          {questionIndex + 1} / {totalQuestions}
+    <div className="relative min-h-[100dvh] bg-[var(--color-bg)] text-[var(--color-text)]">
+      <header className="sticky top-0 z-20 border-b border-[var(--color-border)] bg-[var(--color-bg-subtle)]/95 px-4 py-3 backdrop-blur sm:px-6">
+        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--color-text-subtle)] sm:text-xs">Live match</p>
+            <p className="truncate text-sm font-bold text-[var(--color-text)] sm:text-base">Multiplayer quiz</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-3 sm:gap-6">
+            <ScoreDisplay score={myScore} rank={myRank} />
+            <div className="h-9 w-px bg-[var(--color-border)]" aria-hidden="true" />
+            <GameTimer
+              startTime={startTime}
+              timeLimit={duration}
+              paused={phase !== GAME_PHASE.QUESTION}
+              className="flex-row gap-2"
+            />
+            <div className="hidden min-w-[4.5rem] text-right sm:block">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-text-subtle)]">Question</p>
+              <p className="text-sm font-bold tabular-nums">{questionIndex + 1}<span className="font-medium text-[var(--color-text-subtle)]"> / {totalQuestions}</span></p>
+            </div>
+          </div>
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col px-4 sm:px-6 py-6 gap-6 max-w-3xl mx-auto w-full">
-        <QuestionDisplay
-          question={currentQuestion}
-          index={questionIndex}
-          total={totalQuestions}
-        />
+      <main className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-5 px-4 py-5 sm:gap-6 sm:px-6 sm:py-8 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-8">
+        <section className="min-w-0 space-y-5 sm:space-y-7">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-4 py-3 sm:px-5">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-text-subtle)] sm:text-xs">Your turn</p>
+              <p className="truncate text-sm font-semibold text-[var(--color-text)] sm:text-base">{resultLabel}</p>
+            </div>
+            <span className="shrink-0 rounded-lg bg-[var(--color-brand-light)] px-3 py-1.5 text-xs font-bold tabular-nums text-[var(--color-brand)] sm:hidden">
+              {questionIndex + 1} / {totalQuestions}
+            </span>
+            <span className="hidden shrink-0 text-xs font-semibold text-[var(--color-text-muted)] sm:inline">
+              {hasAnswered ? "Answer locked" : "Select one option"}
+            </span>
+          </div>
 
-        <AnswerGrid
-          choices={currentQuestion.choices}
-          selectedChoiceId={myAnswer}
-          correctChoiceId={questionResult?.correctChoiceId}
-          revealed={Boolean(questionResult)}
-          disabled={phase !== GAME_PHASE.QUESTION || isAnswerSubmitted}
-          onSelect={submit}
-        />
+          <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-sm sm:rounded-3xl sm:p-7 lg:p-9">
+            <QuestionDisplay
+              question={currentQuestion}
+              currentIndex={questionIndex}
+              total={totalQuestions}
+            />
+          </div>
+
+          <section aria-label="Answer choices" className="space-y-3">
+            <div className="flex items-center justify-between gap-3 px-1">
+              <h2 className="text-sm font-bold text-[var(--color-text)] sm:text-base">Select your answer</h2>
+              <span className="text-xs text-[var(--color-text-subtle)]">One answer only</span>
+            </div>
+            <AnswerGrid
+              choices={currentQuestion.choices}
+              selectedChoiceId={myAnswer}
+              correctChoiceId={questionResult?.correctChoiceId}
+              revealed={Boolean(questionResult)}
+              disabled={phase !== GAME_PHASE.QUESTION || isAnswerSubmitted}
+              onSelect={submit}
+              className="gap-3 sm:gap-4"
+            />
+          </section>
+
+          <p className="px-1 text-center text-xs leading-5 text-[var(--color-text-subtle)]" aria-live="polite">
+            {phase === GAME_PHASE.RESULTS
+              ? "This question has ended. Get ready for the next one."
+              : isAnswerSubmitted
+                ? "Your answer has been submitted. You can no longer change it."
+                : "Your answer is submitted immediately when you choose an option."}
+          </p>
+        </section>
+
+        <aside className="min-w-0 space-y-4 xl:sticky xl:top-28 xl:self-start">
+          <div className="flex items-center justify-between xl:hidden">
+            <h2 className="text-sm font-bold text-[var(--color-text)]">Live leaderboard</h2>
+            <span className="text-xs text-[var(--color-text-subtle)]">{players.length} players</span>
+          </div>
+          <LiveLeaderboard
+            players={topRankings}
+            currentUserId={user?.uid}
+            className="rounded-2xl border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 sm:p-5"
+          />
+          <div className="hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 xl:block">
+            <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-text-subtle)]">Match status</p>
+            <p className="mt-1 text-sm font-semibold text-[var(--color-text)]">Live and in progress</p>
+            <p className="mt-1 text-xs leading-5 text-[var(--color-text-muted)]">Scores and rankings update as players submit their answers.</p>
+          </div>
+        </aside>
       </main>
 
-      <aside className="hidden xl:block fixed right-6 top-24 w-64">
-        <LiveLeaderboard players={topRankings} currentUserId={user?.uid} />
-      </aside>
-
-      <AnswerResultOverlay
-        result={answerFeedback?.result}
-        pointsEarned={answerFeedback?.pointsEarned}
-        visible={Boolean(answerFeedback)}
-      />
-
-      <QuestionResultBanner
-        result={answerFeedback?.result ?? (myAnswer ? 'incorrect' : 'timeout')}
-        pointsEarned={answerFeedback?.pointsEarned}
-        rank={myRank}
-        totalPlayers={players.length}
-        visible={phase === GAME_PHASE.RESULTS}
-      />
-
-      <DisconnectedOverlay players={players} />
-      <ReconnectingOverlay onReconnect={attemptReconnect} />
+      <DisconnectedOverlay visible={!isConnected} />
     </div>
   );
 }
