@@ -348,7 +348,7 @@ export async function startNormalMode(roomCode, io) {
 export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
   const room = await roomService.getRoomState(roomCode);
   const player = room.players[userId];
-  if (!player || room.status !== 'in_progress') return;
+  if (!player || player.isForfeited || room.status !== 'in_progress') return;
 
   const questionIds = player.questionIds ?? room.questionIds;
   if (questionIndex >= questionIds.length) {
@@ -375,12 +375,13 @@ export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
     durationMs,
   };
 
-  await roomService.updateRoomPlayer(roomCode, userId, {
+  const questionUpdate = await roomService.updateRoomPlayer(roomCode, userId, {
     currentIndex: updatedPlayer.currentIndex,
     currentQuestionId: updatedPlayer.currentQuestionId,
     startTime: updatedPlayer.startTime,
     durationMs: updatedPlayer.durationMs,
-  });
+  }, { rejectIfForfeited: true });
+  if (!questionUpdate.ok) return;
 
   const sockets = await io.in(roomCode).fetchSockets();
   const playerSocket = sockets.find(candidate => candidate.userId === userId);
@@ -405,6 +406,7 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
   if (
     room.status !== 'in_progress' ||
     !player ||
+    player.isForfeited ||
     player.currentQuestionId !== questionId ||
     player.startTime !== startTime ||
     player.answeredQuestions?.includes(questionId)
