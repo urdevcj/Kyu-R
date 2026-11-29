@@ -61,7 +61,7 @@ export default function DashboardPage() {
               Ready for another round?
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
-              Ready for another round? Jump into a live game, challenge yourself with a quiz, or explore what others have created.
+              Jump into a live game, challenge yourself with a quiz, or explore what others have created.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <button
