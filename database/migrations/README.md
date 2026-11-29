@@ -5,6 +5,7 @@ These SQL files are source-controlled only. Merging or deploying the application
 ## Required order
 
 1. `20261128_quiz_integrity.sql` — establishes the deferred question/choice position constraints used by atomic quiz writes and version restoration.
+2. `20261128_repair_admin_access_controls.sql` — ensures the Panelist role, Final Defense settings, testing allowlist, and required service-role table grants exist before the admin role RPC is installed.
 2. `20261129_create_announcements.sql` — creates the announcement tables.
 3. `20261129_add_announcement_reactions_comments.sql` — adds hearts, comments, and their RPCs; requires the announcement tables.
 4. `20261129_atomic_admin_role_changes.sql` — installs the transactional role grant/revoke RPC and role invariants.
@@ -20,8 +21,8 @@ These SQL files are source-controlled only. Merging or deploying the application
 14. `20261129_track_game_session_questions.sql` — creates durable session-question ordering, the game-session creation RPC, and historical-content protections. The application now requires this migration to create new rooms.
 15. `20261129_atomic_quiz_version_save.sql` — installs consistent version snapshots.
 16. `20261129_auto_capture_quiz_versions.sql` — records a pre-edit snapshot inside the same transaction as quiz, question, answer-choice, and language mutations.
-17. `20261129_atomic_quiz_version_restore.sql` — installs version restoration and calls the save RPC from step 15, so it must run after that migration.
-18. `20261129_fix_report_target_uniqueness.sql` — allows distinct question reports within the same quiz while preventing duplicate reports for the same quiz target.
+18. `20261129_atomic_quiz_version_restore.sql` — installs version restoration and calls the save RPC from step 16, so it must run after that migration.
+19. `20261129_fix_report_target_uniqueness.sql` — allows distinct question reports within the same quiz while preventing duplicate reports for the same quiz target.
 
 ## Superseded migration
 
