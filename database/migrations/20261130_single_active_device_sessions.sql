@@ -177,7 +177,7 @@ RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
-AS $
+AS $$
 DECLARE
   pending_request public.device_session_login_requests%ROWTYPE;
   current_device_id TEXT;
@@ -204,19 +204,9 @@ BEGIN
   FOR UPDATE;
 
   IF FOUND THEN
-    UPDATE public.active_device_sessions
-    SET device_id = pending_request.requesting_device_id,
-        last_seen_at = NOW()
-    WHERE user_id = p_user_id;
-
     UPDATE public.device_session_login_requests
     SET status = 'approved'
     WHERE id = pending_request.id;
-
-    RETURN jsonb_build_object(
-      'status', 'transferred',
-      'requesting_device_id', pending_request.requesting_device_id
-    );
   END IF;
 
   UPDATE public.device_session_login_requests
@@ -228,9 +218,12 @@ BEGIN
   DELETE FROM public.active_device_sessions
   WHERE user_id = p_user_id AND device_id = p_device_id;
 
-  RETURN jsonb_build_object('status', 'released');
+  RETURN jsonb_build_object(
+    'status', 'released',
+    'pending_request_id', pending_request.id
+  );
 END;
-$;
+$$;
 
 REVOKE ALL ON FUNCTION public.release_device_session(TEXT, TEXT) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.release_device_session(TEXT, TEXT) TO service_role;
