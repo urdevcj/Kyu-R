@@ -23,6 +23,11 @@ export async function authenticate(req, res, next) {
 
   try {
     const decoded = await auth.verifyIdToken(match[1], true);
+    if (decoded.email && decoded.email_verified !== true) {
+      return res.status(403).json({
+        message: 'Please verify your email address before using Kyu-R.',
+      });
+    }
     req.user = decoded;
     return next();
   } catch (error) {
