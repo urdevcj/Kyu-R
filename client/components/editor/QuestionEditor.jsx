@@ -5,6 +5,8 @@ import Divider from "@/components/ui/Divider";
 import AnswerChoiceEditor from "@/components/editor/AnswerChoiceEditor";
 import ValidationFeedback from "@/components/question/ValidationFeedback";
 
+const QUIZ_DEFAULT_VALUE = "__quiz_default__";
+
 export default function QuestionEditor({
   question = { text: "", difficulty: "", answerChoices: [], explanation: "" },
   errors = {},
@@ -13,9 +15,14 @@ export default function QuestionEditor({
   disabled = false,
 }) {
   const difficultyOptions = [
-    { value: "", label: "Use quiz default" },
+    { value: QUIZ_DEFAULT_VALUE, label: "Use quiz default" },
     ...DIFFICULTY_OPTIONS,
   ];
+  const errorMessages = Array.isArray(errors)
+    ? errors
+    : Object.entries(errors ?? {})
+      .filter(([key, message]) => !["choices", "correct"].includes(key) && typeof message === "string" && message.length > 0)
+      .map(([, message]) => message);
 
   function handleField(key, value) {
     onChange({ ...question, [key]: value });
@@ -26,65 +33,94 @@ export default function QuestionEditor({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Hard errors shown at the top of the editor so they're immediately visible. */}
-      {errors?.length > 0 && (
-        <ValidationFeedback messages={errors} variant="error" />
+    <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
+      {errorMessages.length > 0 && (
+        <ValidationFeedback messages={errorMessages} variant="error" />
       )}
 
-      <Textarea
-        id="question-text"
-        label="Question"
-        value={question.text ?? ""}
-        onChange={(e) => handleField("text", e.target.value)}
-        error={errors?.text}
-        hint="Write in English or Filipino only."
-        maxLength={300}
-        showCount
-        rows={3}
-        disabled={disabled}
-        fullWidth
-      />
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Selection
-          id="question-difficulty"
-          label="Difficulty"
-          value={question.difficulty ?? ""}
-          onChange={(value) => handleField("difficulty", value ?? "")}
-          error={errors?.difficulty}
-          options={difficultyOptions.filter((option) => option.value !== "")}
-          placeholder="Use quiz default"
+      <section aria-labelledby="question-prompt-heading" className="min-w-0 space-y-3">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">01 · QUESTION CONTENT</p>
+          <h3 id="question-prompt-heading" className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-50">Write the question</h3>
+          <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">Keep the prompt clear and focused on one thing you want learners to answer.</p>
+        </div>
+        <Textarea
+          id="question-text"
+          label="Question prompt"
+          value={question.text ?? ""}
+          onChange={(e) => handleField("text", e.target.value)}
+          error={errors?.text}
+          hint="English or Filipino. Keep it within 300 characters."
+          maxLength={300}
+          showCount
+          rows={4}
           disabled={disabled}
           fullWidth
-          searchable={false}
+          className="min-h-[120px] sm:min-h-[140px]"
         />
-      </div>
+      </section>
+
+      <section aria-labelledby="question-settings-heading" className="min-w-0 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5 dark:border-neutral-800 dark:bg-neutral-950/40 sm:p-4">
+        <div className="mb-3">
+          <h3 id="question-settings-heading" className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Question settings</h3>
+          <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">Choose a difficulty for this question, or inherit the quiz-wide setting.</p>
+        </div>
+        <div className="max-w-md">
+          <Selection
+            id="question-difficulty"
+            label="Difficulty"
+            value={question.difficulty || QUIZ_DEFAULT_VALUE}
+            onChange={(value) => handleField("difficulty", value === QUIZ_DEFAULT_VALUE ? "" : value)}
+            error={errors?.difficulty}
+            options={difficultyOptions}
+            placeholder="Use quiz default"
+            disabled={disabled}
+            fullWidth
+            searchable={false}
+            clearable={false}
+            hint="The quiz default is used when no question-specific difficulty is selected."
+          />
+        </div>
+      </section>
 
       <Divider decorative />
 
-      <AnswerChoiceEditor
-        choices={question.answerChoices ?? []}
-        onChange={handleChoicesChange}
-        disabled={disabled}
-      />
+      <section aria-labelledby="answer-choices-heading" className="min-w-0 space-y-3">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">02 · ANSWER SETUP</p>
+          <h3 id="answer-choices-heading" className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-50">Answer choices</h3>
+          <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">Add the available answers and mark exactly one as correct. The correct answer is used when scoring responses.</p>
+        </div>
+        <AnswerChoiceEditor
+          choices={question.answerChoices ?? []}
+          onChange={handleChoicesChange}
+          disabled={disabled}
+          errors={errors}
+        />
+      </section>
 
       <Divider decorative />
 
-      <Textarea
-        id="question-explanation"
-        label="Explanation"
-        value={question.explanation ?? ""}
-        onChange={(e) => handleField("explanation", e.target.value)}
-        hint="Explain why the correct answer is right. Shown to players after they answer."
-        maxLength={500}
-        showCount
-        rows={3}
-        disabled={disabled}
-        fullWidth
-      />
+      <section aria-labelledby="question-explanation-heading" className="min-w-0 space-y-3">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">03 · LEARNING SUPPORT</p>
+          <h3 id="question-explanation-heading" className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-50">Explain the answer</h3>
+          <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">An explanation helps learners understand the reasoning after they answer.</p>
+        </div>
+        <Textarea
+          id="question-explanation"
+          label="Explanation"
+          value={question.explanation ?? ""}
+          onChange={(e) => handleField("explanation", e.target.value)}
+          hint="Optional · Shown to players after they answer."
+          maxLength={500}
+          showCount
+          rows={3}
+          disabled={disabled}
+          fullWidth
+        />
+      </section>
 
-      {/* Soft warnings shown below explanation so they don't interrupt the creation flow. */}
       {warnings?.length > 0 && (
         <ValidationFeedback messages={warnings} variant="warning" />
       )}

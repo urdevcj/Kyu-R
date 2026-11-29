@@ -56,6 +56,7 @@ export default function QuestionCard({
   index,
   variant = "default",
   onClick,
+  selected = false,
   actions,
   className,
 }) {
@@ -75,6 +76,8 @@ export default function QuestionCard({
   return (
     <Wrapper
       role={isInteractive ? "button" : undefined}
+      aria-pressed={isInteractive ? Boolean(selected) : undefined}
+      aria-label={isInteractive && index !== undefined ? `Select question ${index + 1}${text ? `: ${text}` : ""}` : undefined}
       tabIndex={isInteractive ? 0 : undefined}
       onClick={isInteractive ? onClick : undefined}
       onKeyDown={isInteractive ? (event) => {
@@ -106,8 +109,8 @@ export default function QuestionCard({
 
         <div className="flex flex-1 flex-col gap-3 min-w-0">
           {/* Question text and result icon */}
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-sm font-medium leading-snug text-neutral-900 dark:text-neutral-50">
+          <div className="flex min-w-0 items-start justify-between gap-2">
+            <p className="min-w-0 break-words text-sm font-medium leading-snug text-neutral-900 dark:text-neutral-50">
               {text}
             </p>
 

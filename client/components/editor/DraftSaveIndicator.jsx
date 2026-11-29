@@ -70,7 +70,7 @@ export default function DraftSaveIndicator({ state = "idle", className }) {
 
   return (
     <span
-      aria-live="polite"
+      role="status"
       aria-label={config.label}
       className={cn(
         "flex items-center gap-1.5 text-xs font-medium",
