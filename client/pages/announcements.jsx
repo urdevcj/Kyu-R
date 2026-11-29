@@ -340,7 +340,7 @@ export default function AnnouncementsPage() {
         </div>
       ) : announcements.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-6 py-16 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 dark:from-pink-400/15 dark:via-fuchsia-400/15 dark:to-violet-400/15 text-fuchsia-700 dark:text-fuchsia-300"><AnnouncementIcon /></div>
+          <div className="mx-auto flex aspect-square w-[clamp(3rem,8vw,3.5rem)] items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><AnnouncementIcon /></div>
           <h2 className="mt-4 font-display text-lg font-bold text-[var(--color-text)]">You're all caught up</h2>
           <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--color-text-muted)]">When the Kyu-R team shares something new, you'll find it here.</p>
         </div>
@@ -422,7 +422,7 @@ export default function AnnouncementsPage() {
                     type="button"
                     onClick={() => toggleComments(announcement.id)}
                     aria-expanded={isCommentsOpen}
-                    className={`flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold transition-all duration-200 hover:bg-fuchsia-500/10 hover:text-fuchsia-700 dark:hover:text-fuchsia-300 active:scale-[.97] ${isCommentsOpen ? 'bg-[var(--color-brand-light)] text-[var(--color-brand)]' : 'text-[var(--color-text-muted)]'}`}
+                    className={`flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] ${isCommentsOpen ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}
                   >
                     <CommentIcon /> Comment
                   </button>
@@ -431,7 +431,7 @@ export default function AnnouncementsPage() {
                 {isCommentsOpen && (
                   <section className="kyu-comments-enter border-t border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-4 sm:px-5" aria-label={`Comments for ${announcement.title}`}>
                     <form onSubmit={(event) => submitComment(event, announcement.id)} className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-start">
-                      <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-light)] text-[var(--color-brand)]"><UserIcon /></div>
+                      <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><UserIcon /></div>
                       <div className="min-w-0 flex-1">
                         <label htmlFor={`comment-${announcement.id}`} className="sr-only">Write a comment</label>
                         <textarea
@@ -445,7 +445,7 @@ export default function AnnouncementsPage() {
                         />
                         <div className="mt-2 flex items-center justify-between gap-3">
                           <span className="text-[0.6875rem] text-[var(--color-text-subtle)]">{(commentDrafts[announcement.id] ?? '').length.toLocaleString()} / 2,000</span>
-                          <button type="submit" disabled={Boolean(commentSubmitting[announcement.id]) || !(commentDrafts[announcement.id] ?? '').trim()} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-pink-500 via-fuchsia-600 to-violet-600 px-4 text-xs font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50">
+                          <button type="submit" disabled={Boolean(commentSubmitting[announcement.id]) || !(commentDrafts[announcement.id] ?? '').trim()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-medium text-[var(--md-sys-color-on-primary)] transition-colors hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50">
                             {commentSubmitting[announcement.id] ? 'Posting…' : 'Post comment'} <SendIcon />
                           </button>
                         </div>
@@ -456,8 +456,8 @@ export default function AnnouncementsPage() {
                       {commentLoading[announcement.id] ? (
                         <div className="space-y-3"><div className="h-14 animate-pulse rounded-2xl bg-[var(--color-bg-muted)]" /><div className="h-14 animate-pulse rounded-2xl bg-[var(--color-bg-muted)]" /></div>
                       ) : comments.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-[var(--color-border)] px-4 py-7 text-center">
-                          <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-brand-light)] text-[var(--color-brand)]"><CommentIcon /></div>
+                        <div className="rounded-[var(--md-sys-shape-corner-large)] border border-dashed border-[var(--md-sys-color-outline-variant)] px-4 py-7 text-center">
+                          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><CommentIcon /></div>
                           <p className="mt-2 text-sm font-semibold text-[var(--color-text)]">No comments yet</p>
                           <p className="mt-0.5 text-xs text-[var(--color-text-subtle)]">Start the conversation.</p>
                         </div>
@@ -468,9 +468,9 @@ export default function AnnouncementsPage() {
                         return (
                           <div key={comment.id} className="space-y-2">
                             <div className="flex items-start gap-2.5">
-                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-light)] text-sm font-extrabold text-[var(--color-brand)]">{author.slice(0, 1).toUpperCase()}</div>
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-sm font-semibold text-[var(--md-sys-color-on-secondary-container)]">{author.slice(0, 1).toUpperCase()}</div>
                               <div className="min-w-0 flex-1">
-                                <div className="rounded-2xl rounded-tl-md bg-[var(--color-bg-subtle)] px-3.5 py-2.5 shadow-sm">
+                                <div className="rounded-[var(--md-sys-shape-corner-large)] rounded-tl-md bg-[var(--md-sys-color-surface-container-high)] px-3.5 py-2.5">
                                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                                     <span className="text-xs font-extrabold text-[var(--color-text)]">{author}</span>
                                     <RelativeTime value={comment.createdAt} className="text-[0.625rem] text-[var(--color-text-subtle)]" />
@@ -491,7 +491,7 @@ export default function AnnouncementsPage() {
                               <form onSubmit={(event) => submitComment(event, announcement.id, comment.id)} className="ml-0 flex min-w-0 flex-col items-stretch gap-2 sm:ml-11 sm:flex-row sm:items-start">
                                 <label htmlFor={`reply-${comment.id}`} className="sr-only">Write a reply</label>
                                 <textarea id={`reply-${comment.id}`} value={replyDrafts[comment.id] ?? ''} onChange={(event) => setReplyDrafts((current) => ({ ...current, [comment.id]: event.target.value }))} maxLength={2000} rows={2} placeholder="Write a reply..." className="min-w-0 flex-1 resize-y rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 py-2 text-sm leading-5 text-[var(--md-sys-color-on-surface)] outline-none transition-colors placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
-                                <button type="submit" disabled={Boolean(replySubmitting[comment.id]) || !(replyDrafts[comment.id] ?? '').trim()} className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-full bg-brand-gradient px-3 text-xs font-bold text-white disabled:opacity-50">{replySubmitting[comment.id] ? 'Sending…' : 'Reply'}</button>
+                                <button type="submit" disabled={Boolean(replySubmitting[comment.id]) || !(replyDrafts[comment.id] ?? '').trim()} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-medium text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{replySubmitting[comment.id] ? 'Sending…' : 'Reply'}</button>
                               </form>
                             )}
                             {replies.length > 0 && (
@@ -500,7 +500,7 @@ export default function AnnouncementsPage() {
                                   const replyAuthor = reply.author?.displayName || reply.author?.username || 'Kyu-R user';
                                   return (
                                     <div key={reply.id} className="flex items-start gap-2">
-                                      <div className="flex h-[1.75rem] w-[1.75rem] shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-light)] text-[0.6875rem] font-extrabold text-[var(--color-brand)]">{replyAuthor.slice(0, 1).toUpperCase()}</div>
+                                      <div className="flex aspect-square w-7 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-xs font-semibold text-[var(--md-sys-color-on-secondary-container)]">{replyAuthor.slice(0, 1).toUpperCase()}</div>
                                       <div className="min-w-0 flex-1 rounded-xl rounded-tl-sm bg-[var(--color-bg-subtle)] px-3 py-2">
                                         <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                                           <span className="text-[0.6875rem] font-extrabold text-[var(--color-text)]">{replyAuthor}</span>
