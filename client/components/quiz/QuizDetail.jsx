@@ -9,12 +9,6 @@ import SaveQuizButton from "@/components/quiz/SaveQuizButton";
 import QuizOwnerActions from "@/components/quiz/QuizOwnerActions";
 import QuizStatusBadge from "@/components/quiz/QuizStatusBadge";
 
-const STAT_ITEMS = [
-  { key: "questions", label: "Questions" },
-  { key: "plays", label: "Plays" },
-  { key: "created", label: "Published" },
-];
-
 export default function QuizDetail({ quiz, onPlay }) {
   const { user } = useAuthStore();
 
