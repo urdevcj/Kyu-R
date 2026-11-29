@@ -37,7 +37,7 @@ export default function LobbyReadyBadge({ playerCount, playerLimit, minPlayers =
       aria-live="polite"
       aria-label={config.label}
       className={cn(
-        "flex items-center gap-2 rounded-full border px-3.5 py-2 shadow-[0_1px_2px_rgb(20_20_40/0.03)]",
+        "flex items-center gap-2 rounded-full border px-3.5 py-2 shadow-[0_0.0625rem_0.125rem_rgb(20_20_40/0.03)]",
         config.container,
         className
       )}
