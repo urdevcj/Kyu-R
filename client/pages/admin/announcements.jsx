@@ -127,13 +127,13 @@ export default function AdminAnnouncementsPage() {
   }
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-8">
       <PageHeader title="Announcements" description="Create and manage updates shown to students and teachers." />
 
-      <form onSubmit={handleSubmit} className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)] shadow-[0_4px_18px_rgb(20_20_40/0.05)] sm:p-6">
+      <form onSubmit={handleSubmit} className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-bold text-[var(--color-text)]">{editingId ? 'Edit announcement' : 'Create announcement'}</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-[var(--color-text)]">{editingId ? 'Edit announcement' : 'Create announcement'}</h2>
             <p className="mt-1 text-sm text-[var(--color-text-muted)]">Choose who should see this update and when it goes live.</p>
           </div>
           {editingId && <Badge variant="info">Editing</Badge>}
@@ -142,7 +142,7 @@ export default function AdminAnnouncementsPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block sm:col-span-2">
             <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Title</span>
-            <input required minLength={3} maxLength={120} value={form.title} onChange={(event) => setField('title', event.target.value)} placeholder="e.g. Scheduled maintenance this weekend" className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 text-sm text-[var(--color-text)] outline-none transition focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/15" />
+            <input required minLength={3} maxLength={120} value={form.title} onChange={(event) => setField('title', event.target.value)} placeholder="e.g. Scheduled maintenance this weekend" className="min-h-12 w-full rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3.5 text-sm text-[var(--color-text)] outline-none transition-colors placeholder:text-[var(--color-text-subtle)] focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15" />
           </label>
 
           <div className="sm:col-span-2">
@@ -152,7 +152,7 @@ export default function AdminAnnouncementsPage() {
 
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Audience</span>
-            <select value={form.audience} onChange={(event) => setField('audience', event.target.value)} className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15">
+            <select value={form.audience} onChange={(event) => setField('audience', event.target.value)} className="min-h-12 w-full rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 text-sm text-[var(--color-text)] outline-none transition-colors focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15">
               <option value="all">Everyone</option>
               <option value="students">Students only</option>
               <option value="teachers">Teachers only</option>
@@ -173,14 +173,14 @@ export default function AdminAnnouncementsPage() {
           </label>
 
           <label className="flex min-h-11 items-center gap-3 self-end rounded-xl border border-[var(--color-border)] px-3">
-            <input type="checkbox" checked={form.isPinned} onChange={(event) => setField('isPinned', event.target.checked)} className="h-4 w-4 accent-fuchsia-600" />
+            <input type="checkbox" checked={form.isPinned} onChange={(event) => setField('isPinned', event.target.checked)} className="h-4 w-4 accent-[var(--color-brand)]" />
             <span className="text-sm font-medium text-[var(--color-text)]">Pin this announcement</span>
           </label>
         </div>
 
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          {editingId && <button type="button" onClick={resetForm} className="min-h-11 rounded-xl border border-[var(--color-border)] px-4 text-sm font-semibold text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)]">Cancel edit</button>}
-          <button type="submit" disabled={saving || !form.title.trim() || !form.body.trim()} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--color-brand)] px-5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'Saving…' : editingId ? 'Save changes' : form.status === 'published' ? 'Publish announcement' : 'Save draft'}</button>
+          {editingId && <button type="button" onClick={resetForm} className="min-h-11 rounded-full border border-[var(--color-border)] px-5 text-sm font-semibold text-[var(--color-text)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/30">Cancel edit</button>}
+          <button type="submit" disabled={saving || !form.title.trim() || !form.body.trim()} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--color-brand)] px-5 text-sm font-semibold text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'Saving…' : editingId ? 'Save changes' : form.status === 'published' ? 'Publish announcement' : 'Save draft'}</button>
         </div>
       </form>
 
@@ -190,21 +190,21 @@ export default function AdminAnnouncementsPage() {
             <h2 className="font-display text-lg font-bold text-[var(--color-text)]">All announcements</h2>
             <p className="mt-1 text-sm text-[var(--color-text-muted)]">{items.length} total</p>
           </div>
-          <div className="flex flex-wrap gap-1 rounded-xl bg-[var(--color-bg-muted)] p-1">
+          <div className="flex flex-wrap gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] p-1">
             {['all', 'published', 'draft', 'archived'].map((status) => (
-              <button key={status} type="button" onClick={() => setFilter(status)} className={`min-h-9 rounded-lg px-3 text-xs font-semibold capitalize transition-all ${filter === status ? 'bg-[var(--color-bg-subtle)] text-[var(--color-brand)] shadow-sm' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>{status}</button>
+              <button key={status} type="button" onClick={() => setFilter(status)} className={`min-h-9 rounded-full px-3.5 text-xs font-semibold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/30 ${filter === status ? 'bg-[var(--color-brand)] text-white' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>{status}</button>
             ))}
           </div>
         </div>
 
         {loading ? (
-          <div className="h-32 animate-pulse rounded-2xl bg-[var(--color-bg-muted)]" />
+          <div className="h-32 animate-pulse rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-muted)]" />
         ) : filteredItems.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[var(--color-border-strong)] px-6 py-12 text-center text-sm text-[var(--color-text-muted)]">No announcements in this view yet.</div>
+          <div className="rounded-xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-bg)] px-6 py-12 text-center text-sm text-[var(--color-text-muted)]">No announcements in this view yet.</div>
         ) : (
           <div className="space-y-3">
             {filteredItems.map((item) => (
-              <article key={item.id} className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[var(--shadow-card)] sm:p-5">
+              <article key={item.id} className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -212,16 +212,16 @@ export default function AdminAnnouncementsPage() {
                       <Badge variant="info">{item.audience === 'all' ? 'Everyone' : item.audience === 'teachers' ? 'Teachers' : 'Students'}</Badge>
                       {item.isPinned && <Badge variant="warning">Pinned</Badge>}
                     </div>
-                    <h3 className="mt-2 break-words font-display text-base font-bold text-[var(--color-text)]">{item.title}</h3>
+                    <h3 className="mt-2 break-words text-base font-semibold tracking-tight text-[var(--color-text)]">{item.title}</h3>
                     <AnnouncementRichText html={item.body} className="mt-1 line-clamp-3 break-words text-sm leading-6 text-[var(--color-text-muted)]" />
                     <p className="mt-3 text-xs text-[var(--color-text-subtle)]">Created {formatDate(item.createdAt)} · {item.expiresAt ? `Expires ${formatDate(item.expiresAt)}` : 'No expiry'}</p>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
-                    <button type="button" onClick={() => startEditing(item)} className="min-h-9 rounded-lg border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text)] transition-colors hover:bg-[var(--color-bg-muted)]">Edit</button>
-                    {item.status !== 'published' && <button type="button" onClick={() => handleStatusChange(item, 'published')} className="min-h-9 rounded-lg bg-[var(--color-brand)] px-3 text-xs font-semibold text-white transition-opacity hover:opacity-90">Publish</button>}
-                    {item.status === 'published' && <button type="button" onClick={() => handleStatusChange(item, 'archived')} className="min-h-9 rounded-lg border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)]">Archive</button>}
+                    <button type="button" onClick={() => startEditing(item)} className="min-h-9 rounded-full border border-[var(--color-border)] px-4 text-xs font-semibold text-[var(--color-text)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/30">Edit</button>
+                    {item.status !== 'published' && <button type="button" onClick={() => handleStatusChange(item, 'published')} className="min-h-9 rounded-full bg-[var(--color-brand)] px-4 text-xs font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/40">Publish</button>}
+                    {item.status === 'published' && <button type="button" onClick={() => handleStatusChange(item, 'archived')} className="min-h-9 rounded-full border border-[var(--color-border)] px-4 text-xs font-semibold text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/30">Archive</button>}
                     {item.status === 'archived' && <button type="button" onClick={() => handleStatusChange(item, 'draft')} className="min-h-9 rounded-lg border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)]">Restore</button>}
-                    <button type="button" onClick={() => handleDelete(item)} className="min-h-9 rounded-lg border border-red-500/20 px-3 text-xs font-semibold text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-400">Delete</button>
+                    <button type="button" onClick={() => handleDelete(item)} className="min-h-9 rounded-full border border-red-500/25 px-4 text-xs font-semibold text-red-600 transition-colors hover:bg-red-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30 dark:text-red-400">Delete</button>
                   </div>
                 </div>
               </article>
