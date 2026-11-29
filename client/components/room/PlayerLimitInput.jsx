@@ -57,7 +57,7 @@ export default function PlayerLimitInput({
             disabled={disabled || atMin}
             aria-label="Decrease player limit"
             className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 transition-colors",
+              "flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 transition-colors",
               "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
               "dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100",
@@ -76,7 +76,7 @@ export default function PlayerLimitInput({
             disabled={disabled}
             aria-label={`Player limit: ${value}`}
             className={cn(
-              "h-8 w-14 rounded-lg border border-neutral-200 bg-white text-center text-sm font-semibold tabular-nums",
+              "h-10 w-16 rounded-xl border border-neutral-200 bg-white text-center text-sm font-semibold tabular-nums shadow-sm",
               "text-neutral-900 transition-colors",
               "focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20",
               "dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50",
