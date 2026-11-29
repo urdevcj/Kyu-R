@@ -10,20 +10,8 @@ const ROLE_CONFIG = {
   Student: { label: "Student", variant: "default" },
 };
 
-export default function ProfileHeader({
-  user,
-  role,
-  highestRole,
-  className,
-}) {
-  const {
-    displayName,
-    username,
-    avatarUrl,
-    bio,
-    joinedAt,
-    createdAt,
-  } = user ?? {};
+export default function ProfileHeader({ user, role, highestRole, className }) {
+  const { displayName, username, avatarUrl, bio, joinedAt, createdAt } = user ?? {};
   const memberSince = joinedAt ?? createdAt;
   const resolvedRole = highestRole ?? role;
   const roleConfig = ROLE_CONFIG[resolvedRole] ?? ROLE_CONFIG.Student;
@@ -31,44 +19,45 @@ export default function ProfileHeader({
   return (
     <section
       className={cn(
-        "relative isolate overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]",
+        "rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]",
         className
       )}
     >
-      <div className="relative flex flex-col items-center px-5 py-8 text-center sm:px-8 sm:py-10">
-        <div className="rounded-full bg-[var(--color-surface-container)] p-1.5 ring-2 ring-[var(--color-brand)]/20">
-          <Avatar
-            src={avatarUrl}
-            name={displayName ?? "Unknown"}
-            size="2xl"
-            className="ring-4 ring-[var(--color-surface)]"
-          />
-        </div>
+      <div className="flex min-w-0 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-6">
+        <Avatar
+          src={avatarUrl}
+          name={displayName ?? "Unknown"}
+          size="xl"
+          shape="rounded"
+          className="rounded-[var(--md-sys-shape-corner-large)]"
+        />
 
-        <div className="mt-5 flex max-w-full flex-wrap items-center justify-center gap-2.5">
-          <h1 className="font-display text-[clamp(1.75rem,4vw,2.75rem)] font-extrabold tracking-tight text-[var(--color-text)]">
-            {displayName ?? "Unknown"}
-          </h1>
-          <Badge variant={roleConfig.variant} style="subtle" size="md">
-            {roleConfig.label}
-          </Badge>
-        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <h1 className="min-w-0 break-words font-display text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
+              {displayName ?? "Unknown"}
+            </h1>
+            <Badge variant={roleConfig.variant} style="subtle" size="md">
+              {roleConfig.label}
+            </Badge>
+          </div>
 
-        <p className="mt-1.5 text-sm font-medium text-[var(--color-text-muted)]">
-          @{username ?? "unknown"}
-        </p>
-
-        {memberSince && (
-          <p className="mt-2 text-xs font-medium tracking-wide text-[var(--color-text-muted)]">
-            Member since {formatRelativeTime(memberSince)}
+          <p className="mt-1 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">
+            @{username ?? "unknown"}
           </p>
-        )}
 
-        {bio && (
-          <p className="mt-5 max-w-2xl text-sm leading-7 text-[var(--color-text-muted)] sm:text-base">
-            {bio}
-          </p>
-        )}
+          {bio && (
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+              {bio}
+            </p>
+          )}
+
+          {memberSince && (
+            <p className="mt-3 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+              Member since {formatRelativeTime(memberSince)}
+            </p>
+          )}
+        </div>
       </div>
     </section>
   );
