@@ -13,6 +13,7 @@ export default function AppShell({ children }) {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isDesktopNav, setIsDesktopNav] = useState(false);
+  const [isRouteChanging, setIsRouteChanging] = useState(false);
   const sidebarRef = useRef(null);
   const menuButtonRef = useRef(null);
 
@@ -40,6 +41,21 @@ export default function AppShell({ children }) {
     mediaQuery.addEventListener("change", syncViewport);
     return () => mediaQuery.removeEventListener("change", syncViewport);
   }, []);
+
+  useEffect(() => {
+    const handleRouteStart = () => setIsRouteChanging(true);
+    const handleRouteEnd = () => setIsRouteChanging(false);
+
+    router.events.on("routeChangeStart", handleRouteStart);
+    router.events.on("routeChangeComplete", handleRouteEnd);
+    router.events.on("routeChangeError", handleRouteEnd);
+
+    return () => {
+      router.events.off("routeChangeStart", handleRouteStart);
+      router.events.off("routeChangeComplete", handleRouteEnd);
+      router.events.off("routeChangeError", handleRouteEnd);
+    };
+  }, [router.events]);
 
   useEffect(() => {
     closeMobileSidebar();
@@ -100,6 +116,17 @@ export default function AppShell({ children }) {
 
   return (
     <div className="kyu-app-shell min-h-screen bg-[var(--color-bg)]">
+      {isRouteChanging && (
+        <div
+          className="fixed inset-x-0 top-0 z-[var(--z-toast)] h-0.5 overflow-hidden bg-[var(--color-brand-light)]"
+          role="status"
+          aria-live="polite"
+          aria-label="Loading page"
+        >
+          <span className="block h-full w-2/5 animate-[route-progress_1.2s_ease-in-out_infinite] bg-brand-gradient" />
+        </div>
+      )}
+
       {isMobileSidebarOpen && !isDesktopNav && (
         <button
           type="button"
