@@ -133,6 +133,12 @@ local room = cjson.decode(raw)
 if room.status ~= 'in_progress' and room.status ~= 'finishing' then
   return cjson.encode({ ok = false, reason = 'already_finalized' })
 end
+if room.currentIndex ~= nil and room.startTime ~= nil then
+  local transitionKey = KEYS[3] .. tostring(room.currentIndex) .. ':' .. tostring(room.startTime)
+  if redis.call('EXISTS', transitionKey) == 1 then
+    return cjson.encode({ ok = false, reason = 'transition_in_progress' })
+  end
+end
 local acquired = redis.call('SET', KEYS[2], ARGV[1], 'NX', 'PX', ARGV[2])
 if not acquired then
   return cjson.encode({ ok = false, reason = 'finalization_in_progress' })
@@ -860,7 +866,11 @@ export async function markRoomFinishing(roomCode) {
   const lockToken = randomUUID();
   const result = await redis.eval(
     FINISH_ROOM_SCRIPT,
-    [`room:${roomCode}`, `room:finalization-lock:${roomCode}`],
+    [
+      `room:${roomCode}`,
+      `room:finalization-lock:${roomCode}`,
+      `room:question-end-lock:${roomCode}:`,
+    ],
     [lockToken, String(10 * 60 * 1000)]
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
