@@ -49,7 +49,7 @@ function CapRow({ definition, value, onChange, disabled }) {
           <span className="text-sm font-medium text-neutral-900 dark:text-neutral-50">
             {label}
           </span>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">
+          <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
             {description}
           </p>
         </div>
@@ -61,9 +61,9 @@ function CapRow({ definition, value, onChange, disabled }) {
             disabled={disabled || atMin}
             aria-label={`Decrease ${label}`}
             className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-xl border border-neutral-200 transition-colors hover:border-fuchsia-300 hover:bg-fuchsia-500/5",
-              "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500",
+              "flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-border)] transition-colors hover:bg-[var(--color-bg-muted)]",
+              "text-[var(--color-text-secondary)] hover:text-[var(--color-text)]",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
               "dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100",
               (disabled || atMin) && "cursor-not-allowed opacity-40"
             )}
@@ -86,9 +86,9 @@ function CapRow({ definition, value, onChange, disabled }) {
             disabled={disabled}
             aria-label={label}
             className={cn(
-              "h-8 w-16 rounded-lg border border-neutral-200 bg-white text-center text-sm font-semibold tabular-nums",
-              "text-neutral-900 transition-colors",
-              "focus:border-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20",
+              "h-9 w-16 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-center text-sm font-semibold tabular-nums",
+              "text-[var(--color-text)] transition-colors",
+              "focus:border-[var(--color-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/20",
               "dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50",
               "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
               disabled && "cursor-not-allowed opacity-60"
@@ -101,9 +101,9 @@ function CapRow({ definition, value, onChange, disabled }) {
             disabled={disabled || atMax}
             aria-label={`Increase ${label}`}
             className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 transition-colors",
+              "flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-border)] transition-colors",
               "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
               "dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100",
               (disabled || atMax) && "cursor-not-allowed opacity-40"
             )}
@@ -173,13 +173,13 @@ export default function RoomCapSettings({
   return (
     <div
       className={cn(
-        "flex flex-col gap-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)]",
+        "flex flex-col gap-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5",
         "dark:border-neutral-800",
         className
       )}
     >
       <div className="flex flex-col gap-0.5">
-        <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+        <span className="text-sm font-semibold text-[var(--color-text)]">
           Room caps
         </span>
         <p className="text-xs text-neutral-500 dark:text-neutral-400">
