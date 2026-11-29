@@ -20,8 +20,17 @@ import {
 
 
 const CLAIM_RECOVERY_TIMER_SCRIPT = `
+if redis.call('EXISTS', KEYS[2]) == 1 then return -1 end
 local claimed = redis.call('SET', KEYS[1], ARGV[1], 'NX', 'PX', tonumber(ARGV[2]))
 if claimed then return 1 end
+return 0
+`;
+
+const COMPLETE_RECOVERY_TIMER_SCRIPT = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  redis.call('SET', KEYS[2], '1', 'PX', tonumber(ARGV[2]))
+  return redis.call('DEL', KEYS[1])
+end
 return 0
 `;
 
@@ -873,10 +882,25 @@ export async function startRoomGame(roomCode, hostId, startedAt, socketId) {
 export async function claimRecoveryTimer(taskKey, lockToken, ttlMs) {
   const result = await redis.eval(
     CLAIM_RECOVERY_TIMER_SCRIPT,
-    [`room:recovery-timer:${taskKey}`],
+    [
+      `room:recovery-timer:${taskKey}`,
+      `room:recovery-timer-done:${taskKey}`,
+    ],
     [lockToken, String(Math.max(1000, ttlMs))]
   );
-  return Number(result) === 1;
+  return Number(result);
+}
+
+export async function completeRecoveryTimer(taskKey, lockToken, ttlMs = 86_400_000) {
+  if (!lockToken) return 0;
+  return redis.eval(
+    COMPLETE_RECOVERY_TIMER_SCRIPT,
+    [
+      `room:recovery-timer:${taskKey}`,
+      `room:recovery-timer-done:${taskKey}`,
+    ],
+    [lockToken, String(Math.max(1000, ttlMs))]
+  );
 }
 
 export async function releaseRecoveryTimer(taskKey, lockToken) {
