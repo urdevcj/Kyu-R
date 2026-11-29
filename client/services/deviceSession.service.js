@@ -1,6 +1,8 @@
 import api from "./api";
 import { getDeviceId } from "./deviceIdentity.service";
 
+const POLL_INTERVAL_MS = 1000;
+const MAX_WAIT_MS = 65_000;
 const wait = (duration) => new Promise((resolve) => setTimeout(resolve, duration));
 
 async function claimSession() {
