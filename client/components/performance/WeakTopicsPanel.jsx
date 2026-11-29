@@ -9,8 +9,8 @@ const REVIEW_ICON = (
 );
 
 export default function WeakTopicsPanel({ topics = [], className }) {
-  const sorted = [...topics]
-    .filter((topic) => topic && Number.isFinite(Number(topic.accuracy)))
+  const sorted = (Array.isArray(topics) ? topics : [])
+    .filter((topic) => topic && topic.accuracy != null && topic.accuracy !== "" && Number.isFinite(Number(topic.accuracy)))
     .sort((a, b) => Number(a.accuracy) - Number(b.accuracy));
 
   return (
@@ -31,7 +31,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
             Topics to review
           </h3>
           <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-muted)]">
-            Subjects with accuracy below 60%, ordered from lowest to highest.
+            Lowest recorded subject accuracy, ordered from lowest to highest. Each subject has at least five recorded answers.
           </p>
         </div>
         {sorted.length > 0 && (
@@ -42,22 +42,20 @@ export default function WeakTopicsPanel({ topics = [], className }) {
       </div>
 
       {sorted.length > 0 ? (
-        <ul className="flex flex-col divide-y divide-[var(--color-border)]" aria-label="Topics with lower accuracy">
+        <ul className="flex flex-col divide-y divide-[var(--color-border)]" aria-label="Subjects with lower accuracy">
           {sorted.map((topic, index) => {
             const accuracy = Math.min(100, Math.max(0, Number(topic.accuracy)));
-            const questionsAnswered = Number(topic.questionsAnswered);
-            const missedCount = Number(topic.missedCount);
-            const hasQuestionCount = Number.isFinite(questionsAnswered);
-            const hasMissedCount = topic.missedCount != null && Number.isFinite(missedCount);
-            const subject = topic.subject || "Unnamed subject";
+            const questionsAnswered = topic.totalAnswered ?? topic.questionsAnswered;
+            const hasQuestionCount = questionsAnswered != null && questionsAnswered !== "" && Number.isFinite(Number(questionsAnswered));
+            const subject = topic.subjectName || topic.subject || "Unnamed subject";
 
             return (
-              <li key={topic.subject ?? `topic-${index}`} className="py-4 first:pt-0 last:pb-0">
+              <li key={topic.subjectId ?? topic.subjectName ?? topic.subject ?? `topic-${index}`} className="py-4 first:pt-0 last:pb-0">
                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <SubjectTag subject={subject} size="sm" />
                     <span className="truncate text-xs text-[var(--color-text-muted)]">
-                      {hasQuestionCount && `${questionsAnswered} ${questionsAnswered === 1 ? "question" : "questions"}`}
+                      {hasQuestionCount && `${Number(questionsAnswered)} ${Number(questionsAnswered) === 1 ? "answer" : "answers"}`}
                     </span>
                   </div>
                   <span className="text-sm font-bold tabular-nums text-[var(--color-text)]">
@@ -75,23 +73,18 @@ export default function WeakTopicsPanel({ topics = [], className }) {
                   />
                 </div>
 
-                {hasMissedCount && (
-                  <p className="mt-2 text-xs leading-relaxed text-[var(--color-text-muted)]">
-                    {missedCount} {missedCount === 1 ? "question" : "questions"} missed
-                  </p>
-                )}
               </li>
             );
           })}
         </ul>
       ) : (
         <p className="rounded-xl border border-dashed border-[var(--color-border)] px-4 py-6 text-center text-sm text-[var(--color-text-muted)]">
-          No review topics are available right now. Keep completing quizzes to update this section.
+          No review subjects are available yet. Complete more quiz questions to build a reliable subject score.
         </p>
       )}
 
       <p className="text-[11px] leading-relaxed text-[var(--color-text-muted)]">
-        Use these results as a guide for choosing what to practice next. Your scores may change as you complete more quizzes.
+        These are your three lowest-scoring subjects with at least five recorded answers. Scores may change as you complete more quizzes.
       </p>
     </section>
   );
