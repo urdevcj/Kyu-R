@@ -26,7 +26,7 @@ function formatRelativeTime(value) {
   const months = Math.floor(days / 30.4375);
   if (months < 12) return `${months} mo ago`;
   const years = Math.floor(days / 365.25);
-  return `${years} yr ago`;
+  return `${years} ${years === 1 ? 'yr' : 'yrs'} ago`;
 }
 
 function formatDate(value) {
@@ -346,7 +346,7 @@ export default function AnnouncementsPage() {
                     {Number(announcement.heartCount ?? 0) > 0 && (
                       <span className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-white"><HeartMiniIcon /></span>
                     )}
-                    <span>{Number(announcement.heartCount ?? 0) > 0 ? <><AnimatedNumber value={announcement.heartCount} /> {Number(announcement.heartCount) === 1 ? 'heart' : 'hearts'}</> : 'Be the first to react'}</span>
+                    <span>{Number(announcement.heartCount ?? 0) > 0 ? <><AnimatedNumber value={announcement.heartCount} /> {Number(announcement.heartCount) === 1 ? 'like' : 'likes'}</> : 'Be the first to react'}</span>
                   </div>
                   <button type="button" onClick={() => toggleComments(announcement.id)} className="shrink-0 rounded-md transition-colors hover:text-[var(--color-brand)]">
                     <AnimatedNumber value={announcement.commentCount ?? 0} /> {Number(announcement.commentCount ?? 0) === 1 ? 'comment' : 'comments'}
