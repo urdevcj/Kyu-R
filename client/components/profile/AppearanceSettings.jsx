@@ -93,18 +93,14 @@ export default function AppearanceSettings() {
           />
         </div>
 
-        <div className="flex items-center justify-between gap-4 p-4 sm:p-5">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Reduce motion</p>
-            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Limit interface animations and transitions.</p>
-          </div>
+        <div className="p-4 sm:p-5">
           <Switch
             checked={preferences.reducedMotion}
             onChange={(event) => updatePreferences({ reducedMotion: event.target.checked })}
             disabled={!ready}
             label="Reduce motion"
             description="Limit interface animations and transitions."
-            className="shrink-0"
+            className="w-full justify-between"
           />
         </div>
       </div>
