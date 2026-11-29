@@ -96,7 +96,7 @@ export default function LibraryPage() {
         </div>
       </header>
 
-      <section aria-label="Search and filter quizzes" className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm sm:p-5">
+      <section aria-label="Search and filter quizzes" className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-sm sm:p-5">
         <div className="mb-4">
           <h2 className="text-sm font-semibold text-[var(--color-text)]">Explore quizzes</h2>
           <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">Search by title or narrow the results with filters.</p>
@@ -141,7 +141,7 @@ export default function LibraryPage() {
               type="button"
               onClick={fetchNextPage}
               disabled={loading}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-sm transition hover:border-brand/40 hover:bg-brand/5 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-6 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-sm transition hover:border-brand/40 hover:bg-brand/5 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? "Loading…" : "Load more quizzes"}
             </button>
