@@ -104,6 +104,7 @@ export function normalModeHandler(socket, io) {
           expectedStartTime: player.startTime,
           expectedSocketId: socket.id,
           rejectIfAnswered: true,
+          rejectIfForfeited: true,
         }
       );
 
