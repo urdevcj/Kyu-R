@@ -77,6 +77,14 @@ export default function GamePage() {
           <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text)] sm:text-3xl">You're all done!</h1>
           <p className="text-sm leading-6 text-[var(--color-text-muted)]">Your answers are in. The game will continue when the other players finish.</p>
         </div>
+        {answerFeedback?.result && (
+          <AnswerResultOverlay
+            result={answerFeedback.result}
+            pointsEarned={answerFeedback.pointsEarned}
+            visible
+            className="w-full max-w-lg"
+          />
+        )}
         <div className="w-full max-w-lg rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-3 shadow-sm sm:p-5">
           <LiveLeaderboard players={topRankings} currentUserId={user?.uid} />
         </div>
@@ -87,8 +95,25 @@ export default function GamePage() {
 
   if (phase === GAME_PHASE.LOBBY || !currentQuestion) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--color-bg)]">
-        <Spinner size="lg" />
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--color-bg)] px-4 py-10">
+        {answerFeedback?.result ? (
+          <div className="w-full max-w-lg space-y-4 text-center">
+            <p className="text-sm font-semibold text-[var(--color-text-muted)]">
+              Your answer has been recorded.
+            </p>
+            <AnswerResultOverlay
+              result={answerFeedback.result}
+              pointsEarned={answerFeedback.pointsEarned}
+              visible
+            />
+            <DisconnectedOverlay visible={!isConnected} />
+          </div>
+        ) : (
+          <>
+            <Spinner size="lg" />
+            <DisconnectedOverlay visible={!isConnected} />
+          </>
+        )}
       </div>
     );
   }
@@ -206,11 +231,11 @@ export default function GamePage() {
         className="mx-auto mb-6 w-[calc(100%-2rem)] max-w-3xl"
       />
       <QuestionResultBanner
-        result={answerFeedback?.result ?? (myAnswer ? "incorrect" : "timeout")}
+        result={answerFeedback?.result ?? (!isAnswerSubmitted ? "timeout" : undefined)}
         pointsEarned={answerFeedback?.pointsEarned}
         rank={myRank}
         totalPlayers={players.length}
-        visible={phase === GAME_PHASE.RESULTS}
+        visible={phase === GAME_PHASE.RESULTS && (Boolean(answerFeedback?.result) || !isAnswerSubmitted)}
         className="sticky bottom-0 z-10"
       />
 
