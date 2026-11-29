@@ -20,7 +20,7 @@ const getVisibleFocusableElements = (container) =>
     (element) => !element.hasAttribute("hidden") && element.getClientRects().length > 0
   );
 
-const DESKTOP_NAV_QUERY = "(min-width: 1280px)";
+const DESKTOP_NAV_QUERY = "(min-width: 80rem)";
 
 export default function AppShell({ children }) {
   const router = useRouter();
