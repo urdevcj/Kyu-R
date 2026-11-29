@@ -57,14 +57,14 @@ export default function DashboardPage() {
   const initial = displayName.charAt(0).toUpperCase();
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-8 pb-2">
+    <div className="mx-auto w-full max-w-[90rem] space-y-8 pb-2">
       <section className="relative isolate overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-7 text-[var(--md-sys-color-on-surface)] sm:px-8 sm:py-9 lg:px-10">
-        <div className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full border-[36px] border-[var(--md-sys-color-primary)]/[0.06]" />
+        <div className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full border-[2.25rem] border-[var(--md-sys-color-primary)]/[0.06]" />
         <div className="pointer-events-none absolute -bottom-32 right-1/4 -z-10 h-64 w-64 rounded-full bg-[var(--md-sys-color-primary)]/[0.07] blur-3xl" />
         <div className="relative flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-primary-container)]">
-              <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_0_3px_rgba(110,231,183,0.15)]" />
+              <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_0_0.1875rem_rgba(110,231,183,0.15)]" />
               Your learning space
             </div>
             <p className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">Welcome back,</p>
