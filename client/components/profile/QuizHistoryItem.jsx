@@ -137,9 +137,9 @@ export default function QuizHistoryItem({ session, className }) {
           <Link
             href={ROUTES.ROOM_CREATE}
             className={cn(
-              "text-xs font-medium text-neutral-500 transition-colors",
-              "hover:text-neutral-900 focus-visible:outline-none focus-visible:underline",
-              "dark:text-neutral-400 dark:hover:text-neutral-50"
+              "text-xs font-medium text-[var(--color-text-muted)] transition-colors",
+              "hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:underline",
+              ""
             )}
           >
             Play again
