@@ -182,6 +182,9 @@ export async function startGame(roomCode, hostId, socketId, io) {
     if (startResult.reason === 'no_players') {
       throw new AppError('Cannot start a game with no players.', 422);
     }
+    if (startResult.reason === 'socket_changed') {
+      throw new AppError('This room connection is no longer active.', 403);
+    }
     throw new AppError('Game has already started.', 409);
   }
 
