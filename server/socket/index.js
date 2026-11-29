@@ -14,9 +14,27 @@ export async function disconnectUserSockets(userId) {
 }
 
 export function initSocket(server) {
+  const allowedOrigins = [
+    process.env.CLIENT_URL,
+    process.env.CLIENT_ORIGIN,
+    ...(process.env.CORS_ORIGINS || '').split(','),
+    'http://localhost:3000',
+  ].filter(Boolean).map((value) => {
+    try {
+      return new URL(value.trim()).origin;
+    } catch {
+      return null;
+    }
+  }).filter(Boolean);
+
   const io = new Server(server, {
     cors: {
-      origin:      process.env.CLIENT_ORIGIN,
+      origin(origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+          return callback(null, true);
+        }
+        return callback(null, false);
+      },
       credentials: true,
     },
   });
