@@ -1,4 +1,4 @@
-import { auth } from "../config/firebase";
+import { auth, signOut } from "../config/firebase";
 import { useAuthStore } from "../store";
 import { getDeviceId } from "./deviceIdentity.service";
 
@@ -53,6 +53,10 @@ async function request(method, path, body, token) {
       const data = await response.json();
       message = data.message ?? message;
       code = data.code ?? null;
+      if (code === "SESSION_REPLACED") {
+        useAuthStore.getState().clear();
+        await signOut(auth).catch(() => {});
+      }
     } catch {}
 
     const error = new Error(message);
