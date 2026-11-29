@@ -75,11 +75,12 @@ export default function SubjectForm({ onSubmit, onCancel, className }) {
         fullWidth
       />
 
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button
           type="button"
           variant="ghost"
-          size="sm"
+          size="md"
+          className="w-full sm:w-fit"
           onClick={onCancel}
           disabled={loading}
         >
@@ -89,8 +90,9 @@ export default function SubjectForm({ onSubmit, onCancel, className }) {
         <Button
           type="submit"
           variant="primary"
-          size="sm"
-          loading={loading}
+          size="md"
+          className="w-full sm:w-fit"
+          loading={loading
           disabled={loading || !name.trim()}
         >
           Create

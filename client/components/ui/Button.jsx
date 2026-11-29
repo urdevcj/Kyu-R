@@ -62,7 +62,7 @@ const Button = forwardRef(function Button(
         // Disabled cursor
         "disabled:cursor-not-allowed",
         // TV / large display: bigger target
-        "min-h-10",
+        "min-h-11",
         variantStyles[variant],
         sizeStyles[resolvedSize],
         fullWidth && "w-full",

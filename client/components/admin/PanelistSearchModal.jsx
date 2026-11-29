@@ -2,7 +2,7 @@ import { useState } from "react";
 import { searchUsers } from "@/services/user.service";
 import { addPanelist } from "@/services/admin.service";
 import { useToast } from "@/hooks/useToast";
-import { cn } from "@/utils/cn";
+import Input from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
 import Avatar from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
@@ -12,7 +12,7 @@ const SEARCH_ICON = (
   <svg
     viewBox="0 0 20 20"
     fill="currentColor"
-    className="h-4 w-4 text-neutral-400 dark:text-neutral-500"
+    className="h-4 w-4 text-[var(--md-sys-color-on-surface-variant)]"
     aria-hidden="true"
   >
     <path
@@ -37,14 +37,14 @@ function UserResult({ user, isAlreadyPanelist, onAdd, adding }) {
   const isAdding = adding === user.id;
 
   return (
-    <div className="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--color-bg-muted)]">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--md-sys-color-surface-container)]">
       <Avatar
         src={user.avatarUrl}
         name={user.displayName ?? "Unknown"}
         size="sm"
       />
 
-      <div className="flex flex-1 flex-col gap-0.5 min-w-0">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-50">
           {user.displayName ?? "Unknown"}
         </span>
@@ -62,7 +62,7 @@ function UserResult({ user, isAlreadyPanelist, onAdd, adding }) {
         <Button
           type="button"
           variant="secondary"
-          size="sm"
+          size="md"
           onClick={() => onAdd(user)}
           loading={isAdding}
           disabled={!!adding}
@@ -170,26 +170,18 @@ export default function PanelistSearchModal({
     >
       <div className="flex flex-col gap-4">
         {/* Search input */}
-        <div className="relative flex items-center">
-          <span className="pointer-events-none absolute left-3">
-            {SEARCH_ICON}
-          </span>
-          <input
+        <div className="relative flex min-w-0 items-center">
+          <Input
+            id="panelist-user-search"
             type="search"
             value={query}
             onChange={handleQueryChange}
             placeholder="Search by name or username..."
-            autoFocus
+            aria-label="Search users by name or username"
             autoComplete="off"
             spellCheck={false}
-            className={cn(
-              "h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] pl-9 pr-10 text-sm",
-              "text-[var(--color-text)] placeholder:text-[var(--color-text-subtle)]",
-              "transition-colors focus:border-[var(--color-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/20",
-              "",
-              "",
-              "[&::-webkit-search-cancel-button]:hidden"
-            )}
+            leftIcon={SEARCH_ICON}
+            fullWidth
           />
           {searching && (
             <span className="absolute right-3">
@@ -227,11 +219,12 @@ export default function PanelistSearchModal({
         )}
 
         {/* Footer */}
-        <div className="flex justify-end border-t border-neutral-100 pt-3 dark:border-neutral-800">
+        <div className="flex border-t border-[var(--md-sys-color-outline-variant)] pt-3 dark:border-neutral-800">
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            size="md"
+            className="w-full sm:w-fit sm:ml-auto"
             onClick={handleClose}
           >
             Done

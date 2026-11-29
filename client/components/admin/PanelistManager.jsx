@@ -38,7 +38,7 @@ function PanelistRow({ panelist, onRemove, removing, canManage }) {
   const isRemoving = removing === panelist.userId;
 
   return (
-    <div className="flex items-center gap-3 py-3.5">
+    <div className="flex flex-wrap items-center gap-3 py-3.5">
       <Avatar
         src={panelist.avatarUrl}
         name={panelist.displayName ?? "Unknown"}
@@ -62,11 +62,11 @@ function PanelistRow({ panelist, onRemove, removing, canManage }) {
       <Button
         type="button"
         variant="ghost"
-        size="sm"
+        size="md"
         onClick={() => onRemove(panelist.userId, panelist.displayName)}
         loading={isRemoving}
         disabled={!canManage || !!removing}
-        className="shrink-0 text-error hover:bg-error/10 hover:text-error dark:hover:bg-error/10"
+        className="ml-auto shrink-0 text-error hover:bg-error/10 hover:text-error dark:hover:bg-error/10"
       >
         Remove
       </Button>
@@ -126,7 +126,7 @@ export default function PanelistManager({
         )}
       >
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-0.5">
             <span className="text-sm font-semibold text-[var(--color-text)]">
               Panelists
@@ -139,7 +139,8 @@ export default function PanelistManager({
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            size="md"
+            className="w-full sm:w-fit"
             leftIcon={ADD_ICON}
             onClick={() => setSearchOpen(true)}
             disabled={!canManage}

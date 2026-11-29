@@ -14,6 +14,7 @@ import Badge from "@/components/ui/Badge";
 import Spinner from "@/components/ui/Spinner";
 import EmptyState from "@/components/ui/EmptyState";
 import Modal from "@/components/ui/Modal";
+import Input from "@/components/ui/Input";
 
 const ALLOWLIST_ICON = (
   <svg
@@ -42,7 +43,7 @@ const SEARCH_ICON = (
   <svg
     viewBox="0 0 20 20"
     fill="currentColor"
-    className="h-4 w-4 text-[var(--color-text-subtle)]"
+    className="h-4 w-4 text-[var(--md-sys-color-on-surface-variant)]"
     aria-hidden="true"
   >
     <path
@@ -67,7 +68,7 @@ function AllowlistRow({ entry, onRemove, removing, canManage }) {
   const isRemoving = removing === entry.userId;
 
   return (
-    <div className="flex items-center gap-3 py-3.5">
+    <div className="flex flex-wrap items-center gap-3 py-3.5">
       <Avatar
         src={entry.avatarUrl}
         name={entry.displayName ?? "Unknown"}
@@ -91,11 +92,11 @@ function AllowlistRow({ entry, onRemove, removing, canManage }) {
       <Button
         type="button"
         variant="ghost"
-        size="sm"
+        size="md"
         onClick={() => onRemove(entry.userId, entry.displayName)}
         loading={isRemoving}
         disabled={!canManage || !!removing}
-        className="shrink-0 text-error hover:bg-error/10 hover:text-error dark:hover:bg-error/10"
+        className="ml-auto min-h-11 shrink-0 text-error hover:bg-error/10 hover:text-error dark:hover:bg-error/10"
       >
         Remove
       </Button>
@@ -188,24 +189,18 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
       size="sm"
     >
       <div className="flex flex-col gap-4">
-        <div className="relative flex items-center">
-          <span className="pointer-events-none absolute left-3">{SEARCH_ICON}</span>
-          <input
+        <div className="relative flex min-w-0 items-center">
+          <Input
+            id="allowlist-user-search"
             type="search"
             value={query}
             onChange={handleQueryChange}
             placeholder="Search by name or username..."
-            autoFocus
+            aria-label="Search users by name or username"
             autoComplete="off"
             spellCheck={false}
-            className={cn(
-              "h-10 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] pl-9 pr-4 text-sm shadow-sm",
-              "text-[var(--color-text)] placeholder:text-[var(--color-text-subtle)]",
-              "transition-colors focus:border-[var(--color-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/20",
-              "",
-              " ",
-              "[&::-webkit-search-cancel-button]:hidden"
-            )}
+            leftIcon={SEARCH_ICON}
+            fullWidth
           />
           {searching && (
             <span className="absolute right-3">
@@ -223,7 +218,7 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
               return (
                 <div
                   key={user.id}
-                  className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-[var(--color-bg-muted)] dark:hover:bg-neutral-800"
+                  className="flex flex-wrap items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-[var(--md-sys-color-surface-container)]"
                 >
                   <Avatar
                     src={user.avatarUrl}
@@ -248,7 +243,8 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
                     <Button
                       type="button"
                       variant="secondary"
-                      size="sm"
+                      size="md"
+                      className="ml-auto"
                       onClick={() => handleAdd(user)}
                       loading={adding === user.id}
                       disabled={!!adding}
@@ -268,8 +264,8 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
           </p>
         )}
 
-        <div className="flex justify-end border-t border-neutral-100 pt-3 ">
-          <Button type="button" variant="secondary" size="sm" onClick={handleClose}>
+        <div className="flex border-t border-[var(--md-sys-color-outline-variant)] pt-3">
+          <Button type="button" variant="secondary" size="md" className="w-full sm:w-fit sm:ml-auto" onClick={handleClose}>
             Done
           </Button>
         </div>
@@ -336,7 +332,8 @@ export default function TestingAllowlistManager({
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            size="md"
+            className="w-full sm:w-fit"
             leftIcon={ADD_ICON}
             onClick={() => setAddModalOpen(true)}
             disabled={!canManage}

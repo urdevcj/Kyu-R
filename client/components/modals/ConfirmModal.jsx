@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useModal } from "@/hooks/useModal";
 import { cn } from "@/utils/cn";
 import Modal from "@/components/ui/Modal";
@@ -28,9 +29,10 @@ const VARIANT_CONFIG = {
 };
 
 export default function ConfirmModal() {
-  const { modal, closeModal } = useModal();
+  const { modal, modalProps, closeModal } = useModal();
+  const [loading, setLoading] = useState(false);
 
-  if (modal?.type !== "confirm") return null;
+  if (modal !== "confirm") return null;
 
   const {
     title,
@@ -38,7 +40,17 @@ export default function ConfirmModal() {
     confirmLabel = "Confirm",
     confirmVariant = "primary",
     onConfirm,
-  } = modal.props ?? {};
+  } = modalProps ?? {};
+
+  async function handleConfirm() {
+    if (loading || typeof onConfirm !== "function") return;
+    setLoading(true);
+    try {
+      await onConfirm();
+    } finally {
+      setLoading(false);
+    }
+  }
 
   const variantConfig =
     VARIANT_CONFIG[confirmVariant] ?? VARIANT_CONFIG.primary;
@@ -73,12 +85,14 @@ export default function ConfirmModal() {
           </p>
         )}
 
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            size="md"
+            className="w-full sm:w-fit"
             onClick={closeModal}
+            disabled={loading}
           >
             Cancel
           </Button>
@@ -86,8 +100,11 @@ export default function ConfirmModal() {
           <Button
             type="button"
             variant={variantConfig.confirm}
-            size="sm"
-            onClick={onConfirm}
+            size="md"
+            className="w-full sm:w-fit"
+            onClick={handleConfirm}
+            loading={loading}
+            disabled={loading}
           >
             {confirmLabel}
           </Button>

@@ -37,6 +37,7 @@ export default function FinalDefenseToggle({
       onConfirm: async () => {
         setLoading(true);
         try {
+          if (typeof onToggled !== "function") throw new Error("Final Defense mode update is unavailable.");
           const saved = await onToggled(!enabled);
           if (saved === false) throw new Error("Could not update Final Defense mode.");
           closeModal();
@@ -62,7 +63,7 @@ export default function FinalDefenseToggle({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 rounded-2xl border p-5",
+        "flex min-w-0 flex-col gap-4 rounded-2xl border p-4 sm:p-5",
         enabled
           ? "border-[var(--color-brand)]/35 bg-[var(--color-brand)]/5"
           : "border-[var(--color-border)] bg-[var(--color-bg)]",
@@ -135,6 +136,7 @@ export default function FinalDefenseToggle({
         disabled={loading || !canManage}
         onClick={handleToggleRequest}
         className={cn(
+          "w-full sm:w-fit",
           enabled && "text-error hover:bg-error/10 hover:text-error dark:hover:bg-error/10"
         )}
       >
