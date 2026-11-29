@@ -92,7 +92,7 @@ export default function SubjectForm({ onSubmit, onCancel, className }) {
           variant="primary"
           size="md"
           className="w-full sm:w-fit"
-          loading={loading
+          loading={loading}
           disabled={loading || !name.trim()}
         >
           Create
