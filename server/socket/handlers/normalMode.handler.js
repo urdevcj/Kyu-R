@@ -95,6 +95,15 @@ export function normalModeHandler(socket, io) {
           incorrectCount: updatedPlayer.incorrectCount,
           answeredQuestions: updatedPlayer.answeredQuestions,
           submittedAnswers: updatedPlayer.submittedAnswers,
+          answerResults: {
+            ...(player.answerResults ?? {}),
+            [questionId]: {
+              isCorrect: choice.is_correct,
+              points,
+              score: updatedPlayer.score,
+              timedOut: false,
+            },
+          },
           correctQuestions: updatedPlayer.correctQuestions,
           currentQuestionId: null,
           finishedAt: updatedPlayer.finishedAt,
