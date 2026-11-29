@@ -2,7 +2,6 @@ import { cn } from "@/utils/cn";
 import ReportItem from "@/components/admin/ReportItem";
 import Spinner from "@/components/ui/Spinner";
 import EmptyState from "@/components/ui/EmptyState";
-import Selection from "@/components/ui/Selection";
 
 const FLAG_ICON = (
   <svg
@@ -21,17 +20,12 @@ const FLAG_ICON = (
   </svg>
 );
 
-const STATUS_OPTIONS = [
-  { value: "pending", label: "Pending" },
-  { value: "reviewed", label: "Reviewed" },
-  { value: "all", label: "All reports" },
-];
-
 export default function ReportQueue({
   reports,
   loading = false,
-  statusFilter,
-  onStatusFilterChange,
+  statusFilter = "pending",
+  onDismiss,
+  onMarkReviewed,
   onReportResolved,
   className,
 }) {
@@ -39,8 +33,7 @@ export default function ReportQueue({
 
   return (
     <div className={cn("flex flex-col gap-5", className)}>
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-semibold text-[var(--color-text)]">
           Report queue
           {!loading && reports?.length > 0 && (
@@ -49,16 +42,6 @@ export default function ReportQueue({
             </span>
           )}
         </span>
-
-        <Selection
-          id="report-status-filter"
-          value={statusFilter ?? "pending"}
-          onChange={(value) => onStatusFilterChange(value)}
-          options={STATUS_OPTIONS}
-          searchable={false}
-          clearable={false}
-          className="w-36"
-        />
       </div>
 
       {/* Content */}
@@ -88,6 +71,8 @@ export default function ReportQueue({
               key={report.id}
               report={report}
               onResolved={onReportResolved}
+              onDismiss={onDismiss}
+              onMarkReviewed={onMarkReviewed}
             />
           ))}
         </div>
