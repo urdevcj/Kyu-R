@@ -62,7 +62,8 @@ export default function AdminReportsPage() {
           <button
             key={status}
             onClick={() => setFilter(status)}
-            aria-pressed={filter === status}\n            className={`shrink-0 rounded-xl px-4 py-2 text-sm font-semibold capitalize transition-all touch-target ${
+            aria-pressed={filter === status}
+            className={`shrink-0 rounded-xl px-4 py-2 text-sm font-semibold capitalize transition-all touch-target ${
               filter === status
                 ? "bg-gradient-to-r from-pink-500 via-fuchsia-600 to-violet-600 text-white shadow-sm shadow-fuchsia-500/20"
                 : "border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] hover:border-fuchsia-300 hover:bg-fuchsia-500/5 hover:text-[var(--color-text)] dark:hover:border-fuchsia-400/30"
