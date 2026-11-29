@@ -51,14 +51,16 @@ BEGIN
   -- Lock the selected question rows so content cannot change between room
   -- creation and insertion of the durable session-question references.
   PERFORM 1
-  FROM public.questions
-  WHERE id = ANY(p_question_ids)
-  ORDER BY id
-  FOR SHARE;
+  FROM public.questions q
+  JOIN public.quizzes quiz ON quiz.id = q.quiz_id
+  WHERE q.id = ANY(p_question_ids)
+    AND quiz.status = 'published'
+  ORDER BY q.id
+  FOR SHARE OF q, quiz;
   GET DIAGNOSTICS v_question_count_found = ROW_COUNT;
 
   IF v_question_count_found <> v_question_count THEN
-    RAISE EXCEPTION 'One or more selected questions are no longer available.';
+    RAISE EXCEPTION 'One or more selected questions are unavailable or their quizzes are unpublished.';
   END IF;
 
   IF p_quiz_id IS NOT NULL AND EXISTS (
