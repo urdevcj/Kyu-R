@@ -38,8 +38,11 @@ export async function saveGameResults(roomCode, room) {
         });
       }
     }
-    if (answerRows.length) {
-      const { error } = await supabase.from('game_answers').upsert(answerRows, { onConflict: 'session_id,user_id,question_id' });
+    for (let offset = 0; offset < answerRows.length; offset += 500) {
+      const batch = answerRows.slice(offset, offset + 500);
+      const { error } = await supabase
+        .from('game_answers')
+        .upsert(batch, { onConflict: 'session_id,user_id,question_id' });
       if (error) throw error;
     }
   });
@@ -101,7 +104,8 @@ async function completeSessionRecord(sessionId) {
       status: 'completed',
       ended_at: new Date().toISOString(),
     })
-    .eq('id', sessionId);
+    .eq('id', sessionId)
+    .neq('status', 'completed');
 
   if (error) throw error;
 }
@@ -145,15 +149,26 @@ async function updatePerformanceRecords(rankings, room, sessionId) {
 }
 
 async function fetchQuestionSubjects(questionIds) {
-  const { data, error } = await supabase
-    .from('questions')
-    .select('id, quizzes ( subject_id )')
-    .in('id', questionIds);
+  const subjects = {};
+  const pageSize = 500;
 
-  if (error) throw error;
+  for (let offset = 0; offset < questionIds.length; offset += pageSize) {
+    const batchIds = questionIds.slice(offset, offset + pageSize);
+    const { data, error } = await supabase
+      .from('questions')
+      .select('id, quizzes ( subject_id )')
+      .in('id', batchIds)
+      .order('id', { ascending: true });
 
-  return Object.fromEntries(
-    data.map(q => [q.id, q.quizzes.subject_id])
-  );
+    if (error) throw error;
+
+    for (const question of data ?? []) {
+      if (question.quizzes?.subject_id != null) {
+        subjects[question.id] = question.quizzes.subject_id;
+      }
+    }
+  }
+
+  return subjects;
 }
 
