@@ -1,12 +1,6 @@
 import { cn } from "@/utils/cn";
 import ProgressBar from "@/components/ui/ProgressBar";
 
-function accuracyColor(accuracy) {
-  if (accuracy >= 80) return "success";
-  if (accuracy >= 50) return "brand";
-  return "error";
-}
-
 export default function SubjectAccuracyChart({ data = [], className }) {
   const sorted = (Array.isArray(data) ? data : [])
     .filter((entry) => entry && entry.accuracy != null && entry.accuracy !== "" && Number.isFinite(Number(entry.accuracy)))
@@ -59,7 +53,7 @@ export default function SubjectAccuracyChart({ data = [], className }) {
                   value={accuracy}
                   max={100}
                   size="sm"
-                  variant={accuracyColor(accuracy)}
+                  variant="brand"
                   ariaLabel={`${subject}: ${accuracy}% accuracy`}
                 />
               </li>
@@ -72,7 +66,7 @@ export default function SubjectAccuracyChart({ data = [], className }) {
         </p>
       )}
       <p className="text-[11px] text-[var(--color-text-muted)]">
-        Accuracy bands: 80–100% strong, 50–79% developing, below 50% needs practice.
+        Percentages are calculated from your recorded answers for each subject.
       </p>
     </section>
   );
