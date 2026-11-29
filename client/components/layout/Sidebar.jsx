@@ -41,10 +41,10 @@ export default function Sidebar({
           href={href}
           aria-current={active ? "page" : undefined}
           aria-label={label}
-          title={isCollapsed ? label : undefined}
+          title={isDesktopNav && isCollapsed ? label : undefined}
           onClick={onNavigate}
           className={cn(
-            "group flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 xl:hover:translate-x-0 dark:focus-visible:ring-offset-neutral-950",
+            "group relative flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 xl:hover:translate-x-0 dark:focus-visible:ring-offset-neutral-950",
             isCollapsed ? "xl:justify-center xl:px-2.5" : "",
             active
               ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
@@ -53,6 +53,12 @@ export default function Sidebar({
         >
           <Icon className="h-5 w-5 shrink-0" />
           <span className={cn("min-w-0 truncate", isCollapsed && "xl:hidden")}>{label}</span>
+          {active && isCollapsed && (
+            <span
+              aria-hidden="true"
+              className="absolute right-1.5 top-1/2 hidden h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[var(--color-brand)] xl:block"
+            />
+          )}
         </Link>
       </li>
     );
