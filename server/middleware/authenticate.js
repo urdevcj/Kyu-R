@@ -1,6 +1,6 @@
 import { getAuth } from 'firebase-admin/auth';
 import app from '../config/firebase.js';
-import { isDeviceSessionActive } from '../services/deviceSession.service.js';
+import { isDeviceSessionActive } from '../repositories/deviceSession.repository.js';
 
 const auth = getAuth(app);
 
