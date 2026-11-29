@@ -76,7 +76,7 @@ export default function AdminOverviewPage() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{item.label}</span>
-                <span className="mt-1 block text-xs leading-5 text-[var(--color-text-muted)]">{item.description}</span>
+                <span className="mt-1 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{item.description}</span>
               </span>
               <span aria-hidden="true" className="mt-0.5 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-0.5">→</span>
             </Link>
