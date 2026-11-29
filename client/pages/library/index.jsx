@@ -69,12 +69,12 @@ export default function LibraryPage() {
   return (
     <div className="mx-auto w-full max-w-[1440px] space-y-7 sm:space-y-8">
       <header className="relative overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] px-5 py-6 sm:px-7 sm:py-8 lg:px-9">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full bg-brand/10 blur-3xl sm:h-72 sm:w-72" />
-        <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-1/4 h-24 w-24 rounded-full bg-brand/5 blur-2xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full bg-fuchsia-400/15 blur-3xl sm:h-72 sm:w-72" />
+        <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-1/4 h-24 w-24 rounded-full bg-violet-400/10 blur-2xl" />
 
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 max-w-2xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-brand/15 bg-brand/5 px-3 py-1 text-xs font-semibold text-brand">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-fuchsia-200/70 bg-gradient-to-r from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 px-3 py-1 text-xs font-semibold text-fuchsia-700 dark:border-fuchsia-900/50 dark:text-fuchsia-300">
               {SPARKLE_ICON}
               <span>THE COMMUNITY LIBRARY</span>
             </div>
@@ -88,7 +88,7 @@ export default function LibraryPage() {
 
           <Link
             href="/create"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2"
           >
             <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="h-4 w-4">
               <path fillRule="evenodd" d="M10 3a.75.75 0 0 1 .75.75v5.5h5.5a.75.75 0 0 1 0 1.5h-5.5v5.5a.75.75 0 0 1-1.5 0v-5.5h-5.5a.75.75 0 0 1 0-1.5h5.5v-5.5A.75.75 0 0 1 10 3Z" clipRule="evenodd" />
@@ -98,7 +98,7 @@ export default function LibraryPage() {
         </div>
       </header>
 
-      <section aria-label="Search and filter quizzes" className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-sm sm:p-5">
+      <section aria-label="Search and filter quizzes" className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_8px_28px_rgb(20_20_40/0.04)] sm:p-5">
         <div className="mb-4">
           <h2 className="text-sm font-semibold text-[var(--color-text)]">Explore quizzes</h2>
           <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">Search by title or narrow the results with filters.</p>
@@ -145,7 +145,7 @@ export default function LibraryPage() {
               onClick={fetchNextPage}
               disabled={loading}
               aria-label={loadingMore ? "Loading more quizzes" : "Load more quizzes"}
-              className="inline-flex min-h-11 w-full max-w-xs items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-6 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-sm transition hover:border-brand/40 hover:bg-brand/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              className="inline-flex min-h-11 w-full max-w-xs items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-6 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-sm transition hover:border-fuchsia-300 hover:bg-fuchsia-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 dark:hover:border-fuchsia-900/60 dark:hover:bg-fuchsia-950/20 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {loadingMore ? "Loading…" : "Load more quizzes"}
             </button>
