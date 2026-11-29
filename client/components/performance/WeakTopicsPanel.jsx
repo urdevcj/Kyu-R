@@ -15,7 +15,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
 
   return (
     <section
-      aria-labelledby="weak-topics-heading"
+      aria-labelledby="weak-subjects-heading"
       className={cn(
         "flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--color-border)]",
         "bg-[var(--color-bg-subtle)] p-4 shadow-sm sm:p-5",
@@ -28,7 +28,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
         </span>
         <div className="min-w-0 flex-1">
           <h3 id="weak-topics-heading" className="text-sm font-bold text-[var(--color-text)]">
-            Topics to review
+            Subjects to review
           </h3>
           <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-muted)]">
             Lowest recorded subject accuracy, ordered from lowest to highest. Each subject has at least five recorded answers.
@@ -36,7 +36,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
         </div>
         {sorted.length > 0 && (
           <span className="shrink-0 rounded-full bg-warning/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-warning dark:bg-warning/15">
-            {sorted.length} {sorted.length === 1 ? "topic" : "topics"}
+            {sorted.length} {sorted.length === 1 ? "subject" : "subjects"}
           </span>
         )}
       </div>
@@ -50,7 +50,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
             const subject = topic.subjectName || topic.subject || "Unnamed subject";
 
             return (
-              <li key={topic.subjectId ?? topic.subjectName ?? topic.subject ?? `topic-${index}`} className="py-4 first:pt-0 last:pb-0">
+              <li key={topic.subjectId ?? topic.subjectName ?? topic.subject ?? `subject-${index}`} className="py-4 first:pt-0 last:pb-0">
                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <SubjectTag subject={subject} size="sm" />
