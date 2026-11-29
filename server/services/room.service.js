@@ -126,13 +126,6 @@ end
 return cjson.encode({ ok = true, lockToken = ARGV[3] })
 `;
 
-const RELEASE_RUSH_QUESTION_END_SCRIPT = `
-if redis.call('GET', KEYS[1]) == ARGV[1] then
-  return redis.call('DEL', KEYS[1])
-end
-return 0
-`;
-
 const FINISH_ROOM_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
@@ -861,15 +854,6 @@ export async function claimRushQuestionEnd(roomCode, questionIndex, expectedStar
     [String(questionIndex), String(expectedStartTime), lockToken, String(30_000)]
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
-}
-
-export async function releaseRushQuestionEnd(roomCode, lockToken) {
-  if (!lockToken) return 0;
-  return redis.eval(
-    RELEASE_RUSH_QUESTION_END_SCRIPT,
-    [`room:question-end-lock:${roomCode}`],
-    [lockToken]
-  );
 }
 
 export async function markRoomFinishing(roomCode) {
