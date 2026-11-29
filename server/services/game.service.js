@@ -1008,10 +1008,22 @@ export async function endGame(roomCode, io) {
 
   const room = completion.room;
   const lockToken = completion.lockToken;
+  const lockTtlMs = 10 * 60 * 1000;
+  let renewalInFlight = Promise.resolve();
+  const renewalTimer = setInterval(() => {
+    renewalInFlight = roomService.renewRoomFinalizationLock(roomCode, lockToken, lockTtlMs)
+      .then(renewed => {
+        if (Number(renewed) !== 1) {
+          logGameFailure('finalization_lock_renewal_lost', null, { roomCode });
+        }
+      })
+      .catch(error => {
+        logGameFailure('finalization_lock_renewal', error, { roomCode });
+      });
+  }, 60_000);
 
   // Every database write is keyed by the stable session ID and is safe to retry.
-  // The Redis lease prevents concurrent finalizers from emitting duplicate
-  // completion events or racing capacity and room cleanup.
+  // The Redis lease is renewed while persistence and cleanup are in progress.
   try {
     await retryWrite(async () => {
       await resultService.saveGameResults(roomCode, room);
@@ -1025,11 +1037,12 @@ export async function endGame(roomCode, io) {
     }, 30_000);
     throw error;
   } finally {
+    clearInterval(renewalTimer);
+    await renewalInFlight;
     try {
       await roomService.releaseRoomFinalizationLock(roomCode, lockToken);
     } catch (lockError) {
-      // The lease expires automatically if Redis is temporarily unavailable.
-      console.error(`[game-finalization] Could not release lock for ${roomCode}:`, lockError);
+      logGameFailure('finalization_lock_release', lockError, { roomCode });
     }
   }
 
