@@ -68,12 +68,19 @@ export default function AppShell({ children }) {
     document.body.style.overflow = "hidden";
 
     const getFocusableElements = () =>
-      sidebarRef.current?.querySelectorAll(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      ) ?? [];
+      Array.from(
+        sidebarRef.current?.querySelectorAll(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]'
+        ) ?? []
+      ).filter((element) => !element.hasAttribute("hidden") && element.getClientRects().length > 0);
 
     const firstFocusable = getFocusableElements()[0];
     firstFocusable?.focus();
+
+    const handleFocusIn = (event) => {
+      if (sidebarRef.current?.contains(event.target)) return;
+      getFocusableElements()[0]?.focus();
+    };
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -104,9 +111,11 @@ export default function AppShell({ children }) {
     };
 
     window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("focusin", handleFocusIn);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("focusin", handleFocusIn);
       if (!isDesktopNav) menuButtonRef.current?.focus();
     };
   }, [isMobileSidebarOpen, isDesktopNav, closeMobileSidebar]);
