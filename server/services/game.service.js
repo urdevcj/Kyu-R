@@ -171,9 +171,9 @@ export async function recoverActiveGames(io) {
   }
 }
 
-export async function startGame(roomCode, hostId, io) {
+export async function startGame(roomCode, hostId, socketId, io) {
   const startedAt = getStartTime();
-  const startResult = await roomService.startRoomGame(roomCode, hostId, startedAt);
+  const startResult = await roomService.startRoomGame(roomCode, hostId, startedAt, socketId);
 
   if (!startResult.ok) {
     if (startResult.reason === 'not_host') {
@@ -454,7 +454,7 @@ export async function endQuestion(roomCode, questionIndex, expectedStartTime, io
   }, 1400);
 }
 
-export async function submitAnswer(roomCode, userId, questionId, choiceId, io) {
+export async function submitAnswer(roomCode, userId, socketId, questionId, choiceId, io) {
   const room = await roomService.getRoomState(roomCode);
 
   if (room.mode !== 'rush') {
@@ -519,6 +519,7 @@ export async function submitAnswer(roomCode, userId, questionId, choiceId, io) {
     {
       expectedQuestionId: questionId,
       expectedStartTime: room.startTime,
+      expectedSocketId: socketId,
       rejectIfAnswered: true,
     }
   );
