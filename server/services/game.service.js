@@ -6,6 +6,7 @@ import { getStartTime, isExpired } from '../utils/timer.js';
 import { AppError }           from '../middleware/errorHandler.js';
 import { retryWrite }         from '../utils/retryWrite.js';
 import { randomUUID }          from 'node:crypto';
+import { RECONNECT_WINDOW_MS } from '../utils/constants.js';
 
 async function emitToRoomPlayer(roomCode, userId, event, payload, io) {
   const sockets = await io.in(roomCode).fetchSockets();
@@ -155,6 +156,73 @@ async function fetchAllSessionsByStatus(status) {
   return sessions;
 }
 
+async function recoverDisconnectedPlayer(roomCode, userId, expectedSocketId, disconnectToken, io) {
+  const room = await roomService.getRoomState(roomCode);
+  if (room.status !== 'in_progress' && room.status !== 'waiting') return;
+  const player = room.players?.[userId];
+  if (
+    !player ||
+    player.isConnected === true ||
+    player.isForfeited === true ||
+    player.disconnectToken !== disconnectToken ||
+    (expectedSocketId && player.socketId !== expectedSocketId)
+  ) return;
+
+  if (room.status === 'waiting') {
+    if (userId === room.hostId) {
+      const closed = await roomService.closeRoom(roomCode, userId, [], expectedSocketId, true);
+      if (closed?.ok !== false) io.to(roomCode).emit('room:closed', {
+        message: 'The room was closed because its host did not reconnect.',
+      });
+    } else {
+      const removal = await roomService.removeRoomPlayer(roomCode, userId, expectedSocketId, '', '', true);
+      if (removal.ok) io.to(roomCode).emit('room:player_left', { userId });
+    }
+    return;
+  }
+
+  if (userId === room.hostId) {
+    const transfer = await roomService.transferRoomHost(roomCode, userId, expectedSocketId, true);
+    if (!transfer.ok) {
+      if (transfer.reason === 'no_connected_players') {
+        const forfeiture = await roomService.forfeitRoomPlayer(roomCode, userId, expectedSocketId, true);
+        if (forfeiture.ok) {
+          await roomService.closeRoom(roomCode, userId, []);
+          io.to(roomCode).emit('room:closed', {
+            message: 'The game was closed because no connected players remained.',
+          });
+        }
+      }
+      return;
+    }
+
+    const forfeiture = await roomService.forfeitRoomPlayer(roomCode, userId, expectedSocketId, true);
+    if (forfeiture.ok) {
+      io.to(roomCode).emit('room:player_left', { userId, forfeited: true });
+      io.to(roomCode).emit('room:host_changed', { newHostId: transfer.newHostId });
+    }
+    return;
+  }
+
+  const forfeiture = await roomService.forfeitRoomPlayer(roomCode, userId, expectedSocketId, true);
+  if (forfeiture.ok) {
+    io.to(roomCode).emit('room:player_left', { userId, forfeited: true });
+  }
+}
+
+function scheduleDisconnectedPlayerRecovery(roomCode, userId, player, io) {
+  if (!player.disconnectToken) return false;
+  const disconnectedAt = Number(player.disconnectedAt);
+  if (!Number.isFinite(disconnectedAt)) return false;
+  const remaining = Math.max(0, disconnectedAt + RECONNECT_WINDOW_MS - Date.now());
+  const taskKey = `disconnect:${roomCode}:${userId}:${player.disconnectToken}`;
+
+  scheduleOwnedRecoveryTimer(taskKey, remaining, () =>
+    recoverDisconnectedPlayer(roomCode, userId, player.socketId ?? '', player.disconnectToken, io),
+  { roomCode, userId, operation: 'disconnect_recovery' });
+  return remaining > 0;
+}
+
 export async function recoverActiveGames(io) {
   const [activeSessions, waitingSessions, finishingSessions, completedSessions] = await Promise.all([
     fetchAllSessionsByStatus('in_progress'),
@@ -199,7 +267,9 @@ export async function recoverActiveGames(io) {
 
     if (room.status === 'waiting') {
       const hostPlayer = room.players?.[room.hostId];
-      if (!hostPlayer || hostPlayer.isConnected !== true) {
+      const hostInGrace = hostPlayer && hostPlayer.isConnected !== true &&
+        scheduleDisconnectedPlayerRecovery(roomCode, room.hostId, hostPlayer, io);
+      if ((!hostPlayer || hostPlayer.isConnected !== true) && !hostInGrace) {
         try {
           const closed = await roomService.closeRoom(
             roomCode,
@@ -313,6 +383,7 @@ export async function recoverActiveGames(io) {
 
       for (const [userId, player] of Object.entries(room.players ?? {})) {
         if (userId === room.hostId || player.isConnected === true || player.isForfeited === true || player.leftAt != null) continue;
+        if (scheduleDisconnectedPlayerRecovery(roomCode, userId, player, io)) continue;
         try {
           const forfeiture = await roomService.forfeitRoomPlayer(
             roomCode,
