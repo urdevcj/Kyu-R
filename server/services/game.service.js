@@ -159,7 +159,7 @@ export async function recoverActiveGames(io) {
         Number(room.startTime) + Number(room.durationMs) - Date.now()
       );
       setTimeout(() => {
-        endQuestion(roomCode, questionIndex, io).catch(error => {
+        endQuestion(roomCode, questionIndex, room.startTime, io).catch(error => {
           console.error(`[game-recovery] Rush timer failed for ${roomCode}:`, error);
         });
       }, remaining);
@@ -416,14 +416,20 @@ export async function startQuestion(roomCode, questionIndex, io) {
     duration: durationMs / 1000,
   });
 
-  setTimeout(() => endQuestion(roomCode, questionIndex, io), durationMs);
+  setTimeout(() => endQuestion(roomCode, questionIndex, startTime, io), durationMs);
 }
 
-export async function endQuestion(roomCode, questionIndex, io) {
+export async function endQuestion(roomCode, questionIndex, expectedStartTime, io) {
   const room = await roomService.getRoomState(roomCode);
 
-  // Guard against stale timers and finalization races.
-  if (room.status !== 'in_progress' || room.currentIndex !== questionIndex) return;
+  // The question index alone is insufficient: a duplicate activation can
+  // reuse the same index with a newer timer. Only the timer that activated
+  // this exact question instance may end it.
+  if (
+    room.status !== 'in_progress' ||
+    room.currentIndex !== questionIndex ||
+    Number(room.startTime) !== Number(expectedStartTime)
+  ) return;
 
   const questionId = room.questionIds[questionIndex];
 
