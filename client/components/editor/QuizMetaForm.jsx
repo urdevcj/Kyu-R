@@ -13,7 +13,7 @@ function FieldLabel({ children, required = false }) {
           <span className="sr-only"> (required)</span>
         </span>
       ) : (
-        <span className="text-[11px] font-normal text-neutral-400 dark:text-neutral-500">
+        <span className="text-[0.6875rem] font-normal text-neutral-400 dark:text-neutral-500">
           Optional
         </span>
       )}
@@ -53,7 +53,7 @@ export default function QuizMetaForm({
         <p className="text-xs leading-5 text-neutral-500 dark:text-neutral-400">
           Add the information learners will use to identify and understand your quiz.
         </p>
-        <p className="text-[11px] text-neutral-400 dark:text-neutral-500">
+        <p className="text-[0.6875rem] text-neutral-400 dark:text-neutral-500">
           Fields marked <span className="font-semibold text-violet-600 dark:text-violet-400">*</span> are required.
         </p>
       </div>
