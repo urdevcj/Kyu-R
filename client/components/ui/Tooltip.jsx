@@ -15,28 +15,28 @@ const PLACEMENT = {
       top: trigger.top - tooltip.height - 8,
       left: trigger.left + trigger.width / 2 - tooltip.width / 2,
     }),
-    arrow: "bottom-[-4px] left-1/2 -translate-x-1/2 border-t-neutral-800 dark:border-t-neutral-100 border-l-transparent border-r-transparent border-b-transparent",
+    arrow: "bottom-[-4px] left-1/2 -translate-x-1/2 border-t-neutral-900 dark:border-t-neutral-100 border-l-transparent border-r-transparent border-b-transparent",
   },
   bottom: {
     getPosition: (trigger, tooltip) => ({
       top: trigger.bottom + 8,
       left: trigger.left + trigger.width / 2 - tooltip.width / 2,
     }),
-    arrow: "top-[-4px] left-1/2 -translate-x-1/2 border-b-neutral-800 dark:border-b-neutral-100 border-l-transparent border-r-transparent border-t-transparent",
+    arrow: "top-[-4px] left-1/2 -translate-x-1/2 border-b-neutral-900 dark:border-b-neutral-100 border-l-transparent border-r-transparent border-t-transparent",
   },
   left: {
     getPosition: (trigger, tooltip) => ({
       top: trigger.top + trigger.height / 2 - tooltip.height / 2,
       left: trigger.left - tooltip.width - 8,
     }),
-    arrow: "right-[-4px] top-1/2 -translate-y-1/2 border-l-neutral-800 dark:border-l-neutral-100 border-t-transparent border-b-transparent border-r-transparent",
+    arrow: "right-[-4px] top-1/2 -translate-y-1/2 border-l-neutral-900 dark:border-l-neutral-100 border-t-transparent border-b-transparent border-r-transparent",
   },
   right: {
     getPosition: (trigger, tooltip) => ({
       top: trigger.top + trigger.height / 2 - tooltip.height / 2,
       left: trigger.right + 8,
     }),
-    arrow: "left-[-4px] top-1/2 -translate-y-1/2 border-r-neutral-800 dark:border-r-neutral-100 border-t-transparent border-b-transparent border-l-transparent",
+    arrow: "left-[-4px] top-1/2 -translate-y-1/2 border-r-neutral-900 dark:border-r-neutral-100 border-t-transparent border-b-transparent border-l-transparent",
   },
 };
 
@@ -204,9 +204,9 @@ const Tooltip = ({
               zIndex: 9999,
             }}
             className={cn(
-              "pointer-events-auto rounded-lg px-2.5 py-1.5",
-              "bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-900",
-              "text-xs font-medium leading-snug shadow-md",
+              "pointer-events-auto rounded-xl border border-neutral-700/80 px-3 py-2",
+              "bg-neutral-900 text-white shadow-[0_12px_32px_-12px_rgba(15,23,42,0.55)] dark:border-neutral-200/80 dark:bg-neutral-100 dark:text-neutral-900",
+              "text-xs font-medium leading-snug",
               "animate-in fade-in zoom-in-95 duration-150"
             )}
           >
