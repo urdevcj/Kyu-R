@@ -42,7 +42,7 @@ const SEARCH_ICON = (
   <svg
     viewBox="0 0 20 20"
     fill="currentColor"
-    className="h-4 w-4 text-neutral-400 dark:text-neutral-500"
+    className="h-4 w-4 text-[var(--color-text-subtle)]"
     aria-hidden="true"
   >
     <path
@@ -76,14 +76,14 @@ function AllowlistRow({ entry, onRemove, removing, canManage }) {
 
       <div className="flex flex-1 flex-col gap-0.5 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-50">
+          <span className="truncate text-sm font-medium text-[var(--color-text)]">
             {entry.displayName ?? "Unknown"}
           </span>
           <Badge variant="success" style="subtle" size="sm">
             Allowlisted
           </Badge>
         </div>
-        <span className="truncate text-xs text-neutral-400 dark:text-neutral-500">
+        <span className="truncate text-xs text-[var(--color-text-subtle)]">
           Added {formatRelativeTime(entry.addedAt)}
         </span>
       </div>
@@ -199,11 +199,11 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
             autoComplete="off"
             spellCheck={false}
             className={cn(
-              "h-10 w-full rounded-xl border border-neutral-200 bg-white pl-9 pr-4 text-sm shadow-sm",
-              "text-neutral-900 placeholder:text-neutral-400",
-              "transition-colors focus:border-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20",
-              "dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50",
-              "dark:placeholder:text-neutral-500 dark:focus:border-fuchsia-400",
+              "h-10 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] pl-9 pr-4 text-sm shadow-sm",
+              "text-[var(--color-text)] placeholder:text-[var(--color-text-subtle)]",
+              "transition-colors focus:border-[var(--color-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/20",
+              "",
+              " ",
               "[&::-webkit-search-cancel-button]:hidden"
             )}
           />
@@ -223,7 +223,7 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
               return (
                 <div
                   key={user.id}
-                  className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-fuchsia-500/5 dark:hover:bg-fuchsia-400/5 dark:hover:bg-neutral-800"
+                  className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-[var(--color-bg-muted)] dark:hover:bg-neutral-800"
                 >
                   <Avatar
                     src={user.avatarUrl}
@@ -232,10 +232,10 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
                   />
 
                   <div className="flex flex-1 flex-col gap-0.5 min-w-0">
-                    <span className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-50">
+                    <span className="truncate text-sm font-medium text-[var(--color-text)]">
                       {user.displayName ?? "Unknown"}
                     </span>
-                    <span className="truncate text-xs text-neutral-400 dark:text-neutral-500">
+                    <span className="truncate text-xs text-[var(--color-text-subtle)]">
                       @{user.username ?? "unknown"}
                     </span>
                   </div>
@@ -263,12 +263,12 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
         )}
 
         {showEmpty && (
-          <p className="py-2 text-center text-sm text-neutral-400 dark:text-neutral-500">
+          <p className="py-2 text-center text-sm text-[var(--color-text-subtle)]">
             No users found for "{query}".
           </p>
         )}
 
-        <div className="flex justify-end border-t border-neutral-100 pt-3 dark:border-neutral-800">
+        <div className="flex justify-end border-t border-neutral-100 pt-3 ">
           <Button type="button" variant="secondary" size="sm" onClick={handleClose}>
             Done
           </Button>
@@ -318,17 +318,17 @@ export default function TestingAllowlistManager({
     <>
       <div
         className={cn(
-          "flex flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)]",
-          "dark:border-neutral-800",
+          "flex flex-col gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 sm:p-5",
+          "",
           className
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+            <span className="text-sm font-semibold text-[var(--color-text)]">
               Testing allowlist
             </span>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            <p className="text-xs text-[var(--color-text-muted)]">
               {canManage ? "Allowlisted users can access the platform during Final Defense mode." : "Only Developer accounts can manage the testing allowlist."}
             </p>
           </div>
@@ -357,7 +357,7 @@ export default function TestingAllowlistManager({
             size="sm"
           />
         ) : (
-          <div className="flex flex-col divide-y divide-neutral-100 dark:divide-neutral-800">
+          <div className="flex flex-col divide-y divide-[var(--color-border)]">
             {entries.map((entry) => (
               <AllowlistRow
                 key={entry.userId}
