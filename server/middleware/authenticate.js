@@ -7,7 +7,7 @@ const auth = getAuth(app);
 function getBearerToken(req) {
   const authHeader = req.get('authorization');
   const match = typeof authHeader === 'string'
-    ? authHeader.trim().match(/^Bearer\\s+(\\S+)$/i)
+    ? authHeader.trim().match(/^Bearer\s+(\S+)$/i)
     : null;
 
   return match?.[1] ?? null;
