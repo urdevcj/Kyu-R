@@ -10,9 +10,9 @@ const sizeStyles = {
 
 const colorStyles = {
   current:  "border-current border-t-transparent",
-  brand:    "border-fuchsia-500 border-t-violet-500",
+  brand:    "border-[var(--md-sys-color-primary)] border-t-transparent",
   white:    "border-white border-t-transparent",
-  neutral:  "border-neutral-400 border-t-transparent dark:border-neutral-600 dark:border-t-transparent",
+  neutral:  "border-[var(--md-sys-color-outline)] border-t-transparent",
 };
 
 const Spinner = ({
@@ -50,7 +50,7 @@ export const PageSpinner = ({ label = "Loading…" }) => (
   <div
     role="status"
     aria-label={label}
-    className="fixed inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm dark:bg-neutral-950/80"
+    className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--md-sys-color-surface)]/80 backdrop-blur-sm"
   >
     <Spinner size="xl" color="brand" label={label} />
   </div>
