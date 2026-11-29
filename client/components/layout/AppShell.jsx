@@ -70,11 +70,11 @@ export default function AppShell({ children }) {
     const getFocusableElements = () =>
       Array.from(
         sidebarRef.current?.querySelectorAll(
-          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]'
+          'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([type="hidden"]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"])'
         ) ?? []
       ).filter((element) => !element.hasAttribute("hidden") && element.getClientRects().length > 0);
 
-    const firstFocusable = getFocusableElements()[0];
+    const firstFocusable = sidebarRef.current?.querySelector("button:not([disabled])") ?? getFocusableElements()[0];
     firstFocusable?.focus();
 
     const handleFocusIn = (event) => {
