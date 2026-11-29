@@ -207,9 +207,9 @@ export default function Selection({
         <>
           <button type="button" aria-label="Close selection panel" tabIndex={-1} onClick={close} className="fixed inset-0 z-40 bg-black/35 sm:hidden" />
           <div className={cn(
-            "fixed inset-x-0 bottom-0 z-50 flex max-h-[82dvh] flex-col rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] p-4 text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)]",
+            "fixed inset-x-0 bottom-0 z-50 flex max-h-[min(82dvh,42rem)] flex-col rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-4 text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)]",
             "kyu-selection-panel",
-            "sm:absolute sm:inset-x-0 sm:bottom-auto sm:top-full sm:mt-2 sm:max-h-80 sm:rounded-[var(--md-sys-shape-corner-large)] sm:p-2 sm:shadow-[var(--md-sys-elevation-level2)]"
+            "sm:absolute sm:inset-x-0 sm:bottom-auto sm:top-full sm:mt-2 sm:max-h-[min(24rem,60vh)] sm:rounded-[var(--md-sys-shape-corner-large)] sm:p-2 sm:shadow-[var(--md-sys-elevation-level2)]"
           )}>
             <div className="mb-3 flex items-center justify-between gap-3 sm:hidden">
               <span className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{label ?? "Choose an option"}</span>
@@ -271,7 +271,7 @@ export default function Selection({
                     }}
                     className={cn(
                       "flex min-h-11 w-full items-center justify-between gap-3 rounded-[var(--md-sys-shape-corner-medium)] px-3 py-2 text-left text-sm transition-colors duration-[var(--md-sys-motion-duration-short3)]",
-                      selected ? "bg-[var(--md-sys-color-secondary-container)] font-medium text-[var(--md-sys-color-on-secondary-container)]" : "text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08]",
+                      selected ? "bg-[var(--md-sys-color-secondary-container)] font-semibold text-[var(--md-sys-color-on-secondary-container)]" : "text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08]",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-inset",
                       option.disabled && "cursor-not-allowed opacity-40"
                     )}
