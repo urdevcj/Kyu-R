@@ -23,6 +23,13 @@ BEGIN
     RAISE EXCEPTION 'Transfer ownership or delete all quizzes before deleting this account.';
   END IF;
 
+  IF EXISTS (
+    SELECT 1 FROM public.user_roles
+    WHERE user_id = p_user_id AND role = 'Developer'
+  ) THEN
+    RAISE EXCEPTION 'Remove the Developer role before deleting this account.';
+  END IF;
+
   DELETE FROM public.quiz_collaborators WHERE user_id = p_user_id;
   DELETE FROM public.saved_quizzes WHERE user_id = p_user_id;
   DELETE FROM public.testing_allowlist WHERE user_id = p_user_id;
