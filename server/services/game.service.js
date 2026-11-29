@@ -731,10 +731,13 @@ export async function submitAnswer(roomCode, userId, socketId, questionId, choic
 export async function endGame(roomCode, io) {
   const completion = await roomService.markRoomFinishing(roomCode);
   if (!completion.ok) {
-    if (completion.reason === 'finalization_in_progress') {
+    if (
+      completion.reason === 'finalization_in_progress' ||
+      completion.reason === 'transition_in_progress'
+    ) {
       setTimeout(() => {
         endGame(roomCode, io).catch(() => {});
-      }, 30_000);
+      }, 31_000);
     }
     return;
   }
