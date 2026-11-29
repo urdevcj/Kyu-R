@@ -5,6 +5,12 @@ import * as gameService from '../../services/game.service.js';
 import { submitAnswerSchema } from '../../validators/answer.schema.js';
 import { isExpired } from '../../utils/timer.js';
 
+async function emitToActiveRoomSocket(io, roomCode, userId, event, payload) {
+  const sockets = await io.in(roomCode).fetchSockets();
+  const activeSocket = sockets.find(candidate => candidate.userId === userId);
+  activeSocket?.emit(event, payload);
+}
+
 function rejectAnswer(socket, data, message, retryable = false) {
   socket.emit('game:answer_rejected', {
     questionId: typeof data?.questionId === 'string' ? data.questionId : null,
@@ -148,13 +154,25 @@ export function normalModeHandler(socket, io) {
           setTimeout(() => gameService.endGame(roomCode, io).catch(() => {}), 1400);
         } else {
           setTimeout(() => {
-            socket.emit('normal:player_finished', { waitingForOthers: true });
+            emitToActiveRoomSocket(
+              io,
+              roomCode,
+              socket.userId,
+              'normal:player_finished',
+              { waitingForOthers: true }
+            ).catch(() => {});
           }, 1400);
         }
       } else {
         setTimeout(() => {
           gameService.sendNormalQuestion(roomCode, socket.userId, nextIndex, io).catch(() => {
-            socket.emit('room:error', { message: 'Unable to load your next question.' });
+            emitToActiveRoomSocket(
+              io,
+              roomCode,
+              socket.userId,
+              'room:error',
+              { message: 'Unable to load your next question.' }
+            ).catch(() => {});
           });
         }, 1400);
       }
