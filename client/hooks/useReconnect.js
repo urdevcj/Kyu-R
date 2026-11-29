@@ -7,7 +7,13 @@ import { getRoomState } from "../services/room.service";
 
 export function useReconnect(roomId) {
   const { subscribe, send } = useSocket();
-  const { startQuestion, clearCurrentQuestion, setMyScore, setWaitingForOthers } = useGameStore();
+  const {
+    startQuestion,
+    clearCurrentQuestion,
+    setMyScore,
+    setWaitingForOthers,
+    setAnswerFeedback,
+  } = useGameStore();
   const { setPlayers, markPlayerReconnected } = useRoomStore();
   const { setRankings, updateMyRank } = useLeaderboardStore();
   const { user } = useAuthStore();
@@ -42,6 +48,9 @@ export function useReconnect(roomId) {
           question,
           myAnswer,
           hasAnswered,
+          resultQuestionId,
+          resultAnswer,
+          myAnswerResult,
           questionIndex,
           totalQuestions,
           startTime,
@@ -68,6 +77,20 @@ export function useReconnect(roomId) {
           clearCurrentQuestion();
         }
 
+        if (myAnswerResult && resultQuestionId) {
+          setAnswerFeedback({
+            questionId: resultQuestionId,
+            result: myAnswerResult.timedOut
+              ? "timeout"
+              : myAnswerResult.isCorrect
+                ? "correct"
+                : "incorrect",
+            pointsEarned: myAnswerResult.points ?? 0,
+          });
+        } else if (question && hasAnswered && myAnswer) {
+          setAnswerFeedback(null);
+        }
+
         setMyScore(myScore ?? 0);
         setRankings(rankings ?? []);
         updateMyRank(rankings ?? [], user?.uid);
@@ -79,7 +102,7 @@ export function useReconnect(roomId) {
     ];
 
     return () => cleanups.forEach((cleanup) => cleanup());
-  }, [roomId, user?.uid, subscribe, startQuestion, clearCurrentQuestion, setMyScore, setRankings, updateMyRank, setPlayers, markPlayerReconnected, setWaitingForOthers, toast]);
+  }, [roomId, user?.uid, subscribe, startQuestion, clearCurrentQuestion, setMyScore, setAnswerFeedback, setRankings, updateMyRank, setPlayers, markPlayerReconnected, setWaitingForOthers, toast]);
 
 
 
