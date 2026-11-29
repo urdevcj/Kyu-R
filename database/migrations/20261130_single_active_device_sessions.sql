@@ -168,4 +168,71 @@ GRANT EXECUTE ON FUNCTION public.claim_device_session(TEXT, TEXT) TO service_rol
 GRANT EXECUTE ON FUNCTION public.respond_device_session_request(TEXT, TEXT, UUID, BOOLEAN) TO service_role;
 GRANT EXECUTE ON FUNCTION public.is_device_session_active(TEXT, TEXT) TO service_role;
 
+
+CREATE OR REPLACE FUNCTION public.release_device_session(
+  p_user_id TEXT,
+  p_device_id TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $
+DECLARE
+  pending_request public.device_session_login_requests%ROWTYPE;
+  current_device_id TEXT;
+BEGIN
+  PERFORM 1 FROM public.users WHERE id = p_user_id FOR UPDATE;
+
+  SELECT device_id INTO current_device_id
+  FROM public.active_device_sessions
+  WHERE user_id = p_user_id
+  FOR UPDATE;
+
+  IF current_device_id IS DISTINCT FROM p_device_id THEN
+    RETURN jsonb_build_object('status', 'not_owner');
+  END IF;
+
+  SELECT * INTO pending_request
+  FROM public.device_session_login_requests
+  WHERE user_id = p_user_id
+    AND active_device_id = p_device_id
+    AND status = 'pending'
+    AND expires_at > NOW()
+  ORDER BY created_at DESC
+  LIMIT 1
+  FOR UPDATE;
+
+  IF FOUND THEN
+    UPDATE public.active_device_sessions
+    SET device_id = pending_request.requesting_device_id,
+        last_seen_at = NOW()
+    WHERE user_id = p_user_id;
+
+    UPDATE public.device_session_login_requests
+    SET status = 'approved'
+    WHERE id = pending_request.id;
+
+    RETURN jsonb_build_object(
+      'status', 'transferred',
+      'requesting_device_id', pending_request.requesting_device_id
+    );
+  END IF;
+
+  UPDATE public.device_session_login_requests
+  SET status = 'expired'
+  WHERE user_id = p_user_id
+    AND active_device_id = p_device_id
+    AND status = 'pending';
+
+  DELETE FROM public.active_device_sessions
+  WHERE user_id = p_user_id AND device_id = p_device_id;
+
+  RETURN jsonb_build_object('status', 'released');
+END;
+$;
+
+REVOKE ALL ON FUNCTION public.release_device_session(TEXT, TEXT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.release_device_session(TEXT, TEXT) TO service_role;
+
 NOTIFY pgrst, 'reload schema';
