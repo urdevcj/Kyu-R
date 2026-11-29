@@ -37,8 +37,8 @@ export default function LeaderboardRow({
     <div
       aria-label={`Rank ${rank}: ${displayName ?? "Unknown"}, ${score} points`}
       className={cn(
-        "flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors",
-        isCurrentUser && "bg-brand/5 dark:bg-brand/10",
+        "flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 transition-all duration-200",
+        isCurrentUser && "border-fuchsia-200/70 bg-gradient-to-r from-pink-500/[0.07] via-fuchsia-500/[0.05] to-violet-500/[0.07] dark:border-fuchsia-400/20 dark:from-pink-400/[0.08] dark:via-fuchsia-400/[0.06] dark:to-violet-400/[0.08]",
         !isConnected && "opacity-50",
         className
       )}
@@ -72,7 +72,7 @@ export default function LeaderboardRow({
         className={cn(
           "flex-1 truncate text-xs font-medium",
           isCurrentUser
-            ? "text-brand dark:text-brand/90"
+            ? "text-fuchsia-700 dark:text-fuchsia-300"
             : "text-neutral-700 dark:text-neutral-300",
           !isConnected && "line-through"
         )}
