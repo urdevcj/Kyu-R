@@ -4,17 +4,17 @@ import { cn } from "@/utils/cn";
 const sizeStyles = {
   sm: {
     number:  "text-4xl font-bold tabular-nums leading-none",
-    label:   "text-xs font-medium text-neutral-500 dark:text-neutral-400",
+    label:   "text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]",
     wrapper: "gap-1",
   },
   md: {
     number:  "text-7xl font-bold tabular-nums leading-none",
-    label:   "text-sm font-medium text-neutral-500 dark:text-neutral-400",
+    label:   "text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]",
     wrapper: "gap-2",
   },
   lg: {
     number:  "text-9xl font-bold tabular-nums leading-none",
-    label:   "text-sm font-medium text-neutral-500 dark:text-neutral-400",
+    label:   "text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]",
     wrapper: "gap-3",
   },
 };
@@ -22,16 +22,16 @@ const sizeStyles = {
 // Each stage maps a remaining-count threshold to a color and scale pulse.
 const stageStyles = {
   waiting: {
-    number: "text-neutral-300 dark:text-neutral-600",
+    number: "text-[var(--md-sys-color-outline)]",
     ring:   "",
   },
   ready: {
-    number: "text-neutral-800 dark:text-neutral-100",
+    number: "text-[var(--md-sys-color-on-surface)]",
     ring:   "",
   },
   go: {
     number: "text-brand",
-    ring:   "ring-4 ring-brand/30",
+    ring:   "ring-4 ring-[var(--md-sys-color-primary)]/30",
   },
 };
 

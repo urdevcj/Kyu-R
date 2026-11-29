@@ -2,6 +2,15 @@ import { randomUUID } from 'node:crypto';
 import * as roomService from '../../services/room.service.js';
 import * as roleRepository from '../../repositories/role.repository.js';
 import { RECONNECT_WINDOW_MS } from '../../utils/constants.js';
+import * as gameService from '../../services/game.service.js';
+
+async function finalizeNormalRoomIfComplete(roomCode, room, io) {
+  if (room?.mode !== 'normal') return;
+  const players = Object.values(room.players ?? {});
+  if (players.length && players.every(player => player.finishedAt != null)) {
+    await gameService.endGame(roomCode, io);
+  }
+}
 
 export async function disconnectHandler(socket, io) {
   try {
@@ -17,7 +26,7 @@ export async function disconnectHandler(socket, io) {
     const disconnectUpdate = await roomService.updateRoomPlayer(
       roomCode,
       socket.userId,
-      { isConnected: false, disconnectToken },
+      { isConnected: false, disconnectToken, disconnectedAt: Date.now() },
       { expectedSocketId: socket.id }
     );
     if (!disconnectUpdate.ok) return;
@@ -74,6 +83,7 @@ export async function disconnectHandler(socket, io) {
 
           const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id, true);
           if (!forfeiture.ok) return;
+          await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
 
           if (transfer.ok) {
             io.to(roomCode).emit('room:host_changed', { newHostId: transfer.newHostId });
@@ -94,6 +104,7 @@ export async function disconnectHandler(socket, io) {
 
         const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id);
         if (!forfeiture.ok) return;
+        await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
 
         socket.to(roomCode).emit('room:player_left', {
           userId: socket.userId,

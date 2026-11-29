@@ -5,6 +5,152 @@ import * as resultService     from './result.service.js';
 import { getStartTime, isExpired } from '../utils/timer.js';
 import { AppError }           from '../middleware/errorHandler.js';
 import { retryWrite }         from '../utils/retryWrite.js';
+import { randomUUID }          from 'node:crypto';
+import { RECONNECT_WINDOW_MS } from '../utils/constants.js';
+
+async function emitToRoomPlayer(roomCode, userId, event, payload, io) {
+  const sockets = await io.in(roomCode).fetchSockets();
+  const activeSocket = sockets.find(candidate => candidate.userId === userId);
+  activeSocket?.emit(event, payload);
+}
+
+function logGameFailure(operation, error, metadata = {}) {
+  console.error('[game-operation]', {
+    operation,
+    ...metadata,
+    errorName: error?.name ?? 'Error',
+    errorCode: error?.code ?? null,
+  });
+}
+
+function scheduleOwnedRecoveryTimer(taskKey, delay, callback, metadata = {}) {
+  const lockToken = randomUUID();
+  const leaseMs = Math.max(30_000, delay + 30_000);
+
+  const schedule = async (isFallback = false) => {
+    let claimResult;
+    try {
+      claimResult = await roomService.claimRecoveryTimer(taskKey, lockToken, leaseMs);
+    } catch (error) {
+      logGameFailure('recovery_timer_claim', error, metadata);
+      if (!isFallback) setTimeout(() => schedule(true), 5000);
+      return;
+    }
+
+    if (claimResult === -1) return;
+    if (claimResult !== 1) {
+      if (!isFallback) {
+        setTimeout(() => schedule(true), leaseMs + 1000);
+      }
+      return;
+    }
+
+    setTimeout(async () => {
+      let completed = false;
+      try {
+        await callback();
+        completed = true;
+      } catch (error) {
+        logGameFailure('recovery_timer_callback', error, metadata);
+      } finally {
+        try {
+          if (completed) {
+            await roomService.completeRecoveryTimer(taskKey, lockToken);
+          } else {
+            await roomService.releaseRecoveryTimer(taskKey, lockToken);
+          }
+        } catch (error) {
+          logGameFailure('recovery_timer_release', error, metadata);
+        }
+      }
+    }, isFallback ? 0 : delay);
+  };
+
+  schedule().catch(error => {
+    logGameFailure('recovery_timer_schedule', error, metadata);
+  });
+}
+
+export function scheduleNormalQuestionStart(roomCode, userId, questionIndex, io, attempt = 0) {
+  const delays = [1000, 3000, 7000];
+  const delay = delays[attempt];
+  if (delay == null) {
+    logGameFailure('normal_next_question_retries_exhausted', null, {
+      roomCode,
+      userId,
+      questionIndex,
+      attempts: delays.length,
+    });
+    io.in(roomCode).fetchSockets().then(sockets => {
+      const playerSocket = sockets.find(candidate => candidate.userId === userId);
+      playerSocket?.emit('room:error', {
+        message: 'Your next question is taking longer than expected. We are still trying to resume the session.',
+      });
+    }).catch(error => {
+      logGameFailure('normal_retry_failure_notification', error, {
+        roomCode,
+        userId,
+        questionIndex,
+      });
+    });
+    setTimeout(() => {
+      sendNormalQuestion(roomCode, userId, questionIndex, io).catch(error => {
+        logGameFailure('normal_next_question_recovery_retry', error, {
+          roomCode,
+          userId,
+          questionIndex,
+        });
+        scheduleNormalQuestionStart(roomCode, userId, questionIndex, io);
+      });
+    }, 30_000);
+    return;
+  }
+
+  setTimeout(() => {
+    sendNormalQuestion(roomCode, userId, questionIndex, io).catch(error => {
+      logGameFailure('normal_next_question_start', error, {
+        roomCode,
+        userId,
+        questionIndex,
+        attempt: attempt + 1,
+      });
+      scheduleNormalQuestionStart(roomCode, userId, questionIndex, io, attempt + 1);
+    });
+  }, delay);
+}
+
+function scheduleRushQuestionStart(roomCode, questionIndex, io, attempt = 0) {
+  const delays = [1000, 3000, 7000];
+  const delay = delays[attempt];
+  if (delay == null) {
+    logGameFailure('rush_next_question_retries_exhausted', null, {
+      roomCode,
+      questionIndex,
+      attempts: delays.length,
+    });
+    io.to(roomCode).emit('game:error', {
+      message: 'The next question is taking longer than expected. The server is still trying to resume the session.',
+    });
+    setTimeout(() => {
+      startQuestion(roomCode, questionIndex, io).catch(error => {
+        logGameFailure('rush_next_question_recovery_retry', error, { roomCode, questionIndex });
+        scheduleRushQuestionStart(roomCode, questionIndex, io);
+      });
+    }, 30_000);
+    return;
+  }
+
+  setTimeout(() => {
+    startQuestion(roomCode, questionIndex, io).catch(error => {
+      logGameFailure('rush_next_question_start', error, {
+        roomCode,
+        questionIndex,
+        attempt: attempt + 1,
+      });
+      scheduleRushQuestionStart(roomCode, questionIndex, io, attempt + 1);
+    });
+  }, delay);
+}
 
 async function fetchAllSessionsByStatus(status) {
   const pageSize = 1000;
@@ -33,15 +179,104 @@ async function fetchAllSessionsByStatus(status) {
   return sessions;
 }
 
+async function finalizeNormalRoomIfComplete(roomCode, room, io) {
+  if (room?.mode !== 'normal') return false;
+  const players = Object.values(room.players ?? {});
+  if (!players.length || !players.every(player => player.finishedAt != null)) return false;
+  await endGame(roomCode, io);
+  return true;
+}
+
+async function recoverDisconnectedPlayer(roomCode, userId, expectedSocketId, disconnectToken, io) {
+  const room = await roomService.getRoomState(roomCode);
+  if (room.status !== 'in_progress' && room.status !== 'waiting') return;
+  const player = room.players?.[userId];
+  if (
+    !player ||
+    player.isConnected === true ||
+    player.isForfeited === true ||
+    player.disconnectToken !== disconnectToken ||
+    (expectedSocketId && player.socketId !== expectedSocketId)
+  ) return;
+
+  if (room.status === 'waiting') {
+    if (userId === room.hostId) {
+      const closed = await roomService.closeRoom(roomCode, userId, [], expectedSocketId, true);
+      if (closed?.ok !== false) io.to(roomCode).emit('room:closed', {
+        message: 'The room was closed because its host did not reconnect.',
+      });
+    } else {
+      const removal = await roomService.removeRoomPlayer(roomCode, userId, expectedSocketId, '', '', true);
+      if (removal.ok) io.to(roomCode).emit('room:player_left', { userId });
+    }
+    return;
+  }
+
+  if (userId === room.hostId) {
+    const transfer = await roomService.transferRoomHost(roomCode, userId, expectedSocketId, true);
+    if (!transfer.ok) {
+      if (transfer.reason === 'no_connected_players') {
+        const forfeiture = await roomService.forfeitRoomPlayer(roomCode, userId, expectedSocketId, true);
+        if (forfeiture.ok) {
+          const finalized = await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
+          if (!finalized) {
+            await roomService.closeRoom(roomCode, userId, []);
+            io.to(roomCode).emit('room:closed', {
+              message: 'The game was closed because no connected players remained.',
+            });
+          }
+        }
+      }
+      return;
+    }
+
+    const forfeiture = await roomService.forfeitRoomPlayer(roomCode, userId, expectedSocketId, true);
+    if (forfeiture.ok) {
+      await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
+      io.to(roomCode).emit('room:player_left', { userId, forfeited: true });
+      io.to(roomCode).emit('room:host_changed', { newHostId: transfer.newHostId });
+    }
+    return;
+  }
+
+  const forfeiture = await roomService.forfeitRoomPlayer(roomCode, userId, expectedSocketId, true);
+  if (forfeiture.ok) {
+    await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
+    io.to(roomCode).emit('room:player_left', { userId, forfeited: true });
+  }
+}
+
+async function scheduleDisconnectedPlayerRecovery(roomCode, userId, player, io) {
+  if (!player.disconnectToken) return false;
+  let disconnectedAt = Number(player.disconnectedAt);
+  if (!Number.isFinite(disconnectedAt)) {
+    disconnectedAt = Date.now();
+    await roomService.updateRoomPlayer(roomCode, userId, {
+      disconnectedAt,
+    }).catch(error => {
+      logGameFailure('disconnect_timestamp_recovery', error, { roomCode, userId });
+    });
+  }
+
+  const remaining = Math.max(0, disconnectedAt + RECONNECT_WINDOW_MS - Date.now());
+  const taskKey = `disconnect:${roomCode}:${userId}:${player.disconnectToken}`;
+
+  scheduleOwnedRecoveryTimer(taskKey, remaining, () =>
+    recoverDisconnectedPlayer(roomCode, userId, player.socketId ?? '', player.disconnectToken, io),
+  { roomCode, userId, operation: 'disconnect_recovery' });
+  return true;
+}
+
 export async function recoverActiveGames(io) {
-  const [activeSessions, waitingSessions, completedSessions] = await Promise.all([
+  const [activeSessions, waitingSessions, finishingSessions, completedSessions] = await Promise.all([
     fetchAllSessionsByStatus('in_progress'),
     fetchAllSessionsByStatus('waiting'),
+    fetchAllSessionsByStatus('finishing'),
     fetchAllSessionsByStatus('completed'),
   ]);
 
   const sessionsByCode = new Map();
-  for (const session of [...activeSessions, ...waitingSessions, ...completedSessions]) {
+  for (const session of [...activeSessions, ...waitingSessions, ...finishingSessions, ...completedSessions]) {
     sessionsByCode.set(session.room_code, session);
   }
 
@@ -76,7 +311,9 @@ export async function recoverActiveGames(io) {
 
     if (room.status === 'waiting') {
       const hostPlayer = room.players?.[room.hostId];
-      if (!hostPlayer || hostPlayer.isConnected !== true) {
+      const hostInGrace = hostPlayer && hostPlayer.isConnected !== true &&
+        await scheduleDisconnectedPlayerRecovery(roomCode, room.hostId, hostPlayer, io);
+      if ((!hostPlayer || hostPlayer.isConnected !== true) && !hostInGrace) {
         try {
           const closed = await roomService.closeRoom(
             roomCode,
@@ -98,6 +335,7 @@ export async function recoverActiveGames(io) {
 
       for (const [userId, player] of Object.entries(room.players ?? {})) {
         if (userId === room.hostId || player.isConnected === true) continue;
+        if (await scheduleDisconnectedPlayerRecovery(roomCode, userId, player, io)) continue;
         try {
           const removal = await roomService.removeRoomPlayer(
             roomCode,
@@ -122,7 +360,9 @@ export async function recoverActiveGames(io) {
 
     if (room.status === 'in_progress') {
       const hostPlayer = room.players?.[room.hostId];
-      if (!hostPlayer || hostPlayer.isConnected !== true) {
+      const hostInGrace = hostPlayer && hostPlayer.isConnected !== true &&
+        await scheduleDisconnectedPlayerRecovery(roomCode, room.hostId, hostPlayer, io);
+      if ((!hostPlayer || hostPlayer.isConnected !== true) && !hostInGrace) {
         try {
           const transfer = await roomService.transferRoomHost(
             roomCode,
@@ -190,6 +430,7 @@ export async function recoverActiveGames(io) {
 
       for (const [userId, player] of Object.entries(room.players ?? {})) {
         if (userId === room.hostId || player.isConnected === true || player.isForfeited === true || player.leftAt != null) continue;
+        if (await scheduleDisconnectedPlayerRecovery(roomCode, userId, player, io)) continue;
         try {
           const forfeiture = await roomService.forfeitRoomPlayer(
             roomCode,
@@ -250,17 +491,14 @@ export async function recoverActiveGames(io) {
             0,
             Number(player.startTime) + Number(player.durationMs) - Date.now()
           );
-          setTimeout(() => {
-            expireNormalQuestion(
-              roomCode,
-              userId,
-              player.currentQuestionId,
-              player.startTime,
-              io
-            ).catch(error => {
-              console.error(`[game-recovery] Normal timer failed for ${roomCode}:`, error);
-            });
-          }, remaining);
+          const questionId = player.currentQuestionId;
+          const startTime = player.startTime;
+          scheduleOwnedRecoveryTimer(
+            `normal:${roomCode}:${userId}:${questionId}:${startTime}`,
+            remaining,
+            () => expireNormalQuestion(roomCode, userId, questionId, startTime, io),
+            { roomCode, userId, questionIndex: player.currentIndex ?? 0 }
+          );
           continue;
         }
 
@@ -281,7 +519,15 @@ export async function recoverActiveGames(io) {
           (player.answeredQuestions ?? []).length,
           questionIds.length
         );
-        await sendNormalQuestion(roomCode, userId, nextIndex, io);
+        sendNormalQuestion(roomCode, userId, nextIndex, io).catch(error => {
+          logGameFailure('normal_recovery_question_start', error, {
+            roomCode,
+            userId,
+            questionIndex: nextIndex,
+            attempt: 0,
+          });
+          scheduleNormalQuestionStart(roomCode, userId, nextIndex, io);
+        });
       }
       continue;
     }
@@ -299,14 +545,17 @@ export async function recoverActiveGames(io) {
         0,
         Number(room.startTime) + Number(room.durationMs) - Date.now()
       );
-      setTimeout(() => {
-        endQuestion(roomCode, questionIndex, room.startTime, io).catch(error => {
-          console.error(`[game-recovery] Rush timer failed for ${roomCode}:`, error);
-        });
-      }, remaining);
+      const startTime = room.startTime;
+      scheduleOwnedRecoveryTimer(
+        `rush:${roomCode}:${questionIndex}:${startTime}`,
+        remaining,
+        () => endQuestion(roomCode, questionIndex, startTime, io),
+        { roomCode, questionIndex }
+      );
     } else {
       startQuestion(roomCode, questionIndex, io).catch(error => {
-        console.error(`[game-recovery] Rush question failed for ${roomCode}:`, error);
+        logGameFailure('rush_recovery_question_start', error, { roomCode, questionIndex });
+        scheduleRushQuestionStart(roomCode, questionIndex, io);
       });
     }
   }
@@ -371,7 +620,12 @@ export async function startNormalMode(roomCode, io) {
 export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
   const room = await roomService.getRoomState(roomCode);
   const player = room.players[userId];
-  if (!player || player.isForfeited || room.status !== 'in_progress') return;
+  if (
+    !player ||
+    player.isForfeited ||
+    player.finishedAt != null ||
+    room.status !== 'in_progress'
+  ) return;
 
   const questionIds = player.questionIds ?? room.questionIds;
   if (questionIndex >= questionIds.length) {
@@ -380,6 +634,8 @@ export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
   }
 
   const questionId = questionIds[questionIndex];
+  if (player.answeredQuestions?.includes(questionId)) return;
+
   const { data: question, error } = await supabase
     .from('questions')
     .select('id, text, difficulty, timer_ms, answer_choices ( id, text, position )')
@@ -403,7 +659,11 @@ export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
     currentQuestionId: updatedPlayer.currentQuestionId,
     startTime: updatedPlayer.startTime,
     durationMs: updatedPlayer.durationMs,
-  }, { rejectIfForfeited: true });
+  }, {
+    rejectIfForfeited: true,
+    rejectIfQuestionActive: true,
+    rejectIfFinished: true,
+  });
   if (!questionUpdate.ok) return;
 
   const sockets = await io.in(roomCode).fetchSockets();
@@ -451,6 +711,15 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
     {
       incorrectCount: updatedPlayer.incorrectCount,
       answeredQuestions: updatedPlayer.answeredQuestions,
+      answerResults: {
+        ...(player.answerResults ?? {}),
+        [questionId]: {
+          isCorrect: false,
+          points: 0,
+          score: player.score ?? 0,
+          timedOut: true,
+        },
+      },
       currentQuestionId: null,
       finishedAt: updatedPlayer.finishedAt,
     },
@@ -458,6 +727,8 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
       expectedQuestionId: questionId,
       expectedStartTime: startTime,
       rejectIfAnswered: true,
+      rejectIfForfeited: true,
+      rejectIfFinished: true,
     }
   );
 
@@ -480,13 +751,27 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
       setTimeout(() => endGame(roomCode, io).catch(() => {}), 1400);
     } else {
       setTimeout(() => {
-        playerSocket?.emit('normal:player_finished', { waitingForOthers: true });
+        emitToRoomPlayer(
+          roomCode,
+          userId,
+          'normal:player_finished',
+          { waitingForOthers: true },
+          io
+        ).catch(error => {
+          logGameFailure('normal_player_finished_notification', error, { roomCode, userId });
+        });
       }, 1400);
     }
   } else {
     setTimeout(() => {
-      sendNormalQuestion(roomCode, userId, nextIndex, io).catch(() => {
-        playerSocket?.emit('room:error', { message: 'Unable to load your next question.' });
+      sendNormalQuestion(roomCode, userId, nextIndex, io).catch(error => {
+        logGameFailure('normal_next_question_start', error, {
+          roomCode,
+          userId,
+          questionIndex: nextIndex,
+          attempt: 0,
+        });
+        scheduleNormalQuestionStart(roomCode, userId, nextIndex, io);
       });
     }, 1400);
   }
@@ -507,6 +792,9 @@ async function finishNormalPlayer(roomCode, userId, io, knownRoom = null) {
     : await roomService.updateRoomPlayer(roomCode, userId, {
         currentQuestionId: null,
         finishedAt: updatedPlayer.finishedAt,
+      }, {
+        rejectIfForfeited: true,
+        rejectIfFinished: true,
       });
   if (!updateResult.ok) return;
   const updatedRoom = updateResult.room;
@@ -588,14 +876,35 @@ export async function endQuestion(roomCode, questionIndex, expectedStartTime, io
 
   if (error) throw error;
 
+  const transition = await roomService.claimRushQuestionEnd(
+    roomCode,
+    questionIndex,
+    expectedStartTime
+  );
+  if (!transition.ok) {
+    if (transition.reason === 'transition_in_progress') {
+      setTimeout(() => {
+        endQuestion(roomCode, questionIndex, expectedStartTime, io).catch(error => {
+          console.error(`[game-transition] Rush retry failed for ${roomCode}:`, error);
+        });
+      }, 31_000);
+    }
+    return;
+  }
+
   io.to(roomCode).emit('game:question_ended', {
     result: { questionIndex, correctChoiceId: correct.id },
     rankings: scoringService.buildPublicRankings(room.players),
   });
 
   setTimeout(() => {
-    startQuestion(roomCode, questionIndex + 1, io).catch(() => {
-      io.to(roomCode).emit('game:error', { message: 'Unable to load the next question.' });
+    startQuestion(roomCode, questionIndex + 1, io).catch(error => {
+      logGameFailure('rush_next_question_start', error, {
+        roomCode,
+        questionIndex: questionIndex + 1,
+        attempt: 0,
+      });
+      scheduleRushQuestionStart(roomCode, questionIndex + 1, io);
     });
   }, 1400);
 }
@@ -661,12 +970,22 @@ export async function submitAnswer(roomCode, userId, socketId, questionId, choic
       answeredQuestions: updatedPlayer.answeredQuestions,
       correctQuestions: updatedPlayer.correctQuestions,
       submittedAnswers: updatedPlayer.submittedAnswers,
+      answerResults: {
+        ...(player.answerResults ?? {}),
+        [questionId]: {
+          isCorrect: choice.is_correct,
+          points,
+          score: updatedPlayer.score,
+          timedOut: false,
+        },
+      },
     },
     {
       expectedQuestionId: questionId,
       expectedStartTime: room.startTime,
       expectedSocketId: socketId,
       rejectIfAnswered: true,
+      rejectIfForfeited: true,
     }
   );
 
@@ -691,13 +1010,40 @@ export async function submitAnswer(roomCode, userId, socketId, questionId, choic
 
 export async function endGame(roomCode, io) {
   const completion = await roomService.markRoomFinishing(roomCode);
-  if (!completion.ok) return;
+  if (!completion.ok) {
+    if (
+      completion.reason === 'finalization_in_progress' ||
+      completion.reason === 'transition_in_progress'
+    ) {
+      setTimeout(() => {
+        endGame(roomCode, io).catch(() => {});
+      }, 31_000);
+    }
+    return;
+  }
 
   const room = completion.room;
+  const lockToken = completion.lockToken;
+  const lockTtlMs = 10 * 60 * 1000;
+  let renewalInFlight = null;
+  const renewalTimer = setInterval(() => {
+    if (renewalInFlight) return;
+    renewalInFlight = roomService.renewRoomFinalizationLock(roomCode, lockToken, lockTtlMs)
+      .then(renewed => {
+        if (Number(renewed) !== 1) {
+          logGameFailure('finalization_lock_renewal_lost', null, { roomCode });
+        }
+      })
+      .catch(error => {
+        logGameFailure('finalization_lock_renewal', error, { roomCode });
+      })
+      .finally(() => {
+        renewalInFlight = null;
+      });
+  }, 60_000);
 
-  // Every write in saveGameResults is keyed by the stable session ID and is
-  // safe to retry. Keep Redis room state until persistence and capacity release
-  // have both succeeded so a later finalization attempt can recover.
+  // Every database write is keyed by the stable session ID and is safe to retry.
+  // The Redis lease is renewed while persistence and cleanup are in progress.
   try {
     await retryWrite(async () => {
       await resultService.saveGameResults(roomCode, room);
@@ -710,6 +1056,14 @@ export async function endGame(roomCode, io) {
       endGame(roomCode, io).catch(() => {});
     }, 30_000);
     throw error;
+  } finally {
+    clearInterval(renewalTimer);
+    if (renewalInFlight) await renewalInFlight;
+    try {
+      await roomService.releaseRoomFinalizationLock(roomCode, lockToken);
+    } catch (lockError) {
+      logGameFailure('finalization_lock_release', lockError, { roomCode });
+    }
   }
 
   io.to(roomCode).emit('game:finished', {

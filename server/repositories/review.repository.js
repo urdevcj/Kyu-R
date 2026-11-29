@@ -25,8 +25,8 @@ export async function findReviewDataBySessionId(sessionId, userId) {
   if (resultError) throw resultError;
   if (!result) return null;
 
-  const { data: sessionQuestions, error: questionsError } = await supabase
-    .from('game_session_questions')
+  const { data: playerQuestions, error: playerQuestionsError } = await supabase
+    .from('game_session_player_questions')
     .select(`
       position,
       questions (
@@ -36,13 +36,34 @@ export async function findReviewDataBySessionId(sessionId, userId) {
       )
     `)
     .eq('session_id', sessionId)
+    .eq('user_id', userId)
     .order('position', { ascending: true });
 
-  if (questionsError) throw questionsError;
+  if (playerQuestionsError) throw playerQuestionsError;
 
-  const questions = (sessionQuestions ?? [])
+  let questions = (playerQuestions ?? [])
     .map((row) => row.questions)
     .filter(Boolean);
+
+  if (!questions.length) {
+    const { data: sessionQuestions, error: questionsError } = await supabase
+      .from('game_session_questions')
+      .select(`
+        position,
+        questions (
+          id, text, explanation, difficulty, position,
+          answer_choices ( id, text, is_correct, position ),
+          quizzes ( title, subjects ( name ) )
+        )
+      `)
+      .eq('session_id', sessionId)
+      .order('position', { ascending: true });
+
+    if (questionsError) throw questionsError;
+    questions = (sessionQuestions ?? [])
+      .map((row) => row.questions)
+      .filter(Boolean);
+  }
 
   const { data: answers, error: answersError } = await supabase
     .from('game_answers')

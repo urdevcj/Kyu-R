@@ -53,8 +53,8 @@ const INSIGHT_CONFIG = {
         <path strokeLinecap="round" d="M10 9v4m0-6h.01" />
       </svg>
     ),
-    iconBg: "bg-gradient-to-br from-pink-500/15 via-fuchsia-500/15 to-violet-500/15 dark:from-pink-400/15 dark:via-fuchsia-400/15 dark:to-violet-400/15",
-    iconColor: "text-fuchsia-700 dark:text-fuchsia-300",
+    iconBg: "bg-[var(--color-brand)]/10",
+    iconColor: "text-[var(--color-brand)]",
     marker: "bg-brand",
   },
   streak: {
@@ -80,8 +80,8 @@ export default function InsightCard({ insight, className }) {
     <article
       className={cn(
         "group relative flex min-w-0 flex-col overflow-hidden rounded-2xl",
-        "border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)]",
-        "transition-all duration-200 hover:-translate-y-0.5 hover:border-fuchsia-300/60 hover:shadow-md dark:hover:border-fuchsia-400/25 sm:p-5",
+        "border border-[var(--color-border)] bg-[var(--color-surface)] p-4", 
+        "transition-colors duration-200 hover:border-[var(--color-brand)]/40 sm:p-5", 
         className
       )}
     >
@@ -98,12 +98,12 @@ export default function InsightCard({ insight, className }) {
 
         <div className="min-w-0 flex-1 pt-0.5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-[0.13em] text-[var(--color-text-muted)]">
+            <span className="text-[0.625rem] font-bold uppercase tracking-[0.13em] text-[var(--color-text-muted)]">
               {config.label}
             </span>
             <span className={cn("h-1 w-1 rounded-full", config.marker)} aria-hidden="true" />
           </div>
-          <h3 className="mt-1 break-words text-sm font-bold leading-snug text-[var(--color-text)] sm:text-[15px]">
+          <h3 className="mt-1 break-words text-sm font-bold leading-snug text-[var(--color-text)] sm:text-[0.9375rem]">
             {title}
           </h3>
         </div>

@@ -23,7 +23,7 @@ export default function DisconnectedOverlay({ visible, className }) {
   return (
     <div
       role="alert"
-      aria-live="assertive"
+      aria-atomic="true"
       aria-label="Disconnected from the game"
       className={cn(
         "absolute inset-0 z-50 flex flex-col items-center justify-center gap-4",

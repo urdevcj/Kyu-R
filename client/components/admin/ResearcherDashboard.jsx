@@ -25,19 +25,18 @@ function StatCard({ label, value, sub, className }) {
   return (
     <div
       className={cn(
-        "relative flex flex-col gap-1 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)] before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-brand-gradient",
-        "dark:border-neutral-800",
+        "flex flex-col gap-1 rounded-2xl border border-[var(--color-border)] bg-[var(--md-sys-color-surface)] p-4",
         className
       )}
     >
-      <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">
+      <span className="text-xs font-medium tracking-wide text-[var(--color-text-muted)]">
         {label}
       </span>
-      <span className="text-2xl font-extrabold tracking-tight tabular-nums text-neutral-900 dark:text-neutral-50">
+      <span className="text-2xl font-semibold tracking-tight tabular-nums text-[var(--color-text)]">
         {value}
       </span>
       {sub && (
-        <span className="text-xs text-neutral-400 dark:text-neutral-500">{sub}</span>
+        <span className="text-xs text-[var(--color-text-muted)]">{sub}</span>
       )}
     </div>
   );
@@ -47,11 +46,11 @@ function SubjectBreakdownRow({ entry }) {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-neutral-700 dark:text-neutral-300 truncate">
+        <span className="text-sm font-medium text-[var(--color-text)] truncate">
           {entry.subject}
         </span>
         <div className="flex shrink-0 items-center gap-3">
-          <span className="text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
+          <span className="text-xs tabular-nums text-[var(--color-text-muted)]">
             {formatCount(entry.participants, "participant")}
           </span>
           <span
@@ -87,22 +86,22 @@ function SubjectBreakdownRow({ entry }) {
 
 function RecentSessionRow({ session }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-2.5 border-b border-neutral-100/80 last:border-0 dark:border-neutral-800">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] py-3 last:border-b-0">
       <div className="flex flex-col gap-0.5 min-w-0">
-        <span className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-50">
+        <span className="truncate text-sm font-medium text-[var(--color-text)]">
           {session.quizTitle ?? "Unknown quiz"}
         </span>
-        <span className="text-xs text-neutral-400 dark:text-neutral-500">
+        <span className="text-xs text-[var(--color-text-muted)]">
           {formatRelativeTime(session.playedAt)}
         </span>
       </div>
 
       <div className="flex shrink-0 items-center gap-4 text-right">
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-medium tabular-nums text-neutral-900 dark:text-neutral-50">
+          <span className="text-xs font-medium tabular-nums text-[var(--color-text)]">
             {formatCount(session.participantCount, "player")}
           </span>
-          <span className="text-xs text-neutral-400 dark:text-neutral-500">
+          <span className="text-xs text-[var(--color-text-muted)]">
             players
           </span>
         </div>
@@ -119,7 +118,7 @@ function RecentSessionRow({ session }) {
           >
             {session.averageAccuracy}%
           </span>
-          <span className="text-xs text-neutral-400 dark:text-neutral-500">
+          <span className="text-xs text-[var(--color-text-muted)]">
             avg. accuracy
           </span>
         </div>
@@ -188,15 +187,14 @@ export default function ResearcherDashboard({
       {subjectBreakdown?.length > 0 && (
         <div
           className={cn(
-            "flex flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)]",
-            "dark:border-neutral-800 dark:bg-neutral-900"
+            "flex flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5"
           )}
         >
           <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+            <span className="text-sm font-semibold text-[var(--color-text)]">
               Accuracy by subject
             </span>
-            <p className="text-xs text-neutral-400 dark:text-neutral-500">
+            <p className="text-xs text-[var(--color-text-muted)]">
               Average accuracy across all participants per subject.
             </p>
           </div>
@@ -215,11 +213,10 @@ export default function ResearcherDashboard({
       {recentSessions?.length > 0 && (
         <div
           className={cn(
-            "flex flex-col gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)]",
-            "dark:border-neutral-800 dark:bg-neutral-900"
+            "flex flex-col gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5"
           )}
         >
-          <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+          <span className="text-sm font-semibold text-[var(--color-text)]">
             Recent sessions
           </span>
 
@@ -233,7 +230,7 @@ export default function ResearcherDashboard({
 
       {/* Data freshness */}
       {dataAsOf && (
-        <p className="text-xs text-neutral-400 dark:text-neutral-500 text-right">
+        <p className="text-xs text-[var(--color-text-muted)] text-right">
           Data as of {formatRelativeTime(dataAsOf)}
         </p>
       )}

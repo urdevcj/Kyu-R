@@ -70,7 +70,7 @@ export default function ReviewPage() {
 
       <button
         onClick={() => router.push("/profile/history")}
-        className="min-h-12 w-full rounded-[var(--radius-btn)] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] py-3 text-sm font-semibold text-[var(--color-text-muted)] transition-colors hover:border-fuchsia-300 hover:bg-fuchsia-50/60 hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2 dark:hover:border-fuchsia-800 dark:hover:bg-fuchsia-950/20 touch-target"
+        className="min-h-12 w-full rounded-[var(--radius-btn)] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] py-3 text-sm font-semibold text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-brand)]/40 hover:bg-[var(--color-brand-light)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 dark:hover:border-[var(--color-brand)]/40 dark:hover:bg-[var(--color-brand-light)] touch-target"
       >
         Back to History
       </button>

@@ -1,17 +1,38 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
 import { useAuth } from "../../hooks/useAuth";
+import { cn } from "../../utils/cn";
 
-const DESKTOP_NAV_QUERY = "(min-width: 1280px)";
+const FOCUSABLE_SELECTOR = [
+  'a[href]:not([tabindex="-1"])',
+  'button:not([disabled]):not([tabindex="-1"])',
+  'input:not([disabled]):not([type="hidden"]):not([tabindex="-1"])',
+  'select:not([disabled]):not([tabindex="-1"])',
+  'textarea:not([disabled]):not([tabindex="-1"])',
+  '[tabindex]:not([tabindex="-1"])',
+  '[contenteditable]:not([contenteditable="false"])',
+].join(", ");
+
+const getVisibleFocusableElements = (container) =>
+  Array.from(container?.querySelectorAll(FOCUSABLE_SELECTOR) ?? []).filter(
+    (element) => !element.hasAttribute("hidden") && element.getClientRects().length > 0
+  );
+
+const DESKTOP_NAV_QUERY = "(min-width: 80rem)";
 
 export default function AppShell({ children }) {
   const router = useRouter();
   const { loading, initialized } = useAuth();
   const isGameRoute = router.pathname === "/room/[roomId]/game";
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isDesktopNav, setIsDesktopNav] = useState(false);
+  const [isRouteChanging, setIsRouteChanging] = useState(false);
+  const sidebarRef = useRef(null);
+  const menuButtonRef = useRef(null);
+  const routeTransitionCountRef = useRef(0);
 
   const toggleSidebar = useCallback(() => {
     if (typeof window !== "undefined" && window.matchMedia(DESKTOP_NAV_QUERY).matches) {
@@ -27,44 +48,139 @@ export default function AppShell({ children }) {
   }, []);
 
   useEffect(() => {
+    const mediaQuery = window.matchMedia(DESKTOP_NAV_QUERY);
+    const syncViewport = () => {
+      setIsDesktopNav(mediaQuery.matches);
+      if (mediaQuery.matches) setIsMobileSidebarOpen(false);
+    };
+
+    syncViewport();
+    mediaQuery.addEventListener("change", syncViewport);
+    return () => mediaQuery.removeEventListener("change", syncViewport);
+  }, []);
+
+  useEffect(() => {
+    const handleRouteStart = () => {
+      routeTransitionCountRef.current += 1;
+      setIsRouteChanging(true);
+    };
+    const handleRouteEnd = () => {
+      routeTransitionCountRef.current = Math.max(0, routeTransitionCountRef.current - 1);
+      setIsRouteChanging(routeTransitionCountRef.current > 0);
+    };
+
+    router.events.on("routeChangeStart", handleRouteStart);
+    router.events.on("routeChangeComplete", handleRouteEnd);
+    router.events.on("routeChangeError", handleRouteEnd);
+
+    return () => {
+      router.events.off("routeChangeStart", handleRouteStart);
+      router.events.off("routeChangeComplete", handleRouteEnd);
+      router.events.off("routeChangeError", handleRouteEnd);
+    };
+  }, [router.events]);
+
+  useEffect(() => {
     closeMobileSidebar();
   }, [router.asPath, closeMobileSidebar]);
 
   useEffect(() => {
-    if (!isMobileSidebarOpen) return undefined;
+    if (!isMobileSidebarOpen || isDesktopNav) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const getFocusableElements = () => getVisibleFocusableElements(sidebarRef.current);
+    const firstFocusable = sidebarRef.current?.querySelector("button:not([disabled])") ?? getFocusableElements()[0];
+    firstFocusable?.focus();
+
+    const handleFocusIn = (event) => {
+      if (sidebarRef.current?.contains(event.target)) return;
+      getFocusableElements()[0]?.focus();
+    };
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") closeMobileSidebar();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMobileSidebar();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusable = getFocusableElements();
+      if (!focusable.length) {
+        event.preventDefault();
+        sidebarRef.current?.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && (document.activeElement === first || !sidebarRef.current?.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !sidebarRef.current?.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isMobileSidebarOpen, closeMobileSidebar]);
+    document.addEventListener("focusin", handleFocusIn);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("focusin", handleFocusIn);
+      if (!isDesktopNav) menuButtonRef.current?.focus();
+    };
+  }, [isMobileSidebarOpen, isDesktopNav, closeMobileSidebar]);
 
-  if (!initialized || loading) return <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)]"><div role="status" aria-label="Loading" className="h-9 w-9 animate-spin rounded-full border-[3px] border-pink-500 border-r-fuchsia-500 border-b-violet-500 border-t-transparent" /></div>;
+  if (!initialized || loading) return <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)]"><div role="status" aria-label="Loading" className="h-9 w-9 animate-spin rounded-full border-[0.1875rem] border-[var(--color-brand-light)] border-t-[var(--color-brand)]" /></div>;
   if (isGameRoute) return <>{children}</>;
 
   return (
     <div className="kyu-app-shell min-h-screen bg-[var(--color-bg)]">
-      {isMobileSidebarOpen && (
+      {isRouteChanging && (
+        <div
+          className="fixed inset-x-0 top-0 z-[var(--z-toast)] h-0.5 overflow-hidden bg-[var(--color-brand-light)]"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          aria-label="Loading page"
+        >
+          <span className="block h-full w-full animate-pulse bg-[var(--color-brand)]" />
+        </div>
+      )}
+
+      {isMobileSidebarOpen && !isDesktopNav && (
         <button
           type="button"
           aria-label="Close navigation"
           tabIndex={-1}
-          className="fixed inset-0 z-[55] animate-in fade-in duration-200 bg-neutral-950/45 backdrop-blur-sm xl:hidden"
+          className="fixed inset-0 z-[var(--z-overlay)] animate-in fade-in duration-200 bg-neutral-950/45 xl:hidden"
           onClick={closeMobileSidebar}
         />
       )}
       <Sidebar
+        sidebarRef={sidebarRef}
+        isDesktopNav={isDesktopNav}
         isCollapsed={isSidebarCollapsed}
         isMobileOpen={isMobileSidebarOpen}
         onNavigate={closeMobileSidebar}
         onClose={closeMobileSidebar}
       />
-      <div className={`kyu-app-content min-h-screen min-w-0 transition-[margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isSidebarCollapsed ? "xl:ml-[4.75rem]" : "xl:ml-[var(--sidebar-width)]"}`}>
+      <div className={cn(
+        "kyu-app-content min-h-screen min-w-0 transition-[margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        isSidebarCollapsed ? "xl:ml-[4.75rem]" : "xl:ml-[var(--sidebar-width)]"
+      )}>
         <TopBar
+          menuButtonRef={menuButtonRef}
           onToggleSidebar={toggleSidebar}
           isMobileSidebarOpen={isMobileSidebarOpen}
+          isDesktopNav={isDesktopNav}
+          isSidebarCollapsed={isSidebarCollapsed}
         />
         <main className="kyu-page-content w-full min-w-0 mx-auto px-[clamp(0.75rem,2.5vw,2.5rem)] py-[clamp(1.25rem,2vw,2rem)] pb-8">
           {children}

@@ -22,7 +22,7 @@ function PodiumCard({ player, rank, isCurrentUser }) {
     <div
       aria-label={`${medal.label}: ${player.displayName ?? "Unknown"} with ${player.score} points`}
       className={cn(
-        "flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-neutral-200/90 p-3 text-center shadow-[0_3px_12px_rgb(20_20_40/0.045)] sm:p-5",
+        "flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-neutral-200/90 p-3 text-center shadow-[0_0.1875rem_0.75rem_rgb(20_20_40/0.045)] sm:p-5",
         "dark:border-neutral-800",
         medal.bg,
         isCurrentUser && "ring-2 ring-fuchsia-500/50 ring-offset-2 ring-offset-[var(--color-bg-subtle)]",
@@ -40,7 +40,7 @@ function PodiumCard({ player, rank, isCurrentUser }) {
         <span className="text-xs font-bold tabular-nums text-neutral-500 dark:text-neutral-400">
           {formatScore(player.score)} pts
         </span>
-        {isCurrentUser && <span className="text-[10px] font-bold uppercase tracking-wide text-brand">You</span>}
+        {isCurrentUser && <span className="text-[0.625rem] font-bold uppercase tracking-wide text-brand">You</span>}
       </div>
     </div>
   );
@@ -67,7 +67,12 @@ function ResultRow({ player, rank, isCurrentUser }) {
 }
 
 export default function FinalLeaderboard({ players, currentUserId, onShare, className }) {
-  const sorted = [...(players ?? [])].sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+  const sorted = [...(players ?? [])].sort((a, b) => {
+    if (Number.isFinite(a.rank) && Number.isFinite(b.rank)) {
+      return a.rank - b.rank;
+    }
+    return (b.score ?? 0) - (a.score ?? 0);
+  });
   const podium = sorted.slice(0, 3);
   const remaining = sorted.slice(3);
   const podiumOrder = podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium;

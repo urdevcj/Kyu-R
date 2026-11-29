@@ -74,7 +74,7 @@ export default function StartGameButton({
             : "Start game"
         }
         className={cn(
-          "flex min-h-12 items-center gap-2.5 rounded-xl px-8 py-3.5 text-sm font-semibold shadow-md shadow-fuchsia-500/15 transition-all",
+          "flex min-h-12 items-center gap-2.5 rounded-xl px-8 py-3.5 text-sm font-semibold shadow-md transition-all",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
           isDisabled
             ? "cursor-not-allowed bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500"

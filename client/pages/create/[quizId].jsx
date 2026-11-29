@@ -422,19 +422,19 @@ export default function QuizEditorPage() {
   const canEdit = status !== "published";
 
   return (
-    <div className="mx-auto w-full max-w-[1680px] min-w-0 space-y-5 pb-6">
+    <div className="mx-auto w-full max-w-[105rem] min-w-0 space-y-5 pb-6">
       <div className="flex min-w-0 flex-col gap-3 border-b border-neutral-200 pb-5 dark:border-neutral-800 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <Link
             href="/create"
-            className="mb-3 inline-flex min-h-9 items-center gap-2 rounded-lg pr-2 text-sm font-medium text-neutral-500 transition-colors hover:text-violet-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-neutral-400 dark:hover:text-violet-400"
+            className="mb-3 inline-flex min-h-9 items-center gap-2 rounded-lg pr-2 text-sm font-medium text-neutral-500 transition-colors hover:text-[var(--color-brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] dark:text-neutral-400 dark:hover:text-[var(--color-brand)]"
           >
             <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
               <path fillRule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.56l3.22 3.22a.75.75 0 1 1-1.06 1.06l-4.5-4.5a.75.75 0 0 1 0-1.06l4.5-4.5a.75.75 0 1 1 1.06 1.06l-3.22 3.22h10.69A.75.75 0 0 1 17 10Z" clipRule="evenodd" />
             </svg>
             My quizzes
           </Link>
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-violet-600 dark:text-violet-400">QUIZ BUILDER</p>
+          <p className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand)]">QUIZ BUILDER</p>
           <h1 className="mt-1 break-words font-display text-2xl font-bold tracking-tight text-neutral-950 dark:text-neutral-50 sm:text-3xl">
             {quiz?.title || (isNew ? "Create a quiz" : "Edit quiz")}
           </h1>
@@ -461,7 +461,7 @@ export default function QuizEditorPage() {
             <section className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm sm:p-4 lg:p-5 dark:border-neutral-800 dark:bg-neutral-900">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400">SETUP</p>
+                  <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-neutral-400">SETUP</p>
                   <h2 className="mt-1 text-base font-semibold text-neutral-900 dark:text-neutral-50">Quiz details</h2>
                 </div>
               </div>
@@ -515,7 +515,7 @@ export default function QuizEditorPage() {
               <>
                 <div className="mb-5 flex min-w-0 flex-col gap-3 border-b border-neutral-100 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400">QUESTION EDITOR</p>
+                    <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-neutral-400">QUESTION EDITOR</p>
                     <h2 className="mt-1 text-lg font-semibold text-neutral-900 dark:text-neutral-50">Question {selectedIndex + 1}</h2>
                   </div>
                   <Button onClick={handleSaveQuestion} loading={savingQuestion} disabled={savingQuestion || !canEdit}>
@@ -531,8 +531,8 @@ export default function QuizEditorPage() {
                 />
               </>
             ) : (
-              <div className="flex min-h-[280px] flex-col items-center justify-center gap-2 px-2 py-10 text-center sm:min-h-[420px]">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400" aria-hidden="true">
+              <div className="flex min-h-[17.5rem] flex-col items-center justify-center gap-2 px-2 py-10 text-center sm:min-h-[26.25rem]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-light)] text-[var(--color-brand)]" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-6 w-6">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M8 7h8M8 12h8M8 17h5M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
                   </svg>

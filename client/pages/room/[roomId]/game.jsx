@@ -77,6 +77,14 @@ export default function GamePage() {
           <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text)] sm:text-3xl">You're all done!</h1>
           <p className="text-sm leading-6 text-[var(--color-text-muted)]">Your answers are in. The game will continue when the other players finish.</p>
         </div>
+        {answerFeedback?.result && (
+          <AnswerResultOverlay
+            result={answerFeedback.result}
+            pointsEarned={answerFeedback.pointsEarned}
+            visible
+            className="w-full max-w-lg"
+          />
+        )}
         <div className="w-full max-w-lg rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-3 shadow-sm sm:p-5">
           <LiveLeaderboard players={topRankings} currentUserId={user?.uid} />
         </div>
@@ -87,8 +95,27 @@ export default function GamePage() {
 
   if (phase === GAME_PHASE.LOBBY || !currentQuestion) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--color-bg)]">
-        <Spinner size="lg" />
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--color-bg)] px-4 py-10">
+        {answerFeedback?.result ? (
+          <div className="w-full max-w-lg space-y-4 text-center">
+            <p className="text-sm font-semibold text-[var(--color-text-muted)]">
+              {answerFeedback.result === "timeout"
+                ? "This question has ended."
+                : "Your answer has been recorded."}
+            </p>
+            <AnswerResultOverlay
+              result={answerFeedback.result}
+              pointsEarned={answerFeedback.pointsEarned}
+              visible
+            />
+            <DisconnectedOverlay visible={!isConnected} />
+          </div>
+        ) : (
+          <>
+            <Spinner size="lg" />
+            <DisconnectedOverlay visible={!isConnected} />
+          </>
+        )}
       </div>
     );
   }
@@ -107,9 +134,9 @@ export default function GamePage() {
   return (
     <div className="relative min-h-[100dvh] bg-[var(--color-bg)] text-[var(--color-text)]">
       <header className="sticky top-0 z-20 border-b border-[var(--color-border)] bg-[var(--color-bg-subtle)]/95 px-4 py-3 backdrop-blur sm:px-6">
-        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3">
+        <div className="mx-auto flex w-full max-w-[90rem] items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--color-text-subtle)] sm:text-xs">Live match</p>
+            <p className="text-[0.625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-text-subtle)] sm:text-xs">Live match</p>
             <p className="truncate text-sm font-bold text-[var(--color-text)] sm:text-base">Multiplayer quiz</p>
           </div>
           <div className="flex shrink-0 items-center gap-3 sm:gap-6">
@@ -122,7 +149,7 @@ export default function GamePage() {
               className="flex-row gap-2"
             />
             <div className="hidden min-w-[4.5rem] text-right sm:block">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-text-subtle)]">Question</p>
+              <p className="text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--color-text-subtle)]">Question</p>
               <p className="text-sm font-bold tabular-nums">{questionIndex + 1}<span className="font-medium text-[var(--color-text-subtle)]"> / {totalQuestions}</span></p>
             </div>
           </div>
@@ -133,11 +160,11 @@ export default function GamePage() {
         Question {questionIndex + 1} of {totalQuestions}. {currentQuestion.text}
       </p>
 
-      <main className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-5 px-4 py-5 sm:gap-6 sm:px-6 sm:py-8 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-8">
+      <main className="mx-auto grid w-full max-w-[90rem] grid-cols-1 gap-5 px-4 py-5 sm:gap-6 sm:px-6 sm:py-8 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
         <section className="min-w-0 space-y-5 sm:space-y-7">
           <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-4 py-3 sm:px-5">
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-text-subtle)] sm:text-xs">Your turn</p>
+              <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--color-text-subtle)] sm:text-xs">Your turn</p>
               <p className="truncate text-sm font-semibold text-[var(--color-text)] sm:text-base">{resultLabel}</p>
             </div>
             <span className="shrink-0 rounded-lg bg-[var(--color-brand-light)] px-3 py-1.5 text-xs font-bold tabular-nums text-[var(--color-brand)] sm:hidden">
@@ -166,7 +193,7 @@ export default function GamePage() {
               selectedChoiceId={myAnswer}
               correctChoiceId={questionResult?.correctChoiceId}
               revealed={Boolean(questionResult)}
-              disabled={phase !== GAME_PHASE.QUESTION || isAnswerSubmitted}
+              disabled={!isConnected || phase !== GAME_PHASE.QUESTION || isAnswerSubmitted}
               onSelect={submit}
               className="gap-3 sm:gap-4"
             />
@@ -206,11 +233,11 @@ export default function GamePage() {
         className="mx-auto mb-6 w-[calc(100%-2rem)] max-w-3xl"
       />
       <QuestionResultBanner
-        result={answerFeedback?.result ?? (myAnswer ? "incorrect" : "timeout")}
+        result={answerFeedback?.result ?? (!isAnswerSubmitted ? "timeout" : undefined)}
         pointsEarned={answerFeedback?.pointsEarned}
         rank={myRank}
         totalPlayers={players.length}
-        visible={phase === GAME_PHASE.RESULTS}
+        visible={phase === GAME_PHASE.RESULTS && (Boolean(answerFeedback?.result) || !isAnswerSubmitted)}
         className="sticky bottom-0 z-10"
       />
 

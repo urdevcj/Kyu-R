@@ -1,6 +1,8 @@
 import supabase from '../../config/supabase.js';
 import * as roomService from '../../services/room.service.js';
 import { buildPublicRankings } from '../../services/scoring.service.js';
+import { isExpired } from '../../utils/timer.js';
+import * as gameService from '../../services/game.service.js';
 
 export function reconnectHandler(socket, io) {
   socket.on('room:reconnect', async (data = {}) => {
@@ -38,12 +40,14 @@ export function reconnectHandler(socket, io) {
       const reconnectUpdate = await roomService.updateRoomPlayer(
         roomCode,
         socket.userId,
-        { isConnected: true, disconnectToken: null, socketId: socket.id }
+        { isConnected: true, disconnectToken: null, disconnectedAt: null, socketId: socket.id },
+        { rejectIfForfeited: true }
       );
       if (!reconnectUpdate.ok) {
         return socket.emit('room:error', { message: 'Your room membership has expired.' });
       }
       const updatedPlayers = reconnectUpdate.room.players;
+      const reconnectedPlayer = updatedPlayers[socket.userId] ?? player;
 
       socket.join(roomCode);
       socket.roomCode = roomCode;
@@ -60,13 +64,19 @@ export function reconnectHandler(socket, io) {
 
       const isNormalMode = room.mode === 'normal';
       const currentQuestionId = isNormalMode
-        ? player.currentQuestionId
+        ? reconnectedPlayer.currentQuestionId
         : room.questionIds?.[room.currentIndex];
       const currentQuestionIndex = isNormalMode
-        ? (player.currentIndex ?? 0)
+        ? (reconnectedPlayer.currentIndex ?? 0)
         : (room.currentIndex ?? 0);
-      const currentStartTime = isNormalMode ? player.startTime : room.startTime;
-      const currentDurationMs = isNormalMode ? player.durationMs : room.durationMs;
+      const currentStartTime = isNormalMode ? reconnectedPlayer.startTime : room.startTime;
+      const currentDurationMs = isNormalMode ? reconnectedPlayer.durationMs : room.durationMs;
+      const hasAnswered = Boolean(
+        currentQuestionId && reconnectedPlayer.answeredQuestions?.includes(currentQuestionId)
+      );
+      const submittedAnswer = hasAnswered
+        ? reconnectedPlayer.submittedAnswers?.[currentQuestionId] ?? null
+        : null;
 
       let question = null;
       if (room.status === 'in_progress') {
@@ -86,6 +96,37 @@ export function reconnectHandler(socket, io) {
         }
       }
 
+      const resultQuestionId = isNormalMode
+        ? (!reconnectedPlayer.currentQuestionId
+          ? reconnectedPlayer.questionIds?.[reconnectedPlayer.currentIndex] ?? null
+          : null)
+        : (hasAnswered ? currentQuestionId : null);
+      const myAnswerResult = resultQuestionId
+        ? reconnectedPlayer.answerResults?.[resultQuestionId] ?? null
+        : null;
+      let questionResult = null;
+
+      if (
+        !isNormalMode &&
+        question &&
+        currentStartTime != null &&
+        currentDurationMs != null &&
+        isExpired(currentStartTime, currentDurationMs)
+      ) {
+        const { data: correctChoice, error } = await supabase
+          .from('answer_choices')
+          .select('id')
+          .eq('question_id', question.id)
+          .eq('is_correct', true)
+          .single();
+
+        if (error) throw error;
+        questionResult = {
+          questionIndex: currentQuestionIndex,
+          correctChoiceId: correctChoice.id,
+        };
+      }
+
       const rankings = buildPublicRankings(updatedPlayers);
 
       socket.emit('reconnect:state', {
@@ -93,12 +134,17 @@ export function reconnectHandler(socket, io) {
         status: room.status,
         mode: room.mode,
         question,
+        questionResult,
+        myAnswer: submittedAnswer,
+        hasAnswered,
+        resultQuestionId,
+        myAnswerResult,
         questionIndex: currentQuestionIndex,
-        totalQuestions: (isNormalMode ? player.questionIds : room.questionIds)?.length ?? 0,
+        totalQuestions: (isNormalMode ? reconnectedPlayer.questionIds : room.questionIds)?.length ?? 0,
         startTime: currentStartTime,
         duration: currentDurationMs ? currentDurationMs / 1000 : null,
-        myScore: player.score ?? 0,
-        finishedAt: player.finishedAt ?? null,
+        myScore: reconnectedPlayer.score ?? 0,
+        finishedAt: reconnectedPlayer.finishedAt ?? null,
         rankings,
         players: Object.entries(updatedPlayers).map(([userId, currentPlayer]) => ({
           id: userId,
@@ -117,6 +163,23 @@ export function reconnectHandler(socket, io) {
       socket.to(roomCode).emit('room:player_reconnected', {
         userId: socket.userId,
       });
+
+      if (
+        room.status === 'in_progress' &&
+        isNormalMode &&
+        reconnectedPlayer.finishedAt == null &&
+        !reconnectedPlayer.currentQuestionId
+      ) {
+        const nextIndex = Math.min(
+          (reconnectedPlayer.answeredQuestions ?? []).length,
+          (reconnectedPlayer.questionIds ?? room.questionIds ?? []).length
+        );
+        setTimeout(() => {
+          gameService.sendNormalQuestion(roomCode, socket.userId, nextIndex, io).catch(() => {
+            gameService.scheduleNormalQuestionStart(roomCode, socket.userId, nextIndex, io);
+          });
+        }, 1400);
+      }
     } catch (error) {
       socket.emit('room:error', {
         message: error.message ?? 'Failed to reconnect.',

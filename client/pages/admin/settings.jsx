@@ -28,14 +28,14 @@ export default function AdminSettingsPage() {
   }, []);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-7">
       <PageHeader
         title="Platform Settings"
         description="Configure room limits, access windows, and research mode."
       />
 
-      <section className="space-y-4">
-        <h2 className="font-display font-semibold text-base text-[var(--color-text)]">
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold tracking-tight text-[var(--color-text)]">
           Room Caps
         </h2>
         <RoomCapSettings settings={roomCaps} onSettingsUpdated={saveRoomCaps} />

@@ -7,7 +7,14 @@ import { getRoomState } from "../services/room.service";
 
 export function useReconnect(roomId) {
   const { subscribe, send } = useSocket();
-  const { startQuestion, setMyScore, setWaitingForOthers } = useGameStore();
+  const {
+    startQuestion,
+    clearCurrentQuestion,
+    setMyScore,
+    setWaitingForOthers,
+    setAnswerFeedback,
+    setQuestionResult,
+  } = useGameStore();
   const { setPlayers, markPlayerReconnected } = useRoomStore();
   const { setRankings, updateMyRank } = useLeaderboardStore();
   const { user } = useAuthStore();
@@ -40,6 +47,11 @@ export function useReconnect(roomId) {
       subscribe(SocketEvents.RECONNECT_STATE, (data) => {
         const {
           question,
+          questionResult,
+          myAnswer,
+          hasAnswered,
+          resultQuestionId,
+          myAnswerResult,
           questionIndex,
           totalQuestions,
           startTime,
@@ -52,9 +64,42 @@ export function useReconnect(roomId) {
         } = data;
 
         if (question) {
-          startQuestion(question, questionIndex, totalQuestions, startTime, duration);
+          startQuestion(
+            question,
+            questionIndex,
+            totalQuestions,
+            startTime,
+            duration,
+            hasAnswered ? myAnswer : null
+          );
         } else if (mode === 'normal' && finishedAt) {
           setWaitingForOthers();
+        } else if (mode === 'normal') {
+          clearCurrentQuestion();
+        }
+
+        if (questionResult) {
+          setQuestionResult(questionResult);
+        }
+
+        if (myAnswerResult && resultQuestionId) {
+          setAnswerFeedback({
+            questionId: resultQuestionId,
+            result: myAnswerResult.timedOut
+              ? "timeout"
+              : myAnswerResult.isCorrect
+                ? "correct"
+                : "incorrect",
+            pointsEarned: myAnswerResult.points ?? 0,
+          });
+        } else if (questionResult && !hasAnswered) {
+          setAnswerFeedback({
+            questionId: question?.id,
+            result: "timeout",
+            pointsEarned: 0,
+          });
+        } else if (question && hasAnswered && myAnswer) {
+          setAnswerFeedback(null);
         }
 
         setMyScore(myScore ?? 0);
@@ -68,7 +113,7 @@ export function useReconnect(roomId) {
     ];
 
     return () => cleanups.forEach((cleanup) => cleanup());
-  }, [roomId, user?.uid, subscribe, startQuestion, setMyScore, setRankings, updateMyRank, setPlayers, markPlayerReconnected, setWaitingForOthers, toast]);
+  }, [roomId, user?.uid, subscribe, startQuestion, clearCurrentQuestion, setMyScore, setAnswerFeedback, setQuestionResult, setRankings, updateMyRank, setPlayers, markPlayerReconnected, setWaitingForOthers, toast]);
 
 
 

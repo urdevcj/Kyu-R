@@ -12,13 +12,18 @@ export default function ResultsPage() {
   const router = useRouter();
   const { roomId } = router.query;
   const storedRankings = useLeaderboardStore((state) => state.finalRankings);
-  const finalRankings = Array.isArray(storedRankings) ? storedRankings : [];
   const user = useAuthStore((state) => state.user);
   const toast = useUiStore((state) => state.toast);
 
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+
+  const finalRankings = Array.isArray(result?.rankings) && result.rankings.length > 0
+    ? result.rankings
+    : Array.isArray(storedRankings)
+      ? storedRankings
+      : [];
 
   useEffect(() => {
     if (!router.isReady) return;
@@ -77,13 +82,13 @@ export default function ResultsPage() {
   return (
     <div className="min-h-[100dvh] bg-[var(--color-bg)] px-4 py-8 sm:px-6 sm:py-12">
       <main className="mx-auto w-full max-w-5xl space-y-7 sm:space-y-9">
-        <header className="relative overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-5 py-8 text-center shadow-[0_12px_40px_rgb(20_20_40/0.06)] sm:px-10 sm:py-12">
+        <header className="relative overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-5 py-8 text-center shadow-[0_0.75rem_2.5rem_rgb(20_20_40/0.06)] sm:px-10 sm:py-12">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" />
           <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-2xl text-white shadow-lg shadow-fuchsia-500/20" aria-hidden="true">🏁</span>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-brand)]">Match complete</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--color-text)] sm:text-4xl">Game over</h1>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[var(--color-text-muted)] sm:text-base">
-            Every answer is in. Here’s the final scoreboard and how you performed.
+            The session has ended. Here’s the saved final scoreboard and your performance summary.
           </p>
           {myEntry && (
             <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-sm font-semibold text-[var(--color-text)]">

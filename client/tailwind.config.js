@@ -11,14 +11,14 @@ module.exports = {
       colors: {
         // Keep utility classes aligned with the pink-to-violet brand tokens in globals.css.
         brand: {
-          DEFAULT: "#c026d3",
-          hover: "#a21caf",
-          active: "#86198f",
+          DEFAULT: "var(--color-brand)",
+          hover: "var(--color-brand-hover)",
+          active: "var(--color-brand-active)",
           pink: "#ec4899",
           magenta: "#c026d3",
           violet: "#7c3aed",
-          subtle: "#fdf2f8",
-          "subtle-active": "#fce7f3",
+          subtle: "var(--color-brand-light)",
+          "subtle-active": "var(--color-brand-light)",
           50: "#fdf4ff",
           100: "#fae8ff",
           200: "#f5d0fe",
@@ -64,11 +64,11 @@ module.exports = {
           dark: "#a16207",
         },
         surface: {
-          DEFAULT: "#ffffff",
-          subtle: "#f8f9fc",
-          muted: "#f1f2f8",
-          border: "#e7e8f0",
-          "border-strong": "#d5d7e5",
+          DEFAULT: "var(--md-sys-color-surface)",
+          subtle: "var(--color-bg-subtle)",
+          muted: "var(--color-bg-muted)",
+          border: "var(--color-border)",
+          "border-strong": "var(--color-border-strong)",
         },
       },
       fontFamily: {
@@ -83,12 +83,12 @@ module.exports = {
         "fluid-2xl": "clamp(2rem, 1.5rem + 2vw, 4rem)",
       },
       spacing: {
-        "safe-top": "env(safe-area-inset-top, 0px)",
-        "safe-bottom": "env(safe-area-inset-bottom, 0px)",
+        "safe-top": "env(safe-area-inset-top, 0)",
+        "safe-bottom": "env(safe-area-inset-bottom, 0)",
       },
       minHeight: {
-        touch: "44px",
-        "touch-tv": "56px",
+        touch: "2.75rem",
+        "touch-tv": "3.5rem",
       },
       borderRadius: {
         card: "1rem",
@@ -99,9 +99,9 @@ module.exports = {
         "brand-gradient-hover": "var(--brand-gradient-hover)",
       },
       boxShadow: {
-        card: "0 2px 10px rgb(31 24 67 / 0.045), 0 1px 2px rgb(31 24 67 / 0.035)",
-        "card-hover": "0 8px 24px rgb(31 24 67 / 0.09)",
-        modal: "0 24px 70px -18px rgb(25 23 43 / 0.28)",
+        card: "0 0.125rem 0.625rem rgb(31 24 67 / 0.045), 0 0.0625rem 0.125rem rgb(31 24 67 / 0.035)",
+        "card-hover": "0 0.5rem 1.5rem rgb(31 24 67 / 0.09)",
+        modal: "0 1.5rem 4.375rem -1.125rem rgb(25 23 43 / 0.28)",
       },
       animation: {
         "fade-in": "fadeIn 150ms ease-out",
@@ -115,7 +115,7 @@ module.exports = {
           "100%": { opacity: "1" },
         },
         slideUp: {
-          "0%": { opacity: "0", transform: "translateY(8px)" },
+          "0%": { opacity: "0", transform: "translateY(0.5rem)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
         scaleIn: {
@@ -128,7 +128,7 @@ module.exports = {
         },
       },
       screens: {
-        tv: "1440px",
+        tv: "90rem",
       },
     },
   },

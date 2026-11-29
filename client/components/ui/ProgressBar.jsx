@@ -16,29 +16,29 @@ const radiusStyles = {
 
 const variantStyles = {
   brand: {
-    track: "bg-neutral-100 dark:bg-neutral-800",
-    fill:  "bg-brand-gradient",
+    track: "bg-[var(--md-sys-color-surface-container-highest)]",
+    fill:  "bg-[var(--md-sys-color-primary)]",
   },
   success: {
-    track: "bg-neutral-100 dark:bg-neutral-800",
+    track: "bg-[var(--md-sys-color-surface-container-highest)]",
     fill:  "bg-emerald-500 dark:bg-emerald-400",
   },
   warning: {
-    track: "bg-neutral-100 dark:bg-neutral-800",
+    track: "bg-[var(--md-sys-color-surface-container-highest)]",
     fill:  "bg-amber-500 dark:bg-amber-400",
   },
   error: {
-    track: "bg-neutral-100 dark:bg-neutral-800",
+    track: "bg-[var(--md-sys-color-surface-container-highest)]",
     fill:  "bg-red-500 dark:bg-red-400",
   },
   neutral: {
-    track: "bg-neutral-100 dark:bg-neutral-800",
-    fill:  "bg-neutral-400 dark:bg-neutral-500",
+    track: "bg-[var(--md-sys-color-surface-container-highest)]",
+    fill:  "bg-[var(--md-sys-color-outline)]",
   },
   // Adaptive variant — color shifts automatically based on the value
   // relative to the max. Used for the in-game timer bar.
   adaptive: {
-    track: "bg-neutral-100 dark:bg-neutral-800",
+    track: "bg-[var(--md-sys-color-surface-container-highest)]",
     fill:  null, // resolved at render time
   },
 };
@@ -47,7 +47,7 @@ const variantStyles = {
 // what percentage of the bar remains.
 const resolveAdaptiveFill = (value, max) => {
   const pct = max > 0 ? value / max : 0;
-  if (pct > 0.5) return "bg-brand-gradient";
+  if (pct > 0.5) return "bg-[var(--md-sys-color-primary)]";
   if (pct > 0.25) return "bg-amber-500 dark:bg-amber-400";
   return "bg-red-500 dark:bg-red-400";
 };
@@ -89,14 +89,14 @@ const ProgressBar = ({
       {(label || showValue) && (
         <div className="flex items-center justify-between gap-2">
           {label && (
-            <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400 truncate">
+            <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] truncate">
               {label}
             </span>
           )}
           {showValue && (
             <span
               aria-hidden="true"
-              className="text-xs tabular-nums text-neutral-500 dark:text-neutral-500 shrink-0"
+              className="text-xs tabular-nums text-[var(--md-sys-color-on-surface-variant)] shrink-0"
             >
               {formattedValue}
             </span>

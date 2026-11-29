@@ -45,7 +45,7 @@ export default function QuestionList({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id="question-list-heading" className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Questions</h2>
-            <span className="rounded-full bg-gradient-to-r from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 px-2.5 py-1 text-[11px] font-bold tabular-nums text-fuchsia-700 dark:text-fuchsia-300" aria-label={`${items.length} questions`}>
+            <span className="rounded-full bg-[var(--color-brand-light)] px-2.5 py-1 text-[0.6875rem] font-bold tabular-nums text-[var(--color-brand)]" aria-label={`${items.length} questions`}>
               {items.length}
             </span>
           </div>
@@ -61,9 +61,9 @@ export default function QuestionList({
       </div>
 
       {isEmpty ? (
-        <div className="rounded-2xl border border-dashed border-fuchsia-200/80 bg-gradient-to-br from-pink-50/60 via-white to-violet-50/60 px-3 py-6 dark:border-fuchsia-900/40 dark:from-pink-950/10 dark:via-neutral-950 dark:to-violet-950/10">
+        <div className="rounded-2xl border border-dashed border-[var(--color-brand)]/30 bg-[var(--color-bg-subtle)] px-3 py-6 dark:border-[var(--color-brand)]/30 dark:bg-[var(--color-bg-subtle)]">
           <EmptyState icon={QUESTION_ICON} title="No questions yet" description="Add your first question to start building this quiz." size="sm" />
-          <p className="mt-2 text-center text-[11px] text-neutral-400">Questions will appear here in the order learners see them.</p>
+          <p className="mt-2 text-center text-[0.6875rem] text-neutral-400">Questions will appear here in the order learners see them.</p>
         </div>
       ) : (
         <>
@@ -90,8 +90,8 @@ export default function QuestionList({
                         onClick={() => onSelect(index)}
                         className="p-3 sm:p-3.5"
                       />
-                      <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 px-1 text-[11px]">
-                        {isActive && <span className="font-semibold text-fuchsia-700 dark:text-fuchsia-300">Currently editing</span>}
+                      <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 px-1 text-[0.6875rem]">
+                        {isActive && <span className="font-semibold text-[var(--color-brand)]">Currently editing</span>}
                         {isDraft && <span className="font-medium text-warning">Unsaved draft</span>}
                         {hasErrors && <span className="font-medium text-error">{errors.length} {errors.length === 1 ? "issue" : "issues"} to fix</span>}
                         {hasWarnings && <span className="font-medium text-warning">{validation.warnings.length} {validation.warnings.length === 1 ? "warning" : "warnings"}</span>}
@@ -106,7 +106,7 @@ export default function QuestionList({
                       title="Remove question"
                       className={cn(
                         "mt-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors",
-                        "hover:bg-error/10 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500",
+                        "hover:bg-error/10 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]",
                         "dark:text-neutral-500 dark:hover:bg-error/10 dark:hover:text-error",
                         disabled && "cursor-not-allowed opacity-30"
                       )}
@@ -118,7 +118,7 @@ export default function QuestionList({
               );
             })}
           </ol>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-3 text-[11px] text-neutral-400 dark:border-neutral-800 dark:text-neutral-500">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-3 text-[0.6875rem] text-neutral-400 dark:border-neutral-800 dark:text-neutral-500">
             <span>Use the arrows to change question order.</span>
             {draftCount > 0 && <span>{draftCount} unsaved {draftCount === 1 ? "draft" : "drafts"}</span>}
           </div>

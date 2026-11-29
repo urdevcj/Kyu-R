@@ -24,14 +24,14 @@ export default function ReviewQuestionCard({
   );
 
   // A null submittedChoice means the player timed out without answering.
-  const didTimeout = submittedChoiceId == null;
+  const hasNoRecordedAnswer = submittedChoiceId == null;
   const wasCorrect =
-    !didTimeout && submittedChoiceId === correctChoice?.id;
+    !hasNoRecordedAnswer && submittedChoiceId === correctChoice?.id;
 
   return (
     <article
       className={cn(
-        "flex flex-col gap-5 rounded-2xl border border-neutral-200/90 bg-white p-5 shadow-[0_6px_22px_rgb(20_20_40/0.045)] sm:p-6",
+        "flex flex-col gap-5 rounded-2xl border border-neutral-200/90 bg-white p-5 shadow-[0_0.375rem_1.375rem_rgb(20_20_40/0.045)] sm:p-6",
         "dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none",
         className
       )}
@@ -55,12 +55,12 @@ export default function ReviewQuestionCard({
             "text-xs font-semibold",
             wasCorrect
               ? "text-correct"
-              : didTimeout
+              : hasNoRecordedAnswer
               ? "text-neutral-400 dark:text-neutral-500"
               : "text-error"
           )}
         >
-          {wasCorrect ? "Correct" : didTimeout ? "No answer — time ran out" : "Incorrect"}
+          {wasCorrect ? "Correct" : hasNoRecordedAnswer ? "No answer recorded" : "Incorrect"}
         </span>
       </div>
 
@@ -74,7 +74,7 @@ export default function ReviewQuestionCard({
         <ReviewAnswerDiff
           submittedChoice={submittedChoice}
           correctChoice={correctChoice}
-          didTimeout={didTimeout}
+          didTimeout={hasNoRecordedAnswer}
         />
       )}
 

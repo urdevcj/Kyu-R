@@ -8,12 +8,12 @@ function FieldLabel({ children, required = false }) {
     <span className="inline-flex flex-wrap items-center gap-1.5">
       <span>{children}</span>
       {required ? (
-        <span className="text-xs font-medium text-fuchsia-600 dark:text-fuchsia-400">
+        <span className="text-xs font-medium text-[var(--color-brand)]">
           <span aria-hidden="true">*</span>
           <span className="sr-only"> (required)</span>
         </span>
       ) : (
-        <span className="text-[11px] font-normal text-neutral-400 dark:text-neutral-500">
+        <span className="text-[0.6875rem] font-normal text-neutral-400 dark:text-neutral-500">
           Optional
         </span>
       )}
@@ -53,8 +53,8 @@ export default function QuizMetaForm({
         <p className="text-xs leading-5 text-neutral-500 dark:text-neutral-400">
           Add the information learners will use to identify and understand your quiz.
         </p>
-        <p className="text-[11px] text-neutral-400 dark:text-neutral-500">
-          Fields marked <span className="font-semibold text-violet-600 dark:text-violet-400">*</span> are required.
+        <p className="text-[0.6875rem] text-neutral-400 dark:text-neutral-500">
+          Fields marked <span className="font-semibold text-[var(--color-brand)]">*</span> are required.
         </p>
       </div>
 
@@ -87,7 +87,7 @@ export default function QuizMetaForm({
         />
       </div>
 
-      <div className="rounded-2xl border border-neutral-200/80 bg-neutral-50/60 p-4 dark:border-neutral-800 dark:bg-neutral-900/40 sm:p-5">
+      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-muted)] p-4 dark:border-[var(--color-border)] dark:bg-[var(--color-bg-muted)] sm:p-5">
         <div className="mb-4">
           <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">Classification</h3>
           <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">

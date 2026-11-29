@@ -58,9 +58,9 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
             className={cn(
               "flex flex-col gap-2 rounded-xl border-2 p-4 text-left shadow-sm transition-all",
               "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
-              "min-h-[44px]",
+              "min-h-[2.75rem]",
               isSelected
-                ? "border-fuchsia-400 bg-gradient-to-br from-pink-50/90 via-fuchsia-50/70 to-violet-50/90 shadow-[0_6px_18px_rgb(192_38_211/0.08)] dark:border-fuchsia-700 dark:from-fuchsia-950/30 dark:via-fuchsia-950/20 dark:to-violet-950/30"
+                ? "border-fuchsia-400 bg-gradient-to-br from-pink-50/90 via-fuchsia-50/70 to-violet-50/90 shadow-[0_0.375rem_1.125rem_rgb(192_38_211/0.08)] dark:border-fuchsia-700 dark:from-fuchsia-950/30 dark:via-fuchsia-950/20 dark:to-violet-950/30"
                 : "border-neutral-200 bg-white hover:border-brand/40 hover:bg-brand/5 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-brand/30",
               disabled && "cursor-not-allowed opacity-60"
             )}

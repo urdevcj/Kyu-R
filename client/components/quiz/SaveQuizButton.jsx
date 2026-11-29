@@ -50,11 +50,11 @@ export default function SaveQuizButton({ quizId, isSaved: initialIsSaved, classN
       aria-label={saved ? "Unsave quiz" : "Save quiz"}
       aria-pressed={saved}
       className={cn(
-        "flex h-9 w-9 items-center justify-center rounded-xl border border-transparent transition-all duration-200",
-        "text-neutral-400 hover:border-fuchsia-200 hover:bg-fuchsia-50 hover:text-fuchsia-700",
-        "dark:text-neutral-500 dark:hover:border-fuchsia-900/50 dark:hover:bg-fuchsia-950/30 dark:hover:text-fuchsia-300",
-        saved && "border-fuchsia-200 bg-gradient-to-br from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 text-fuchsia-700 hover:text-violet-700 dark:border-fuchsia-900/50 dark:from-pink-400/10 dark:via-fuchsia-400/10 dark:to-violet-400/10 dark:text-fuchsia-300",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-1",
+        "flex h-9 w-9 items-center justify-center rounded-[var(--md-sys-shape-corner-medium)] border transition-colors duration-150",
+        "border-transparent text-[var(--md-sys-color-on-surface-variant)]",
+        "hover:border-[var(--md-sys-color-outline-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]",
+        saved && "border-[var(--md-sys-color-primary-container)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)]",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}

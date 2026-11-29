@@ -12,13 +12,13 @@ const FALLBACK_COLORS = [
   "bg-teal-600 text-white",
   "bg-cyan-600 text-white",
   "bg-blue-600 text-white",
-  "bg-violet-600 text-white",
-  "bg-purple-600 text-white",
-  "bg-pink-600 text-white",
+  "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]",
+  "bg-[var(--md-sys-color-secondary)] text-[var(--md-sys-color-on-secondary)]",
+  "bg-[var(--md-sys-color-tertiary)] text-[var(--md-sys-color-on-tertiary)]",
 ];
 
 const sizeStyles = {
-  xs:  "h-6 w-6 text-[10px]",
+  xs:  "h-6 w-6 text-[0.625rem]",
   sm:  "h-8 w-8 text-xs",
   md:  "h-10 w-10 text-sm",
   lg:  "h-12 w-12 text-base",
@@ -32,12 +32,12 @@ const statusSizeStyles = {
   md:  "h-2.5 w-2.5 border-2",
   lg:  "h-3 w-3 border-2",
   xl:  "h-3.5 w-3.5 border-2",
-  "2xl": "h-4 w-4 border-[3px]",
+  "2xl": "h-4 w-4 border-[0.1875rem]",
 };
 
 const statusColors = {
   online:       "bg-emerald-500",
-  offline:      "bg-neutral-400 dark:bg-neutral-600",
+  offline:      "bg-[var(--md-sys-color-outline)]",
   disconnected: "bg-red-500",
   reconnecting: "bg-amber-500 animate-pulse",
 };
@@ -109,7 +109,7 @@ const Avatar = ({
             "absolute bottom-0 right-0 rounded-full",
             // Border color matches the surface behind the avatar so it
             // looks like a gap regardless of the background color.
-            "border-white dark:border-neutral-900",
+            "border-[var(--md-sys-color-surface)]",
             statusSizeStyles[size],
             statusColors[status]
           )}

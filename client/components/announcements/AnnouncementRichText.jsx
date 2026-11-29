@@ -60,7 +60,7 @@ export function AnnouncementRichText({ html, className = '' }) {
   useEffect(() => {
     if (contentRef.current) contentRef.current.innerHTML = sanitizeAnnouncementHtml(html);
   }, [html]);
-  return <div ref={contentRef} className={`announcement-rich-text whitespace-pre-wrap [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mb-1 [&_h3]:mt-2 [&_h3]:font-bold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-fuchsia-500 [&_blockquote]:pl-3 [&_blockquote]:italic [&_a]:text-fuchsia-700 dark:[&_a]:text-fuchsia-300 [&_a]:underline ${className}`} />;
+  return <div ref={contentRef} className={`announcement-rich-text whitespace-pre-wrap [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mb-1 [&_h3]:mt-2 [&_h3]:font-bold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--color-brand)] [&_blockquote]:pl-3 [&_blockquote]:italic [&_a]:text-fuchsia-700 dark:[&_a]:text-fuchsia-300 [&_a]:underline ${className}`} />;
 }
 
 const TOOLS = [
@@ -118,13 +118,13 @@ export function AnnouncementRichTextEditor({ value, onChange, maxLength = 10000 
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] transition focus-within:border-fuchsia-500 focus-within:ring-4 focus-within:ring-fuchsia-500/10">
+    <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] transition focus-within:border-[var(--color-brand)] focus-within:ring-4 focus-within:ring-fuchsia-500/10">
       <div className="flex flex-wrap items-center gap-1 border-b border-[var(--color-border)] bg-[var(--color-bg-muted)]/70 p-2" role="toolbar" aria-label="Announcement formatting">
         {TOOLS.map((tool) => (
           <button key={tool.command + tool.label} type="button" title={tool.title} aria-label={tool.title}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => runCommand(tool.command, tool.value)}
-            className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs text-[var(--color-text)] transition hover:bg-gradient-to-r hover:from-pink-500/10 hover:via-fuchsia-500/10 hover:to-violet-500/10 hover:text-fuchsia-700 dark:hover:text-fuchsia-300 ${tool.className || ''}`}>
+            className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs text-[var(--color-text)] transition hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)] ${tool.className || ''}`}>
             {tool.label}
           </button>
         ))}
@@ -138,8 +138,8 @@ export function AnnouncementRichTextEditor({ value, onChange, maxLength = 10000 
       </div>
       <div ref={editorRef} contentEditable suppressContentEditableWarning role="textbox" aria-label="Announcement message" aria-multiline="true"
         onInput={handleInput} onBlur={emitChange} data-placeholder="Write your announcement… Use the toolbar to format your message."
-        className="announcement-rich-editor min-h-44 max-h-[520px] overflow-y-auto whitespace-pre-wrap px-4 py-3 text-sm leading-7 text-[var(--color-text)] outline-none [&_h2]:my-2 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:my-2 [&_h3]:font-semibold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-fuchsia-500 [&_blockquote]:pl-3 [&_blockquote]:italic empty:before:pointer-events-none empty:before:text-[var(--color-text-subtle)] empty:before:content-[attr(data-placeholder)]" />
-      <div className="flex justify-end border-t border-[var(--color-border)] px-3 py-2 text-[11px] text-[var(--color-text-subtle)]">{countAnnouncementCharacters(value).toLocaleString()} / {maxLength}</div>
+        className="announcement-rich-editor min-h-44 max-h-[32.5rem] overflow-y-auto whitespace-pre-wrap px-4 py-3 text-sm leading-7 text-[var(--color-text)] outline-none [&_h2]:my-2 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:my-2 [&_h3]:font-semibold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--color-brand)] [&_blockquote]:pl-3 [&_blockquote]:italic empty:before:pointer-events-none empty:before:text-[var(--color-text-subtle)] empty:before:content-[attr(data-placeholder)]" />
+      <div className="flex justify-end border-t border-[var(--color-border)] px-3 py-2 text-[0.6875rem] text-[var(--color-text-subtle)]">{countAnnouncementCharacters(value).toLocaleString()} / {maxLength}</div>
     </div>
   );
 }

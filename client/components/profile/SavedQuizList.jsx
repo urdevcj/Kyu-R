@@ -23,7 +23,7 @@ export default function SavedQuizList({
 
   return (
     <div className={cn("flex flex-col gap-4", className)}>
-      <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+      <span className="text-sm font-semibold text-[var(--color-text)]">
         Saved quizzes
       </span>
 

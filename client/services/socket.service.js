@@ -85,9 +85,10 @@ export function isConnected() {
 export function emit(event, data) {
   if (!socket?.connected) {
     console.warn(`Socket not connected. Dropped event: ${event}`);
-    return;
+    return false;
   }
   socket.emit(event, data);
+  return true;
 }
 
 export function on(event, handler) {

@@ -121,7 +121,7 @@ function ProfilePageContent() {
         highestRole={highestRole}
       />
 
-      <div className="border-b border-slate-200 dark:border-slate-800">
+      <div className="border-b border-[var(--color-border)]">
         <div
           role="tablist"
           aria-label="Profile sections"
@@ -140,17 +140,17 @@ function ProfilePageContent() {
                 aria-controls={`profile-panel-${tab.id}`}
                 onClick={() => void selectTab(tab.id)}
                 className={cn(
-                  "relative min-h-12 shrink-0 whitespace-nowrap px-4 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 sm:px-6",
+                  "relative min-h-12 shrink-0 whitespace-nowrap px-4 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-brand)] sm:px-6",
                   isActive
-                    ? "text-blue-700 dark:text-blue-300"
-                    : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+                    ? "text-[var(--color-brand)]"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                 )}
               >
                 {tab.label}
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-blue-600 transition-transform duration-200 dark:bg-blue-400 sm:inset-x-6",
+                    "absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-[var(--color-brand)] transition-transform duration-200 sm:inset-x-6",
                     isActive ? "scale-x-100" : "scale-x-0"
                   )}
                 />
@@ -169,23 +169,23 @@ function ProfilePageContent() {
         {activeTab === PROFILE_TABS.OVERVIEW && (
           <div className="space-y-8">
             <ProfileStats stats={profile?.stats ?? profile} />
-            <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+            <section className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-600 dark:text-blue-400">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
                     Keep it going
                   </p>
-                  <h2 className="mt-1 font-display text-xl font-bold text-slate-900 dark:text-white">
+                  <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-text)]">
                     Recent quiz activity
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  <p className="mt-1 text-sm text-[var(--color-text-muted)]">
                     A quick look at your latest learning sessions.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => void selectTab(PROFILE_TABS.HISTORY)}
-                  className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-blue-300 dark:hover:bg-blue-950/50"
+                  className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-[var(--color-brand)] transition-colors hover:bg-[var(--color-brand)]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]"
                 >
                   View all history
                   <span aria-hidden="true" className="ml-2">→</span>
@@ -200,15 +200,15 @@ function ProfilePageContent() {
         )}
 
         {activeTab === PROFILE_TABS.HISTORY && (
-          <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
             <div className="mb-5">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-600 dark:text-blue-400">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
                 Your activity
               </p>
-              <h2 className="mt-1 font-display text-xl font-bold text-slate-900 dark:text-white">
+              <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-text)]">
                 Quiz history
               </h2>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-sm text-[var(--color-text-muted)]">
                 Revisit your previous quiz sessions.
               </p>
             </div>
@@ -223,12 +223,12 @@ function ProfilePageContent() {
         )}
 
         {activeTab === PROFILE_TABS.SAVED && (
-          <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
             <div className="mb-5">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-600 dark:text-blue-400">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
                 Your collection
               </p>
-              <h2 className="mt-1 font-display text-xl font-bold text-slate-900 dark:text-white">
+              <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-text)]">
                 Saved quizzes
               </h2>
             </div>
@@ -237,15 +237,15 @@ function ProfilePageContent() {
         )}
 
         {activeTab === PROFILE_TABS.PERFORMANCE && (
-          <section className="space-y-5 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <section className="space-y-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-600 dark:text-blue-400">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
                 Your growth
               </p>
-              <h2 className="mt-1 font-display text-xl font-bold text-slate-900 dark:text-white">
+              <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-text)]">
                 Performance
               </h2>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-sm text-[var(--color-text-muted)]">
                 Understand your accuracy, trends, and areas to improve.
               </p>
             </div>
@@ -257,12 +257,12 @@ function ProfilePageContent() {
         )}
 
         {activeTab === PROFILE_TABS.SETTINGS && (
-          <section className="max-w-3xl rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <section className="max-w-3xl rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
             <div className="mb-5">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-600 dark:text-blue-400">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
                 Account
               </p>
-              <h2 className="mt-1 font-display text-xl font-bold text-slate-900 dark:text-white">
+              <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-text)]">
                 Profile settings
               </h2>
             </div>

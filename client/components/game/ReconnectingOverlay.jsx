@@ -30,7 +30,7 @@ export default function ReconnectingOverlay({
   return (
     <div
       role="alert"
-      aria-live="assertive"
+      aria-atomic="true"
       aria-label="Reconnecting to the game"
       className={cn(
         "absolute inset-0 z-50 flex flex-col items-center justify-center gap-4",

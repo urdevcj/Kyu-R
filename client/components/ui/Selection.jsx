@@ -169,7 +169,7 @@ export default function Selection({
   return (
     <div ref={rootRef} className={cn("relative flex w-full min-w-0 flex-col gap-1.5", className)}>
       {label && (
-        <label htmlFor={id} className={cn("text-sm font-medium text-neutral-700 dark:text-neutral-300", disabled && "opacity-50")}>
+        <label htmlFor={id} className={cn("text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]", disabled && "opacity-50")}>
           {label}
         </label>
       )}
@@ -188,18 +188,17 @@ export default function Selection({
         onClick={() => setOpen((current) => !current)}
         onKeyDown={handleTriggerKeyDown}
         className={cn(
-          "flex w-full items-center justify-between gap-3 rounded-xl border bg-white text-left outline-none transition duration-150",
-          "border-neutral-200 shadow-sm shadow-neutral-900/[0.02] hover:border-fuchsia-300 focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-fuchsia-500/15",
-          "dark:border-neutral-700 dark:bg-neutral-900 dark:hover:border-neutral-600",
+          "flex w-full items-center justify-between gap-3 rounded-[var(--md-sys-shape-corner-extra-small)] border bg-transparent text-left text-[var(--md-sys-color-on-surface)] outline-none transition-[border-color,box-shadow] duration-[var(--md-sys-motion-duration-short3)]",
+          "border-[var(--md-sys-color-outline)] hover:border-[var(--md-sys-color-on-surface)] focus-visible:border-[var(--md-sys-color-primary)] focus-visible:ring-1 focus-visible:ring-[var(--md-sys-color-primary)]",
           "disabled:cursor-not-allowed disabled:opacity-50",
           controlSize,
-          hasError && "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20 dark:border-red-500"
+          hasError && "border-[var(--md-sys-color-error)] focus-visible:border-[var(--md-sys-color-error)] focus-visible:ring-[var(--md-sys-color-error)]"
         )}
       >
-        <span className={cn("min-w-0 flex-1 truncate", isEmpty ? "text-neutral-400 dark:text-neutral-500" : "text-neutral-900 dark:text-neutral-100")}>
+        <span className={cn("min-w-0 flex-1 truncate", isEmpty ? "text-[var(--md-sys-color-on-surface-variant)]" : "text-[var(--md-sys-color-on-surface)]")}>
           {loading ? "Loading options..." : selectedLabel}
         </span>
-        <span className="flex shrink-0 items-center gap-2 text-neutral-400">
+        <span className="flex shrink-0 items-center gap-2 text-[var(--md-sys-color-on-surface-variant)]">
           <ChevronIcon />
         </span>
       </button>
@@ -208,19 +207,18 @@ export default function Selection({
         <>
           <button type="button" aria-label="Close selection panel" tabIndex={-1} onClick={close} className="fixed inset-0 z-40 bg-black/35 sm:hidden" />
           <div className={cn(
-            "fixed inset-x-0 bottom-0 z-50 flex max-h-[82dvh] flex-col rounded-t-2xl border border-neutral-200 bg-white p-4 shadow-2xl",
-            "dark:border-neutral-700 dark:bg-neutral-900",
+            "fixed inset-x-0 bottom-0 z-50 flex max-h-[82dvh] flex-col rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] p-4 text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)]",
             "kyu-selection-panel",
-            "sm:absolute sm:inset-x-0 sm:bottom-auto sm:top-full sm:mt-2 sm:max-h-80 sm:rounded-xl sm:p-2 sm:shadow-xl"
+            "sm:absolute sm:inset-x-0 sm:bottom-auto sm:top-full sm:mt-2 sm:max-h-80 sm:rounded-[var(--md-sys-shape-corner-large)] sm:p-2 sm:shadow-[var(--md-sys-elevation-level2)]"
           )}>
             <div className="mb-3 flex items-center justify-between gap-3 sm:hidden">
-              <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{label ?? "Choose an option"}</span>
-              <button type="button" onClick={close} className="rounded-lg px-3 py-2 text-sm font-medium text-brand hover:bg-brand/5">Done</button>
+              <span className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{label ?? "Choose an option"}</span>
+              <button type="button" onClick={close} className="rounded-full px-3 py-2 text-sm font-medium text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)]/[0.08]">Done</button>
             </div>
 
             {searchable && (
               <div className="relative mb-2 shrink-0">
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)]" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
                 <input
                   ref={searchRef}
                   type="search"
@@ -229,16 +227,16 @@ export default function Selection({
                   onKeyDown={handleSearchKeyDown}
                   placeholder={searchPlaceholder}
                   aria-label={`Search ${label ?? "options"}`}
-                  className="h-10 w-full rounded-lg border border-neutral-200 bg-neutral-50 pl-9 pr-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-brand focus:ring-2 focus:ring-brand/15 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
+                  className="h-10 w-full rounded-[var(--md-sys-shape-corner-extra-small)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container)] pl-9 pr-3 text-sm text-[var(--md-sys-color-on-surface)] outline-none placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]"
                 />
               </div>
             )}
 
             <div id={listboxId} role="listbox" aria-multiselectable={multiple || undefined} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
               {loading ? (
-                <p className="px-3 py-6 text-center text-sm text-neutral-500">Loading options...</p>
+                <p className="px-3 py-6 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading options...</p>
               ) : filteredOptions.length === 0 ? (
-                <p className="px-3 py-6 text-center text-sm text-neutral-500">{emptyMessage}</p>
+                <p className="px-3 py-6 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">{emptyMessage}</p>
               ) : filteredOptions.map((option, index) => {
                 const selected = selectedValues.includes(String(option.value));
                 return (
@@ -272,26 +270,26 @@ export default function Selection({
                       }
                     }}
                     className={cn(
-                      "flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors",
-                      selected ? "bg-fuchsia-50 font-semibold text-fuchsia-700 dark:bg-fuchsia-950/35 dark:text-fuchsia-300" : "text-neutral-700 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-inset",
+                      "flex min-h-11 w-full items-center justify-between gap-3 rounded-[var(--md-sys-shape-corner-medium)] px-3 py-2 text-left text-sm transition-colors duration-[var(--md-sys-motion-duration-short3)]",
+                      selected ? "bg-[var(--md-sys-color-secondary-container)] font-medium text-[var(--md-sys-color-on-secondary-container)]" : "text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08]",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-inset",
                       option.disabled && "cursor-not-allowed opacity-40"
                     )}
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{option.label}</span>
-                      {option.description && <span className="mt-0.5 block truncate text-xs font-normal text-neutral-500">{option.description}</span>}
+                      {option.description && <span className="mt-0.5 block truncate text-xs font-normal text-[var(--md-sys-color-on-surface-variant)]">{option.description}</span>}
                     </span>
-                    {selected && <span className="shrink-0 text-brand"><CheckIcon /></span>}
+                    {selected && <span className="shrink-0 text-[var(--md-sys-color-primary)]"><CheckIcon /></span>}
                   </button>
                 );
               })}
             </div>
 
             {multiple && (
-              <div className="mt-3 flex shrink-0 items-center justify-between border-t border-neutral-100 pt-3 text-xs text-neutral-500 dark:border-neutral-800">
+              <div className="mt-3 flex shrink-0 items-center justify-between border-t border-[var(--md-sys-color-outline-variant)] pt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 <span>{selectedOptions.length} selected</span>
-                <button type="button" onClick={() => onChange?.([])} disabled={isEmpty} className="font-medium text-brand hover:text-brand-hover disabled:cursor-not-allowed disabled:opacity-40">Clear all</button>
+                <button type="button" onClick={() => onChange?.([])} disabled={isEmpty} className="font-medium text-[var(--md-sys-color-primary)] hover:underline disabled:cursor-not-allowed disabled:opacity-40">Clear all</button>
               </div>
             )}
           </div>
@@ -299,9 +297,9 @@ export default function Selection({
       )}
 
       {hasError ? (
-        <p id={`${id}-error`} role="alert" className="text-xs text-red-600 dark:text-red-400">{error}</p>
+        <p id={`${id}-error`} role="alert" className="text-xs text-[var(--md-sys-color-error)]">{error}</p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-xs text-neutral-500 dark:text-neutral-400">{hint}</p>
+        <p id={`${id}-hint`} className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{hint}</p>
       ) : null}
     </div>
   );

@@ -1,5 +1,14 @@
 import * as roomService from '../../services/room.service.js';
 import * as roleRepository from '../../repositories/role.repository.js';
+import * as gameService from '../../services/game.service.js';
+
+async function finalizeNormalRoomIfComplete(roomCode, room, io) {
+  if (room?.mode !== 'normal') return;
+  const players = Object.values(room.players ?? {});
+  if (players.length && players.every(player => player.finishedAt != null)) {
+    await gameService.endGame(roomCode, io);
+  }
+}
 
 export function leaveHandler(socket, io) {
   socket.on('room:leave', async () => {
@@ -82,6 +91,7 @@ export function leaveHandler(socket, io) {
           userId: socket.userId,
           forfeited: forfeiture.player?.isForfeited === true,
         });
+        await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
         return;
       }
 
@@ -96,6 +106,7 @@ export function leaveHandler(socket, io) {
             userId: socket.userId,
             forfeited: forfeiture.player?.isForfeited === true,
           });
+          await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
         }
         return;
       }

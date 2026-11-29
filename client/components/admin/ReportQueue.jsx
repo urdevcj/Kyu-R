@@ -2,7 +2,6 @@ import { cn } from "@/utils/cn";
 import ReportItem from "@/components/admin/ReportItem";
 import Spinner from "@/components/ui/Spinner";
 import EmptyState from "@/components/ui/EmptyState";
-import Selection from "@/components/ui/Selection";
 
 const FLAG_ICON = (
   <svg
@@ -21,44 +20,28 @@ const FLAG_ICON = (
   </svg>
 );
 
-const STATUS_OPTIONS = [
-  { value: "pending", label: "Pending" },
-  { value: "reviewed", label: "Reviewed" },
-  { value: "all", label: "All reports" },
-];
-
 export default function ReportQueue({
   reports,
   loading = false,
-  statusFilter,
-  onStatusFilterChange,
+  statusFilter = "pending",
+  onDismiss,
+  onMarkReviewed,
   onReportResolved,
   className,
 }) {
   const isEmpty = !reports || reports.length === 0;
 
   return (
-    <div className={cn("flex flex-col gap-4", className)}>
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+    <div className={cn("flex flex-col gap-5", className)}>
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm font-semibold text-[var(--color-text)]">
           Report queue
           {!loading && reports?.length > 0 && (
-            <span className="ml-1.5 text-xs font-normal text-neutral-400 dark:text-neutral-500">
+            <span className="ml-1.5 text-xs font-normal text-[var(--color-text-subtle)]">
               ({reports.length})
             </span>
           )}
         </span>
-
-        <Selection
-          id="report-status-filter"
-          value={statusFilter ?? "pending"}
-          onChange={(value) => onStatusFilterChange(value)}
-          options={STATUS_OPTIONS}
-          searchable={false}
-          clearable={false}
-          className="w-36"
-        />
       </div>
 
       {/* Content */}
@@ -82,12 +65,14 @@ export default function ReportQueue({
           size="md"
         />
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
           {reports.map((report) => (
             <ReportItem
               key={report.id}
               report={report}
               onResolved={onReportResolved}
+              onDismiss={onDismiss}
+              onMarkReviewed={onMarkReviewed}
             />
           ))}
         </div>

@@ -42,7 +42,7 @@ export default function LiveLeaderboard({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-2xl border border-neutral-200/90 bg-white p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)] sm:p-5",
+        "flex flex-col gap-3 rounded-2xl border border-neutral-200/90 bg-white p-4 shadow-[0_0.1875rem_0.75rem_rgb(20_20_40/0.04)] sm:p-5",
         "dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none",
         className
       )}

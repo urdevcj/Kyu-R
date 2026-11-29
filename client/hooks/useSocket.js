@@ -40,9 +40,7 @@ export function useSocket() {
     return () => off(event, handler);
   }, []);
 
-  const send = useCallback((event, data) => {
-    emit(event, data);
-  }, []);
+  const send = useCallback((event, data) => emit(event, data), []);
 
   const getSocketInstance = useCallback(() => getSocket(), []);
 

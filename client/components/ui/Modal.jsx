@@ -29,9 +29,13 @@ const sizeStyles = {
 // Tracks how many modals are currently open so the body scroll lock
 // is only released when the last one closes.
 let openModalCount = 0;
+let previousBodyOverflow = "";
+const openModalStack = [];
 
 const Modal = ({
-  open = false,
+  open: openProp = false,
+  isOpen,
+  onOpen,
   onClose,
   title,
   description,
@@ -41,6 +45,7 @@ const Modal = ({
   className,
   children,
 }) => {
+  const open = isOpen ?? openProp;
   const titleId = useId();
   const descriptionId = useId();
   const overlayRef = useRef(null);
@@ -52,16 +57,25 @@ const Modal = ({
   useEffect(() => {
     if (!open) return;
 
+    if (openModalCount === 0) {
+      previousBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    }
     openModalCount++;
-    document.body.style.overflow = "hidden";
 
     return () => {
-      openModalCount--;
+      openModalCount = Math.max(0, openModalCount - 1);
       if (openModalCount === 0) {
-        document.body.style.overflow = "";
+        document.body.style.overflow = previousBodyOverflow;
+        previousBodyOverflow = "";
       }
     };
   }, [open]);
+
+  // Notify callers after the modal has entered its open state.
+  useEffect(() => {
+    if (open) onOpen?.();
+  }, [open, onOpen]);
 
   // Save focus position before the modal opens so we can restore it on close.
   useEffect(() => {
@@ -74,18 +88,32 @@ const Modal = ({
   useEffect(() => {
     if (!open || !panelRef.current) return;
 
-    const firstFocusable = getFocusableElements(panelRef.current)[0];
+    const panel = panelRef.current;
+    openModalStack.push(panel);
+    const firstFocusable = getFocusableElements(panel)[0];
 
     // Slight delay so the panel has finished its entrance transition
     // before we move focus — avoids a flash of focus ring mid-animation.
     const timer = setTimeout(() => {
-      (firstFocusable ?? panelRef.current).focus();
+      if (openModalStack[openModalStack.length - 1] === panel) {
+        (firstFocusable ?? panel).focus();
+      }
     }, 50);
 
     return () => {
       clearTimeout(timer);
-      if (previousFocusRef.current) {
-        previousFocusRef.current.focus();
+      const wasTopModal = openModalStack[openModalStack.length - 1] === panel;
+      const stackIndex = openModalStack.lastIndexOf(panel);
+      if (stackIndex !== -1) openModalStack.splice(stackIndex, 1);
+
+      const previousFocus = previousFocusRef.current;
+      const nextTopModal = openModalStack[openModalStack.length - 1];
+      if (
+        wasTopModal &&
+        previousFocus?.isConnected &&
+        (!nextTopModal || nextTopModal.contains(previousFocus))
+      ) {
+        previousFocus.focus();
       }
     };
   }, [open]);
@@ -95,6 +123,8 @@ const Modal = ({
     if (!open || !panelRef.current) return;
 
     const handleKeyDown = (e) => {
+      if (openModalStack[openModalStack.length - 1] !== panelRef.current) return;
+
       if (e.key === "Escape" && dismissable) {
         e.stopPropagation();
         onClose?.();
@@ -108,6 +138,12 @@ const Modal = ({
       if (focusable.length === 0) {
         e.preventDefault();
         panelRef.current?.focus();
+        return;
+      }
+
+      if (!panelRef.current.contains(document.activeElement)) {
+        e.preventDefault();
+        focusable[0].focus();
         return;
       }
 
@@ -150,7 +186,7 @@ const Modal = ({
         onClick={handleOverlayClick}
         className={cn(
           "fixed inset-0 z-50 flex items-end justify-center",
-          "bg-black/50 backdrop-blur-sm",
+          "bg-[var(--md-sys-color-scrim)]/40",
           // Center on tablet and above; bottom-sheet on mobile
           "sm:items-center",
           // Entrance animation
@@ -162,29 +198,29 @@ const Modal = ({
           ref={panelRef}
           tabIndex={-1}
           className={cn(
-            "relative w-full overflow-hidden rounded-t-3xl border border-neutral-200/80 bg-white outline-none",
-            "shadow-[0_24px_80px_-20px_rgba(15,23,42,0.38)]",
+            "relative w-full overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] outline-none",
+            "shadow-[var(--md-sys-elevation-level3)]",
             // Dark mode
-            "dark:border-neutral-700/80 dark:bg-neutral-900",
+            "",
             // Rounded on all sides on tablet and above
-            "sm:rounded-2xl",
+            "sm:rounded-[var(--md-sys-shape-corner-extra-large)]",
             // Size cap
             sizeStyles[size],
             // Entrance animation — slides up on mobile, scales in on desktop
             "kyu-modal-panel",
             // Safe area padding for mobile home indicator
-            "pb-[env(safe-area-inset-bottom,0px)]",
+            "pb-[env(safe-area-inset-bottom,0)]",
             className
           )}
         >
           {/* Header */}
           {(title || !hideCloseButton) && (
-            <div className="flex items-start justify-between gap-4 border-b border-neutral-100 px-5 pb-4 pt-5 sm:px-6 sm:pt-6 dark:border-neutral-800">
+            <div className="flex items-start justify-between gap-4 border-b border-[var(--md-sys-color-outline-variant)] px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
               <div className="flex flex-col gap-1">
                 {title && (
                   <h2
                     id={titleId}
-                    className="text-base font-semibold tracking-tight text-neutral-950 dark:text-white"
+                    className="text-lg font-semibold tracking-normal text-[var(--md-sys-color-on-surface)]"
                   >
                     {title}
                   </h2>
@@ -192,7 +228,7 @@ const Modal = ({
                 {description && (
                   <p
                     id={descriptionId}
-                    className="text-sm text-neutral-500 dark:text-neutral-400"
+                    className="text-sm text-[var(--md-sys-color-on-surface-variant)]"
                   >
                     {description}
                   </p>
@@ -206,9 +242,9 @@ const Modal = ({
                   aria-label="Close"
                   className={cn(
                     "-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                    "text-neutral-500 transition-colors duration-150 hover:bg-pink-50 hover:text-fuchsia-700",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2",
-                    "dark:text-neutral-400 dark:hover:bg-fuchsia-500/10 dark:hover:text-fuchsia-200 dark:focus-visible:ring-offset-neutral-900",
+                    "text-[var(--md-sys-color-on-surface-variant)] transition-colors duration-150 hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)]",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2",
+                    "focus-visible:ring-offset-[var(--md-sys-color-surface-container-high)]",
                     !dismissable && "cursor-not-allowed opacity-30"
                   )}
                 >

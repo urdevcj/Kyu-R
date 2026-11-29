@@ -31,7 +31,7 @@ export default function PlayerResultRow({
     <div
       aria-label={`Rank ${rank}: ${displayName ?? "Unknown"}, ${score} points, ${accuracy}% accuracy`}
       className={cn(
-        "flex flex-col gap-2.5 rounded-2xl border border-neutral-200/90 p-4 shadow-[0_2px_8px_rgb(20_20_40/0.035)] transition-all duration-200",
+        "flex flex-col gap-2.5 rounded-2xl border border-neutral-200/90 p-4 shadow-[0_0.125rem_0.5rem_rgb(20_20_40/0.035)] transition-all duration-200",
         "dark:border-neutral-800",
         isCurrentUser
           ? "border-fuchsia-200/70 bg-gradient-to-r from-pink-500/[0.06] via-fuchsia-500/[0.05] to-violet-500/[0.06] dark:border-fuchsia-400/20 dark:from-pink-400/[0.08] dark:via-fuchsia-400/[0.06] dark:to-violet-400/[0.08]"

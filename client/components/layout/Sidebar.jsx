@@ -17,6 +17,8 @@ const ADMIN_ITEMS = [
 ];
 
 export default function Sidebar({
+  sidebarRef,
+  isDesktopNav = false,
   isCollapsed = false,
   isMobileOpen = false,
   onNavigate,
@@ -28,7 +30,7 @@ export default function Sidebar({
   const isActive = (href) =>
     href === ROUTES.DASHBOARD
       ? router.pathname === href
-      : router.pathname.startsWith(href);
+      : router.pathname === href || router.pathname.startsWith(`${href}/`);
 
   const renderNavItem = ({ label, href, icon: Icon }) => {
     const active = isActive(href);
@@ -39,18 +41,24 @@ export default function Sidebar({
           href={href}
           aria-current={active ? "page" : undefined}
           aria-label={label}
-          title={isCollapsed ? label : undefined}
+          title={isDesktopNav && isCollapsed ? label : undefined}
           onClick={onNavigate}
           className={cn(
-            "group flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2 xl:hover:translate-x-0 dark:focus-visible:ring-offset-neutral-950",
+            "group relative flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] xl:hover:translate-x-0",
             isCollapsed ? "xl:justify-center xl:px-2.5" : "",
             active
-              ? "bg-brand-gradient text-white shadow-md shadow-fuchsia-500/15"
+              ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
               : "text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
           )}
         >
           <Icon className="h-5 w-5 shrink-0" />
           <span className={cn("min-w-0 truncate", isCollapsed && "xl:hidden")}>{label}</span>
+          {active && isCollapsed && (
+            <span
+              aria-hidden="true"
+              className="absolute right-1.5 top-1/2 hidden h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[var(--color-brand)] xl:block"
+            />
+          )}
         </Link>
       </li>
     );
@@ -58,10 +66,16 @@ export default function Sidebar({
 
   return (
     <aside
+      ref={sidebarRef}
       id="kyu-r-sidebar"
       aria-label="Main navigation"
+      aria-modal={!isDesktopNav && isMobileOpen ? "true" : undefined}
+      role={!isDesktopNav && isMobileOpen ? "dialog" : undefined}
+      aria-hidden={!isDesktopNav && !isMobileOpen}
+      inert={!isDesktopNav && !isMobileOpen ? "" : undefined}
+      tabIndex={-1}
       className={cn(
-        "fixed inset-y-0 left-0 z-[60] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] shadow-2xl transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] xl:shadow-none xl:translate-x-0",
+        "fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] pt-[env(safe-area-inset-top)] shadow-2xl transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] xl:z-[var(--z-sticky)] xl:shadow-none xl:translate-x-0",
         isMobileOpen ? "translate-x-0" : "-translate-x-full",
         isCollapsed ? "xl:w-[4.75rem]" : "xl:w-[var(--sidebar-width)]"
       )}
@@ -76,20 +90,20 @@ export default function Sidebar({
           aria-label="Kyu-R dashboard"
           className="flex min-w-0 items-center gap-2 font-display text-lg font-extrabold tracking-tight text-[var(--color-text)] hover:text-[var(--color-brand)]"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-sm font-extrabold text-white shadow-md shadow-fuchsia-500/20">K</span>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-sm font-extrabold text-white">K</span>
           <span className={cn("truncate", isCollapsed && "xl:hidden")}>Kyu-R</span>
         </Link>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close navigation"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] xl:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] xl:hidden"
         >
           <CloseIcon />
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Main">
+      <nav className="min-h-0 flex-1 touch-pan-y overscroll-contain overflow-y-auto px-3 py-4" aria-label="Main">
         <ul className="space-y-1">{NAV_ITEMS.map(renderNavItem)}</ul>
 
         {isAdmin() && (
@@ -106,14 +120,14 @@ export default function Sidebar({
       </nav>
 
       <div className={cn(
-        "shrink-0 border-t border-[var(--color-border)] px-4 py-4",
+        "shrink-0 border-t border-[var(--color-border)] px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
         isCollapsed && "xl:px-2"
       )}>
         <div className={cn(
           "flex items-center gap-3 rounded-[var(--radius-btn)] px-2 py-2",
           isCollapsed && "xl:justify-center xl:px-0"
         )}>
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pink-100 to-violet-100 text-xs font-bold text-fuchsia-700 ring-1 ring-pink-200/80 dark:from-pink-500/15 dark:to-violet-500/15 dark:text-fuchsia-200 dark:ring-fuchsia-400/20">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-light)] text-xs font-bold text-[var(--color-brand)] ring-1 ring-[var(--color-border)]">
             {user?.displayName?.[0]?.toUpperCase() ?? "?"}
           </div>
           <div className={cn("min-w-0 flex-1", isCollapsed && "xl:hidden")}>

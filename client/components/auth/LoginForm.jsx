@@ -97,8 +97,8 @@ export default function LoginForm() {
   return (
     <div className="w-full max-w-md space-y-7">
       <div className="space-y-1">
-        <h1 className="text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50">Welcome back</h1>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400">Log in to continue to Kyu-R.</p>
+        <h1 className="md3-headline-medium text-[var(--md-sys-color-on-surface)]">Welcome back</h1>
+        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Log in to continue to Kyu-R.</p>
       </div>
       {formError && <ErrorMessage variant="banner" message={formError} />}
       <form onSubmit={handleEmailLogin} noValidate className="space-y-4">
@@ -106,16 +106,16 @@ export default function LoginForm() {
         <div className="space-y-1">
           <Input id="password" label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} disabled={anyLoading} fullWidth />
           <div className="flex justify-end">
-            <Link href={ROUTES.FORGOT_PASSWORD} className="text-xs font-semibold text-fuchsia-700 transition-colors hover:text-violet-700 hover:underline dark:text-fuchsia-300 dark:hover:text-violet-300 focus-visible:outline-none focus-visible:underline">Forgot password?</Link>
+            <Link href={ROUTES.FORGOT_PASSWORD} className="text-sm font-medium text-[var(--md-sys-color-primary)] transition-colors hover:underline focus-visible:outline-none focus-visible:underline">Forgot password?</Link>
           </div>
         </div>
         <Button type="submit" variant="primary" size="md" fullWidth loading={emailLoading} disabled={anyLoading}>Log in</Button>
       </form>
       <Divider label="or" labelAlign="center" />
       <Button type="button" variant="secondary" size="md" fullWidth loading={googleLoading} disabled={anyLoading} leftIcon={GOOGLE_ICON} onClick={handleGoogleLogin}>Continue with Google</Button>
-      <p className="text-center text-sm text-neutral-500 dark:text-neutral-400">
+      <p className="text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">
         Don't have an account?{" "}
-        <Link href={ROUTES.REGISTER} className="font-semibold text-fuchsia-700 transition-colors hover:text-violet-700 hover:underline dark:text-fuchsia-300 dark:hover:text-violet-300 focus-visible:outline-none focus-visible:underline">Sign up</Link>
+        <Link href={ROUTES.REGISTER} className="font-medium text-[var(--md-sys-color-primary)] transition-colors hover:underline focus-visible:outline-none focus-visible:underline">Sign up</Link>
       </p>
     </div>
   );

@@ -40,7 +40,7 @@ export default function QuestionEditor({
 
       <section aria-labelledby="question-prompt-heading" className="min-w-0 space-y-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-fuchsia-700 dark:text-fuchsia-300">01 · QUESTION CONTENT</p>
+          <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--color-brand)]">01 · QUESTION CONTENT</p>
           <h3 id="question-prompt-heading" className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-50">Write the question</h3>
           <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">Keep the prompt clear and focused on one thing you want learners to answer.</p>
         </div>
@@ -56,11 +56,11 @@ export default function QuestionEditor({
           rows={4}
           disabled={disabled}
           fullWidth
-          className="min-h-[120px] sm:min-h-[140px]"
+          className="min-h-[7.5rem] sm:min-h-[8.75rem]"
         />
       </section>
 
-      <section aria-labelledby="question-settings-heading" className="min-w-0 rounded-2xl border border-neutral-200/80 bg-gradient-to-br from-neutral-50 to-white p-4 shadow-sm dark:border-neutral-800 dark:from-neutral-900 dark:to-neutral-950 sm:p-5">
+      <section aria-labelledby="question-settings-heading" className="min-w-0 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-muted)] p-4 shadow-sm dark:border-[var(--color-border)] dark:bg-[var(--color-bg-muted)] sm:p-5">
         <div className="mb-3">
           <h3 id="question-settings-heading" className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Question settings</h3>
           <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">Choose a difficulty for this question, or inherit the quiz-wide setting.</p>
@@ -87,7 +87,7 @@ export default function QuestionEditor({
 
       <section aria-labelledby="answer-choices-heading" className="min-w-0 space-y-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">02 · ANSWER SETUP</p>
+          <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-brand">02 · ANSWER SETUP</p>
           <h3 id="answer-choices-heading" className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-50">Answer choices</h3>
           <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">Add the available answers and mark exactly one as correct. The correct answer is used when scoring responses.</p>
         </div>
@@ -103,7 +103,7 @@ export default function QuestionEditor({
 
       <section aria-labelledby="question-explanation-heading" className="min-w-0 space-y-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">03 · LEARNING SUPPORT</p>
+          <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-brand">03 · LEARNING SUPPORT</p>
           <h3 id="question-explanation-heading" className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-50">Explain the answer</h3>
           <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">An explanation helps learners understand the reasoning after they answer.</p>
         </div>

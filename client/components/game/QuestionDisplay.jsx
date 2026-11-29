@@ -31,7 +31,7 @@ export default function QuestionDisplay({
       {/* Question text */}
       <h2
         className={cn(
-          "rounded-2xl border border-neutral-200/80 bg-white px-5 py-6 text-xl font-semibold leading-relaxed text-neutral-900 shadow-[0_8px_28px_rgb(20_20_40/0.05)] dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-50 dark:shadow-none",
+          "rounded-2xl border border-neutral-200/80 bg-white px-5 py-6 text-xl font-semibold leading-relaxed text-neutral-900 shadow-[0_0.5rem_1.75rem_rgb(20_20_40/0.05)] dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-50 dark:shadow-none",
           "sm:px-6 sm:py-7 sm:text-2xl lg:text-[1.75rem]"
         )}
       >

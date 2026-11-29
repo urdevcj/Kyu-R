@@ -6,7 +6,7 @@ import { useUiStore } from "../../store";
 
 export default function AdminSubjectsPage() {
   const [subjects, setSubjects] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { toast } = useUiStore();
 
   const fetchSubjects = useCallback(async () => {
@@ -31,7 +31,7 @@ export default function AdminSubjectsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader title="Subjects" description="Manage the subject categories available to quiz creators." />
       <SubjectManager subjects={subjects} loading={loading} onSubjectCreated={handleSubjectCreated} onSubjectToggled={handleSubjectToggled} />
     </div>

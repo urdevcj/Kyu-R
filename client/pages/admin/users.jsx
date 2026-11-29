@@ -29,10 +29,10 @@ export default function AdminUsersPage() {
   }, [toast]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 sm:space-y-10">
       <PageHeader title="User Management" description="Manage roles, panelists, and testing access." />
-      <section className="space-y-4">
-        <h2 className="font-display text-base font-semibold text-[var(--color-text)]">Users</h2>
+      <section className="space-y-3 sm:space-y-4">
+        <h2 className="font-display text-lg font-semibold tracking-tight text-[var(--color-text)]">Users</h2>
         <UserRoleManager />
       </section>
       <section className="space-y-4">

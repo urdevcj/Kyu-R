@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { resolveReport } from "@/services/report.service";
 import { deleteQuiz } from "@/services/quiz.service";
 import { useToast } from "@/hooks/useToast";
 import { useModal } from "@/hooks/useModal";
@@ -24,7 +23,7 @@ const STATUS_CONFIG = {
   dismissed: { label: "Dismissed", variant: "default" },
 };
 
-export default function ReportItem({ report, onResolved, className }) {
+export default function ReportItem({ report, onResolved, onDismiss, onMarkReviewed, className }) {
   const { addToast } = useToast();
   const { openModal, closeModal } = useModal();
   const [loading, setLoading] = useState(null);
@@ -42,10 +41,11 @@ export default function ReportItem({ report, onResolved, className }) {
   const isPending = status === "pending";
 
   async function handleDismiss() {
+    if (!onDismiss || loading) return;
     setLoading("dismiss");
     try {
-      await resolveReport(id, "dismissed");
-      onResolved(id, "dismissed");
+      const succeeded = await onDismiss(id);
+      if (!succeeded) throw new Error("Could not dismiss report.");
       addToast({ variant: "info", message: "Report dismissed." });
     } catch (err) {
       addToast({ variant: "error", message: err.message ?? "Failed to dismiss report." });
@@ -64,9 +64,9 @@ export default function ReportItem({ report, onResolved, className }) {
         setLoading("remove");
         try {
           await deleteQuiz(quiz.id);
-          await resolveReport(id, "reviewed");
           closeModal();
-          onResolved(id, "reviewed");
+          const resolved = await onResolved?.(id, "reviewed");
+          if (!resolved) throw new Error("Quiz was removed, but the report could not be updated.");
           addToast({ variant: "success", message: "Quiz removed and report resolved." });
         } catch (err) {
           closeModal();
@@ -79,10 +79,11 @@ export default function ReportItem({ report, onResolved, className }) {
   }
 
   async function handleMarkReviewed() {
+    if (!onMarkReviewed || loading) return;
     setLoading("review");
     try {
-      await resolveReport(id, "reviewed");
-      onResolved(id, "reviewed");
+      const succeeded = await onMarkReviewed(id);
+      if (!succeeded) throw new Error("Could not update report.");
       addToast({ variant: "success", message: "Report marked as reviewed." });
     } catch (err) {
       addToast({ variant: "error", message: err.message ?? "Failed to update report." });
@@ -94,16 +95,14 @@ export default function ReportItem({ report, onResolved, className }) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)]",
-        "dark:border-neutral-800",
-        !isPending && "opacity-70",
+        "flex flex-col gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5",
         className
       )}
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1 min-w-0">
-          <span className="truncate text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+          <span className="break-words text-sm font-semibold tracking-tight text-[var(--color-text)]">
             {quiz?.title ?? "Unknown quiz"}
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -117,7 +116,7 @@ export default function ReportItem({ report, onResolved, className }) {
             <Badge variant="default" style="subtle" size="sm">
               {REASON_LABELS[reason] ?? reason}
             </Badge>
-            <span className="text-xs text-neutral-400 dark:text-neutral-500">
+            <span className="text-xs text-[var(--color-text-subtle)]">
               {formatRelativeTime(createdAt)}
             </span>
           </div>
@@ -131,9 +130,9 @@ export default function ReportItem({ report, onResolved, className }) {
           name={reporter?.displayName ?? "Unknown"}
           size="xs"
         />
-        <span className="text-xs text-neutral-500 dark:text-neutral-400">
+        <span className="text-xs text-[var(--color-text-muted)]">
           Reported by{" "}
-          <span className="font-medium text-neutral-700 dark:text-neutral-300">
+          <span className="font-semibold text-[var(--color-text)]">
             {reporter?.displayName ?? "Unknown"}
           </span>
         </span>
@@ -141,7 +140,7 @@ export default function ReportItem({ report, onResolved, className }) {
 
       {/* Actions — only for pending reports */}
       {isPending && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] pt-3 dark:border-neutral-800">
+        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] pt-3">
           <Button
             type="button"
             variant="ghost"

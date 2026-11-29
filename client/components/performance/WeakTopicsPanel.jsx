@@ -18,12 +18,12 @@ export default function WeakTopicsPanel({ topics = [], className }) {
       aria-labelledby="weak-topics-heading"
       className={cn(
         "flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--color-border)]",
-        "bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)] sm:p-5",
+        "bg-[var(--color-surface)] p-4 sm:p-5",
         className
       )}
     >
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 text-fuchsia-700 dark:from-pink-400/10 dark:via-fuchsia-400/10 dark:to-violet-400/10 dark:text-fuchsia-300">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
           {REVIEW_ICON}
         </span>
         <div className="min-w-0 flex-1">

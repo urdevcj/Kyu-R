@@ -32,6 +32,7 @@ export const SocketEvents = {
   QUESTION_START: "game:question_start",
   QUESTION_END: "game:question_ended",
   ANSWER_RECEIVED: "game:answer_received",
+  ANSWER_REJECTED: "game:answer_rejected",
   LEADERBOARD_UPDATE: "game:leaderboard_update",
   GAME_FINISHED: "game:finished",
 

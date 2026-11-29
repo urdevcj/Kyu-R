@@ -1,3 +1,4 @@
+import { randomUUID }          from 'node:crypto';
 import redis                   from '../config/redis.js';
 import supabase                from '../config/supabase.js';
 import * as adminRepository    from '../repositories/admin.repository.js';
@@ -17,6 +18,28 @@ import {
 
 
 
+
+const CLAIM_RECOVERY_TIMER_SCRIPT = `
+if redis.call('EXISTS', KEYS[2]) == 1 then return -1 end
+local claimed = redis.call('SET', KEYS[1], ARGV[1], 'NX', 'PX', tonumber(ARGV[2]))
+if claimed then return 1 end
+return 0
+`;
+
+const COMPLETE_RECOVERY_TIMER_SCRIPT = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  redis.call('SET', KEYS[2], '1', 'PX', tonumber(ARGV[2]))
+  return redis.call('DEL', KEYS[1])
+end
+return 0
+`;
+
+const RELEASE_RECOVERY_TIMER_SCRIPT = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  return redis.call('DEL', KEYS[1])
+end
+return 0
+`;
 
 const ROOM_JOIN_RATE_LIMIT_SCRIPT = `
 local count = redis.call('INCR', KEYS[1])
@@ -109,6 +132,22 @@ redis.call('SET', KEYS[1], cjson.encode(room))
 return cjson.encode({ ok = true, room = room })
 `;
 
+const CLAIM_RUSH_QUESTION_END_SCRIPT = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
+local room = cjson.decode(raw)
+if room.status ~= 'in_progress'
+  or tonumber(room.currentIndex) ~= tonumber(ARGV[1])
+  or tonumber(room.startTime) ~= tonumber(ARGV[2]) then
+  return cjson.encode({ ok = false, reason = 'stale_question' })
+end
+local acquired = redis.call('SET', KEYS[2], ARGV[3], 'NX', 'PX', ARGV[4])
+if not acquired then
+  return cjson.encode({ ok = false, reason = 'transition_in_progress' })
+end
+return cjson.encode({ ok = true, lockToken = ARGV[3] })
+`;
+
 const FINISH_ROOM_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
@@ -116,9 +155,33 @@ local room = cjson.decode(raw)
 if room.status ~= 'in_progress' and room.status ~= 'finishing' then
   return cjson.encode({ ok = false, reason = 'already_finalized' })
 end
+if room.currentIndex ~= nil and room.startTime ~= nil then
+  local transitionKey = KEYS[3] .. tostring(room.currentIndex) .. ':' .. tostring(room.startTime)
+  if redis.call('EXISTS', transitionKey) == 1 then
+    return cjson.encode({ ok = false, reason = 'transition_in_progress' })
+  end
+end
+local acquired = redis.call('SET', KEYS[2], ARGV[1], 'NX', 'PX', ARGV[2])
+if not acquired then
+  return cjson.encode({ ok = false, reason = 'finalization_in_progress' })
+end
 room.status = 'finishing'
 redis.call('SET', KEYS[1], cjson.encode(room))
-return cjson.encode({ ok = true, room = room })
+return cjson.encode({ ok = true, room = room, lockToken = ARGV[1] })
+`;
+
+const RENEW_FINALIZATION_LOCK_SCRIPT = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  return redis.call('PEXPIRE', KEYS[1], tonumber(ARGV[2]))
+end
+return 0
+`;
+
+const RELEASE_FINALIZATION_LOCK_SCRIPT = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  return redis.call('DEL', KEYS[1])
+end
+return 0
 `;
 
 const CLOSE_ROOM_SCRIPT = `
@@ -279,6 +342,9 @@ local player = room.players and room.players[userId]
 if not player then
   return cjson.encode({ ok = false, reason = 'player_missing' })
 end
+if rejectIfFinished and player.finishedAt ~= nil and player.finishedAt ~= cjson.null then
+  return cjson.encode({ ok = false, reason = 'player_finished' })
+end
 if ARGV[2] ~= '' and player.socketId ~= ARGV[2] then
   return cjson.encode({ ok = false, reason = 'socket_changed' })
 end
@@ -338,9 +404,17 @@ local expectedStartTime = ARGV[4]
 local rejectAnswered = ARGV[5] == '1'
 local now = tonumber(ARGV[6])
 local player = room.players and room.players[userId]
+local rejectIfQuestionActive = ARGV[9] == '1'
+local rejectIfFinished = ARGV[10] == '1'
 
 if not player then
   return cjson.encode({ ok = false, reason = 'player_missing' })
+end
+if rejectIfQuestionActive
+  and player.currentQuestionId ~= nil
+  and player.currentQuestionId ~= cjson.null
+  and player.currentQuestionId ~= '' then
+  return cjson.encode({ ok = false, reason = 'question_already_active' })
 end
 if ARGV[7] ~= '' and player.socketId ~= ARGV[7] then
   return cjson.encode({ ok = false, reason = 'socket_changed' })
@@ -664,7 +738,7 @@ async function markSessionAbandoned(roomCode) {
       .from('game_sessions')
       .update({ status: 'abandoned', ended_at: new Date().toISOString() })
       .eq('room_code', roomCode)
-      .in('status', ['waiting', 'in_progress']);
+      .in('status', ['waiting', 'in_progress', 'finishing']);
 
     if (error) throw error;
   });
@@ -745,6 +819,8 @@ export async function updateRoomPlayer(roomCode, userId, updates, options = {}) 
       String(Date.now()),
       options.expectedSocketId ?? '',
       options.rejectIfForfeited ? '1' : '0',
+      options.rejectIfQuestionActive ? '1' : '0',
+      options.rejectIfFinished ? '1' : '0',
     ]
   );
 
@@ -810,13 +886,79 @@ export async function startRoomGame(roomCode, hostId, startedAt, socketId) {
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
 
-export async function markRoomFinishing(roomCode) {
+export async function claimRecoveryTimer(taskKey, lockToken, ttlMs) {
   const result = await redis.eval(
-    FINISH_ROOM_SCRIPT,
-    [`room:${roomCode}`],
-    []
+    CLAIM_RECOVERY_TIMER_SCRIPT,
+    [
+      `room:recovery-timer:${taskKey}`,
+      `room:recovery-timer-done:${taskKey}`,
+    ],
+    [lockToken, String(Math.max(1000, ttlMs))]
+  );
+  return Number(result);
+}
+
+export async function completeRecoveryTimer(taskKey, lockToken, ttlMs = 86_400_000) {
+  if (!lockToken) return 0;
+  return redis.eval(
+    COMPLETE_RECOVERY_TIMER_SCRIPT,
+    [
+      `room:recovery-timer:${taskKey}`,
+      `room:recovery-timer-done:${taskKey}`,
+    ],
+    [lockToken, String(Math.max(1000, ttlMs))]
+  );
+}
+
+export async function releaseRecoveryTimer(taskKey, lockToken) {
+  if (!lockToken) return 0;
+  return redis.eval(
+    RELEASE_RECOVERY_TIMER_SCRIPT,
+    [`room:recovery-timer:${taskKey}`],
+    [lockToken]
+  );
+}
+
+export async function claimRushQuestionEnd(roomCode, questionIndex, expectedStartTime) {
+  const lockToken = randomUUID();
+  const result = await redis.eval(
+    CLAIM_RUSH_QUESTION_END_SCRIPT,
+    [`room:${roomCode}`, `room:question-end-lock:${roomCode}:${questionIndex}:${expectedStartTime}`],
+    [String(questionIndex), String(expectedStartTime), lockToken, String(30_000)]
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
+}
+
+export async function markRoomFinishing(roomCode) {
+  const lockToken = randomUUID();
+  const result = await redis.eval(
+    FINISH_ROOM_SCRIPT,
+    [
+      `room:${roomCode}`,
+      `room:finalization-lock:${roomCode}`,
+      `room:question-end-lock:${roomCode}:`,
+    ],
+    [lockToken, String(10 * 60 * 1000)]
+  );
+  return typeof result === 'string' ? JSON.parse(result) : result;
+}
+
+export async function renewRoomFinalizationLock(roomCode, lockToken, ttlMs = 600_000) {
+  if (!lockToken) return 0;
+  return redis.eval(
+    RENEW_FINALIZATION_LOCK_SCRIPT,
+    [`room:finalization-lock:${roomCode}`],
+    [lockToken, String(Math.max(1000, ttlMs))]
+  );
+}
+
+export async function releaseRoomFinalizationLock(roomCode, lockToken) {
+  if (!lockToken) return 0;
+  return redis.eval(
+    RELEASE_FINALIZATION_LOCK_SCRIPT,
+    [`room:finalization-lock:${roomCode}`],
+    [lockToken]
+  );
 }
 
 export async function deleteRoomState(roomCode) {

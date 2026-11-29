@@ -64,10 +64,10 @@ export default function RoomVisibilityToggle({
               onClick={() => !disabled && onChange(config.value)}
               disabled={disabled}
               className={cn(
-                "flex min-h-[64px] items-center gap-2.5 rounded-xl border-2 px-3 py-3 text-left shadow-sm transition-all",
+                "flex min-h-[4rem] items-center gap-2.5 rounded-xl border-2 px-3 py-3 text-left shadow-sm transition-all",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1",
                 isSelected
-                  ? "border-fuchsia-400 bg-gradient-to-br from-pink-50/90 via-fuchsia-50/70 to-violet-50/90 shadow-[0_5px_16px_rgb(192_38_211/0.08)] dark:border-fuchsia-700 dark:from-pink-950/30 dark:via-fuchsia-950/25 dark:to-violet-950/30"
+                  ? "border-brand/50 bg-brand/5 shadow-sm dark:border-brand/40 dark:bg-brand/10"
                   : "border-neutral-200 bg-white hover:border-brand/40 hover:bg-brand/5 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-brand/30",
                 disabled && "cursor-not-allowed opacity-60"
               )}
@@ -76,7 +76,7 @@ export default function RoomVisibilityToggle({
                 className={cn(
                   "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
                   isSelected
-                    ? "bg-brand-gradient text-white shadow-sm shadow-fuchsia-500/20"
+                    ? "bg-brand text-white shadow-sm"
                     : "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400"
                 )}
               >

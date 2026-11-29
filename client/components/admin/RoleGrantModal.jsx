@@ -38,11 +38,11 @@ function RoleOption({ role, config, isSelected, onSelect }) {
       onClick={() => onSelect(role)}
       aria-pressed={isSelected}
       className={cn(
-        "flex w-full flex-col gap-1.5 rounded-xl border-2 p-3 text-left transition-colors",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-1",
+        "flex w-full flex-col gap-2 rounded-xl border p-4 text-left transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] focus-visible:ring-offset-1",
         isSelected
-          ? "border-fuchsia-500 bg-gradient-to-r from-pink-500/5 via-fuchsia-500/5 to-violet-500/5 dark:border-fuchsia-400 dark:from-pink-400/10 dark:via-fuchsia-400/10 dark:to-violet-400/10"
-          : "border-neutral-200 bg-white hover:border-fuchsia-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-fuchsia-400/40"
+          ? "border-[var(--color-brand)] bg-[var(--color-brand)]/5"
+          : "border-[var(--color-border)] bg-[var(--color-bg)] hover:border-[var(--color-border-strong)] hover:bg-[var(--color-bg-subtle)]"
       )}
     >
       <div className="flex items-center justify-between gap-2">
@@ -50,8 +50,8 @@ function RoleOption({ role, config, isSelected, onSelect }) {
           className={cn(
             "text-sm font-semibold",
             isSelected
-              ? "text-fuchsia-700 dark:text-fuchsia-300"
-              : "text-neutral-900 dark:text-neutral-50"
+              ? "text-[var(--color-brand)]"
+              : "text-[var(--color-text)]"
           )}
         >
           {config.label}
@@ -61,14 +61,14 @@ function RoleOption({ role, config, isSelected, onSelect }) {
           className={cn(
             "h-3 w-3 shrink-0 rounded-full border-2 transition-colors",
             isSelected
-              ? "border-fuchsia-600 bg-gradient-to-r from-pink-500 via-fuchsia-600 to-violet-600"
-              : "border-neutral-300 dark:border-neutral-600"
+              ? "border-[var(--color-brand)] bg-[var(--color-brand)]"
+              : "border-[var(--color-border-strong)]"
           )}
           aria-hidden="true"
         />
       </div>
 
-      <p className="text-xs leading-snug text-neutral-500 dark:text-neutral-400">
+      <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
         {config.description}
       </p>
 
@@ -133,17 +133,17 @@ export default function RoleGrantModal({
     >
       <div className="flex flex-col gap-4">
         {/* User identity */}
-        <div className="flex items-center gap-3 rounded-lg border border-neutral-100 bg-neutral-50 px-3 py-2.5 dark:border-neutral-800 dark:bg-neutral-800/50">
+        <div className="flex items-center gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-3 py-3">
           <Avatar
             src={user.avatarUrl}
             name={user.displayName ?? "Unknown"}
             size="sm"
           />
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-50">
+            <span className="truncate text-sm font-medium text-[var(--color-text)]">
               {user.displayName ?? "Unknown"}
             </span>
-            <span className="truncate text-xs text-neutral-400 dark:text-neutral-500">
+            <span className="truncate text-xs text-[var(--color-text-subtle)]">
               @{user.username ?? "unknown"}
             </span>
           </div>
@@ -151,7 +151,7 @@ export default function RoleGrantModal({
 
         {/* Role options */}
         {availableRoles.length === 0 ? (
-          <p className="py-2 text-center text-sm text-neutral-400 dark:text-neutral-500">
+          <p className="py-2 text-center text-sm text-[var(--color-text-subtle)]">
             This user already has all available roles.
           </p>
         ) : (
@@ -174,7 +174,7 @@ export default function RoleGrantModal({
         )}
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800">
+        <div className= "flex items-center justify-end gap-2 border-t border-[var(--color-border)] pt-3">
           <Button
             type="button"
             variant="ghost"

@@ -87,13 +87,13 @@ export default function AccountSettingsForm({ user = {}, className }) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className={cn("flex flex-col gap-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 shadow-[0_4px_18px_rgb(20_20_40/0.04)] sm:p-6", className)}
+      className={cn("flex flex-col gap-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6", className)}
     >
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-bold tracking-tight text-neutral-900 dark:text-neutral-50">
+        <h2 className="text-lg font-bold tracking-tight text-[var(--color-text)]">
           Profile settings
         </h2>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400">
+        <p className="text-sm text-[var(--color-text-muted)]">
           Update your display name, username, and bio.
         </p>
       </div>
@@ -103,17 +103,17 @@ export default function AccountSettingsForm({ user = {}, className }) {
       )}
 
       {/* Avatar preview — display only, upload not yet implemented */}
-      <div className="flex items-center gap-4 rounded-xl bg-gradient-to-r from-pink-500/5 via-fuchsia-500/5 to-violet-500/5 p-3 dark:from-pink-400/5 dark:via-fuchsia-400/5 dark:to-violet-400/5">
+      <div className="flex items-center gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-container)] p-3">
         <Avatar
           src={savedUser.avatarUrl}
           name={fields.displayName || savedUser.displayName || "?"}
           size="lg"
         />
         <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-neutral-900 dark:text-neutral-50">
+          <span className="text-sm font-medium text-[var(--color-text)]">
             Profile photo
           </span>
-          <span className="text-xs text-neutral-400 dark:text-neutral-500">
+          <span className="text-xs text-[var(--color-text-muted)]">
             Avatar upload coming soon.
           </span>
         </div>
