@@ -205,7 +205,7 @@ export default function AppShell({ children }) {
           isDesktopNav={isDesktopNav}
           isSidebarCollapsed={isSidebarCollapsed}
         />
-        <main className="kyu-page-content w-full min-w-0 mx-auto px-[clamp(0.75rem,2.5vw,2.5rem)] py-[clamp(1.25rem,2vw,2rem)] pb-8">
+        <main className="kyu-page-content w-full min-w-0 mx-auto py-[clamp(1.25rem,2vw,2rem)] pb-8">
           {children}
         </main>
       </div>
