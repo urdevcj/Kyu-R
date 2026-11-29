@@ -63,31 +63,31 @@ export default function SettingsPage() {
       {profile && <PrivacySettings profileVisibility={profile.profileVisibility} />}
 
       {isAdmin?.() && (
-        <section className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] shadow-sm xl:hidden">
+        <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-sm xl:hidden">
           <Link
             href={ROUTES.ADMIN}
-            className="group flex items-center gap-3 p-4 transition-colors hover:bg-[var(--color-bg-muted)] sm:p-5"
+            className="group flex items-center gap-3 p-4 transition-colors hover:bg-[var(--md-sys-color-surface-container)] sm:p-5"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-light)] text-[var(--color-brand)]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]">
               <AdminIcon />
             </div>
             <div className="min-w-0 flex-1">
-              <h2 className="text-sm font-bold text-[var(--color-text)]">Admin dashboard</h2>
-              <p className="mt-1 text-sm leading-5 text-[var(--color-text-muted)]">Manage Kyu-R and access administration tools.</p>
+              <h2 className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">Admin dashboard</h2>
+              <p className="mt-1 text-sm leading-5 text-[var(--md-sys-color-on-surface-variant)]">Manage Kyu-R and access administration tools.</p>
             </div>
-            <span aria-hidden="true" className="text-lg text-[var(--color-text-subtle)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--color-brand)]">→</span>
+            <span aria-hidden="true" className="text-lg text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--md-sys-color-primary)]">→</span>
           </Link>
         </section>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-[var(--color-error)]/20 bg-[var(--color-bg)] shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-error)]/20 bg-[var(--md-sys-color-surface)] shadow-sm">
         <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-error)]/10 text-[var(--color-error)]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-error)]/10 text-[var(--md-sys-color-error)]">
             <LogoutIcon />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-bold text-[var(--color-text)]">Sign out</h2>
-            <p className="mt-1 text-sm leading-5 text-[var(--color-text-muted)]">Sign out of your Kyu-R account on this device.</p>
+            <h2 className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">Sign out</h2>
+            <p className="mt-1 text-sm leading-5 text-[var(--md-sys-color-on-surface-variant)]">Sign out of your Kyu-R account on this device.</p>
           </div>
           <Button
             type="button"
