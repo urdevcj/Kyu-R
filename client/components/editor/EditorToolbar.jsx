@@ -47,8 +47,8 @@ export default function EditorToolbar({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 bg-white px-3 py-3 sm:px-4",
-        "dark:border-neutral-800 dark:bg-neutral-950",
+        "flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/80 bg-white/95 px-3 py-3 shadow-sm backdrop-blur sm:px-5 dark:border-neutral-800",
+        "dark:bg-neutral-950/95",
         className
       )}
     >
