@@ -23,61 +23,139 @@ const CHART_ICON = (
   </svg>
 );
 
+function OverviewMetric({ label, value, detail }) {
+  return (
+    <div className="min-w-0 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 sm:p-5">
+      <p className="text-xs font-medium text-[var(--color-text-muted)]">{label}</p>
+      <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--color-text)] tabular-nums">{value}</p>
+      <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-muted)]">{detail}</p>
+    </div>
+  );
+}
+
+function SectionHeading({ id, eyebrow, title, description }) {
+  return (
+    <div className="mb-4">
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-brand)]">{eyebrow}</p>
+      <h2 id={id} className="mt-1 text-lg font-bold tracking-tight text-[var(--color-text)] sm:text-xl">{title}</h2>
+      <p className="mt-1 text-sm leading-relaxed text-[var(--color-text-muted)]">{description}</p>
+    </div>
+  );
+}
+
 export default function PerformanceDashboard({
   data,
   loading = false,
   className,
 }) {
+  const insights = data?.insights ?? [];
+  const subjectAccuracy = data?.subjectAccuracy ?? [];
+  const trend = data?.trend ?? [];
+  const weakTopics = data?.weakTopics ?? [];
+
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20">
+      <div role="status" aria-live="polite" className="flex min-h-64 items-center justify-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] py-20">
         <Spinner size="lg" color="neutral" label="Loading performance data..." />
       </div>
     );
   }
 
   const hasData =
-    data &&
-    (data.insights?.length > 0 ||
-      data.subjectAccuracy?.length > 0 ||
-      data.trend?.length > 0 ||
-      data.weakTopics?.length > 0);
+    insights.length > 0 ||
+    subjectAccuracy.length > 0 ||
+    trend.length > 0 ||
+    weakTopics.length > 0;
 
   if (!hasData) {
     return (
-      <EmptyState
-        icon={CHART_ICON}
-        title="No performance data yet"
-        description="Play more quizzes to see your accuracy, trends, and weak topics."
-        size="md"
-      />
+      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-5 sm:p-8">
+        <EmptyState
+          icon={CHART_ICON}
+          title="Your learning story starts here"
+          description="Complete a few quiz sessions to build your performance overview. Your subject accuracy, progress trend, and topics to review will appear here when data is available."
+          size="md"
+        />
+      </div>
     );
   }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)}>
-      {/* Insight cards */}
-      {data.insights?.length > 0 && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {data.insights.map((insight, index) => (
-            <InsightCard key={index} insight={insight} />
-          ))}
+    <div className={cn("flex flex-col gap-8", className)}>
+      <section aria-labelledby="performance-snapshot-heading">
+        <div className="mb-4">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-brand)]">At a glance</p>
+          <h2 id="performance-snapshot-heading" className="mt-1 text-lg font-bold tracking-tight text-[var(--color-text)] sm:text-xl">
+            Your learning snapshot
+          </h2>
+          <p className="mt-1 text-sm text-[var(--color-text-muted)]">
+            A quick count of the areas currently represented in your performance data.
+          </p>
         </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <OverviewMetric
+            label="Subjects tracked"
+            value={subjectAccuracy.length}
+            detail="Subjects with recorded accuracy"
+          />
+          <OverviewMetric
+            label="Weeks tracked"
+            value={trend.length}
+            detail="Weekly accuracy records"
+          />
+          <OverviewMetric
+            label="Subjects to review"
+            value={weakTopics.length}
+            detail="Lowest-scoring subjects with enough answers"
+          />
+        </div>
+      </section>
+
+      {insights.length > 0 && (
+        <section aria-labelledby="performance-insights-heading">
+          <SectionHeading
+            id="performance-insights-heading"
+            eyebrow="Personalized feedback"
+            title="Your insights"
+            description="Highlights from the performance data available for your account."
+          />
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {insights.map((insight, index) => (
+              <InsightCard key={insight.id ?? `${insight.type ?? "insight"}-${index}`} insight={insight} />
+            ))}
+          </div>
+        </section>
       )}
 
-      {/* Charts row */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {data.subjectAccuracy?.length > 0 && (
-          <SubjectAccuracyChart data={data.subjectAccuracy} />
-        )}
-        {data.trend?.length > 0 && (
-          <ImprovementTrendChart data={data.trend} />
-        )}
-      </div>
+      {(subjectAccuracy.length > 0 || trend.length > 0) && (
+        <section aria-labelledby="performance-breakdown-heading">
+          <SectionHeading
+            id="performance-breakdown-heading"
+            eyebrow="Explore your results"
+            title="Performance breakdown"
+            description="Compare how you're doing across subjects and see how your recorded accuracy changes over time."
+          />
+          <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2 xl:gap-5">
+            {subjectAccuracy.length > 0 && (
+              <SubjectAccuracyChart data={subjectAccuracy} />
+            )}
+            {trend.length > 0 && (
+              <ImprovementTrendChart data={trend} />
+            )}
+          </div>
+        </section>
+      )}
 
-      {/* Weak topics */}
-      {data.weakTopics?.length > 0 && (
-        <WeakTopicsPanel topics={data.weakTopics} />
+      {weakTopics.length > 0 && (
+        <section aria-labelledby="performance-review-heading">
+          <SectionHeading
+            id="performance-review-heading"
+            eyebrow="Next steps"
+            title="Subjects to review"
+            description="Use your lowest-scoring subjects as a starting point for your next practice session."
+          />
+          <WeakTopicsPanel topics={weakTopics} />
+        </section>
       )}
     </div>
   );
