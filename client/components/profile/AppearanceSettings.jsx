@@ -100,7 +100,7 @@ export default function AppearanceSettings() {
             disabled={!ready}
             label="Reduce motion"
             description="Limit interface animations and transitions."
-            className="w-full justify-between"
+            className="w-full flex-row-reverse justify-between"
           />
         </div>
       </div>
