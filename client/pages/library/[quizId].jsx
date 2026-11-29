@@ -9,12 +9,19 @@ import EmptyState from "../../components/ui/EmptyState";
 export default function QuizDetailPage() {
   const router = useRouter();
   const { quizId } = router.query;
-  const { selectedQuiz, loading, fetchQuizDetail } = useQuizLibrary();
+  const {
+    selectedQuiz,
+    loading,
+    fetchQuizDetail,
+    updateSelectedQuiz,
+    clearSelectedQuiz,
+  } = useQuizLibrary();
 
   useEffect(() => {
     if (!router.isReady || typeof quizId !== "string") return;
     fetchQuizDetail(quizId);
-  }, [router.isReady, quizId, fetchQuizDetail]);
+    return () => clearSelectedQuiz();
+  }, [router.isReady, quizId, fetchQuizDetail, clearSelectedQuiz]);
 
   if (!router.isReady || loading) {
     return (
@@ -43,7 +50,7 @@ export default function QuizDetailPage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-5 sm:space-y-6">
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm">
-        <Link href="/library" className="font-medium text-[var(--color-text-muted)] transition hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-sm">
+        <Link href="/library" className="rounded-sm font-medium text-[var(--color-text-muted)] transition hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
           Community library
         </Link>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className="h-3.5 w-3.5 text-[var(--color-text-subtle)]">
@@ -55,6 +62,11 @@ export default function QuizDetailPage() {
       <QuizDetail
         quiz={selectedQuiz}
         onPlay={() => router.push(`/solo/${selectedQuiz.id}`)}
+        onDeleted={() => {
+          clearSelectedQuiz();
+          router.push("/library");
+        }}
+        onStatusChange={updateSelectedQuiz}
       />
     </div>
   );
