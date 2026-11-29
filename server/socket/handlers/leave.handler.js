@@ -25,7 +25,7 @@ export function leaveHandler(socket, io) {
 
       if (isHost && room.status === 'waiting') {
         const userRoles = await roleRepository.findRoleNamesByUserId(socket.userId);
-        await roomService.closeRoom(roomCode, socket.userId, userRoles);
+        await roomService.closeRoom(roomCode, socket.userId, userRoles, socket.id);
 
         io.to(roomCode).emit('room:closed', {
           message: 'The host has closed the room.',
@@ -39,16 +39,17 @@ export function leaveHandler(socket, io) {
         return;
       }
 
-      const removal = await roomService.removeRoomPlayer(roomCode, socket.userId);
-      if (!removal.ok) {
-        socket.leave(roomCode);
-        socket.roomCode = null;
-        return socket.emit('room:left');
-      }
       if (isHost && room.status === 'in_progress') {
-        const transfer = await roomService.transferRoomHost(roomCode, socket.userId);
+        const transfer = await roomService.transferRoomHost(roomCode, socket.userId, socket.id);
 
         if (!transfer.ok && transfer.reason === 'no_connected_players') {
+          const removal = await roomService.removeRoomPlayer(roomCode, socket.userId, socket.id);
+          if (!removal.ok) {
+            socket.leave(roomCode);
+            socket.roomCode = null;
+            return socket.emit('room:left');
+          }
+
           const userRoles = await roleRepository.findRoleNamesByUserId(socket.userId);
           await roomService.closeRoom(roomCode, socket.userId, userRoles);
           io.to(roomCode).emit('room:closed', {
@@ -62,6 +63,13 @@ export function leaveHandler(socket, io) {
           return;
         }
 
+        if (!transfer.ok && transfer.reason === 'socket_changed') {
+          socket.leave(roomCode);
+          socket.roomCode = null;
+          return socket.emit('room:left');
+        }
+
+        const removal = await roomService.removeRoomPlayer(roomCode, socket.userId, socket.id);
         socket.leave(roomCode);
         socket.roomCode = null;
         socket.emit('room:left');
@@ -69,18 +77,22 @@ export function leaveHandler(socket, io) {
         if (transfer.ok) {
           io.to(roomCode).emit('room:host_changed', { newHostId: transfer.newHostId });
         }
-        io.to(roomCode).emit('room:player_left', { userId: socket.userId });
+        if (removal.ok) {
+          io.to(roomCode).emit('room:player_left', { userId: socket.userId });
+        }
         return;
       }
 
+      const removal = await roomService.removeRoomPlayer(roomCode, socket.userId, socket.id);
       socket.leave(roomCode);
       socket.roomCode = null;
-
       socket.emit('room:left');
 
-      socket.to(roomCode).emit('room:player_left', {
-        userId: socket.userId,
-      });
+      if (removal.ok) {
+        socket.to(roomCode).emit('room:player_left', {
+          userId: socket.userId,
+        });
+      }
     } catch {
       socket.emit('room:error', { message: 'Failed to leave room.' });
     }
