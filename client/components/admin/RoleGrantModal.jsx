@@ -38,7 +38,7 @@ function RoleOption({ role, config, isSelected, onSelect }) {
       onClick={() => onSelect(role)}
       aria-pressed={isSelected}
       className={cn(
-        "flex w-full flex-col gap-2 rounded-xl border p-4 text-left transition-colors",
+        "flex min-h-12 w-full flex-col gap-2 rounded-[var(--md-sys-shape-corner-large)] border p-4 text-left transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] focus-visible:ring-offset-1",
         isSelected
           ? "border-[var(--color-brand)] bg-[var(--color-brand)]/5"
@@ -174,11 +174,12 @@ export default function RoleGrantModal({
         )}
 
         {/* Footer */}
-        <div className= "flex items-center justify-end gap-2 border-t border-[var(--color-border)] pt-3">
+        <div className="flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-3 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            size="md"
+            className="w-full sm:w-fit"
             onClick={handleClose}
             disabled={loading}
           >
@@ -188,7 +189,8 @@ export default function RoleGrantModal({
           <Button
             type="button"
             variant="primary"
-            size="sm"
+            size="md"
+            className="w-full sm:w-fit"
             onClick={handleGrant}
             loading={loading}
             disabled={loading || !selectedRole || availableRoles.length === 0}
