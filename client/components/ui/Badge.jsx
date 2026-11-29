@@ -52,7 +52,7 @@ const sizeStyles = {
 };
 
 const dotStyles = {
-  default: "bg-neutral-400 dark:bg-neutral-500",
+  default: "bg-[var(--md-sys-color-outline)]",
   brand:   "bg-[var(--md-sys-color-primary)]",
   success: "bg-emerald-500 dark:bg-emerald-400",
   error:   "bg-red-500 dark:bg-red-400",
