@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { resolveReport } from "@/services/report.service";
 import { deleteQuiz } from "@/services/quiz.service";
 import { useToast } from "@/hooks/useToast";
 import { useModal } from "@/hooks/useModal";
@@ -24,7 +23,7 @@ const STATUS_CONFIG = {
   dismissed: { label: "Dismissed", variant: "default" },
 };
 
-export default function ReportItem({ report, onResolved, className }) {
+export default function ReportItem({ report, onResolved, onDismiss, onMarkReviewed, className }) {
   const { addToast } = useToast();
   const { openModal, closeModal } = useModal();
   const [loading, setLoading] = useState(null);
@@ -42,11 +41,10 @@ export default function ReportItem({ report, onResolved, className }) {
   const isPending = status === "pending";
 
   async function handleDismiss() {
+    if (!onDismiss || loading) return;
     setLoading("dismiss");
     try {
-      await resolveReport(id, "dismissed");
-      onResolved(id, "dismissed");
-      addToast({ variant: "info", message: "Report dismissed." });
+      await onDismiss(id);
     } catch (err) {
       addToast({ variant: "error", message: err.message ?? "Failed to dismiss report." });
     } finally {
@@ -64,9 +62,8 @@ export default function ReportItem({ report, onResolved, className }) {
         setLoading("remove");
         try {
           await deleteQuiz(quiz.id);
-          await resolveReport(id, "reviewed");
           closeModal();
-          onResolved(id, "reviewed");
+          await onResolved?.(id, "reviewed");
           addToast({ variant: "success", message: "Quiz removed and report resolved." });
         } catch (err) {
           closeModal();
@@ -79,11 +76,10 @@ export default function ReportItem({ report, onResolved, className }) {
   }
 
   async function handleMarkReviewed() {
+    if (!onMarkReviewed || loading) return;
     setLoading("review");
     try {
-      await resolveReport(id, "reviewed");
-      onResolved(id, "reviewed");
-      addToast({ variant: "success", message: "Report marked as reviewed." });
+      await onMarkReviewed(id);
     } catch (err) {
       addToast({ variant: "error", message: err.message ?? "Failed to update report." });
     } finally {
