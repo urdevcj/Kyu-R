@@ -106,7 +106,7 @@ export default function QuestionList({
                       title="Remove question"
                       className={cn(
                         "mt-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors",
-                        "hover:bg-error/10 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500",
+                        "hover:bg-error/10 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]",
                         "dark:text-neutral-500 dark:hover:bg-error/10 dark:hover:text-error",
                         disabled && "cursor-not-allowed opacity-30"
                       )}
