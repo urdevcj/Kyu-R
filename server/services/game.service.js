@@ -1025,8 +1025,9 @@ export async function endGame(roomCode, io) {
   const room = completion.room;
   const lockToken = completion.lockToken;
   const lockTtlMs = 10 * 60 * 1000;
-  let renewalInFlight = Promise.resolve();
+  let renewalInFlight = null;
   const renewalTimer = setInterval(() => {
+    if (renewalInFlight) return;
     renewalInFlight = roomService.renewRoomFinalizationLock(roomCode, lockToken, lockTtlMs)
       .then(renewed => {
         if (Number(renewed) !== 1) {
@@ -1035,6 +1036,9 @@ export async function endGame(roomCode, io) {
       })
       .catch(error => {
         logGameFailure('finalization_lock_renewal', error, { roomCode });
+      })
+      .finally(() => {
+        renewalInFlight = null;
       });
   }, 60_000);
 
@@ -1054,7 +1058,7 @@ export async function endGame(roomCode, io) {
     throw error;
   } finally {
     clearInterval(renewalTimer);
-    await renewalInFlight;
+    if (renewalInFlight) await renewalInFlight;
     try {
       await roomService.releaseRoomFinalizationLock(roomCode, lockToken);
     } catch (lockError) {
