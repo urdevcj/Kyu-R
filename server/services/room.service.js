@@ -326,6 +326,9 @@ local player = room.players and room.players[userId]
 if not player then
   return cjson.encode({ ok = false, reason = 'player_missing' })
 end
+if rejectIfFinished and player.finishedAt ~= nil and player.finishedAt ~= cjson.null then
+  return cjson.encode({ ok = false, reason = 'player_finished' })
+end
 if ARGV[2] ~= '' and player.socketId ~= ARGV[2] then
   return cjson.encode({ ok = false, reason = 'socket_changed' })
 end
@@ -386,6 +389,7 @@ local rejectAnswered = ARGV[5] == '1'
 local now = tonumber(ARGV[6])
 local player = room.players and room.players[userId]
 local rejectIfQuestionActive = ARGV[9] == '1'
+local rejectIfFinished = ARGV[10] == '1'
 
 if not player then
   return cjson.encode({ ok = false, reason = 'player_missing' })
@@ -800,6 +804,7 @@ export async function updateRoomPlayer(roomCode, userId, updates, options = {}) 
       options.expectedSocketId ?? '',
       options.rejectIfForfeited ? '1' : '0',
       options.rejectIfQuestionActive ? '1' : '0',
+      options.rejectIfFinished ? '1' : '0',
     ]
   );
 
