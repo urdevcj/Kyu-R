@@ -75,13 +75,13 @@ export default function Sidebar({
       inert={!isDesktopNav && !isMobileOpen ? "" : undefined}
       tabIndex={-1}
       className={cn(
-        "fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] pt-[env(safe-area-inset-top)] shadow-2xl transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] xl:z-[var(--z-sticky)] xl:shadow-none xl:translate-x-0",
+        "fixed left-0 top-0 bottom-0 z-[var(--z-modal)] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] pt-[env(safe-area-inset-top)] shadow-2xl transition-[transform,width,top] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] xl:top-16 xl:z-[var(--z-sticky)] xl:shadow-none xl:translate-x-0",
         isMobileOpen ? "translate-x-0" : "-translate-x-full",
         isCollapsed ? "xl:w-[4.75rem]" : "xl:w-[var(--sidebar-width)]"
       )}
     >
       <div className={cn(
-        "flex h-16 shrink-0 items-center justify-between border-b border-[var(--color-border)] px-5",
+        "flex h-16 shrink-0 items-center justify-between border-b border-[var(--color-border)] px-5 xl:hidden",
         isCollapsed && "xl:justify-center xl:px-2"
       )}>
         <Link
