@@ -118,28 +118,28 @@ export function AnnouncementRichTextEditor({ value, onChange, maxLength = 10000 
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] transition focus-within:border-[var(--color-brand)] focus-within:ring-4 focus-within:ring-fuchsia-500/10">
-      <div className="flex flex-wrap items-center gap-1 border-b border-[var(--color-border)] bg-[var(--color-bg-muted)]/70 p-2" role="toolbar" aria-label="Announcement formatting">
+    <div className="min-w-0 overflow-hidden rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] transition-colors focus-within:border-[var(--md-sys-color-primary)] focus-within:ring-1 focus-within:ring-[var(--md-sys-color-primary)]">
+      <div className="flex flex-wrap items-center gap-1 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-2" role="toolbar" aria-label="Announcement formatting">
         {TOOLS.map((tool) => (
           <button key={tool.command + tool.label} type="button" title={tool.title} aria-label={tool.title}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => runCommand(tool.command, tool.value)}
-            className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs text-[var(--color-text)] transition hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)] ${tool.className || ''}`}>
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] hover:text-[var(--md-sys-color-primary)] ${tool.className || ''}`}>
             {tool.label}
           </button>
         ))}
         <span className="mx-1 h-5 w-px bg-[var(--color-border)]" />
         <button type="button" title="Insert link" aria-label="Insert link" onMouseDown={(event) => event.preventDefault()} onClick={insertLink}
-          className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-[var(--color-text)] transition hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)]">
+          className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] hover:text-[var(--md-sys-color-primary)]">
           <LinkIcon /> Link
         </button>
         <button type="button" title="Clear formatting" onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('removeFormat')}
-          className="ml-auto h-8 rounded-lg px-2 text-xs font-medium text-[var(--color-text-muted)] transition hover:bg-[var(--color-bg-subtle)]">Clear</button>
+          className="ml-auto min-h-11 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08]">Clear</button>
       </div>
       <div ref={editorRef} contentEditable suppressContentEditableWarning role="textbox" aria-label="Announcement message" aria-multiline="true"
         onInput={handleInput} onBlur={emitChange} data-placeholder="Write your announcement… Use the toolbar to format your message."
-        className="announcement-rich-editor min-h-44 max-h-[32.5rem] overflow-y-auto whitespace-pre-wrap px-4 py-3 text-sm leading-7 text-[var(--color-text)] outline-none [&_h2]:my-2 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:my-2 [&_h3]:font-semibold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--color-brand)] [&_blockquote]:pl-3 [&_blockquote]:italic empty:before:pointer-events-none empty:before:text-[var(--color-text-subtle)] empty:before:content-[attr(data-placeholder)]" />
-      <div className="flex justify-end border-t border-[var(--color-border)] px-3 py-2 text-[0.6875rem] text-[var(--color-text-subtle)]">{countAnnouncementCharacters(value).toLocaleString()} / {maxLength}</div>
+        className="announcement-rich-editor min-h-44 max-h-[32.5rem] min-w-0 overflow-y-auto whitespace-pre-wrap break-words px-4 py-3 text-sm leading-7 text-[var(--md-sys-color-on-surface)] outline-none [&_h2]:my-2 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:my-2 [&_h3]:font-semibold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--color-brand)] [&_blockquote]:pl-3 [&_blockquote]:italic empty:before:pointer-events-none empty:before:text-[var(--color-text-subtle)] empty:before:content-[attr(data-placeholder)]" />
+      <div className="flex justify-end border-t border-[var(--md-sys-color-outline-variant)] px-3 py-2 text-xs text-[var(--md-sys-color-on-surface-variant)]">{countAnnouncementCharacters(value).toLocaleString()} / {maxLength}</div>
     </div>
   );
 }

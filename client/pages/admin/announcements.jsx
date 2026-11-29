@@ -178,25 +178,25 @@ export default function AdminAnnouncementsPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto w-full max-w-6xl space-y-[clamp(1.25rem,3vw,2rem)]">
       <PageHeader title="Announcements" description="Create and manage updates shown to students and teachers." />
 
-      <form onSubmit={handleSubmit} className="min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-6">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <form onSubmit={handleSubmit} className="min-w-0 rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-[clamp(1rem,2.5vw,1.75rem)] shadow-[var(--md-sys-elevation-level1)]">
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold tracking-tight text-[var(--color-text)]">{editingId ? 'Edit announcement' : 'Create announcement'}</h2>
-            <p className="mt-1 text-sm text-[var(--color-text-muted)]">Choose who should see this update and when it goes live.</p>
+            <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">{editingId ? 'Edit announcement' : 'Create announcement'}</h2>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Choose who should see this update and when it goes live.</p>
           </div>
           {editingId && <Badge variant="info">Editing</Badge>}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2">
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="min-w-0 md:col-span-2 xl:col-span-4">
             <Input id="announcement-title" label="Title" required minLength={3} maxLength={120} value={form.title} onChange={(event) => setField('title', event.target.value)} placeholder="e.g. Scheduled maintenance this weekend" fullWidth />
           </div>
 
-          <div className="sm:col-span-2">
-            <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Message</span>
+          <div className="min-w-0 md:col-span-2 xl:col-span-4">
+            <span className="mb-2 block text-sm font-medium text-[var(--md-sys-color-on-surface)]">Message</span>
             <AnnouncementRichTextEditor value={form.body} onChange={(value) => setField('body', value)} />
           </div>
 
@@ -206,24 +206,24 @@ export default function AdminAnnouncementsPage() {
 
           <Input id="announcement-expiry" label="Expiry date (optional)" type="datetime-local" value={form.expiresAt} onChange={(event) => setField('expiresAt', event.target.value)} min={getLocalDateTimeMinimum()} fullWidth />
 
-          <div className="flex min-h-12 items-center rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] px-3 sm:self-end">
+          <div className="flex min-h-12 min-w-0 items-center rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-3 md:self-end">
             <Checkbox label="Pin this announcement" checked={form.isPinned} onChange={(event) => setField('isPinned', event.target.checked)} />
           </div>
         </div>
 
-        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="mt-6 flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 sm:flex-row sm:justify-end">
           {editingId && <Button type="button" variant="ghost" size="md" className="w-full sm:w-fit" onClick={resetForm}>Cancel edit</Button>}
           <Button type="submit" size="md" className="w-full sm:w-fit" loading={saving} disabled={saving || !form.title.trim() || !form.body.trim()}>{editingId ? 'Save changes' : form.status === 'published' ? 'Publish announcement' : 'Save draft'}</Button>
         </div>
       </form>
 
-      <section className="space-y-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <section className="min-w-0 space-y-4">
+        <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h2 className="font-display text-lg font-bold text-[var(--color-text)]">All announcements</h2>
-            <p className="mt-1 text-sm text-[var(--color-text-muted)]">{items.length} total</p>
+            <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">All announcements</h2>
+            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">{items.length} announcements in total</p>
           </div>
-          <div className="flex flex-wrap gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] p-1">
+          <div className="flex max-w-full flex-wrap gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-1" role="group" aria-label="Filter announcements by status">
             {['all', 'published', 'draft', 'archived'].map((status) => (
               <button key={status} type="button" onClick={() => setFilter(status)} aria-pressed={filter === status} className={`min-h-11 rounded-full px-3.5 text-xs font-semibold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]/30 ${filter === status ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]' : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08]'}`}>{status}</button>
             ))}
@@ -233,11 +233,11 @@ export default function AdminAnnouncementsPage() {
         {loading ? (
           <div className="h-32 animate-pulse rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-muted)]" />
         ) : filteredItems.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-bg)] px-6 py-12 text-center text-sm text-[var(--color-text-muted)]">No announcements in this view yet.</div>
+          <div className="rounded-[var(--md-sys-shape-corner-large)] border border-dashed border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-low)] px-6 py-12 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">No announcements in this view yet.</div>
         ) : (
           <div className="space-y-3">
             {filteredItems.map((item) => (
-              <article key={item.id} className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5">
+              <article key={item.id} className="min-w-0 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 shadow-[var(--md-sys-elevation-level1)] transition-shadow hover:shadow-[var(--md-sys-elevation-level2)] sm:p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -249,8 +249,8 @@ export default function AdminAnnouncementsPage() {
                     <AnnouncementRichText html={item.body} className="mt-1 line-clamp-3 break-words text-sm leading-6 text-[var(--color-text-muted)]" />
                     <p className="mt-3 text-xs text-[var(--color-text-subtle)]">Created {formatDate(item.createdAt)} · {item.expiresAt ? `Expires ${formatDate(item.expiresAt)}` : 'No expiry'}</p>
                   </div>
-                  <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
-                    <Button type="button" variant="secondary" size="md" className="min-w-0 flex-1 sm:flex-none" disabled={busyItemIds.has(item.id)} onClick={() => startEditing(item)}>Edit</Button>
+                  <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:shrink-0 sm:justify-end">
+                    <Button type="button" variant="secondary" size="md" className="min-w-0 sm:flex-none" disabled={busyItemIds.has(item.id)} onClick={() => startEditing(item)}>Edit</Button>
                     {item.status !== 'published' && <Button type="button" size="md" className="min-w-0 flex-1 sm:flex-none" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'published')}>Publish</Button>}
                     {item.status === 'published' && <Button type="button" variant="secondary" size="md" className="min-w-0 flex-1 sm:flex-none" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'archived')}>Archive</Button>}
                     {item.status === 'archived' && <Button type="button" variant="secondary" size="md" className="min-w-0 flex-1 sm:flex-none" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'draft')}>Restore</Button>}
