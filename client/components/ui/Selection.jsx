@@ -218,7 +218,7 @@ export default function Selection({
 
             {searchable && (
               <div className="relative mb-2 shrink-0">
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)]" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
                 <input
                   ref={searchRef}
                   type="search"
@@ -234,9 +234,9 @@ export default function Selection({
 
             <div id={listboxId} role="listbox" aria-multiselectable={multiple || undefined} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
               {loading ? (
-                <p className="px-3 py-6 text-center text-sm text-neutral-500">Loading options...</p>
+                <p className="px-3 py-6 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading options...</p>
               ) : filteredOptions.length === 0 ? (
-                <p className="px-3 py-6 text-center text-sm text-neutral-500">{emptyMessage}</p>
+                <p className="px-3 py-6 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">{emptyMessage}</p>
               ) : filteredOptions.map((option, index) => {
                 const selected = selectedValues.includes(String(option.value));
                 return (
