@@ -46,7 +46,7 @@ const variantStyles = {
 };
 
 const sizeStyles = {
-  sm: "text-[10px] font-semibold px-1.5 py-0.5 gap-1",
+  sm: "text-[0.625rem] font-semibold px-1.5 py-0.5 gap-1",
   md: "text-xs font-semibold px-2 py-0.5 gap-1.5",
   lg: "text-sm font-medium px-2.5 py-1 gap-2",
 };
