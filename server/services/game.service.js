@@ -606,22 +606,27 @@ export async function endQuestion(roomCode, questionIndex, expectedStartTime, io
     questionIndex,
     expectedStartTime
   );
-  if (!transition.ok) return;
-
-  try {
-    io.to(roomCode).emit('game:question_ended', {
-      result: { questionIndex, correctChoiceId: correct.id },
-      rankings: scoringService.buildPublicRankings(room.players),
-    });
-
-    setTimeout(() => {
-      startQuestion(roomCode, questionIndex + 1, io).catch(() => {
-        io.to(roomCode).emit('game:error', { message: 'Unable to load the next question.' });
-      });
-    }, 1400);
-  } finally {
-    await roomService.releaseRushQuestionEnd(roomCode, transition.lockToken);
+  if (!transition.ok) {
+    if (transition.reason === 'transition_in_progress') {
+      setTimeout(() => {
+        endQuestion(roomCode, questionIndex, expectedStartTime, io).catch(error => {
+          console.error(`[game-transition] Rush retry failed for ${roomCode}:`, error);
+        });
+      }, 31_000);
+    }
+    return;
   }
+
+  io.to(roomCode).emit('game:question_ended', {
+    result: { questionIndex, correctChoiceId: correct.id },
+    rankings: scoringService.buildPublicRankings(room.players),
+  });
+
+  setTimeout(() => {
+    startQuestion(roomCode, questionIndex + 1, io).catch(() => {
+      io.to(roomCode).emit('game:error', { message: 'Unable to load the next question.' });
+    });
+  }, 1400);
 }
 
 export async function submitAnswer(roomCode, userId, socketId, questionId, choiceId, io) {
