@@ -19,6 +19,7 @@ export const updateProfileSchema = z.object({
       }
     }, 'Avatar URL must use HTTPS.')
     .optional(),
+  profileVisibility: z.enum(['public', 'private']).optional(),
 }).strict().refine(
   data => Object.keys(data).length > 0,
   { message: 'At least one field must be provided to update.' }

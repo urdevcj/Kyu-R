@@ -3,7 +3,7 @@ import supabase from '../config/supabase.js';
 export async function findUserById(userId) {
   const { data, error } = await supabase
     .from('users')
-    .select('id, email, username, display_name, avatar_url, bio, created_at')
+    .select('id, email, username, display_name, avatar_url, bio, profile_visibility, created_at')
     .eq('id', userId)
     .single();
 
@@ -60,8 +60,8 @@ export async function searchUsersByUsername(query, limit = 20) {
   if (!normalized) return [];
   const safePattern = `%${normalized.replace(/[\\%_]/g, '')}%`;
   const [byUsername, byName] = await Promise.all([
-    supabase.from('users').select('id, username, display_name, avatar_url').ilike('username', safePattern).limit(limit),
-    supabase.from('users').select('id, username, display_name, avatar_url').ilike('display_name', safePattern).limit(limit),
+    supabase.from('users').select('id, username, display_name, avatar_url').ilike('username', safePattern).eq('profile_visibility', 'public').limit(limit),
+    supabase.from('users').select('id, username, display_name, avatar_url').ilike('display_name', safePattern).eq('profile_visibility', 'public').limit(limit),
   ]);
   if (byUsername.error) throw byUsername.error;
   if (byName.error) throw byName.error;
