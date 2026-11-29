@@ -119,6 +119,7 @@ BEGIN
   END IF;
 
   IF p_role = 'Developer' THEN
+    PERFORM pg_advisory_xact_lock(hashtext('kyur:developer-role-guard'));
     SELECT count(*) INTO v_role_count
     FROM public.user_roles
     WHERE role = 'Developer';
