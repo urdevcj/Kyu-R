@@ -2,7 +2,7 @@ import { Server } from 'socket.io';
 import admin from '../config/firebase.js';
 import { registerHandlers } from './rooms.js';
 import { recoverActiveGames } from '../services/game.service.js';
-import { isDeviceSessionActive } from '../services/deviceSession.service.js';
+import { isDeviceSessionActive } from '../repositories/deviceSession.repository.js';
 
 let ioInstance = null;
 
