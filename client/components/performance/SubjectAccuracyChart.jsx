@@ -8,8 +8,8 @@ function accuracyColor(accuracy) {
 }
 
 export default function SubjectAccuracyChart({ data = [], className }) {
-  const sorted = [...data]
-    .filter((entry) => entry && Number.isFinite(Number(entry.accuracy)))
+  const sorted = (Array.isArray(data) ? data : [])
+    .filter((entry) => entry && entry.accuracy != null && entry.accuracy !== "" && Number.isFinite(Number(entry.accuracy)))
     .sort((a, b) => Number(b.accuracy) - Number(a.accuracy));
 
   return (
@@ -34,11 +34,12 @@ export default function SubjectAccuracyChart({ data = [], className }) {
         <ul className="flex flex-col gap-5" aria-label="Subject accuracy results">
           {sorted.map((entry, index) => {
             const accuracy = Math.min(100, Math.max(0, Number(entry.accuracy)));
-            const questionsAnswered = Number(entry.questionsAnswered);
-            const subject = entry.subject || "Unnamed subject";
+            const questionsAnswered = entry.totalAnswered ?? entry.questionsAnswered;
+            const hasQuestionCount = questionsAnswered != null && questionsAnswered !== "" && Number.isFinite(Number(questionsAnswered));
+            const subject = entry.subjectName || entry.subject || "Unnamed subject";
 
             return (
-              <li key={entry.subject ?? `subject-${index}`} className="min-w-0">
+              <li key={entry.subjectId ?? entry.subjectName ?? entry.subject ?? `subject-${index}`} className="min-w-0">
                 <div className="mb-2 flex min-w-0 items-center justify-between gap-3">
                   <span className="min-w-0 truncate text-sm font-medium text-[var(--color-text)]" title={subject}>
                     {subject}
@@ -47,9 +48,9 @@ export default function SubjectAccuracyChart({ data = [], className }) {
                     <span className="text-sm font-bold tabular-nums text-[var(--color-text)]">
                       {accuracy.toFixed(accuracy % 1 === 0 ? 0 : 1)}%
                     </span>
-                    {Number.isFinite(questionsAnswered) && (
+                    {hasQuestionCount && (
                       <span className="text-xs tabular-nums text-[var(--color-text-muted)]">
-                        {questionsAnswered} {questionsAnswered === 1 ? "answer" : "answers"}
+                        {Number(questionsAnswered)} {Number(questionsAnswered) === 1 ? "answer" : "answers"}
                       </span>
                     )}
                   </div>
