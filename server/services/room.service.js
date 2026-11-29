@@ -345,6 +345,9 @@ end
 if ARGV[7] ~= '' and player.socketId ~= ARGV[7] then
   return cjson.encode({ ok = false, reason = 'socket_changed' })
 end
+if ARGV[8] == '1' and player.isForfeited == true then
+  return cjson.encode({ ok = false, reason = 'player_forfeited' })
+end
 
 if expectedQuestionId ~= '' then
   if room.status ~= 'in_progress' then
@@ -741,6 +744,7 @@ export async function updateRoomPlayer(roomCode, userId, updates, options = {}) 
       options.rejectIfAnswered ? '1' : '0',
       String(Date.now()),
       options.expectedSocketId ?? '',
+      options.rejectIfForfeited ? '1' : '0',
     ]
   );
 
