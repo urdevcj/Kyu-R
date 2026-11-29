@@ -56,6 +56,7 @@ export function joinHandler(socket, io) {
           answeredQuestions: [],
           correctQuestions:  [],
           isConnected:       true,
+          joinedAt:          Date.now(),
           finishedAt:        null,
       };
 
