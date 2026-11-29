@@ -581,6 +581,9 @@ export async function closeRoom(roomCode, hostId, hostRoles, expectedSocketId = 
   if (!parsed.ok && parsed.reason === 'host_changed') {
     throw new AppError('Only the current room host can close this room.', 403);
   }
+  if (!parsed.ok && parsed.reason === 'socket_changed') {
+    throw new AppError('This room connection is no longer active.', 409);
+  }
   if (!parsed.ok && parsed.reason === 'connected_players_remain') {
     throw new AppError('The room still has connected players and cannot be closed.', 409);
   }
