@@ -55,6 +55,12 @@ local room = cjson.decode(raw)
 if room.hostId ~= ARGV[1] then
   return cjson.encode({ ok = false, reason = 'host_changed' })
 end
+if ARGV[2] ~= '' then
+  local hostPlayer = room.players and room.players[ARGV[1]]
+  if not hostPlayer or hostPlayer.socketId ~= ARGV[2] then
+    return cjson.encode({ ok = false, reason = 'socket_changed' })
+  end
+end
 local nextHostId = nil
 for userId, player in pairs(room.players or {}) do
   if userId ~= ARGV[1] and player.isConnected == true then
@@ -113,6 +119,12 @@ if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
 local room = cjson.decode(raw)
 if room.hostId ~= ARGV[1] then
   return cjson.encode({ ok = false, reason = 'host_changed' })
+end
+if ARGV[5] ~= '' then
+  local hostPlayer = room.players and room.players[ARGV[1]]
+  if not hostPlayer or hostPlayer.socketId ~= ARGV[5] then
+    return cjson.encode({ ok = false, reason = 'socket_changed' })
+  end
 end
 if room.status ~= 'waiting' then
   if room.status ~= 'in_progress' then
@@ -545,7 +557,7 @@ export async function createRoom(hostId, hostRoles, payload) {
   return { id: roomCode, code: roomCode, roomCode, ...roomState };
 }
 
-export async function closeRoom(roomCode, hostId, hostRoles) {
+export async function closeRoom(roomCode, hostId, hostRoles, expectedSocketId = '') {
   const raw = await redis.get(`room:${roomCode}`);
   if (!raw) {
     throw new AppError('Room not found or has already expired.', 404);
@@ -562,7 +574,7 @@ export async function closeRoom(roomCode, hostId, hostRoles) {
       'rooms:count:student',
       'rooms:count:teacher',
     ],
-    [hostId, roomCode, fallbackRole]
+    [hostId, roomCode, fallbackRole, null, expectedSocketId]
   );
 
   const parsed = typeof result === 'string' ? JSON.parse(result) : result;
@@ -741,11 +753,11 @@ export async function deleteRoomState(roomCode) {
 }
 
 
-export async function transferRoomHost(roomCode, currentHostId) {
+export async function transferRoomHost(roomCode, currentHostId, expectedSocketId = '') {
   const result = await redis.eval(
     TRANSFER_ROOM_HOST_SCRIPT,
     [`room:${roomCode}`],
-    [currentHostId]
+    [currentHostId, expectedSocketId]
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
