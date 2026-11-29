@@ -163,6 +163,14 @@ async function fetchAllSessionsByStatus(status) {
   return sessions;
 }
 
+async function finalizeNormalRoomIfComplete(roomCode, room, io) {
+  if (room?.mode !== 'normal') return;
+  const players = Object.values(room.players ?? {});
+  if (players.length && players.every(player => player.finishedAt != null)) {
+    await endGame(roomCode, io);
+  }
+}
+
 async function recoverDisconnectedPlayer(roomCode, userId, expectedSocketId, disconnectToken, io) {
   const room = await roomService.getRoomState(roomCode);
   if (room.status !== 'in_progress' && room.status !== 'waiting') return;
@@ -194,6 +202,7 @@ async function recoverDisconnectedPlayer(roomCode, userId, expectedSocketId, dis
       if (transfer.reason === 'no_connected_players') {
         const forfeiture = await roomService.forfeitRoomPlayer(roomCode, userId, expectedSocketId, true);
         if (forfeiture.ok) {
+          await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
           await roomService.closeRoom(roomCode, userId, []);
           io.to(roomCode).emit('room:closed', {
             message: 'The game was closed because no connected players remained.',
@@ -205,6 +214,7 @@ async function recoverDisconnectedPlayer(roomCode, userId, expectedSocketId, dis
 
     const forfeiture = await roomService.forfeitRoomPlayer(roomCode, userId, expectedSocketId, true);
     if (forfeiture.ok) {
+      await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
       io.to(roomCode).emit('room:player_left', { userId, forfeited: true });
       io.to(roomCode).emit('room:host_changed', { newHostId: transfer.newHostId });
     }
@@ -213,6 +223,7 @@ async function recoverDisconnectedPlayer(roomCode, userId, expectedSocketId, dis
 
   const forfeiture = await roomService.forfeitRoomPlayer(roomCode, userId, expectedSocketId, true);
   if (forfeiture.ok) {
+    await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
     io.to(roomCode).emit('room:player_left', { userId, forfeited: true });
   }
 }
@@ -222,10 +233,11 @@ async function scheduleDisconnectedPlayerRecovery(roomCode, userId, player, io) 
   let disconnectedAt = Number(player.disconnectedAt);
   if (!Number.isFinite(disconnectedAt)) {
     disconnectedAt = Date.now();
-    const timestampUpdate = await roomService.updateRoomPlayer(roomCode, userId, {
+    await roomService.updateRoomPlayer(roomCode, userId, {
       disconnectedAt,
+    }).catch(error => {
+      logGameFailure('disconnect_timestamp_recovery', error, { roomCode, userId });
     });
-    if (!timestampUpdate.ok) return true;
   }
 
   const remaining = Math.max(0, disconnectedAt + RECONNECT_WINDOW_MS - Date.now());
