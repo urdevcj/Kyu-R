@@ -28,6 +28,10 @@ BEGIN
     RAISE EXCEPTION 'Quiz not found.';
   END IF;
 
+  -- Prevent multiple row triggers in the same quiz-write transaction from
+  -- creating duplicate snapshots. The setting is transaction-local.
+  PERFORM set_config('kyur.version_saved_quiz_id', p_quiz_id::TEXT, TRUE);
+
   SELECT COALESCE(jsonb_agg(ql.language_id ORDER BY ql.language_id), '[]'::JSONB)
   INTO v_language_ids
   FROM public.quiz_languages ql
