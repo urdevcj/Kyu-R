@@ -121,12 +121,20 @@ export async function getDeviceSessionRequest(userId, requestId) {
 }
 
 export async function releaseDeviceSession(userId, deviceId) {
-  const { error } = await supabase
-    .from('active_device_sessions')
-    .delete()
-    .eq('user_id', userId)
-    .eq('device_id', deviceId);
+  const { data, error } = await supabase.rpc('release_device_session', {
+    p_user_id: userId,
+    p_device_id: deviceId,
+  });
   if (error) throw error;
+
+  if (data?.status === 'transferred') {
+    await requestDeviceTakeover(userId, deviceId, {
+      type: 'session:revoked',
+      reason: 'SESSION_RELEASED',
+    });
+  }
+
+  return data;
 }
 
 export { isDeviceSessionActive };
