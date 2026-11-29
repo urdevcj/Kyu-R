@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/router";
+import Link from "next/link";
 import QuizMetaForm from "../../components/editor/QuizMetaForm";
 import QuestionList from "../../components/editor/QuestionList";
 import QuestionEditor from "../../components/editor/QuestionEditor";
@@ -398,94 +399,130 @@ export default function QuizEditorPage() {
   const canEdit = status !== "published";
 
   return (
-    <div className="space-y-6">
-      <EditorToolbar
-        status={status}
-        saveState={saveState}
-        hasErrors={hasQuestionErrors || !quiz || hasUnsavedChanges}
-        onPreview={() => quiz?.id && router.push(`/library/${quiz.id}`)}
-        onPublish={handlePublish}
-        onUnpublish={handleUnpublish}
-        disabled={publishLoading || savingMeta || savingQuestion || !quiz}
-      />
+    <div className="mx-auto w-full max-w-[1680px] min-w-0 space-y-5 pb-6">
+      <div className="flex min-w-0 flex-col gap-3 border-b border-neutral-200 pb-5 dark:border-neutral-800 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <Link
+            href="/create"
+            className="mb-3 inline-flex min-h-9 items-center gap-2 rounded-lg pr-2 text-sm font-medium text-neutral-500 transition-colors hover:text-violet-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-neutral-400 dark:hover:text-violet-400"
+          >
+            <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
+              <path fillRule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.56l3.22 3.22a.75.75 0 1 1-1.06 1.06l-4.5-4.5a.75.75 0 0 1 0-1.06l4.5-4.5a.75.75 0 1 1 1.06 1.06l-3.22 3.22h10.69A.75.75 0 0 1 17 10Z" clipRule="evenodd" />
+            </svg>
+            My quizzes
+          </Link>
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-violet-600 dark:text-violet-400">QUIZ BUILDER</p>
+          <h1 className="mt-1 break-words font-display text-2xl font-bold tracking-tight text-neutral-950 dark:text-neutral-50 sm:text-3xl">
+            {quiz?.title || (isNew ? "Create a quiz" : "Edit quiz")}
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-neutral-500 dark:text-neutral-400">
+            Set up your quiz, organize its questions, and prepare it for learners.
+          </p>
+        </div>
+      </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="space-y-6">
-          <section className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Quiz details</h2>
-              <DraftSaveIndicator state={saveState} />
-            </div>
-            <QuizMetaForm
-              values={meta}
-              errors={metaErrors}
-              subjects={subjects}
-              languages={languages}
-              onChange={(next) => { setMeta(next); setMetaErrors({}); setSaveState("idle"); }}
-              disabled={savingMeta || !canEdit}
-            />
-            <div className="mt-4 flex justify-end">
-              <Button onClick={handleSaveMeta} loading={savingMeta} disabled={savingMeta || !canEdit}>
-                {isNew ? "Create quiz" : "Save details"}
-              </Button>
-            </div>
-          </section>
+      <section aria-label="Quiz editor workspace" className="min-w-0 space-y-4">
+        <EditorToolbar
+          status={status}
+          saveState={saveState}
+          hasErrors={hasQuestionErrors || !quiz || hasUnsavedChanges}
+          onPreview={() => quiz?.id && router.push(`/library/${quiz.id}`)}
+          onPublish={handlePublish}
+          onUnpublish={handleUnpublish}
+          disabled={publishLoading || savingMeta || savingQuestion || !quiz}
+        />
 
-          <QuestionList
-            questions={questions}
-            activeIndex={selectedIndex}
-            validationMap={questionValidation}
-            onSelect={(index) => { setSelectedIndex(index); setQuestionErrors({}); }}
-            onAdd={handleAddQuestion}
-            onRemove={handleRemoveQuestion}
-            onReorder={handleReorder}
-            disabled={!quiz?.id || !canEdit || savingQuestion}
-            reorderDisabled={savingQuestion || questions.some((item) => String(item.id).startsWith("draft-"))}
-          />
-
-          {quiz?.id && (
-            <PublishControls
-              status={status}
-              hasErrors={hasQuestionErrors}
-              hasUnsavedChanges={hasUnsavedChanges}
-              errorCount={Object.keys(questionValidation).length}
-              questionCount={questions.length}
-              onPublish={handlePublish}
-              onUnpublish={handleUnpublish}
-              loading={publishLoading}
-              publishError={publishError}
-            />
-          )}
-        </aside>
-
-        <main className="min-w-0 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
-          {activeQuestion ? (
-            <>
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Question {selectedIndex + 1}</h2>
-                <Button onClick={handleSaveQuestion} loading={savingQuestion} disabled={savingQuestion || !canEdit}>
-                  Save question
+        <div className="grid min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(15rem,18rem)_minmax(0,1fr)] 2xl:gap-6">
+          <aside aria-label="Quiz setup and question navigation" className="min-w-0 space-y-4">
+            <section className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400">SETUP</p>
+                  <h2 className="mt-1 text-base font-semibold text-neutral-900 dark:text-neutral-50">Quiz details</h2>
+                </div>
+                <DraftSaveIndicator state={saveState} />
+              </div>
+              <QuizMetaForm
+                values={meta}
+                errors={metaErrors}
+                subjects={subjects}
+                languages={languages}
+                onChange={(next) => { setMeta(next); setMetaErrors({}); setSaveState("idle"); }}
+                disabled={savingMeta || !canEdit}
+              />
+              <div className="mt-5 flex justify-end border-t border-neutral-100 pt-4 dark:border-neutral-800">
+                <Button onClick={handleSaveMeta} loading={savingMeta} disabled={savingMeta || !canEdit}>
+                  {isNew ? "Create quiz" : "Save details"}
                 </Button>
               </div>
-              <QuestionEditor
-                question={activeQuestion}
-                errors={questionErrors}
-                warnings={[]}
-                onChange={(next) => updateQuestionAt(selectedIndex, next)}
-                disabled={!canEdit || savingQuestion}
+            </section>
+
+            <section className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
+              <QuestionList
+                questions={questions}
+                activeIndex={selectedIndex}
+                validationMap={questionValidation}
+                onSelect={(index) => { setSelectedIndex(index); setQuestionErrors({}); }}
+                onAdd={handleAddQuestion}
+                onRemove={handleRemoveQuestion}
+                onReorder={handleReorder}
+                disabled={!quiz?.id || !canEdit || savingQuestion}
+                reorderDisabled={savingQuestion || questions.some((item) => String(item.id).startsWith("draft-"))}
               />
-              {questionErrors.choices && <p className="mt-3 text-xs text-error">{questionErrors.choices}</p>}
-              {questionErrors.correct && <p className="mt-2 text-xs text-error">{questionErrors.correct}</p>}
-            </>
-          ) : (
-            <div className="flex min-h-[280px] flex-col items-center justify-center gap-2 text-center">
-              <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-50">No question selected</h2>
-              <p className="max-w-sm text-sm text-neutral-500">Save the quiz details, then add a question to start building your quiz.</p>
-              {!quiz?.id && <p className="text-xs text-neutral-400">A quiz must be created before questions can be added.</p>}
-            </div>
-          )}
-        </main>
-      </div>
+            </section>
+
+            {quiz?.id && (
+              <PublishControls
+                status={status}
+                hasErrors={hasQuestionErrors}
+                hasUnsavedChanges={hasUnsavedChanges}
+                errorCount={Object.keys(questionValidation).length}
+                questionCount={questions.length}
+                onPublish={handlePublish}
+                onUnpublish={handleUnpublish}
+                loading={publishLoading}
+                publishError={publishError}
+              />
+            )}
+          </aside>
+
+          <main aria-label="Question editing area" className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
+            {activeQuestion ? (
+              <>
+                <div className="mb-5 flex min-w-0 flex-col gap-3 border-b border-neutral-100 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400">QUESTION EDITOR</p>
+                    <h2 className="mt-1 text-lg font-semibold text-neutral-900 dark:text-neutral-50">Question {selectedIndex + 1}</h2>
+                  </div>
+                  <Button onClick={handleSaveQuestion} loading={savingQuestion} disabled={savingQuestion || !canEdit}>
+                    Save question
+                  </Button>
+                </div>
+                <QuestionEditor
+                  question={activeQuestion}
+                  errors={questionErrors}
+                  warnings={[]}
+                  onChange={(next) => updateQuestionAt(selectedIndex, next)}
+                  disabled={!canEdit || savingQuestion}
+                />
+                {questionErrors.choices && <p className="mt-3 text-xs text-error">{questionErrors.choices}</p>}
+                {questionErrors.correct && <p className="mt-2 text-xs text-error">{questionErrors.correct}</p>}
+              </>
+            ) : (
+              <div className="flex min-h-[280px] flex-col items-center justify-center gap-2 px-2 py-10 text-center sm:min-h-[420px]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-6 w-6">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 7h8M8 12h8M8 17h5M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+                  </svg>
+                </span>
+                <h2 className="mt-2 text-base font-semibold text-neutral-900 dark:text-neutral-50">Your editing space is ready</h2>
+                <p className="max-w-sm text-sm leading-6 text-neutral-500 dark:text-neutral-400">Save your quiz details, then add or select a question to begin editing it here.</p>
+                {!quiz?.id && <p className="text-xs text-neutral-400">Create the quiz before adding questions.</p>}
+              </div>
+            )}
+          </main>
+        </div>
+      </section>
     </div>
   );
 }
