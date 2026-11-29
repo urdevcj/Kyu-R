@@ -190,9 +190,9 @@ export default function AppShell({ children }) {
         onToggleSidebar={toggleSidebar}
       />
       <div
-        inert={isMobileSidebarOpen && !isDesktopNav ? true : undefined}
+        inert={isMobileSidebarOpen && !isDesktopNav ? "" : undefined}
         className={cn(
-        "kyu-app-content min-h-screen min-w-0 w-full transition-[margin,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+        "kyu-app-content min-h-screen min-w-0 w-full transition-[margin,width] motion-reduce:transition-none",
         isSidebarCollapsed
           ? "md:ml-[4.75rem] md:w-[calc(100%-4.75rem)]"
           : "md:ml-[var(--sidebar-width)] md:w-[calc(100%-var(--sidebar-width))]"
