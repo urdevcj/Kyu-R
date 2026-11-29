@@ -126,7 +126,7 @@ export default function PanelistManager({
         )}
       >
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-0.5">
             <span className="text-sm font-semibold text-[var(--color-text)]">
               Panelists
