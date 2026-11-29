@@ -130,11 +130,12 @@ export default function Sidebar({
             <p
               aria-hidden={isDesktopNav && isCollapsed}
               className={cn(
-              "mb-2 overflow-hidden whitespace-nowrap px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)] transition-[max-height,opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
-              isCollapsed
-                ? "md:max-h-0 md:-translate-y-1 md:opacity-0 md:pointer-events-none"
-                : "md:max-h-8 md:translate-y-0 md:opacity-100"
-            )}>
+                "mb-2 overflow-hidden whitespace-nowrap px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)] transition-[max-height,opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
+                isCollapsed
+                  ? "md:max-h-0 md:-translate-y-1 md:opacity-0 md:pointer-events-none"
+                  : "md:max-h-8 md:translate-y-0 md:opacity-100"
+              )}
+            >
               Admin
             </p>
             <ul className="space-y-1">{ADMIN_ITEMS.map(renderNavItem)}</ul>
