@@ -38,39 +38,44 @@ export default function TopBar({
     title: "Kyu-R",
     description: "Learn. Compete. Grow.",
   };
+  const toggleLabel = isDesktopNav
+    ? (isSidebarCollapsed ? "Expand navigation" : "Collapse navigation")
+    : (isMobileSidebarOpen ? "Close navigation" : "Open navigation");
 
   return (
-    <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)] safe-top">
-      <div className="mx-auto flex h-16 max-w-[120rem] items-center gap-2 px-3 sm:gap-3 sm:px-[clamp(1rem,2.5vw,2.5rem)]">
+    <header className="safe-top sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+      <div className="mx-auto flex min-h-16 max-w-[120rem] items-center gap-2 px-3 sm:gap-3 sm:px-[clamp(1rem,2.5vw,2.5rem)]">
         <button
           ref={menuButtonRef}
           type="button"
           onClick={onToggleSidebar}
-          aria-label={isDesktopNav
-            ? (isSidebarCollapsed ? "Expand navigation" : "Collapse navigation")
-            : (isMobileSidebarOpen ? "Close navigation" : "Open navigation")}
+          aria-label={toggleLabel}
           aria-controls="kyu-r-sidebar"
           aria-expanded={isDesktopNav ? !isSidebarCollapsed : isMobileSidebarOpen}
-          title={isDesktopNav
-            ? (isSidebarCollapsed ? "Expand navigation" : "Collapse navigation")
-            : (isMobileSidebarOpen ? "Close navigation" : "Open navigation")}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-btn)] text-[var(--color-text-muted)] transition-colors duration-150 hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] active:bg-[var(--color-brand-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
+          title={toggleLabel}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] active:bg-[var(--color-brand-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
         >
           {isMobileSidebarOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
 
         <Link
           href={ROUTES.DASHBOARD}
-          className="flex min-w-0 shrink-0 items-center gap-2 font-display text-base font-extrabold tracking-tight text-[var(--color-text)] transition-colors hover:text-[var(--color-brand)] xl:hidden"
           aria-label="Kyu-R dashboard"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-gradient font-display text-sm font-extrabold text-white md:hidden"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient text-sm font-extrabold text-white">K</span>
-          <span>Kyu-R</span>
+          K
         </Link>
 
-        <div className="hidden min-w-0 flex-1 xl:block" aria-hidden="true" />
+        <div key={pathname} className="min-w-0 flex-1">
+          <h1 title={page.title} className="truncate font-display text-sm font-semibold tracking-tight text-[var(--color-text)] sm:text-base">
+            {page.title}
+          </h1>
+          <p className="mt-0.5 hidden truncate text-xs text-[var(--color-text-muted)] sm:block">
+            {page.description}
+          </p>
+        </div>
 
-        <nav className="ml-auto flex shrink-0 items-center gap-2" aria-label="Quick actions">
+        <nav className="ml-auto flex shrink-0 items-center gap-1" aria-label="Quick actions">
           <TopBarLink
             href={ROUTES.ANNOUNCEMENTS}
             label="Announcements"
@@ -94,17 +99,6 @@ export default function TopBar({
           )}
         </nav>
       </div>
-
-      <div className="mx-auto flex min-h-[3.75rem] max-w-[120rem] items-center px-[clamp(1rem,2.5vw,2.5rem)] py-2 xl:min-h-[4rem]">
-        <div key={pathname} className="min-w-0 animate-in fade-in slide-in-from-bottom-1 duration-200">
-          <h1 title={page.title} className="max-w-full truncate font-display text-lg font-semibold tracking-tight text-[var(--color-text)] sm:text-xl">
-            {page.title}
-          </h1>
-          <p className="mt-0.5 hidden text-xs text-[var(--color-text-muted)] sm:block sm:text-sm">
-            {page.description}
-          </p>
-        </div>
-      </div>
     </header>
   );
 }
@@ -117,7 +111,7 @@ function TopBarLink({ href, label, active, children, className }) {
       title={label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-btn)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]",
+        "flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]",
         className,
         active
           ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
@@ -131,7 +125,7 @@ function TopBarLink({ href, label, active, children, className }) {
 
 function MenuIcon() {
   return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
       <path d="M4 6h16M4 12h16M4 18h16" />
     </svg>
   );
@@ -139,7 +133,7 @@ function MenuIcon() {
 
 function CloseIcon() {
   return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
       <path d="m6 6 12 12M18 6 6 18" />
     </svg>
   );
