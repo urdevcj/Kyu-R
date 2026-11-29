@@ -12,17 +12,18 @@ export default function ResultsPage() {
   const router = useRouter();
   const { roomId } = router.query;
   const storedRankings = useLeaderboardStore((state) => state.finalRankings);
-  const finalRankings = Array.isArray(result?.rankings) && result.rankings.length > 0
-    ? result.rankings
-    : Array.isArray(storedRankings)
-      ? storedRankings
-      : [];
   const user = useAuthStore((state) => state.user);
   const toast = useUiStore((state) => state.toast);
 
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+
+  const finalRankings = Array.isArray(result?.rankings) && result.rankings.length > 0
+    ? result.rankings
+    : Array.isArray(storedRankings)
+      ? storedRankings
+      : [];
 
   useEffect(() => {
     if (!router.isReady) return;
