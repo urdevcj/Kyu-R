@@ -11,9 +11,9 @@ const variantStyles = {
   // Brand — active states, selected items, featured content
   brand: {
     solid:
-      "bg-brand-gradient text-white shadow-sm shadow-fuchsia-900/10",
+      "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]",
     subtle:
-      "bg-gradient-to-r from-pink-50 via-fuchsia-50 to-violet-50 text-fuchsia-800 border border-fuchsia-200/80 dark:from-pink-950/35 dark:via-fuchsia-950/35 dark:to-violet-950/35 dark:text-fuchsia-200 dark:border-fuchsia-800/60",
+      "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] border border-transparent",
   },
   // Success — correct answers, published status, active sessions
   success: {
@@ -53,7 +53,7 @@ const sizeStyles = {
 
 const dotStyles = {
   default: "bg-neutral-400 dark:bg-neutral-500",
-  brand:   "bg-gradient-to-r from-pink-500 to-violet-600",
+  brand:   "bg-[var(--md-sys-color-primary)]",
   success: "bg-emerald-500 dark:bg-emerald-400",
   error:   "bg-red-500 dark:bg-red-400",
   warning: "bg-amber-500 dark:bg-amber-400",
