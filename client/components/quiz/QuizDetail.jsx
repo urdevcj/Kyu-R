@@ -46,9 +46,9 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
     <article className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] shadow-sm">
       <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-brand via-brand/55 to-transparent" />
 
-      <div className="p-5 sm:p-7 lg:p-9">
+      <div className="p-4 sm:p-7 lg:p-9">
         <header className="flex flex-col gap-5">
-          <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 flex-1">
               <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-brand">
                 Community quiz
@@ -58,7 +58,7 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
               </h1>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2 self-end sm:self-start">
+            <div className="flex w-full min-w-0 flex-wrap items-center justify-start gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
               {!isOwner && <SaveQuizButton quizId={id} isSaved={isSaved} />}
               {isOwner && (
                 <QuizOwnerActions
