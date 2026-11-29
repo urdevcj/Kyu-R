@@ -163,6 +163,13 @@ export default function AppShell({ children }) {
           onClick={closeMobileSidebar}
         />
       )}
+      <TopBar
+        menuButtonRef={menuButtonRef}
+        onToggleSidebar={toggleSidebar}
+        isMobileSidebarOpen={isMobileSidebarOpen}
+        isDesktopNav={isDesktopNav}
+        isSidebarCollapsed={isSidebarCollapsed}
+      />
       <Sidebar
         sidebarRef={sidebarRef}
         isDesktopNav={isDesktopNav}
@@ -172,18 +179,11 @@ export default function AppShell({ children }) {
         onClose={closeMobileSidebar}
       />
       <div className={cn(
-        "kyu-app-content min-h-screen min-w-0 w-full transition-[margin,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "kyu-app-content min-h-[calc(100dvh-4rem)] min-w-0 w-full transition-[margin,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
         isSidebarCollapsed
           ? "xl:ml-[4.75rem] xl:w-[calc(100%-4.75rem)]"
           : "xl:ml-[var(--sidebar-width)] xl:w-[calc(100%-var(--sidebar-width))]"
       )}>
-        <TopBar
-          menuButtonRef={menuButtonRef}
-          onToggleSidebar={toggleSidebar}
-          isMobileSidebarOpen={isMobileSidebarOpen}
-          isDesktopNav={isDesktopNav}
-          isSidebarCollapsed={isSidebarCollapsed}
-        />
         <main className="kyu-page-content w-full min-w-0 mx-auto px-[clamp(0.75rem,2.5vw,2.5rem)] py-[clamp(1.25rem,2vw,2rem)] pb-8">
           {children}
         </main>
