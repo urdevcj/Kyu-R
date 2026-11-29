@@ -4,10 +4,6 @@ import { getDeviceId } from "./deviceIdentity.service";
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
 
-if (!SOCKET_URL) {
-  throw new Error("Missing NEXT_PUBLIC_SOCKET_URL environment variable.");
-}
-
 let socket = null;
 let socketUserId = null;
 let socketDeviceId = null;
@@ -26,6 +22,7 @@ async function getCredentials() {
 }
 
 export async function connectSocket() {
+  if (!SOCKET_URL) throw new Error("Missing NEXT_PUBLIC_SOCKET_URL environment variable.");
   const credentials = await getCredentials();
 
   if (
