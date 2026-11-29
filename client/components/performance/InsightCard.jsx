@@ -2,90 +2,94 @@ import { cn } from "@/utils/cn";
 
 const INSIGHT_CONFIG = {
   improvement: {
+    label: "Improvement",
     icon: (
-      <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5" aria-hidden="true">
-        <path
-          fillRule="evenodd"
-          d="M12.577 4.878a.75.75 0 0 1 .919-.53l4.78 1.281a.75.75 0 0 1 .531.919l-1.281 4.78a.75.75 0 0 1-1.449-.387l.81-3.022a19.407 19.407 0 0 0-5.594 5.203.75.75 0 0 1-1.139.093L7 10.06l-4.72 4.72a.75.75 0 0 1-1.06-1.061l5.25-5.25a.75.75 0 0 1 1.06 0l3.074 3.073a20.923 20.923 0 0 1 5.545-5.165l-3.037-.815a.75.75 0 0 1-.53-.919z"
-          clipRule="evenodd"
-        />
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3 14.5 7.2 10l3 2.7L17 5.5M12.5 5.5H17v4.5" />
       </svg>
     ),
     iconBg: "bg-correct/10 dark:bg-correct/15",
     iconColor: "text-correct",
-    borderColor: "border-correct/20 dark:border-correct/15",
+    marker: "bg-correct",
   },
   warning: {
+    label: "Needs attention",
     icon: (
-      <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5" aria-hidden="true">
-        <path
-          fillRule="evenodd"
-          d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"
-          clipRule="evenodd"
-        />
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M10 6.5v4m0 3h.01M8.3 3.4 2.7 13a2 2 0 0 0 1.7 3h11.2a2 2 0 0 0 1.7-3L11.7 3.4a2 2 0 0 0-3.4 0Z" />
       </svg>
     ),
     iconBg: "bg-warning/10 dark:bg-warning/15",
     iconColor: "text-warning",
-    borderColor: "border-warning/20 dark:border-warning/15",
+    marker: "bg-warning",
   },
   info: {
+    label: "Insight",
     icon: (
-      <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5" aria-hidden="true">
-        <path
-          fillRule="evenodd"
-          d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9z"
-          clipRule="evenodd"
-        />
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5" aria-hidden="true">
+        <circle cx="10" cy="10" r="7.25" />
+        <path strokeLinecap="round" d="M10 9v4m0-6h.01" />
       </svg>
     ),
     iconBg: "bg-brand/10 dark:bg-brand/15",
     iconColor: "text-brand",
-    borderColor: "border-brand/20 dark:border-brand/15",
+    marker: "bg-brand",
   },
   streak: {
+    label: "Consistency",
     icon: (
-      <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5" aria-hidden="true">
-        <path d="M15.98 1.804a1 1 0 0 0-1.96 0l-.24 1.192a1 1 0 0 1-.784.785l-1.192.238a1 1 0 0 0 0 1.962l1.192.238a1 1 0 0 1 .785.785l.238 1.192a1 1 0 0 0 1.962 0l.238-1.192a1 1 0 0 1 .785-.785l1.192-.238a1 1 0 0 0 0-1.962l-1.192-.238a1 1 0 0 1-.785-.785l-.238-1.192zM6.949 5.684a1 1 0 0 0-1.898 0l-.683 2.051a1 1 0 0 1-.633.633l-2.051.683a1 1 0 0 0 0 1.898l2.051.684a1 1 0 0 1 .633.632l.683 2.051a1 1 0 0 0 1.898 0l.683-2.051a1 1 0 0 1 .633-.633l2.051-.683a1 1 0 0 0 0-1.898l-2.051-.683a1 1 0 0 1-.633-.633L6.95 5.684zM13.949 13.684a1 1 0 0 0-1.898 0l-.184.551a1 1 0 0 1-.632.633l-.551.183a1 1 0 0 0 0 1.898l.551.184a1 1 0 0 1 .633.632l.183.551a1 1 0 0 0 1.898 0l.184-.551a1 1 0 0 1 .632-.632l.551-.184a1 1 0 0 0 0-1.898l-.551-.183a1 1 0 0 1-.633-.633l-.183-.551z" />
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M10.2 2.5c.5 2.3-1.8 3.2-1.1 5.1.4 1.1 1.5 1.2 2.1.3.5-.7.5-1.5.4-2.1 2.2 1.5 3.7 3.6 3.7 6a5.3 5.3 0 0 1-10.6 0c0-2.1 1.1-4.1 3.1-5.7-.1 2 0 2.8.7 3.2.7-2.4 2.3-3.6 1.7-6.8Z" />
       </svg>
     ),
     iconBg: "bg-warning/10 dark:bg-warning/15",
     iconColor: "text-warning",
-    borderColor: "border-warning/20 dark:border-warning/15",
+    marker: "bg-warning",
   },
 };
 
 export default function InsightCard({ insight, className }) {
-  const { type, title, body } = insight;
+  const type = insight?.type;
   const config = INSIGHT_CONFIG[type] ?? INSIGHT_CONFIG.info;
+  const title = insight?.title || "Learning insight";
+  const body = insight?.body || "Keep practicing to build a clearer picture of your progress.";
 
   return (
-    <div
+    <article
       className={cn(
-        "flex gap-3 rounded-xl border bg-white p-4",
-        "dark:bg-neutral-900",
-        config.borderColor,
+        "group relative flex min-w-0 flex-col overflow-hidden rounded-2xl",
+        "border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-sm",
+        "transition-shadow duration-200 hover:shadow-md sm:p-5",
         className
       )}
     >
-      <span
-        className={cn(
-          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-          config.iconBg,
-          config.iconColor
-        )}
-      >
-        {config.icon}
-      </span>
-
-      <div className="flex flex-col gap-1 min-w-0">
-        <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
-          {title}
+      <div className="flex items-start gap-3">
+        <span
+          className={cn(
+            "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+            config.iconBg,
+            config.iconColor
+          )}
+        >
+          {config.icon}
         </span>
-        <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
-          {body}
-        </p>
+
+        <div className="min-w-0 flex-1 pt-0.5">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-[10px] font-bold uppercase tracking-[0.13em] text-[var(--color-text-muted)]">
+              {config.label}
+            </span>
+            <span className={cn("h-1 w-1 rounded-full", config.marker)} aria-hidden="true" />
+          </div>
+          <h3 className="mt-1 break-words text-sm font-bold leading-snug text-[var(--color-text)] sm:text-[15px]">
+            {title}
+          </h3>
+        </div>
       </div>
-    </div>
+
+      <p className="mt-3 text-sm leading-6 text-[var(--color-text-muted)]">
+        {body}
+      </p>
+    </article>
   );
 }
