@@ -119,7 +119,6 @@ export default function QuizCard({ quiz, showSave = true, className }) {
           </div>
 
           <time
-            dateTime={createdAt ? new Date(createdAt).toISOString?.() ?? undefined : undefined}
             className="shrink-0 text-right text-[11px] text-[var(--color-text-subtle)]"
           >
             {formatRelativeTime(createdAt)}
