@@ -277,6 +277,36 @@ redis.call('SET', KEYS[1], cjson.encode(room))
 return cjson.encode({ ok = true, room = room })
 `;
 
+const FORFEIT_ROOM_PLAYER_SCRIPT = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
+local room = cjson.decode(raw)
+if room.status == 'finishing' then
+  return cjson.encode({ ok = false, reason = 'game_finishing' })
+end
+local userId = ARGV[1]
+local expectedSocketId = ARGV[2]
+local now = tonumber(ARGV[3])
+local player = room.players and room.players[userId]
+if not player then
+  return cjson.encode({ ok = false, reason = 'player_missing' })
+end
+if expectedSocketId ~= '' and player.socketId ~= expectedSocketId then
+  return cjson.encode({ ok = false, reason = 'socket_changed' })
+end
+player.isConnected = false
+player.socketId = cjson.null
+player.disconnectToken = cjson.null
+player.leftAt = now
+if player.finishedAt == nil or player.finishedAt == cjson.null then
+  player.isForfeited = true
+  player.finishedAt = now
+end
+room.players[userId] = player
+redis.call('SET', KEYS[1], cjson.encode(room))
+return cjson.encode({ ok = true, room = room, player = player })
+`;
+
 const UPDATE_ROOM_PLAYER_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
@@ -702,6 +732,15 @@ export async function updateRoomPlayer(roomCode, userId, updates, options = {}) 
   return parsed;
 }
 
+
+export async function forfeitRoomPlayer(roomCode, userId, expectedSocketId = '') {
+  const result = await redis.eval(
+    FORFEIT_ROOM_PLAYER_SCRIPT,
+    [`room:${roomCode}`],
+    [userId, expectedSocketId, Date.now()]
+  );
+  return parseRedisResult(result);
+}
 
 export async function removeRoomPlayer(roomCode, userId, expectedSocketId = '', actorHostId = '', actorSocketId = '') {
   const result = await redis.eval(
