@@ -46,9 +46,9 @@ export default function LanguageForm({ onSubmit, onCancel }) {
         autoFocus
         fullWidth
       />
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={loading}>Cancel</Button>
-        <Button type="submit" size="sm" loading={loading} disabled={loading || !name.trim()}>Create language</Button>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <Button type="button" variant="ghost" size="md" className="w-full sm:w-fit" onClick={onCancel disabled={loading}>Cancel</Button>
+        <Button type="submit" size="md" className="w-full sm:w-fit" loading={loading disabled={loading || !name.trim()}>Create language</Button>
       </div>
     </form>
   );
