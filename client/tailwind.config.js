@@ -95,8 +95,8 @@ module.exports = {
         btn: "0.75rem",
       },
       backgroundImage: {
-        "brand-gradient": "linear-gradient(110deg, #ec4899 0%, #c026d3 48%, #7c3aed 100%)",
-        "brand-gradient-hover": "linear-gradient(110deg, #db2777 0%, #a21caf 48%, #6d28d9 100%)",
+        "brand-gradient": "var(--brand-gradient)",
+        "brand-gradient-hover": "var(--brand-gradient-hover)",
       },
       boxShadow: {
         card: "0 2px 10px rgb(31 24 67 / 0.045), 0 1px 2px rgb(31 24 67 / 0.035)",
