@@ -24,7 +24,7 @@ function UserRow({ user, onGrant, onRevoke, revoking }) {
   const nonStudentRoles = user.roles?.filter((r) => r !== Roles.STUDENT) ?? [];
 
   return (
-    <div className="flex items-center gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800">
+    <div className="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-fuchsia-500/5 dark:hover:bg-fuchsia-400/5">
       <Avatar
         src={user.avatarUrl}
         name={user.displayName ?? "Unknown"}
@@ -63,7 +63,7 @@ function UserRow({ user, onGrant, onRevoke, revoking }) {
                   className={cn(
                     "flex h-4 w-4 items-center justify-center rounded-full text-neutral-400 transition-colors",
                     "hover:bg-error/10 hover:text-error",
-                    "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand",
+                    "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-fuchsia-500",
                     "dark:text-neutral-500 dark:hover:bg-error/10 dark:hover:text-error",
                     revoking === `${user.id}:${role}` && "cursor-not-allowed opacity-40"
                   )}
@@ -164,8 +164,8 @@ export default function UserRoleManager({ className }) {
     <>
       <div
         className={cn(
-          "flex flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-4",
-          "dark:border-neutral-800 dark:bg-neutral-900",
+          "flex flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)]",
+          "dark:border-neutral-800",
           className
         )}
       >
