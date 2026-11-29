@@ -132,23 +132,21 @@ export default function ResultsPage() {
           )}
         </section>
 
-        {(sessionId && incorrectCount > 0) || result?.quizId ? (
-          <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {sessionId && incorrectCount > 0 && (
-              <SmartReviewPrompt
-                sessionId={sessionId}
-                incorrectCount={incorrectCount}
-                className="h-full"
-              />
-            )}
-            <ReplayButton
-              quizId={result?.quizId}
-              gameMode={result?.gameMode}
-              disabled={!result?.quizId || !user?.uid}
-              className="w-full"
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {sessionId && incorrectCount > 0 && (
+            <SmartReviewPrompt
+              sessionId={sessionId}
+              incorrectCount={incorrectCount}
+              className="h-full"
             />
-          </section>
-        ) : null}
+          )}
+          <ReplayButton
+            quizId={result?.quizId}
+            gameMode={result?.gameMode}
+            disabled={!result?.quizId || !user?.uid}
+            className="w-full"
+          />
+        </section>
 
         <footer className="flex flex-col-reverse gap-3 border-t border-[var(--color-border)] pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-center text-xs text-[var(--color-text-subtle)] sm:text-left">Nice work making it to the finish.</p>
