@@ -128,7 +128,7 @@ BEGIN
     VALUES (p_user_id, 'Student', p_granted_by);
   END IF;
 END;
-$;
+$$;
 REVOKE ALL ON FUNCTION public.admin_change_user_role(TEXT, TEXT, TEXT, TEXT)
 FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_change_user_role(TEXT, TEXT, TEXT, TEXT)
