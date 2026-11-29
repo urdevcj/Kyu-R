@@ -117,10 +117,10 @@ export default function AnswerChoice({
       aria-label={`Choice ${label}: ${choice.text}`}
       className={cn(
         "flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition-all duration-200",
-        "min-h-[52px] shadow-[0_1px_2px_rgb(20_20_40/0.03)]",
+        "min-h-[3.25rem] shadow-[0_0.0625rem_0.125rem_rgb(20_20_40/0.03)]",
         colorClasses,
         isInteractive
-          ? "cursor-pointer hover:-translate-y-px hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-magenta focus-visible:ring-offset-2"
+          ? "cursor-pointer hover:-translate-y-[0.0625rem] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-magenta focus-visible:ring-offset-2"
           : "cursor-default",
         isDisabled && "opacity-60 cursor-not-allowed",
         className
