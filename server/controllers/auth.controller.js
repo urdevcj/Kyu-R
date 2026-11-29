@@ -27,6 +27,7 @@ export async function claimSession(req, res, next) {
     if (!deviceId || deviceId.length > 128) {
       return res.status(400).json({ code: 'INVALID_DEVICE_ID', message: 'A valid device identifier is required.' });
     }
+    await authService.ensureUserProfile(req.user);
     const result = await deviceSessionService.requestDeviceSession(req.user.uid, deviceId);
     return res.status(200).json(result);
   } catch (error) {
