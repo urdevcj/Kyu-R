@@ -42,7 +42,7 @@ export default function TopBar({
           type="button"
           onClick={onToggleSidebar}
           aria-label="Toggle navigation"
-          aria-controls="kyu-r-sidebar"
+          aria-controls="kyu-r-sidebar"\n          aria-expanded={isMobileSidebarOpen}
           title="Toggle navigation"
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] shadow-sm transition-[transform,background-color,color,border-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--color-brand)]/35 hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2"
         >
