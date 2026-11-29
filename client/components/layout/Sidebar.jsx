@@ -27,7 +27,7 @@ export default function Sidebar() {
       : router.pathname.startsWith(href);
 
   return (
-    <aside className="hidden lg:flex fixed inset-y-0 left-0 z-[var(--z-sticky)] w-[var(--sidebar-width)] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)]">
+    <aside className="hidden xl:flex fixed inset-y-0 left-0 z-[var(--z-sticky)] w-[var(--sidebar-width)] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)]">
       <div className="flex items-center gap-2 px-6 h-16 border-b border-[var(--color-border)] shrink-0">
         <span className="font-display font-800 text-lg text-[var(--color-text)] tracking-tight">
           Kyu‑R
