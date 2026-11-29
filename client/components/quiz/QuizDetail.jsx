@@ -9,7 +9,7 @@ import SaveQuizButton from "@/components/quiz/SaveQuizButton";
 import QuizOwnerActions from "@/components/quiz/QuizOwnerActions";
 import QuizStatusBadge from "@/components/quiz/QuizStatusBadge";
 
-export default function QuizDetail({ quiz, onPlay }) {
+export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) {
   const { user } = useAuthStore();
 
   if (!quiz || typeof quiz !== "object") return null;
@@ -60,7 +60,13 @@ export default function QuizDetail({ quiz, onPlay }) {
 
             <div className="flex shrink-0 items-center gap-2 self-end sm:self-start">
               {!isOwner && <SaveQuizButton quizId={id} isSaved={isSaved} />}
-              {isOwner && <QuizOwnerActions quizId={id} status={status} />}
+              {isOwner && (
+                <QuizOwnerActions
+                  quiz={quiz}
+                  onDeleted={onDeleted}
+                  onStatusChange={onStatusChange}
+                />
+              )}
             </div>
           </div>
 
