@@ -9,9 +9,9 @@ export function lobbyHandler(socket, io) {
 
       const room = await roomService.getRoomState(roomCode);
 
-      if (room.hostId !== socket.userId) {
+      if (room.hostId !== socket.userId || room.players?.[socket.userId]?.socketId !== socket.id) {
         return socket.emit('room:error', {
-          message: 'Only the host can update room settings.',
+          message: 'Only the active host connection can update room settings.',
         });
       }
 
@@ -32,7 +32,8 @@ export function lobbyHandler(socket, io) {
       const updateResult = await roomService.updateLobbySettings(
         roomCode,
         socket.userId,
-        result.data
+        result.data,
+        socket.id
       );
 
       if (!updateResult.ok) {
@@ -63,9 +64,9 @@ export function lobbyHandler(socket, io) {
 
       const room = await roomService.getRoomState(roomCode);
 
-      if (room.hostId !== socket.userId) {
+      if (room.hostId !== socket.userId || room.players?.[socket.userId]?.socketId !== socket.id) {
         return socket.emit('room:error', {
-          message: 'Only the host can kick players.',
+          message: 'Only the active host connection can kick players.',
         });
       }
 
