@@ -51,7 +51,6 @@ export default function Sidebar({
         >
           <Icon className="h-5 w-5 shrink-0" />
           <span className={cn("min-w-0 truncate", isCollapsed && "xl:hidden")}>{label}</span>
-          {isCollapsed && <span className="sr-only xl:not-sr-only xl:absolute xl:left-[-9999px]">{label}</span>}
         </Link>
       </li>
     );
