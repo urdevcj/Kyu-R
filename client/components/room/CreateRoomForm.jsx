@@ -24,9 +24,9 @@ function SectionHeading({ number, title, description }) {
         {number}
       </span>
       <div className="min-w-0">
-        <h3 className="text-sm font-bold text-[var(--color-text)]">{title}</h3>
+        <h3 className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">{title}</h3>
         {description && (
-          <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-text-muted)]">
+          <p className="mt-0.5 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
             {description}
           </p>
         )}
@@ -98,7 +98,7 @@ export default function CreateRoomForm({ className }) {
 
       <section
         aria-labelledby="room-quiz-heading"
-        className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 shadow-sm transition-shadow sm:p-5"
+        className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 shadow-sm transition-shadow sm:p-5"
       >
         <div id="room-quiz-heading">
           <SectionHeading
@@ -116,7 +116,7 @@ export default function CreateRoomForm({ className }) {
 
       <section
         aria-labelledby="room-mode-heading"
-        className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5"
+        className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5"
       >
         <div id="room-mode-heading">
           <SectionHeading
@@ -134,7 +134,7 @@ export default function CreateRoomForm({ className }) {
 
       <section
         aria-labelledby="room-settings-heading"
-        className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5"
+        className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5"
       >
         <div id="room-settings-heading">
           <SectionHeading
@@ -149,7 +149,7 @@ export default function CreateRoomForm({ className }) {
             onChange={(isPublic) => setField("isPublic", isPublic)}
             disabled={loading}
           />
-          <div className="border-t border-[var(--color-border)]" />
+          <div className="border-t border-[var(--md-sys-color-outline-variant)]" />
           <PlayerLimitInput
             value={form.playerLimit}
             onChange={(limit) => setField("playerLimit", limit)}
@@ -158,8 +158,8 @@ export default function CreateRoomForm({ className }) {
         </div>
       </section>
 
-      <div className="flex flex-col gap-2 border-t border-[var(--color-border)] pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="order-2 text-xs leading-relaxed text-[var(--color-text-muted)] sm:order-1">
+      <div className="flex flex-col gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="order-2 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)] sm:order-1">
           You can invite players after your room is created.
         </p>
         <Button
