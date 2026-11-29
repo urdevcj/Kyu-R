@@ -47,7 +47,7 @@ function CapRow({ definition, value, onChange, disabled }) {
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-neutral-900 dark:text-neutral-50">
+          <span className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
             {label}
           </span>
           <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
@@ -169,22 +169,15 @@ export default function RoomCapSettings({
   return (
     <div
       className={cn(
-        "flex flex-col gap-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5",
-        "dark:border-neutral-800",
+        "flex min-w-0 flex-col gap-5",
         className
       )}
     >
-      <div className="flex flex-col gap-0.5">
-        <span className="text-sm font-semibold text-[var(--color-text)]">
-          Room caps
-        </span>
-        <p className="text-xs text-neutral-500 dark:text-neutral-400">
-          Platform-wide limits on simultaneous active rooms per role.
-          Researcher and Developer accounts are uncapped.
-        </p>
-      </div>
+      <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+        Platform-wide limits on simultaneous active rooms per role. Researcher and Developer accounts are uncapped.
+      </p>
 
-      <div className="flex flex-col gap-5 divide-y divide-neutral-100 dark:divide-neutral-800">
+      <div className="flex flex-col gap-5 divide-y divide-[var(--md-sys-color-outline-variant)]">
         {CAP_DEFINITIONS.map((def, index) => (
           <div key={def.key} className={cn(index > 0 && "pt-5")}>
             <CapRow
