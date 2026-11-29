@@ -1,6 +1,7 @@
 import supabase from '../../config/supabase.js';
 import * as roomService from '../../services/room.service.js';
 import { buildPublicRankings } from '../../services/scoring.service.js';
+import { isExpired } from '../../utils/timer.js';
 
 export function reconnectHandler(socket, io) {
   socket.on('room:reconnect', async (data = {}) => {
@@ -100,6 +101,29 @@ export function reconnectHandler(socket, io) {
       const myAnswerResult = resultQuestionId
         ? player.answerResults?.[resultQuestionId] ?? null
         : null;
+      let questionResult = null;
+
+      if (
+        !isNormalMode &&
+        question &&
+        currentStartTime != null &&
+        currentDurationMs != null &&
+        isExpired(currentStartTime, currentDurationMs)
+      ) {
+        const { data: correctChoice, error } = await supabase
+          .from('answer_choices')
+          .select('id')
+          .eq('question_id', question.id)
+          .eq('is_correct', true)
+          .single();
+
+        if (error) throw error;
+        questionResult = {
+          questionIndex: currentQuestionIndex,
+          correctChoiceId: correctChoice.id,
+        };
+      }
+
       const rankings = buildPublicRankings(updatedPlayers);
 
       socket.emit('reconnect:state', {
@@ -107,6 +131,7 @@ export function reconnectHandler(socket, io) {
         status: room.status,
         mode: room.mode,
         question,
+        questionResult,
         myAnswer: submittedAnswer,
         hasAnswered,
         resultQuestionId,
