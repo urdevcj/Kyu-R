@@ -54,7 +54,7 @@ export default function GamePage() {
   useEffect(() => {
     if (!roomId) return;
     attemptReconnect();
-  }, [roomId, attemptReconnect]);
+  }, [roomId]);
 
   useEffect(() => {
     const socket = getSocketInstance();
@@ -113,7 +113,7 @@ export default function GamePage() {
             <p className="truncate text-sm font-bold text-[var(--color-text)] sm:text-base">Multiplayer quiz</p>
           </div>
           <div className="flex shrink-0 items-center gap-3 sm:gap-6">
-            <ScoreDisplay score={myScore} rank={myRank} />
+            <ScoreDisplay score={myScore} rank={myRank} totalPlayers={players.length} />
             <div className="h-9 w-px bg-[var(--color-border)]" aria-hidden="true" />
             <GameTimer
               startTime={startTime}
