@@ -166,7 +166,7 @@ export default function GamePage() {
               selectedChoiceId={myAnswer}
               correctChoiceId={questionResult?.correctChoiceId}
               revealed={Boolean(questionResult)}
-              disabled={phase !== GAME_PHASE.QUESTION || isAnswerSubmitted}
+              disabled={!isConnected || phase !== GAME_PHASE.QUESTION || isAnswerSubmitted}
               onSelect={submit}
               className="gap-3 sm:gap-4"
             />
