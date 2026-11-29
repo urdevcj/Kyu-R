@@ -119,7 +119,7 @@ function ProfilePageContent() {
         {activeTab === PROFILE_TABS.OVERVIEW && (
           <div className="space-y-8">
             <ProfileStats stats={profile?.stats ?? profile} />
-            <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6">
+            <section className="overflow-hidden rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--md-sys-color-on-surface-variant)]">
