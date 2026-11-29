@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import PageHeader from "../../components/layout/PageHeader";
 import AccountSettingsForm from "../../components/profile/AccountSettingsForm";
+import AppearanceSettings from "../../components/profile/AppearanceSettings";
 import Spinner from "../../components/ui/Spinner";
 import { useProfile } from "../../hooks/useProfile";
 import Link from "next/link";
@@ -55,6 +56,8 @@ export default function SettingsPage() {
       ) : (
         <p className="text-sm text-neutral-500">Your account profile could not be loaded. Refresh the page and try again.</p>
       )}
+
+      <AppearanceSettings />
 
       {isAdmin?.() && (
         <section className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] shadow-sm lg:hidden">
