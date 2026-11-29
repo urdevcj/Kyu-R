@@ -53,7 +53,7 @@ export default function AdminSettingsPage() {
     fetchRoomCaps();
     fetchScheduledAccess();
     fetchFinalDefenseStatus();
-  }, []);
+  }, [fetchRoomCaps, fetchScheduledAccess, fetchFinalDefenseStatus]);
 
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-6 pb-8 sm:gap-8">
@@ -69,7 +69,7 @@ export default function AdminSettingsPage() {
           Platform-wide controls
         </span>
         <span className="inline-flex min-h-8 items-center rounded-full border border-[var(--md-sys-color-outline-variant)] px-3 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-          {canManage ? "Developer access" : "Limited access"}
+          {canManage ? "Developer access" : "Final Defense: view only"}
         </span>
       </div>
 
