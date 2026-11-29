@@ -32,7 +32,7 @@ export default function AdminResearchPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader title="Research Dashboard" description="Aggregated performance data across all participants." />
       <ResearcherDashboard data={data} loading={loading} selectedPlayer={selectedPlayer} playerPerformance={playerPerformance} onPlayerSelect={handlePlayerSelect} />
     </div>
