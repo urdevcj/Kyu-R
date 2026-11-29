@@ -36,11 +36,12 @@ function compareRankings(a, b) {
   const scoreDifference = (b.score ?? 0) - (a.score ?? 0);
   if (scoreDifference !== 0) return scoreDifference;
 
-  const aFinish = a.finishedAt == null ? Number.POSITIVE_INFINITY : Number(a.finishedAt);
-  const bFinish = b.finishedAt == null ? Number.POSITIVE_INFINITY : Number(b.finishedAt);
-  const finishDifference = aFinish - bFinish;
-  if (Number.isFinite(finishDifference) && finishDifference !== 0) return finishDifference;
+  const aFinishValue = a.finishedAt == null ? Number.POSITIVE_INFINITY : Number(a.finishedAt);
+  const bFinishValue = b.finishedAt == null ? Number.POSITIVE_INFINITY : Number(b.finishedAt);
+  const aFinish = Number.isFinite(aFinishValue) ? aFinishValue : Number.POSITIVE_INFINITY;
+  const bFinish = Number.isFinite(bFinishValue) ? bFinishValue : Number.POSITIVE_INFINITY;
 
+  if (aFinish !== bFinish) return aFinish < bFinish ? -1 : 1;
   return String(a.userId).localeCompare(String(b.userId));
 }
 
