@@ -63,22 +63,39 @@ export function leaveHandler(socket, io) {
           return;
         }
 
-        if (!transfer.ok && transfer.reason === 'socket_changed') {
+        if (transfer.reason === 'socket_changed') {
           socket.leave(roomCode);
           socket.roomCode = null;
           return socket.emit('room:left');
         }
 
-        const removal = await roomService.removeRoomPlayer(roomCode, socket.userId, socket.id);
+        const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id);
         socket.leave(roomCode);
         socket.roomCode = null;
         socket.emit('room:left');
 
+        if (!forfeiture.ok) return;
         if (transfer.ok) {
           io.to(roomCode).emit('room:host_changed', { newHostId: transfer.newHostId });
         }
-        if (removal.ok) {
-          io.to(roomCode).emit('room:player_left', { userId: socket.userId });
+        io.to(roomCode).emit('room:player_left', {
+          userId: socket.userId,
+          forfeited: forfeiture.player?.isForfeited === true,
+        });
+        return;
+      }
+
+      if (room.status === 'in_progress') {
+        const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id);
+        socket.leave(roomCode);
+        socket.roomCode = null;
+        socket.emit('room:left');
+
+        if (forfeiture.ok) {
+          io.to(roomCode).emit('room:player_left', {
+            userId: socket.userId,
+            forfeited: forfeiture.player?.isForfeited === true,
+          });
         }
         return;
       }
@@ -89,9 +106,7 @@ export function leaveHandler(socket, io) {
       socket.emit('room:left');
 
       if (removal.ok) {
-        socket.to(roomCode).emit('room:player_left', {
-          userId: socket.userId,
-        });
+        io.to(roomCode).emit('room:player_left', { userId: socket.userId });
       }
     } catch {
       socket.emit('room:error', { message: 'Failed to leave room.' });
