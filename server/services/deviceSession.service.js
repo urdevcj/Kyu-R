@@ -28,12 +28,13 @@ export async function requestDeviceSession(userId, deviceId) {
     );
   }
 
-  await supabase
+  const { error: expiryError } = await supabase
     .from('device_session_login_requests')
     .update({ status: 'expired' })
     .eq('user_id', userId)
     .eq('status', 'pending')
     .lte('expires_at', new Date().toISOString());
+  if (expiryError) throw expiryError;
 
   const requestId = randomUUID();
   const expiresAt = new Date(Date.now() + REQUEST_TTL_MS).toISOString();
