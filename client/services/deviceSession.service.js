@@ -20,7 +20,11 @@ async function claimSession() {
     await wait(POLL_INTERVAL_MS);
     const status = await api.get("/auth/session/requests/" + encodeURIComponent(result.requestId));
 
-    if (status?.status === "approved") return { status: "granted" };
+    if (status?.status === "approved") {
+      const claim = await api.post("/auth/session/claim", { deviceId });
+      if (claim?.status === "granted") return claim;
+      throw new Error("The approved device session could not be claimed. Please try signing in again.");
+    }
     if (status?.status === "denied") {
       const error = new Error("Sign-in was declined on the device currently using this account.");
       error.code = "SESSION_TAKEOVER_DENIED";
