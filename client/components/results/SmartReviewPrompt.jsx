@@ -40,7 +40,7 @@ export default function SmartReviewPrompt({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 rounded-2xl border border-fuchsia-200/80 bg-gradient-to-br from-pink-50 via-fuchsia-50/70 to-violet-50/80 p-5 shadow-[0_6px_22px_rgb(192_38_211/0.06)]",
+        "flex flex-col gap-4 rounded-2xl border border-fuchsia-200/80 bg-gradient-to-br from-pink-50 via-fuchsia-50/70 to-violet-50/80 p-5 shadow-[0_0.375rem_1.375rem_rgb(192_38_211/0.06)]",
         "dark:border-fuchsia-900/50 dark:from-fuchsia-950/35 dark:via-fuchsia-950/20 dark:to-violet-950/35 dark:shadow-none",
         className
       )}
