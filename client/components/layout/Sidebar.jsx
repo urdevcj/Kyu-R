@@ -65,6 +65,7 @@ export default function Sidebar() {
                 <li key={href}>
                   <Link
                     href={href}
+                    aria-current={isActive(href) ? "page" : undefined}
                     className={cn(
                       "flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-btn)] text-sm font-medium transition-[color,background-color,transform] duration-200 ease-out hover:translate-x-0.5",
                       isActive(href)
