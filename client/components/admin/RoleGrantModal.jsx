@@ -42,7 +42,7 @@ function RoleOption({ role, config, isSelected, onSelect }) {
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] focus-visible:ring-offset-1",
         isSelected
           ? "border-[var(--color-brand)] bg-[var(--md-sys-color-primary-container)]"
-          : "border-[var(--color-border)] bg-[var(--color-bg-subtle)] hover:border-fuchsia-300  dark:bg-neutral-900 "
+          : "border-[var(--color-border)] bg-[var(--color-bg-subtle)] hover:border-[var(--color-brand)]/50"
       )}
     >
       <div className="flex items-center justify-between gap-2">
@@ -174,7 +174,7 @@ export default function RoleGrantModal({
         )}
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2 border-t border-neutral-100 pt-3 ">
+        <div className="flex items-center justify-end gap-2 border-t border-[var(--color-border)] pt-3 ">
           <Button
             type="button"
             variant="ghost"
