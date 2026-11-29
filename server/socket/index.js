@@ -10,7 +10,7 @@ export async function disconnectUserSockets(userId) {
   if (!ioInstance) return;
   const sockets = await ioInstance.fetchSockets();
   for (const socket of sockets) {
-    if (socket.userId === userId) socket.disconnect(true);
+    if ((socket.data?.userId ?? socket.userId) === userId) socket.disconnect(true);
   }
 }
 
@@ -18,7 +18,7 @@ export async function disconnectDeviceSockets(userId, deviceId) {
   if (!ioInstance) return;
   const sockets = await ioInstance.fetchSockets();
   for (const socket of sockets) {
-    if (socket.userId === userId && socket.deviceId === deviceId) {
+    if ((socket.data?.userId ?? socket.userId) === userId && (socket.data?.deviceId ?? socket.deviceId) === deviceId) {
       socket.emit('session:revoked', { reason: 'SESSION_REPLACED' });
       socket.disconnect(true);
     }
@@ -28,13 +28,13 @@ export async function disconnectDeviceSockets(userId, deviceId) {
 export async function isDeviceConnected(userId, deviceId) {
   if (!ioInstance) return false;
   const sockets = await ioInstance.fetchSockets();
-  return sockets.some((socket) => socket.userId === userId && socket.deviceId === deviceId);
+  return sockets.some((socket) => (socket.data?.userId ?? socket.userId) === userId && (socket.data?.deviceId ?? socket.deviceId) === deviceId);
 }
 
 export async function requestDeviceTakeover(userId, deviceId, payload) {
   if (!ioInstance) return false;
   const sockets = await ioInstance.fetchSockets();
-  const targets = sockets.filter((socket) => socket.userId === userId && socket.deviceId === deviceId);
+  const targets = sockets.filter((socket) => (socket.data?.userId ?? socket.userId) === userId && (socket.data?.deviceId ?? socket.deviceId) === deviceId);
   for (const socket of targets) socket.emit(payload.type, payload);
   return targets.length > 0;
 }
@@ -86,6 +86,8 @@ export function initSocket(server) {
       socket.user = decoded;
       socket.userId = decoded.uid;
       socket.deviceId = deviceId;
+      socket.data.userId = decoded.uid;
+      socket.data.deviceId = deviceId;
       return next();
     } catch (error) {
       return next(new Error(error?.message === 'SESSION_REPLACED' ? 'SESSION_REPLACED' : 'Invalid or expired token.'));
