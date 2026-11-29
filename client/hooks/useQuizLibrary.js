@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { getPublishedQuizzes, getQuizById } from "../services/quiz.service";
 import { useUiStore } from "../store";
 
@@ -6,7 +6,11 @@ export function useQuizLibrary() {
   const [quizzes, setQuizzes] = useState([]);
   const [selectedQuiz, setSelectedQuiz] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [total, setTotal] = useState(0);
   const [hasMore, setHasMore] = useState(false);
+  const listRequestId = useRef(0);
+  const detailRequestId = useRef(0);
   const [filters, setFilters] = useState({
     subject: "",
     languageIds: [],
@@ -19,26 +23,41 @@ export function useQuizLibrary() {
   const { toast } = useUiStore();
 
   const fetchQuizzes = useCallback(async (overrides = {}) => {
+    const requestId = ++listRequestId.current;
+    const params = { ...filters, ...overrides };
+    const requestedPage = Math.max(1, Number(params.page) || 1);
+    const appendResults = requestedPage > 1;
+
     setLoading(true);
+    setLoadingMore(appendResults);
+
     try {
-      const params = { ...filters, ...overrides };
       const data = await getPublishedQuizzes(params);
       const items = Array.isArray(data?.quizzes) ? data.quizzes : [];
-      const requestedPage = Number(overrides.page ?? filters.page) || 1;
-      setQuizzes((previous) => requestedPage === 1 ? items : [...previous, ...items]);
+
+      if (requestId !== listRequestId.current) return [];
+      setQuizzes((previous) => appendResults ? [...previous, ...items] : items);
+      setTotal(Number.isFinite(Number(data?.total)) ? Number(data.total) : items.length);
       setHasMore(Boolean(data?.hasMore));
-      setFilters((previous) => ({ ...previous, ...overrides }));
+      setFilters((previous) => ({ ...previous, ...overrides, page: requestedPage }));
       return items;
     } catch (error) {
-      toast?.error?.(error?.message || "Could not load quizzes.");
+      if (requestId === listRequestId.current) {
+        toast?.error?.(error?.message || "Could not load quizzes.");
+      }
       return [];
     } finally {
-      setLoading(false);
+      if (requestId === listRequestId.current) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
   }, [filters, toast]);
 
   const fetchNextPage = useCallback(() => {
-    if (!loading && hasMore) fetchQuizzes({ page: filters.page + 1 });
+    if (!loading && hasMore) {
+      fetchQuizzes({ page: filters.page + 1 });
+    }
   }, [filters.page, fetchQuizzes, hasMore, loading]);
 
   const applyFilter = useCallback((key, value) => {
@@ -51,30 +70,54 @@ export function useQuizLibrary() {
 
   const fetchQuizDetail = useCallback(async (quizId) => {
     if (quizId == null || quizId === "") return null;
+    const requestId = ++detailRequestId.current;
     setLoading(true);
     setSelectedQuiz(null);
     try {
       const data = await getQuizById(quizId);
+      if (requestId !== detailRequestId.current) return null;
       setSelectedQuiz(data ?? null);
       return data ?? null;
     } catch (error) {
-      toast?.error?.(error?.message || "Could not load quiz details.");
+      if (requestId === detailRequestId.current) {
+        toast?.error?.(error?.message || "Could not load quiz details.");
+      }
       return null;
     } finally {
-      setLoading(false);
+      if (requestId === detailRequestId.current) setLoading(false);
     }
   }, [toast]);
 
-  const clearSelectedQuiz = useCallback(() => setSelectedQuiz(null), []);
+  const updateSelectedQuiz = useCallback((updatedQuiz) => {
+    if (!updatedQuiz || typeof updatedQuiz !== "object") return;
+    setSelectedQuiz((current) => current
+      ? { ...current, ...updatedQuiz }
+      : current);
+  }, []);
+
+  const clearSelectedQuiz = useCallback(() => {
+    detailRequestId.current += 1;
+    setSelectedQuiz(null);
+    setLoading(false);
+  }, []);
 
   const resetFilters = useCallback(() => {
-    fetchQuizzes({ subject: "", languageIds: [], difficulty: "", search: "", sort: "popular", page: 1 });
+    fetchQuizzes({
+      subject: "",
+      languageIds: [],
+      difficulty: "",
+      search: "",
+      sort: "popular",
+      page: 1,
+    });
   }, [fetchQuizzes]);
 
   return {
     quizzes,
     selectedQuiz,
     loading,
+    loadingMore,
+    total,
     hasMore,
     filters,
     fetchQuizzes,
@@ -82,6 +125,7 @@ export function useQuizLibrary() {
     applyFilter,
     search,
     fetchQuizDetail,
+    updateSelectedQuiz,
     clearSelectedQuiz,
     resetFilters,
   };

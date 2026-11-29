@@ -5,12 +5,11 @@ import Avatar from "@/components/ui/Avatar";
 import Badge from "@/components/ui/Badge";
 import DifficultyBadge from "@/components/ui/DifficultyBadge";
 import SubjectTag from "@/components/ui/SubjectTag";
-import Divider from "@/components/ui/Divider";
 import SaveQuizButton from "@/components/quiz/SaveQuizButton";
 import QuizOwnerActions from "@/components/quiz/QuizOwnerActions";
 import QuizStatusBadge from "@/components/quiz/QuizStatusBadge";
 
-export default function QuizDetail({ quiz, onPlay }) {
+export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) {
   const { user } = useAuthStore();
 
   if (!quiz || typeof quiz !== "object") return null;
@@ -32,109 +31,108 @@ export default function QuizDetail({ quiz, onPlay }) {
   } = quiz;
 
   const normalizedSubject = typeof subject === "string" ? subject : subject?.name ?? "Unknown Subject";
+  const creatorName = owner?.displayName ?? "Unknown creator";
   const isOwner = user?.id === owner?.id;
+  const stats = [
+    { label: "Questions", value: formatCount(questionCount, "question") },
+    { label: "Plays", value: formatCount(playCount, "play") },
+    { label: "Created", value: formatRelativeTime(createdAt) },
+    ...(updatedAt && updatedAt !== createdAt
+      ? [{ label: "Updated", value: formatRelativeTime(updatedAt) }]
+      : []),
+  ];
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4">
-        <div className="flex items-start justify-between gap-4">
-          <h1 className="text-2xl font-semibold leading-snug text-neutral-900 dark:text-neutral-50 sm:text-3xl">
-            {title}
-          </h1>
+    <article className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] shadow-sm">
+      <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-brand via-brand/55 to-transparent" />
 
-          <div className="flex shrink-0 items-center gap-2">
-            {!isOwner && (
-              <SaveQuizButton quizId={id} isSaved={isSaved} />
-            )}
-            {isOwner && (
-              <QuizOwnerActions quizId={id} status={status} />
-            )}
+      <div className="p-4 sm:p-7 lg:p-9">
+        <header className="flex flex-col gap-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-brand">
+                Community quiz
+              </p>
+              <h1 className="break-words text-2xl font-bold leading-tight tracking-tight text-[var(--color-text)] sm:text-3xl lg:text-4xl">
+                {title || "Untitled quiz"}
+              </h1>
+            </div>
+
+            <div className="flex w-full min-w-0 flex-wrap items-center justify-start gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
+              {!isOwner && <SaveQuizButton quizId={id} isSaved={isSaved} />}
+              {isOwner && (
+                <QuizOwnerActions
+                  quiz={quiz}
+                  onDeleted={onDeleted}
+                  onStatusChange={onStatusChange}
+                />
+              )}
+            </div>
           </div>
-        </div>
 
-        {/* Status shown to owner only — published quizzes don't need a banner. */}
-        {isOwner && status !== "published" && (
-          <QuizStatusBadge status={status} />
-        )}
+          {isOwner && status !== "published" && <QuizStatusBadge status={status} />}
 
-        <div className="flex flex-wrap items-center gap-2">
-          <SubjectTag subject={normalizedSubject} size="md" />
-          <DifficultyBadge difficulty={difficulty} size="md" />
-          {languages?.map((lang) => (
-            <Badge key={lang} variant="default" style="subtle" size="md">
-              {lang}
-            </Badge>
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <SubjectTag subject={normalizedSubject} size="md" />
+            <DifficultyBadge difficulty={difficulty} size="md" />
+            {(Array.isArray(languages) ? languages : []).map((language) => {
+              const languageName = typeof language === "string" ? language : language?.name;
+              return languageName ? (
+                <Badge key={languageName} variant="default" style="subtle" size="md">
+                  {languageName}
+                </Badge>
+              ) : null;
+            })}
+          </div>
+        </header>
+
+        {description ? (
+          <section aria-label="Quiz description" className="mt-7 border-t border-[var(--color-border)] pt-6">
+            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-subtle)]">About this quiz</h2>
+            <p className="max-w-3xl whitespace-pre-wrap break-words text-sm leading-7 text-[var(--color-text-muted)] sm:text-base">
+              {description}
+            </p>
+          </section>
+        ) : null}
+
+        <section aria-label="Quiz information" className="mt-7 grid grid-cols-2 gap-3 border-y border-[var(--color-border)] py-5 sm:grid-cols-4 sm:gap-4">
+          {stats.map((item) => (
+            <div key={item.label} className="min-w-0 rounded-xl bg-[var(--color-bg)] px-3 py-3 sm:px-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--color-text-subtle)] sm:text-[11px]">{item.label}</p>
+              <p className="mt-1 break-words text-sm font-semibold text-[var(--color-text)] sm:text-base">{item.value}</p>
+            </div>
           ))}
-        </div>
-      </div>
+        </section>
 
-      <Divider decorative />
+        <footer className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <Avatar src={owner?.avatarUrl} name={creatorName} size="md" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-[var(--color-text)]">{creatorName}</p>
+              <p className="truncate text-xs text-[var(--color-text-muted)]">
+                {owner?.username ? `@${owner.username}` : "Quiz creator"}
+              </p>
+            </div>
+          </div>
 
-      {/* Description */}
-      {description && (
-        <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-          {description}
-        </p>
-      )}
-
-      {/* Meta */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <MetaItem label="Questions" value={formatCount(questionCount, "question")} />
-        <MetaItem label="Plays" value={formatCount(playCount, "play")} />
-        <MetaItem label="Created" value={formatRelativeTime(createdAt)} />
-        {updatedAt && updatedAt !== createdAt && (
-          <MetaItem label="Updated" value={formatRelativeTime(updatedAt)} />
-        )}
-      </div>
-
-      <Divider decorative />
-
-      {/* Creator */}
-      <div className="flex items-center gap-3">
-        <Avatar
-          src={owner?.avatarUrl}
-          name={owner?.displayName ?? "Unknown"}
-          size="md"
-        />
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-neutral-900 dark:text-neutral-50">
-            {owner?.displayName ?? "Unknown"}
-          </span>
-          <span className="text-xs text-neutral-500 dark:text-neutral-400">
-            @{owner?.username ?? "unknown"}
-          </span>
-        </div>
-      </div>
-
-      {/* Play CTA */}
-      {status === "published" && onPlay && (
-        <button
-          type="button"
-          onClick={onPlay}
-          className={cn(
-            "mt-2 w-full rounded-xl bg-brand py-3 text-sm font-semibold text-white transition-colors",
-            "hover:bg-brand/90 active:bg-brand/80",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
-            "sm:w-auto sm:px-8"
+          {status === "published" && onPlay && (
+            <button
+              type="button"
+              onClick={onPlay}
+              className={cn(
+                "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-7 py-3 text-sm font-semibold text-white shadow-sm transition",
+                "hover:bg-brand/90 active:bg-brand/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
+                "sm:w-auto"
+              )}
+            >
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="h-4 w-4">
+                <path d="M5.75 4.75v10.5a.75.75 0 0 0 1.13.65l8.75-5.25a.75.75 0 0 0 0-1.3L6.88 4.1a.75.75 0 0 0-1.13.65Z" />
+              </svg>
+              Play this quiz
+            </button>
           )}
-        >
-          Play this quiz
-        </button>
-      )}
-    </div>
-  );
-}
-
-function MetaItem({ label, value }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <span className="text-xs font-medium uppercase tracking-wide text-neutral-400 dark:text-neutral-500">
-        {label}
-      </span>
-      <span className="text-sm font-medium text-neutral-900 dark:text-neutral-50">
-        {value}
-      </span>
-    </div>
+        </footer>
+      </div>
+    </article>
   );
 }
