@@ -19,6 +19,19 @@ import {
 
 
 
+const CLAIM_RECOVERY_TIMER_SCRIPT = `
+local claimed = redis.call('SET', KEYS[1], ARGV[1], 'NX', 'PX', tonumber(ARGV[2]))
+if claimed then return 1 end
+return 0
+`;
+
+const RELEASE_RECOVERY_TIMER_SCRIPT = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  return redis.call('DEL', KEYS[1])
+end
+return 0
+`;
+
 const ROOM_JOIN_RATE_LIMIT_SCRIPT = `
 local count = redis.call('INCR', KEYS[1])
 if count == 1 then
@@ -850,6 +863,24 @@ export async function startRoomGame(roomCode, hostId, startedAt, socketId) {
     [hostId, String(startedAt), socketId ?? '']
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
+}
+
+export async function claimRecoveryTimer(taskKey, lockToken, ttlMs) {
+  const result = await redis.eval(
+    CLAIM_RECOVERY_TIMER_SCRIPT,
+    [`room:recovery-timer:${taskKey}`],
+    [lockToken, String(Math.max(1000, ttlMs))]
+  );
+  return Number(result) === 1;
+}
+
+export async function releaseRecoveryTimer(taskKey, lockToken) {
+  if (!lockToken) return 0;
+  return redis.eval(
+    RELEASE_RECOVERY_TIMER_SCRIPT,
+    [`room:recovery-timer:${taskKey}`],
+    [lockToken]
+  );
 }
 
 export async function claimRushQuestionEnd(roomCode, questionIndex, expectedStartTime) {
