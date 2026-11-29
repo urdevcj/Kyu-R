@@ -62,17 +62,6 @@ export default function AdminLayout({ children }) {
       </header>
 
       <main className="mx-auto w-full max-w-[120rem] min-w-0 px-[clamp(1rem,3vw,2.5rem)] pb-[clamp(2rem,5vw,3.5rem)] pt-[clamp(1.25rem,3vw,2rem)]">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 sm:mb-8">
-          <div className="min-w-0">
-            <p className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-[var(--md-sys-color-primary)]">Control center</p>
-            <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">Administration</h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Manage platform content, access, configuration, and community.</p>
-          </div>
-          <span className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[var(--md-sys-color-surface-container)] px-3 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-            <span className="size-2 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
-            {role || "Admin"} access
-          </span>
-        </div>
         <AdminNavigation>{children}</AdminNavigation>
       </main>
 
