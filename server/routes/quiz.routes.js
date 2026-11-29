@@ -123,7 +123,8 @@ router.delete(
     try {
       await collaborationService.removeCollaborator(
         req.params.quizId,
-        req.params.userId
+        req.params.userId,
+        req.user.uid
       );
       res.status(200).json({ message: 'Collaborator removed.' });
     } catch (error) {
