@@ -9,7 +9,6 @@ import { useAdminStore, useAuthStore, useUiStore } from "../store";
 import ToastContainer from "../components/ui/Toast";
 import GlobalLoadingOverlay from "../components/layout/GlobalLoadingOverlay";
 import ConfirmModal from "../components/modals/ConfirmModal";
-import DeviceSessionManager from "../components/auth/DeviceSessionManager";
 import MainLayout from "../layouts/MainLayout";
 import AuthLayout from "../layouts/AuthLayout";
 import GameLayout from "../layouts/GameLayout";
@@ -44,7 +43,6 @@ export default function App({ Component, pageProps }) {
     </Layout>
     <ToastContainer toasts={toasts} onDismiss={removeToast} />
     <ConfirmModal />
-    <DeviceSessionManager />
     <GlobalLoadingOverlay />
   </>;
 }
