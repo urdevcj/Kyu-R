@@ -471,6 +471,7 @@ export default function AnnouncementsPage() {
                                     <HeartIcon filled={comment.hasHearted} />
                                     {Number(comment.heartCount ?? 0) > 0 && <span>{comment.heartCount}</span>}
                                   </button>
+                                  {comment.authorHasHearted && <span className="text-[10px] font-semibold text-rose-500">Liked by the author</span>}
                                 </div>
                               </div>
                             </div>
@@ -499,6 +500,7 @@ export default function AnnouncementsPage() {
                                             <HeartIcon filled={reply.hasHearted} />
                                             {Number(reply.heartCount ?? 0) > 0 && <span>{reply.heartCount}</span>}
                                           </button>
+                                          {reply.authorHasHearted && <span className="text-[10px] font-semibold text-rose-500">Liked by the author</span>}
                                         </div>
                                       </div>
                                     </div>
