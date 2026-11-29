@@ -37,8 +37,8 @@ export default function PublishControls({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-4",
-        "dark:border-neutral-800 dark:bg-neutral-900",
+        "flex flex-col gap-4 rounded-2xl border border-neutral-200/80 bg-gradient-to-br from-white via-white to-pink-50/40 p-4 shadow-sm sm:p-5",
+        "dark:border-neutral-800 dark:from-neutral-900 dark:via-neutral-900 dark:to-violet-950/20",
         className
       )}
     >
