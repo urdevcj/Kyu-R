@@ -12,7 +12,11 @@ export default function ResultsPage() {
   const router = useRouter();
   const { roomId } = router.query;
   const storedRankings = useLeaderboardStore((state) => state.finalRankings);
-  const finalRankings = Array.isArray(storedRankings) ? storedRankings : [];
+  const finalRankings = Array.isArray(result?.rankings) && result.rankings.length > 0
+    ? result.rankings
+    : Array.isArray(storedRankings)
+      ? storedRankings
+      : [];
   const user = useAuthStore((state) => state.user);
   const toast = useUiStore((state) => state.toast);
 
@@ -83,7 +87,7 @@ export default function ResultsPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-brand)]">Match complete</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--color-text)] sm:text-4xl">Game over</h1>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[var(--color-text-muted)] sm:text-base">
-            Every answer is in. Here’s the final scoreboard and how you performed.
+            The session has ended. Here’s the saved final scoreboard and your performance summary.
           </p>
           {myEntry && (
             <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-sm font-semibold text-[var(--color-text)]">
