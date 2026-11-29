@@ -146,7 +146,7 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
             variant="ghost"
             size="md"
             className="w-full sm:w-fit"
-            onClick={handleDismiss
+            onClick={handleDismiss}
             loading={loading === "dismiss"}
             disabled={!!loading}
           >
@@ -158,7 +158,7 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
             variant="secondary"
             size="md"
             className="w-full sm:w-fit"
-            onClick={handleMarkReviewed
+            onClick={handleMarkReviewed}
             loading={loading === "review"}
             disabled={!!loading}
           >
@@ -170,7 +170,7 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
             variant="destructive-ghost"
             size="md"
             className="w-full sm:w-fit"
-            onClick={handleRemoveQuiz
+            onClick={handleRemoveQuiz}
             loading={loading === "remove"}
             disabled={!!loading || !quiz?.id}
           >
