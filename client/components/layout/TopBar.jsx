@@ -117,7 +117,7 @@ function TopBarLink({ href, label, active, children, className }) {
       title={label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-btn)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
+        "flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-btn)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]",
         className,
         active
           ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
