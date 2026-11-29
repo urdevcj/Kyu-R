@@ -92,6 +92,18 @@ export function reconnectHandler(socket, io) {
         }
       }
 
+      const resultQuestionId = isNormalMode
+        ? (!player.currentQuestionId
+          ? player.questionIds?.[player.currentIndex] ?? null
+          : null)
+        : (hasAnswered ? currentQuestionId : null);
+      const myAnswerResult = resultQuestionId
+        ? player.answerResults?.[resultQuestionId] ?? null
+        : null;
+      const resultAnswer = resultQuestionId
+        ? player.submittedAnswers?.[resultQuestionId] ?? null
+        : null;
+
       const rankings = buildPublicRankings(updatedPlayers);
 
       socket.emit('reconnect:state', {
@@ -101,6 +113,9 @@ export function reconnectHandler(socket, io) {
         question,
         myAnswer: submittedAnswer,
         hasAnswered,
+        resultQuestionId,
+        resultAnswer,
+        myAnswerResult,
         questionIndex: currentQuestionIndex,
         totalQuestions: (isNormalMode ? player.questionIds : room.questionIds)?.length ?? 0,
         startTime: currentStartTime,
