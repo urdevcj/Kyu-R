@@ -42,13 +42,13 @@ export default function QuizCard({ quiz, showSave = true, className }) {
     <article
       className={cn(
         "group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)]",
-        "shadow-[0_1px_2px_rgb(20_20_40/0.03)] transition duration-200",
-        "hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_12px_30px_rgb(20_20_40/0.08)]",
-        "focus-within:border-brand/40 focus-within:shadow-[0_0_0_3px_rgb(124_58_237/0.10)]",
+        "shadow-[0_2px_8px_rgb(20_20_40/0.04)] transition-all duration-200",
+        "hover:-translate-y-1 hover:border-fuchsia-300/70 hover:shadow-[0_14px_32px_rgb(20_20_40/0.09)] dark:hover:border-fuchsia-400/25",
+        "focus-within:border-fuchsia-400/60 focus-within:shadow-[0_0_0_3px_rgb(192_38_211/0.12)]",
         className
       )}
     >
-      <div aria-hidden="true" className="h-1 w-full bg-gradient-to-r from-brand/80 via-brand/35 to-transparent" />
+      <div aria-hidden="true" className="h-1 w-full bg-brand-gradient" />
 
       {showSave && (
         <div className="absolute right-3 top-4 z-10 rounded-full bg-[var(--color-bg-subtle)] shadow-sm ring-1 ring-[var(--color-border)]">
@@ -70,7 +70,7 @@ export default function QuizCard({ quiz, showSave = true, className }) {
             </span>
           </div>
 
-          <h2 className="line-clamp-2 break-words text-base font-bold leading-snug tracking-tight text-[var(--color-text)] transition-colors group-hover:text-brand sm:text-[17px]">
+          <h2 className="line-clamp-2 break-words text-base font-bold leading-snug tracking-tight text-[var(--color-text)] transition-colors group-hover:text-fuchsia-700 dark:group-hover:text-fuchsia-300 sm:text-[17px]">
             {title || "Untitled quiz"}
           </h2>
 
