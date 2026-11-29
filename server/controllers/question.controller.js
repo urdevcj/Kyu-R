@@ -18,7 +18,7 @@ function applyQuestionListAnswerAccess(questions, canViewAnswers) {
 
 export async function createQuestion(req, res, next) {
   try {
-    const question = await questionService.createQuestion({ ...req.body, quizId: req.params.quizId });
+    const question = await questionService.createQuestion({ ...req.body, quizId: req.params.quizId }, req.user.uid);
     res.status(201).json({ question });
   } catch (error) {
     next(error);
@@ -52,7 +52,8 @@ export async function updateQuestion(req, res, next) {
     const question = await questionService.updateQuestion(
       req.params.quizId,
       req.params.questionId,
-      req.body
+      req.body,
+      req.user.uid
     );
     res.status(200).json({ question });
   } catch (error) {
@@ -62,7 +63,7 @@ export async function updateQuestion(req, res, next) {
 
 export async function deleteQuestion(req, res, next) {
   try {
-    await questionService.deleteQuestion(req.params.quizId, req.params.questionId);
+    await questionService.deleteQuestion(req.params.quizId, req.params.questionId, req.user.uid);
     res.status(204).send();
   } catch (error) {
     next(error);
@@ -72,7 +73,8 @@ export async function reorderQuestions(req, res, next) {
   try {
     const questions = await questionService.reorderQuestions(
       req.params.quizId,
-      req.body.questionIds
+      req.body.questionIds,
+      req.user.uid
     );
     res.status(200).json({ questions });
   } catch (error) {
