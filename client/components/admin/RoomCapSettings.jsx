@@ -4,6 +4,7 @@ import { Roles } from "@/utils/roles";
 import { cn } from "@/utils/cn";
 import Button from "@/components/ui/Button";
 import ErrorMessage from "@/components/ui/ErrorMessage";
+import Input from "@/components/ui/Input";
 
 const CAP_DEFINITIONS = [
   {
@@ -44,7 +45,7 @@ function CapRow({ definition, value, onChange, disabled }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-medium text-neutral-900 dark:text-neutral-50">
             {label}
@@ -54,17 +55,17 @@ function CapRow({ definition, value, onChange, disabled }) {
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
           <button
             type="button"
             onClick={() => handleStep(-1)}
             disabled={disabled || atMin}
             aria-label={`Decrease ${label}`}
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-border)] transition-colors hover:bg-[var(--color-bg-muted)]",
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08]",
               "text-[var(--color-text-secondary)] hover:text-[var(--color-text)]",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
-              "dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100",
+              
               (disabled || atMin) && "cursor-not-allowed opacity-40"
             )}
           >
@@ -77,7 +78,7 @@ function CapRow({ definition, value, onChange, disabled }) {
             </svg>
           </button>
 
-          <input
+          <Input
             type="number"
             value={value}
             onChange={handleInputChange}
@@ -85,14 +86,9 @@ function CapRow({ definition, value, onChange, disabled }) {
             max={max}
             disabled={disabled}
             aria-label={label}
-            className={cn(
-              "h-9 w-16 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-center text-sm font-semibold tabular-nums",
-              "text-[var(--color-text)] transition-colors",
-              "focus:border-[var(--color-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/20",
-              "dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50",
-              "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
-              disabled && "cursor-not-allowed opacity-60"
-            )}
+            className="w-20 text-center font-semibold tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            size="md"
+            fullWidth={false}
           />
 
           <button
@@ -101,10 +97,10 @@ function CapRow({ definition, value, onChange, disabled }) {
             disabled={disabled || atMax}
             aria-label={`Increase ${label}`}
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-border)] transition-colors",
-              "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] text-[var(--md-sys-color-on-surface-variant)] transition-colors",
+              "hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)]",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
-              "dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100",
+              
               (disabled || atMax) && "cursor-not-allowed opacity-40"
             )}
           >
@@ -203,12 +199,13 @@ export default function RoomCapSettings({
 
       {error && <ErrorMessage variant="inline" message={error} />}
 
-      <div className="flex items-center justify-end gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800">
+      <div className="flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-3 sm:flex-row sm:justify-end">
         {isDirty && (
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            size="md"
+            className="w-full sm:w-fit"
             onClick={handleReset}
             disabled={loading}
           >
@@ -219,7 +216,8 @@ export default function RoomCapSettings({
         <Button
           type="button"
           variant="primary"
-          size="sm"
+          size="md"
+          className="w-full sm:w-fit"
           loading={loading}
           disabled={loading || !isDirty}
           onClick={handleSave}
