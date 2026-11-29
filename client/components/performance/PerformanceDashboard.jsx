@@ -25,7 +25,7 @@ const CHART_ICON = (
 
 function OverviewMetric({ label, value, detail }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 sm:p-5">
+    <div className="min-w-0 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_2px_8px_rgb(20_20_40/0.035)] sm:p-5">
       <p className="text-xs font-medium text-[var(--color-text-muted)]">{label}</p>
       <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--color-text)] tabular-nums">{value}</p>
       <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-muted)]">{detail}</p>
@@ -36,7 +36,7 @@ function OverviewMetric({ label, value, detail }) {
 function SectionHeading({ id, eyebrow, title, description }) {
   return (
     <div className="mb-4">
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-brand)]">{eyebrow}</p>
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-fuchsia-700 dark:text-fuchsia-300">{eyebrow}</p>
       <h2 id={id} className="mt-1 text-lg font-bold tracking-tight text-[var(--color-text)] sm:text-xl">{title}</h2>
       <p className="mt-1 text-sm leading-relaxed text-[var(--color-text-muted)]">{description}</p>
     </div>
@@ -81,10 +81,10 @@ export default function PerformanceDashboard({
   }
 
   return (
-    <div className={cn("flex flex-col gap-8", className)}>
+    <div className={cn("flex flex-col gap-9", className)}>
       <section aria-labelledby="performance-snapshot-heading">
         <div className="mb-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-brand)]">At a glance</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-fuchsia-700 dark:text-fuchsia-300">At a glance</p>
           <h2 id="performance-snapshot-heading" className="mt-1 text-lg font-bold tracking-tight text-[var(--color-text)] sm:text-xl">
             Your learning snapshot
           </h2>
