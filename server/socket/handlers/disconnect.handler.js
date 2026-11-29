@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import * as roomService    from '../../services/room.service.js';
+import * as roomService from '../../services/room.service.js';
 import * as roleRepository from '../../repositories/role.repository.js';
 import { RECONNECT_WINDOW_MS } from '../../utils/constants.js';
 
@@ -27,13 +27,10 @@ export async function disconnectHandler(socket, io) {
       displayName: room.players[socket.userId]?.displayName,
     });
 
-    // Give the player a window to reconnect before removing them.
     setTimeout(async () => {
       try {
         const current = await roomService.getRoomState(roomCode);
-        if (!current) return;
-
-        if (current.status === 'finishing') return;
+        if (!current || current.status === 'finishing') return;
 
         const player = current.players[socket.userId];
         if (!player || player.isConnected || player.disconnectToken !== disconnectToken) return;
@@ -73,20 +70,37 @@ export async function disconnectHandler(socket, io) {
             return;
           }
 
+          if (transfer.reason === 'socket_changed') return;
+
+          const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id);
+          if (!forfeiture.ok) return;
+
           if (transfer.ok) {
             io.to(roomCode).emit('room:host_changed', { newHostId: transfer.newHostId });
           }
+          socket.to(roomCode).emit('room:player_left', {
+            userId: socket.userId,
+            forfeited: forfeiture.player?.isForfeited === true,
+          });
           return;
         }
 
-        const removal = await roomService.removeRoomPlayer(roomCode, socket.userId, socket.id);
-        if (!removal.ok) return;
+        if (current.status === 'waiting') {
+          const removal = await roomService.removeRoomPlayer(roomCode, socket.userId, socket.id);
+          if (!removal.ok) return;
+          socket.to(roomCode).emit('room:player_left', { userId: socket.userId });
+          return;
+        }
 
-        socket.to(roomCode).emit('room:player_removed', {
+        const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id);
+        if (!forfeiture.ok) return;
+
+        socket.to(roomCode).emit('room:player_left', {
           userId: socket.userId,
+          forfeited: forfeiture.player?.isForfeited === true,
         });
       } catch {
-        // Reconnect window cleanup errors are non-fatal.
+        // Reconnect-window cleanup errors are non-fatal.
       }
     }, RECONNECT_WINDOW_MS);
   } catch {
