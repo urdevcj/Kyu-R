@@ -75,9 +75,7 @@
 
   body {
     margin: 0;
-    min-width: 17.5rem;
     min-height: 100vh;
-    overflow-x: hidden;
     font-family: 'Inter', system-ui, sans-serif;
     background: var(--color-bg);
     color: var(--color-text);
@@ -283,10 +281,6 @@
   #__next {
     width: 100%;
     max-width: 100%;
-  }
-
-  body {
-    overflow-x: clip;
   }
 
   :where(button, input, textarea, select) {
