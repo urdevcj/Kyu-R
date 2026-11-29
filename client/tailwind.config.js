@@ -11,14 +11,14 @@ module.exports = {
       colors: {
         // Keep utility classes aligned with the pink-to-violet brand tokens in globals.css.
         brand: {
-          DEFAULT: "#c026d3",
-          hover: "#a21caf",
-          active: "#86198f",
+          DEFAULT: "var(--color-brand)",
+          hover: "var(--color-brand-hover)",
+          active: "var(--color-brand-active)",
           pink: "#ec4899",
           magenta: "#c026d3",
           violet: "#7c3aed",
-          subtle: "#fdf2f8",
-          "subtle-active": "#fce7f3",
+          subtle: "var(--color-brand-light)",
+          "subtle-active": "var(--color-brand-light)",
           50: "#fdf4ff",
           100: "#fae8ff",
           200: "#f5d0fe",
