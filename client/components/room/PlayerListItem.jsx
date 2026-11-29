@@ -43,8 +43,9 @@ export default function PlayerListItem({
   return (
     <li
       className={cn(
-        "flex items-center gap-3 rounded-lg px-2 py-2 transition-colors",
-        isCurrentUser && "bg-brand/5 dark:bg-brand/10",
+        "flex min-w-0 items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 transition-colors",
+        isCurrentUser && "border-[var(--color-brand)]/15 bg-[var(--color-brand-light)]",
+        !isCurrentUser && "hover:bg-[var(--color-bg-muted)]",
         isDisconnected && "opacity-50",
         className
       )}
@@ -60,7 +61,7 @@ export default function PlayerListItem({
         <span
           aria-hidden="true"
           className={cn(
-            "absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white dark:border-neutral-900",
+            "absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--color-bg)]",
             isConnected ? "bg-correct" : "bg-neutral-300 dark:bg-neutral-600"
           )}
         />
@@ -72,8 +73,8 @@ export default function PlayerListItem({
             className={cn(
               "truncate text-sm font-medium",
               isCurrentUser
-                ? "text-brand dark:text-brand/90"
-                : "text-neutral-900 dark:text-neutral-50",
+                ? "text-[var(--color-brand)]"
+                : "text-[var(--color-text)]",
               isDisconnected && "line-through"
             )}
           >
@@ -87,7 +88,7 @@ export default function PlayerListItem({
           )}
         </div>
 
-        <span className="truncate text-xs text-neutral-400 dark:text-neutral-500">
+        <span className="truncate text-xs text-[var(--color-text-muted)]">
           @{username ?? "unknown"}
         </span>
       </div>
@@ -98,7 +99,7 @@ export default function PlayerListItem({
           <span
             aria-label="Disconnected"
             title="Player disconnected"
-            className="text-neutral-400 dark:text-neutral-500"
+            className="text-[var(--color-text-muted)]"
           >
             {DISCONNECTED_ICON}
           </span>
