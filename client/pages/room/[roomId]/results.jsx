@@ -18,11 +18,13 @@ export default function ResultsPage() {
 
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     if (!router.isReady) return;
     if (typeof roomId !== "string" || !roomId) {
       setLoading(false);
+      setLoadError(true);
       return;
     }
 
@@ -30,11 +32,15 @@ export default function ResultsPage() {
 
     async function load() {
       setLoading(true);
+      setLoadError(false);
       try {
         const data = await getResultsByRoom(roomId);
         if (!cancelled) setResult(data);
       } catch {
-        if (!cancelled) toast.error("Could not load session results.");
+        if (!cancelled) {
+          setLoadError(true);
+          toast.error("Could not load session results.");
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -55,62 +61,106 @@ export default function ResultsPage() {
       ? Math.max(0, totalQuestions - correctCount)
       : 0;
   const sessionId = result?.sessionId ?? null;
+  const hasRankings = finalRankings.length > 0;
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[var(--color-bg)]">
-        <Spinner size="lg" />
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--color-bg)] px-4">
+        <div className="flex flex-col items-center gap-3">
+          <Spinner size="lg" />
+          <p className="text-sm text-[var(--color-text-muted)]">Preparing your results…</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] px-4 py-8">
-      <div className="max-w-2xl mx-auto space-y-6">
-        <div className="text-center space-y-1">
-          <h1 className="font-display font-bold text-3xl text-[var(--color-text)]">
-            Game Over
-          </h1>
-          <p className="text-sm text-[var(--color-text-muted)]">
-            Here's how everyone did.
+    <div className="min-h-[100dvh] bg-[var(--color-bg)] px-4 py-8 sm:px-6 sm:py-12">
+      <main className="mx-auto w-full max-w-5xl space-y-7 sm:space-y-9">
+        <header className="relative overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-5 py-8 text-center shadow-sm sm:px-10 sm:py-12">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[var(--color-brand)] to-transparent" />
+          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-brand-light)] text-2xl" aria-hidden="true">🏁</span>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-brand)]">Match complete</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--color-text)] sm:text-4xl">Game over</h1>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[var(--color-text-muted)] sm:text-base">
+            Every answer is in. Here’s the final scoreboard and how you performed.
           </p>
-        </div>
+          {myEntry && (
+            <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-sm font-semibold text-[var(--color-text)]">
+              <span aria-hidden="true">{myEntry.rank === 1 ? "🏆" : "✨"}</span>
+              You finished <span className="text-[var(--color-brand)]">#{myEntry.rank}</span>
+            </div>
+          )}
+        </header>
 
         {myEntry && (
-          <ScoreSummaryCard
-            rank={myEntry.rank}
-            score={myEntry.score}
-            correctCount={correctCount}
-            totalQuestions={totalQuestions}
-            totalPlayers={finalRankings.length}
-          />
+          <section aria-label="Your performance">
+            <div className="mb-3 flex items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-brand)]">Your performance</p>
+                <h2 className="mt-1 text-xl font-bold text-[var(--color-text)] sm:text-2xl">Your match summary</h2>
+              </div>
+            </div>
+            <ScoreSummaryCard
+              rank={myEntry.rank}
+              score={myEntry.score}
+              correctCount={correctCount}
+              totalQuestions={totalQuestions}
+              totalPlayers={finalRankings.length}
+              quizTitle={result?.quizTitle}
+              gameMode={result?.gameMode}
+              className="rounded-2xl border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-5 shadow-sm sm:p-7"
+            />
+          </section>
         )}
 
-        <FinalLeaderboard players={finalRankings} currentUserId={user?.uid} />
-
-        <div className="flex flex-col sm:flex-row gap-3">
-          {sessionId && incorrectCount > 0 && (
-            <SmartReviewPrompt
-              sessionId={sessionId}
-              incorrectCount={incorrectCount}
-              className="flex-1"
-            />
+        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-sm sm:rounded-3xl sm:p-7">
+          {hasRankings ? (
+            <FinalLeaderboard players={finalRankings} currentUserId={user?.uid} />
+          ) : (
+            <div className="py-8 text-center sm:py-12">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--color-bg-muted)] text-xl" aria-hidden="true">📊</span>
+              <h2 className="mt-4 text-lg font-bold text-[var(--color-text)]">
+                {loadError ? "Results are unavailable" : "No final rankings available"}
+              </h2>
+              <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[var(--color-text-muted)]">
+                {loadError
+                  ? "We couldn’t retrieve this match’s result details. You can return to your dashboard and try again later."
+                  : "The final player rankings weren’t included in this session. Your match may still have ended successfully."}
+              </p>
+            </div>
           )}
-          <ReplayButton
-            quizId={result?.quizId}
-            gameMode={result?.gameMode}
-            disabled={!result?.quizId || !user?.uid}
-            className="flex-1"
-          />
-        </div>
+        </section>
 
-        <button
-          onClick={() => router.push("/dashboard")}
-          className="w-full py-3 rounded-[var(--radius-btn)] border border-[var(--color-border)] text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] transition-colors touch-target"
-        >
-          Back to Dashboard
-        </button>
-      </div>
+        {(sessionId && incorrectCount > 0) || result?.quizId ? (
+          <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {sessionId && incorrectCount > 0 && (
+              <SmartReviewPrompt
+                sessionId={sessionId}
+                incorrectCount={incorrectCount}
+                className="h-full"
+              />
+            )}
+            <ReplayButton
+              quizId={result?.quizId}
+              gameMode={result?.gameMode}
+              disabled={!result?.quizId || !user?.uid}
+              className="w-full"
+            />
+          </section>
+        ) : null}
+
+        <footer className="flex flex-col-reverse gap-3 border-t border-[var(--color-border)] pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-center text-xs text-[var(--color-text-subtle)] sm:text-left">Nice work making it to the finish.</p>
+          <button
+            type="button"
+            onClick={() => router.push("/dashboard")}
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-btn)] bg-[var(--color-brand)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 sm:w-auto"
+          >
+            Back to Dashboard
+          </button>
+        </footer>
+      </main>
     </div>
   );
 }
