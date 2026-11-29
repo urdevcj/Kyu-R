@@ -16,20 +16,21 @@ These SQL files are source-controlled only. Merging or deploying the application
 10. `20261129_server_only_table_writes.sql` — removes client-side write policies from protected application tables so validation, moderation, and atomic changes must pass through the server API.
 11. `20261129_atomic_quiz_ownership_transfer.sql` — installs transactional quiz ownership transfer.
 12. `20261129_serialize_quiz_collaborator_cap.sql` — serializes the per-quiz collaborator limit.
-13. `20261129_atomic_room_caps.sql` — installs atomic room-cap settings updates.
-14. `20261129_fix_game_results_rls.sql` — replaces the recursive participant-read policy with a security-definer check.
-15. `20261129_idempotent_game_finalization.sql` — installs idempotent performance-record finalization.
-16. `20261129_track_game_session_questions.sql` — creates durable session-question ordering, the game-session creation RPC, and historical-content protections. The application now requires this migration to create new rooms.
-17. `20261129_validate_published_game_sources.sql` — verifies and locks selected questions and their quizzes so room creation cannot race with quiz unpublishing.
-18. `20261129_preserve_abandoned_game_history.sql` — keeps selected question content immutable when a game has started and is later marked abandoned.
-19. `20261129_atomic_quiz_version_save.sql` — installs consistent version snapshots.
-20. `20261129_auto_capture_quiz_versions.sql` — records a pre-edit snapshot inside the same transaction as quiz, question, answer-choice, and language mutations.
-21. `20261129_atomic_quiz_version_restore.sql` — installs version restoration and calls the save RPC from step 19, so it must run after that migration.
-22. `20261129_fix_report_target_uniqueness.sql` — allows distinct question reports within the same quiz while preventing duplicate reports for the same quiz target.
+13. `20261129_enforce_collaborator_owner.sql` — verifies the current owner inside collaborator invite/removal transactions, closing stale-owner races with ownership transfer.
+14. `20261129_atomic_room_caps.sql` — installs atomic room-cap settings updates.
+15. `20261129_fix_game_results_rls.sql` — replaces the recursive participant-read policy with a security-definer check.
+16. `20261129_idempotent_game_finalization.sql` — installs idempotent performance-record finalization.
+17. `20261129_track_game_session_questions.sql` — creates durable session-question ordering, the game-session creation RPC, and historical-content protections. The application now requires this migration to create new rooms.
+18. `20261129_validate_published_game_sources.sql` — verifies and locks selected questions and their quizzes so room creation cannot race with quiz unpublishing.
+19. `20261129_preserve_abandoned_game_history.sql` — keeps selected question content immutable when a game has started and is later marked abandoned.
+20. `20261129_atomic_quiz_version_save.sql` — installs consistent version snapshots.
+21. `20261129_auto_capture_quiz_versions.sql` — records a pre-edit snapshot inside the same transaction as quiz, question, answer-choice, and language mutations.
+22. `20261129_atomic_quiz_version_restore.sql` — installs version restoration and calls the save RPC from step 20, so it must run after that migration.
+23. `20261129_fix_report_target_uniqueness.sql` — allows distinct question reports within the same quiz while preventing duplicate reports for the same quiz target.
 
 ## Superseded migration
 
-`20261129_preserve_quiz_game_history.sql` is superseded by step 16, which replaces its deletion guard with the session-question-aware implementation. If it has not already been applied, skip it. If it was applied earlier, step 16 replaces its function and triggers.
+`20261129_preserve_quiz_game_history.sql` is superseded by step 16, which replaces its deletion guard with the session-question-aware implementation. If it has not already been applied, skip it. If it was applied earlier, step 17 replaces its function and triggers.
 
 ## After applying
 
