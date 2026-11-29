@@ -387,3 +387,66 @@
 :root[data-reduced-motion="true"] .kyu-page-transition {
   animation: none !important;
 }
+
+/* Shared motion keeps the desktop navigation and content column in sync. */
+:root {
+  --kyu-layout-transition-duration: 300ms;
+  --kyu-layout-transition-easing: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kyu-sidebar,
+.kyu-app-content {
+  transition-duration: var(--kyu-layout-transition-duration);
+  transition-timing-function: var(--kyu-layout-transition-easing);
+}
+
+/* Compact desktop navigation labels remain discoverable without taking layout space. */
+@media (min-width: 48rem) {
+  .kyu-sidebar-link[data-tooltip]::after {
+    position: absolute;
+    z-index: 100;
+    top: 50%;
+    left: calc(100% + 0.75rem);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: 0.625rem;
+    background: var(--md-sys-color-inverse-surface);
+    box-shadow: var(--md-sys-elevation-level2);
+    color: var(--md-sys-color-inverse-on-surface);
+    content: attr(data-tooltip);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(-0.25rem, -50%, 0);
+    transition:
+      opacity 150ms var(--md-sys-motion-easing-standard),
+      transform 150ms var(--md-sys-motion-easing-standard),
+      visibility 150ms;
+  }
+
+  .kyu-sidebar-link[data-tooltip]:hover::after,
+  .kyu-sidebar-link[data-tooltip]:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kyu-sidebar,
+  .kyu-app-content,
+  .kyu-sidebar-link[data-tooltip]::after {
+    transition: none !important;
+  }
+}
+
+:root[data-reduced-motion="true"] .kyu-sidebar,
+:root[data-reduced-motion="true"] .kyu-app-content,
+:root[data-reduced-motion="true"] .kyu-sidebar-link[data-tooltip]::after {
+  transition: none !important;
+}
+
