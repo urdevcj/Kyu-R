@@ -13,3 +13,15 @@ alter table public.users
 
 comment on column public.users.profile_visibility is
   'Controls whether this account appears in user search and public profile lookups.';
+
+-- Respect profile visibility for direct authenticated Supabase reads too.
+drop policy if exists "users_select_authenticated" on public.users;
+
+create policy "users_select_authenticated"
+  on public.users
+  for select
+  to authenticated
+  using (
+    profile_visibility = 'public'
+    or auth.uid()::text = id
+  );
