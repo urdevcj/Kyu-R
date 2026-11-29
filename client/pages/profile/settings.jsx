@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import PageHeader from "../../components/layout/PageHeader";
 import AccountSettingsForm from "../../components/profile/AccountSettingsForm";
 import AppearanceSettings from "../../components/profile/AppearanceSettings";
+import PrivacySettings from "../../components/profile/PrivacySettings";
 import Spinner from "../../components/ui/Spinner";
 import { useProfile } from "../../hooks/useProfile";
 import Link from "next/link";
@@ -58,6 +59,7 @@ export default function SettingsPage() {
       )}
 
       <AppearanceSettings />
+      {profile && <PrivacySettings profileVisibility={profile.profileVisibility} />}
 
       {isAdmin?.() && (
         <section className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] shadow-sm lg:hidden">
