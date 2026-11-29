@@ -324,18 +324,18 @@ export default function AnnouncementsPage() {
           {[1, 2, 3].map((item) => (
             <div key={item} className="space-y-4 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
               <div className="flex items-center gap-3">
-                <div className="h-11 w-11 animate-pulse rounded-full bg-[var(--color-bg-muted)]" />
-                <div className="flex-1 space-y-2"><div className="h-3 w-32 animate-pulse rounded bg-[var(--color-bg-muted)]" /><div className="h-2.5 w-24 animate-pulse rounded bg-[var(--color-bg-muted)]" /></div>
+                <div className="h-11 w-11 animate-pulse rounded-full bg-[var(--md-sys-color-surface-container)]" />
+                <div className="flex-1 space-y-2"><div className="h-3 w-32 animate-pulse rounded bg-[var(--md-sys-color-surface-container)]" /><div className="h-2.5 w-24 animate-pulse rounded bg-[var(--md-sys-color-surface-container)]" /></div>
               </div>
-              <div className="h-5 w-3/4 animate-pulse rounded bg-[var(--color-bg-muted)]" />
-              <div className="h-20 animate-pulse rounded-xl bg-[var(--color-bg-muted)]" />
+              <div className="h-5 w-3/4 animate-pulse rounded bg-[var(--md-sys-color-surface-container)]" />
+              <div className="h-20 animate-pulse rounded-xl bg-[var(--md-sys-color-surface-container)]" />
             </div>
           ))}
         </div>
       ) : error && announcements.length === 0 ? (
         <div className="rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-6 text-center sm:p-8">
-          <p className="font-semibold text-[var(--color-text)]">Announcements are unavailable</p>
-          <p className="mt-1 text-sm text-[var(--color-text-muted)]">{error}</p>
+          <p className="font-semibold text-[var(--md-sys-color-on-surface)]">Announcements are unavailable</p>
+          <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">{error}</p>
           <button onClick={loadAnnouncements} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-medium text-[var(--md-sys-color-on-primary)] transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">Try again</button>
         </div>
       ) : announcements.length === 0 ? (
@@ -364,13 +364,13 @@ export default function AnnouncementsPage() {
                     </div>
                     <div className="min-w-0 flex-1 pt-0.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-extrabold tracking-tight text-[var(--color-text)]">Kyu-R Team</span>
+                        <span className="text-sm font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)]">Kyu-R Team</span>
                         <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-1 text-xs font-medium text-[var(--md-sys-color-on-tertiary-container)]">
                           <VerifiedIcon /> Official
                         </span>
                         {announcement.isPinned && <Badge variant="warning">Pinned</Badge>}
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--color-text-subtle)]">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
                         <RelativeTime value={announcement.publishedAt} />
                         <span aria-hidden="true">·</span>
                         <span>{audience}</span>
@@ -378,21 +378,21 @@ export default function AnnouncementsPage() {
                         <GlobeIcon />
                       </div>
                     </div>
-                    {announcement.isPinned && <div className="rounded-xl bg-[var(--color-warning-bg)] p-2 text-[var(--color-warning)]" title="Pinned announcement"><PinIcon /></div>}
+                    {announcement.isPinned && <div className="rounded-xl bg-[var(--md-sys-color-tertiary-container)] p-2 text-[var(--md-sys-color-on-tertiary-container)]" title="Pinned announcement"><PinIcon /></div>}
                   </div>
 
                   <div className="mt-4 pl-0 sm:pl-14">
-                    <h2 className="break-words font-display text-lg font-extrabold leading-snug tracking-tight text-[var(--color-text)] sm:text-xl">{announcement.title}</h2>
-                    <AnnouncementRichText html={announcement.body} className="mt-2 break-words text-sm leading-7 text-[var(--color-text-muted)]" />
+                    <h2 className="break-words font-display text-lg font-extrabold leading-snug tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl">{announcement.title}</h2>
+                    <AnnouncementRichText html={announcement.body} className="mt-2 break-words text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]" />
                     {announcement.expiresAt && (
-                      <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-bg-muted)] px-2.5 py-1.5 text-[0.6875rem] font-medium text-[var(--color-text-subtle)]">
+                      <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--md-sys-color-surface-container)] px-2.5 py-1.5 text-[0.6875rem] font-medium text-[var(--md-sys-color-on-surface-variant)]">
                         <ClockIcon /> Expires {formatDate(announcement.expiresAt)}
                       </div>
                     )}
                   </div>
                 </div>
 
-                <div className="mx-4 border-t border-[var(--color-border)] sm:mx-5" />
+                <div className="mx-4 border-t border-[var(--md-sys-color-outline-variant)] sm:mx-5" />
                 <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm text-[var(--md-sys-color-on-surface-variant)] sm:px-5">
                   <div className="flex min-w-0 items-center gap-2">
                     {Number(announcement.heartCount ?? 0) > 0 && (
@@ -400,12 +400,12 @@ export default function AnnouncementsPage() {
                     )}
                     <span>{Number(announcement.heartCount ?? 0) > 0 ? <><AnimatedNumber value={announcement.heartCount} /> {Number(announcement.heartCount) === 1 ? 'like' : 'likes'}</> : 'Be the first to react'}</span>
                   </div>
-                  <button type="button" onClick={() => toggleComments(announcement.id)} className="shrink-0 rounded-md transition-colors hover:text-[var(--color-brand)]">
+                  <button type="button" onClick={() => toggleComments(announcement.id)} className="shrink-0 rounded-md transition-colors hover:text-[var(--md-sys-color-primary)]">
                     <AnimatedNumber value={announcement.commentCount ?? 0} /> {Number(announcement.commentCount ?? 0) === 1 ? 'comment' : 'comments'}
                   </button>
                 </div>
 
-                <div className="mx-4 border-t border-[var(--color-border)] sm:mx-5" />
+                <div className="mx-4 border-t border-[var(--md-sys-color-outline-variant)] sm:mx-5" />
                 <div className="grid grid-cols-2 gap-2 px-3 py-2 sm:px-4">
                   <button
                     type="button"
@@ -413,7 +413,7 @@ export default function AnnouncementsPage() {
                     disabled={Boolean(heartPending[announcement.id])}
                     aria-pressed={Boolean(announcement.hasHearted)}
                     aria-label={announcement.hasHearted ? 'Unlike announcement' : 'Like announcement'}
-                    className={`group/action flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold transition-all duration-200 hover:bg-rose-500/10 active:scale-[.97] disabled:cursor-wait disabled:opacity-60 ${announcement.hasHearted ? 'bg-rose-500/10 text-rose-500' : 'text-[var(--color-text-muted)] hover:text-rose-500'}`}
+                    className={`group/action flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold transition-all duration-200 hover:bg-rose-500/10 active:scale-[.97] disabled:cursor-wait disabled:opacity-60 ${announcement.hasHearted ? 'bg-rose-500/10 text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-rose-500'}`}
                   >
                     <HeartIcon filled={announcement.hasHearted} />
                     Like
@@ -444,7 +444,7 @@ export default function AnnouncementsPage() {
                           className="w-full resize-y rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-4 py-3 text-sm leading-6 text-[var(--md-sys-color-on-surface)] outline-none transition-colors placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]"
                         />
                         <div className="mt-2 flex items-center justify-between gap-3">
-                          <span className="text-[0.6875rem] text-[var(--color-text-subtle)]">{(commentDrafts[announcement.id] ?? '').length.toLocaleString()} / 2,000</span>
+                          <span className="text-[0.6875rem] text-[var(--md-sys-color-on-surface-variant)]">{(commentDrafts[announcement.id] ?? '').length.toLocaleString()} / 2,000</span>
                           <button type="submit" disabled={Boolean(commentSubmitting[announcement.id]) || !(commentDrafts[announcement.id] ?? '').trim()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-medium text-[var(--md-sys-color-on-primary)] transition-colors hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50">
                             {commentSubmitting[announcement.id] ? 'Posting…' : 'Post comment'} <SendIcon />
                           </button>
@@ -454,12 +454,12 @@ export default function AnnouncementsPage() {
 
                     <div className="mt-4 space-y-3">
                       {commentLoading[announcement.id] ? (
-                        <div className="space-y-3"><div className="h-14 animate-pulse rounded-2xl bg-[var(--color-bg-muted)]" /><div className="h-14 animate-pulse rounded-2xl bg-[var(--color-bg-muted)]" /></div>
+                        <div className="space-y-3"><div className="h-14 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container)]" /><div className="h-14 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container)]" /></div>
                       ) : comments.length === 0 ? (
                         <div className="rounded-[var(--md-sys-shape-corner-large)] border border-dashed border-[var(--md-sys-color-outline-variant)] px-4 py-7 text-center">
                           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><CommentIcon /></div>
-                          <p className="mt-2 text-sm font-semibold text-[var(--color-text)]">No comments yet</p>
-                          <p className="mt-0.5 text-xs text-[var(--color-text-subtle)]">Start the conversation.</p>
+                          <p className="mt-2 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">No comments yet</p>
+                          <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">Start the conversation.</p>
                         </div>
                       ) : comments.filter((comment) => !comment.parentCommentId).map((comment) => {
                         const author = comment.author?.displayName || comment.author?.username || 'Kyu-R user';
@@ -472,14 +472,14 @@ export default function AnnouncementsPage() {
                               <div className="min-w-0 flex-1">
                                 <div className="rounded-[var(--md-sys-shape-corner-large)] rounded-tl-md bg-[var(--md-sys-color-surface-container-high)] px-3.5 py-2.5">
                                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                                    <span className="text-xs font-extrabold text-[var(--color-text)]">{author}</span>
-                                    <RelativeTime value={comment.createdAt} className="text-[0.625rem] text-[var(--color-text-subtle)]" />
+                                    <span className="text-xs font-extrabold text-[var(--md-sys-color-on-surface)]">{author}</span>
+                                    <RelativeTime value={comment.createdAt} className="text-[0.625rem] text-[var(--md-sys-color-on-surface-variant)]" />
                                   </div>
-                                  <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--color-text-muted)]">{comment.body}</p>
+                                  <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{comment.body}</p>
                                 </div>
                                 <div className="mt-1 flex items-center gap-3 pl-2">
-                                  <button type="button" onClick={() => setReplyOpen((current) => ({ ...current, [comment.id]: !current[comment.id] }))} aria-expanded={isReplyOpen} className="text-[0.6875rem] font-bold text-[var(--color-text-subtle)] transition hover:text-[var(--color-brand)]">Reply</button>
-                                  <button type="button" onClick={() => handleCommentHeart(announcement.id, comment)} disabled={Boolean(commentHeartPending[comment.id])} aria-pressed={Boolean(comment.hasHearted)} aria-label={comment.hasHearted ? 'Unlike comment' : 'Like comment'} className={`inline-flex min-h-[1.75rem] items-center gap-1.5 rounded-md px-1 text-[0.6875rem] transition hover:bg-rose-500/10 disabled:opacity-50 ${comment.hasHearted ? 'text-rose-500' : 'text-[var(--color-text-subtle)] hover:text-rose-500'}`}>
+                                  <button type="button" onClick={() => setReplyOpen((current) => ({ ...current, [comment.id]: !current[comment.id] }))} aria-expanded={isReplyOpen} className="text-[0.6875rem] font-bold text-[var(--md-sys-color-on-surface-variant)] transition hover:text-[var(--md-sys-color-primary)]">Reply</button>
+                                  <button type="button" onClick={() => handleCommentHeart(announcement.id, comment)} disabled={Boolean(commentHeartPending[comment.id])} aria-pressed={Boolean(comment.hasHearted)} aria-label={comment.hasHearted ? 'Unlike comment' : 'Like comment'} className={`inline-flex min-h-[1.75rem] items-center gap-1.5 rounded-md px-1 text-[0.6875rem] transition hover:bg-rose-500/10 disabled:opacity-50 ${comment.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-rose-500'}`}>
                                     <HeartIcon filled={comment.hasHearted} />
                                     {Number(comment.heartCount ?? 0) > 0 && <span>{comment.heartCount}</span>}
                                   </button>
@@ -495,20 +495,20 @@ export default function AnnouncementsPage() {
                               </form>
                             )}
                             {replies.length > 0 && (
-                              <div className="ml-0 space-y-2 border-l-2 border-[var(--color-border)] pl-3 sm:ml-11">
+                              <div className="ml-0 space-y-2 border-l-2 border-[var(--md-sys-color-outline-variant)] pl-3 sm:ml-11">
                                 {replies.map((reply) => {
                                   const replyAuthor = reply.author?.displayName || reply.author?.username || 'Kyu-R user';
                                   return (
                                     <div key={reply.id} className="flex items-start gap-2">
                                       <div className="flex aspect-square w-7 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-xs font-semibold text-[var(--md-sys-color-on-secondary-container)]">{replyAuthor.slice(0, 1).toUpperCase()}</div>
-                                      <div className="min-w-0 flex-1 rounded-xl rounded-tl-sm bg-[var(--color-bg-subtle)] px-3 py-2">
+                                      <div className="min-w-0 flex-1 rounded-xl rounded-tl-sm bg-[var(--md-sys-color-surface-container-low)] px-3 py-2">
                                         <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                                          <span className="text-[0.6875rem] font-extrabold text-[var(--color-text)]">{replyAuthor}</span>
-                                          <RelativeTime value={reply.createdAt} className="text-[0.625rem] text-[var(--color-text-subtle)]" />
+                                          <span className="text-[0.6875rem] font-extrabold text-[var(--md-sys-color-on-surface)]">{replyAuthor}</span>
+                                          <RelativeTime value={reply.createdAt} className="text-[0.625rem] text-[var(--md-sys-color-on-surface-variant)]" />
                                         </div>
-                                        <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-[var(--color-text-muted)]">{reply.body}</p>
+                                        <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{reply.body}</p>
                                         <div className="mt-1">
-                                          <button type="button" onClick={() => handleCommentHeart(announcement.id, reply)} disabled={Boolean(commentHeartPending[reply.id])} aria-pressed={Boolean(reply.hasHearted)} aria-label={reply.hasHearted ? 'Unlike reply' : 'Like reply'} className={`inline-flex min-h-[1.5rem] items-center gap-1 rounded-md px-1 text-[0.625rem] transition hover:bg-rose-500/10 disabled:opacity-50 ${reply.hasHearted ? 'text-rose-500' : 'text-[var(--color-text-subtle)] hover:text-rose-500'}`}>
+                                          <button type="button" onClick={() => handleCommentHeart(announcement.id, reply)} disabled={Boolean(commentHeartPending[reply.id])} aria-pressed={Boolean(reply.hasHearted)} aria-label={reply.hasHearted ? 'Unlike reply' : 'Like reply'} className={`inline-flex min-h-[1.5rem] items-center gap-1 rounded-md px-1 text-[0.625rem] transition hover:bg-rose-500/10 disabled:opacity-50 ${reply.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-rose-500'}`}>
                                             <HeartIcon filled={reply.hasHearted} />
                                             {Number(reply.heartCount ?? 0) > 0 && <span>{reply.heartCount}</span>}
                                           </button>
