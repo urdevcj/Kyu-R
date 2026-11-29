@@ -44,7 +44,9 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
     if (!onDismiss || loading) return;
     setLoading("dismiss");
     try {
-      await onDismiss(id);
+      const succeeded = await onDismiss(id);
+      if (!succeeded) throw new Error("Could not dismiss report.");
+      addToast({ variant: "info", message: "Report dismissed." });
     } catch (err) {
       addToast({ variant: "error", message: err.message ?? "Failed to dismiss report." });
     } finally {
@@ -63,7 +65,8 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
         try {
           await deleteQuiz(quiz.id);
           closeModal();
-          await onResolved?.(id, "reviewed");
+          const resolved = await onResolved?.(id, "reviewed");
+          if (!resolved) throw new Error("Quiz was removed, but the report could not be updated.");
           addToast({ variant: "success", message: "Quiz removed and report resolved." });
         } catch (err) {
           closeModal();
@@ -79,7 +82,9 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
     if (!onMarkReviewed || loading) return;
     setLoading("review");
     try {
-      await onMarkReviewed(id);
+      const succeeded = await onMarkReviewed(id);
+      if (!succeeded) throw new Error("Could not update report.");
+      addToast({ variant: "success", message: "Report marked as reviewed." });
     } catch (err) {
       addToast({ variant: "error", message: err.message ?? "Failed to update report." });
     } finally {
