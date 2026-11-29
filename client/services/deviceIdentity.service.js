@@ -1,5 +1,4 @@
 const DEVICE_ID_KEY = "kyu-r-device-id-v1";
-let fallbackDeviceId = null;
 
 export function getDeviceId() {
   if (typeof window === "undefined") return "";
@@ -17,9 +16,6 @@ export function getDeviceId() {
     window.localStorage.setItem(DEVICE_ID_KEY, generated);
     return generated;
   } catch {
-    if (!fallbackDeviceId) {
-      fallbackDeviceId = "temporary-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-    }
-    return fallbackDeviceId;
+    throw new Error("Kyu-R needs browser storage enabled to keep this device session secure.");
   }
 }
