@@ -92,6 +92,22 @@ BEGIN
     RAISE EXCEPTION 'Revoke the Panelist role before removing the Teacher role.';
   END IF;
 
+  IF p_role = 'Researcher' AND EXISTS (
+    SELECT 1 FROM public.user_roles
+    WHERE user_id = p_user_id AND role = 'Developer'
+  ) THEN
+    RAISE EXCEPTION 'Revoke the Developer role before removing the Researcher role.';
+  END IF;
+
+  IF p_role = 'Developer' THEN
+    SELECT count(*) INTO v_role_count
+    FROM public.user_roles
+    WHERE role = 'Developer';
+    IF v_role_count <= 1 THEN
+      RAISE EXCEPTION 'Cannot revoke the last Developer role.';
+    END IF;
+  END IF;
+
   IF p_role = 'Student' THEN
     SELECT count(*) INTO v_role_count
     FROM public.user_roles WHERE user_id = p_user_id;
@@ -102,8 +118,17 @@ BEGIN
 
   DELETE FROM public.user_roles
   WHERE user_id = p_user_id AND role = p_role;
+
+  -- A user must always retain a usable baseline role after an administrative
+  -- revocation. Account anonymization uses its own RPC and is unaffected.
+  IF NOT EXISTS (
+    SELECT 1 FROM public.user_roles WHERE user_id = p_user_id
+  ) THEN
+    INSERT INTO public.user_roles (user_id, role, granted_by)
+    VALUES (p_user_id, 'Student', p_granted_by);
+  END IF;
 END;
-$$;
+$;
 
 REVOKE ALL ON FUNCTION public.admin_change_user_role(TEXT, TEXT, TEXT, TEXT)
 FROM PUBLIC, anon, authenticated;
