@@ -1,5 +1,6 @@
 import { io } from "socket.io-client";
 import { auth } from "../config/firebase";
+import { getDeviceId } from "./deviceSession.service";
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
 
@@ -11,11 +12,14 @@ let socket = null;
 let connectionPromise = null;
 let connectionGeneration = 0;
 
-async function getToken() {
+async function getCredentials() {
   await auth.authStateReady();
   const user = auth.currentUser;
   if (!user) throw new Error("Not authenticated.");
-  return user.getIdToken();
+  return {
+    token: await user.getIdToken(),
+    deviceId: getDeviceId(),
+  };
 }
 
 export async function connectSocket() {
@@ -24,13 +28,12 @@ export async function connectSocket() {
 
   const generation = connectionGeneration;
   const attempt = (async () => {
-    const token = await getToken();
-
+    const credentials = await getCredentials();
     if (generation !== connectionGeneration) return null;
     if (socket?.connected) return socket;
 
     const activeSocket = io(SOCKET_URL, {
-      auth: { token },
+      auth: credentials,
       transports: ["websocket"],
       reconnection: true,
       reconnectionAttempts: 5,
@@ -39,14 +42,12 @@ export async function connectSocket() {
     });
 
     socket = activeSocket;
-
     activeSocket.on("connect_error", async (err) => {
       if (err.message !== "Invalid or expired token." || socket !== activeSocket) return;
-
       try {
-        const freshToken = await getToken();
+        const freshCredentials = await getCredentials();
         if (socket !== activeSocket || generation !== connectionGeneration) return;
-        activeSocket.auth = { token: freshToken };
+        activeSocket.auth = freshCredentials;
         activeSocket.connect();
       } catch {
         if (socket === activeSocket) activeSocket.disconnect();
@@ -57,7 +58,6 @@ export async function connectSocket() {
   })();
 
   connectionPromise = attempt;
-
   try {
     return await attempt;
   } finally {
@@ -68,7 +68,6 @@ export async function connectSocket() {
 export function disconnectSocket() {
   connectionGeneration += 1;
   connectionPromise = null;
-
   if (!socket) return;
   socket.disconnect();
   socket = null;
@@ -84,7 +83,7 @@ export function isConnected() {
 
 export function emit(event, data) {
   if (!socket?.connected) {
-    console.warn(`Socket not connected. Dropped event: ${event}`);
+    console.warn("Socket not connected. Dropped event: " + event);
     return false;
   }
   socket.emit(event, data);
