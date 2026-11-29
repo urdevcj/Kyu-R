@@ -38,11 +38,11 @@ function RoleOption({ role, config, isSelected, onSelect }) {
       onClick={() => onSelect(role)}
       aria-pressed={isSelected}
       className={cn(
-        "flex w-full flex-col gap-1.5 rounded-xl border-2 p-3 text-left transition-colors",
+        "flex w-full flex-col gap-2 rounded-xl border p-4 text-left transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] focus-visible:ring-offset-1",
         isSelected
-          ? "border-[var(--color-brand)] bg-[var(--md-sys-color-primary-container)]"
-          : "border-[var(--color-border)] bg-[var(--color-bg-subtle)] hover:border-[var(--color-brand)]/50"
+          ? "border-[var(--color-brand)] bg-[var(--color-brand)]/5"
+          : "border-[var(--color-border)] bg-[var(--color-bg)] hover:border-[var(--color-border-strong)] hover:bg-[var(--color-bg-subtle)]"
       )}
     >
       <div className="flex items-center justify-between gap-2">
@@ -68,7 +68,7 @@ function RoleOption({ role, config, isSelected, onSelect }) {
         />
       </div>
 
-      <p className="text-xs leading-snug text-[var(--color-text-muted)]">
+      <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
         {config.description}
       </p>
 
@@ -133,7 +133,7 @@ export default function RoleGrantModal({
     >
       <div className="flex flex-col gap-4">
         {/* User identity */}
-        <div className="flex items-center gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-muted)] px-3 py-2.5  ">
+        <div className="flex items-center gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-3 py-3">
           <Avatar
             src={user.avatarUrl}
             name={user.displayName ?? "Unknown"}
@@ -174,7 +174,7 @@ export default function RoleGrantModal({
         )}
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2 border-t border-[var(--color-border)] pt-3 ">
+        <div className= "flex items-center justify-end gap-2 border-t border-[var(--color-border)] pt-3">
           <Button
             type="button"
             variant="ghost"
