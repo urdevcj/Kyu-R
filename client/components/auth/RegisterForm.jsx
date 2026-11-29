@@ -142,7 +142,7 @@ export default function RegisterForm() {
           value={fields.email}
           onChange={(e) => setField("email", e.target.value)}
           error={errors.email}
-          disabled={loading}
+          disabled={loading || verificationSent}
           fullWidth
         />
 
@@ -155,7 +155,7 @@ export default function RegisterForm() {
           onChange={(e) => setField("password", e.target.value)}
           error={errors.password}
           hint="At least 8 characters."
-          disabled={loading}
+          disabled={loading || verificationSent}
           fullWidth
         />
 
@@ -167,7 +167,7 @@ export default function RegisterForm() {
           value={fields.confirmPassword}
           onChange={(e) => setField("confirmPassword", e.target.value)}
           error={errors.confirmPassword}
-          disabled={loading}
+          disabled={loading || verificationSent}
           fullWidth
         />
 
