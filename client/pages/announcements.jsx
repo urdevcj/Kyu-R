@@ -292,7 +292,7 @@ export default function AnnouncementsPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-5 pb-8">
+    <div className="mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8">
       <PageHeader
         title="Announcements"
         description="The latest updates from your Kyu-R community."
@@ -301,7 +301,7 @@ export default function AnnouncementsPage() {
             type="button"
             onClick={loadAnnouncements}
             disabled={loading}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-4 text-sm font-semibold text-[var(--color-text)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-fuchsia-300/70 hover:shadow-md disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-4 text-sm font-medium text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 disabled:opacity-50"
           >
             <RefreshIcon />
             Refresh
@@ -309,21 +309,20 @@ export default function AnnouncementsPage() {
         }
       />
 
-      <div className="flex items-center gap-3 rounded-2xl border border-fuchsia-400/20 bg-gradient-to-r from-pink-500/10 via-fuchsia-500/8 to-violet-500/10 dark:from-pink-400/10 dark:via-fuchsia-400/10 dark:to-violet-400/10 px-4 py-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-sm">
+      <div className="flex min-w-0 items-center gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-4 sm:px-5">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
           <AnnouncementIcon />
         </div>
         <div className="min-w-0">
-          <p className="text-sm font-bold text-[var(--color-text)]">Your community bulletin</p>
-          <p className="text-xs text-[var(--color-text-muted)]">Updates, reminders, and important news in one place.</p>
+          <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Community updates</p>
+          <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Updates, reminders, and important news in one place.</p>
         </div>
-        <div className="ml-auto hidden text-xs font-semibold text-fuchsia-700 dark:text-fuchsia-300 sm:block">KYU-R UPDATES</div>
       </div>
 
       {loading ? (
         <div className="space-y-4" aria-label="Loading announcements">
           {[1, 2, 3].map((item) => (
-            <div key={item} className="space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-5 shadow-sm">
+            <div key={item} className="space-y-4 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 <div className="h-11 w-11 animate-pulse rounded-full bg-[var(--color-bg-muted)]" />
                 <div className="flex-1 space-y-2"><div className="h-3 w-32 animate-pulse rounded bg-[var(--color-bg-muted)]" /><div className="h-2.5 w-24 animate-pulse rounded bg-[var(--color-bg-muted)]" /></div>
@@ -334,10 +333,10 @@ export default function AnnouncementsPage() {
           ))}
         </div>
       ) : error && announcements.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-8 text-center shadow-sm">
+        <div className="rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-6 text-center sm:p-8">
           <p className="font-semibold text-[var(--color-text)]">Announcements are unavailable</p>
           <p className="mt-1 text-sm text-[var(--color-text-muted)]">{error}</p>
-          <button onClick={loadAnnouncements} className="mt-4 rounded-full bg-[var(--color-brand)] px-5 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:opacity-90">Try again</button>
+          <button onClick={loadAnnouncements} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-medium text-[var(--md-sys-color-on-primary)] transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">Try again</button>
         </div>
       ) : announcements.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-6 py-16 text-center">
@@ -356,17 +355,17 @@ export default function AnnouncementsPage() {
               <article
                 key={announcement.id}
                 style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
-                className="kyu-feed-enter group overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-0.5 hover:border-fuchsia-300/50 dark:hover:border-fuchsia-400/25 hover:shadow-[0_0.75rem_2.125rem_rgba(31,24,67,0.09)]"
+                className="kyu-feed-enter group min-w-0 overflow-hidden rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-[var(--md-sys-elevation-level1)] transition-shadow duration-200 hover:shadow-[var(--md-sys-elevation-level2)]"
               >
                 <div className="p-4 sm:p-5">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-white shadow-md shadow-violet-500/20 ring-4 ring-[var(--color-brand-light)]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
                       <AnnouncementIcon />
                     </div>
                     <div className="min-w-0 flex-1 pt-0.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-extrabold tracking-tight text-[var(--color-text)]">Kyu-R Team</span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider text-fuchsia-700 dark:from-pink-400/15 dark:via-fuchsia-400/15 dark:to-violet-400/15 dark:text-fuchsia-300">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-1 text-xs font-medium text-[var(--md-sys-color-on-tertiary-container)]">
                           <VerifiedIcon /> Official
                         </span>
                         {announcement.isPinned && <Badge variant="warning">Pinned</Badge>}
@@ -394,7 +393,7 @@ export default function AnnouncementsPage() {
                 </div>
 
                 <div className="mx-4 border-t border-[var(--color-border)] sm:mx-5" />
-                <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs text-[var(--color-text-subtle)] sm:px-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm text-[var(--md-sys-color-on-surface-variant)] sm:px-5">
                   <div className="flex min-w-0 items-center gap-2">
                     {Number(announcement.heartCount ?? 0) > 0 && (
                       <span className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-white"><HeartMiniIcon /></span>
@@ -430,8 +429,8 @@ export default function AnnouncementsPage() {
                 </div>
 
                 {isCommentsOpen && (
-                  <section className="kyu-comments-enter border-t border-[var(--color-border)] bg-[var(--color-bg)]/70 px-4 py-4 sm:px-5" aria-label={`Comments for ${announcement.title}`}>
-                    <form onSubmit={(event) => submitComment(event, announcement.id)} className="flex items-start gap-2.5">
+                  <section className="kyu-comments-enter border-t border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-4 sm:px-5" aria-label={`Comments for ${announcement.title}`}>
+                    <form onSubmit={(event) => submitComment(event, announcement.id)} className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-start">
                       <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-light)] text-[var(--color-brand)]"><UserIcon /></div>
                       <div className="min-w-0 flex-1">
                         <label htmlFor={`comment-${announcement.id}`} className="sr-only">Write a comment</label>
@@ -442,7 +441,7 @@ export default function AnnouncementsPage() {
                           maxLength={2000}
                           rows={2}
                           placeholder="Write something..."
-                          className="w-full resize-y rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-4 py-3 text-sm leading-6 text-[var(--color-text)] outline-none transition-all placeholder:text-[var(--color-text-subtle)] focus:border-fuchsia-500 focus:ring-4 focus:ring-fuchsia-500/10"
+                          className="w-full resize-y rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-4 py-3 text-sm leading-6 text-[var(--md-sys-color-on-surface)] outline-none transition-colors placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]"
                         />
                         <div className="mt-2 flex items-center justify-between gap-3">
                           <span className="text-[0.6875rem] text-[var(--color-text-subtle)]">{(commentDrafts[announcement.id] ?? '').length.toLocaleString()} / 2,000</span>
@@ -489,9 +488,9 @@ export default function AnnouncementsPage() {
                               </div>
                             </div>
                             {isReplyOpen && (
-                              <form onSubmit={(event) => submitComment(event, announcement.id, comment.id)} className="ml-11 flex items-start gap-2">
+                              <form onSubmit={(event) => submitComment(event, announcement.id, comment.id)} className="ml-0 flex min-w-0 flex-col items-stretch gap-2 sm:ml-11 sm:flex-row sm:items-start">
                                 <label htmlFor={`reply-${comment.id}`} className="sr-only">Write a reply</label>
-                                <textarea id={`reply-${comment.id}`} value={replyDrafts[comment.id] ?? ''} onChange={(event) => setReplyDrafts((current) => ({ ...current, [comment.id]: event.target.value }))} maxLength={2000} rows={2} placeholder="Write a reply..." className="min-w-0 flex-1 resize-y rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-3 py-2 text-xs leading-5 text-[var(--color-text)] outline-none transition placeholder:text-[var(--color-text-subtle)] focus:border-fuchsia-500 focus:ring-4 focus:ring-fuchsia-500/10" />
+                                <textarea id={`reply-${comment.id}`} value={replyDrafts[comment.id] ?? ''} onChange={(event) => setReplyDrafts((current) => ({ ...current, [comment.id]: event.target.value }))} maxLength={2000} rows={2} placeholder="Write a reply..." className="min-w-0 flex-1 resize-y rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 py-2 text-sm leading-5 text-[var(--md-sys-color-on-surface)] outline-none transition-colors placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
                                 <button type="submit" disabled={Boolean(replySubmitting[comment.id]) || !(replyDrafts[comment.id] ?? '').trim()} className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-full bg-brand-gradient px-3 text-xs font-bold text-white disabled:opacity-50">{replySubmitting[comment.id] ? 'Sending…' : 'Reply'}</button>
                               </form>
                             )}
