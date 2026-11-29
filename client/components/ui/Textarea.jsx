@@ -111,7 +111,7 @@ const Textarea = forwardRef(function Textarea(
         }
         className={cn(
           // Base
-          "w-full rounded-lg border bg-white font-normal text-neutral-900 outline-none",
+          "w-full rounded-xl border border-neutral-200 bg-white font-normal text-neutral-900 outline-none shadow-sm shadow-neutral-900/[0.02]",
           "placeholder:text-neutral-400 leading-relaxed",
           "transition-colors duration-150",
           // Dark mode base
@@ -124,13 +124,13 @@ const Textarea = forwardRef(function Textarea(
           "min-h-[80px]",
           // Default border + hover
           !hasError && [
-            "border-neutral-300 dark:border-neutral-700",
-            "hover:border-neutral-400 dark:hover:border-neutral-600",
+            "border-neutral-200 dark:border-neutral-700",
+            "hover:border-neutral-300 dark:hover:border-neutral-600",
           ],
           // Focus
           !hasError && [
-            "focus:border-brand focus:ring-2 focus:ring-brand/20",
-            "dark:focus:border-brand dark:focus:ring-brand/20",
+            "focus:border-brand focus:ring-2 focus:ring-fuchsia-500/15",
+            "dark:focus:border-brand dark:focus:ring-fuchsia-400/20",
           ],
           // Error
           hasError && [
