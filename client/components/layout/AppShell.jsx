@@ -33,6 +33,7 @@ export default function AppShell({ children }) {
   const sidebarRef = useRef(null);
   const menuButtonRef = useRef(null);
   const routeTransitionCountRef = useRef(0);
+  const wasMobileSidebarOpenRef = useRef(false);
 
   const toggleSidebar = useCallback(() => {
     if (typeof window !== "undefined" && window.matchMedia(DESKTOP_NAV_QUERY).matches) {
@@ -88,7 +89,11 @@ export default function AppShell({ children }) {
     if (!isMobileSidebarOpen || isDesktopNav) return undefined;
 
     const previousOverflow = document.body.style.overflow;
+    const previousRootOverscroll = document.documentElement.style.overscrollBehavior;
+    const previousBodyOverscroll = document.body.style.overscrollBehavior;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overscrollBehavior = "none";
+    document.body.style.overscrollBehavior = "none";
 
     const getFocusableElements = () => getVisibleFocusableElements(sidebarRef.current);
     const firstFocusable = sidebarRef.current?.querySelector("button:not([disabled])") ?? getFocusableElements()[0];
@@ -131,11 +136,19 @@ export default function AppShell({ children }) {
     document.addEventListener("focusin", handleFocusIn);
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overscrollBehavior = previousRootOverscroll;
+      document.body.style.overscrollBehavior = previousBodyOverscroll;
       window.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("focusin", handleFocusIn);
-      if (!isDesktopNav) menuButtonRef.current?.focus();
     };
   }, [isMobileSidebarOpen, isDesktopNav, closeMobileSidebar]);
+
+  useEffect(() => {
+    if (wasMobileSidebarOpenRef.current && !isMobileSidebarOpen && !isDesktopNav) {
+      menuButtonRef.current?.focus();
+    }
+    wasMobileSidebarOpenRef.current = isMobileSidebarOpen;
+  }, [isMobileSidebarOpen, isDesktopNav]);
 
   if (!initialized || loading) return <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)]"><div role="status" aria-label="Loading" className="h-9 w-9 animate-spin rounded-full border-[0.1875rem] border-[var(--color-brand-light)] border-t-[var(--color-brand)]" /></div>;
   if (isGameRoute) return <>{children}</>;
@@ -154,15 +167,19 @@ export default function AppShell({ children }) {
         </div>
       )}
 
-      {isMobileSidebarOpen && !isDesktopNav && (
-        <button
-          type="button"
-          aria-label="Close navigation"
-          tabIndex={-1}
-          className="fixed inset-0 z-[var(--z-overlay)] animate-in fade-in duration-200 bg-neutral-950/45 md:hidden"
-          onClick={closeMobileSidebar}
-        />
-      )}
+      <button
+        type="button"
+        aria-label="Close navigation"
+        aria-hidden={!isMobileSidebarOpen || isDesktopNav}
+        tabIndex={-1}
+        className={cn(
+          "fixed inset-0 z-[var(--z-overlay)] bg-neutral-950/45 transition-opacity duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none md:hidden",
+          isMobileSidebarOpen && !isDesktopNav
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0"
+        )}
+        onClick={closeMobileSidebar}
+      />
       <Sidebar
         sidebarRef={sidebarRef}
         isDesktopNav={isDesktopNav}
@@ -172,12 +189,15 @@ export default function AppShell({ children }) {
         onClose={closeMobileSidebar}
         onToggleSidebar={toggleSidebar}
       />
-      <div className={cn(
-        "kyu-app-content min-h-screen min-w-0 w-full transition-[margin,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-        isSidebarCollapsed
-          ? "md:ml-[4.75rem] md:w-[calc(100%-4.75rem)]"
-          : "md:ml-[var(--sidebar-width)] md:w-[calc(100%-var(--sidebar-width))]"
-      )}>
+      <div
+        inert={isMobileSidebarOpen && !isDesktopNav ? "" : undefined}
+        className={cn(
+          "kyu-app-content min-h-screen min-w-0 w-full transition-[margin,width] motion-reduce:transition-none",
+          isSidebarCollapsed
+            ? "md:ml-[4.75rem] md:w-[calc(100%-4.75rem)]"
+            : "md:ml-[var(--sidebar-width)] md:w-[calc(100%-var(--sidebar-width))]"
+        )}
+      >
         <TopBar
           menuButtonRef={menuButtonRef}
           onToggleSidebar={toggleSidebar}

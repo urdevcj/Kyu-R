@@ -45,15 +45,25 @@ export default function Sidebar({
           title={isDesktopNav && isCollapsed ? label : undefined}
           onClick={onNavigate}
           className={cn(
-            "group relative flex items-center gap-3 min-h-12 rounded-full px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] md:hover:translate-x-0",
-            isCollapsed ? "md:justify-center md:px-2.5" : "",
+            "kyu-sidebar-link group relative flex items-center gap-3 min-h-12 rounded-full px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow,gap] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] md:hover:translate-x-0",
+            isCollapsed ? "md:justify-center md:gap-0 md:px-2.5" : "",
             active
               ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
               : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
           )}
         >
           <Icon className="h-5 w-5 shrink-0" />
-          <span className={cn("min-w-0 truncate", isCollapsed && "md:hidden")}>{label}</span>
+          <span
+            aria-hidden={isDesktopNav && isCollapsed}
+            className={cn(
+              "min-w-0 overflow-hidden truncate whitespace-nowrap transition-[max-width,opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
+              isCollapsed
+                ? "md:max-w-0 md:-translate-x-1 md:opacity-0 md:pointer-events-none"
+                : "md:max-w-[12rem] md:translate-x-0 md:opacity-100"
+            )}
+          >
+            {label}
+          </span>
         </Link>
       </li>
     );
@@ -70,7 +80,7 @@ export default function Sidebar({
       inert={!isDesktopNav && !isMobileOpen ? "" : undefined}
       tabIndex={-1}
       className={cn(
-        "fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] pt-[env(safe-area-inset-top)] shadow-2xl transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:z-[var(--z-sticky)] md:shadow-none md:translate-x-0",
+        "kyu-sidebar fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] pt-[env(safe-area-inset-top)] shadow-2xl transition-[transform,width] motion-reduce:transition-none md:z-[var(--z-sticky)] md:shadow-none md:translate-x-0",
         isMobileOpen ? "translate-x-0" : "-translate-x-full",
         isCollapsed ? "md:w-[4.75rem]" : "md:w-[var(--sidebar-width)]"
       )}
@@ -93,7 +103,12 @@ export default function Sidebar({
           href={ROUTES.DASHBOARD}
           onClick={onNavigate}
           aria-label="Kyu-R dashboard"
-          className={cn("flex min-w-0 items-center font-display text-lg font-bold tracking-tight text-[var(--color-text)] hover:text-[var(--color-brand)]", isCollapsed && "md:hidden")}
+          className={cn(
+            "flex min-w-0 overflow-hidden whitespace-nowrap font-display text-lg font-bold tracking-tight text-[var(--color-text)] transition-[max-width,opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none hover:text-[var(--color-brand)]",
+            isCollapsed
+              ? "md:max-w-0 md:-translate-x-1 md:opacity-0 md:pointer-events-none"
+              : "md:max-w-[8rem] md:translate-x-0 md:opacity-100"
+          )}
         >
           Kyu-R
         </Link>
@@ -101,21 +116,26 @@ export default function Sidebar({
           type="button"
           onClick={onClose}
           aria-label="Close navigation"
-          className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] md:hidden"
+          className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] md:hidden"
         >
           <CloseIcon />
         </button>
       </div>
 
-      <nav className="min-h-0 flex-1 touch-pan-y overscroll-contain overflow-y-auto px-3 py-4" aria-label="Main">
+      <nav className="min-h-0 flex-1 touch-pan-y overscroll-y-none overflow-y-auto scrollbar-hide px-3 py-4" aria-label="Main">
         <ul className="space-y-1">{NAV_ITEMS.map(renderNavItem)}</ul>
 
         {isAdmin() && (
           <div className={cn("mt-6 border-t border-[var(--color-border)] pt-5", isCollapsed && "md:mt-4 md:pt-4")}>
-            <p className={cn(
-              "mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]",
-              isCollapsed && "md:hidden"
-            )}>
+            <p
+              aria-hidden={isDesktopNav && isCollapsed}
+              className={cn(
+                "mb-2 overflow-hidden whitespace-nowrap px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)] transition-[max-height,opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
+                isCollapsed
+                  ? "md:max-h-0 md:-translate-y-1 md:opacity-0 md:pointer-events-none"
+                  : "md:max-h-8 md:translate-y-0 md:opacity-100"
+              )}
+            >
               Admin
             </p>
             <ul className="space-y-1">{ADMIN_ITEMS.map(renderNavItem)}</ul>
@@ -185,7 +205,7 @@ function MenuIcon() {
 
 function CloseIcon() {
   return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
       <path d="m6 6 12 12M18 6 6 18" />
     </svg>
   );

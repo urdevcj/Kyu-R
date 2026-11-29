@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useRouter } from "next/router";
 import "../styles/globals.css";
 import "../styles/tokens.css";
 import "../styles/game.css";
@@ -12,12 +13,14 @@ import MainLayout from "../layouts/MainLayout";
 import AuthLayout from "../layouts/AuthLayout";
 import GameLayout from "../layouts/GameLayout";
 import AdminLayout from "../layouts/AdminLayout";
+import PageTransition from "../components/layout/PageTransition";
 
 const PassthroughLayout = ({ children }) => <>{children}</>;
 
 const LAYOUT_MAP = { main: MainLayout, auth: AuthLayout, game: GameLayout, admin: AdminLayout, none: PassthroughLayout };
 
 export default function App({ Component, pageProps }) {
+  const router = useRouter();
   useAuth();
   const isAdmin = useAuthStore((state) => state.isAdmin());
   const settingsLoaded = useAdminStore((state) => state.settingsLoaded);
@@ -33,7 +36,11 @@ export default function App({ Component, pageProps }) {
   const Layout = LAYOUT_MAP[layoutKey] ?? LAYOUT_MAP.main;
 
   return <>
-    <Layout><Component {...pageProps} /></Layout>
+    <Layout>
+      <PageTransition layout={layoutKey} routeKey={router.asPath}>
+        <Component {...pageProps} />
+      </PageTransition>
+    </Layout>
     <ToastContainer toasts={toasts} onDismiss={removeToast} />
     <ConfirmModal />
     <GlobalLoadingOverlay />
