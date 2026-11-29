@@ -480,8 +480,7 @@ export async function createRoom(hostId, hostRoles, payload) {
 export async function closeRoom(roomCode, hostId, hostRoles) {
   const raw = await redis.get(`room:${roomCode}`);
   if (!raw) {
-    await markSessionAbandoned(roomCode);
-    return;
+    throw new AppError('Room not found or has already expired.', 404);
   }
 
   const room = JSON.parse(raw);
