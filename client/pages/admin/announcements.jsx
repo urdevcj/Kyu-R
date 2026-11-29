@@ -153,7 +153,6 @@ export default function AdminAnnouncementsPage() {
       confirmLabel: "Delete",
       confirmVariant: "destructive",
       onConfirm: async () => {
-        closeModal();
         await performDelete(item);
       },
     });
@@ -165,10 +164,12 @@ export default function AdminAnnouncementsPage() {
     setBusyItemIds(new Set(busyItemIdsRef.current));
     try {
       await deleteAnnouncement(item.id);
+      closeModal();
       setItems((current) => current.filter((entry) => entry.id !== item.id));
       if (editingId === item.id) resetForm();
       toast.success('Announcement deleted.');
     } catch (error) {
+      closeModal();
       toast.error(error?.message || 'Could not delete announcement.');
     } finally {
       busyItemIdsRef.current.delete(item.id);
