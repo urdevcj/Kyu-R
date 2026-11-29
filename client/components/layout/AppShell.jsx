@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
@@ -12,6 +12,9 @@ export default function AppShell({ children }) {
   const isGameRoute = router.pathname === "/room/[roomId]/game";
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isDesktopNav, setIsDesktopNav] = useState(false);
+  const sidebarRef = useRef(null);
+  const menuButtonRef = useRef(null);
 
   const toggleSidebar = useCallback(() => {
     if (typeof window !== "undefined" && window.matchMedia(DESKTOP_NAV_QUERY).matches) {
@@ -27,26 +30,77 @@ export default function AppShell({ children }) {
   }, []);
 
   useEffect(() => {
+    const mediaQuery = window.matchMedia(DESKTOP_NAV_QUERY);
+    const syncViewport = () => {
+      setIsDesktopNav(mediaQuery.matches);
+      if (mediaQuery.matches) setIsMobileSidebarOpen(false);
+    };
+
+    syncViewport();
+    mediaQuery.addEventListener("change", syncViewport);
+    return () => mediaQuery.removeEventListener("change", syncViewport);
+  }, []);
+
+  useEffect(() => {
     closeMobileSidebar();
   }, [router.asPath, closeMobileSidebar]);
 
   useEffect(() => {
-    if (!isMobileSidebarOpen) return undefined;
+    if (!isMobileSidebarOpen || isDesktopNav) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const getFocusableElements = () =>
+      sidebarRef.current?.querySelectorAll(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      ) ?? [];
+
+    const firstFocusable = getFocusableElements()[0];
+    firstFocusable?.focus();
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") closeMobileSidebar();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMobileSidebar();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusable = getFocusableElements();
+      if (!focusable.length) {
+        event.preventDefault();
+        sidebarRef.current?.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && (document.activeElement === first || !sidebarRef.current?.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !sidebarRef.current?.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isMobileSidebarOpen, closeMobileSidebar]);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+      if (!isDesktopNav) menuButtonRef.current?.focus();
+    };
+  }, [isMobileSidebarOpen, isDesktopNav, closeMobileSidebar]);
 
   if (!initialized || loading) return <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)]"><div role="status" aria-label="Loading" className="h-9 w-9 animate-spin rounded-full border-[3px] border-pink-500 border-r-fuchsia-500 border-b-violet-500 border-t-transparent" /></div>;
   if (isGameRoute) return <>{children}</>;
 
   return (
     <div className="kyu-app-shell min-h-screen bg-[var(--color-bg)]">
-      {isMobileSidebarOpen && (
+      {isMobileSidebarOpen && !isDesktopNav && (
         <button
           type="button"
           aria-label="Close navigation"
@@ -56,6 +110,8 @@ export default function AppShell({ children }) {
         />
       )}
       <Sidebar
+        sidebarRef={sidebarRef}
+        isDesktopNav={isDesktopNav}
         isCollapsed={isSidebarCollapsed}
         isMobileOpen={isMobileSidebarOpen}
         onNavigate={closeMobileSidebar}
@@ -63,6 +119,7 @@ export default function AppShell({ children }) {
       />
       <div className={`kyu-app-content min-h-screen min-w-0 transition-[margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isSidebarCollapsed ? "xl:ml-[4.75rem]" : "xl:ml-[var(--sidebar-width)]"}`}>
         <TopBar
+          menuButtonRef={menuButtonRef}
           onToggleSidebar={toggleSidebar}
           isMobileSidebarOpen={isMobileSidebarOpen}
         />
