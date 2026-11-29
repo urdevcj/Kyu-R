@@ -16,7 +16,7 @@ export default function PerformancePage() {
   useEffect(() => {
     fetchAll();
     fetchTrend();
-  }, []);
+  }, [fetchAll, fetchTrend]);
 
   const dashboardData = {
     insights,
