@@ -21,9 +21,28 @@ BEGIN
     RAISE EXCEPTION 'Invalid role change request.';
   END IF;
 
-  PERFORM 1 FROM public.users WHERE id = p_user_id FOR UPDATE;
-  IF NOT FOUND THEN
+  -- Lock the target and acting Developer in a stable order. This prevents
+  -- a concurrent role revocation from invalidating the actor mid-operation.
+  PERFORM 1
+  FROM public.users
+  WHERE id = p_user_id
+     OR (p_granted_by IS NOT NULL AND id = p_granted_by)
+  ORDER BY id
+  FOR UPDATE;
+
+  IF NOT EXISTS (SELECT 1 FROM public.users WHERE id = p_user_id) THEN
     RAISE EXCEPTION 'User not found.';
+  END IF;
+
+  IF p_granted_by IS NULL THEN
+    IF NOT (p_action = 'grant' AND p_role = 'Student') THEN
+      RAISE EXCEPTION 'A current Developer actor is required for administrative role changes.';
+    END IF;
+  ELSIF NOT EXISTS (
+    SELECT 1 FROM public.user_roles
+    WHERE user_id = p_granted_by AND role = 'Developer'
+  ) THEN
+    RAISE EXCEPTION 'A current Developer actor is required for administrative role changes.';
   END IF;
 
   -- A single global transaction lock makes the platform-wide Panelist cap
