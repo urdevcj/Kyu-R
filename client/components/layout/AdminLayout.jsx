@@ -24,8 +24,6 @@ export default function AdminLayout({ children }) {
   const [indicator, setIndicator] = useState({ x: 0, width: 0, visible: false });
   const { isReady } = useRoleGuard("admin");
 
-  if (!isReady) return null;
-
   const isActive = (href) =>
     href === ROUTES.ADMIN
       ? router.pathname === href
@@ -60,6 +58,8 @@ export default function AdminLayout({ children }) {
       window.removeEventListener("resize", updateIndicator);
     };
   }, [router.asPath]);
+
+  if (!isReady) return null;
 
   return (
     <section className="min-w-0 space-y-5 sm:space-y-7">
