@@ -170,6 +170,13 @@ redis.call('SET', KEYS[1], cjson.encode(room))
 return cjson.encode({ ok = true, room = room, lockToken = ARGV[1] })
 `;
 
+const RENEW_FINALIZATION_LOCK_SCRIPT = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  return redis.call('PEXPIRE', KEYS[1], tonumber(ARGV[2]))
+end
+return 0
+`;
+
 const RELEASE_FINALIZATION_LOCK_SCRIPT = `
 if redis.call('GET', KEYS[1]) == ARGV[1] then
   return redis.call('DEL', KEYS[1])
@@ -934,6 +941,15 @@ export async function markRoomFinishing(roomCode) {
     [lockToken, String(10 * 60 * 1000)]
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
+}
+
+export async function renewRoomFinalizationLock(roomCode, lockToken, ttlMs = 600_000) {
+  if (!lockToken) return 0;
+  return redis.eval(
+    RENEW_FINALIZATION_LOCK_SCRIPT,
+    [`room:finalization-lock:${roomCode}`],
+    [lockToken, String(Math.max(1000, ttlMs))]
+  );
 }
 
 export async function releaseRoomFinalizationLock(roomCode, lockToken) {
