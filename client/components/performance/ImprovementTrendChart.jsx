@@ -23,7 +23,7 @@ function safeDateLabel(value) {
 
 export default function ImprovementTrendChart({ data, className }) {
   const entries = Array.isArray(data)
-    ? data.filter((entry) => entry && Number.isFinite(Number(entry.accuracy)))
+    ? data.filter((entry) => entry && entry.accuracy != null && entry.accuracy !== "" && Number.isFinite(Number(entry.accuracy)))
     : [];
 
   if (entries.length === 0) {
