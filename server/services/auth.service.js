@@ -149,6 +149,14 @@ export async function getUserWithRoles(uid, firebaseUser = {}) {
 }
 
 export async function deleteAccount(uid) {
+  const currentRoles = await roleRepository.findRoleNamesByUserId(uid);
+  if (currentRoles.includes(Roles.DEVELOPER)) {
+    throw new AppError(
+      'Remove the Developer role before deleting this account. Another Developer must remain active.',
+      409
+    );
+  }
+
   const ownedQuizCount = await quizRepository.countOwnedQuizzes(uid);
   if (ownedQuizCount > 0) {
     throw new AppError(
