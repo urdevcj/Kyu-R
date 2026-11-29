@@ -30,7 +30,7 @@ export default function PrivacySettings({ profileVisibility = "public" }) {
     <section className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] shadow-sm">
       <div className="border-b border-[var(--color-border)] p-4 sm:p-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 text-fuchsia-700 dark:from-pink-400/15 dark:via-fuchsia-400/15 dark:to-violet-400/15 dark:text-fuchsia-300"><PrivacyIcon /></div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-light)] text-[var(--color-brand)]"><PrivacyIcon /></div>
           <div>
             <h2 className="text-sm font-bold text-[var(--color-text)]">Privacy</h2>
             <p className="mt-1 text-sm text-[var(--color-text-muted)]">Control who can find and view your profile.</p>
@@ -73,11 +73,11 @@ function VisibilityOption({ selected, disabled, onClick, title, description, ico
       onClick={onClick}
       disabled={disabled}
       aria-pressed={selected}
-      className={`flex min-h-28 items-start gap-3 rounded-xl border p-3 text-left transition-all duration-200 hover:border-fuchsia-400/70 disabled:cursor-wait disabled:opacity-70 ${selected ? "border-fuchsia-400 bg-gradient-to-r from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 ring-1 ring-fuchsia-500/20 dark:from-pink-400/10 dark:via-fuchsia-400/10 dark:to-violet-400/10" : "border-[var(--color-border)] bg-[var(--color-bg-subtle)]"}`}
+      className={`flex min-h-28 items-start gap-3 rounded-xl border p-3 text-left transition-all duration-200 hover:border-[var(--color-brand)]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70 ${selected ? "border-[var(--color-brand)]/60 bg-[var(--color-brand-light)] ring-1 ring-[var(--color-brand)]/20" : "border-[var(--color-border)] bg-[var(--color-bg-subtle)]"}`}
     >
-      <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${selected ? "bg-brand-gradient text-white" : "bg-[var(--color-bg-muted)] text-[var(--color-text-muted)]"}`}>{icon}</span>
+      <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${selected ? "bg-[var(--color-brand)] text-white" : "bg-[var(--color-bg-muted)] text-[var(--color-text-muted)]"}`}>{icon}</span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2 text-sm font-semibold text-[var(--color-text)]">{title}{selected && <span className="h-1.5 w-1.5 rounded-full bg-fuchsia-500" />}</span>
+        <span className="flex items-center gap-2 text-sm font-semibold text-[var(--color-text)]">{title}{selected && <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-brand)]" />}</span>
         <span className="mt-1 block text-xs leading-5 text-[var(--color-text-muted)]">{description}</span>
       </span>
     </button>
