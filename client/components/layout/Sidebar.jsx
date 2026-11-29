@@ -42,7 +42,7 @@ export default function Sidebar({
           href={href}
           aria-current={active ? "page" : undefined}
           aria-label={label}
-          data-tooltip={isDesktopNav && isCollapsed ? label : undefined}
+          title={isDesktopNav && isCollapsed ? label : undefined}
           onClick={onNavigate}
           className={cn(
             "kyu-sidebar-link group relative flex items-center gap-3 min-h-12 rounded-full px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow,gap] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] md:hover:translate-x-0",
