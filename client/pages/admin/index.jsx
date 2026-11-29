@@ -26,8 +26,8 @@ export default function AdminOverviewPage() {
   const summaries = [
     { label: "Your role", value: highestRole ?? "—", note: "Current access level" },
     { label: "Final Defense Mode", value: finalDefenseEnabled ? "Enabled" : "Disabled", note: "Platform feature status", positive: finalDefenseEnabled },
-    { label: "Student room cap", value: roomCaps?.Student != null ? String(roomCaps.Student) : "—", note: "Maximum active rooms" },
-    { label: "Teacher room cap", value: roomCaps?.Teacher != null ? String(roomCaps.Teacher) : "—", note: "Maximum active rooms" },
+    { label: "Student room cap", value: roomCaps?.studentCap != null ? String(roomCaps.studentCap) : "—", note: "Maximum active rooms" },
+    { label: "Teacher room cap", value: roomCaps?.teacherCap != null ? String(roomCaps.teacherCap) : "—", note: "Maximum active rooms" },
   ];
 
   return (
