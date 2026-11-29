@@ -72,9 +72,9 @@ export default function LobbyPage() {
   return (
     <main className="mx-auto w-full max-w-[1280px] space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <section className="relative isolate overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] shadow-[var(--shadow-card)]">
-        <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-[var(--color-brand)]/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-64 w-64 rounded-full bg-indigo-500/5 blur-3xl" />
-        <div className="grid min-w-0 gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)] lg:items-center lg:gap-10 lg:p-9">
+        <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-fuchsia-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-64 w-64 rounded-full bg-violet-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" aria-hidden="true" />\n        <div className="grid min-w-0 gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)] lg:items-center lg:gap-10 lg:p-9">
           <div className="min-w-0">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
@@ -115,7 +115,7 @@ export default function LobbyPage() {
             </div>
           </div>
 
-          <div className="min-w-0 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)]/90 p-5 text-center shadow-sm backdrop-blur-sm sm:p-6">
+          <div className="min-w-0 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)]/95 p-5 text-center shadow-[0_10px_30px_rgb(20_20_40/0.06)] backdrop-blur-sm sm:p-6">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
               Invite players with this code
             </p>
@@ -179,7 +179,7 @@ export default function LobbyPage() {
             }}
           />
 
-          <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <section className="relative overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-5 shadow-[0_8px_28px_rgb(20_20_40/0.055)] sm:p-6">
             <div className="mb-4">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">Ready when you are</p>
               <h2 className="mt-1 font-display text-lg font-bold text-[var(--color-text)]">
