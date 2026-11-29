@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PageHeader from '../../components/layout/PageHeader';
 import Badge from '../../components/ui/Badge';
+import Button from '../../components/ui/Button';
+import Input from '../../components/ui/Input';
+import Select from '../../components/ui/Select';
+import Checkbox from '../../components/ui/Checkbox';
+import { useModal } from '../../hooks/useModal';
 import { AnnouncementRichText, AnnouncementRichTextEditor } from '../../components/announcements/AnnouncementRichText';
 import { useUiStore } from '../../store';
 import {
@@ -48,6 +53,7 @@ export default function AdminAnnouncementsPage() {
   const [editingId, setEditingId] = useState(null);
   const [filter, setFilter] = useState('all');
   const { toast } = useUiStore();
+  const { openModal, closeModal } = useModal();
 
   const loadItems = useCallback(async () => {
     setLoading(true);
@@ -141,7 +147,20 @@ export default function AdminAnnouncementsPage() {
 
   async function handleDelete(item) {
     if (busyItemIdsRef.current.has(item.id)) return;
-    if (!window.confirm(`Delete "${item.title}"? This cannot be undone.`)) return;
+    openModal("confirm", {
+      title: "Delete announcement",
+      description: `Delete "${item.title}"? This cannot be undone.`,
+      confirmLabel: "Delete",
+      confirmVariant: "destructive",
+      onConfirm: async () => {
+        closeModal();
+        await performDelete(item);
+      },
+    });
+  }
+
+  async function performDelete(item) {
+    if (busyItemIdsRef.current.has(item.id)) return;
     busyItemIdsRef.current.add(item.id);
     setBusyItemIds(new Set(busyItemIdsRef.current));
     try {
@@ -161,7 +180,7 @@ export default function AdminAnnouncementsPage() {
     <div className="space-y-8">
       <PageHeader title="Announcements" description="Create and manage updates shown to students and teachers." />
 
-      <form onSubmit={handleSubmit} className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-6">
+      <form onSubmit={handleSubmit} className="min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold tracking-tight text-[var(--color-text)]">{editingId ? 'Edit announcement' : 'Create announcement'}</h2>
@@ -171,47 +190,29 @@ export default function AdminAnnouncementsPage() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block sm:col-span-2">
-            <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Title</span>
-            <input required minLength={3} maxLength={120} value={form.title} onChange={(event) => setField('title', event.target.value)} placeholder="e.g. Scheduled maintenance this weekend" className="min-h-12 w-full rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3.5 text-sm text-[var(--color-text)] outline-none transition-colors placeholder:text-[var(--color-text-subtle)] focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15" />
-          </label>
+          <div className="sm:col-span-2">
+            <Input id="announcement-title" label="Title" required minLength={3} maxLength={120} value={form.title} onChange={(event) => setField('title', event.target.value)} placeholder="e.g. Scheduled maintenance this weekend" fullWidth />
+          </div>
 
           <div className="sm:col-span-2">
             <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Message</span>
             <AnnouncementRichTextEditor value={form.body} onChange={(value) => setField('body', value)} />
           </div>
 
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Audience</span>
-            <select value={form.audience} onChange={(event) => setField('audience', event.target.value)} className="min-h-12 w-full rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 text-sm text-[var(--color-text)] outline-none transition-colors focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15">
-              <option value="all">Everyone</option>
-              <option value="students">Students only</option>
-              <option value="teachers">Teachers only</option>
-            </select>
-          </label>
+          <Select label="Audience" fullWidth value={form.audience} onChange={(event) => setField('audience', event.target.value)} options={[{ value: 'all', label: 'Everyone' }, { value: 'students', label: 'Students only' }, { value: 'teachers', label: 'Teachers only' }]} />
 
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Status</span>
-            <select value={form.status} onChange={(event) => setField('status', event.target.value)} className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15">
-              <option value="draft">Save as draft</option>
-              <option value="published">Publish now</option>
-            </select>
-          </label>
+          <Select label="Status" fullWidth value={form.status} onChange={(event) => setField('status', event.target.value)} options={[{ value: 'draft', label: 'Save as draft' }, { value: 'published', label: 'Publish now' }]} />
 
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Expiry date <span className="font-normal text-[var(--color-text-subtle)]">(optional)</span></span>
-            <input type="datetime-local" value={form.expiresAt} onChange={(event) => setField('expiresAt', event.target.value)} min={getLocalDateTimeMinimum()} className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15" />
-          </label>
+          <Input id="announcement-expiry" label="Expiry date (optional)" type="datetime-local" value={form.expiresAt} onChange={(event) => setField('expiresAt', event.target.value)} min={getLocalDateTimeMinimum()} fullWidth />
 
-          <label className="flex min-h-11 items-center gap-3 self-end rounded-xl border border-[var(--color-border)] px-3">
-            <input type="checkbox" checked={form.isPinned} onChange={(event) => setField('isPinned', event.target.checked)} className="h-4 w-4 accent-[var(--color-brand)]" />
-            <span className="text-sm font-medium text-[var(--color-text)]">Pin this announcement</span>
-          </label>
+          <div className="flex min-h-12 items-center rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] px-3 sm:self-end">
+            <Checkbox label="Pin this announcement" checked={form.isPinned} onChange={(event) => setField('isPinned', event.target.checked)} />
+          </div>
         </div>
 
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          {editingId && <button type="button" onClick={resetForm} className="min-h-11 rounded-full border border-[var(--color-border)] px-5 text-sm font-semibold text-[var(--color-text)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/30">Cancel edit</button>}
-          <button type="submit" disabled={saving || !form.title.trim() || !form.body.trim()} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--color-brand)] px-5 text-sm font-semibold text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'Saving…' : editingId ? 'Save changes' : form.status === 'published' ? 'Publish announcement' : 'Save draft'}</button>
+          {editingId && <Button type="button" variant="ghost" size="md" className="w-full sm:w-fit" onClick={resetForm}>Cancel edit</Button>}
+          <Button type="submit" size="md" className="w-full sm:w-fit" loading={saving} disabled={saving || !form.title.trim() || !form.body.trim()}>{editingId ? 'Save changes' : form.status === 'published' ? 'Publish announcement' : 'Save draft'}</Button>
         </div>
       </form>
 
@@ -223,7 +224,7 @@ export default function AdminAnnouncementsPage() {
           </div>
           <div className="flex flex-wrap gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] p-1">
             {['all', 'published', 'draft', 'archived'].map((status) => (
-              <button key={status} type="button" onClick={() => setFilter(status)} className={`min-h-9 rounded-full px-3.5 text-xs font-semibold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/30 ${filter === status ? 'bg-[var(--color-brand)] text-white' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>{status}</button>
+              <button key={status} type="button" onClick={() => setFilter(status)} aria-pressed={filter === status} className={`min-h-11 rounded-full px-3.5 text-xs font-semibold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]/30 ${filter === status ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]' : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08]'}`}>{status}</button>
             ))}
           </div>
         </div>
@@ -247,12 +248,12 @@ export default function AdminAnnouncementsPage() {
                     <AnnouncementRichText html={item.body} className="mt-1 line-clamp-3 break-words text-sm leading-6 text-[var(--color-text-muted)]" />
                     <p className="mt-3 text-xs text-[var(--color-text-subtle)]">Created {formatDate(item.createdAt)} · {item.expiresAt ? `Expires ${formatDate(item.expiresAt)}` : 'No expiry'}</p>
                   </div>
-                  <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
-                    <button type="button" disabled={busyItemIds.has(item.id)} onClick={() => startEditing(item)} className="min-h-9 rounded-full border border-[var(--color-border)] px-4 text-xs font-semibold text-[var(--color-text)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/30">Edit</button>
-                    {item.status !== 'published' && <button type="button" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'published')} className="min-h-9 rounded-full bg-[var(--color-brand)] px-4 text-xs font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/40">Publish</button>}
-                    {item.status === 'published' && <button type="button" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'archived')} className="min-h-9 rounded-full border border-[var(--color-border)] px-4 text-xs font-semibold text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/30">Archive</button>}
-                    {item.status === 'archived' && <button type="button" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'draft')} className="min-h-9 rounded-lg border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)]">Restore</button>}
-                    <button type="button" disabled={busyItemIds.has(item.id)} onClick={() => handleDelete(item)} className="min-h-9 rounded-full border border-red-500/25 px-4 text-xs font-semibold text-red-600 transition-colors hover:bg-red-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30 dark:text-red-400">Delete</button>
+                  <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
+                    <Button type="button" variant="secondary" size="md" className="min-w-0 flex-1 sm:flex-none" disabled={busyItemIds.has(item.id)} onClick={() => startEditing(item)}>Edit</Button>
+                    {item.status !== 'published' && <Button type="button" size="md" className="min-w-0 flex-1 sm:flex-none" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'published')}>Publish</Button>}
+                    {item.status === 'published' && <Button type="button" variant="secondary" size="md" className="min-w-0 flex-1 sm:flex-none" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'archived')}>Archive</Button>}
+                    {item.status === 'archived' && <Button type="button" variant="secondary" size="md" className="min-w-0 flex-1 sm:flex-none" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'draft')}>Restore</Button>}
+                    <Button type="button" variant="destructive-ghost" size="md" className="min-w-0 flex-1 sm:flex-none" disabled={busyItemIds.has(item.id)} onClick={() => handleDelete(item)}>Delete</Button>
                   </div>
                 </div>
               </article>
