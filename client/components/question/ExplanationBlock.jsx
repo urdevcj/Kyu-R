@@ -23,15 +23,15 @@ export default function ExplanationBlock({ explanation, className }) {
       role="note"
       aria-label="Explanation"
       className={cn(
-        "flex gap-3 rounded-2xl border border-fuchsia-200/80 bg-gradient-to-br from-pink-50/80 via-fuchsia-50/60 to-violet-50/70 px-4 py-3.5 shadow-[0_1px_3px_rgb(192_38_211/0.04)]",
-        "dark:border-fuchsia-400/20 dark:from-pink-500/[0.08] dark:via-fuchsia-500/[0.07] dark:to-violet-500/[0.08]",
+        "flex gap-3 rounded-2xl border border-[var(--color-brand)]/20 bg-[var(--color-brand-light)] px-4 py-3.5 shadow-[0_0.0625rem_0.1875rem_rgb(192_38_211/0.04)]",
+        "dark:border-[var(--color-brand)]/25",
         className
       )}
     >
-      <span className="text-fuchsia-600 dark:text-fuchsia-300">{INFO_ICON}</span>
+      <span className="text-[var(--color-brand)]">{INFO_ICON}</span>
 
       <div className="flex flex-col gap-1 min-w-0">
-        <span className="text-xs font-semibold uppercase tracking-wide text-fuchsia-700 dark:text-fuchsia-300">
+        <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-brand)]">
           Explanation
         </span>
         <p className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
