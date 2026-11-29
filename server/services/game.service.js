@@ -71,7 +71,7 @@ function scheduleOwnedRecoveryTimer(taskKey, delay, callback, metadata = {}) {
   });
 }
 
-function scheduleNormalQuestionStart(roomCode, userId, questionIndex, io, attempt = 0) {
+export function scheduleNormalQuestionStart(roomCode, userId, questionIndex, io, attempt = 0) {
   const delays = [1000, 3000, 7000];
   const delay = delays[attempt];
   if (delay == null) {
@@ -524,7 +524,8 @@ export async function recoverActiveGames(io) {
       );
     } else {
       startQuestion(roomCode, questionIndex, io).catch(error => {
-        console.error(`[game-recovery] Rush question failed for ${roomCode}:`, error);
+        logGameFailure('rush_recovery_question_start', error, { roomCode, questionIndex });
+        scheduleRushQuestionStart(roomCode, questionIndex, io);
       });
     }
   }
