@@ -27,7 +27,7 @@ export async function calcNormalPoints(room, questionId, userId) {
 
   const players = Object.values(room.players);
   const totalPlayers = players.length;
-  const finishPosition = players.filter(p => p.finishedAt !== null).length + 1;
+  const finishPosition = players.filter(p => p.finishedAt != null && p.isForfeited !== true).length + 1;
 
   return calcNormalScore(question.difficulty, finishPosition, totalPlayers);
 }
@@ -68,6 +68,6 @@ export function buildPublicRankings(players) {
       incorrectCount: player.incorrectCount ?? 0,
       finishedAt: player.finishedAt ?? null,
     }))
-    .sort((a, b) => b.score - a.score)
+    .sort(compareRankings)
     .map((entry, index) => ({ ...entry, rank: index + 1 }));
 }
