@@ -26,7 +26,8 @@ These SQL files are source-controlled only. Merging or deploying the application
 20. `20261129_atomic_quiz_version_save.sql` — installs consistent version snapshots.
 21. `20261129_auto_capture_quiz_versions.sql` — records a pre-edit snapshot inside the same transaction as quiz, question, answer-choice, and language mutations.
 22. `20261129_atomic_quiz_version_restore.sql` — installs version restoration and calls the save RPC from step 20, so it must run after that migration.
-23. `20261129_fix_report_target_uniqueness.sql` — allows distinct question reports within the same quiz while preventing duplicate reports for the same quiz target.
+23. `20261129_enforce_quiz_owner_mutations.sql` — redefines quiz, question, and version mutation RPCs to verify the current owner under the same row lock, closing ownership-transfer races.
+24. `20261129_fix_report_target_uniqueness.sql` — allows distinct question reports within the same quiz while preventing duplicate reports for the same quiz target.
 
 ## Superseded migration
 
