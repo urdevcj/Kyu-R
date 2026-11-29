@@ -49,7 +49,7 @@ function scheduleOwnedRecoveryTimer(taskKey, delay, callback, metadata = {}) {
           logGameFailure('recovery_timer_release', error, metadata);
         }
       }
-    }, delay);
+    }, isFallback ? 0 : delay);
   };
 
   schedule().catch(error => {
