@@ -43,7 +43,7 @@ const SEARCH_ICON = (
   <svg
     viewBox="0 0 20 20"
     fill="currentColor"
-    className="h-4 w-4 text-[var(--color-text-subtle)]"
+    className="h-4 w-4 text-[var(--md-sys-color-on-surface-variant)]"
     aria-hidden="true"
   >
     <path
@@ -190,7 +190,6 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
     >
       <div className="flex flex-col gap-4">
         <div className="relative flex min-w-0 items-center">
-          <span className="pointer-events-none absolute left-3">{SEARCH_ICON}</span>
           <Input
             id="allowlist-user-search"
             type="search"
@@ -202,7 +201,8 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
             spellCheck={false}
             leftIcon={SEARCH_ICON}
             fullWidth
-          />          {searching && (
+          />
+          {searching && (
             <span className="absolute right-3">
               <Spinner size="xs" color="neutral" />
             </span>
