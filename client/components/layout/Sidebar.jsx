@@ -12,9 +12,7 @@ const NAV_ITEMS = [
   { label: "Profile", href: ROUTES.PROFILE, icon: UserIcon },
 ];
 
-const ADMIN_ITEMS = [
-  { label: "Admin", href: ROUTES.ADMIN, icon: ShieldIcon },
-];
+const ADMIN_ITEMS = [{ label: "Admin", href: ROUTES.ADMIN, icon: ShieldIcon }];
 
 export default function Sidebar({
   isCollapsed = false,
@@ -28,7 +26,7 @@ export default function Sidebar({
   const isActive = (href) =>
     href === ROUTES.DASHBOARD
       ? router.pathname === href
-      : router.pathname.startsWith(href);
+      : router.pathname === href || router.pathname.startsWith(`${href}/`);
 
   const renderNavItem = ({ label, href, icon: Icon }) => {
     const active = isActive(href);
@@ -42,10 +40,10 @@ export default function Sidebar({
           title={isCollapsed ? label : undefined}
           onClick={onNavigate}
           className={cn(
-            "group flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2 xl:hover:translate-x-0 dark:focus-visible:ring-offset-neutral-950",
-            isCollapsed ? "xl:justify-center xl:px-2.5" : "",
+            "relative flex min-h-12 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
+            isCollapsed ? "xl:justify-center xl:px-0" : "",
             active
-              ? "bg-brand-gradient text-white shadow-md shadow-fuchsia-500/15"
+              ? "bg-[var(--color-brand-light)] text-[var(--color-brand)] before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-brand-gradient"
               : "text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
           )}
         >
@@ -60,9 +58,10 @@ export default function Sidebar({
     <aside
       id="kyu-r-sidebar"
       aria-label="Main navigation"
+      aria-hidden={!isMobileOpen && undefined}
       className={cn(
-        "fixed inset-y-0 left-0 z-[60] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] shadow-2xl transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] xl:shadow-none xl:translate-x-0",
-        isMobileOpen ? "translate-x-0" : "-translate-x-full",
+        "fixed inset-y-0 left-0 z-[60] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] transition-[transform,width] duration-200 ease-out xl:translate-x-0 xl:shadow-none",
+        isMobileOpen ? "translate-x-0 shadow-xl" : "-translate-x-full",
         isCollapsed ? "xl:w-[4.75rem]" : "xl:w-[var(--sidebar-width)]"
       )}
     >
@@ -74,111 +73,84 @@ export default function Sidebar({
           href={ROUTES.DASHBOARD}
           onClick={onNavigate}
           aria-label="Kyu-R dashboard"
-          className="flex min-w-0 items-center gap-2 font-display text-lg font-extrabold tracking-tight text-[var(--color-text)] hover:text-[var(--color-brand)]"
+          className="flex min-w-0 items-center gap-3 text-[var(--color-text)]"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-sm font-extrabold text-white shadow-md shadow-fuchsia-500/20">K</span>
-          <span className={cn("truncate", isCollapsed && "xl:hidden")}>Kyu-R</span>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-sm font-bold text-white">K</span>
+          <span className={cn("truncate text-base font-semibold tracking-tight", isCollapsed && "xl:hidden")}>Kyu-R</span>
         </Link>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close navigation"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] xl:hidden"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] xl:hidden"
         >
           <CloseIcon />
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Main">
+      <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-5" aria-label="Main">
+        <p className={cn("mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-subtle)]", isCollapsed && "xl:hidden")}>
+          Workspace
+        </p>
         <ul className="space-y-1">{NAV_ITEMS.map(renderNavItem)}</ul>
 
         {isAdmin() && (
-          <div className={cn("mt-6 border-t border-[var(--color-border)] pt-5", isCollapsed && "xl:mt-4 xl:pt-4")}>
-            <p className={cn(
-              "mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]",
-              isCollapsed && "xl:hidden"
-            )}>
-              Admin
+          <div className="mt-5 border-t border-[var(--color-border)] pt-4">
+            <p className={cn("mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-subtle)]", isCollapsed && "xl:hidden")}>
+              Administration
             </p>
             <ul className="space-y-1">{ADMIN_ITEMS.map(renderNavItem)}</ul>
           </div>
         )}
       </nav>
 
-      <div className={cn(
-        "shrink-0 border-t border-[var(--color-border)] px-4 py-4",
-        isCollapsed && "xl:px-2"
-      )}>
-        <div className={cn(
-          "flex items-center gap-3 rounded-[var(--radius-btn)] px-2 py-2",
-          isCollapsed && "xl:justify-center xl:px-0"
-        )}>
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pink-100 to-violet-100 text-xs font-bold text-fuchsia-700 ring-1 ring-pink-200/80 dark:from-pink-500/15 dark:to-violet-500/15 dark:text-fuchsia-200 dark:ring-fuchsia-400/20">
+      <div className="shrink-0 border-t border-[var(--color-border)] p-3">
+        <Link
+          href={ROUTES.PROFILE}
+          onClick={onNavigate}
+          aria-label={user?.displayName ? `Profile: ${user.displayName}` : "Profile"}
+          className={cn(
+            "flex min-h-12 items-center gap-3 rounded-lg px-2 transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]",
+            isCollapsed && "xl:justify-center xl:px-0"
+          )}
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-bg-muted)] text-sm font-semibold text-[var(--color-text-muted)]">
             {user?.displayName?.[0]?.toUpperCase() ?? "?"}
-          </div>
-          <div className={cn("min-w-0 flex-1", isCollapsed && "xl:hidden")}>
-            <p className="truncate text-sm font-medium text-[var(--color-text)]">
-              {user?.displayName ?? "Player"}
-            </p>
-          </div>
-        </div>
+          </span>
+          <span className={cn("min-w-0 flex-1 truncate text-sm font-medium text-[var(--color-text)]", isCollapsed && "xl:hidden")}>
+            {user?.displayName ?? "Player"}
+          </span>
+          <span className={cn("text-xs text-[var(--color-text-subtle)]", isCollapsed && "xl:hidden")}>Profile</span>
+        </Link>
       </div>
     </aside>
   );
 }
 
 function HomeIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="m3 12 2-2m0 0 7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11 2 2m-2-2v10a1 1 0 0 1-1 1h-3m-6 0a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1m-6 0h6" />
-    </svg>
-  );
+  return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg>;
 }
 
 function BookIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
-    </svg>
-  );
+  return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z" /><path d="M4 4.5v17M8 6h8M8 10h8" /></svg>;
 }
 
 function PlusIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-    </svg>
-  );
+  return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>;
 }
 
 function ChartIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
-    </svg>
-  );
+  return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 19V9m8 10V4m8 15v-7" /><path d="M2 19h20" /></svg>;
 }
 
 function UserIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-    </svg>
-  );
+  return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 21a7 7 0 0 1 14 0" /></svg>;
 }
 
 function ShieldIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
-    </svg>
-  );
+  return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></svg>;
 }
 
 function CloseIcon() {
-  return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
-      <path d="m6 6 12 12M18 6 6 18" />
-    </svg>
-  );
+  return <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>;
 }
