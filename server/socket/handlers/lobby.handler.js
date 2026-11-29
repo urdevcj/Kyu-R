@@ -84,7 +84,7 @@ export function lobbyHandler(socket, io) {
         return socket.emit('room:error', { message: 'Player not found in this room.' });
       }
 
-      const removal = await roomService.removeRoomPlayer(roomCode, userId);
+      const removal = await roomService.removeRoomPlayer(roomCode, userId, '', socket.userId, socket.id);
       if (!removal.ok) {
         return socket.emit('room:error', { message: 'Player is no longer in this room.' });
       }
