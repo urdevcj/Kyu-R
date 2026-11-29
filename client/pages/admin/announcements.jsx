@@ -3,7 +3,7 @@ import PageHeader from '../../components/layout/PageHeader';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
-import Select from '../../components/ui/Select';
+import Selection from '../../components/ui/Selection';
 import Checkbox from '../../components/ui/Checkbox';
 import DateTimePicker from '../../components/ui/DateTimePicker';
 import { useModal } from '../../hooks/useModal';
@@ -201,9 +201,9 @@ export default function AdminAnnouncementsPage() {
             <AnnouncementRichTextEditor value={form.body} onChange={(value) => setField('body', value)} />
           </div>
 
-          <Select label="Audience" fullWidth value={form.audience} onChange={(event) => setField('audience', event.target.value)} options={[{ value: 'all', label: 'Everyone' }, { value: 'students', label: 'Students only' }, { value: 'teachers', label: 'Teachers only' }]} />
+          <Selection label="Audience" value={form.audience} onChange={(value) => setField('audience', value)} searchable={false} clearable={false} options={[{ value: 'all', label: 'Everyone' }, { value: 'students', label: 'Students only' }, { value: 'teachers', label: 'Teachers only' }]} />
 
-          <Select label="Status" fullWidth value={form.status} onChange={(event) => setField('status', event.target.value)} options={[{ value: 'draft', label: 'Save as draft' }, { value: 'published', label: 'Publish now' }]} />
+          <Selection label="Status" value={form.status} onChange={(value) => setField('status', value)} searchable={false} clearable={false} options={[{ value: 'draft', label: 'Save as draft' }, { value: 'published', label: 'Publish now' }]} />
 
           <DateTimePicker id="announcement-expiry" label="Expiry date (optional)" mode="datetime" value={form.expiresAt} onChange={(value) => setField('expiresAt', value)} min={getLocalDateTimeMinimum()} hint="Uses your local date and time." />
 
