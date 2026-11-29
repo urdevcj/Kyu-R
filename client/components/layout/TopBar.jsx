@@ -47,6 +47,13 @@ export default function TopBar() {
         <div className="hidden min-w-0 flex-1 xl:block" aria-hidden="true" />
 
         <nav className="ml-auto flex shrink-0 items-center gap-2" aria-label="Quick actions">
+          <TopBarLink
+            href={ROUTES.ANNOUNCEMENTS}
+            label="Announcements"
+            active={pathname === ROUTES.ANNOUNCEMENTS}
+          >
+            <BellIcon />
+          </TopBarLink>
           {!isProfileSection && (
             <TopBarLink href={ROUTES.PROFILE} label="My profile" active={false}>
               <ProfileIcon />
@@ -89,11 +96,22 @@ function TopBarLink({ href, label, active, children }) {
       title={label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] shadow-sm transition-[transform,background-color,color,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[var(--color-brand)]/35 hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2"
+        "flex h-10 w-10 items-center justify-center rounded-xl border shadow-sm transition-[transform,background-color,color,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
+        active
+          ? "border-[var(--color-brand)]/30 bg-[var(--color-brand-light)] text-[var(--color-brand)]"
+          : "border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] hover:border-[var(--color-brand)]/35 hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)]"
       )}
     >
       {children}
     </Link>
+  );
+}
+
+function BellIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]" aria-hidden="true">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
+    </svg>
   );
 }
 
