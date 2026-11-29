@@ -41,10 +41,8 @@ export const PROFILE_TABS = {
 
 export const PROFILE_TAB_ITEMS = [
   { id: PROFILE_TABS.OVERVIEW, label: "Overview" },
-  { id: PROFILE_TABS.HISTORY, label: "Quiz History" },
   { id: PROFILE_TABS.SAVED, label: "Saved Quizzes" },
   { id: PROFILE_TABS.PERFORMANCE, label: "Performance" },
-  { id: PROFILE_TABS.SETTINGS, label: "Settings" },
 ];
 
 export const PROFILE_OVERVIEW_HISTORY_LIMIT = 5;
