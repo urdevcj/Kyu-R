@@ -22,7 +22,11 @@ const PAGE_CONTEXT = [
   { matches: (path) => path.startsWith("/solo/"), title: "Solo Practice", description: "Practice at your own pace" },
 ];
 
-export default function TopBar() {
+export default function TopBar({
+  onToggleSidebar,
+  isSidebarCollapsed = false,
+  isMobileSidebarOpen = false,
+}) {
   const router = useRouter();
   const pathname = router.pathname;
   const isProfileSection = pathname === ROUTES.PROFILE || pathname.startsWith(`${ROUTES.PROFILE}/`);
@@ -34,7 +38,18 @@ export default function TopBar() {
 
   return (
     <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]/90 shadow-[0_1px_0_rgb(0_0_0/0.02)] backdrop-blur-xl safe-top">
-      <div className="mx-auto flex h-16 max-w-[1920px] items-center justify-between gap-3 px-[clamp(1rem,2.5vw,2.5rem)]">
+      <div className="mx-auto flex h-16 max-w-[1920px] items-center gap-3 px-[clamp(1rem,2.5vw,2.5rem)]">
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          aria-label="Toggle navigation"
+          aria-controls="kyu-r-sidebar"
+          title="Toggle navigation"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] shadow-sm transition-[transform,background-color,color,border-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--color-brand)]/35 hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2"
+        >
+          {isMobileSidebarOpen ? <CloseIcon /> : <MenuIcon />}
+        </button>
+
         <Link
           href={ROUTES.DASHBOARD}
           className="flex min-w-0 shrink-0 items-center gap-2 font-display text-base font-extrabold tracking-tight text-[var(--color-text)] transition-colors hover:text-[var(--color-brand)] xl:hidden"
@@ -104,6 +119,22 @@ function TopBarLink({ href, label, active, children }) {
     >
       {children}
     </Link>
+  );
+}
+
+function MenuIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+      <path d="m6 6 12 12M18 6 6 18" />
+    </svg>
   );
 }
 
