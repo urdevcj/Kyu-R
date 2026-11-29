@@ -13,6 +13,7 @@ export function useReconnect(roomId) {
     setMyScore,
     setWaitingForOthers,
     setAnswerFeedback,
+    setQuestionResult,
   } = useGameStore();
   const { setPlayers, markPlayerReconnected } = useRoomStore();
   const { setRankings, updateMyRank } = useLeaderboardStore();
@@ -46,6 +47,7 @@ export function useReconnect(roomId) {
       subscribe(SocketEvents.RECONNECT_STATE, (data) => {
         const {
           question,
+          questionResult,
           myAnswer,
           hasAnswered,
           resultQuestionId,
@@ -76,6 +78,10 @@ export function useReconnect(roomId) {
           clearCurrentQuestion();
         }
 
+        if (questionResult) {
+          setQuestionResult(questionResult);
+        }
+
         if (myAnswerResult && resultQuestionId) {
           setAnswerFeedback({
             questionId: resultQuestionId,
@@ -85,6 +91,12 @@ export function useReconnect(roomId) {
                 ? "correct"
                 : "incorrect",
             pointsEarned: myAnswerResult.points ?? 0,
+          });
+        } else if (questionResult && !hasAnswered) {
+          setAnswerFeedback({
+            questionId: question?.id,
+            result: "timeout",
+            pointsEarned: 0,
           });
         } else if (question && hasAnswered && myAnswer) {
           setAnswerFeedback(null);
@@ -101,7 +113,7 @@ export function useReconnect(roomId) {
     ];
 
     return () => cleanups.forEach((cleanup) => cleanup());
-  }, [roomId, user?.uid, subscribe, startQuestion, clearCurrentQuestion, setMyScore, setAnswerFeedback, setRankings, updateMyRank, setPlayers, markPlayerReconnected, setWaitingForOthers, toast]);
+  }, [roomId, user?.uid, subscribe, startQuestion, clearCurrentQuestion, setMyScore, setAnswerFeedback, setQuestionResult, setRankings, updateMyRank, setPlayers, markPlayerReconnected, setWaitingForOthers, toast]);
 
 
 
