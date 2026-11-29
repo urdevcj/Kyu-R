@@ -125,7 +125,7 @@ export async function toggleAnnouncementCommentHeart(announcementId, commentId, 
     throw new AppError('Comment not found.', 404);
   }
   const result = await announcementRepository.toggleCommentHeart(commentId, userId);
-  return { hasHearted: Boolean(result.hasHearted), heartCount: Number(result.heartCount ?? 0) };
+  return { hasHearted: Boolean(result.hasHearted), heartCount: Number(result.heartCount ?? 0), authorHasHearted: Boolean(result.authorHasHearted) };
 }
 
 export async function removeAnnouncementComment(announcementId, commentId, role, userId) {
@@ -159,6 +159,7 @@ function normalizeComment(row, user, reaction = {}) {
     parentCommentId: row.parent_comment_id ?? null,
     heartCount: Number(reaction.heart_count ?? 0),
     hasHearted: Boolean(reaction.has_hearted),
+    authorHasHearted: Boolean(reaction.author_has_hearted),
     userId: row.user_id,
     body: row.body,
     createdAt: row.created_at,
