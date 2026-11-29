@@ -57,7 +57,7 @@ function getQuizMeta(quiz) {
   };
 }
 
-function validateQuestion(question) {
+function validateQuestion(question, defaultDifficulty) {
   const errors = {};
   if ((question.text ?? "").trim().length < 5) errors.text = "Question must be at least 5 characters.";
   if ((question.text ?? "").trim().length > 300) errors.text = "Question cannot exceed 300 characters.";
@@ -67,7 +67,7 @@ function validateQuestion(question) {
   if (choices.filter((choice) => Boolean(choice?.isCorrect)).length !== 1) errors.correct = "Select exactly one correct answer.";
   const normalized = choices.map((choice) => (choice?.text ?? "").trim().toLowerCase());
   if (new Set(normalized).size !== normalized.length) errors.choices = "Answer choices must be unique.";
-  if (!question.difficulty) errors.difficulty = "Select a question difficulty.";
+  if (!question.difficulty && !defaultDifficulty) errors.difficulty = "Select a question difficulty or set a quiz default.";
   return errors;
 }
 
@@ -103,11 +103,11 @@ export default function QuizEditorPage() {
   const questionValidation = useMemo(() => {
     const map = {};
     for (const question of questions) {
-      const errors = validateQuestion(question);
+      const errors = validateQuestion(question, meta.difficulty);
       if (Object.keys(errors).length) map[question.id] = { errors: Object.values(errors), warnings: [] };
     }
     return map;
-  }, [questions]);
+  }, [questions, meta.difficulty]);
   const hasQuestionErrors = Object.keys(questionValidation).length > 0;
   const hasUnsavedQuestions = questions.some((question) => String(question.id).startsWith("draft-")) || dirtyQuestionIds.size > 0;
   const normalizeMetaForCompare = (value) => ({
@@ -229,7 +229,7 @@ export default function QuizEditorPage() {
 
   async function handleSaveQuestion() {
     if (!quiz?.id || !activeQuestion) return;
-    const errors = validateQuestion(activeQuestion);
+    const errors = validateQuestion(activeQuestion, meta.difficulty);
     setQuestionErrors(errors);
     if (Object.keys(errors).length) return;
 
