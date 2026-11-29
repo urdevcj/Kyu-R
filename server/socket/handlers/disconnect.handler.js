@@ -40,7 +40,7 @@ export async function disconnectHandler(socket, io) {
 
         if (isHost && current.status === 'waiting') {
           const userRoles = await roleRepository.findRoleNamesByUserId(socket.userId);
-          await roomService.closeRoom(roomCode, socket.userId, userRoles);
+          await roomService.closeRoom(roomCode, socket.userId, userRoles, socket.id);
 
           io.to(roomCode).emit('room:closed', {
             message: 'The host disconnected and the room has been closed.',
@@ -55,9 +55,11 @@ export async function disconnectHandler(socket, io) {
         }
 
         if (isHost && current.status === 'in_progress') {
-          const transfer = await roomService.transferRoomHost(roomCode, socket.userId);
+          const transfer = await roomService.transferRoomHost(roomCode, socket.userId, socket.id);
 
           if (!transfer.ok && transfer.reason === 'no_connected_players') {
+            const removal = await roomService.removeRoomPlayer(roomCode, socket.userId, socket.id);
+            if (!removal.ok) return;
             const userRoles = await roleRepository.findRoleNamesByUserId(socket.userId);
             await roomService.closeRoom(roomCode, socket.userId, userRoles);
             io.to(roomCode).emit('room:closed', {
@@ -77,7 +79,7 @@ export async function disconnectHandler(socket, io) {
           return;
         }
 
-        await roomService.removeRoomPlayer(roomCode, socket.userId);
+        await roomService.removeRoomPlayer(roomCode, socket.userId, socket.id);
 
         socket.to(roomCode).emit('room:player_removed', {
           userId: socket.userId,
