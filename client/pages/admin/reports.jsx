@@ -56,7 +56,7 @@ export default function AdminReportsPage() {
         description="Review and act on community-submitted reports."
       />
 
-      <div className="flex max-w-full gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter reports by status">
+      <div className="flex max-w-full flex-wrap gap-2 pb-1" role="group" aria-label="Filter reports by status">
         {["pending", "reviewed", "dismissed", "actioned"].map((status) => (
           <button
             key={status}

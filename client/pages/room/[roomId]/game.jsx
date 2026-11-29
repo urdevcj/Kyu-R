@@ -134,12 +134,12 @@ export default function GamePage() {
   return (
     <div className="relative min-h-[100dvh] bg-[var(--color-bg)] text-[var(--color-text)]">
       <header className="sticky top-0 z-20 border-b border-[var(--color-border)] bg-[var(--color-bg-subtle)]/95 px-4 py-3 backdrop-blur sm:px-6">
-        <div className="mx-auto flex w-full max-w-[90rem] items-center justify-between gap-3">
+        <div className="mx-auto flex w-full min-w-0 max-w-[90rem] flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[0.625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-text-subtle)] sm:text-xs">Live match</p>
             <p className="truncate text-sm font-bold text-[var(--color-text)] sm:text-base">Multiplayer quiz</p>
           </div>
-          <div className="flex shrink-0 items-center gap-3 sm:gap-6">
+          <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-6">
             <ScoreDisplay score={myScore} rank={myRank} totalPlayers={players.length} />
             <div className="h-9 w-px bg-[var(--color-border)]" aria-hidden="true" />
             <GameTimer

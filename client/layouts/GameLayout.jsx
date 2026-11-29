@@ -6,7 +6,7 @@ export default function GameLayout({ children }) {
   if (!isReady) return null;
 
   return (
-    <div className="game-screen w-full min-w-0 overflow-x-hidden bg-[var(--color-bg)]">
+    <div className="game-screen w-full min-w-0 bg-[var(--color-bg)]">
       {children}
     </div>
   );

@@ -75,9 +75,7 @@
 
   body {
     margin: 0;
-    min-width: 17.5rem;
     min-height: 100vh;
-    overflow-x: hidden;
     font-family: 'Inter', system-ui, sans-serif;
     background: var(--color-bg);
     color: var(--color-text);
@@ -285,12 +283,16 @@
     max-width: 100%;
   }
 
-  body {
-    overflow-x: clip;
-  }
-
   :where(button, input, textarea, select) {
     max-width: 100%;
+  }
+
+  :where(main, section, article, aside, form, header, footer, nav) {
+    min-width: 0;
+  }
+
+  :where(p, h1, h2, h3, h4, h5, h6, a, td, th) {
+    overflow-wrap: anywhere;
   }
 
   :where(pre, code) {
