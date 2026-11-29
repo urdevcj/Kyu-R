@@ -70,8 +70,8 @@ export default function WeakTopicsPanel({ topics = [], className }) {
                     value={accuracy}
                     max={100}
                     size="sm"
-                    color="error"
-                    aria-label={`${subject}: ${accuracy}% accuracy`}
+                    variant="error"
+                    ariaLabel={`${subject}: ${accuracy}% accuracy`}
                   />
                 </div>
 
