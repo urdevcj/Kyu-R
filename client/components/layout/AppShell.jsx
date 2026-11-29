@@ -192,12 +192,12 @@ export default function AppShell({ children }) {
       <div
         inert={isMobileSidebarOpen && !isDesktopNav ? "" : undefined}
         className={cn(
-        "kyu-app-content min-h-screen min-w-0 w-full transition-[margin,width] motion-reduce:transition-none",
-        isSidebarCollapsed
-          ? "md:ml-[4.75rem] md:w-[calc(100%-4.75rem)]"
-          : "md:ml-[var(--sidebar-width)] md:w-[calc(100%-var(--sidebar-width))]"
-      )}>
-
+          "kyu-app-content min-h-screen min-w-0 w-full transition-[margin,width] motion-reduce:transition-none",
+          isSidebarCollapsed
+            ? "md:ml-[4.75rem] md:w-[calc(100%-4.75rem)]"
+            : "md:ml-[var(--sidebar-width)] md:w-[calc(100%-var(--sidebar-width))]"
+        )}
+      >
         <TopBar
           menuButtonRef={menuButtonRef}
           onToggleSidebar={toggleSidebar}
