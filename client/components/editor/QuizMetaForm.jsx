@@ -8,7 +8,7 @@ function FieldLabel({ children, required = false }) {
     <span className="inline-flex flex-wrap items-center gap-1.5">
       <span>{children}</span>
       {required ? (
-        <span className="text-xs font-medium text-violet-600 dark:text-violet-400">
+        <span className="text-xs font-medium text-fuchsia-600 dark:text-fuchsia-400">
           <span aria-hidden="true">*</span>
           <span className="sr-only"> (required)</span>
         </span>
@@ -87,7 +87,7 @@ export default function QuizMetaForm({
         />
       </div>
 
-      <div className="border-t border-neutral-100 pt-4 dark:border-neutral-800">
+      <div className="rounded-2xl border border-neutral-200/80 bg-neutral-50/60 p-4 dark:border-neutral-800 dark:bg-neutral-900/40 sm:p-5">
         <div className="mb-4">
           <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">Classification</h3>
           <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
