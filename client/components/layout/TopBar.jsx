@@ -9,9 +9,9 @@ export default function TopBar() {
 
   return (
     <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]/95 backdrop-blur-xl safe-top">
-      <div className="mx-auto flex h-16 max-w-[1920px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[1920px] items-center justify-between gap-3 px-[clamp(1rem,2.5vw,2.5rem)]">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-          <Link href={ROUTES.DASHBOARD} className="shrink-0 font-display text-base font-extrabold tracking-tight text-[var(--color-text)] transition-colors hover:text-[var(--color-brand)] lg:hidden" aria-label="Kyu-R home">Kyu‑R</Link>
+          <Link href={ROUTES.DASHBOARD} className="shrink-0 font-display text-base font-extrabold tracking-tight text-[var(--color-text)] transition-colors hover:text-[var(--color-brand)] xl:hidden" aria-label="Kyu-R home">Kyu‑R</Link>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Link
