@@ -176,7 +176,8 @@ export async function recoverActiveGames(io) {
           const forfeiture = await roomService.forfeitRoomPlayer(
             roomCode,
             userId,
-            player.socketId ?? ''
+            player.socketId ?? '',
+            true
           );
           if (forfeiture.ok) {
             io.to(roomCode).emit('room:player_left', {
