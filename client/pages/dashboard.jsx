@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import Link from "next/link";
 import PageHeader from "../components/layout/PageHeader";
 import QuizGrid from "../components/quiz/QuizGrid";
-import { useAuthStore } from "../store";
 import { useModal } from "../hooks/useModal";
 import { useQuizLibrary } from "../hooks/useQuizLibrary";
 import { useScheduledAccess } from "../hooks/useScheduledAccess";
@@ -43,7 +42,6 @@ function QuickAction({ href, title, description, icon, tone = "brand" }) {
 }
 
 export default function DashboardPage() {
-  const { user, highestRole } = useAuthStore();
   const { openModal } = useModal();
   const { quizzes, loading, fetchQuizzes } = useQuizLibrary();
   const { allowed, checked } = useScheduledAccess();
@@ -52,9 +50,6 @@ export default function DashboardPage() {
     fetchQuizzes({ limit: 8, page: 1 });
   }, []);
 
-  const displayName = user?.displayName?.trim() || "Player";
-  const firstName = displayName.split(/\s+/)[0];
-  const initial = displayName.charAt(0).toUpperCase();
 
   return (
     <div className="mx-auto w-full max-w-[90rem] space-y-8 pb-2">
@@ -63,13 +58,9 @@ export default function DashboardPage() {
         <div className="pointer-events-none absolute -bottom-32 right-1/4 -z-10 h-64 w-64 rounded-full bg-[var(--md-sys-color-primary)]/[0.07] blur-3xl" />
         <div className="relative flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-primary-container)]">
-              <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_0_0.1875rem_rgba(110,231,183,0.15)]" />
-              Your learning space
-            </div>
             <p className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">Welcome back,</p>
             <h1 className="mt-1 break-words md3-headline-large">
-              {firstName}!
+              Ready to learn?
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
               Ready for another round? Jump into a live game, challenge yourself with a quiz, or explore what others have created.
@@ -95,13 +86,6 @@ export default function DashboardPage() {
                 Host a game
               </Link>
             </div>
-          </div>
-          <div className="hidden shrink-0 items-center gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 pr-5 md:flex">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--md-sys-color-primary-container)] text-lg font-semibold text-[var(--md-sys-color-on-primary-container)]">{initial}</span>
-            <span className="min-w-0">
-              <span className="block max-w-40 truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{displayName}</span>
-              <span className="mt-0.5 block text-xs capitalize text-[var(--md-sys-color-on-surface-variant)]">{highestRole || "Player"}</span>
-            </span>
           </div>
         </div>
       </section>
