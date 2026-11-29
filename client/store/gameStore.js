@@ -17,7 +17,7 @@ const useGameStore = create((set, get) => ({
 
   setPhase: (phase) => set({ phase }),
 
-  startQuestion: (question, questionIndex, totalQuestions, startTime, duration) =>
+  startQuestion: (question, questionIndex, totalQuestions, startTime, duration, submittedAnswer = null) =>
     set({
       phase: GAME_PHASE.QUESTION,
       currentQuestion: question,
@@ -25,6 +25,17 @@ const useGameStore = create((set, get) => ({
       totalQuestions,
       startTime,
       duration,
+      myAnswer: submittedAnswer,
+      myAnswerSubmitted: submittedAnswer != null,
+      questionResult: null,
+      answerFeedback: null,
+      waitingForOthers: false,
+    }),
+
+  clearCurrentQuestion: () =>
+    set({
+      phase: GAME_PHASE.STARTING,
+      currentQuestion: null,
       myAnswer: null,
       myAnswerSubmitted: false,
       questionResult: null,
