@@ -17,7 +17,7 @@ export default function PlayerList({
     <section
       aria-label="Room players"
       className={cn(
-        "flex min-w-0 flex-col gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5",
+        "flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.035)] sm:p-5",
         className
       )}
     >
@@ -26,7 +26,7 @@ export default function PlayerList({
           <h3 className="text-sm font-bold text-[var(--color-text)]">Player list</h3>
           <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">Live room participants</p>
         </div>
-        <span className="rounded-lg bg-[var(--color-brand-light)] px-2.5 py-1.5 text-xs font-bold tabular-nums text-[var(--color-brand)]">
+        <span className="rounded-lg bg-gradient-to-r from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 px-2.5 py-1.5 text-xs font-bold tabular-nums text-[var(--color-brand)]">
           {playerCount}{playerLimit != null ? ` / ${playerLimit}` : ""}
         </span>
       </div>
