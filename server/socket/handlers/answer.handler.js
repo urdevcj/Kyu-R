@@ -20,6 +20,7 @@ export function answerHandler(socket, io) {
       const answerResult = await gameService.submitAnswer(
         roomCode,
         socket.userId,
+        socket.id,
         questionId,
         choiceId,
         io
