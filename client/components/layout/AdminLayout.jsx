@@ -7,7 +7,8 @@ import { cn } from "../../utils/cn";
 
 const ADMIN_NAV = [
   { label: "Overview", href: ROUTES.ADMIN },
-  { label: "Announcements", href: ROUTES.ADMIN_ANNOUNCEMENTS },\n  { label: "Community feed", href: ROUTES.ANNOUNCEMENTS },
+  { label: "Announcements", href: ROUTES.ADMIN_ANNOUNCEMENTS },
+  { label: "Community feed", href: ROUTES.ANNOUNCEMENTS },
   { label: "Users", href: ROUTES.ADMIN_USERS },
   { label: "Subjects", href: ROUTES.ADMIN_SUBJECTS },
   { label: "Languages", href: ROUTES.ADMIN_LANGUAGES },
