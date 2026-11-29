@@ -28,13 +28,18 @@ export async function saveGameResults(roomCode, room) {
     const answerRows = [];
     for (const player of rankings) {
       const submittedAnswers = player.submittedAnswers ?? {};
-      for (const [questionId, choiceId] of Object.entries(submittedAnswers)) {
+      const playerQuestionIds = room.mode === 'normal'
+        ? (room.players[player.userId]?.questionIds ?? room.questionIds)
+        : room.questionIds;
+
+      for (const questionId of playerQuestionIds) {
+        const choiceId = submittedAnswers[questionId] ?? null;
         answerRows.push({
           session_id: sessionRecord.id,
           user_id: player.userId,
           question_id: questionId,
           selected_choice_id: choiceId,
-          is_correct: (player.correctQuestions ?? []).includes(questionId),
+          is_correct: choiceId != null && (player.correctQuestions ?? []).includes(questionId),
         });
       }
     }
@@ -42,6 +47,32 @@ export async function saveGameResults(roomCode, room) {
       const batch = answerRows.slice(offset, offset + 500);
       const { error } = await supabase
         .from('game_answers')
+        .upsert(batch, { onConflict: 'session_id,user_id,question_id' });
+      if (error) throw error;
+    }
+  });
+
+  await retryWrite(async () => {
+    const questionRows = [];
+    for (const player of rankings) {
+      const playerQuestionIds = room.mode === 'normal'
+        ? (room.players[player.userId]?.questionIds ?? room.questionIds)
+        : room.questionIds;
+
+      playerQuestionIds.forEach((questionId, index) => {
+        questionRows.push({
+          session_id: sessionRecord.id,
+          user_id: player.userId,
+          question_id: questionId,
+          position: index + 1,
+        });
+      });
+    }
+
+    for (let offset = 0; offset < questionRows.length; offset += 500) {
+      const batch = questionRows.slice(offset, offset + 500);
+      const { error } = await supabase
+        .from('game_session_player_questions')
         .upsert(batch, { onConflict: 'session_id,user_id,question_id' });
       if (error) throw error;
     }
