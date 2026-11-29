@@ -198,7 +198,24 @@ export default function Selection({
         <span className={cn("min-w-0 flex-1 truncate", isEmpty ? "text-[var(--md-sys-color-on-surface-variant)]" : "text-[var(--md-sys-color-on-surface)]")}>
           {loading ? "Loading options..." : selectedLabel}
         </span>
-        <span className="flex shrink-0 items-center gap-2 text-[var(--md-sys-color-on-surface-variant)]">
+        <span className="flex shrink-0 items-center gap-1 text-[var(--md-sys-color-on-surface-variant)]">
+          {clearable && !isEmpty && !disabled && (
+            <span
+              role="button"
+              tabIndex={0}
+              aria-label="Clear selection"
+              onClick={clearSelection}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  clearSelection(event);
+                }
+              }}
+              className="flex size-8 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+            >
+              <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="m6 6 8 8M14 6l-8 8" /></svg>
+            </span>
+          )}
           <ChevronIcon />
         </span>
       </button>
