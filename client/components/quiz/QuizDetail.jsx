@@ -9,6 +9,12 @@ import SaveQuizButton from "@/components/quiz/SaveQuizButton";
 import QuizOwnerActions from "@/components/quiz/QuizOwnerActions";
 import QuizStatusBadge from "@/components/quiz/QuizStatusBadge";
 
+const PlayIcon = () => (
+  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="h-4 w-4">
+    <path d="M5.75 4.75v10.5a.75.75 0 0 0 1.13.65l8.75-5.25a.75.75 0 0 0 0-1.3L6.88 4.1a.75.75 0 0 0-1.13.65Z" />
+  </svg>
+);
+
 export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) {
   const { user } = useAuthStore();
 
@@ -43,17 +49,20 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
   ];
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] shadow-sm">
-      <div aria-hidden="true" className="h-1.5 w-full bg-brand-gradient" />
-
-      <div className="p-4 sm:p-7 lg:p-9">
+    <article
+      className={cn(
+        "overflow-hidden rounded-[var(--surface-radius-lg)] border",
+        "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)]"
+      )}
+    >
+      <div className="p-4 sm:p-6 lg:p-8">
         <header className="flex flex-col gap-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 flex-1">
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-fuchsia-700 dark:text-fuchsia-300">
+              <p className="md3-label-small mb-2 uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">
                 Community quiz
               </p>
-              <h1 className="break-words text-2xl font-bold leading-tight tracking-tight text-[var(--color-text)] sm:text-3xl lg:text-4xl">
+              <h1 className="md3-headline-medium break-words text-[var(--md-sys-color-on-surface)] sm:text-3xl">
                 {title || "Untitled quiz"}
               </h1>
             </div>
@@ -87,29 +96,51 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
         </header>
 
         {description ? (
-          <section aria-label="Quiz description" className="mt-7 border-t border-[var(--color-border)] pt-6">
-            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-subtle)]">About this quiz</h2>
-            <p className="max-w-3xl whitespace-pre-wrap break-words text-sm leading-7 text-[var(--color-text-muted)] sm:text-base">
+          <section
+            aria-label="Quiz description"
+            className="mt-7 border-t border-[var(--md-sys-color-outline-variant)] pt-5 sm:mt-8 sm:pt-6"
+          >
+            <h2 className="md3-label-medium mb-2 text-[var(--md-sys-color-on-surface-variant)]">
+              About this quiz
+            </h2>
+            <p className="md3-body-large max-w-3xl whitespace-pre-wrap break-words text-[var(--md-sys-color-on-surface-variant)]">
               {description}
             </p>
           </section>
         ) : null}
 
-        <section aria-label="Quiz information" className="mt-7 grid grid-cols-2 gap-3 border-y border-[var(--color-border)] py-5 sm:grid-cols-4 sm:gap-4">
-          {stats.map((item) => (
-            <div key={item.label} className="min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-3 shadow-sm sm:px-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--color-text-subtle)] sm:text-[11px]">{item.label}</p>
-              <p className="mt-1 break-words text-sm font-semibold text-[var(--color-text)] sm:text-base">{item.value}</p>
+        <section
+          aria-label="Quiz information"
+          className="mt-7 grid grid-cols-2 gap-0 overflow-hidden rounded-[var(--surface-radius-md)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] sm:mt-8 sm:grid-cols-4"
+        >
+          {stats.map((item, index) => (
+            <div
+              key={item.label}
+              className={cn(
+                "min-w-0 px-3 py-3.5 sm:px-4 sm:py-4",
+                index % 2 === 1 && "border-l border-[var(--md-sys-color-outline-variant)] sm:border-l-0",
+                index >= 2 && "border-t border-[var(--md-sys-color-outline-variant)] sm:border-t-0",
+                index > 0 && "sm:border-l sm:border-[var(--md-sys-color-outline-variant)]"
+              )}
+            >
+              <p className="md3-label-small uppercase tracking-[0.06em] text-[var(--md-sys-color-on-surface-variant)]">
+                {item.label}
+              </p>
+              <p className="md3-title-medium mt-1 break-words text-[var(--md-sys-color-on-surface)]">
+                {item.value}
+              </p>
             </div>
           ))}
         </section>
 
-        <footer className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <footer className="mt-6 flex flex-col gap-5 border-t border-[var(--md-sys-color-outline-variant)] pt-5 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
           <div className="flex min-w-0 items-center gap-3">
             <Avatar src={owner?.avatarUrl} name={creatorName} size="md" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-[var(--color-text)]">{creatorName}</p>
-              <p className="truncate text-xs text-[var(--color-text-muted)]">
+              <p className="md3-title-small truncate text-[var(--md-sys-color-on-surface)]">
+                {creatorName}
+              </p>
+              <p className="md3-body-small truncate text-[var(--md-sys-color-on-surface-variant)]">
                 {owner?.username ? `@${owner.username}` : "Quiz creator"}
               </p>
             </div>
@@ -120,14 +151,14 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
               type="button"
               onClick={onPlay}
               className={cn(
-                "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-gradient px-7 py-3 text-sm font-semibold text-white shadow-sm transition",
-                "hover:brightness-[0.97] active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
-                "sm:w-auto"
+                "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--md-sys-shape-corner-medium)] px-6 py-3",
+                "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]",
+                "md3-label-large transition-[filter,box-shadow] duration-150 hover:brightness-95",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)]",
+                "active:brightness-90 sm:w-auto"
               )}
             >
-              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="h-4 w-4">
-                <path d="M5.75 4.75v10.5a.75.75 0 0 0 1.13.65l8.75-5.25a.75.75 0 0 0 0-1.3L6.88 4.1a.75.75 0 0 0-1.13.65Z" />
-              </svg>
+              <PlayIcon />
               Play this quiz
             </button>
           )}
