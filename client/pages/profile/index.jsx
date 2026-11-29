@@ -185,7 +185,7 @@ function ProfilePageContent() {
                 <button
                   type="button"
                   onClick={() => void selectTab(PROFILE_TABS.HISTORY)}
-                  className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] dark:text-blue-300 dark:hover:bg-blue-950/50"
+                  className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-[var(--color-brand)] transition-colors hover:bg-[var(--color-brand)]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]"
                 >
                   View all history
                   <span aria-hidden="true" className="ml-2">→</span>
