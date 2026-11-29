@@ -14,7 +14,7 @@ function LanguageRow({ language, onToggle, toggling }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] py-4 last:border-b-0">
       <div className="min-w-0">
-        <p className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-50">{language.name}</p>
+        <p className="truncate text-sm font-medium text-[var(--md-sys-color-on-surface)]">{language.name}</p>
         <p className="text-xs text-[var(--color-text-muted)]">ID: {language.id}</p>
       </div>
       <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
@@ -72,8 +72,8 @@ export default function LanguageManager({ languages = [], loading = false, onLan
     <section className={cn("flex flex-col gap-5 rounded-2xl border border-[var(--color-border)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Languages</h2>
-          <p className="text-xs text-neutral-500 dark:text-[var(--color-text-muted)]">Manage the languages quiz creators can assign to quizzes.</p>
+          <h2 className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Languages</h2>
+          <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Manage the languages quiz creators can assign to quizzes.</p>
         </div>
         <Button type="button" size="md" className="w-full sm:w-fit" onClick={() => setShowForm((value) => !value)}>
           {showForm ? "Cancel" : "Add language"}
