@@ -5,7 +5,7 @@ import Button from "@/components/ui/Button";
 import DateTimePicker from "@/components/ui/DateTimePicker";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import Switch from "@/components/ui/Switch";
-import Select from "@/components/ui/Select";
+import Selection from "@/components/ui/Selection";
 
 export default function ScheduledAccessPanel({ settings, onSettingsUpdated, className }) {
   const { addToast } = useToast();
@@ -59,7 +59,7 @@ export default function ScheduledAccessPanel({ settings, onSettingsUpdated, clas
       </p>
       <div className="rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] px-4 py-3"><Switch label="Enable scheduled access" description="Apply the configured access window to the selected scope." checked={enabled} onChange={(event) => setEnabled(event.target.checked)} disabled={loading} /></div>
       {enabled && <>
-        <Select label="Access scope" fullWidth value={scope} onChange={(event) => setScope(event.target.value)} disabled={loading} options={[{ value: "multiplayer", label: "Multiplayer only" }, { value: "platform_wide", label: "Entire platform" }]} />
+        <Selection label="Access scope" value={scope} onChange={setScope} disabled={loading} searchable={false} clearable={false} options={[{ value: "multiplayer", label: "Multiplayer only" }, { value: "platform_wide", label: "Entire platform" }]} />
         <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
           <DateTimePicker
             id="scheduled-access-start"
