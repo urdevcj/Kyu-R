@@ -29,14 +29,14 @@ export async function connectSocket() {
   const credentials = await getCredentials();
 
   if (
-    socket?.connected &&
+    socket &&
     socketUserId === credentials.userId &&
     socketDeviceId === credentials.deviceId
   ) {
     return socket;
   }
 
-  if (socket && (!socket.connected || socketUserId !== credentials.userId || socketDeviceId !== credentials.deviceId)) {
+  if (socket) {
     socket.disconnect();
     socket = null;
     socketUserId = null;
@@ -50,10 +50,6 @@ export async function connectSocket() {
   const generation = connectionGeneration;
   const attempt = (async () => {
     if (generation !== connectionGeneration) return null;
-    if (socket?.connected && socketUserId === credentials.userId && socketDeviceId === credentials.deviceId) {
-      return socket;
-    }
-
     const activeSocket = io(SOCKET_URL, {
       auth: {
         token: credentials.token,
