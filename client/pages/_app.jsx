@@ -7,6 +7,7 @@ import { useAdminSettings } from "../hooks/useAdminSettings";
 import { useAdminStore, useAuthStore, useUiStore } from "../store";
 import ToastContainer from "../components/ui/Toast";
 import GlobalLoadingOverlay from "../components/layout/GlobalLoadingOverlay";
+import ConfirmModal from "../components/modals/ConfirmModal";
 import MainLayout from "../layouts/MainLayout";
 import AuthLayout from "../layouts/AuthLayout";
 import GameLayout from "../layouts/GameLayout";
@@ -34,6 +35,7 @@ export default function App({ Component, pageProps }) {
   return <>
     <Layout><Component {...pageProps} /></Layout>
     <ToastContainer toasts={toasts} onDismiss={removeToast} />
+    <ConfirmModal />
     <GlobalLoadingOverlay />
   </>;
 }
