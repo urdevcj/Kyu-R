@@ -40,7 +40,7 @@ export default function QuestionEditor({
 
       <section aria-labelledby="question-prompt-heading" className="min-w-0 space-y-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">01 · QUESTION CONTENT</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-fuchsia-700 dark:text-fuchsia-300">01 · QUESTION CONTENT</p>
           <h3 id="question-prompt-heading" className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-50">Write the question</h3>
           <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">Keep the prompt clear and focused on one thing you want learners to answer.</p>
         </div>
@@ -60,7 +60,7 @@ export default function QuestionEditor({
         />
       </section>
 
-      <section aria-labelledby="question-settings-heading" className="min-w-0 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5 dark:border-neutral-800 dark:bg-neutral-950/40 sm:p-4">
+      <section aria-labelledby="question-settings-heading" className="min-w-0 rounded-2xl border border-neutral-200/80 bg-gradient-to-br from-neutral-50 to-white p-4 shadow-sm dark:border-neutral-800 dark:from-neutral-900 dark:to-neutral-950 sm:p-5">
         <div className="mb-3">
           <h3 id="question-settings-heading" className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Question settings</h3>
           <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">Choose a difficulty for this question, or inherit the quiz-wide setting.</p>
