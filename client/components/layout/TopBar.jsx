@@ -24,7 +24,6 @@ const PAGE_CONTEXT = [
 
 export default function TopBar({
   onToggleSidebar,
-  isSidebarCollapsed = false,
   isMobileSidebarOpen = false,
 }) {
   const router = useRouter();
