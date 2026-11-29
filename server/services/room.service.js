@@ -574,7 +574,7 @@ export async function closeRoom(roomCode, hostId, hostRoles, expectedSocketId = 
       'rooms:count:student',
       'rooms:count:teacher',
     ],
-    [hostId, roomCode, fallbackRole, null, expectedSocketId]
+    [hostId, roomCode, fallbackRole, '', expectedSocketId]
   );
 
   const parsed = typeof result === 'string' ? JSON.parse(result) : result;
