@@ -6,7 +6,6 @@ import QuestionList from "../../components/editor/QuestionList";
 import QuestionEditor from "../../components/editor/QuestionEditor";
 import EditorToolbar from "../../components/editor/EditorToolbar";
 import PublishControls from "../../components/editor/PublishControls";
-import DraftSaveIndicator from "../../components/editor/DraftSaveIndicator";
 import Spinner from "../../components/ui/Spinner";
 import Button from "../../components/ui/Button";
 import { getQuizById, createQuiz, updateQuiz, publishQuiz, unpublishQuiz } from "../../services/quiz.service";
@@ -119,6 +118,15 @@ export default function QuizEditorPage() {
   });
   const hasUnsavedMeta = Boolean(quiz) && JSON.stringify(normalizeMetaForCompare(meta)) !== JSON.stringify(normalizeMetaForCompare(getQuizMeta(quiz)));
   const hasUnsavedChanges = hasUnsavedMeta || hasUnsavedQuestions;
+  const metaReady = Boolean(quiz?.id) && !hasUnsavedMeta && Object.keys(validateMeta(meta)).length === 0;
+  const publishBlockers = [];
+  if (!quiz?.id) publishBlockers.push("Create the quiz details first.");
+  else if (!metaReady) publishBlockers.push("Save all required quiz details first.");
+  if (questions.length === 0) publishBlockers.push("Add at least one question.");
+  if (hasQuestionErrors) publishBlockers.push("Fix the validation issues in your questions.");
+  if (hasUnsavedChanges) publishBlockers.push("Save all unsaved changes.");
+  const publishDisabledReason = publishBlockers[0] ?? "";
+  const canPublish = publishBlockers.length === 0;
 
   const loadPage = useCallback(async () => {
     if (!quizId) return;
@@ -165,6 +173,7 @@ export default function QuizEditorPage() {
     setQuestions((current) => current.map((item, i) => i === index ? updated : item));
     setDirtyQuestionIds((current) => new Set(current).add(updated.id));
     setQuestionErrors({});
+    setSaveState("idle");
   }
 
   function validateMeta(values) {
@@ -228,6 +237,7 @@ export default function QuizEditorPage() {
     const question = makeEmptyQuestion(meta.difficulty, questions.length + 1);
     setQuestions((current) => [...current, question]);
     setSelectedIndex(questions.length);
+    setSaveState("idle");
   }
 
   async function handleSaveQuestion() {
@@ -237,6 +247,7 @@ export default function QuizEditorPage() {
     if (Object.keys(errors).length) return;
 
     setSavingQuestion(true);
+    setSaveState("saving");
     try {
       const payload = {
         text: activeQuestion.text.trim(),
@@ -266,8 +277,10 @@ export default function QuizEditorPage() {
         return next;
       });
       setQuestionErrors({});
+      setSaveState("saved");
       toast.success("Question saved.");
     } catch (error) {
+      setSaveState("error");
       toast.error(getErrorMessage(error, "Could not save question."));
     } finally {
       setSavingQuestion(false);
@@ -358,8 +371,8 @@ export default function QuizEditorPage() {
   }
 
   async function handlePublish() {
-    if (!quiz?.id || hasQuestionErrors || hasUnsavedChanges) {
-      toast.error("Save quiz details and all valid questions before publishing.");
+    if (!canPublish) {
+      toast.error(publishDisabledReason || "Complete the publishing requirements first.");
       return;
     }
     setPublishLoading(true);
@@ -428,7 +441,8 @@ export default function QuizEditorPage() {
         <EditorToolbar
           status={status}
           saveState={saveState}
-          hasErrors={hasQuestionErrors || !quiz || hasUnsavedChanges}
+          hasErrors={!canPublish}
+          publishDisabledReason={publishDisabledReason}
           onPreview={() => quiz?.id && router.push(`/library/${quiz.id}`)}
           onPublish={handlePublish}
           onUnpublish={handleUnpublish}
@@ -443,7 +457,6 @@ export default function QuizEditorPage() {
                   <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400">SETUP</p>
                   <h2 className="mt-1 text-base font-semibold text-neutral-900 dark:text-neutral-50">Quiz details</h2>
                 </div>
-                <DraftSaveIndicator state={saveState} />
               </div>
               <QuizMetaForm
                 values={meta}
@@ -477,6 +490,8 @@ export default function QuizEditorPage() {
             {quiz?.id && (
               <PublishControls
                 status={status}
+                metaReady={metaReady}
+                metaReady={metaReady}
                 hasErrors={hasQuestionErrors}
                 hasUnsavedChanges={hasUnsavedChanges}
                 errorCount={Object.keys(questionValidation).length}
