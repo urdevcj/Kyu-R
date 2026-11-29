@@ -84,18 +84,18 @@ const Select = forwardRef(function Select(
           }
           className={cn(
             // Base — full width to fill the wrapper div
-            "w-full appearance-none rounded-xl border border-neutral-200 bg-white font-normal outline-none shadow-sm shadow-neutral-900/[0.02]",
+            "w-full appearance-none rounded-[var(--md-sys-shape-corner-extra-small)] border border-[var(--md-sys-color-outline)] bg-transparent font-normal outline-none text-[var(--md-sys-color-on-surface)]",
             // Extra right padding so text never slides under the chevron
             "pr-9",
-            "transition-colors duration-150",
+            "transition-[border-color,box-shadow] duration-[var(--md-sys-motion-duration-short3)] ease-[var(--md-sys-motion-easing-standard)]",
             // Dark base
-            "dark:bg-neutral-900",
+            "",
             // Size
             sizeStyles[size],
             // Placeholder color when nothing is selected
             isUnselected
-              ? "text-neutral-400 dark:text-neutral-600"
-              : "text-neutral-900 dark:text-neutral-100",
+              ? "text-[var(--md-sys-color-on-surface-variant)]"
+              : "text-[var(--md-sys-color-on-surface)]",
             // Default border + hover
             !hasError && [
               "border-neutral-200 dark:border-neutral-700",
