@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useLayoutEffect, useRef, useState } from "react";
 import { useRoleGuard } from "../../hooks/useRoleGuard";
 import { ROUTES } from "../../utils/constants";
 import { cn } from "../../utils/cn";
@@ -19,9 +18,6 @@ const ADMIN_NAV = [
 
 export default function AdminLayout({ children }) {
   const router = useRouter();
-  const navRef = useRef(null);
-  const activeTabRef = useRef(null);
-  const [indicator, setIndicator] = useState({ x: 0, width: 0, visible: false });
   const { isReady } = useRoleGuard("admin");
 
   const isActive = (href) =>
@@ -29,67 +25,34 @@ export default function AdminLayout({ children }) {
       ? router.pathname === href
       : router.pathname === href || router.pathname.startsWith(href + "/");
 
-  useLayoutEffect(() => {
-    const nav = navRef.current;
-    const activeTab = activeTabRef.current;
-    if (!nav || !activeTab) return undefined;
-
-    let frame = 0;
-    const updateIndicator = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const navRect = nav.getBoundingClientRect();
-        const tabRect = activeTab.getBoundingClientRect();
-        setIndicator({
-          x: tabRect.left - navRect.left + nav.scrollLeft,
-          width: tabRect.width,
-          visible: true,
-        });
-      });
-    };
-
-    updateIndicator();
-    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateIndicator) : null;
-    observer?.observe(nav);
-    window.addEventListener("resize", updateIndicator);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer?.disconnect();
-      window.removeEventListener("resize", updateIndicator);
-    };
-  }, [router.asPath]);
-
   if (!isReady) return null;
 
   return (
-    <section className="min-w-0 space-y-5 sm:space-y-7">
-      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-2 shadow-[var(--shadow-card)]">
+    <section className="mx-auto min-w-0 w-full max-w-screen-2xl space-y-6 sm:space-y-8">
+      <div className="border-b border-[var(--color-border)]">
         <nav
-          ref={navRef}
-          className="relative flex min-w-0 gap-1 overflow-x-auto scrollbar-hide"
+          className="-mb-px flex min-w-0 gap-1 overflow-x-auto overscroll-x-contain scrollbar-hide"
           aria-label="Admin navigation"
         >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 rounded-xl bg-gradient-to-r from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 ring-1 ring-inset ring-fuchsia-500/10 transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] dark:from-pink-400/15 dark:via-fuchsia-400/15 dark:to-violet-400/15"
-            style={{ transform: `translateX(${indicator.x}px)`, width: indicator.width, opacity: indicator.visible ? 1 : 0 }}
-          />
-          {ADMIN_NAV.map(({ label, href }) => (
-            <Link
-              key={href}
-              href={href}
-              ref={isActive(href) ? activeTabRef : undefined}
-              aria-current={isActive(href) ? "page" : undefined}
-              className={cn(
-                "relative z-[1] min-h-10 shrink-0 rounded-xl px-3 sm:px-4 inline-flex items-center justify-center text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors duration-300",
-                isActive(href)
-                  ? "text-fuchsia-700 dark:text-fuchsia-300"
-                  : "text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
-              )}
-            >
-              {label}
-            </Link>
-          ))}
+          {ADMIN_NAV.map(({ label, href }) => {
+            const active = isActive(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative inline-flex min-h-12 shrink-0 items-center justify-center whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors sm:px-4",
+                  "focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring-color)]",
+                  active
+                    ? "border-[var(--color-brand)] text-[var(--color-brand)]"
+                    : "border-transparent text-[var(--color-text-muted)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-text)]"
+                )}
+              >
+                {label}
+              </Link>
+            );
+          })}
         </nav>
       </div>
       <div className="min-w-0">{children}</div>
