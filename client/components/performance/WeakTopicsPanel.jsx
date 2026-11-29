@@ -15,7 +15,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
 
   return (
     <section
-      aria-labelledby="weak-subjects-heading"
+      aria-labelledby="weak-topics-heading"
       className={cn(
         "flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--color-border)]",
         "bg-[var(--color-bg-subtle)] p-4 shadow-sm sm:p-5",
