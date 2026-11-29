@@ -2,6 +2,7 @@ import express          from 'express';
 import cors             from 'cors';
 import helmet           from 'helmet';
 import { generalLimiter } from '../middleware/rateLimiter.js';
+import { identifyRateLimitUser } from '../middleware/authenticate.js';
 import { errorHandler }   from '../middleware/errorHandler.js';
 import authRoutes        from '../routes/auth.routes.js';
 import userRoutes        from '../routes/user.routes.js';
@@ -17,6 +18,9 @@ import reportRoutes      from '../routes/report.routes.js';
 import announcementRoutes from '../routes/announcement.routes.js';
 
 const app = express();
+
+// Render terminates the public connection at one trusted reverse-proxy hop.
+app.set('trust proxy', 1);
 
 const allowedOrigins = [
   process.env.CLIENT_URL,
@@ -48,6 +52,7 @@ app.use(cors({
   optionsSuccessStatus: 204,
 }));
 app.use(express.json());
+app.use(identifyRateLimitUser);
 app.use(generalLimiter);
 
 app.use('/api/auth',        authRoutes);
