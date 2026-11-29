@@ -293,9 +293,11 @@ export default function QuizEditorPage() {
 
     const isPersisted = !String(target.id).startsWith("draft-");
     if (isPersisted) {
+      setSaveState("saving");
       try {
         await deleteQuestion(quiz.id, target.id);
       } catch (error) {
+        setSaveState("error");
         toast.error(getErrorMessage(error, "Could not delete question."));
         return;
       }
@@ -329,12 +331,14 @@ export default function QuizEditorPage() {
             setQuestions(refreshed);
             setSelectedIndex(refreshed.length ? Math.min(index, refreshed.length - 1) : -1);
           } catch {}
+          setSaveState("error");
           toast.error(getErrorMessage(error, "Question deleted, but the remaining order could not be saved. Reload to verify it."));
           return;
         }
       }
     }
 
+    if (isPersisted) setSaveState("saved");
     toast.success("Question removed.");
   }
 
@@ -360,12 +364,15 @@ export default function QuizEditorPage() {
 
     setQuestions(positioned);
     setSelectedIndex(nextSelectedIndex);
+    setSaveState("saving");
 
     try {
       await reorderQuestions(quiz.id, positioned.map((item) => item.id));
+      setSaveState("saved");
     } catch (error) {
       setQuestions(previousQuestions);
       setSelectedIndex(previousSelectedIndex);
+      setSaveState("error");
       toast.error(getErrorMessage(error, "Could not save the new question order."));
     }
   }
