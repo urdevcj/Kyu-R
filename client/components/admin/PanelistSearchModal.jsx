@@ -37,14 +37,14 @@ function UserResult({ user, isAlreadyPanelist, onAdd, adding }) {
   const isAdding = adding === user.id;
 
   return (
-    <div className="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--color-bg-muted)]">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--md-sys-color-surface-container)]">
       <Avatar
         src={user.avatarUrl}
         name={user.displayName ?? "Unknown"}
         size="sm"
       />
 
-      <div className="flex flex-1 flex-col gap-0.5 min-w-0">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-50">
           {user.displayName ?? "Unknown"}
         </span>
