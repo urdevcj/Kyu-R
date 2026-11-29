@@ -127,7 +127,7 @@ export default function AppShell({ children }) {
     };
   }, [isMobileSidebarOpen, isDesktopNav, closeMobileSidebar]);
 
-  if (!initialized || loading) return <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)]"><div role="status" aria-label="Loading" className="h-9 w-9 animate-spin rounded-full border-[3px] border-pink-500 border-r-fuchsia-500 border-b-violet-500 border-t-transparent" /></div>;
+  if (!initialized || loading) return <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)]"><div role="status" aria-label="Loading" className="h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--color-brand-light)] border-t-[var(--color-brand)]" /></div>;
   if (isGameRoute) return <>{children}</>;
 
   return (
@@ -140,7 +140,7 @@ export default function AppShell({ children }) {
           aria-atomic="true"
           aria-label="Loading page"
         >
-          <span className="block h-full w-full animate-pulse bg-brand-gradient" />
+          <span className="block h-full w-full animate-pulse bg-[var(--color-brand)]" />
         </div>
       )}
 
