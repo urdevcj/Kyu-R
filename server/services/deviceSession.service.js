@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import supabase from '../config/supabase.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { isDeviceConnected, requestDeviceTakeover } from '../socket/index.js';
+import { isDeviceSessionActive } from '../repositories/deviceSession.repository.js';
 
 const REQUEST_TTL_MS = 60_000;
 
@@ -48,6 +49,7 @@ export async function requestDeviceSession(userId, deviceId) {
   }
 
   const delivered = await requestDeviceTakeover(userId, activeDeviceId, {
+    type: 'session:takeover-request',
     requestId,
     expiresAt,
   });
@@ -120,11 +122,4 @@ export async function releaseDeviceSession(userId, deviceId) {
   if (error) throw error;
 }
 
-export async function isDeviceSessionActive(userId, deviceId) {
-  const { data, error } = await supabase.rpc('is_device_session_active', {
-    p_user_id: userId,
-    p_device_id: deviceId,
-  });
-  if (error) throw error;
-  return data === true;
-}
+export { isDeviceSessionActive };
