@@ -137,7 +137,7 @@ export default function AppShell({ children }) {
     };
   }, [isMobileSidebarOpen, isDesktopNav, closeMobileSidebar]);
 
-  if (!initialized || loading) return <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)]"><div role="status" aria-label="Loading" className="h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--color-brand-light)] border-t-[var(--color-brand)]" /></div>;
+  if (!initialized || loading) return <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)]"><div role="status" aria-label="Loading" className="h-9 w-9 animate-spin rounded-full border-[0.1875rem] border-[var(--color-brand-light)] border-t-[var(--color-brand)]" /></div>;
   if (isGameRoute) return <>{children}</>;
 
   return (
