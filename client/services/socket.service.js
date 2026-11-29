@@ -1,6 +1,6 @@
 import { io } from "socket.io-client";
 import { auth } from "../config/firebase";
-import { getDeviceId } from "./deviceSession.service";
+import { getDeviceId } from "./deviceIdentity.service";
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
 
