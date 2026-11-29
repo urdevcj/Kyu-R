@@ -25,6 +25,12 @@ export function reconnectHandler(socket, io) {
         });
       }
 
+      if (player.isForfeited) {
+        return socket.emit('room:error', {
+          message: 'You forfeited this game and can no longer reconnect to it.',
+        });
+      }
+
       if (room.status === 'completed' || room.status === 'finishing') {
         return socket.emit('room:error', { message: 'This session has already ended.' });
       }
