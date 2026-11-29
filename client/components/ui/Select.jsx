@@ -63,7 +63,7 @@ const Select = forwardRef(function Select(
         <label
           htmlFor={id}
           className={cn(
-            "font-medium text-neutral-700 dark:text-neutral-300",
+            "font-medium text-[var(--md-sys-color-on-surface-variant)]",
             labelSizeStyles[size],
             disabled && "opacity-50 cursor-not-allowed"
           )}
@@ -98,24 +98,24 @@ const Select = forwardRef(function Select(
               : "text-[var(--md-sys-color-on-surface)]",
             // Default border + hover
             !hasError && [
-              "border-neutral-200 dark:border-neutral-700",
-              "hover:border-neutral-300 dark:hover:border-neutral-600",
+              "border-[var(--md-sys-color-outline)]",
+              "hover:border-[var(--md-sys-color-on-surface)]",
             ],
             // Focus
             !hasError && [
-              "focus:border-brand focus:ring-2 focus:ring-fuchsia-500/15",
-              "dark:focus:border-brand dark:focus:ring-fuchsia-400/20",
+              "focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]",
+              ""
             ],
             // Error
             hasError && [
-              "border-red-500 dark:border-red-500",
-              "focus:border-red-500 focus:ring-2 focus:ring-red-500/20",
+              "border-[var(--md-sys-color-error)]",
+              "focus:border-[var(--md-sys-color-error)] focus:ring-1 focus:ring-[var(--md-sys-color-error)]",
             ],
             // Disabled
             disabled && [
               "cursor-not-allowed opacity-50",
-              "bg-neutral-50 dark:bg-neutral-800",
-              "border-neutral-200 dark:border-neutral-700",
+              "bg-[var(--md-sys-color-surface-container)]",
+              "border-[var(--md-sys-color-outline)]",
             ],
             className
           )}
@@ -148,8 +148,8 @@ const Select = forwardRef(function Select(
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute right-3 flex items-center",
-            "text-neutral-400 dark:text-neutral-500",
-            hasError && "text-red-400 dark:text-red-500",
+            "text-[var(--md-sys-color-on-surface-variant)]",
+            hasError && "text-[var(--md-sys-color-error)]",
             disabled && "opacity-50"
           )}
         >
@@ -161,14 +161,14 @@ const Select = forwardRef(function Select(
         <p
           id={errorId}
           role="alert"
-          className="text-xs text-red-600 dark:text-red-400"
+          className="text-xs text-[var(--md-sys-color-error)]"
         >
           {error}
         </p>
       ) : hint ? (
         <p
           id={hintId}
-          className="text-xs text-neutral-500 dark:text-neutral-500"
+          className="text-xs text-[var(--md-sys-color-on-surface-variant)]"
         >
           {hint}
         </p>
