@@ -48,7 +48,13 @@ export async function ensureUserProfile(firebaseUser) {
   if (!uid) throw new AppError('Authenticated user ID is missing.', 401);
 
   let user = await userRepository.findUserById(uid);
-  if (user) return user;
+  if (user) {
+    const existingRoles = await roleRepository.findRoleNamesByUserId(uid);
+    if (existingRoles.length === 0) {
+      await roleRepository.assignRole(uid, Roles.STUDENT, null);
+    }
+    return user;
+  }
 
   const email = String(firebaseUser.email ?? '').trim().toLowerCase();
   if (!email) {
