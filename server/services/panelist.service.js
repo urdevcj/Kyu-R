@@ -34,7 +34,7 @@ export async function assignPanelist(targetUserId, grantedBy) {
   }
 }
 
-export async function revokePanelist(targetUserId) {
+export async function revokePanelist(targetUserId, grantedBy) {
   const currentRoles = await roleRepository.findRoleNamesByUserId(targetUserId);
 
   if (!currentRoles.includes('Panelist')) {
