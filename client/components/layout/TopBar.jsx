@@ -25,6 +25,8 @@ const PAGE_CONTEXT = [
 export default function TopBar({
   onToggleSidebar,
   isMobileSidebarOpen = false,
+  isDesktopNav = false,
+  isSidebarCollapsed = true,
   menuButtonRef,
 }) {
   const router = useRouter();
@@ -43,10 +45,14 @@ export default function TopBar({
           ref={menuButtonRef}
           type="button"
           onClick={onToggleSidebar}
-          aria-label="Toggle navigation"
+          aria-label={isDesktopNav
+            ? (isSidebarCollapsed ? "Expand navigation" : "Collapse navigation")
+            : (isMobileSidebarOpen ? "Close navigation" : "Open navigation")}
           aria-controls="kyu-r-sidebar"
-          aria-expanded={isMobileSidebarOpen}
-          title="Toggle navigation"
+          aria-expanded={isDesktopNav ? !isSidebarCollapsed : isMobileSidebarOpen}
+          title={isDesktopNav
+            ? (isSidebarCollapsed ? "Expand navigation" : "Collapse navigation")
+            : (isMobileSidebarOpen ? "Close navigation" : "Open navigation")}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] shadow-sm transition-[transform,background-color,color,border-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--color-brand)]/35 hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2"
         >
           {isMobileSidebarOpen ? <CloseIcon /> : <MenuIcon />}
