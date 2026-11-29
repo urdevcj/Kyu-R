@@ -41,32 +41,49 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="w-full max-w-md space-y-7">
-      <div className="space-y-1">
+    <div className="w-full space-y-6 sm:space-y-7">
+      <header className="space-y-2">
+        <p className="text-sm font-semibold text-[var(--md-sys-color-primary)]">
+          Account recovery
+        </p>
         <h1 className="md3-headline-medium text-[var(--md-sys-color-on-surface)]">
-          Forgot your password?
+          Reset your password
         </h1>
         <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
-          Enter the email address associated with your Kyu-R account. We'll send you a link to reset your password.
+          Enter the email address linked to your Kyu-R account. We'll send instructions if it matches an account.
         </p>
-      </div>
+      </header>
 
       {formError && <ErrorMessage variant="banner" message={formError} />}
 
       {sent ? (
-        <div role="status" aria-live="polite" className="space-y-4">
-          <div className="rounded-[var(--md-sys-shape-corner-large)] border border-[#b8dfc2] bg-[#e8f5eb] px-4 py-4 text-sm text-[#14532d] dark:border-[#285c3c] dark:bg-[#123522] dark:text-[#a7e0b8]">
-            <p className="font-semibold">Check your inbox</p>
-            <p className="mt-1">
-              If an account exists for {email.trim()}, you'll receive an email with instructions to reset your password. Check your spam folder too.
+        <section
+          role="status"
+          aria-live="polite"
+          className="space-y-4 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-secondary-container)] p-4 text-[var(--md-sys-color-on-secondary-container)]"
+        >
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold">Check your inbox</h2>
+            <p className="text-sm leading-6">
+              If an account exists for <strong>{email.trim()}</strong>, you'll receive an email with instructions to reset your password. Check your spam folder too.
             </p>
           </div>
-          <Button type="button" variant="primary" size="md" fullWidth onClick={() => { setSent(false); setEmailError(""); }}>
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            fullWidth
+            onClick={() => {
+              setSent(false);
+              setEmailError("");
+              setFormError("");
+            }}
+          >
             Try another email
           </Button>
-        </div>
+        </section>
       ) : (
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
           <Input
             id="recovery-email"
             label="Email"
@@ -74,21 +91,34 @@ export default function ForgotPasswordPage() {
             autoComplete="email"
             inputMode="email"
             value={email}
-            onChange={(event) => { setEmail(event.target.value); setEmailError(""); }}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setEmailError("");
+            }}
             error={emailError}
             disabled={loading}
             fullWidth
           />
-          <Button type="submit" variant="primary" size="md" fullWidth loading={loading} disabled={loading}>
+          <Button
+            type="submit"
+            variant="primary"
+            size="md"
+            fullWidth
+            loading={loading}
+            disabled={loading}
+          >
             Send reset link
           </Button>
         </form>
       )}
 
-      <p className="text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">
-        Remembered your password?{" "}
-        <Link href={ROUTES.LOGIN} className="font-medium text-[var(--md-sys-color-primary)] transition-colors hover:underline focus-visible:outline-none focus-visible:underline">
-          Back to log in
+      <p className="text-center text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+        Remember your password?{" "}
+        <Link
+          href={ROUTES.LOGIN}
+          className="font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:underline focus-visible:outline-none focus-visible:underline"
+        >
+          Back to sign in
         </Link>
       </p>
     </div>
