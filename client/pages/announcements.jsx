@@ -123,6 +123,9 @@ export default function AnnouncementsPage() {
   const [commentSubmitting, setCommentSubmitting] = useState({});
   const [heartPending, setHeartPending] = useState({});
   const heartLocks = useRef(new Set());
+  const commentLoadLocks = useRef(new Set());
+  const commentSubmitLocks = useRef(new Set());
+  const commentHeartLocks = useRef(new Set());
   const { toast } = useUiStore();
 
   const loadAnnouncements = useCallback(async () => {
@@ -186,8 +189,9 @@ export default function AnnouncementsPage() {
     }
 
     setExpandedComments(announcementId);
-    if (loadedComments[announcementId] || commentLoading[announcementId]) return;
+    if (loadedComments[announcementId] || commentLoadLocks.current.has(announcementId)) return;
 
+    commentLoadLocks.current.add(announcementId);
     setCommentLoading((current) => ({ ...current, [announcementId]: true }));
     try {
       const comments = await getAnnouncementComments(announcementId);
@@ -202,6 +206,7 @@ export default function AnnouncementsPage() {
     } catch (requestError) {
       toast.error(requestError?.message || 'Could not load comments.');
     } finally {
+      commentLoadLocks.current.delete(announcementId);
       setCommentLoading((current) => ({ ...current, [announcementId]: false }));
     }
   };
@@ -209,10 +214,12 @@ export default function AnnouncementsPage() {
   const submitComment = async (event, announcementId, parentCommentId = null) => {
     event.preventDefault();
     const draftKey = parentCommentId || announcementId;
+    const lockKey = parentCommentId ? `reply:${parentCommentId}` : `comment:${announcementId}`;
     const body = (parentCommentId ? replyDrafts[draftKey] ?? '' : commentDrafts[announcementId] ?? '').trim();
     const submitting = parentCommentId ? replySubmitting[draftKey] : commentSubmitting[announcementId];
-    if (!body || submitting) return;
+    if (!body || submitting || commentSubmitLocks.current.has(lockKey)) return;
 
+    commentSubmitLocks.current.add(lockKey);
     if (parentCommentId) {
       setReplySubmitting((current) => ({ ...current, [draftKey]: true }));
     } else {
@@ -220,6 +227,9 @@ export default function AnnouncementsPage() {
     }
     try {
       const comment = await addAnnouncementComment(announcementId, body, parentCommentId);
+      if (!comment?.id || comment.announcementId !== announcementId || (comment.parentCommentId ?? null) !== parentCommentId) {
+        throw new Error('The server returned an invalid comment. Please refresh and try again.');
+      }
       setCommentsByAnnouncement((current) => ({
         ...current,
         [announcementId]: [...(current[announcementId] ?? []), comment],
@@ -238,6 +248,7 @@ export default function AnnouncementsPage() {
     } catch (requestError) {
       toast.error(requestError?.message || (parentCommentId ? 'Could not post your reply.' : 'Could not post your comment.'));
     } finally {
+      commentSubmitLocks.current.delete(lockKey);
       if (parentCommentId) {
         setReplySubmitting((current) => ({ ...current, [draftKey]: false }));
       } else {
@@ -247,7 +258,8 @@ export default function AnnouncementsPage() {
   };
 
   const handleCommentHeart = async (announcementId, comment) => {
-    if (commentHeartPending[comment.id]) return;
+    if (commentHeartLocks.current.has(comment.id)) return;
+    commentHeartLocks.current.add(comment.id);
     setCommentHeartPending((current) => ({ ...current, [comment.id]: true }));
     const previousLiked = Boolean(comment.hasHearted);
     const previousCount = Number(comment.heartCount ?? 0);
@@ -274,6 +286,7 @@ export default function AnnouncementsPage() {
       }));
       toast.error(requestError?.message || 'Could not update the comment reaction.');
     } finally {
+      commentHeartLocks.current.delete(comment.id);
       setCommentHeartPending((current) => ({ ...current, [comment.id]: false }));
     }
   };
