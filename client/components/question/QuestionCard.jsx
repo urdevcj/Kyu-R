@@ -56,6 +56,7 @@ export default function QuestionCard({
   index,
   variant = "default",
   onClick,
+  selected = false,
   actions,
   className,
 }) {
@@ -75,6 +76,8 @@ export default function QuestionCard({
   return (
     <Wrapper
       role={isInteractive ? "button" : undefined}
+      aria-pressed={isInteractive ? Boolean(selected) : undefined}
+      aria-label={isInteractive && index !== undefined ? `Select question ${index + 1}${text ? `: ${text}` : ""}` : undefined}
       tabIndex={isInteractive ? 0 : undefined}
       onClick={isInteractive ? onClick : undefined}
       onKeyDown={isInteractive ? (event) => {
