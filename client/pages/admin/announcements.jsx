@@ -195,7 +195,7 @@ export default function AdminAnnouncementsPage() {
             <Input id="announcement-title" label="Title" required minLength={3} maxLength={120} value={form.title} onChange={(event) => setField('title', event.target.value)} placeholder="e.g. Scheduled maintenance this weekend" fullWidth />
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="min-w-0 md:col-span-2 xl:col-span-4">
             <span className="mb-2 block text-sm font-medium text-[var(--md-sys-color-on-surface)]">Message</span>
             <AnnouncementRichTextEditor value={form.body} onChange={(value) => setField('body', value)} />
           </div>
