@@ -5,37 +5,43 @@ import * as gameService from '../../services/game.service.js';
 import { submitAnswerSchema } from '../../validators/answer.schema.js';
 import { isExpired } from '../../utils/timer.js';
 
+function rejectAnswer(socket, data, message, retryable = false) {
+  socket.emit('game:answer_rejected', {
+    questionId: typeof data?.questionId === 'string' ? data.questionId : null,
+    message,
+    retryable,
+  });
+}
+
 export function normalModeHandler(socket, io) {
   socket.on('normal:submit_answer', async (data) => {
     try {
       const roomCode = socket.roomCode;
-      if (!roomCode) return;
+      if (!roomCode) return rejectAnswer(socket, data, 'You are no longer connected to this room.');
 
       const validation = submitAnswerSchema.safeParse(data);
       if (!validation.success) {
-        return socket.emit('room:error', {
-          message: validation.error.issues[0]?.message ?? 'Invalid answer submission.',
-        });
+        return rejectAnswer(socket, data, validation.error.issues[0]?.message ?? 'Invalid answer submission.', true);
       }
 
       const { questionId, choiceId } = validation.data;
       const room = await roomService.getRoomState(roomCode);
 
       if (room.mode !== 'normal' || room.status !== 'in_progress') {
-        return socket.emit('room:error', { message: 'No active Normal Mode game in this room.' });
+        return rejectAnswer(socket, data, 'No active Normal Mode game in this room.');
       }
 
       const player = room.players[socket.userId];
       if (!player) {
-        return socket.emit('room:error', { message: 'Player not found in this room.' });
+        return rejectAnswer(socket, data, 'Player not found in this room.');
       }
 
       if (player.currentQuestionId !== questionId) {
-        return socket.emit('room:error', { message: 'This question is not currently active for you.' });
+        return rejectAnswer(socket, data, 'This question is not currently active for you.');
       }
 
       if (isExpired(player.startTime, player.durationMs)) {
-        return socket.emit('room:error', { message: 'The time for this question has expired.' });
+        return rejectAnswer(socket, data, 'The time for this question has expired.');
       }
 
       if (player.answeredQuestions?.includes(questionId)) return;
@@ -47,11 +53,11 @@ export function normalModeHandler(socket, io) {
         .single();
 
       if (error || !choice) {
-        return socket.emit('room:error', { message: 'Invalid answer choice.' });
+        return rejectAnswer(socket, data, 'Invalid answer choice.');
       }
 
       if (choice.question_id !== questionId) {
-        return socket.emit('room:error', { message: 'Choice does not belong to this question.' });
+        return rejectAnswer(socket, data, 'Choice does not belong to this question.');
       }
 
       const points = choice.is_correct
@@ -102,11 +108,13 @@ export function normalModeHandler(socket, io) {
       );
 
       if (!updateResult.ok) {
-        return socket.emit('room:error', {
-          message: updateResult.reason === 'time_expired'
+        return rejectAnswer(
+          socket,
+          data,
+          updateResult.reason === 'time_expired'
             ? 'The time for this question has expired.'
-            : 'This answer has already been submitted or the question has changed.',
-        });
+            : 'This answer has already been submitted or the question has changed.'
+        );
       }
 
       const updatedRoom = updateResult.room;
@@ -141,9 +149,7 @@ export function normalModeHandler(socket, io) {
         }, 1400);
       }
     } catch (error) {
-      socket.emit('room:error', {
-        message: error.message ?? 'Failed to submit answer.',
-      });
+      rejectAnswer(socket, data, error.message ?? 'Failed to submit answer.');
     }
   });
 }
