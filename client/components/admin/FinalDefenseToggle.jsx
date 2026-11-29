@@ -89,7 +89,7 @@ export default function FinalDefenseToggle({
               Final Defense mode
             </span>
             {enabled && (
-              <span className="flex h-2 w-2 rounded-full bg-[var(--color-brand)]" aria-hidden="true" />
+              <span className="flex h-2 w-2 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
             )}
           </div>
           <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
