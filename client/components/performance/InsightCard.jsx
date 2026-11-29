@@ -53,8 +53,8 @@ const INSIGHT_CONFIG = {
         <path strokeLinecap="round" d="M10 9v4m0-6h.01" />
       </svg>
     ),
-    iconBg: "bg-gradient-to-br from-pink-500/15 via-fuchsia-500/15 to-violet-500/15 dark:from-pink-400/15 dark:via-fuchsia-400/15 dark:to-violet-400/15",
-    iconColor: "text-fuchsia-700 dark:text-fuchsia-300",
+    iconBg: "bg-[var(--color-brand)]/10",
+    iconColor: "text-[var(--color-brand)]",
     marker: "bg-brand",
   },
   streak: {
@@ -80,8 +80,8 @@ export default function InsightCard({ insight, className }) {
     <article
       className={cn(
         "group relative flex min-w-0 flex-col overflow-hidden rounded-2xl",
-        "border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)]",
-        "transition-all duration-200 hover:-translate-y-0.5 hover:border-fuchsia-300/60 hover:shadow-md dark:hover:border-fuchsia-400/25 sm:p-5",
+        "border border-[var(--color-border)] bg-[var(--color-surface)] p-4", 
+        "transition-colors duration-200 hover:border-[var(--color-brand)]/40 sm:p-5", 
         className
       )}
     >
