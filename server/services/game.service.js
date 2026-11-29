@@ -298,6 +298,7 @@ export async function recoverActiveGames(io) {
 
       for (const [userId, player] of Object.entries(room.players ?? {})) {
         if (userId === room.hostId || player.isConnected === true) continue;
+        if (await scheduleDisconnectedPlayerRecovery(roomCode, userId, player, io)) continue;
         try {
           const removal = await roomService.removeRoomPlayer(
             roomCode,
@@ -322,7 +323,9 @@ export async function recoverActiveGames(io) {
 
     if (room.status === 'in_progress') {
       const hostPlayer = room.players?.[room.hostId];
-      if (!hostPlayer || hostPlayer.isConnected !== true) {
+      const hostInGrace = hostPlayer && hostPlayer.isConnected !== true &&
+        await scheduleDisconnectedPlayerRecovery(roomCode, room.hostId, hostPlayer, io);
+      if ((!hostPlayer || hostPlayer.isConnected !== true) && !hostInGrace) {
         try {
           const transfer = await roomService.transferRoomHost(
             roomCode,
