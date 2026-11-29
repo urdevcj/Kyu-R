@@ -109,7 +109,7 @@ export default function QuizFilters({
       </div>
 
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-2 rounded-xl bg-neutral-50/70 px-3 py-2 dark:bg-neutral-900/50">
-        <p className="text-xs font-medium text-[var(--color-text-muted)]" aria-live="polite">
+        <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]" aria-live="polite">
           {activeFilterCount === 0
             ? "Showing all community quizzes"
             : `${activeFilterCount} ${activeFilterCount === 1 ? "filter" : "filters"} applied`}

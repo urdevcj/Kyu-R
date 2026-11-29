@@ -127,6 +127,8 @@ export default function DateTimePicker({
   const currentValue = isControlled ? value : internalValue;
   const parts = useMemo(() => parseValue(currentValue, mode), [currentValue, mode]);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [timeOpen, setTimeOpen] = useState(false);
+  const [draftTime, setDraftTime] = useState(parts.time);
   const [visibleMonth, setVisibleMonth] = useState(() => parseDate(parts.date) || new Date());
   const [draftDate, setDraftDate] = useState(parts.date);
   const [activeDate, setActiveDate] = useState(parts.date || toDateString(new Date()));
@@ -151,6 +153,10 @@ export default function DateTimePicker({
     setVisibleMonth(selected);
     setActiveDate(parts.date || today);
   }, [calendarOpen, parts.date, today]);
+
+  useEffect(() => {
+    if (timeOpen) setDraftTime(parts.time || "09:00");
+  }, [timeOpen, parts.time]);
 
   const calendarDays = useMemo(() => getCalendarDays(visibleMonth), [visibleMonth]);
 
@@ -218,7 +224,7 @@ export default function DateTimePicker({
   return (
     <div className={cn("flex min-w-0 flex-col gap-2", className)}>
       {label && (
-        <label className="text-sm font-medium text-[var(--md-sys-color-on-surface)]" htmlFor={dateId || timeId}>
+        <label className="text-sm font-medium text-[var(--md-sys-color-on-surface)]" htmlFor={showDate ? dateId : timeId}>
           {label}
           {required && <span className="ml-1 text-[var(--md-sys-color-error)]" aria-hidden="true">*</span>}
         </label>
@@ -273,21 +279,19 @@ export default function DateTimePicker({
               (disabled || readOnly) && "bg-[var(--md-sys-color-surface-container)] opacity-60"
             )}>
               <span className="shrink-0 text-[var(--md-sys-color-on-surface-variant)]" aria-hidden="true"><ClockIcon /></span>
-              <input
+              <button
                 id={timeId}
-                type="time"
-                value={parts.time}
-                min={minTime || undefined}
-                max={maxTime || undefined}
-                step={Math.max(1, Number(minuteStep) || 1) * 60}
-                disabled={disabled}
-                readOnly={readOnly}
-                required={required}
-                aria-invalid={Boolean(error)}
+                type="button"
+                disabled={disabled || readOnly}
+                aria-haspopup="dialog"
+                aria-expanded={timeOpen}
                 aria-describedby={describedBy}
-                onChange={(event) => updateTime(event.target.value)}
-                className="h-11 min-w-0 flex-1 bg-transparent text-sm text-[var(--md-sys-color-on-surface)] outline-none [color-scheme:light] dark:[color-scheme:dark]"
-              />
+                onClick={() => setTimeOpen(true)}
+                className="flex h-11 min-w-0 flex-1 items-center justify-between gap-2 bg-transparent text-left text-sm text-[var(--md-sys-color-on-surface)] outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed"
+              >
+                <span className={parts.time ? "" : "text-[var(--md-sys-color-on-surface-variant)]"}>{parts.time || "Select time"}</span>
+                <span className="text-xs font-medium text-[var(--md-sys-color-primary)]">Choose</span>
+              </button>
             </div>
           </div>
         )}
@@ -306,7 +310,7 @@ export default function DateTimePicker({
           title={calendarTitle}
           description={selectedDateLabel}
           size="md"
-          className="max-h-[min(90dvh,48rem)] overflow-y-auto"
+          className="h-[100dvh] max-h-none w-full max-w-none overflow-y-auto rounded-none sm:h-auto sm:max-h-[min(90dvh,48rem)] sm:max-w-md sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
         >
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
@@ -321,9 +325,9 @@ export default function DateTimePicker({
               </button>
             </div>
 
-            <div className="max-w-full overflow-x-auto scrollbar-hide"><div ref={calendarGridRef} role="grid" aria-label={monthLabel} onKeyDown={handleCalendarKeyDown} className="grid min-w-[21rem] grid-cols-7 gap-0">
+            <div className="max-w-full overflow-x-auto scrollbar-hide"><div ref={calendarGridRef} role="grid" aria-label={monthLabel} onKeyDown={handleCalendarKeyDown} className="grid w-full min-w-0 grid-cols-7 gap-0">
               {WEEKDAYS.map((day) => (
-                <div key={day} role="columnheader" className="flex h-12 w-12 items-center justify-center text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{day}</div>
+                <div key={day} role="columnheader" className="flex h-10 w-full items-center justify-center text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] sm:h-12">{day}</div>
               ))}
               {calendarDays.map(({ date, outsideMonth }) => {
                 const dateString = toDateString(date);
@@ -348,7 +352,7 @@ export default function DateTimePicker({
                       if (outsideMonth) setVisibleMonth(date);
                     }}
                     className={cn(
-                      "relative mx-auto flex h-12 w-12 items-center justify-center rounded-full text-sm tabular-nums transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]",
+                      "relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm tabular-nums transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:h-12 sm:w-12",
                       selected ? "bg-[var(--md-sys-color-primary)] font-semibold text-[var(--md-sys-color-on-primary)]" : "text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08]",
                       outsideMonth && !selected && "text-[var(--md-sys-color-on-surface-variant)] opacity-45",
                       isToday && !selected && "font-semibold ring-1 ring-inset ring-[var(--md-sys-color-primary)]",
@@ -375,6 +379,48 @@ export default function DateTimePicker({
                 <Button type="button" variant="ghost" size="md" onClick={() => setCalendarOpen(false)}>Cancel</Button>
                 <Button type="button" variant="primary" size="md" onClick={applyCalendarDate} disabled={!draftDate || isDateDisabled(draftDate)}>Apply</Button>
               </div>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {showTime && (
+        <Modal
+          open={timeOpen}
+          onClose={() => setTimeOpen(false)}
+          title={timeLabel || "Choose a time"}
+          description="Enter a time and confirm your selection."
+          size="sm"
+          className="h-[100dvh] max-h-none w-full max-w-none overflow-y-auto rounded-none sm:h-auto sm:max-h-[min(90dvh,36rem)] sm:max-w-sm sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
+        >
+          <div className="flex flex-col gap-5">
+            <div className="rounded-[var(--md-sys-shape-corner-large)] bg-[var(--md-sys-color-secondary-container)] px-5 py-6 text-center">
+              <p className="text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">Selected time</p>
+              <p className="mt-2 font-display text-4xl font-semibold tabular-nums tracking-tight text-[var(--md-sys-color-on-secondary-container)]">{draftTime || "--:--"}</p>
+            </div>
+            <label className="flex flex-col gap-2 text-sm font-medium text-[var(--md-sys-color-on-surface)]" htmlFor={baseId + "-time-entry"}>
+              Time
+              <input
+                id={baseId + "-time-entry"}
+                type="time"
+                value={draftTime}
+                min={minTime || undefined}
+                max={maxTime || undefined}
+                step={Math.max(1, Number(minuteStep) || 1) * 60}
+                onChange={(event) => setDraftTime(event.target.value)}
+                className="h-14 w-full rounded-[var(--md-sys-shape-corner-small)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-low)] px-4 text-lg font-semibold tabular-nums text-[var(--md-sys-color-on-surface)] outline-none transition-colors focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)] [color-scheme:light] dark:[color-scheme:dark]"
+              />
+            </label>
+            <div className="flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 sm:flex-row sm:justify-end">
+              <Button type="button" variant="ghost" size="md" className="w-full sm:w-fit" onClick={() => setTimeOpen(false)}>Cancel</Button>
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                className="w-full sm:w-fit"
+                disabled={!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(draftTime) || Boolean((minTime && draftTime < minTime) || (maxTime && draftTime > maxTime))}
+                onClick={() => { updateTime(draftTime); setTimeOpen(false); }}
+              >Apply time</Button>
             </div>
           </div>
         </Modal>

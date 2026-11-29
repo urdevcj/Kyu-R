@@ -32,10 +32,10 @@ function UserRow({ user, onGrant, onRevoke, revoking }) {
       />
 
       <div className="flex flex-1 flex-col gap-0.5 min-w-0">
-        <span className="truncate text-sm font-medium text-[var(--color-text)]">
+        <span className="truncate text-sm font-medium text-[var(--md-sys-color-on-surface)]">
           {user.displayName ?? "Unknown"}
         </span>
-        <span className="truncate text-xs text-[var(--color-text-subtle)]">
+        <span className="truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">
           @{user.username ?? "unknown"}
         </span>
       </div>
@@ -164,16 +164,16 @@ export default function UserRoleManager({ className }) {
     <>
       <div
         className={cn(
-          "flex flex-col gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 sm:p-5",
+          "flex flex-col gap-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5",
           "",
           className
         )}
       >
         <div className="flex flex-col gap-1">
-          <span className="text-sm font-semibold text-[var(--color-text)]">
+          <span className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
             User role management
           </span>
-          <p className="text-xs text-[var(--color-text-muted)]">
+          <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
             Search for a user to view or modify their roles.
           </p>
         </div>
@@ -195,7 +195,7 @@ export default function UserRoleManager({ className }) {
         </div>
 
         {results.length > 0 && (
-          <div className="flex flex-col divide-y divide-[var(--color-border)]">
+          <div className="flex flex-col divide-y divide-[var(--md-sys-color-outline-variant)]">
             {results.map((user) => (
               <UserRow
                 key={user.id}
@@ -209,7 +209,7 @@ export default function UserRoleManager({ className }) {
         )}
 
         {!searching && query.trim() && results.length === 0 && (
-          <p className="text-center text-sm text-[var(--color-text-subtle)] py-4">
+          <p className="text-center text-sm text-[var(--md-sys-color-on-surface-variant)] py-4">
             No users found for "{query}".
           </p>
         )}

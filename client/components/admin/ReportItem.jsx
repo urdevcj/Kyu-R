@@ -95,14 +95,14 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5",
+        "flex flex-col gap-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5",
         className
       )}
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1 min-w-0">
-          <span className="break-words text-sm font-semibold tracking-tight text-[var(--color-text)]">
+          <span className="break-words text-sm font-semibold tracking-tight text-[var(--md-sys-color-on-surface)]">
             {quiz?.title ?? "Unknown quiz"}
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -116,7 +116,7 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
             <Badge variant="default" style="subtle" size="sm">
               {REASON_LABELS[reason] ?? reason}
             </Badge>
-            <span className="text-xs text-[var(--color-text-subtle)]">
+            <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
               {formatRelativeTime(createdAt)}
             </span>
           </div>
@@ -130,9 +130,9 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
           name={reporter?.displayName ?? "Unknown"}
           size="xs"
         />
-        <span className="text-xs text-[var(--color-text-muted)]">
+        <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
           Reported by{" "}
-          <span className="font-semibold text-[var(--color-text)]">
+          <span className="font-semibold text-[var(--md-sys-color-on-surface)]">
             {reporter?.displayName ?? "Unknown"}
           </span>
         </span>

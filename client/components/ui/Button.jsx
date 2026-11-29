@@ -84,7 +84,7 @@ const Button = forwardRef(function Button(
       <span
         className={cn(
           "flex items-center",
-          sizeStyles[resolvedSize].includes("gap") ? "" : "gap-2",
+          size === "sm" ? "gap-1.5" : "gap-2",
           loading && "invisible"
         )}
       >

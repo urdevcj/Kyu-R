@@ -70,12 +70,12 @@ export default function GamePage() {
 
   if (phase === GAME_PHASE.WAITING && waitingForOthers) {
     return (
-      <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-6 bg-[var(--color-bg)] px-4 py-10 sm:px-6">
+      <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-6 bg-[var(--md-sys-color-surface)] px-4 py-10 sm:px-6">
         <div className="w-full max-w-lg space-y-2 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-brand-light)] text-2xl" aria-hidden="true">✓</span>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand)]">Question completed</p>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text)] sm:text-3xl">You're all done!</h1>
-          <p className="text-sm leading-6 text-[var(--color-text-muted)]">Your answers are in. The game will continue when the other players finish.</p>
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-2xl" aria-hidden="true">✓</span>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--md-sys-color-primary)]">Question completed</p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">You're all done!</h1>
+          <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Your answers are in. The game will continue when the other players finish.</p>
         </div>
         {answerFeedback?.result && (
           <AnswerResultOverlay
@@ -85,7 +85,7 @@ export default function GamePage() {
             className="w-full max-w-lg"
           />
         )}
-        <div className="w-full max-w-lg rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-3 shadow-sm sm:p-5">
+        <div className="w-full max-w-lg rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 shadow-sm sm:p-5">
           <LiveLeaderboard players={topRankings} currentUserId={user?.uid} />
         </div>
         <DisconnectedOverlay visible={!isConnected} />
@@ -95,10 +95,10 @@ export default function GamePage() {
 
   if (phase === GAME_PHASE.LOBBY || !currentQuestion) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--color-bg)] px-4 py-10">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--md-sys-color-surface)] px-4 py-10">
         {answerFeedback?.result ? (
           <div className="w-full max-w-lg space-y-4 text-center">
-            <p className="text-sm font-semibold text-[var(--color-text-muted)]">
+            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface-variant)]">
               {answerFeedback.result === "timeout"
                 ? "This question has ended."
                 : "Your answer has been recorded."}
@@ -132,16 +132,16 @@ export default function GamePage() {
           : "Choose your answer";
 
   return (
-    <div className="relative min-h-[100dvh] bg-[var(--color-bg)] text-[var(--color-text)]">
-      <header className="sticky top-0 z-20 border-b border-[var(--color-border)] bg-[var(--color-bg-subtle)]/95 px-4 py-3 backdrop-blur sm:px-6">
+    <div className="relative min-h-[100dvh] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]">
+      <header className="sticky top-0 z-20 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]/95 px-4 py-3 backdrop-blur sm:px-6">
         <div className="mx-auto flex w-full min-w-0 max-w-[90rem] flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[0.625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-text-subtle)] sm:text-xs">Live match</p>
-            <p className="truncate text-sm font-bold text-[var(--color-text)] sm:text-base">Multiplayer quiz</p>
+            <p className="text-[0.625rem] font-bold uppercase tracking-[0.16em] text-[var(--md-sys-color-on-surface-variant)] sm:text-xs">Live match</p>
+            <p className="truncate text-sm font-bold text-[var(--md-sys-color-on-surface)] sm:text-base">Multiplayer quiz</p>
           </div>
           <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-6">
             <ScoreDisplay score={myScore} rank={myRank} totalPlayers={players.length} />
-            <div className="h-9 w-px bg-[var(--color-border)]" aria-hidden="true" />
+            <div className="h-9 w-px bg-[var(--md-sys-color-outline-variant)]" aria-hidden="true" />
             <GameTimer
               startTime={startTime}
               timeLimit={duration}
@@ -149,8 +149,8 @@ export default function GamePage() {
               className="flex-row gap-2"
             />
             <div className="hidden min-w-[4.5rem] text-right sm:block">
-              <p className="text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--color-text-subtle)]">Question</p>
-              <p className="text-sm font-bold tabular-nums">{questionIndex + 1}<span className="font-medium text-[var(--color-text-subtle)]"> / {totalQuestions}</span></p>
+              <p className="text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">Question</p>
+              <p className="text-sm font-bold tabular-nums">{questionIndex + 1}<span className="font-medium text-[var(--md-sys-color-on-surface-variant)]"> / {totalQuestions}</span></p>
             </div>
           </div>
         </div>
@@ -162,20 +162,20 @@ export default function GamePage() {
 
       <main className="mx-auto grid w-full max-w-[90rem] grid-cols-1 gap-5 px-4 py-5 sm:gap-6 sm:px-6 sm:py-8 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
         <section className="min-w-0 space-y-5 sm:space-y-7">
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-4 py-3 sm:px-5">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 sm:px-5">
             <div className="min-w-0">
-              <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--color-text-subtle)] sm:text-xs">Your turn</p>
-              <p className="truncate text-sm font-semibold text-[var(--color-text)] sm:text-base">{resultLabel}</p>
+              <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-on-surface-variant)] sm:text-xs">Your turn</p>
+              <p className="truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)] sm:text-base">{resultLabel}</p>
             </div>
-            <span className="shrink-0 rounded-lg bg-[var(--color-brand-light)] px-3 py-1.5 text-xs font-bold tabular-nums text-[var(--color-brand)] sm:hidden">
+            <span className="shrink-0 rounded-lg bg-[var(--md-sys-color-primary-container)] px-3 py-1.5 text-xs font-bold tabular-nums text-[var(--md-sys-color-primary)] sm:hidden">
               {questionIndex + 1} / {totalQuestions}
             </span>
-            <span className="hidden shrink-0 text-xs font-semibold text-[var(--color-text-muted)] sm:inline">
+            <span className="hidden shrink-0 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] sm:inline">
               {hasAnswered ? "Answer locked" : "Select one option"}
             </span>
           </div>
 
-          <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-sm sm:rounded-3xl sm:p-7 lg:p-9">
+          <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-sm sm:rounded-3xl sm:p-7 lg:p-9">
             <QuestionDisplay
               question={currentQuestion}
               currentIndex={questionIndex}
@@ -185,8 +185,8 @@ export default function GamePage() {
 
           <section aria-label="Answer choices" className="space-y-3">
             <div className="flex items-center justify-between gap-3 px-1">
-              <h2 className="text-sm font-bold text-[var(--color-text)] sm:text-base">Select your answer</h2>
-              <span className="text-xs text-[var(--color-text-subtle)]">One answer only</span>
+              <h2 className="text-sm font-bold text-[var(--md-sys-color-on-surface)] sm:text-base">Select your answer</h2>
+              <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">One answer only</span>
             </div>
             <AnswerGrid
               choices={currentQuestion.choices}
@@ -199,7 +199,7 @@ export default function GamePage() {
             />
           </section>
 
-          <p className="px-1 text-center text-xs leading-5 text-[var(--color-text-subtle)]" aria-live="polite">
+          <p className="px-1 text-center text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]" aria-live="polite">
             {phase === GAME_PHASE.RESULTS
               ? "This question has ended. Get ready for the next one."
               : isAnswerSubmitted
@@ -210,18 +210,18 @@ export default function GamePage() {
 
         <aside className="min-w-0 space-y-4 xl:sticky xl:top-28 xl:self-start">
           <div className="flex items-center justify-between xl:hidden">
-            <h2 className="text-sm font-bold text-[var(--color-text)]">Live leaderboard</h2>
-            <span className="text-xs text-[var(--color-text-subtle)]">{players.length} players</span>
+            <h2 className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">Live leaderboard</h2>
+            <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{players.length} players</span>
           </div>
           <LiveLeaderboard
             players={topRankings}
             currentUserId={user?.uid}
-            className="rounded-2xl border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 sm:p-5"
+            className="rounded-2xl border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5"
           />
-          <div className="hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 xl:block">
-            <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-text-subtle)]">Match status</p>
-            <p className="mt-1 text-sm font-semibold text-[var(--color-text)]">Live and in progress</p>
-            <p className="mt-1 text-xs leading-5 text-[var(--color-text-muted)]">Scores and rankings update as players submit their answers.</p>
+          <div className="hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 xl:block">
+            <p className="text-xs font-bold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">Match status</p>
+            <p className="mt-1 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Live and in progress</p>
+            <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">Scores and rankings update as players submit their answers.</p>
           </div>
         </aside>
       </main>

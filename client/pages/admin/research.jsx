@@ -20,7 +20,7 @@ export default function AdminResearchPage() {
   }, [toast]);
 
   return (
-    <div className="space-y-5">
+    <div className="admin-page space-y-5">
       <PageHeader title="Research Dashboard" description="Aggregated performance data across all participants." />
       <ResearcherDashboard data={data} loading={loading} />
     </div>

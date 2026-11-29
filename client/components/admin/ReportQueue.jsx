@@ -34,10 +34,10 @@ export default function ReportQueue({
   return (
     <div className={cn("flex flex-col gap-5", className)}>
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-semibold text-[var(--color-text)]">
+        <span className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
           Report queue
           {!loading && reports?.length > 0 && (
-            <span className="ml-1.5 text-xs font-normal text-[var(--color-text-subtle)]">
+            <span className="ml-1.5 text-xs font-normal text-[var(--md-sys-color-on-surface-variant)]">
               ({reports.length})
             </span>
           )}

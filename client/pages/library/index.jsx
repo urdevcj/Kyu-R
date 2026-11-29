@@ -145,7 +145,7 @@ export default function LibraryPage() {
               onClick={fetchNextPage}
               disabled={loading}
               aria-label={loadingMore ? "Loading more quizzes" : "Load more quizzes"}
-              className="inline-flex min-h-11 w-full max-w-xs items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-6 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] shadow-sm transition hover:border-fuchsia-300 hover:bg-fuchsia-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 dark:hover:border-fuchsia-900/60 dark:hover:bg-fuchsia-950/20 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              className="inline-flex min-h-11 w-full max-w-xs items-center justify-center rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-6 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] shadow-sm transition hover:border-fuchsia-300 hover:bg-fuchsia-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 dark:hover:border-fuchsia-900/60 dark:hover:bg-fuchsia-950/20 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {loadingMore ? "Loading…" : "Load more quizzes"}
             </button>

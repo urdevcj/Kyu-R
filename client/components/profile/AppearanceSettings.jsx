@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import Select from "@/components/ui/Select";
+import Selection from "@/components/ui/Selection";
+import Switch from "@/components/ui/Switch";
 
 const STORAGE_KEY = "kyu-r:appearance:v1";
 const DEFAULT_PREFERENCES = { theme: "system", reducedMotion: false };
@@ -57,31 +58,32 @@ export default function AppearanceSettings() {
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] shadow-sm">
-      <div className="border-b border-[var(--color-border)] p-4 sm:p-5">
+    <section className="overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-[var(--md-sys-elevation-level1)]">
+      <div className="border-b border-[var(--md-sys-color-outline-variant)] p-4 sm:p-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-light)] text-[var(--color-brand)]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]">
             <AppearanceIcon />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-[var(--color-text)]">Appearance & accessibility</h2>
-            <p className="mt-1 text-sm text-[var(--color-text-muted)]">Adjust how Kyu-R looks and moves on this device.</p>
+            <h2 className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">Appearance & accessibility</h2>
+            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Adjust how Kyu-R looks and moves on this device.</p>
           </div>
         </div>
       </div>
 
-      <div className="divide-y divide-[var(--color-border)]">
+      <div className="divide-y divide-[var(--md-sys-color-outline-variant)]">
         <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="min-w-0">
-            <label htmlFor="kyur-theme" className="text-sm font-semibold text-[var(--color-text)]">Color theme</label>
-            <p className="mt-1 text-sm text-[var(--color-text-muted)]">Choose light, dark, or follow your device setting.</p>
+            <label htmlFor="kyur-theme" className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Color theme</label>
+            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Choose light, dark, or follow your device setting.</p>
           </div>
-          <Select
+          <Selection
             id="kyur-theme"
             value={preferences.theme}
             disabled={!ready}
-            onChange={(event) => updatePreferences({ theme: event.target.value })}
-            fullWidth
+            onChange={(theme) => updatePreferences({ theme })}
+            searchable={false}
+            clearable={false}
             className="sm:max-w-56"
             options={[
               { value: "system", label: "System default" },
@@ -91,25 +93,18 @@ export default function AppearanceSettings() {
           />
         </div>
 
-        <div className="flex items-center justify-between gap-4 p-4 sm:p-5">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-[var(--color-text)]">Reduce motion</p>
-            <p className="mt-1 text-sm text-[var(--color-text-muted)]">Limit interface animations and transitions.</p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={preferences.reducedMotion}
-            aria-label="Reduce motion"
+        <div className="p-4 sm:p-5">
+          <Switch
+            checked={preferences.reducedMotion}
+            onChange={(event) => updatePreferences({ reducedMotion: event.target.checked })}
             disabled={!ready}
-            onClick={() => updatePreferences({ reducedMotion: !preferences.reducedMotion })}
-            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 disabled:opacity-50 ${preferences.reducedMotion ? "bg-[var(--color-brand)]" : "bg-[var(--color-border-strong)]"}`}
-          >
-            <span className={`h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${preferences.reducedMotion ? "translate-x-6" : "translate-x-1"}`} />
-          </button>
+            label="Reduce motion"
+            description="Limit interface animations and transitions."
+            className="w-full flex-row-reverse justify-between"
+          />
         </div>
       </div>
-      <p className="px-4 pb-4 text-xs text-[var(--color-text-subtle)] sm:px-5">These preferences are saved in this browser and do not change your account on other devices.</p>
+      <p className="px-4 pb-4 text-xs text-[var(--md-sys-color-on-surface-variant)] sm:px-5">These preferences are saved in this browser and do not change your account on other devices.</p>
     </section>
   );
 }

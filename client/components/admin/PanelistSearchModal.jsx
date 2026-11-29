@@ -213,7 +213,7 @@ export default function PanelistSearchModal({
         )}
 
         {showEmpty && (
-          <p className="rounded-xl bg-[var(--color-bg-subtle)] px-4 py-5 text-center text-sm text-[var(--color-text-secondary)]">
+          <p className="rounded-xl bg-[var(--md-sys-color-surface-container-low)] px-4 py-5 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">
             No Teacher accounts found for "{query}". Only users with the Teacher role can be added as panelists.
           </p>
         )}

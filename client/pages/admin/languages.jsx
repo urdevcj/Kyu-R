@@ -33,7 +33,7 @@ export default function AdminLanguagesPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="admin-page space-y-5">
       <PageHeader title="Languages" description="Manage the languages available for quiz content." />
       <LanguageManager
         languages={languages}

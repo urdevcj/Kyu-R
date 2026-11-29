@@ -71,7 +71,7 @@ function ProfilePageContent() {
         highestRole={highestRole}
       />
 
-      <div className="border-b border-[var(--color-border)]">
+      <div className="border-b border-[var(--md-sys-color-outline-variant)]">
         <div
           role="tablist"
           aria-label="Profile sections"
@@ -90,17 +90,17 @@ function ProfilePageContent() {
                 aria-controls={`profile-panel-${tab.id}`}
                 onClick={() => void selectTab(tab.id)}
                 className={cn(
-                  "relative min-h-12 shrink-0 whitespace-nowrap px-4 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-brand)] sm:px-6",
+                  "relative min-h-12 shrink-0 whitespace-nowrap px-4 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--md-sys-color-primary)] sm:px-6",
                   isActive
-                    ? "text-[var(--color-brand)]"
-                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    ? "text-[var(--md-sys-color-primary)]"
+                    : "text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
                 )}
               >
                 {tab.label}
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-[var(--color-brand)] transition-transform duration-200 sm:inset-x-6",
+                    "absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-[var(--md-sys-color-primary)] transition-transform duration-200 sm:inset-x-6",
                     isActive ? "scale-x-100" : "scale-x-0"
                   )}
                 />
@@ -119,16 +119,16 @@ function ProfilePageContent() {
         {activeTab === PROFILE_TABS.OVERVIEW && (
           <div className="space-y-8">
             <ProfileStats stats={profile?.stats ?? profile} />
-            <section className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
+            <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--md-sys-color-on-surface-variant)]">
                     Activity
                   </p>
-                  <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-text)]">
+                  <h2 className="mt-1 font-display text-xl font-bold text-[var(--md-sys-color-on-surface)]">
                     Recent sessions
                   </h2>
-                  <p className="mt-1 text-sm text-[var(--color-text-muted)]">
+                  <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">
                     Your latest learning activity at a glance.
                   </p>
                 </div>
@@ -142,21 +142,21 @@ function ProfilePageContent() {
         )}
 
         {activeTab === PROFILE_TABS.SAVED && (
-          <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
+          <section className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6">
             <SavedQuizList quizzes={savedQuizzes} loading={loading} />
           </section>
         )}
 
         {activeTab === PROFILE_TABS.PERFORMANCE && (
-          <section className="space-y-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
+          <section className="space-y-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--md-sys-color-on-surface-variant)]">
                 Your growth
               </p>
-              <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-text)]">
+              <h2 className="mt-1 font-display text-xl font-bold text-[var(--md-sys-color-on-surface)]">
                 Performance
               </h2>
-              <p className="mt-1 text-sm text-[var(--color-text-muted)]">
+              <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">
                 Understand your accuracy, trends, and areas to improve.
               </p>
             </div>

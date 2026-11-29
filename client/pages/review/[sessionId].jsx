@@ -70,7 +70,7 @@ export default function ReviewPage() {
 
       <button
         onClick={() => router.push("/profile/history")}
-        className="min-h-12 w-full rounded-[var(--radius-btn)] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] py-3 text-sm font-semibold text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-brand)]/40 hover:bg-[var(--color-brand-light)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 dark:hover:border-[var(--color-brand)]/40 dark:hover:bg-[var(--color-brand-light)] touch-target"
+        className="min-h-12 w-full rounded-[var(--radius-btn)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] py-3 text-sm font-semibold text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:border-[var(--md-sys-color-primary)]/40 hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 dark:hover:border-[var(--md-sys-color-primary)]/40 dark:hover:bg-[var(--md-sys-color-primary-container)] touch-target"
       >
         Back to History
       </button>

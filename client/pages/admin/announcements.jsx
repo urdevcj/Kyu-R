@@ -3,8 +3,9 @@ import PageHeader from '../../components/layout/PageHeader';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
-import Select from '../../components/ui/Select';
+import Selection from '../../components/ui/Selection';
 import Checkbox from '../../components/ui/Checkbox';
+import DateTimePicker from '../../components/ui/DateTimePicker';
 import { useModal } from '../../hooks/useModal';
 import { AnnouncementRichText, AnnouncementRichTextEditor } from '../../components/announcements/AnnouncementRichText';
 import { useUiStore } from '../../store';
@@ -178,7 +179,7 @@ export default function AdminAnnouncementsPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-[clamp(1.25rem,3vw,2rem)]">
+    <div className="admin-page mx-auto w-full max-w-6xl space-y-[clamp(1.25rem,3vw,2rem)]">
       <PageHeader title="Announcements" description="Create and manage updates shown to students and teachers." />
 
       <form onSubmit={handleSubmit} className="min-w-0 rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-[clamp(1rem,2.5vw,1.75rem)] shadow-[var(--md-sys-elevation-level1)]">
@@ -200,11 +201,11 @@ export default function AdminAnnouncementsPage() {
             <AnnouncementRichTextEditor value={form.body} onChange={(value) => setField('body', value)} />
           </div>
 
-          <Select label="Audience" fullWidth value={form.audience} onChange={(event) => setField('audience', event.target.value)} options={[{ value: 'all', label: 'Everyone' }, { value: 'students', label: 'Students only' }, { value: 'teachers', label: 'Teachers only' }]} />
+          <Selection label="Audience" value={form.audience} onChange={(value) => setField('audience', value)} searchable={false} clearable={false} options={[{ value: 'all', label: 'Everyone' }, { value: 'students', label: 'Students only' }, { value: 'teachers', label: 'Teachers only' }]} />
 
-          <Select label="Status" fullWidth value={form.status} onChange={(event) => setField('status', event.target.value)} options={[{ value: 'draft', label: 'Save as draft' }, { value: 'published', label: 'Publish now' }]} />
+          <Selection label="Status" value={form.status} onChange={(value) => setField('status', value)} searchable={false} clearable={false} options={[{ value: 'draft', label: 'Save as draft' }, { value: 'published', label: 'Publish now' }]} />
 
-          <Input id="announcement-expiry" label="Expiry date (optional)" type="datetime-local" value={form.expiresAt} onChange={(event) => setField('expiresAt', event.target.value)} min={getLocalDateTimeMinimum()} fullWidth />
+          <DateTimePicker id="announcement-expiry" label="Expiry date (optional)" mode="datetime" value={form.expiresAt} onChange={(value) => setField('expiresAt', value)} min={getLocalDateTimeMinimum()} hint="Uses your local date and time." />
 
           <div className="flex min-h-12 min-w-0 items-center rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-3 md:self-end">
             <Checkbox label="Pin this announcement" checked={form.isPinned} onChange={(event) => setField('isPinned', event.target.checked)} />

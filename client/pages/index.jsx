@@ -15,7 +15,7 @@ export default function HomePage() {
   }, [router.isReady, router, loading, initialized, user]);
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-[var(--color-bg)] text-[var(--color-text-muted)]">
+    <main className="min-h-screen flex items-center justify-center bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface-variant)]">
       <p className="text-sm">Loading Kyu-R...</p>
     </main>
   );

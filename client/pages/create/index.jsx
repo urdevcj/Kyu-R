@@ -37,7 +37,7 @@ export default function CreateIndexPage() {
         actions={
           <button
             onClick={() => router.push(ROUTES.CREATE + "/new")}
-            className="px-5 py-2.5 rounded-[var(--radius-btn)] bg-[var(--color-brand)] text-white text-sm font-semibold hover:bg-[var(--color-brand-hover)] transition-colors touch-target"
+            className="px-5 py-2.5 rounded-[var(--radius-btn)] bg-[var(--md-sys-color-primary)] text-white text-sm font-semibold hover:bg-[var(--md-sys-color-primary)] transition-colors touch-target"
           >
             New Quiz
           </button>

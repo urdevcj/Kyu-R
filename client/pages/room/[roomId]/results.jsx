@@ -70,30 +70,30 @@ export default function ResultsPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--color-bg)] px-4">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--md-sys-color-surface)] px-4">
         <div className="flex flex-col items-center gap-3">
           <Spinner size="lg" />
-          <p className="text-sm text-[var(--color-text-muted)]">Preparing your results…</p>
+          <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Preparing your results…</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--color-bg)] px-4 py-8 sm:px-6 sm:py-12">
+    <div className="min-h-[100dvh] bg-[var(--md-sys-color-surface)] px-4 py-8 sm:px-6 sm:py-12">
       <main className="mx-auto w-full max-w-5xl space-y-7 sm:space-y-9">
-        <header className="relative overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-5 py-8 text-center shadow-[0_0.75rem_2.5rem_rgb(20_20_40/0.06)] sm:px-10 sm:py-12">
+        <header className="relative overflow-hidden rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-8 text-center shadow-[0_0.75rem_2.5rem_rgb(20_20_40/0.06)] sm:px-10 sm:py-12">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" />
           <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-2xl text-white shadow-lg shadow-fuchsia-500/20" aria-hidden="true">🏁</span>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-brand)]">Match complete</p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--color-text)] sm:text-4xl">Game over</h1>
-          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[var(--color-text-muted)] sm:text-base">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--md-sys-color-primary)]">Match complete</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-4xl">Game over</h1>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
             The session has ended. Here’s the saved final scoreboard and your performance summary.
           </p>
           {myEntry && (
-            <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-sm font-semibold text-[var(--color-text)]">
+            <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-4 py-2 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
               <span aria-hidden="true">{myEntry.rank === 1 ? "🏆" : "✨"}</span>
-              You finished <span className="text-[var(--color-brand)]">#{myEntry.rank}</span>
+              You finished <span className="text-[var(--md-sys-color-primary)]">#{myEntry.rank}</span>
             </div>
           )}
         </header>
@@ -102,8 +102,8 @@ export default function ResultsPage() {
           <section aria-label="Your performance">
             <div className="mb-3 flex items-end justify-between gap-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-brand)]">Your performance</p>
-                <h2 className="mt-1 text-xl font-bold text-[var(--color-text)] sm:text-2xl">Your match summary</h2>
+                <p className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--md-sys-color-primary)]">Your performance</p>
+                <h2 className="mt-1 text-xl font-bold text-[var(--md-sys-color-on-surface)] sm:text-2xl">Your match summary</h2>
               </div>
             </div>
             <ScoreSummaryCard
@@ -114,21 +114,21 @@ export default function ResultsPage() {
               totalPlayers={finalRankings.length}
               quizTitle={result?.quizTitle}
               gameMode={result?.gameMode}
-              className="rounded-2xl border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-5 shadow-sm sm:p-7"
+              className="rounded-2xl border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 shadow-sm sm:p-7"
             />
           </section>
         )}
 
-        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-sm sm:rounded-3xl sm:p-7">
+        <section className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-sm sm:rounded-3xl sm:p-7">
           {hasRankings ? (
             <FinalLeaderboard players={finalRankings} currentUserId={user?.uid} />
           ) : (
             <div className="py-8 text-center sm:py-12">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--color-bg-muted)] text-xl" aria-hidden="true">📊</span>
-              <h2 className="mt-4 text-lg font-bold text-[var(--color-text)]">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--md-sys-color-surface-container)] text-xl" aria-hidden="true">📊</span>
+              <h2 className="mt-4 text-lg font-bold text-[var(--md-sys-color-on-surface)]">
                 {loadError ? "Results are unavailable" : "No final rankings available"}
               </h2>
-              <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[var(--color-text-muted)]">
+              <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
                 {loadError
                   ? "We couldn’t retrieve this match’s result details. You can return to your dashboard and try again later."
                   : "The final player rankings weren’t included in this session. Your match may still have ended successfully."}
@@ -153,8 +153,8 @@ export default function ResultsPage() {
           />
         </section>
 
-        <footer className="flex flex-col-reverse gap-3 border-t border-[var(--color-border)] pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-center text-xs text-[var(--color-text-subtle)] sm:text-left">Nice work making it to the finish.</p>
+        <footer className="flex flex-col-reverse gap-3 border-t border-[var(--md-sys-color-outline-variant)] pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-center text-xs text-[var(--md-sys-color-on-surface-variant)] sm:text-left">Nice work making it to the finish.</p>
           <button
             type="button"
             onClick={() => router.push("/dashboard")}

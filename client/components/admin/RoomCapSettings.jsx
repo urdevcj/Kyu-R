@@ -50,7 +50,7 @@ function CapRow({ definition, value, onChange, disabled }) {
           <span className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
             {label}
           </span>
-          <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
+          <p className="text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
             {description}
           </p>
         </div>
@@ -63,8 +63,8 @@ function CapRow({ definition, value, onChange, disabled }) {
             aria-label={`Decrease ${label}`}
             className={cn(
               "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08]",
-              "text-[var(--color-text-secondary)] hover:text-[var(--color-text)]",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
+              "text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2",
               
               (disabled || atMin) && "cursor-not-allowed opacity-40"
             )}
@@ -99,7 +99,7 @@ function CapRow({ definition, value, onChange, disabled }) {
             className={cn(
               "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] text-[var(--md-sys-color-on-surface-variant)] transition-colors",
               "hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)]",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2",
               
               (disabled || atMax) && "cursor-not-allowed opacity-40"
             )}

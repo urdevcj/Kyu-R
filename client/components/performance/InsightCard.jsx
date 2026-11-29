@@ -53,8 +53,8 @@ const INSIGHT_CONFIG = {
         <path strokeLinecap="round" d="M10 9v4m0-6h.01" />
       </svg>
     ),
-    iconBg: "bg-[var(--color-brand)]/10",
-    iconColor: "text-[var(--color-brand)]",
+    iconBg: "bg-[var(--md-sys-color-primary)]/10",
+    iconColor: "text-[var(--md-sys-color-primary)]",
     marker: "bg-brand",
   },
   streak: {
@@ -80,8 +80,8 @@ export default function InsightCard({ insight, className }) {
     <article
       className={cn(
         "group relative flex min-w-0 flex-col overflow-hidden rounded-2xl",
-        "border border-[var(--color-border)] bg-[var(--color-surface)] p-4", 
-        "transition-colors duration-200 hover:border-[var(--color-brand)]/40 sm:p-5", 
+        "border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4", 
+        "transition-colors duration-200 hover:border-[var(--md-sys-color-primary)]/40 sm:p-5", 
         className
       )}
     >
@@ -98,18 +98,18 @@ export default function InsightCard({ insight, className }) {
 
         <div className="min-w-0 flex-1 pt-0.5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="text-[0.625rem] font-bold uppercase tracking-[0.13em] text-[var(--color-text-muted)]">
+            <span className="text-[0.625rem] font-bold uppercase tracking-[0.13em] text-[var(--md-sys-color-on-surface-variant)]">
               {config.label}
             </span>
             <span className={cn("h-1 w-1 rounded-full", config.marker)} aria-hidden="true" />
           </div>
-          <h3 className="mt-1 break-words text-sm font-bold leading-snug text-[var(--color-text)] sm:text-[0.9375rem]">
+          <h3 className="mt-1 break-words text-sm font-bold leading-snug text-[var(--md-sys-color-on-surface)] sm:text-[0.9375rem]">
             {title}
           </h3>
         </div>
       </div>
 
-      <p className="mt-3 text-sm leading-6 text-[var(--color-text-muted)]">
+      <p className="mt-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
         {body}
       </p>
     </article>

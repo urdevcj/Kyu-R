@@ -56,7 +56,7 @@ export default function AdminSettingsPage() {
   }, [fetchRoomCaps, fetchScheduledAccess, fetchFinalDefenseStatus]);
 
   return (
-    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-6 pb-8 sm:gap-8">
+    <div className="admin-page mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-6 pb-8 sm:gap-8">
       <PageHeader
         title="Platform settings"
         description="Control platform-wide limits, access availability, and special operating modes."

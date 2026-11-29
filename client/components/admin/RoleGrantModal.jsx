@@ -38,11 +38,11 @@ function RoleOption({ role, config, isSelected, onSelect }) {
       onClick={() => onSelect(role)}
       aria-pressed={isSelected}
       className={cn(
-        "flex min-h-12 w-full flex-col gap-2 rounded-[var(--md-sys-shape-corner-large)] border p-4 text-left transition-colors",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] focus-visible:ring-offset-1",
+        "flex min-h-12 w-full flex-col gap-2 rounded-[var(--md-sys-shape-corner-large)] border p-4 text-left transition-[background-color,border-color,box-shadow] duration-[var(--md-sys-motion-duration-short3)]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2",
         isSelected
-          ? "border-[var(--color-brand)] bg-[var(--color-brand)]/5"
-          : "border-[var(--color-border)] bg-[var(--color-bg)] hover:border-[var(--color-border-strong)] hover:bg-[var(--color-bg-subtle)]"
+          ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-secondary-container)] shadow-[var(--md-sys-elevation-level1)]"
+          : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container)]"
       )}
     >
       <div className="flex items-center justify-between gap-2">
@@ -50,8 +50,8 @@ function RoleOption({ role, config, isSelected, onSelect }) {
           className={cn(
             "text-sm font-semibold",
             isSelected
-              ? "text-[var(--color-brand)]"
-              : "text-[var(--color-text)]"
+              ? "text-[var(--md-sys-color-on-secondary-container)]"
+              : "text-[var(--md-sys-color-on-surface)]"
           )}
         >
           {config.label}
@@ -59,21 +59,23 @@ function RoleOption({ role, config, isSelected, onSelect }) {
 
         <span
           className={cn(
-            "h-3 w-3 shrink-0 rounded-full border-2 transition-colors",
+            "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
             isSelected
-              ? "border-[var(--color-brand)] bg-[var(--color-brand)]"
-              : "border-[var(--color-border-strong)]"
+              ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]"
+              : "border-[var(--md-sys-color-outline)] bg-transparent"
           )}
           aria-hidden="true"
-        />
+        >
+          {isSelected && <svg viewBox="0 0 20 20" className="size-3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 10 3.2 3.2L15 6.5" /></svg>}
+        </span>
       </div>
 
-      <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
+      <p className="text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
         {config.description}
       </p>
 
       {isSelected && (
-        <span className="text-xs font-medium text-warning">
+        <span className="rounded-[var(--md-sys-shape-corner-small)] bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-2 text-xs font-medium text-[var(--md-sys-color-on-tertiary-container)]">
           ⚠ {config.consequence}
         </span>
       )}
@@ -133,17 +135,17 @@ export default function RoleGrantModal({
     >
       <div className="flex flex-col gap-4">
         {/* User identity */}
-        <div className="flex items-center gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-3 py-3">
+        <div className="flex items-center gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-3">
           <Avatar
             src={user.avatarUrl}
             name={user.displayName ?? "Unknown"}
             size="sm"
           />
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="truncate text-sm font-medium text-[var(--color-text)]">
+            <span className="truncate text-sm font-medium text-[var(--md-sys-color-on-surface)]">
               {user.displayName ?? "Unknown"}
             </span>
-            <span className="truncate text-xs text-[var(--color-text-subtle)]">
+            <span className="truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">
               @{user.username ?? "unknown"}
             </span>
           </div>
@@ -151,7 +153,7 @@ export default function RoleGrantModal({
 
         {/* Role options */}
         {availableRoles.length === 0 ? (
-          <p className="py-2 text-center text-sm text-[var(--color-text-subtle)]">
+          <p className="py-2 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">
             This user already has all available roles.
           </p>
         ) : (
