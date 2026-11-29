@@ -11,7 +11,6 @@ import {
 } from "firebase/auth";
 import { auth } from "../config/firebase";
 import api from "./api";
-import { ensureDeviceSession, isTerminalDeviceSessionError } from "./deviceSession.service";
 
 const PENDING_REGISTRATION_KEY = "kyu-r-pending-registration-v1";
 
@@ -51,14 +50,6 @@ async function requireVerifiedEmail(user) {
     throw new Error("Please verify your email address. We sent a verification link if another email can be sent.");
   }
   await user.getIdToken(true);
-  try {
-    await ensureDeviceSession();
-  } catch (error) {
-    if (isTerminalDeviceSessionError(error)) {
-      await signOut(auth);
-    }
-    throw error;
-  }
 }
 
 export async function completePendingRegistration(user, token) {
@@ -106,11 +97,6 @@ export async function loginWithGoogle() {
 }
 
 export async function logout() {
-  try {
-    await api.delete("/auth/session");
-  } catch (error) {
-    if (error?.code !== "SESSION_REPLACED" && error?.status !== 401) throw error;
-  }
   await signOut(auth);
 }
 
