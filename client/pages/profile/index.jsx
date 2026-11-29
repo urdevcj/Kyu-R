@@ -143,14 +143,6 @@ function ProfilePageContent() {
 
         {activeTab === PROFILE_TABS.SAVED && (
           <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
-            <div className="mb-5">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
-                Your collection
-              </p>
-              <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-text)]">
-                Saved quizzes
-              </h2>
-            </div>
             <SavedQuizList quizzes={savedQuizzes} loading={loading} />
           </section>
         )}
