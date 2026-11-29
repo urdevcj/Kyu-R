@@ -48,7 +48,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="max-w-lg space-y-6">
+    <div className="mx-auto w-full max-w-2xl space-y-6 pb-8">
       <PageHeader title="Account Settings" description="Update your display name and preferences." />
       {loading && !profile ? (
         <div className="flex justify-center py-12"><Spinner size="md" color="neutral" label="Loading account settings..." /></div>
