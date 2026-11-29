@@ -5,6 +5,7 @@ import AccountSettingsForm from "../../components/profile/AccountSettingsForm";
 import AppearanceSettings from "../../components/profile/AppearanceSettings";
 import PrivacySettings from "../../components/profile/PrivacySettings";
 import Spinner from "../../components/ui/Spinner";
+import Button from "../../components/ui/Button";
 import { useProfile } from "../../hooks/useProfile";
 import Link from "next/link";
 import { useAuthStore, useUiStore } from "../../store";
@@ -80,7 +81,7 @@ export default function SettingsPage() {
       )}
 
       <section className="overflow-hidden rounded-2xl border border-[var(--color-error)]/20 bg-[var(--color-bg)] shadow-sm">
-        <div className="flex items-start gap-3 p-4 sm:p-5">
+        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-error)]/10 text-[var(--color-error)]">
             <LogoutIcon />
           </div>
@@ -88,15 +89,18 @@ export default function SettingsPage() {
             <h2 className="text-sm font-bold text-[var(--color-text)]">Sign out</h2>
             <p className="mt-1 text-sm leading-5 text-[var(--color-text-muted)]">Sign out of your Kyu-R account on this device.</p>
           </div>
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="md"
             onClick={handleLogout}
+            loading={loggingOut}
             disabled={loggingOut}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--color-error)] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:brightness-95 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-error)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            leftIcon={<LogoutIcon />}
+            className="w-full shrink-0 sm:w-auto"
           >
-            <LogoutIcon />
             {loggingOut ? "Signing out…" : "Sign out"}
-          </button>
+          </Button>
         </div>
       </section>
     </div>
