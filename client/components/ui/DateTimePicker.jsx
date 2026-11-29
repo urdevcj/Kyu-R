@@ -136,8 +136,8 @@ export default function DateTimePicker({
   const maxParts = parseValue(max, mode);
   const minDate = minParts.date || (mode === "date" && min ? min : "");
   const maxDate = maxParts.date || (mode === "date" && max ? max : "");
-  const minTime = mode === "time" ? min : minParts.time;
-  const maxTime = mode === "time" ? max : maxParts.time;
+  const minTime = mode === "time" ? min : parts.date && parts.date === minDate ? minParts.time : "";
+  const maxTime = mode === "time" ? max : parts.date && parts.date === maxDate ? maxParts.time : "";
   const dateId = baseId + "-date";
   const timeId = baseId + "-time";
   const hintId = baseId + "-hint";
