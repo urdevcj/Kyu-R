@@ -23,7 +23,8 @@ export async function quickJoin(filters = {}) {
     Object.entries(filters).filter(([, value]) => value !== null && value !== undefined && value !== "")
   );
   const query = new URLSearchParams(cleanFilters).toString();
-  return api.get(`/rooms/quick-join${query ? `?${query}` : ''}`);
+  const response = await api.get(`/rooms/quick-join${query ? `?${query}` : ''}`);
+  return response?.room ?? null;
 }
 
 export async function findAvailableRoom(filters = {}) {
