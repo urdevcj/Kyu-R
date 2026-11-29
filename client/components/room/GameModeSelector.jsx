@@ -41,8 +41,8 @@ const MODE_CONFIG = {
 export default function GameModeSelector({ value, onChange, disabled = false }) {
   return (
     <div
-      role="radiogroup"
-      aria-label="Game mode"
+      role="group"
+      aria-label="Game mode options"
       className="grid grid-cols-1 gap-3 sm:grid-cols-2"
     >
       {Object.entries(MODE_CONFIG).map(([mode, config]) => {
@@ -52,13 +52,13 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
           <button
             key={mode}
             type="button"
-            role="radio"
-            aria-checked={isSelected}
+            aria-pressed={isSelected}
             onClick={() => !disabled && onChange(mode)}
             disabled={disabled}
             className={cn(
-              "flex flex-col gap-2 rounded-xl border-2 p-4 text-left transition-colors",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
+              "flex flex-col gap-2 rounded-xl border-2 p-4 text-left",
+              "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
+              "min-h-[44px]",
               isSelected
                 ? "border-brand bg-brand/5 dark:border-brand/70 dark:bg-brand/10"
                 : "border-neutral-200 bg-white hover:border-brand/40 hover:bg-brand/5 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-brand/30",
@@ -73,11 +73,11 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
                     ? "bg-brand/10 text-brand dark:bg-brand/15"
                     : "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400"
                 )}
+                aria-hidden="true"
               >
                 {config.icon}
               </span>
 
-              {/* Selection indicator dot */}
               <span
                 className={cn(
                   "h-3 w-3 shrink-0 rounded-full border-2 transition-colors",
@@ -89,7 +89,7 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
               />
             </div>
 
-            <div className="flex flex-col gap-0.5">
+            <span className="flex flex-col gap-0.5">
               <span
                 className={cn(
                   "text-sm font-semibold",
@@ -103,7 +103,7 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
               <span className="text-xs leading-snug text-neutral-500 dark:text-neutral-400">
                 {config.description}
               </span>
-            </div>
+            </span>
           </button>
         );
       })}
