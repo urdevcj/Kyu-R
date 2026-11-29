@@ -66,7 +66,7 @@ const Divider = ({
           <span
             aria-hidden="true"
             className={cn(
-              "shrink-0 bg-neutral-200 dark:bg-neutral-700",
+              "shrink-0 bg-[var(--md-sys-color-outline-variant)]",
               // Start-aligned label gets no left line
               labelAlign === "start" ? "hidden" : "flex-1 h-px"
             )}
@@ -75,7 +75,7 @@ const Divider = ({
           {/* Label */}
           <span
             className={cn(
-              "shrink-0 px-3 text-xs font-medium text-neutral-400 dark:text-neutral-500",
+              "shrink-0 px-3 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]",
               // When lines are present, the label sits between them.
               // When start/end-aligned, only one line exists so no extra
               // margin is needed on the adjacent side.
@@ -90,7 +90,7 @@ const Divider = ({
           <span
             aria-hidden="true"
             className={cn(
-              "shrink-0 bg-neutral-200 dark:bg-neutral-700",
+              "shrink-0 bg-[var(--md-sys-color-outline-variant)]",
               labelAlign === "end" ? "hidden" : "flex-1 h-px"
             )}
           />
@@ -99,7 +99,7 @@ const Divider = ({
         <span
           aria-hidden="true"
           className={cn(
-            "bg-neutral-200 dark:bg-neutral-700",
+            "bg-[var(--md-sys-color-outline-variant)]",
             lineStyles[orientation]
           )}
         />
