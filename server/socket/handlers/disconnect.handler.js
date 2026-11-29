@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import * as roomService    from '../../services/room.service.js';
 import * as roleRepository from '../../repositories/role.repository.js';
 import { RECONNECT_WINDOW_MS } from '../../utils/constants.js';
@@ -11,11 +12,12 @@ export async function disconnectHandler(socket, io) {
     if (!room || room.status === 'finishing') return;
 
     const isHost = room.hostId === socket.userId;
+    const disconnectToken = randomUUID();
 
     const disconnectUpdate = await roomService.updateRoomPlayer(
       roomCode,
       socket.userId,
-      { isConnected: false }
+      { isConnected: false, disconnectToken }
     );
     if (!disconnectUpdate.ok) return;
 
@@ -33,7 +35,7 @@ export async function disconnectHandler(socket, io) {
         if (current.status === 'finishing') return;
 
         const player = current.players[socket.userId];
-        if (!player || player.isConnected) return;
+        if (!player || player.isConnected || player.disconnectToken !== disconnectToken) return;
 
         if (isHost && current.status === 'waiting') {
           const userRoles = await roleRepository.findRoleNamesByUserId(socket.userId);
