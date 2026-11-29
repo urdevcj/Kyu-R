@@ -16,6 +16,7 @@ export default function AppShell({ children }) {
   const [isRouteChanging, setIsRouteChanging] = useState(false);
   const sidebarRef = useRef(null);
   const menuButtonRef = useRef(null);
+  const routeTransitionCountRef = useRef(0);
 
   const toggleSidebar = useCallback(() => {
     if (typeof window !== "undefined" && window.matchMedia(DESKTOP_NAV_QUERY).matches) {
@@ -43,8 +44,14 @@ export default function AppShell({ children }) {
   }, []);
 
   useEffect(() => {
-    const handleRouteStart = () => setIsRouteChanging(true);
-    const handleRouteEnd = () => setIsRouteChanging(false);
+    const handleRouteStart = () => {
+      routeTransitionCountRef.current += 1;
+      setIsRouteChanging(true);
+    };
+    const handleRouteEnd = () => {
+      routeTransitionCountRef.current = Math.max(0, routeTransitionCountRef.current - 1);
+      setIsRouteChanging(routeTransitionCountRef.current > 0);
+    };
 
     router.events.on("routeChangeStart", handleRouteStart);
     router.events.on("routeChangeComplete", handleRouteEnd);
@@ -130,6 +137,7 @@ export default function AppShell({ children }) {
           className="fixed inset-x-0 top-0 z-[var(--z-toast)] h-0.5 overflow-hidden bg-[var(--color-brand-light)]"
           role="status"
           aria-live="polite"
+          aria-atomic="true"
           aria-label="Loading page"
         >
           <span className="block h-full w-full animate-pulse bg-brand-gradient" />
