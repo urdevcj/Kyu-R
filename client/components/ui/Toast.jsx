@@ -111,7 +111,7 @@ function ToastItem({ id, type = "info", variant, title, message, duration = 4000
       }}
       className={cn(
         "pointer-events-auto relative w-full overflow-hidden rounded-2xl",
-        "border border-neutral-200/80 bg-white/95 shadow-[0_20px_60px_-22px_rgba(15,23,42,0.42)] backdrop-blur-xl",
+        "border border-neutral-200/80 bg-white/95 shadow-[0_1.25rem_3.75rem_-1.375rem_rgba(15,23,42,0.42)] backdrop-blur-xl",
         "dark:border-neutral-700/80 dark:bg-neutral-900/95",
         "kyu-toast-item",
         exiting ? "kyu-toast-exit" : "kyu-toast-enter"
@@ -123,11 +123,11 @@ function ToastItem({ id, type = "info", variant, title, message, duration = 4000
         </span>
 
         <div className="min-w-0 flex-1 pt-0.5">
-          <p className="text-[13px] font-semibold tracking-tight text-neutral-950 dark:text-white">
+          <p className="text-[0.8125rem] font-semibold tracking-tight text-neutral-950 dark:text-white">
             {title || config.label}
           </p>
           {message && (
-            <p className="mt-1 break-words text-[13px] leading-5 text-neutral-600 dark:text-neutral-300">
+            <p className="mt-1 break-words text-[0.8125rem] leading-5 text-neutral-600 dark:text-neutral-300">
               {message}
             </p>
           )}
@@ -169,7 +169,7 @@ const ToastContainer = ({ toasts = [], onDismiss }) => {
       <style>{`@keyframes toast-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }`}</style>
       <div
         aria-label="Notifications"
-        className="pointer-events-none fixed inset-x-0 top-0 flex flex-col items-center gap-2.5 px-3 pt-[calc(env(safe-area-inset-top,0px)+12px)] sm:left-auto sm:right-5 sm:inset-x-auto sm:w-[min(420px,calc(100vw-2.5rem))] sm:items-stretch sm:pt-5"
+        className="pointer-events-none fixed inset-x-0 top-0 flex flex-col items-center gap-2.5 px-3 pt-[calc(env(safe-area-inset-top,0)+0.75rem)] sm:left-auto sm:right-5 sm:inset-x-auto sm:w-[min(26.25rem,calc(100vw-2.5rem))] sm:items-stretch sm:pt-5"
         style={{ zIndex: 2147483647 }}
       >
         {toasts.slice(-5).map((toast) => (
