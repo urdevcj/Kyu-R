@@ -12,7 +12,7 @@ const GAME_MODE_LABEL = {
 
 const ACCURACY_COLOR = (accuracy) => {
   if (accuracy >= 80) return "text-correct dark:text-correct/90";
-  if (accuracy >= 50) return "text-neutral-900 dark:text-neutral-50";
+  if (accuracy >= 50) return "text-[var(--color-text)]";
   return "text-error dark:text-error/90";
 };
 
@@ -41,8 +41,8 @@ export default function QuizHistoryItem({ session, className }) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md",
-        "hover:border-fuchsia-200 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-fuchsia-900/60",
+        "flex flex-col gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-colors duration-200 hover:border-[var(--color-brand)]/40",
+        "",
         className
       )}
     >
@@ -52,8 +52,8 @@ export default function QuizHistoryItem({ session, className }) {
           <Link
             href={ROUTES.QUIZ_DETAIL(quizId)}
             className={cn(
-              "truncate text-sm font-semibold text-neutral-900 dark:text-neutral-50",
-              "hover:text-fuchsia-700 dark:hover:text-fuchsia-300 focus-visible:outline-none focus-visible:underline",
+              "truncate text-sm font-semibold text-[var(--color-text)]",
+              "hover:text-[var(--color-brand)] focus-visible:outline-none focus-visible:underline",
               "transition-colors"
             )}
           >
@@ -69,7 +69,7 @@ export default function QuizHistoryItem({ session, className }) {
             {difficulty && (
               <DifficultyBadge difficulty={difficulty} size="sm" />
             )}
-            <span className="text-xs text-neutral-400 dark:text-neutral-500">
+            <span className="text-xs text-[var(--color-text-muted)]">
               {formatRelativeTime(playedAt)}
             </span>
           </div>
@@ -77,11 +77,11 @@ export default function QuizHistoryItem({ session, className }) {
 
         {/* Score */}
         <div className="flex shrink-0 flex-col items-end gap-0.5">
-          <span className="text-sm font-bold tabular-nums text-neutral-900 dark:text-neutral-50">
+          <span className="text-sm font-bold tabular-nums text-[var(--color-text)]">
             {formatScore(score)}
           </span>
           {rank != null && totalPlayers != null && (
-            <span className="text-xs tabular-nums text-neutral-400 dark:text-neutral-500">
+            <span className="text-xs tabular-nums text-[var(--color-text-muted)]">
               #{rank} / {totalPlayers}
             </span>
           )}
@@ -89,11 +89,11 @@ export default function QuizHistoryItem({ session, className }) {
       </div>
 
       {/* Stats row */}
-      <div className="flex items-center justify-between gap-4 border-t border-neutral-100 pt-2.5 dark:border-neutral-800">
+      <div className="flex items-center justify-between gap-4 border-t border-[var(--color-border)] pt-2.5">
         <div className="flex items-center gap-4">
           {totalQuestions > 0 && (
             <div className="flex flex-col gap-0.5">
-              <span className="text-xs text-neutral-400 dark:text-neutral-500">
+              <span className="text-xs text-[var(--color-text-muted)]">
                 Accuracy
               </span>
               <span
@@ -109,10 +109,10 @@ export default function QuizHistoryItem({ session, className }) {
 
           {totalQuestions > 0 && (
             <div className="flex flex-col gap-0.5">
-              <span className="text-xs text-neutral-400 dark:text-neutral-500">
+              <span className="text-xs text-[var(--color-text-muted)]">
                 Correct
               </span>
-              <span className="text-sm font-bold tabular-nums text-neutral-900 dark:text-neutral-50">
+              <span className="text-sm font-bold tabular-nums text-[var(--color-text)]">
                 {correctCount} / {totalQuestions}
               </span>
             </div>
@@ -125,9 +125,9 @@ export default function QuizHistoryItem({ session, className }) {
             <Link
               href={ROUTES.REVIEW(id)}
               className={cn(
-                "text-xs font-semibold text-fuchsia-700 transition-colors dark:text-fuchsia-300",
-                "hover:text-brand/80 focus-visible:outline-none focus-visible:underline",
-                "dark:text-brand/90 dark:hover:text-brand/70"
+                "text-xs font-semibold text-[var(--color-brand)] transition-colors",
+                "hover:text-[var(--color-brand)]/80 focus-visible:outline-none focus-visible:underline",
+                ""
               )}
             >
               Review
