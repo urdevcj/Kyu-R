@@ -74,7 +74,7 @@ export default function ImprovementTrendChart({ data, className }) {
       aria-labelledby="accuracy-trend-title"
       className={cn(
         "flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--color-border)]",
-        "bg-[var(--color-bg-subtle)] p-4 shadow-sm sm:p-5",
+        "bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)] sm:p-5",
         className
       )}
     >
@@ -134,12 +134,12 @@ export default function ImprovementTrendChart({ data, className }) {
             </g>
           ))}
 
-          {areaPath && <path d={areaPath} className="fill-brand/10" />}
+          {areaPath && <path d={areaPath} className="fill-fuchsia-500/10" />}
           {linePath && (
             <path
               d={linePath}
               fill="none"
-              className="stroke-brand"
+              className="stroke-fuchsia-600 dark:stroke-fuchsia-400"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -148,8 +148,8 @@ export default function ImprovementTrendChart({ data, className }) {
 
           {points.map(({ x, y, accuracy, entry }, index) => (
             <g key={entry.id ?? `${entry.date ?? "point"}-${index}`}>
-              <circle cx={x} cy={y} r="6" className="fill-brand/15" />
-              <circle cx={x} cy={y} r="3" className="fill-brand stroke-[var(--color-bg-subtle)]" strokeWidth="1.5" />
+              <circle cx={x} cy={y} r="6" className="fill-fuchsia-500/15" />
+              <circle cx={x} cy={y} r="3" className="fill-fuchsia-600 stroke-[var(--color-bg-subtle)] dark:fill-fuchsia-400" strokeWidth="1.5" />
               {(index === 0 || index === points.length - 1) && (
                 <text
                   x={x}
