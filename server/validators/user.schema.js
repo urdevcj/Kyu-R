@@ -11,6 +11,7 @@ export const updateProfileSchema = z.object({
   avatarUrl:   z.string()
     .url('Avatar URL must be a valid URL.')
     .optional(),
+  profileVisibility: z.enum(['public', 'private']).optional(),
 }).strict().refine(
   data => Object.keys(data).length > 0,
   { message: 'At least one field must be provided to update.' }
