@@ -131,7 +131,7 @@ export default function AnswerChoiceEditor({
                   ? "border-correct/50 bg-correct/5 dark:border-correct/40 dark:bg-correct/5"
                   : inputError
                     ? "border-error/40 bg-error/[0.03] dark:border-error/30"
-                    : "border-neutral-200/90 bg-white shadow-[0_0.125rem_0.625rem_rgb(20_20_40/0.03)] hover:border-[var(--color-brand)]/30 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-fuchsia-900/60"
+                    : "border-neutral-200/90 bg-white shadow-[0_0.125rem_0.625rem_rgb(20_20_40/0.03)] hover:border-[var(--color-brand)]/30 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-[var(--color-brand)]/35"
               )}
             >
               <span
@@ -170,7 +170,7 @@ export default function AnswerChoiceEditor({
                   title={choice.isCorrect ? "Correct answer" : "Mark as correct"}
                   className={cn(
                     "flex h-9 w-9 items-center justify-center rounded-lg border transition-colors",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
                     choice.isCorrect
                       ? "border-correct bg-correct text-white"
                       : "border-neutral-200 bg-white text-neutral-400 hover:border-correct/60 hover:text-correct dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-500",
