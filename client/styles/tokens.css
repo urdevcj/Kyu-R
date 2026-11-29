@@ -17,15 +17,15 @@
   --brand-gradient-hover: linear-gradient(110deg, #db2777 0%, #a21caf 48%, #6d28d9 100%);
 
   /* Consistent focus and interaction feedback */
-  --focus-ring-width: 2px;
-  --focus-ring-offset: 2px;
+  --focus-ring-width: 0.125rem;
+  --focus-ring-offset: 0.125rem;
   --focus-ring-color: var(--color-brand);
   --transition-fast: 150ms ease-out;
   --transition-base: 200ms ease-out;
   --transition-slow: 300ms ease-out;
 
   /* Elevation */
-  --shadow-control-focus: 0 0 0 3px rgb(192 38 211 / 0.16);
+  --shadow-control-focus: 0 0 0 0.1875rem rgb(192 38 211 / 0.16);
   --shadow-surface: var(--shadow-card);
   --shadow-overlay: var(--shadow-modal);
 
@@ -104,7 +104,7 @@
   --brand-violet: #a78bfa;
   --brand-gradient: linear-gradient(110deg, #f472b6 0%, #e879f9 48%, #a78bfa 100%);
   --brand-gradient-hover: linear-gradient(110deg, #ec4899 0%, #d946ef 48%, #8b5cf6 100%);
-  --shadow-control-focus: 0 0 0 3px rgb(232 121 249 / 0.22);
+  --shadow-control-focus: 0 0 0 0.1875rem rgb(232 121 249 / 0.22);
 
   --answer-a-bg: #2d1515;
   --answer-a-border: #7f1d1d;
@@ -287,13 +287,13 @@
 
   /* M3 elevation: tonal surfaces first, restrained shadows second. */
   --md-sys-elevation-level0: none;
-  --md-sys-elevation-level1: 0 1px 2px rgb(32 26 30 / 0.08);
-  --md-sys-elevation-level2: 0 2px 6px rgb(32 26 30 / 0.10);
-  --md-sys-elevation-level3: 0 4px 10px rgb(32 26 30 / 0.12);
-  --md-sys-elevation-level4: 0 6px 14px rgb(32 26 30 / 0.14);
-  --md-sys-elevation-level5: 0 8px 18px rgb(32 26 30 / 0.16);
+  --md-sys-elevation-level1: 0 0.0625rem 0.125rem rgb(32 26 30 / 0.08);
+  --md-sys-elevation-level2: 0 0.125rem 0.375rem rgb(32 26 30 / 0.10);
+  --md-sys-elevation-level3: 0 0.25rem 0.625rem rgb(32 26 30 / 0.12);
+  --md-sys-elevation-level4: 0 0.375rem 0.875rem rgb(32 26 30 / 0.14);
+  --md-sys-elevation-level5: 0 0.5rem 1.125rem rgb(32 26 30 / 0.16);
   --shadow-card: var(--md-sys-elevation-level1);
-  --shadow-modal: 0 16px 40px rgb(32 26 30 / 0.18);
+  --shadow-modal: 0 1rem 2.5rem rgb(32 26 30 / 0.18);
 
   /* Motion tokens. Respect reduced-motion preferences globally. */
   --md-sys-motion-duration-short1: 50ms;
@@ -321,10 +321,10 @@
   --control-height-sm: 2rem;
   --control-height-md: 2.75rem;
   --control-height-lg: 3rem;
-  --focus-ring-width: 2px;
-  --focus-ring-offset: 2px;
+  --focus-ring-width: 0.125rem;
+  --focus-ring-offset: 0.125rem;
   --focus-ring-color: var(--md-sys-color-primary);
-  --shadow-control-focus: 0 0 0 3px rgb(157 27 129 / 0.18);
+  --shadow-control-focus: 0 0 0 0.1875rem rgb(157 27 129 / 0.18);
 }
 
 :root.dark {
@@ -386,9 +386,9 @@
   --color-incorrect-bg: #4a171b;
   --color-warning: #f5c46b;
   --color-warning-bg: #493817;
-  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.28);
-  --shadow-modal: 0 16px 40px rgb(0 0 0 / 0.48);
-  --shadow-control-focus: 0 0 0 3px rgb(255 173 226 / 0.22);
+  --shadow-card: 0 0.0625rem 0.1875rem rgb(0 0 0 / 0.28);
+  --shadow-modal: 0 1rem 2.5rem rgb(0 0 0 / 0.48);
+  --shadow-control-focus: 0 0 0 0.1875rem rgb(255 173 226 / 0.22);
 }
 
 
