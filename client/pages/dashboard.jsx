@@ -20,15 +20,15 @@ function ActionIcon({ children, className = "" }) {
 
 function QuickAction({ href, title, description, icon, tone = "brand" }) {
   const tones = {
-    brand: "bg-[var(--color-brand-light)] text-[var(--color-brand)]",
-    blue: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
-    green: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    brand: "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]",
+    blue: "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]",
+    green: "bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)]",
   };
 
   return (
     <Link
       href={href}
-      className="group flex min-w-0 items-center gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-brand)]/40 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]"
+      className="group flex min-w-0 items-center gap-4 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 transition-colors duration-[var(--md-sys-motion-duration-short4)] hover:bg-[var(--md-sys-color-surface-container-low)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
     >
       <ActionIcon className={tones[tone]}>{icon}</ActionIcon>
       <span className="min-w-0 flex-1">
@@ -58,27 +58,27 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1440px] space-y-8 pb-2">
-      <section className="relative isolate overflow-hidden rounded-[1.5rem] bg-brand-gradient px-5 py-7 text-white shadow-[0_18px_50px_-24px_rgba(192,38,211,0.55)] sm:px-8 sm:py-9 lg:px-10">
-        <div className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full border-[36px] border-white/5" />
-        <div className="pointer-events-none absolute -bottom-32 right-1/4 -z-10 h-64 w-64 rounded-full bg-white/15 blur-3xl" />
+      <section className="relative isolate overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-7 text-[var(--md-sys-color-on-surface)] sm:px-8 sm:py-9 lg:px-10">
+        <div className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full border-[36px] border-[var(--md-sys-color-primary)]/[0.06]" />
+        <div className="pointer-events-none absolute -bottom-32 right-1/4 -z-10 h-64 w-64 rounded-full bg-[var(--md-sys-color-primary)]/[0.07] blur-3xl" />
         <div className="relative flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white/90 backdrop-blur-sm">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-primary-container)]">
               <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_0_3px_rgba(110,231,183,0.15)]" />
               Your learning space
             </div>
-            <p className="text-sm font-medium text-white/85">Welcome back,</p>
-            <h1 className="mt-1 break-words font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <p className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">Welcome back,</p>
+            <h1 className="mt-1 break-words md3-headline-large">
               {firstName}!
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-white/90 sm:text-base">
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
               Ready for another round? Jump into a live game, challenge yourself with a quiz, or explore what others have created.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <button
                 type="button"
                 onClick={() => openModal("quickJoin")}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-fuchsia-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/90 active:translate-y-0"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-5 py-3 text-sm font-medium text-[var(--md-sys-color-on-primary)] shadow-[var(--md-sys-elevation-level1)] transition-shadow hover:shadow-[var(--md-sys-elevation-level2)]"
               >
                 <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
                   <path d="M7 4.5 15 10l-8 5.5v-11Z" fill="currentColor" />
@@ -87,7 +87,7 @@ export default function DashboardPage() {
               </button>
               <Link
                 href={ROUTES.ROOM_CREATE}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--md-sys-color-outline)] px-5 py-3 text-sm font-medium text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08]"
               >
                 <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
                   <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -96,11 +96,11 @@ export default function DashboardPage() {
               </Link>
             </div>
           </div>
-          <div className="hidden shrink-0 items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-3 pr-5 backdrop-blur-md md:flex">
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15 text-lg font-bold text-white">{initial}</span>
+          <div className="hidden shrink-0 items-center gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 pr-5 md:flex">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--md-sys-color-primary-container)] text-lg font-semibold text-[var(--md-sys-color-on-primary-container)]">{initial}</span>
             <span className="min-w-0">
-              <span className="block max-w-40 truncate text-sm font-semibold">{displayName}</span>
-              <span className="mt-0.5 block text-xs capitalize text-white/80">{highestRole || "Player"}</span>
+              <span className="block max-w-40 truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{displayName}</span>
+              <span className="mt-0.5 block text-xs capitalize text-[var(--md-sys-color-on-surface-variant)]">{highestRole || "Player"}</span>
             </span>
           </div>
         </div>
@@ -153,13 +153,13 @@ export default function DashboardPage() {
       <section aria-labelledby="recent-quizzes-heading">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]"><span className="h-1.5 w-6 rounded-full bg-brand-gradient" aria-hidden="true" />Keep learning</p>
-            <h2 id="recent-quizzes-heading" className="mt-1 font-display text-xl font-bold tracking-tight text-[var(--color-text)] sm:text-2xl">Explore quizzes</h2>
-            <p className="mt-1 text-sm text-[var(--color-text-muted)]">Pick up something new or continue exploring popular topics.</p>
+            <p className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--md-sys-color-primary)]"><span className="h-1.5 w-1.5 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />Keep learning</p>
+            <h2 id="recent-quizzes-heading" className="mt-1 md3-headline-small text-[var(--md-sys-color-on-surface)]">Explore quizzes</h2>
+            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Pick up something new or continue exploring popular topics.</p>
           </div>
           <Link
             href={ROUTES.LIBRARY}
-            className="inline-flex min-h-10 items-center gap-2 self-start rounded-lg px-3 text-sm font-semibold text-[var(--color-brand)] transition-colors hover:bg-[var(--color-brand-light)] sm:self-auto"
+            className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-4 text-sm font-medium text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] sm:self-auto"
           >
             Browse all quizzes
             <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
