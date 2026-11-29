@@ -71,7 +71,7 @@ export default function AdminLayout({ children }) {
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 rounded-xl bg-[var(--color-brand-light)] transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="pointer-events-none absolute inset-y-0 rounded-xl bg-gradient-to-r from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 ring-1 ring-inset ring-fuchsia-500/10 transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] dark:from-pink-400/15 dark:via-fuchsia-400/15 dark:to-violet-400/15"
             style={{ transform: `translateX(${indicator.x}px)`, width: indicator.width, opacity: indicator.visible ? 1 : 0 }}
           />
           {ADMIN_NAV.map(({ label, href }) => (
@@ -83,7 +83,7 @@ export default function AdminLayout({ children }) {
               className={cn(
                 "relative z-[1] min-h-10 shrink-0 rounded-xl px-3 sm:px-4 inline-flex items-center justify-center text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors duration-300",
                 isActive(href)
-                  ? "text-[var(--color-brand)]"
+                  ? "text-fuchsia-700 dark:text-fuchsia-300"
                   : "text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
               )}
             >
