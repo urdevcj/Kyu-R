@@ -23,6 +23,8 @@ export default function LibraryPage() {
   const {
     quizzes,
     loading,
+    loadingMore,
+    total,
     hasMore,
     filters,
     fetchQuizzes,
@@ -123,11 +125,11 @@ export default function LibraryPage() {
         </div>
       </section>
 
-      <section aria-label="Quiz results" className="space-y-4">
+      <section aria-label="Quiz results" aria-busy={loading} className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
+          <div className="min-w-0">
             <h2 className="text-lg font-semibold tracking-tight text-[var(--color-text)]">Community quizzes</h2>
-            <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
+            <p className="mt-0.5 break-words text-xs text-[var(--color-text-muted)]" aria-live="polite" aria-atomic="true">
               {filters.search ? `Results for “${filters.search}”` : "Hand-picked knowledge, made by the community."}
               {Number.isFinite(total) ? ` · ${total.toLocaleString()} ${total === 1 ? "quiz" : "quizzes"}` : ""}
             </p>
@@ -142,7 +144,8 @@ export default function LibraryPage() {
               type="button"
               onClick={fetchNextPage}
               disabled={loading}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-6 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-sm transition hover:border-brand/40 hover:bg-brand/5 disabled:cursor-not-allowed disabled:opacity-50"
+              aria-label={loadingMore ? "Loading more quizzes" : "Load more quizzes"}
+              className="inline-flex min-h-11 w-full max-w-xs items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-6 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-sm transition hover:border-brand/40 hover:bg-brand/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {loadingMore ? "Loading…" : "Load more quizzes"}
             </button>
