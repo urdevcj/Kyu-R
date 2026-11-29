@@ -14,6 +14,7 @@ import Badge from "@/components/ui/Badge";
 import Spinner from "@/components/ui/Spinner";
 import EmptyState from "@/components/ui/EmptyState";
 import Modal from "@/components/ui/Modal";
+import Input from "@/components/ui/Input";
 
 const ALLOWLIST_ICON = (
   <svg
@@ -188,26 +189,20 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
       size="sm"
     >
       <div className="flex flex-col gap-4">
-        <div className="relative flex items-center">
+        <div className="relative flex min-w-0 items-center">
           <span className="pointer-events-none absolute left-3">{SEARCH_ICON}</span>
-          <input
+          <Input
+            id="allowlist-user-search"
             type="search"
             value={query}
             onChange={handleQueryChange}
             placeholder="Search by name or username..."
-            autoFocus
+            aria-label="Search users by name or username"
             autoComplete="off"
             spellCheck={false}
-            className={cn(
-              "h-10 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] pl-9 pr-4 text-sm shadow-sm",
-              "text-[var(--color-text)] placeholder:text-[var(--color-text-subtle)]",
-              "transition-colors focus:border-[var(--color-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/20",
-              "",
-              " ",
-              "[&::-webkit-search-cancel-button]:hidden"
-            )}
-          />
-          {searching && (
+            leftIcon={SEARCH_ICON}
+            fullWidth
+          />          {searching && (
             <span className="absolute right-3">
               <Spinner size="xs" color="neutral" />
             </span>
