@@ -32,7 +32,12 @@ export function answerHandler(socket, io) {
         io
       );
 
-      if (answerResult) socket.emit('game:answer_received', answerResult);
+      if (answerResult) {
+        socket.emit('game:answer_received', {
+          questionId,
+          ...answerResult,
+        });
+      }
     } catch (error) {
       rejectAnswer(socket, data, error.message ?? 'Failed to submit answer.');
     }
