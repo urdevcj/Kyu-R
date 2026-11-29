@@ -8,7 +8,7 @@ function FieldLabel({ children, required = false }) {
     <span className="inline-flex flex-wrap items-center gap-1.5">
       <span>{children}</span>
       {required ? (
-        <span className="text-xs font-medium text-fuchsia-600 dark:text-fuchsia-400">
+        <span className="text-xs font-medium text-[var(--color-brand)]">
           <span aria-hidden="true">*</span>
           <span className="sr-only"> (required)</span>
         </span>
@@ -54,7 +54,7 @@ export default function QuizMetaForm({
           Add the information learners will use to identify and understand your quiz.
         </p>
         <p className="text-[0.6875rem] text-neutral-400 dark:text-neutral-500">
-          Fields marked <span className="font-semibold text-violet-600 dark:text-violet-400">*</span> are required.
+          Fields marked <span className="font-semibold text-[var(--color-brand)]">*</span> are required.
         </p>
       </div>
 
