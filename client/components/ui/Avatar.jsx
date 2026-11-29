@@ -12,9 +12,9 @@ const FALLBACK_COLORS = [
   "bg-teal-600 text-white",
   "bg-cyan-600 text-white",
   "bg-blue-600 text-white",
-  "bg-violet-600 text-white",
-  "bg-purple-600 text-white",
-  "bg-pink-600 text-white",
+  "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]",
+  "bg-[var(--md-sys-color-secondary)] text-[var(--md-sys-color-on-secondary)]",
+  "bg-[var(--md-sys-color-tertiary)] text-[var(--md-sys-color-on-tertiary)]",
 ];
 
 const sizeStyles = {
@@ -37,7 +37,7 @@ const statusSizeStyles = {
 
 const statusColors = {
   online:       "bg-emerald-500",
-  offline:      "bg-neutral-400 dark:bg-neutral-600",
+  offline:      "bg-[var(--md-sys-color-outline)]",
   disconnected: "bg-red-500",
   reconnecting: "bg-amber-500 animate-pulse",
 };
@@ -109,7 +109,7 @@ const Avatar = ({
             "absolute bottom-0 right-0 rounded-full",
             // Border color matches the surface behind the avatar so it
             // looks like a gap regardless of the background color.
-            "border-white dark:border-neutral-900",
+            "border-[var(--md-sys-color-surface)]",
             statusSizeStyles[size],
             statusColors[status]
           )}
