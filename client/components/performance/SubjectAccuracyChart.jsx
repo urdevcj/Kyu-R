@@ -11,7 +11,7 @@ export default function SubjectAccuracyChart({ data = [], className }) {
       aria-labelledby="subject-accuracy-title"
       className={cn(
         "flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--color-border)]",
-        "bg-[var(--color-bg-subtle)] p-4 shadow-sm sm:p-5",
+        "bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)] sm:p-5",
         className
       )}
     >
