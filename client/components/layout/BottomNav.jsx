@@ -31,12 +31,14 @@ export default function BottomNav() {
         className="relative flex items-stretch h-[var(--nav-height)]"
         aria-label="Main navigation"
       >
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5">
-          <span
-            className="absolute top-0 left-0 block h-full w-1/5 rounded-full bg-[var(--color-brand)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-            style={{ transform: `translateX(${Math.max(0, activeIndex) * 500}%)` }}
-          />
-        </span>
+        {activeIndex >= 0 && (
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5">
+            <span
+              className="absolute top-0 left-0 block h-full w-1/5 rounded-full bg-[var(--color-brand)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ transform: `translateX(${activeIndex * 500}%)` }}
+            />
+          </span>
+        )}
         {NAV_ITEMS.map(({ label, href, icon: Icon }) => (
           <Link
             key={href}
