@@ -101,7 +101,7 @@ export default function SoloPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[var(--color-bg)]">
+      <div className="flex items-center justify-center min-h-screen bg-[var(--md-sys-color-surface)]">
         <Spinner size="lg" />
       </div>
     );
@@ -123,12 +123,12 @@ export default function SoloPage() {
 
   if (finished) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-4 py-10">
-        <div className="w-full max-w-md space-y-5 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-7 text-center shadow-[0_0.75rem_2.5rem_rgb(20_20_40/0.07)] sm:p-9">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--md-sys-color-surface)] px-4 py-10">
+        <div className="w-full max-w-md space-y-5 rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-7 text-center shadow-[0_0.75rem_2.5rem_rgb(20_20_40/0.07)] sm:p-9">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-gradient text-2xl font-bold text-white shadow-lg" aria-hidden="true">✓</div>
-          <h1 className="font-display text-2xl font-bold text-[var(--color-text)]">Quiz complete</h1>
-          <p className="text-sm text-[var(--color-text-muted)]">Solo mode results are not saved. Play multiplayer to track your performance.</p>
-          <button type="button" onClick={() => router.push("/library")} className="w-full rounded-[var(--radius-btn)] bg-brand-gradient px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2">Back to Library</button>
+          <h1 className="font-display text-2xl font-bold text-[var(--md-sys-color-on-surface)]">Quiz complete</h1>
+          <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Solo mode results are not saved. Play multiplayer to track your performance.</p>
+          <button type="button" onClick={() => router.push("/library")} className="w-full rounded-[var(--radius-btn)] bg-brand-gradient px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">Back to Library</button>
         </div>
       </div>
     );
@@ -147,9 +147,9 @@ export default function SoloPage() {
   const timeLimit = Number(currentQuestion.timer ?? QUESTION_TIMER.DEFAULT);
 
   return (
-    <div className="game-screen relative flex min-h-screen flex-col bg-[var(--color-bg)]">
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-bg)]/90 px-4 py-3 backdrop-blur-xl sm:px-6">
-        <span className="text-sm font-medium text-[var(--color-text-muted)]">{quiz.title || "Solo Mode"}</span>
+    <div className="game-screen relative flex min-h-screen flex-col bg-[var(--md-sys-color-surface)]">
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]/90 px-4 py-3 backdrop-blur-xl sm:px-6">
+        <span className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">{quiz.title || "Solo Mode"}</span>
         <GameTimer
           key={`${currentQuestion.id ?? index}-${questionStartTime}`}
           startTime={questionStartTime}
@@ -157,7 +157,7 @@ export default function SoloPage() {
           paused={submitted}
           onExpire={handleExpired}
         />
-        <span className="text-sm font-medium text-[var(--color-text-muted)]">{index + 1} / {questions.length}</span>
+        <span className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">{index + 1} / {questions.length}</span>
       </header>
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-7 sm:gap-8 sm:px-6 sm:py-10">
@@ -171,7 +171,7 @@ export default function SoloPage() {
           onSelect={handleSelect}
         />
         {submitted && (
-          <button type="button" onClick={handleNext} className="w-full rounded-[var(--radius-btn)] bg-brand-gradient py-3.5 font-semibold text-white shadow-md transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 touch-target">
+          <button type="button" onClick={handleNext} className="w-full rounded-[var(--radius-btn)] bg-brand-gradient py-3.5 font-semibold text-white shadow-md transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 touch-target">
             {index + 1 >= questions.length ? "Finish" : "Next Question"}
           </button>
         )}
