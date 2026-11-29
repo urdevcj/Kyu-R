@@ -9,7 +9,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
-  IF p_user_id IS NULL OR p_user_id = '' THEN
+  IF p_user_id IS NULL OR btrim(p_user_id) = '' THEN
     RAISE EXCEPTION 'User ID is required.';
   END IF;
 
@@ -17,6 +17,17 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'User not found.';
   END IF;
+
+  IF EXISTS (SELECT 1 FROM public.quizzes WHERE owner_id = p_user_id) THEN
+    RAISE EXCEPTION 'Transfer ownership or delete all quizzes before deleting this account.';
+  END IF;
+
+  DELETE FROM public.quiz_collaborators WHERE user_id = p_user_id;
+  DELETE FROM public.saved_quizzes WHERE user_id = p_user_id;
+  DELETE FROM public.testing_allowlist WHERE user_id = p_user_id;
+  DELETE FROM public.announcement_hearts WHERE user_id = p_user_id;
+  DELETE FROM public.performance_record_events WHERE user_id = p_user_id;
+  DELETE FROM public.performance_records WHERE user_id = p_user_id;
 
   UPDATE public.users
   SET
