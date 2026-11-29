@@ -9,16 +9,9 @@ const PUBLISH_ICON = (
   </svg>
 );
 
-const CHECKLIST_ITEMS = [
-  "At least one question added",
-  "All questions have a correct answer selected",
-  "No empty answer choices",
-  "Question text present on all questions",
-  "Subject and difficulty selected",
-];
-
 export default function PublishControls({
   status,
+  metaReady = false,
   hasErrors,
   hasUnsavedChanges = false,
   errorCount,
@@ -33,7 +26,13 @@ export default function PublishControls({
   const isDraft = status === "draft";
   const isUnpublished = status === "unpublished";
 
-  const canPublish = !hasErrors && !hasUnsavedChanges && questionCount > 0;
+  const checklist = [
+    { label: "Quiz details saved", complete: metaReady },
+    { label: "At least one question added", complete: questionCount > 0 },
+    { label: "All questions pass validation", complete: questionCount > 0 && !hasErrors },
+    { label: "All changes saved", complete: !hasUnsavedChanges },
+  ];
+  const canPublish = checklist.every((item) => item.complete);
 
   return (
     <div
@@ -56,21 +55,31 @@ export default function PublishControls({
         </p>
       </div>
 
-      {/* Checklist — shown only for draft and unpublished states */}
+      {/* Each requirement reflects the current editor state. */}
       {!isPublished && (
-        <ul className="flex flex-col gap-1.5">
-          {CHECKLIST_ITEMS.map((item) => (
-            <li key={item} className="flex items-center gap-2">
+        <ul className="flex flex-col gap-2" aria-label="Publishing requirements">
+          {checklist.map((item) => (
+            <li key={item.label} className="flex items-start gap-2">
               <span
                 className={cn(
-                  "h-1.5 w-1.5 shrink-0 rounded-full",
-                  canPublish ? "bg-correct" : "bg-neutral-300 dark:bg-neutral-600"
+                  "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
+                  item.complete
+                    ? "bg-correct/10 text-correct"
+                    : "bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500"
                 )}
                 aria-hidden="true"
-              />
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                {item}
+              >
+                {item.complete ? "✓" : "·"}
               </span>
+              <span className={cn(
+                "text-xs leading-5",
+                item.complete
+                  ? "text-neutral-700 dark:text-neutral-300"
+                  : "text-neutral-500 dark:text-neutral-400"
+              )}>
+                {item.label}
+              </span>
+              <span className="sr-only">{item.complete ? "Complete" : "Incomplete"}</span>
             </li>
           ))}
         </ul>
@@ -81,6 +90,10 @@ export default function PublishControls({
         <p className="text-xs text-error">
           {errorCount} {errorCount === 1 ? "question has" : "questions have"} errors that must be fixed before publishing.
         </p>
+      )}
+
+      {!metaReady && (
+        <p className="text-xs text-warning">Save the required quiz details before publishing.</p>
       )}
 
       {hasUnsavedChanges && (
@@ -120,7 +133,7 @@ export default function PublishControls({
           onClick={onPublish}
           loading={loading}
           disabled={loading || !canPublish}
-          title={!canPublish ? "Fix all errors before publishing" : undefined}
+          title={!canPublish ? "Complete every publishing requirement first" : undefined}
         >
           {isUnpublished ? "Republish" : "Publish"}
         </Button>
