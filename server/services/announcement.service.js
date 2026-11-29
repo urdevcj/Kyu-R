@@ -92,20 +92,40 @@ export async function toggleAnnouncementHeart(announcementId, role, userId) {
   };
 }
 
-export async function getAnnouncementComments(announcementId, role) {
+export async function getAnnouncementComments(announcementId, role, userId) {
   await assertPublishedForAudience(announcementId, role);
   const rows = await announcementRepository.findComments(announcementId);
-  const users = await announcementRepository.findUsersByIds([...new Set(rows.map((row) => row.user_id))]);
+  const [users, reactions] = await Promise.all([
+    announcementRepository.findUsersByIds([...new Set(rows.map((row) => row.user_id))]),
+    announcementRepository.getCommentReactionSummary(rows.map((row) => row.id), userId),
+  ]);
   const userById = new Map(users.map((user) => [user.id, user]));
+  const reactionById = new Map(reactions.map((reaction) => [reaction.comment_id, reaction]));
 
-  return rows.reverse().map((row) => normalizeComment(row, userById.get(row.user_id)));
+  return rows.reverse().map((row) => normalizeComment(row, userById.get(row.user_id), reactionById.get(row.id)));
 }
 
-export async function addAnnouncementComment(announcementId, role, userId, body) {
+export async function addAnnouncementComment(announcementId, role, userId, body, parentCommentId = null) {
   await assertPublishedForAudience(announcementId, role);
-  const row = await announcementRepository.createComment(announcementId, userId, body.trim());
+  if (parentCommentId) {
+    const parent = await announcementRepository.findCommentById(parentCommentId);
+    if (!parent || parent.announcement_id !== announcementId || parent.parent_comment_id) {
+      throw new AppError('Replies must belong to a top-level comment.', 422);
+    }
+  }
+  const row = await announcementRepository.createComment(announcementId, userId, body.trim(), parentCommentId);
   const [user] = await announcementRepository.findUsersByIds([userId]);
   return normalizeComment(row, user);
+}
+
+export async function toggleAnnouncementCommentHeart(announcementId, commentId, role, userId) {
+  await assertPublishedForAudience(announcementId, role);
+  const comment = await announcementRepository.findCommentById(commentId);
+  if (!comment || comment.announcement_id !== announcementId) {
+    throw new AppError('Comment not found.', 404);
+  }
+  const result = await announcementRepository.toggleCommentHeart(commentId, userId);
+  return { hasHearted: Boolean(result.hasHearted), heartCount: Number(result.heartCount ?? 0) };
 }
 
 export async function removeAnnouncementComment(announcementId, commentId, role, userId) {
@@ -132,10 +152,13 @@ async function assertPublishedForAudience(announcementId, role) {
   }
 }
 
-function normalizeComment(row, user) {
+function normalizeComment(row, user, reaction = {}) {
   return {
     id: row.id,
     announcementId: row.announcement_id,
+    parentCommentId: row.parent_comment_id ?? null,
+    heartCount: Number(reaction.heart_count ?? 0),
+    hasHearted: Boolean(reaction.has_hearted),
     userId: row.user_id,
     body: row.body,
     createdAt: row.created_at,
