@@ -9,6 +9,13 @@
   --surface-radius-lg: 1.25rem;
   --overlay-radius: 1.25rem;
 
+  /* Brand identity: pink-to-violet gradient */
+  --brand-pink: #ec4899;
+  --brand-magenta: #c026d3;
+  --brand-violet: #7c3aed;
+  --brand-gradient: linear-gradient(110deg, #ec4899 0%, #c026d3 48%, #7c3aed 100%);
+  --brand-gradient-hover: linear-gradient(110deg, #db2777 0%, #a21caf 48%, #6d28d9 100%);
+
   /* Consistent focus and interaction feedback */
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
@@ -18,7 +25,7 @@
   --transition-slow: 300ms ease-out;
 
   /* Elevation */
-  --shadow-control-focus: 0 0 0 3px rgb(124 58 237 / 0.16);
+  --shadow-control-focus: 0 0 0 3px rgb(192 38 211 / 0.16);
   --shadow-surface: var(--shadow-card);
   --shadow-overlay: var(--shadow-modal);
 
@@ -92,7 +99,12 @@
 }
 
 :root.dark {
-  --shadow-control-focus: 0 0 0 3px rgb(167 139 250 / 0.22);
+  --brand-pink: #f472b6;
+  --brand-magenta: #e879f9;
+  --brand-violet: #a78bfa;
+  --brand-gradient: linear-gradient(110deg, #f472b6 0%, #e879f9 48%, #a78bfa 100%);
+  --brand-gradient-hover: linear-gradient(110deg, #ec4899 0%, #d946ef 48%, #8b5cf6 100%);
+  --shadow-control-focus: 0 0 0 3px rgb(232 121 249 / 0.22);
 
   --answer-a-bg: #2d1515;
   --answer-a-border: #7f1d1d;
