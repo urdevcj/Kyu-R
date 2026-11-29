@@ -45,7 +45,7 @@ export default function Sidebar({
             "group flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-2.5 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2 xl:hover:translate-x-0 dark:focus-visible:ring-offset-neutral-950",
             isCollapsed ? "xl:justify-center xl:px-2.5" : "",
             active
-              ? "bg-gradient-to-r from-pink-50 via-fuchsia-50 to-violet-50 text-fuchsia-700 shadow-sm dark:from-pink-500/10 dark:via-fuchsia-500/10 dark:to-violet-500/10 dark:text-fuchsia-200"
+              ? "bg-brand-gradient text-white shadow-md shadow-fuchsia-500/15"
               : "text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
           )}
         >
