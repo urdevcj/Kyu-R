@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useId } from "react";
 import { cn } from "@/utils/cn";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
@@ -119,6 +119,9 @@ export default function DateTimePicker({
   timeLabel = "Time",
   calendarTitle = "Choose a date",
 }) {
+  const generatedId = useId();
+  const baseId = id || generatedId;
+  const calendarGridRef = useRef(null);
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState(defaultValue);
   const currentValue = isControlled ? value : internalValue;
@@ -135,10 +138,10 @@ export default function DateTimePicker({
   const maxDate = maxParts.date || (mode === "date" && max ? max : "");
   const minTime = mode === "time" ? min : minParts.time;
   const maxTime = mode === "time" ? max : maxParts.time;
-  const dateId = id ? id + "-date" : undefined;
-  const timeId = id ? id + "-time" : undefined;
-  const hintId = id ? id + "-hint" : undefined;
-  const errorId = id ? id + "-error" : undefined;
+  const dateId = baseId + "-date";
+  const timeId = baseId + "-time";
+  const hintId = baseId + "-hint";
+  const errorId = baseId + "-error";
   const describedBy = error ? errorId : hint ? hintId : undefined;
 
   useEffect(() => {
@@ -150,6 +153,12 @@ export default function DateTimePicker({
   }, [calendarOpen, parts.date, today]);
 
   const calendarDays = useMemo(() => getCalendarDays(visibleMonth), [visibleMonth]);
+
+  useEffect(() => {
+    if (!calendarOpen) return;
+    const activeButton = calendarGridRef.current?.querySelector(`[data-date="${activeDate}"]`);
+    activeButton?.focus();
+  }, [activeDate, calendarOpen]);
   const monthLabel = MONTH_FORMATTER.format(visibleMonth);
   const selectedDateLabel = parseDate(parts.date)
     ? DATE_FORMATTER.format(parseDate(parts.date))
@@ -312,7 +321,7 @@ export default function DateTimePicker({
               </button>
             </div>
 
-            <div role="grid" aria-label={monthLabel} onKeyDown={handleCalendarKeyDown} className="grid grid-cols-7 gap-1">
+            <div ref={calendarGridRef} role="grid" aria-label={monthLabel} onKeyDown={handleCalendarKeyDown} className="grid grid-cols-7 gap-1">
               {WEEKDAYS.map((day) => (
                 <div key={day} role="columnheader" className="flex h-9 items-center justify-center text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{day}</div>
               ))}
@@ -329,6 +338,7 @@ export default function DateTimePicker({
                     aria-label={DATE_FORMATTER.format(date)}
                     aria-selected={selected}
                     aria-current={isToday ? "date" : undefined}
+                    data-date={dateString}
                     disabled={unavailable}
                     tabIndex={dateString === activeDate ? 0 : -1}
                     onFocus={() => setActiveDate(dateString)}
