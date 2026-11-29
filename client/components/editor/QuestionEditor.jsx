@@ -20,7 +20,9 @@ export default function QuestionEditor({
   ];
   const errorMessages = Array.isArray(errors)
     ? errors
-    : Object.values(errors ?? {}).filter((message) => typeof message === "string" && message.length > 0);
+    : Object.entries(errors ?? {})
+      .filter(([key, message]) => !["choices", "correct"].includes(key) && typeof message === "string" && message.length > 0)
+      .map(([, message]) => message);
 
   function handleField(key, value) {
     onChange({ ...question, [key]: value });
@@ -83,16 +85,17 @@ export default function QuestionEditor({
 
       <Divider decorative />
 
-      <section aria-labelledby="answer-choices-heading" className="min-w-0 space-y-2">
+      <section aria-labelledby="answer-choices-heading" className="min-w-0 space-y-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">02 · ANSWER SETUP</p>
           <h3 id="answer-choices-heading" className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-50">Answer choices</h3>
-          <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">Add the available answers and mark exactly one as correct.</p>
+          <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">Add the available answers and mark exactly one as correct. The correct answer is used when scoring responses.</p>
         </div>
         <AnswerChoiceEditor
           choices={question.answerChoices ?? []}
           onChange={handleChoicesChange}
           disabled={disabled}
+          errors={errors}
         />
       </section>
 
