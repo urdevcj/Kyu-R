@@ -11,6 +11,7 @@ import {
 } from "firebase/auth";
 import { auth } from "../config/firebase";
 import api from "./api";
+import { ensureDeviceSession } from "./deviceSession.service";
 
 const PENDING_REGISTRATION_KEY = "kyu-r-pending-registration-v1";
 
@@ -50,11 +51,16 @@ async function requireVerifiedEmail(user) {
     throw new Error("Please verify your email address. We sent a verification link if another email can be sent.");
   }
   await user.getIdToken(true);
+  try {
+    await ensureDeviceSession();
+  } catch (error) {
+    await signOut(auth);
+    throw error;
+  }
 }
 
 export async function completePendingRegistration(user, token) {
   if (typeof window === "undefined") return false;
-
   const raw = window.localStorage.getItem(PENDING_REGISTRATION_KEY);
   if (!raw) return false;
 
@@ -69,14 +75,9 @@ export async function completePendingRegistration(user, token) {
   const email = String(user?.email ?? "").trim().toLowerCase();
   if (!email || pending.email !== email) return false;
 
-  await api.patch("/users/me", {
-    displayName: pending.displayName,
-  }, token);
-
+  await api.patch("/users/me", { displayName: pending.displayName }, token);
   try {
-    await api.patch("/users/me/username", {
-      username: pending.username,
-    }, token);
+    await api.patch("/users/me/username", { username: pending.username }, token);
   } catch (error) {
     if (error?.status === 409) {
       window.localStorage.removeItem(PENDING_REGISTRATION_KEY);
@@ -103,6 +104,11 @@ export async function loginWithGoogle() {
 }
 
 export async function logout() {
+  try {
+    await api.delete("/auth/session");
+  } catch (error) {
+    if (error?.code !== "SESSION_REPLACED" && error?.status !== 401) throw error;
+  }
   await signOut(auth);
 }
 

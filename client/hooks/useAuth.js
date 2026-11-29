@@ -1,9 +1,10 @@
 import { useEffect } from "react";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "../config/firebase";
 import { useAuthStore } from "../store";
 import { getMyRoles } from "../services/user.service";
 import { completePendingRegistration } from "../services/auth.service";
+import { ensureDeviceSession } from "../services/deviceSession.service";
 
 export function useAuth() {
   const {
@@ -20,21 +21,28 @@ export function useAuth() {
   } = useAuthStore();
 
   useEffect(() => {
+    let generation = 0;
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      const currentGeneration = ++generation;
       if (!firebaseUser) {
         clear();
         return;
       }
 
       let token;
-
       try {
         await firebaseUser.reload();
         token = await firebaseUser.getIdToken(true);
-      } catch {
-        hydrate(firebaseUser, [], null);
+        await ensureDeviceSession();
+      } catch (error) {
+        if (currentGeneration !== generation) return;
+        console.error("[auth] Device session could not be established:", error?.message ?? error);
+        clear();
+        await signOut(auth).catch(() => {});
         return;
       }
+
+      if (currentGeneration !== generation || auth.currentUser?.uid !== firebaseUser.uid) return;
 
       try {
         const { roles: userRoles } = await getMyRoles(token);
@@ -43,13 +51,20 @@ export function useAuth() {
         } catch (error) {
           console.error("Could not finish the verified account profile setup:", error);
         }
-        hydrate(firebaseUser, userRoles, token);
-      } catch {
+        if (currentGeneration === generation && auth.currentUser?.uid === firebaseUser.uid) {
+          hydrate(firebaseUser, userRoles, token);
+        }
+      } catch (error) {
+        if (currentGeneration !== generation || auth.currentUser?.uid !== firebaseUser.uid) return;
+        console.error("[auth] Could not load account roles:", error?.message ?? error);
         hydrate(firebaseUser, [], token);
       }
     });
 
-    return () => unsubscribe();
+    return () => {
+      generation += 1;
+      unsubscribe();
+    };
   }, []);
 
   return {

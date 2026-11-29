@@ -1,36 +1,57 @@
 import { io } from "socket.io-client";
 import { auth } from "../config/firebase";
+import { getDeviceId } from "./deviceIdentity.service";
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
 
-if (!SOCKET_URL) {
-  throw new Error("Missing NEXT_PUBLIC_SOCKET_URL environment variable.");
-}
-
 let socket = null;
+let socketUserId = null;
+let socketDeviceId = null;
 let connectionPromise = null;
 let connectionGeneration = 0;
 
-async function getToken() {
+async function getCredentials() {
   await auth.authStateReady();
   const user = auth.currentUser;
   if (!user) throw new Error("Not authenticated.");
-  return user.getIdToken();
+  return {
+    token: await user.getIdToken(),
+    deviceId: getDeviceId(),
+    userId: user.uid,
+  };
 }
 
 export async function connectSocket() {
-  if (socket?.connected) return socket;
+  if (!SOCKET_URL) throw new Error("Missing NEXT_PUBLIC_SOCKET_URL environment variable.");
+  const credentials = await getCredentials();
+
+  if (
+    socket &&
+    socketUserId === credentials.userId &&
+    socketDeviceId === credentials.deviceId
+  ) {
+    return socket;
+  }
+
+  if (socket) {
+    socket.disconnect();
+    socket = null;
+    socketUserId = null;
+    socketDeviceId = null;
+    connectionGeneration += 1;
+    connectionPromise = null;
+  }
+
   if (connectionPromise) return connectionPromise;
 
   const generation = connectionGeneration;
   const attempt = (async () => {
-    const token = await getToken();
-
     if (generation !== connectionGeneration) return null;
-    if (socket?.connected) return socket;
-
     const activeSocket = io(SOCKET_URL, {
-      auth: { token },
+      auth: {
+        token: credentials.token,
+        deviceId: credentials.deviceId,
+      },
       transports: ["websocket"],
       reconnection: true,
       reconnectionAttempts: 5,
@@ -39,14 +60,23 @@ export async function connectSocket() {
     });
 
     socket = activeSocket;
+    socketUserId = credentials.userId;
+    socketDeviceId = credentials.deviceId;
 
     activeSocket.on("connect_error", async (err) => {
       if (err.message !== "Invalid or expired token." || socket !== activeSocket) return;
-
       try {
-        const freshToken = await getToken();
-        if (socket !== activeSocket || generation !== connectionGeneration) return;
-        activeSocket.auth = { token: freshToken };
+        const freshCredentials = await getCredentials();
+        if (
+          socket !== activeSocket ||
+          generation !== connectionGeneration ||
+          freshCredentials.userId !== socketUserId ||
+          freshCredentials.deviceId !== socketDeviceId
+        ) return;
+        activeSocket.auth = {
+          token: freshCredentials.token,
+          deviceId: freshCredentials.deviceId,
+        };
         activeSocket.connect();
       } catch {
         if (socket === activeSocket) activeSocket.disconnect();
@@ -57,7 +87,6 @@ export async function connectSocket() {
   })();
 
   connectionPromise = attempt;
-
   try {
     return await attempt;
   } finally {
@@ -68,10 +97,11 @@ export async function connectSocket() {
 export function disconnectSocket() {
   connectionGeneration += 1;
   connectionPromise = null;
-
   if (!socket) return;
   socket.disconnect();
   socket = null;
+  socketUserId = null;
+  socketDeviceId = null;
 }
 
 export function getSocket() {
@@ -84,7 +114,7 @@ export function isConnected() {
 
 export function emit(event, data) {
   if (!socket?.connected) {
-    console.warn(`Socket not connected. Dropped event: ${event}`);
+    console.warn("Socket not connected. Dropped event: " + event);
     return false;
   }
   socket.emit(event, data);
