@@ -41,7 +41,7 @@ export default function TopBar({
 
   return (
     <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)] safe-top">
-      <div className="mx-auto flex h-16 max-w-[1920px] items-center gap-2 px-3 sm:gap-3 sm:px-[clamp(1rem,2.5vw,2.5rem)]">
+      <div className="mx-auto flex h-16 max-w-[120rem] items-center gap-2 px-3 sm:gap-3 sm:px-[clamp(1rem,2.5vw,2.5rem)]">
         <button
           ref={menuButtonRef}
           type="button"
@@ -95,7 +95,7 @@ export default function TopBar({
         </nav>
       </div>
 
-      <div className="mx-auto flex min-h-[3.75rem] max-w-[1920px] items-center px-[clamp(1rem,2.5vw,2.5rem)] py-2 xl:min-h-[4rem]">
+      <div className="mx-auto flex min-h-[3.75rem] max-w-[120rem] items-center px-[clamp(1rem,2.5vw,2.5rem)] py-2 xl:min-h-[4rem]">
         <div key={pathname} className="min-w-0 animate-in fade-in slide-in-from-bottom-1 duration-200">
           <h1 title={page.title} className="max-w-full truncate font-display text-lg font-semibold tracking-tight text-[var(--color-text)] sm:text-xl">
             {page.title}
