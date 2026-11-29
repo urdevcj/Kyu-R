@@ -46,7 +46,8 @@ export async function inviteCollaborator(quizId, targetUserId, invitedBy) {
     row = await collaborationRepository.addCollaborator(quizId, targetUserId, invitedBy);
   } catch (error) {
     if (error?.code === 'P0001') {
-      throw new AppError(error.message, 422);
+      const status = /current quiz owner/i.test(error.message) ? 409 : 422;
+      throw new AppError(error.message, status);
     }
     if (error?.code === '23505') {
       throw new AppError('User is already a collaborator on this quiz.', 409);
