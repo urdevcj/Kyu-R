@@ -59,13 +59,13 @@ export default function RoomCodeDisplay({ code, size = "default", className }) {
         onClick={handleCopy}
         aria-label={copied ? "Copied!" : `Copy room code ${code}`}
         className={cn(
-          "group flex items-center gap-3 rounded-2xl border-2 shadow-[0_3px_12px_rgb(20_20_40/0.045)] transition-all duration-200",
+          "group flex items-center gap-3 rounded-2xl border-2 shadow-[0_0.1875rem_0.75rem_rgb(20_20_40/0.045)] transition-all duration-200",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-magenta focus-visible:ring-offset-2",
           size === "default" && "px-6 py-3",
           size === "compact" && "px-4 py-2",
           copied
             ? "border-correct/40 bg-correct/5 dark:border-correct/30 dark:bg-correct/10"
-            : "border-neutral-200 bg-white hover:-translate-y-px hover:border-fuchsia-300 hover:bg-fuchsia-50/50 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:border-fuchsia-400/40 dark:hover:bg-fuchsia-500/[0.06]"
+            : "border-neutral-200 bg-white hover:-translate-y-[0.0625rem] hover:border-brand/40 hover:bg-brand/5 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:border-brand/30 dark:hover:bg-brand/10"
         )}
       >
         <span
