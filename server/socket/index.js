@@ -20,9 +20,12 @@ export function initSocket(server) {
     }
 
     try {
-      const decoded    = await admin.auth().verifyIdToken(token, true);
-      socket.user      = decoded;
-      socket.userId    = decoded.uid;
+      const decoded = await admin.auth().verifyIdToken(token, true);
+      if (decoded.email && decoded.email_verified !== true) {
+        return next(new Error('Please verify your email address before using Kyu-R.'));
+      }
+      socket.user = decoded;
+      socket.userId = decoded.uid;
       next();
     } catch {
       next(new Error('Invalid or expired token.'));
