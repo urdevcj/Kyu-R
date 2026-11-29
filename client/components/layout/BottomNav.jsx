@@ -26,7 +26,7 @@ export default function BottomNav() {
 
   return (
     <>
-      <div className="fixed bottom-0 inset-x-0 z-[var(--z-sticky)] lg:hidden bg-[var(--color-bg)] border-t border-[var(--color-border)] safe-bottom">
+      <div className="fixed bottom-0 inset-x-0 z-[var(--z-sticky)] xl:hidden bg-[var(--color-bg)] border-t border-[var(--color-border)] safe-bottom">
         <nav
           className="relative flex items-stretch h-[var(--nav-height)]"
           aria-label="Main navigation"
