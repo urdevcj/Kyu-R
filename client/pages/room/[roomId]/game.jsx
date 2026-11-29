@@ -5,6 +5,8 @@ import AnswerGrid from "../../../components/game/AnswerGrid";
 import GameTimer from "../../../components/game/GameTimer";
 import ScoreDisplay from "../../../components/game/ScoreDisplay";
 import LiveLeaderboard from "../../../components/game/LiveLeaderboard";
+import AnswerResultOverlay from "../../../components/game/AnswerResultOverlay";
+import QuestionResultBanner from "../../../components/game/QuestionResultBanner";
 import DisconnectedOverlay from "../../../components/game/DisconnectedOverlay";
 import Spinner from "../../../components/ui/Spinner";
 import { useGame } from "../../../hooks/useGame";
@@ -192,6 +194,21 @@ export default function GamePage() {
           </div>
         </aside>
       </main>
+
+      <AnswerResultOverlay
+        result={answerFeedback?.result}
+        pointsEarned={answerFeedback?.pointsEarned}
+        visible={Boolean(answerFeedback)}
+        className="mx-auto mb-6 w-[calc(100%-2rem)] max-w-3xl"
+      />
+      <QuestionResultBanner
+        result={answerFeedback?.result ?? (myAnswer ? "incorrect" : "timeout")}
+        pointsEarned={answerFeedback?.pointsEarned}
+        rank={myRank}
+        totalPlayers={players.length}
+        visible={phase === GAME_PHASE.RESULTS}
+        className="sticky bottom-0 z-10"
+      />
 
       <DisconnectedOverlay visible={!isConnected} />
     </div>
