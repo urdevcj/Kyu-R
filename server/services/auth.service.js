@@ -5,6 +5,7 @@ import * as roleRepository from '../repositories/role.repository.js';
 import { Roles } from '../utils/roles.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { retryWrite } from '../utils/retryWrite.js';
+import { disconnectUserSockets } from '../socket/index.js';
 
 
 function makeUsernameBase(firebaseUser) {
@@ -149,6 +150,7 @@ export async function getUserWithRoles(uid, firebaseUser = {}) {
 export async function deleteAccount(uid) {
   // Firebase identity deletion happens first so a failed database cleanup
   // cannot leave a deleted profile with a still-authenticating identity.
+  await disconnectUserSockets(uid);
   await admin.auth().deleteUser(uid);
 
   // The database RPC is idempotent; retry transient failures because the
