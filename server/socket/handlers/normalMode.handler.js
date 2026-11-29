@@ -96,6 +96,7 @@ export function normalModeHandler(socket, io) {
         {
           expectedQuestionId: questionId,
           expectedStartTime: player.startTime,
+          expectedSocketId: socket.id,
           rejectIfAnswered: true,
         }
       );
