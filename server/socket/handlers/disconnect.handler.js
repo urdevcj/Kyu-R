@@ -17,7 +17,8 @@ export async function disconnectHandler(socket, io) {
     const disconnectUpdate = await roomService.updateRoomPlayer(
       roomCode,
       socket.userId,
-      { isConnected: false, disconnectToken }
+      { isConnected: false, disconnectToken },
+      { expectedSocketId: socket.id }
     );
     if (!disconnectUpdate.ok) return;
 
