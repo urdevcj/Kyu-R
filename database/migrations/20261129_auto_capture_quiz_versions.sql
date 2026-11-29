@@ -35,6 +35,30 @@ BEGIN
     END IF;
   ELSIF TG_TABLE_NAME = 'answer_choices' THEN
     IF TG_OP = 'INSERT' THEN
+      IF EXISTS (
+        SELECT 1
+        FROM public.game_answers ga
+        WHERE ga.question_id = NEW.question_id
+      ) OR EXISTS (
+        SELECT 1
+        FROM public.game_session_questions gsq
+        JOIN public.game_sessions gs ON gs.id = gsq.session_id
+        WHERE gsq.question_id = NEW.question_id
+          AND gs.status IN ('waiting', 'in_progress', 'completed')
+      ) OR EXISTS (
+        SELECT 1
+        FROM public.questions q
+        JOIN public.game_sessions gs ON gs.quiz_id = q.quiz_id
+        WHERE q.id = NEW.question_id
+          AND gs.status IN ('waiting', 'in_progress', 'completed')
+          AND NOT EXISTS (
+            SELECT 1 FROM public.game_session_questions gsq
+            WHERE gsq.session_id = gs.id
+          )
+      ) THEN
+        RAISE EXCEPTION 'Cannot add answer choices to a question referenced by active or historical game records.';
+      END IF;
+
       SELECT quiz_id INTO v_quiz_id
       FROM public.questions
       WHERE id = NEW.question_id;
