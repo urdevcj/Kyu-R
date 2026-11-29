@@ -41,7 +41,7 @@ export default function AppShell({ children }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isMobileSidebarOpen, closeMobileSidebar]);
 
-  if (!initialized || loading) return <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg)]"><div role="status" aria-label="Loading" className="w-8 h-8 rounded-full border-2 border-[var(--color-brand)] border-t-transparent animate-spin" /></div>;
+  if (!initialized || loading) return <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)]"><div role="status" aria-label="Loading" className="h-9 w-9 animate-spin rounded-full border-[3px] border-pink-500 border-r-fuchsia-500 border-b-violet-500 border-t-transparent" /></div>;
   if (isGameRoute) return <>{children}</>;
 
   return (
@@ -51,7 +51,7 @@ export default function AppShell({ children }) {
           type="button"
           aria-label="Close navigation"
           tabIndex={-1}
-          className="fixed inset-0 z-[55] bg-black/40 backdrop-blur-[1px] xl:hidden"
+          className="fixed inset-0 z-[55] animate-in fade-in duration-200 bg-neutral-950/45 backdrop-blur-sm xl:hidden"
           onClick={closeMobileSidebar}
         />
       )}
