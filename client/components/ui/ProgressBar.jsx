@@ -21,7 +21,7 @@ const variantStyles = {
   },
   success: {
     track: "bg-[var(--md-sys-color-surface-container-highest)]",
-    fill:  "bg-[var(--md-sys-color-tertiary)]",
+    fill:  "bg-emerald-500 dark:bg-emerald-400",
   },
   warning: {
     track: "bg-[var(--md-sys-color-surface-container-highest)]",
