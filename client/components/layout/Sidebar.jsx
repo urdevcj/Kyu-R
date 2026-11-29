@@ -181,7 +181,15 @@ function ShieldIcon({ className }) {
   );
 }
 
-function MenuIcon() {\n  return (\n    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">\n      <path d="M4 6h16M4 12h16M4 18h16" />\n    </svg>\n  );\n}\n\nfunction CloseIcon() {
+function MenuIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
   return (
     <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
       <path d="m6 6 12 12M18 6 6 18" />
