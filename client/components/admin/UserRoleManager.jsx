@@ -24,7 +24,7 @@ function UserRow({ user, onGrant, onRevoke, revoking }) {
   const nonStudentRoles = user.roles?.filter((r) => r !== Roles.STUDENT) ?? [];
 
   return (
-    <div className="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--color-bg-muted)]">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--md-sys-color-surface-container)]">
       <Avatar
         src={user.avatarUrl}
         name={user.displayName ?? "Unknown"}
@@ -40,7 +40,7 @@ function UserRow({ user, onGrant, onRevoke, revoking }) {
         </span>
       </div>
 
-      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
         {user.roles?.map((role) => {
           const config = ROLE_CONFIG[role];
           if (!config) return null;
@@ -84,7 +84,7 @@ function UserRow({ user, onGrant, onRevoke, revoking }) {
         <Button
           type="button"
           variant="ghost"
-          size="sm"
+          size="md"
           onClick={() => onGrant(user)}
         >
           + Role
