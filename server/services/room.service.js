@@ -850,7 +850,7 @@ export async function claimRushQuestionEnd(roomCode, questionIndex, expectedStar
   const lockToken = randomUUID();
   const result = await redis.eval(
     CLAIM_RUSH_QUESTION_END_SCRIPT,
-    [`room:${roomCode}`, `room:question-end-lock:${roomCode}`],
+    [`room:${roomCode}`, `room:question-end-lock:${roomCode}:${questionIndex}:${expectedStartTime}`],
     [String(questionIndex), String(expectedStartTime), lockToken, String(30_000)]
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
