@@ -451,6 +451,15 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
     {
       incorrectCount: updatedPlayer.incorrectCount,
       answeredQuestions: updatedPlayer.answeredQuestions,
+      answerResults: {
+        ...(player.answerResults ?? {}),
+        [questionId]: {
+          isCorrect: false,
+          points: 0,
+          score: player.score ?? 0,
+          timedOut: true,
+        },
+      },
       currentQuestionId: null,
       finishedAt: updatedPlayer.finishedAt,
     },
