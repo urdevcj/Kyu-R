@@ -59,7 +59,7 @@ export default function RoomSettingsPanel({ room, className }) {
     <section
       aria-labelledby="room-settings-title"
       className={cn(
-        "flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[var(--shadow-card)] sm:p-5",
+        "relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_8px_26px_rgb(20_20_40/0.045)] sm:p-5",
         className
       )}
     >
