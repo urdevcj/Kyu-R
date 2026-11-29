@@ -12,10 +12,10 @@ function LanguageRow({ language, onToggle, toggling }) {
   const busy = toggling === language.id;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] py-4 last:border-b-0">
       <div className="min-w-0">
         <p className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-50">{language.name}</p>
-        <p className="text-xs text-neutral-400 dark:text-neutral-500">ID: {language.id}</p>
+        <p className="text-xs text-[var(--color-text-muted)]">ID: {language.id}</p>
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <Badge variant={language.isActive ? "success" : "default"} style="subtle" size="sm">
@@ -63,7 +63,7 @@ export default function LanguageManager({ languages = [], loading = false, onLan
   const inactive = languages.filter((language) => !language.isActive);
 
   return (
-    <section className={cn("flex flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)] dark:border-neutral-800", className)}>
+    <section className={cn("flex flex-col gap-5 rounded-2xl border border-[var(--color-border)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Languages</h2>
@@ -82,11 +82,11 @@ export default function LanguageManager({ languages = [], loading = false, onLan
         <EmptyState title="No languages yet" description="Add a language to make it available in quiz creation." size="sm" />
       ) : (
         <div className="flex flex-col">
-          {active.length > 0 && <div className="divide-y divide-neutral-100 dark:divide-neutral-800">{active.map((language) => <LanguageRow key={language.id} language={language} onToggle={handleToggle} toggling={toggling} />)}</div>}
+          {active.length > 0 && <div className="">{active.map((language) => <LanguageRow key={language.id} language={language} onToggle={handleToggle} toggling={toggling} />)}</div>}
           {inactive.length > 0 && (
             <div>
               {active.length > 0 && <div className="my-3 flex items-center gap-2"><div className="h-px flex-1 bg-neutral-100 dark:bg-neutral-800" /><span className="text-xs text-neutral-400">Inactive</span><div className="h-px flex-1 bg-neutral-100 dark:bg-neutral-800" /></div>}
-              <div className="divide-y divide-neutral-100 dark:divide-neutral-800">{inactive.map((language) => <LanguageRow key={language.id} language={language} onToggle={handleToggle} toggling={toggling} />)}</div>
+              <div className="flex flex-col">{inactive.map((language) => <LanguageRow key={language.id} language={language} onToggle={handleToggle} toggling={toggling} />)}</div>
             </div>
           )}
         </div>
