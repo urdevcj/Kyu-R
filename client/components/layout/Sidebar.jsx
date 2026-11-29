@@ -56,7 +56,7 @@ export default function Sidebar({
           <span
             aria-hidden={isDesktopNav && isCollapsed}
             className={cn(
-              "min-w-0 truncate whitespace-nowrap transition-[max-width,opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
+              "min-w-0 overflow-hidden truncate whitespace-nowrap transition-[max-width,opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
               isCollapsed
                 ? "md:max-w-0 md:-translate-x-1 md:opacity-0 md:pointer-events-none"
                 : "md:max-w-[12rem] md:translate-x-0 md:opacity-100"
