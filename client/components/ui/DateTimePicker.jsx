@@ -224,7 +224,7 @@ export default function DateTimePicker({
   return (
     <div className={cn("flex min-w-0 flex-col gap-2", className)}>
       {label && (
-        <label className="text-sm font-medium text-[var(--md-sys-color-on-surface)]" htmlFor={dateId || timeId}>
+        <label className="text-sm font-medium text-[var(--md-sys-color-on-surface)]" htmlFor={showDate ? dateId : timeId}>
           {label}
           {required && <span className="ml-1 text-[var(--md-sys-color-error)]" aria-hidden="true">*</span>}
         </label>
@@ -310,7 +310,7 @@ export default function DateTimePicker({
           title={calendarTitle}
           description={selectedDateLabel}
           size="md"
-          className="max-h-[min(90dvh,48rem)] overflow-y-auto"
+          className="max-h-[min(90dvh,48rem)] w-full overflow-y-auto sm:max-w-md"
         >
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
