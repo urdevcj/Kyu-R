@@ -42,7 +42,7 @@ export default function Sidebar({
           title={isCollapsed ? label : undefined}
           onClick={onNavigate}
           className={cn(
-            "group flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-2.5 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2 xl:hover:translate-x-0 dark:focus-visible:ring-offset-neutral-950",
+            "group flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow] duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2 xl:hover:translate-x-0 dark:focus-visible:ring-offset-neutral-950",
             isCollapsed ? "xl:justify-center xl:px-2.5" : "",
             active
               ? "bg-brand-gradient text-white shadow-md shadow-fuchsia-500/15"
@@ -83,7 +83,7 @@ export default function Sidebar({
           type="button"
           onClick={onClose}
           aria-label="Close navigation"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] xl:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] xl:hidden"
         >
           <CloseIcon />
         </button>
