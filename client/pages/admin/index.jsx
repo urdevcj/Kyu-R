@@ -31,13 +31,13 @@ export default function AdminOverviewPage() {
   ];
 
   return (
-    <div className="space-y-8 sm:space-y-10">
-      <header className="border-b border-[var(--color-border)] pb-6 sm:pb-7">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">Administration</p>
-        <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--color-text)] sm:text-3xl">
+    <div className="admin-page space-y-8 sm:space-y-10">
+      <header className="border-b border-[var(--md-sys-color-outline-variant)] pb-6 sm:pb-7">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Administration</p>
+        <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
           Welcome back{user?.displayName ? `, ${user.displayName}` : ""}.
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--color-text-muted)]">
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
           Manage platform operations, review configuration, and access administrative tools.
         </p>
       </header>
@@ -46,10 +46,10 @@ export default function AdminOverviewPage() {
         <PageHeader title="Platform snapshot" description="A quick look at the current administrative configuration." className="mb-0" />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {summaries.map((item) => (
-            <article key={item.label} className="min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 sm:p-5">
+            <article key={item.label} className="min-w-0 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-[var(--md-sys-elevation-level1)] transition-shadow hover:shadow-[var(--md-sys-elevation-level2)] sm:p-5">
               <p className="text-xs font-medium text-[var(--color-text-muted)]">{item.label}</p>
               <p className="mt-2 break-words font-display text-xl font-bold tracking-tight text-[var(--color-text)] sm:text-2xl">{item.value}</p>
-              <p className="mt-1 text-xs text-[var(--color-text-subtle)]">{item.note}</p>
+              <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">{item.note}</p>
               {item.positive !== undefined && (
                 <span className={`mt-3 inline-flex items-center gap-2 text-xs font-semibold ${item.positive ? "text-emerald-700 dark:text-emerald-400" : "text-[var(--color-text-muted)]"}`}>
                   <span aria-hidden="true" className={`h-2 w-2 rounded-full ${item.positive ? "bg-emerald-500" : "bg-[var(--color-text-subtle)]"}`} />
@@ -71,7 +71,7 @@ export default function AdminOverviewPage() {
               href={item.href}
               className="group flex min-w-0 items-start gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 transition-colors hover:border-[var(--color-brand)]/50 hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] focus-visible:ring-offset-2 sm:p-5"
             >
-              <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--md-sys-color-secondary-container)] text-sm font-bold text-[var(--md-sys-color-on-secondary-container)]">
+              <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--md-sys-shape-corner-medium)] bg-[var(--md-sys-color-secondary-container)] text-sm font-bold text-[var(--md-sys-color-on-secondary-container)]">
                 {item.symbol}
               </span>
               <span className="min-w-0 flex-1">
