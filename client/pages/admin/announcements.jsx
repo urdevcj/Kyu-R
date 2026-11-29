@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PageHeader from '../../components/layout/PageHeader';
 import Badge from '../../components/ui/Badge';
 import { AnnouncementRichText, AnnouncementRichTextEditor } from '../../components/announcements/AnnouncementRichText';
@@ -24,10 +24,26 @@ function formatDate(value) {
   return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(value));
 }
 
+function toLocalDateTimeInput(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = (part) => String(part).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function getLocalDateTimeMinimum() {
+  const date = new Date(Date.now() + 60000);
+  const pad = (part) => String(part).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 export default function AdminAnnouncementsPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [busyItemIds, setBusyItemIds] = useState(() => new Set());
+  const busyItemIdsRef = useRef(new Set());
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
   const [filter, setFilter] = useState('all');
@@ -63,7 +79,7 @@ export default function AdminAnnouncementsPage() {
       audience: item.audience,
       status: item.status,
       isPinned: item.isPinned,
-      expiresAt: item.expiresAt ? new Date(item.expiresAt).toISOString().slice(0, 16) : '',
+      expiresAt: toLocalDateTimeInput(item.expiresAt),
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -169,7 +185,7 @@ export default function AdminAnnouncementsPage() {
 
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Expiry date <span className="font-normal text-[var(--color-text-subtle)]">(optional)</span></span>
-            <input type="datetime-local" value={form.expiresAt} onChange={(event) => setField('expiresAt', event.target.value)} min={new Date(Date.now() + 60000).toISOString().slice(0, 16)} className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15" />
+            <input type="datetime-local" value={form.expiresAt} onChange={(event) => setField('expiresAt', event.target.value)} min={getLocalDateTimeMinimum()} className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15" />
           </label>
 
           <label className="flex min-h-11 items-center gap-3 self-end rounded-xl border border-[var(--color-border)] px-3">
@@ -217,11 +233,11 @@ export default function AdminAnnouncementsPage() {
                     <p className="mt-3 text-xs text-[var(--color-text-subtle)]">Created {formatDate(item.createdAt)} · {item.expiresAt ? `Expires ${formatDate(item.expiresAt)}` : 'No expiry'}</p>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
-                    <button type="button" onClick={() => startEditing(item)} className="min-h-9 rounded-full border border-[var(--color-border)] px-4 text-xs font-semibold text-[var(--color-text)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/30">Edit</button>
-                    {item.status !== 'published' && <button type="button" onClick={() => handleStatusChange(item, 'published')} className="min-h-9 rounded-full bg-[var(--color-brand)] px-4 text-xs font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/40">Publish</button>}
-                    {item.status === 'published' && <button type="button" onClick={() => handleStatusChange(item, 'archived')} className="min-h-9 rounded-full border border-[var(--color-border)] px-4 text-xs font-semibold text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/30">Archive</button>}
-                    {item.status === 'archived' && <button type="button" onClick={() => handleStatusChange(item, 'draft')} className="min-h-9 rounded-lg border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)]">Restore</button>}
-                    <button type="button" onClick={() => handleDelete(item)} className="min-h-9 rounded-full border border-red-500/25 px-4 text-xs font-semibold text-red-600 transition-colors hover:bg-red-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30 dark:text-red-400">Delete</button>
+                    <button type="button" disabled={busyItemIds.has(item.id)} onClick={() => startEditing(item)} className="min-h-9 rounded-full border border-[var(--color-border)] px-4 text-xs font-semibold text-[var(--color-text)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/30">Edit</button>
+                    {item.status !== 'published' && <button type="button" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'published')} className="min-h-9 rounded-full bg-[var(--color-brand)] px-4 text-xs font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/40">Publish</button>}
+                    {item.status === 'published' && <button type="button" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'archived')} className="min-h-9 rounded-full border border-[var(--color-border)] px-4 text-xs font-semibold text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/30">Archive</button>}
+                    {item.status === 'archived' && <button type="button" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'draft')} className="min-h-9 rounded-lg border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)]">Restore</button>}
+                    <button type="button" disabled={busyItemIds.has(item.id)} onClick={() => handleDelete(item)} className="min-h-9 rounded-full border border-red-500/25 px-4 text-xs font-semibold text-red-600 transition-colors hover:bg-red-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30 dark:text-red-400">Delete</button>
                   </div>
                 </div>
               </article>
