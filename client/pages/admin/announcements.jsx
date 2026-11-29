@@ -5,6 +5,7 @@ import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Select from '../../components/ui/Select';
 import Checkbox from '../../components/ui/Checkbox';
+import DateTimePicker from '../../components/ui/DateTimePicker';
 import { useModal } from '../../hooks/useModal';
 import { AnnouncementRichText, AnnouncementRichTextEditor } from '../../components/announcements/AnnouncementRichText';
 import { useUiStore } from '../../store';
@@ -204,7 +205,7 @@ export default function AdminAnnouncementsPage() {
 
           <Select label="Status" fullWidth value={form.status} onChange={(event) => setField('status', event.target.value)} options={[{ value: 'draft', label: 'Save as draft' }, { value: 'published', label: 'Publish now' }]} />
 
-          <Input id="announcement-expiry" label="Expiry date (optional)" type="datetime-local" value={form.expiresAt} onChange={(event) => setField('expiresAt', event.target.value)} min={getLocalDateTimeMinimum()} fullWidth />
+          <DateTimePicker id="announcement-expiry" label="Expiry date (optional)" mode="datetime" value={form.expiresAt} onChange={(value) => setField('expiresAt', value)} min={getLocalDateTimeMinimum()} hint="Uses your local date and time." />
 
           <div className="flex min-h-12 min-w-0 items-center rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-3 md:self-end">
             <Checkbox label="Pin this announcement" checked={form.isPinned} onChange={(event) => setField('isPinned', event.target.checked)} />
