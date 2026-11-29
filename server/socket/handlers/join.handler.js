@@ -46,6 +46,7 @@ export function joinHandler(socket, io) {
 
       const newPlayer = {
           userId:            socket.userId,
+          socketId:          socket.id,
           username:          profile.username,
           displayName:       profile.display_name,
           avatarUrl:         profile.avatar_url,
