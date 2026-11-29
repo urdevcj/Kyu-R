@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import supabase from '../config/supabase.js';
 import { AppError } from '../middleware/errorHandler.js';
-import { requestDeviceTakeover } from '../socket/index.js';
+import { isDeviceConnected, requestDeviceTakeover } from '../socket/index.js';
 
 const REQUEST_TTL_MS = 60_000;
 
@@ -10,7 +10,6 @@ export async function claimDeviceSession(userId, deviceId) {
     p_user_id: userId,
     p_device_id: deviceId,
   });
-
   if (error) throw error;
   return data;
 }
@@ -20,17 +19,16 @@ export async function requestDeviceSession(userId, deviceId) {
   if (claim?.status === 'granted') return { status: 'granted' };
 
   const activeDeviceId = claim?.active_device_id;
-  if (!activeDeviceId || !requestDeviceTakeover(userId, activeDeviceId, {
-    type: 'session:takeover-request',
-  })) {
+  if (!activeDeviceId || !(await isDeviceConnected(userId, activeDeviceId))) {
     throw new AppError(
-      'This account is still active on another device. Sign out from that device before signing in here.',
+      'This account is still active on another device, but that device is offline. Sign out from the active device before signing in here.',
       409,
       'SESSION_ACTIVE_OFFLINE'
     );
   }
 
   const requestId = randomUUID();
+  const expiresAt = new Date(Date.now() + REQUEST_TTL_MS).toISOString();
   const { error } = await supabase
     .from('device_session_login_requests')
     .insert({
@@ -39,7 +37,7 @@ export async function requestDeviceSession(userId, deviceId) {
       requesting_device_id: deviceId,
       active_device_id: activeDeviceId,
       status: 'pending',
-      expires_at: new Date(Date.now() + REQUEST_TTL_MS).toISOString(),
+      expires_at: expiresAt,
     });
 
   if (error) {
@@ -49,16 +47,19 @@ export async function requestDeviceSession(userId, deviceId) {
     throw error;
   }
 
-  const delivered = requestDeviceTakeover(userId, activeDeviceId, {
-    type: 'session:takeover-request',
+  const delivered = await requestDeviceTakeover(userId, activeDeviceId, {
     requestId,
-    expiresAt: new Date(Date.now() + REQUEST_TTL_MS).toISOString(),
+    expiresAt,
   });
 
   if (!delivered) {
-    await supabase.from('device_session_login_requests').update({ status: 'expired' }).eq('id', requestId);
+    await supabase
+      .from('device_session_login_requests')
+      .update({ status: 'expired' })
+      .eq('id', requestId)
+      .eq('status', 'pending');
     throw new AppError(
-      'This account is still active on another device, but that device is currently offline. Sign out there before signing in here.',
+      'This account is still active on another device, but that device went offline. Sign out from the active device before signing in here.',
       409,
       'SESSION_ACTIVE_OFFLINE'
     );
@@ -74,11 +75,10 @@ export async function respondToDeviceSessionRequest(userId, activeDeviceId, requ
     p_request_id: requestId,
     p_approve: approve,
   });
-
   if (error) throw error;
 
   if (data?.status === 'approved') {
-    requestDeviceTakeover(userId, activeDeviceId, {
+    await requestDeviceTakeover(userId, activeDeviceId, {
       type: 'session:revoked',
       requestId,
       reason: 'SESSION_REPLACED',
@@ -91,7 +91,7 @@ export async function respondToDeviceSessionRequest(userId, activeDeviceId, requ
 export async function getDeviceSessionRequest(userId, requestId) {
   const { data, error } = await supabase
     .from('device_session_login_requests')
-    .select('status, requesting_device_id, expires_at')
+    .select('status, expires_at')
     .eq('id', requestId)
     .eq('user_id', userId)
     .maybeSingle();
@@ -100,7 +100,11 @@ export async function getDeviceSessionRequest(userId, requestId) {
   if (!data) throw new AppError('Sign-in request was not found.', 404, 'SESSION_REQUEST_NOT_FOUND');
 
   if (data.status === 'pending' && new Date(data.expires_at).getTime() <= Date.now()) {
-    await supabase.from('device_session_login_requests').update({ status: 'expired' }).eq('id', requestId).eq('status', 'pending');
+    await supabase
+      .from('device_session_login_requests')
+      .update({ status: 'expired' })
+      .eq('id', requestId)
+      .eq('status', 'pending');
     return { status: 'expired' };
   }
 
@@ -113,7 +117,6 @@ export async function releaseDeviceSession(userId, deviceId) {
     .delete()
     .eq('user_id', userId)
     .eq('device_id', deviceId);
-
   if (error) throw error;
 }
 
@@ -122,7 +125,6 @@ export async function isDeviceSessionActive(userId, deviceId) {
     p_user_id: userId,
     p_device_id: deviceId,
   });
-
   if (error) throw error;
   return data === true;
 }
