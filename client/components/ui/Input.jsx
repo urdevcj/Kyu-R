@@ -79,11 +79,11 @@ const Input = forwardRef(function Input(
           }
           className={cn(
             // Base
-            "w-full rounded-xl border border-neutral-200 bg-white font-normal text-neutral-900 outline-none shadow-sm shadow-neutral-900/[0.02]",
-            "placeholder:text-neutral-400",
-            "transition-colors duration-150",
+            "w-full rounded-[var(--md-sys-shape-corner-extra-small)] border border-[var(--md-sys-color-outline)] bg-transparent font-normal text-[var(--md-sys-color-on-surface)] outline-none",
+            "placeholder:text-[var(--md-sys-color-on-surface-variant)]",
+            "transition-[border-color,box-shadow] duration-[var(--md-sys-motion-duration-short3)] ease-[var(--md-sys-motion-easing-standard)]",
             // Dark mode base
-            "dark:bg-neutral-900 dark:text-neutral-100 dark:placeholder:text-neutral-600",
+            "",
             // Size
             sizeStyles[size],
             // Icon padding adjustments
@@ -115,7 +115,7 @@ const Input = forwardRef(function Input(
               "cursor-default select-all",
               "bg-neutral-50 dark:bg-neutral-800",
               "border-neutral-200 dark:border-neutral-700",
-              "focus:border-neutral-200 focus:ring-0",
+              "focus:border-[var(--md-sys-color-outline)] focus:ring-0",
             ],
             className
           )}
