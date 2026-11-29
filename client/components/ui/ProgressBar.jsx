@@ -61,6 +61,7 @@ const ProgressBar = ({
   animated = false,
   striped = false,
   label,
+  ariaLabel,
   showValue = false,
   valueFormat = "percent",
   className,
@@ -109,7 +110,7 @@ const ProgressBar = ({
         aria-valuenow={clamped}
         aria-valuemin={0}
         aria-valuemax={max}
-        aria-label={label ?? "Progress"}
+        aria-label={ariaLabel ?? label ?? "Progress"}
         aria-valuetext={formattedValue}
         className={cn(
           "relative w-full overflow-hidden",
@@ -123,7 +124,7 @@ const ProgressBar = ({
           aria-hidden="true"
           style={{ width: `${percent}%` }}
           className={cn(
-            "h-full transition-[width] duration-300 ease-out",
+            "h-full transition-[width] duration-300 ease-out motion-reduce:transition-none",
             fillColor,
             radiusStyles[radius],
             // Animated shimmer — communicates active progress when
