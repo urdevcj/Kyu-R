@@ -217,6 +217,7 @@
   --color-text-subtle: #74666f;
   --color-brand: var(--md-sys-color-primary);
   --color-brand-hover: #811568;
+  --color-brand-active: #650f50;
   --color-brand-light: var(--md-sys-color-primary-container);
 
   /* Brand identity — use the gradient sparingly. */
@@ -324,7 +325,8 @@
   --focus-ring-width: 0.125rem;
   --focus-ring-offset: 0.125rem;
   --focus-ring-color: var(--md-sys-color-primary);
-  --shadow-control-focus: 0 0 0 0.1875rem rgb(157 27 129 / 0.18);
+  --color-brand-focus: rgb(157 27 129 / 0.18);
+  --shadow-control-focus: 0 0 0 0.1875rem var(--color-brand-focus);
 }
 
 :root.dark {
@@ -379,6 +381,7 @@
   --color-text-subtle: #b5a4ae;
   --color-brand: var(--md-sys-color-primary);
   --color-brand-hover: #ffc5e9;
+  --color-brand-active: #ffe0f1;
   --color-brand-light: var(--md-sys-color-primary-container);
   --color-correct: #86d7a1;
   --color-correct-bg: #123522;
@@ -388,7 +391,8 @@
   --color-warning-bg: #493817;
   --shadow-card: 0 0.0625rem 0.1875rem rgb(0 0 0 / 0.28);
   --shadow-modal: 0 1rem 2.5rem rgb(0 0 0 / 0.48);
-  --shadow-control-focus: 0 0 0 0.1875rem rgb(255 173 226 / 0.22);
+  --color-brand-focus: rgb(255 173 226 / 0.22);
+  --shadow-control-focus: 0 0 0 0.1875rem var(--color-brand-focus);
 }
 
 
