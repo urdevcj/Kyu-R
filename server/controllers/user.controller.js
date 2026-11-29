@@ -1,6 +1,7 @@
 import * as profileService from '../services/profile.service.js';
 import * as userService    from '../services/user.service.js';
 import * as authService    from '../services/auth.service.js';
+import { AppError } from '../middleware/errorHandler.js';
 
 export async function getOwnProfile(req, res, next) {
   try {
@@ -43,6 +44,9 @@ export async function searchUsers(req, res, next) {
   try {
     const q = String(req.query.q ?? '').trim();
     if (!q) return res.status(200).json({ users: [] });
+    if (q.length > 100) {
+      throw new AppError('Search query cannot exceed 100 characters.', 422);
+    }
 
     const users = await userService.searchUsers(q);
     res.status(200).json({ users });
