@@ -49,7 +49,6 @@ export function useReconnect(roomId) {
           myAnswer,
           hasAnswered,
           resultQuestionId,
-          resultAnswer,
           myAnswerResult,
           questionIndex,
           totalQuestions,
