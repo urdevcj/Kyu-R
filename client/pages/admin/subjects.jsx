@@ -6,7 +6,7 @@ import { useUiStore } from "../../store";
 
 export default function AdminSubjectsPage() {
   const [subjects, setSubjects] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { toast } = useUiStore();
 
   const fetchSubjects = useCallback(async () => {
