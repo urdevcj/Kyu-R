@@ -56,10 +56,10 @@ function QuizOption({ quiz, isSelected, onSelect }) {
       onClick={() => onSelect(quiz.id)}
       aria-pressed={isSelected}
       className={cn(
-        "flex w-full items-start gap-3 rounded-xl border-2 p-3 text-left transition-colors",
+        "flex w-full items-start gap-3 rounded-xl border-2 p-3.5 text-left shadow-sm transition-all",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1",
         isSelected
-          ? "border-brand bg-brand/5 dark:border-brand/70 dark:bg-brand/10"
+          ? "border-fuchsia-400 bg-gradient-to-br from-pink-50/80 via-fuchsia-50/60 to-violet-50/80 shadow-[0_5px_16px_rgb(192_38_211/0.07)] dark:border-fuchsia-700 dark:from-fuchsia-950/30 dark:via-fuchsia-950/20 dark:to-violet-950/30"
           : "border-neutral-200 bg-white hover:border-brand/40 hover:bg-brand/5 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-brand/30"
       )}
     >
@@ -148,7 +148,7 @@ export default function QuizSelectionPanel({
         className={cn(
           "flex flex-col gap-2 overflow-y-auto rounded-xl border border-neutral-100 p-2",
           "dark:border-neutral-800",
-          "max-h-72"
+          "max-h-80"
         )}
       >
         {loading ? (
