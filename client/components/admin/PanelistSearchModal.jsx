@@ -2,7 +2,7 @@ import { useState } from "react";
 import { searchUsers } from "@/services/user.service";
 import { addPanelist } from "@/services/admin.service";
 import { useToast } from "@/hooks/useToast";
-import { cn } from "@/utils/cn";
+import Input from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
 import Avatar from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
@@ -170,28 +170,22 @@ export default function PanelistSearchModal({
     >
       <div className="flex flex-col gap-4">
         {/* Search input */}
-        <div className="relative flex items-center">
+        <div className="relative flex min-w-0 items-center">
           <span className="pointer-events-none absolute left-3">
             {SEARCH_ICON}
           </span>
-          <input
+          <Input
+            id="panelist-user-search"
             type="search"
             value={query}
             onChange={handleQueryChange}
             placeholder="Search by name or username..."
-            autoFocus
+            aria-label="Search users by name or username"
             autoComplete="off"
             spellCheck={false}
-            className={cn(
-              "h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] pl-9 pr-10 text-sm",
-              "text-[var(--color-text)] placeholder:text-[var(--color-text-subtle)]",
-              "transition-colors focus:border-[var(--color-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/20",
-              "",
-              "",
-              "[&::-webkit-search-cancel-button]:hidden"
-            )}
-          />
-          {searching && (
+            leftIcon={SEARCH_ICON}
+            fullWidth
+          />          {searching && (
             <span className="absolute right-3">
               <Spinner size="xs" color="neutral" />
             </span>
