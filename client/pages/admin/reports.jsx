@@ -4,7 +4,6 @@ import ReportQueue from "../../components/admin/ReportQueue";
 import {
   getReportQueue,
   resolveReport,
-  dismissReport,
 } from "../../services/report.service";
 import { useUiStore } from "../../store";
 
@@ -42,7 +41,7 @@ export default function AdminReportsPage() {
 
   async function handleDismiss(reportId) {
     try {
-      await dismissReport(reportId);
+      await resolveReport(reportId, "dismissed");
       setReports((prev) => prev.filter((r) => r.id !== reportId));
       toast.success("Report dismissed.");
     } catch {
@@ -77,8 +76,10 @@ export default function AdminReportsPage() {
       <ReportQueue
         reports={reports}
         loading={loading}
-        onResolve={handleResolve}
+        statusFilter={filter}
+        onReportResolved={(reportId, status) => handleResolve(reportId, status)}
         onDismiss={handleDismiss}
+        onMarkReviewed={(reportId) => handleResolve(reportId, "reviewed")}
       />
     </div>
   );
