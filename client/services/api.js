@@ -1,13 +1,12 @@
 import { auth } from "../config/firebase";
 import { useAuthStore } from "../store";
+import { getDeviceId } from "./deviceSession.service";
 
 function getBaseUrl() {
   const configured = process.env.NEXT_PUBLIC_API_URL;
-  if (!configured) {
-    throw new Error("Missing NEXT_PUBLIC_API_URL environment variable.");
-  }
+  if (!configured) throw new Error("Missing NEXT_PUBLIC_API_URL environment variable.");
   const normalized = configured.replace(/\/+$/, "");
-  return normalized.endsWith("/api") ? normalized : `${normalized}/api`;
+  return normalized.endsWith("/api") ? normalized : normalized + "/api";
 }
 
 function normalizeToken(value) {
@@ -17,63 +16,54 @@ function normalizeToken(value) {
 
 async function getAuthHeader(token) {
   const suppliedToken = normalizeToken(token);
-  if (suppliedToken) {
-    return { Authorization: `Bearer ${suppliedToken}` };
-  }
+  if (suppliedToken) return { Authorization: "Bearer " + suppliedToken };
 
   await auth.authStateReady();
-
   const user = auth.currentUser;
-
   if (user) {
     const idToken = normalizeToken(await user.getIdToken());
-    if (idToken) return { Authorization: `Bearer ${idToken}` };
+    if (idToken) return { Authorization: "Bearer " + idToken };
   }
 
   const storedToken = normalizeToken(useAuthStore.getState().token);
-  if (storedToken) {
-    return { Authorization: `Bearer ${storedToken}` };
-  }
-
+  if (storedToken) return { Authorization: "Bearer " + storedToken };
   throw new Error("You must be signed in to perform this action. Please sign in again.");
 }
 
 async function request(method, path, body, token) {
   const BASE_URL = getBaseUrl();
   const authHeader = await getAuthHeader(token);
-
   const options = {
     method,
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",
+      "X-Device-Id": getDeviceId(),
       ...authHeader,
     },
   };
 
-  if (body !== undefined) {
-    options.body = JSON.stringify(body);
-  }
-
-  const response = await fetch(`${BASE_URL}${path}`, options);
+  if (body !== undefined) options.body = JSON.stringify(body);
+  const response = await fetch(BASE_URL + path, options);
 
   if (!response.ok) {
-    let message = `Request failed: ${response.status}`;
-
+    let message = "Request failed: " + response.status;
+    let code = null;
     try {
       const data = await response.json();
       message = data.message ?? message;
+      code = data.code ?? null;
     } catch {}
 
     const error = new Error(message);
     error.status = response.status;
+    error.code = code;
     throw error;
   }
 
   if (response.status === 204) return null;
-
-  const text = await response.text();
-  return text ? JSON.parse(text) : null;
+  const responseText = await response.text();
+  return responseText ? JSON.parse(responseText) : null;
 }
 
 const api = {
