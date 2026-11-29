@@ -456,9 +456,9 @@ export default function QuizEditorPage() {
           disabled={publishLoading || savingMeta || savingQuestion || !quiz}
         />
 
-        <div className="grid min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(15rem,18rem)_minmax(0,1fr)] 2xl:gap-6">
+        <div className="grid min-w-0 grid-cols-1 items-start gap-4 sm:gap-5 xl:grid-cols-[minmax(15rem,18rem)_minmax(0,1fr)] 2xl:gap-6">
           <aside aria-label="Quiz setup and question navigation" className="min-w-0 space-y-4">
-            <section className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
+            <section className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm sm:p-4 lg:p-5 dark:border-neutral-800 dark:bg-neutral-900">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400">SETUP</p>
@@ -498,7 +498,6 @@ export default function QuizEditorPage() {
               <PublishControls
                 status={status}
                 metaReady={metaReady}
-                metaReady={metaReady}
                 hasErrors={hasQuestionErrors}
                 hasUnsavedChanges={hasUnsavedChanges}
                 errorCount={Object.keys(questionValidation).length}
@@ -511,7 +510,7 @@ export default function QuizEditorPage() {
             )}
           </aside>
 
-          <main aria-label="Question editing area" className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
+          <main aria-label="Question editing area" className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm sm:p-4 lg:p-6 dark:border-neutral-800 dark:bg-neutral-900">
             {activeQuestion ? (
               <>
                 <div className="mb-5 flex min-w-0 flex-col gap-3 border-b border-neutral-100 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
