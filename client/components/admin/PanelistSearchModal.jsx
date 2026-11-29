@@ -12,7 +12,7 @@ const SEARCH_ICON = (
   <svg
     viewBox="0 0 20 20"
     fill="currentColor"
-    className="h-4 w-4 text-neutral-400 dark:text-neutral-500"
+    className="h-4 w-4 text-[var(--md-sys-color-on-surface-variant)]"
     aria-hidden="true"
   >
     <path
@@ -171,9 +171,6 @@ export default function PanelistSearchModal({
       <div className="flex flex-col gap-4">
         {/* Search input */}
         <div className="relative flex min-w-0 items-center">
-          <span className="pointer-events-none absolute left-3">
-            {SEARCH_ICON}
-          </span>
           <Input
             id="panelist-user-search"
             type="search"
@@ -185,7 +182,8 @@ export default function PanelistSearchModal({
             spellCheck={false}
             leftIcon={SEARCH_ICON}
             fullWidth
-          />          {searching && (
+          />
+          {searching && (
             <span className="absolute right-3">
               <Spinner size="xs" color="neutral" />
             </span>
