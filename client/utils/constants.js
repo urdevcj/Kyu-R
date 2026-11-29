@@ -31,6 +31,25 @@ export const ROUTES = {
   ADMIN_RESEARCH: "/admin/research",
 };
 
+export const PROFILE_TABS = {
+  OVERVIEW: "overview",
+  HISTORY: "history",
+  SAVED: "saved",
+  PERFORMANCE: "performance",
+  SETTINGS: "settings",
+};
+
+export const PROFILE_TAB_ITEMS = [
+  { id: PROFILE_TABS.OVERVIEW, label: "Overview" },
+  { id: PROFILE_TABS.HISTORY, label: "Quiz History" },
+  { id: PROFILE_TABS.SAVED, label: "Saved Quizzes" },
+  { id: PROFILE_TABS.PERFORMANCE, label: "Performance" },
+  { id: PROFILE_TABS.SETTINGS, label: "Settings" },
+];
+
+export const PROFILE_OVERVIEW_HISTORY_LIMIT = 5;
+export const PROFILE_HISTORY_PAGE_SIZE = 10;
+
 export const GAME_MODES = {
   RUSH: "rush",
   NORMAL: "normal",
