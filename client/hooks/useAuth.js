@@ -29,24 +29,35 @@ export function useAuth() {
         return;
       }
 
+      let token;
       try {
         await firebaseUser.reload();
-        const token = await firebaseUser.getIdToken(true);
+        token = await firebaseUser.getIdToken(true);
         await ensureDeviceSession();
+      } catch (error) {
         if (currentGeneration !== generation) return;
+        console.error("[auth] Device session could not be established:", error?.message ?? error);
+        clear();
+        await signOut(auth).catch(() => {});
+        return;
+      }
 
+      if (currentGeneration !== generation || auth.currentUser?.uid !== firebaseUser.uid) return;
+
+      try {
         const { roles: userRoles } = await getMyRoles(token);
         try {
           await completePendingRegistration(firebaseUser, token);
         } catch (error) {
           console.error("Could not finish the verified account profile setup:", error);
         }
-        if (currentGeneration === generation) hydrate(firebaseUser, userRoles, token);
+        if (currentGeneration === generation && auth.currentUser?.uid === firebaseUser.uid) {
+          hydrate(firebaseUser, userRoles, token);
+        }
       } catch (error) {
-        if (currentGeneration !== generation) return;
-        console.error("[auth] Device session could not be established:", error?.message ?? error);
-        clear();
-        await signOut(auth).catch(() => {});
+        if (currentGeneration !== generation || auth.currentUser?.uid !== firebaseUser.uid) return;
+        console.error("[auth] Could not load account roles:", error?.message ?? error);
+        hydrate(firebaseUser, [], token);
       }
     });
 
