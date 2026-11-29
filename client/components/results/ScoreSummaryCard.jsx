@@ -6,7 +6,7 @@ const STAT_CONFIG = [
     key: "score",
     label: "Final score",
     format: (v) => formatScore(v),
-    color: "text-brand dark:text-brand/90",
+    color: "bg-clip-text text-transparent bg-brand-gradient",
   },
   {
     key: "rank",
@@ -59,8 +59,8 @@ export default function ScoreSummaryCard({
   return (
     <div
       className={cn(
-        "flex flex-col gap-5 rounded-xl border border-neutral-200 bg-white p-5",
-        "dark:border-neutral-800 dark:bg-neutral-900",
+        "flex flex-col gap-5 rounded-2xl border border-neutral-200/90 bg-white p-5 shadow-[0_3px_12px_rgb(20_20_40/0.045)] sm:p-6",
+        "dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none",
         className
       )}
     >
@@ -81,7 +81,7 @@ export default function ScoreSummaryCard({
       )}
 
       {/* Stats grid */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-x-5 gap-y-6 rounded-xl bg-neutral-50/80 p-4 dark:bg-neutral-800/40 sm:p-5">
         {STAT_CONFIG.map((stat) => {
           const value = values[stat.key];
           if (value == null) return null;
