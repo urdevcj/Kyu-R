@@ -1,3 +1,5 @@
+@tailwind components;
+
 :root {
   /* Shared control and surface geometry */
   --control-height-sm: 2rem;
