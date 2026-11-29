@@ -255,6 +255,15 @@ local room = cjson.decode(raw)
 if room.status == 'finishing' then
   return cjson.encode({ ok = false, reason = 'game_finishing' })
 end
+if ARGV[3] ~= '' then
+  if room.hostId ~= ARGV[3] then
+    return cjson.encode({ ok = false, reason = 'host_changed' })
+  end
+  local hostPlayer = room.players and room.players[ARGV[3]]
+  if not hostPlayer or hostPlayer.socketId ~= ARGV[4] then
+    return cjson.encode({ ok = false, reason = 'socket_changed' })
+  end
+end
 local userId = ARGV[1]
 local player = room.players and room.players[userId]
 if not player then
@@ -694,11 +703,11 @@ export async function updateRoomPlayer(roomCode, userId, updates, options = {}) 
 }
 
 
-export async function removeRoomPlayer(roomCode, userId, expectedSocketId = '') {
+export async function removeRoomPlayer(roomCode, userId, expectedSocketId = '', actorHostId = '', actorSocketId = '') {
   const result = await redis.eval(
     REMOVE_ROOM_PLAYER_SCRIPT,
     [`room:${roomCode}`],
-    [userId, expectedSocketId]
+    [userId, expectedSocketId, actorHostId, actorSocketId]
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
