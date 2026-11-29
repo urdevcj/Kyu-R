@@ -87,13 +87,13 @@ export default function AccountSettingsForm({ user = {}, className }) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className={cn("flex flex-col gap-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6", className)}
+      className={cn("flex flex-col gap-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6", className)}
     >
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-bold tracking-tight text-[var(--color-text)]">
+        <h2 className="text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
           Profile settings
         </h2>
-        <p className="text-sm text-[var(--color-text-muted)]">
+        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">
           Update your display name, username, and bio.
         </p>
       </div>
@@ -103,17 +103,17 @@ export default function AccountSettingsForm({ user = {}, className }) {
       )}
 
       {/* Avatar preview — display only, upload not yet implemented */}
-      <div className="flex items-center gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-container)] p-3">
+      <div className="flex items-center gap-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-3">
         <Avatar
           src={savedUser.avatarUrl}
           name={fields.displayName || savedUser.displayName || "?"}
           size="lg"
         />
         <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-[var(--color-text)]">
+          <span className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
             Profile photo
           </span>
-          <span className="text-xs text-[var(--color-text-muted)]">
+          <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
             Avatar upload coming soon.
           </span>
         </div>
