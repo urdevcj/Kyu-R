@@ -44,12 +44,19 @@ export default function DeviceSessionManager() {
       void forceLocalSignOut();
     };
 
+    const handleConnectError = (connectionError) => {
+      if (connectionError?.message === "SESSION_REPLACED") {
+        void forceLocalSignOut();
+      }
+    };
+
     connectSocket()
       .then((socket) => {
         if (!active || !socket) return;
         activeSocket = socket;
         socket.on("session:takeover-request", handleTakeoverRequest);
         socket.on("session:revoked", handleRevoked);
+        socket.on("connect_error", handleConnectError);
       })
       .catch((connectionError) => {
         if (connectionError?.message !== "SESSION_REPLACED") {
@@ -62,6 +69,7 @@ export default function DeviceSessionManager() {
       if (activeSocket) {
         activeSocket.off("session:takeover-request", handleTakeoverRequest);
         activeSocket.off("session:revoked", handleRevoked);
+        activeSocket.off("connect_error", handleConnectError);
       }
     };
   }, [user, forceLocalSignOut]);
