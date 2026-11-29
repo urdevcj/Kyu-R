@@ -35,13 +35,13 @@ function SubjectRow({ subject, onToggle, toggling }) {
   const isToggling = toggling === subject.id;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] py-4 last:border-b-0">
       <div className="flex flex-col gap-0.5 min-w-0">
         <span className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-50">
           {subject.name}
         </span>
         {subject.questionCount != null && (
-          <span className="text-xs text-neutral-400 dark:text-neutral-500">
+          <span className="text-xs text-[var(--color-text-muted)]">
             {subject.questionCount}{" "}
             {subject.questionCount === 1 ? "question" : "questions"}
           </span>
@@ -121,8 +121,7 @@ export default function SubjectManager({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)]",
-        "dark:border-neutral-800",
+        "flex flex-col gap-5 rounded-2xl border border-[var(--color-border)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5",
         className
       )}
     >
@@ -171,7 +170,7 @@ export default function SubjectManager({
       ) : (
         <div className="flex flex-col">
           {activeSubjects.length > 0 && (
-            <div className="flex flex-col divide-y divide-neutral-100 dark:divide-neutral-800">
+            <div className="flex flex-col">
               {activeSubjects.map((subject) => (
                 <SubjectRow
                   key={subject.id}
