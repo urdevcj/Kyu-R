@@ -24,7 +24,7 @@ alter table reports
 -- A user can only report the same target once.
 create unique index reports_one_per_quiz_idx
   on reports (reporter_id, quiz_id)
-  where quiz_id is not null;
+  where target_type = 'quiz' and quiz_id is not null;
 
 create unique index reports_one_per_question_idx
   on reports (reporter_id, question_id)
