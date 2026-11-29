@@ -304,7 +304,7 @@ local player = room.players and room.players[userId]
 if not player then
   return cjson.encode({ ok = false, reason = 'player_missing' })
 end
-if player.isConnected == true then
+if ARGV[4] == '1' and player.isConnected == true then
   return cjson.encode({ ok = false, reason = 'socket_changed' })
 end
 if expectedSocketId ~= '' and player.socketId ~= expectedSocketId then
@@ -749,11 +749,11 @@ export async function updateRoomPlayer(roomCode, userId, updates, options = {}) 
 }
 
 
-export async function forfeitRoomPlayer(roomCode, userId, expectedSocketId = '') {
+export async function forfeitRoomPlayer(roomCode, userId, expectedSocketId = '', requireDisconnected = false) {
   const result = await redis.eval(
     FORFEIT_ROOM_PLAYER_SCRIPT,
     [`room:${roomCode}`],
-    [userId, expectedSocketId, Date.now()]
+    [userId, expectedSocketId, Date.now(), requireDisconnected ? '1' : '0']
   );
   return parseRedisResult(result);
 }
