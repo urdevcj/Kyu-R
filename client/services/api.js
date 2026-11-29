@@ -45,7 +45,17 @@ async function request(method, path, body, token) {
   };
 
   if (body !== undefined) options.body = JSON.stringify(body);
-  const response = await fetch(BASE_URL + path, options);
+  let response;
+  try {
+    response = await fetch(BASE_URL + path, options);
+  } catch (cause) {
+    const error = new Error(
+      "Kyu-R couldn't reach the server. Check your connection and try again. Your account sign-in has been kept."
+    );
+    error.code = "API_UNREACHABLE";
+    error.cause = cause;
+    throw error;
+  }
 
   if (!response.ok) {
     let message = "Request failed: " + response.status;
