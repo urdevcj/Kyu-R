@@ -2,6 +2,7 @@ import supabase from '../../config/supabase.js';
 import * as roomService from '../../services/room.service.js';
 import { buildPublicRankings } from '../../services/scoring.service.js';
 import { isExpired } from '../../utils/timer.js';
+import * as gameService from '../../services/game.service.js';
 
 export function reconnectHandler(socket, io) {
   socket.on('room:reconnect', async (data = {}) => {
@@ -162,6 +163,23 @@ export function reconnectHandler(socket, io) {
       socket.to(roomCode).emit('room:player_reconnected', {
         userId: socket.userId,
       });
+
+      if (
+        room.status === 'in_progress' &&
+        isNormalMode &&
+        reconnectedPlayer.finishedAt == null &&
+        !reconnectedPlayer.currentQuestionId
+      ) {
+        const nextIndex = Math.min(
+          (reconnectedPlayer.answeredQuestions ?? []).length,
+          (reconnectedPlayer.questionIds ?? room.questionIds ?? []).length
+        );
+        setTimeout(() => {
+          gameService.sendNormalQuestion(roomCode, socket.userId, nextIndex, io).catch(() => {
+            gameService.scheduleNormalQuestionStart(roomCode, socket.userId, nextIndex, io);
+          });
+        }, 1400);
+      }
     } catch (error) {
       socket.emit('room:error', {
         message: error.message ?? 'Failed to reconnect.',
