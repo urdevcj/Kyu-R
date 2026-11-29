@@ -87,10 +87,10 @@ export default function RegisterForm() {
   return (
     <div className="w-full max-w-md space-y-7">
       <div className="space-y-1">
-        <h1 className="text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50">
+        <h1 className="md3-headline-medium text-[var(--md-sys-color-on-surface)]">
           Create an account
         </h1>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400">
+        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">
           Join Kyu-R and start learning.
         </p>
       </div>
@@ -100,7 +100,7 @@ export default function RegisterForm() {
       )}
 
       {verificationSent && (
-        <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50/90 px-4 py-4 text-sm text-emerald-800 shadow-sm dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
+        <div role="status" className="rounded-[var(--md-sys-shape-corner-large)] border border-[#b8dfc2] bg-[#e8f5eb] px-4 py-4 text-sm text-[#14532d] dark:border-[#285c3c] dark:bg-[#123522] dark:text-[#a7e0b8]">
           <p className="font-semibold">Check your email to verify your account.</p>
           <p className="mt-1">We sent a verification link to {fields.email.trim()}. Open it, then sign in to finish setting up your Kyu-R profile.</p>
           <Link href={ROUTES.LOGIN} className="mt-2 inline-block font-semibold underline underline-offset-2">Go to sign in</Link>
@@ -183,11 +183,11 @@ export default function RegisterForm() {
         </Button>
       </form>
 
-      <p className="text-center text-sm text-neutral-500 dark:text-neutral-400">
+      <p className="text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">
         Already have an account?{" "}
         <Link
           href={ROUTES.LOGIN}
-          className="font-semibold text-fuchsia-700 transition-colors hover:text-violet-700 hover:underline dark:text-fuchsia-300 dark:hover:text-violet-300 focus-visible:outline-none focus-visible:underline"
+          className="font-medium text-[var(--md-sys-color-primary)] transition-colors hover:underline focus-visible:outline-none focus-visible:underline"
         >
           Log in
         </Link>
