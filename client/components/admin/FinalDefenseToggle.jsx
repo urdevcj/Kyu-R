@@ -115,7 +115,7 @@ export default function FinalDefenseToggle({
               clipRule="evenodd"
             />
           </svg>
-          <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
+          <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-error-container)]">
             Enabling this will immediately block all non-panelist, non-allowlisted
             users from accessing the platform. Only use during your thesis defense.
           </p>
