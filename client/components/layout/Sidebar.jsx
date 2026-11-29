@@ -122,7 +122,7 @@ export default function Sidebar({
         </button>
       </div>
 
-      <nav className="min-h-0 flex-1 touch-pan-y overscroll-contain overflow-y-auto px-3 py-4" aria-label="Main">
+      <nav className="min-h-0 flex-1 touch-pan-y overscroll-y-none overflow-y-auto scrollbar-hide px-3 py-4" aria-label="Main">
         <ul className="space-y-1">{NAV_ITEMS.map(renderNavItem)}</ul>
 
         {isAdmin() && (
