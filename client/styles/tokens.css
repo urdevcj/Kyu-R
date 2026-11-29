@@ -415,3 +415,15 @@
   .md3-surface-container { color: var(--md-sys-color-on-surface); background: var(--md-sys-color-surface-container); }
   .md3-surface-container-high { color: var(--md-sys-color-on-surface); background: var(--md-sys-color-surface-container-high); }
 }
+
+/* Honor the operating system's reduced-motion preference across the app. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
