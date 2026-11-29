@@ -77,7 +77,7 @@ export default function ResultsPage() {
   return (
     <div className="min-h-[100dvh] bg-[var(--color-bg)] px-4 py-8 sm:px-6 sm:py-12">
       <main className="mx-auto w-full max-w-5xl space-y-7 sm:space-y-9">
-        <header className="relative overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-5 py-8 text-center shadow-[0_12px_40px_rgb(20_20_40/0.06)] sm:px-10 sm:py-12">
+        <header className="relative overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-5 py-8 text-center shadow-[0_0.75rem_2.5rem_rgb(20_20_40/0.06)] sm:px-10 sm:py-12">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" />
           <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-2xl text-white shadow-lg shadow-fuchsia-500/20" aria-hidden="true">🏁</span>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-brand)]">Match complete</p>
