@@ -28,6 +28,13 @@ export async function requestDeviceSession(userId, deviceId) {
     );
   }
 
+  await supabase
+    .from('device_session_login_requests')
+    .update({ status: 'expired' })
+    .eq('user_id', userId)
+    .eq('status', 'pending')
+    .lte('expires_at', new Date().toISOString());
+
   const requestId = randomUUID();
   const expiresAt = new Date(Date.now() + REQUEST_TTL_MS).toISOString();
   const { error } = await supabase
@@ -123,3 +130,12 @@ export async function releaseDeviceSession(userId, deviceId) {
 }
 
 export { isDeviceSessionActive };
+
+export async function clearDeviceSessions(userId) {
+  const [sessionResult, requestResult] = await Promise.all([
+    supabase.from('active_device_sessions').delete().eq('user_id', userId),
+    supabase.from('device_session_login_requests').delete().eq('user_id', userId),
+  ]);
+  if (sessionResult.error) throw sessionResult.error;
+  if (requestResult.error) throw requestResult.error;
+}
