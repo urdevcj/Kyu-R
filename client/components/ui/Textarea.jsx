@@ -121,7 +121,7 @@ const Textarea = forwardRef(function Textarea(
           // Resize
           resizeClass,
           // Min height so an empty textarea is never a sliver
-          "min-h-[80px]",
+          "min-h-[5rem]",
           // Default border + hover
           !hasError && [
             "border-[var(--md-sys-color-outline)]",
