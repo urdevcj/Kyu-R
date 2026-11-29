@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { getPublishedQuizzes, getQuizById } from "../services/quiz.service";
 import { useUiStore } from "../store";
 
@@ -9,6 +9,7 @@ export function useQuizLibrary() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [total, setTotal] = useState(0);
   const [hasMore, setHasMore] = useState(false);
+  const detailRequestId = useRef(0);
   const [filters, setFilters] = useState({
     subject: "",
     languageIds: [],
@@ -62,21 +63,36 @@ export function useQuizLibrary() {
 
   const fetchQuizDetail = useCallback(async (quizId) => {
     if (quizId == null || quizId === "") return null;
+    const requestId = ++detailRequestId.current;
     setLoading(true);
     setSelectedQuiz(null);
     try {
       const data = await getQuizById(quizId);
+      if (requestId !== detailRequestId.current) return null;
       setSelectedQuiz(data ?? null);
       return data ?? null;
     } catch (error) {
-      toast?.error?.(error?.message || "Could not load quiz details.");
+      if (requestId === detailRequestId.current) {
+        toast?.error?.(error?.message || "Could not load quiz details.");
+      }
       return null;
     } finally {
-      setLoading(false);
+      if (requestId === detailRequestId.current) setLoading(false);
     }
   }, [toast]);
 
-  const clearSelectedQuiz = useCallback(() => setSelectedQuiz(null), []);
+  const updateSelectedQuiz = useCallback((updatedQuiz) => {
+    if (!updatedQuiz || typeof updatedQuiz !== "object") return;
+    setSelectedQuiz((current) => current
+      ? { ...current, ...updatedQuiz }
+      : current);
+  }, []);
+
+  const clearSelectedQuiz = useCallback(() => {
+    detailRequestId.current += 1;
+    setSelectedQuiz(null);
+    setLoading(false);
+  }, []);
 
   const resetFilters = useCallback(() => {
     fetchQuizzes({
@@ -102,6 +118,7 @@ export function useQuizLibrary() {
     applyFilter,
     search,
     fetchQuizDetail,
+    updateSelectedQuiz,
     clearSelectedQuiz,
     resetFilters,
   };
