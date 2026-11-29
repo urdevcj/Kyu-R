@@ -80,7 +80,7 @@ export default function Sidebar({
       inert={!isDesktopNav && !isMobileOpen ? "" : undefined}
       tabIndex={-1}
       className={cn(
-        "fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] pt-[env(safe-area-inset-top)] shadow-2xl transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:z-[var(--z-sticky)] md:shadow-none md:translate-x-0",
+        "kyu-sidebar fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] pt-[env(safe-area-inset-top)] shadow-2xl transition-[transform,width] motion-reduce:transition-none md:z-[var(--z-sticky)] md:shadow-none md:translate-x-0",
         isMobileOpen ? "translate-x-0" : "-translate-x-full",
         isCollapsed ? "md:w-[4.75rem]" : "md:w-[var(--sidebar-width)]"
       )}
