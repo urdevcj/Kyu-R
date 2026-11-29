@@ -9,6 +9,7 @@ export function useQuizLibrary() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [total, setTotal] = useState(0);
   const [hasMore, setHasMore] = useState(false);
+  const listRequestId = useRef(0);
   const detailRequestId = useRef(0);
   const [filters, setFilters] = useState({
     subject: "",
@@ -22,6 +23,7 @@ export function useQuizLibrary() {
   const { toast } = useUiStore();
 
   const fetchQuizzes = useCallback(async (overrides = {}) => {
+    const requestId = ++listRequestId.current;
     const params = { ...filters, ...overrides };
     const requestedPage = Math.max(1, Number(params.page) || 1);
     const appendResults = requestedPage > 1;
@@ -33,17 +35,22 @@ export function useQuizLibrary() {
       const data = await getPublishedQuizzes(params);
       const items = Array.isArray(data?.quizzes) ? data.quizzes : [];
 
+      if (requestId !== listRequestId.current) return [];
       setQuizzes((previous) => appendResults ? [...previous, ...items] : items);
       setTotal(Number.isFinite(Number(data?.total)) ? Number(data.total) : items.length);
       setHasMore(Boolean(data?.hasMore));
       setFilters((previous) => ({ ...previous, ...overrides, page: requestedPage }));
       return items;
     } catch (error) {
-      toast?.error?.(error?.message || "Could not load quizzes.");
+      if (requestId === listRequestId.current) {
+        toast?.error?.(error?.message || "Could not load quizzes.");
+      }
       return [];
     } finally {
-      setLoading(false);
-      setLoadingMore(false);
+      if (requestId === listRequestId.current) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
   }, [filters, toast]);
 
