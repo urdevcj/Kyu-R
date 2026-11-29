@@ -427,14 +427,14 @@ export default function QuizEditorPage() {
         <div className="min-w-0">
           <Link
             href="/create"
-            className="mb-3 inline-flex min-h-9 items-center gap-2 rounded-lg pr-2 text-sm font-medium text-neutral-500 transition-colors hover:text-[var(--color-brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] dark:text-neutral-400 dark:hover:text-[var(--color-brand)]"
+            className="mb-3 inline-flex min-h-9 items-center gap-2 rounded-lg pr-2 text-sm font-medium text-neutral-500 transition-colors hover:text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] dark:text-neutral-400 dark:hover:text-[var(--md-sys-color-primary)]"
           >
             <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
               <path fillRule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.56l3.22 3.22a.75.75 0 1 1-1.06 1.06l-4.5-4.5a.75.75 0 0 1 0-1.06l4.5-4.5a.75.75 0 1 1 1.06 1.06l-3.22 3.22h10.69A.75.75 0 0 1 17 10Z" clipRule="evenodd" />
             </svg>
             My quizzes
           </Link>
-          <p className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand)]">QUIZ BUILDER</p>
+          <p className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-[var(--md-sys-color-primary)]">QUIZ BUILDER</p>
           <h1 className="mt-1 break-words font-display text-2xl font-bold tracking-tight text-neutral-950 dark:text-neutral-50 sm:text-3xl">
             {quiz?.title || (isNew ? "Create a quiz" : "Edit quiz")}
           </h1>
@@ -532,7 +532,7 @@ export default function QuizEditorPage() {
               </>
             ) : (
               <div className="flex min-h-[17.5rem] flex-col items-center justify-center gap-2 px-2 py-10 text-center sm:min-h-[26.25rem]">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-light)] text-[var(--color-brand)]" aria-hidden="true">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-6 w-6">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M8 7h8M8 12h8M8 17h5M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
                   </svg>
