@@ -4,9 +4,9 @@ const variantStyles = {
   // Neutral — generic status labels, room visibility, quiz state
   default: {
     solid:
-      "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
+      "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)]",
     subtle:
-      "bg-neutral-50 text-neutral-600 border border-neutral-200 dark:bg-neutral-900 dark:text-neutral-400 dark:border-neutral-700",
+      "bg-transparent text-[var(--md-sys-color-on-surface-variant)] border border-[var(--md-sys-color-outline-variant)]",
   },
   // Brand — active states, selected items, featured content
   brand: {
@@ -18,30 +18,30 @@ const variantStyles = {
   // Success — correct answers, published status, active sessions
   success: {
     solid:
-      "bg-emerald-600 text-white dark:bg-emerald-500",
+      "bg-[#15803d] text-white",
     subtle:
-      "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-400 dark:border-emerald-800",
+      "bg-[#e8f5eb] text-[#14532d] border border-[#b8dfc2] dark:bg-[#123522] dark:text-[#a7e0b8] dark:border-[#285c3c]",
   },
   // Error — incorrect answers, failed states, destructive flags
   error: {
     solid:
-      "bg-red-600 text-white dark:bg-red-500",
+      "bg-[var(--md-sys-color-error)] text-[var(--md-sys-color-on-error)]",
     subtle:
-      "bg-red-50 text-red-700 border border-red-200 dark:bg-red-950 dark:text-red-400 dark:border-red-800",
+      "bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)] border border-transparent",
   },
   // Warning — approaching limits, soft validation flags, reconnecting
   warning: {
     solid:
-      "bg-amber-500 text-white dark:bg-amber-400 dark:text-neutral-900",
+      "bg-[#8a5700] text-white dark:bg-[#f5c46b] dark:text-[#302000]",
     subtle:
-      "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950 dark:text-amber-400 dark:border-amber-800",
+      "bg-[#ffefc2] text-[#624000] border border-[#e8d49a] dark:bg-[#493817] dark:text-[#f5d38b] dark:border-[#70551f]",
   },
   // Info — informational, role labels, game mode indicators
   info: {
     solid:
-      "bg-blue-600 text-white dark:bg-blue-500",
+      "bg-[#245b9e] text-white dark:bg-[#8db9f1] dark:text-[#102b4a]",
     subtle:
-      "bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950 dark:text-blue-400 dark:border-blue-800",
+      "bg-[#e8f1ff] text-[#173d70] border border-[#c4d8f5] dark:bg-[#142b48] dark:text-[#b4d2fa] dark:border-[#31547c]",
   },
 };
 
