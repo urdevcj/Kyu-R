@@ -42,14 +42,14 @@ export default function LiveLeaderboard({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4",
-        "dark:border-neutral-800 dark:bg-neutral-900",
+        "flex flex-col gap-3 rounded-2xl border border-neutral-200/90 bg-white p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)] sm:p-5",
+        "dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none",
         className
       )}
     >
       {/* Header */}
       <div className="flex items-center gap-2">
-        <span className="text-warning">{TROPHY_ICON}</span>
+        <span className="rounded-lg bg-gradient-to-br from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 p-2 text-fuchsia-600 dark:text-fuchsia-300">{TROPHY_ICON}</span>
         <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
           Leaderboard
         </span>
