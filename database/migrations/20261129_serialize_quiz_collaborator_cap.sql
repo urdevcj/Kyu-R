@@ -7,14 +7,20 @@ LANGUAGE plpgsql
 AS $$
 DECLARE
   collaborator_count INTEGER;
+  current_owner_id TEXT;
 BEGIN
-  PERFORM 1
+  SELECT owner_id
+  INTO current_owner_id
   FROM public.quizzes
   WHERE id = NEW.quiz_id
   FOR UPDATE;
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Quiz not found.';
+  END IF;
+
+  IF current_owner_id IS DISTINCT FROM NEW.invited_by THEN
+    RAISE EXCEPTION 'Only the current quiz owner can invite collaborators.';
   END IF;
 
   SELECT count(*)
