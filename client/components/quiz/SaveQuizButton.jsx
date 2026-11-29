@@ -50,11 +50,11 @@ export default function SaveQuizButton({ quizId, isSaved: initialIsSaved, classN
       aria-label={saved ? "Unsave quiz" : "Save quiz"}
       aria-pressed={saved}
       className={cn(
-        "flex h-8 w-8 items-center justify-center rounded-lg transition-colors",
-        "text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100",
-        "dark:text-neutral-500 dark:hover:text-neutral-200 dark:hover:bg-neutral-800",
-        saved && "text-brand hover:text-brand/80 dark:text-brand dark:hover:text-brand/80",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1",
+        "flex h-9 w-9 items-center justify-center rounded-xl border border-transparent transition-all duration-200",
+        "text-neutral-400 hover:border-fuchsia-200 hover:bg-fuchsia-50 hover:text-fuchsia-700",
+        "dark:text-neutral-500 dark:hover:border-fuchsia-900/50 dark:hover:bg-fuchsia-950/30 dark:hover:text-fuchsia-300",
+        saved && "border-fuchsia-200 bg-gradient-to-br from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 text-fuchsia-700 hover:text-violet-700 dark:border-fuchsia-900/50 dark:from-pink-400/10 dark:via-fuchsia-400/10 dark:to-violet-400/10 dark:text-fuchsia-300",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-1",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
