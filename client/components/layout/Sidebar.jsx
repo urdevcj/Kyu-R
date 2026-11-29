@@ -54,12 +54,6 @@ export default function Sidebar({
         >
           <Icon className="h-5 w-5 shrink-0" />
           <span className={cn("min-w-0 truncate", isCollapsed && "md:hidden")}>{label}</span>
-          {active && isCollapsed && (
-            <span
-              aria-hidden="true"
-              className="absolute right-1.5 top-1/2 hidden h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[var(--color-brand)] md:block"
-            />
-          )}
         </Link>
       </li>
     );
@@ -99,7 +93,7 @@ export default function Sidebar({
           href={ROUTES.DASHBOARD}
           onClick={onNavigate}
           aria-label="Kyu-R dashboard"
-          className="flex min-w-0 items-center font-display text-lg font-bold tracking-tight text-[var(--color-text)] hover:text-[var(--color-brand)] md:hidden"
+          className={cn("flex min-w-0 items-center font-display text-lg font-bold tracking-tight text-[var(--color-text)] hover:text-[var(--color-brand)]", isCollapsed && "md:hidden")}
         >
           Kyu-R
         </Link>
