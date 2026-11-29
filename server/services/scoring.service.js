@@ -25,11 +25,25 @@ export async function calcNormalPoints(room, questionId, userId) {
 
   if (error) throw error;
 
-  const players = Object.values(room.players);
+  const players = Object.values(room.players)
+    .filter(player => player.isForfeited !== true);
   const totalPlayers = players.length;
-  const finishPosition = players.filter(p => p.finishedAt !== null).length + 1;
+  const finishPosition = players.filter(player => player.finishedAt != null).length + 1;
 
   return calcNormalScore(question.difficulty, finishPosition, totalPlayers);
+}
+
+function compareRankings(a, b) {
+  const scoreDifference = (b.score ?? 0) - (a.score ?? 0);
+  if (scoreDifference !== 0) return scoreDifference;
+
+  const aFinishValue = a.finishedAt == null ? Number.POSITIVE_INFINITY : Number(a.finishedAt);
+  const bFinishValue = b.finishedAt == null ? Number.POSITIVE_INFINITY : Number(b.finishedAt);
+  const aFinish = Number.isFinite(aFinishValue) ? aFinishValue : Number.POSITIVE_INFINITY;
+  const bFinish = Number.isFinite(bFinishValue) ? Number(b.finishedAt) : Number.POSITIVE_INFINITY;
+
+  if (aFinish !== bFinish) return aFinish < bFinish ? -1 : 1;
+  return String(a.userId).localeCompare(String(b.userId));
 }
 
 export function buildFinalRankings(players) {
@@ -44,7 +58,7 @@ export function buildFinalRankings(players) {
       correctQuestions: player.correctQuestions ?? [],
       submittedAnswers: player.submittedAnswers ?? {},
     }))
-    .sort((a, b) => b.score - a.score)
+    .sort(compareRankings)
     .map((entry, index) => ({ ...entry, rank: index + 1 }));
 }
 export function buildPublicRankings(players) {
@@ -56,6 +70,6 @@ export function buildPublicRankings(players) {
       incorrectCount: player.incorrectCount ?? 0,
       finishedAt: player.finishedAt ?? null,
     }))
-    .sort((a, b) => b.score - a.score)
+    .sort(compareRankings)
     .map((entry, index) => ({ ...entry, rank: index + 1 }));
 }

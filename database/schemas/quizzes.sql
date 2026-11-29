@@ -43,23 +43,5 @@ create policy "quizzes_select_own"
   to authenticated
   using (auth.uid()::text = owner_id);
 
-create policy "quizzes_insert_authenticated"
-  on quizzes
-  for insert
-  to authenticated
-  with check (auth.uid()::text = owner_id);
 
--- Ownership check is here as a safety net. quizOwnership middleware
--- enforces this before the request reaches the database.
-create policy "quizzes_update_own"
-  on quizzes
-  for update
-  to authenticated
-  using (auth.uid()::text = owner_id)
-  with check (auth.uid()::text = owner_id);
 
-create policy "quizzes_delete_own"
-  on quizzes
-  for delete
-  to authenticated
-  using (auth.uid()::text = owner_id);

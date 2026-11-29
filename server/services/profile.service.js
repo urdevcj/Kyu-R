@@ -21,7 +21,9 @@ export async function getSavedQuizzes(userId, query) {
 
 export async function saveQuiz(userId, quizId) {
   const quiz = await quizRepository.findQuizById(quizId);
-  if (!quiz) throw new AppError('Quiz not found.', 404);
+  if (!quiz || quiz.status !== 'published') {
+    throw new AppError('Quiz not found.', 404);
+  }
   return profileRepository.saveQuizForUser(userId, quizId);
 }
 

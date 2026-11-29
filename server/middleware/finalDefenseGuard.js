@@ -1,6 +1,6 @@
 import supabase from '../config/supabase.js';
 import { Roles } from '../utils/roles.js';
-import { isPanelist, hasDefenseAccess } from '../utils/isPanelist.js';
+import { hasDefenseAccess } from '../utils/isPanelist.js';
 
 export async function finalDefenseGuard(req, res, next) {
   try {
@@ -12,9 +12,12 @@ export async function finalDefenseGuard(req, res, next) {
 
     if (error) throw error;
 
-    const enabled = data.value.enabled;
+    const enabled = data.value?.enabled;
+    if (typeof enabled !== 'boolean') {
+      return res.status(503).json({ message: 'Final Defense Mode is misconfigured. Please contact an administrator.' });
+    }
 
-    if (!enabled) return next();
+    if (enabled === false) return next();
 
     const { highestRole, userRoles } = req;
 

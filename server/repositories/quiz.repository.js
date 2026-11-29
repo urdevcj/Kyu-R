@@ -78,6 +78,15 @@ export async function findQuizzesByOwner(ownerId) {
   return attachLanguageTags(data ?? []);
 }
 
+export async function countOwnedQuizzes(ownerId) {
+  const { count, error } = await supabase
+    .from('quizzes')
+    .select('id', { count: 'exact', head: true })
+    .eq('owner_id', ownerId);
+  if (error) throw error;
+  return count ?? 0;
+}
+
 export async function createQuizWithLanguages({ owner_id, subject_id, title, description, difficulty, language_ids }) {
   const { data, error } = await supabase.rpc('create_quiz_with_languages', {
     p_owner_id: owner_id,
@@ -91,9 +100,10 @@ export async function createQuizWithLanguages({ owner_id, subject_id, title, des
   return data;
 }
 
-export async function updateQuizWithLanguages(quizId, updates, languageIds) {
+export async function updateQuizWithLanguages(quizId, ownerId, updates, languageIds) {
   const { data, error } = await supabase.rpc('update_quiz_with_languages', {
     p_quiz_id: quizId,
+    p_owner_id: ownerId,
     p_updates: updates,
     p_language_ids: languageIds,
   });
@@ -101,24 +111,28 @@ export async function updateQuizWithLanguages(quizId, updates, languageIds) {
   return data;
 }
 
-export async function publishQuizAtomically(quizId) {
-  const { data, error } = await supabase.rpc('publish_quiz', { p_quiz_id: quizId });
+export async function publishQuizAtomically(quizId, ownerId) {
+  const { data, error } = await supabase.rpc('publish_quiz', {
+    p_quiz_id: quizId,
+    p_owner_id: ownerId,
+  });
   if (error) throw error;
   return data;
 }
 
-export async function updateQuiz(quizId, updates) {
-  const { data, error } = await supabase
-    .from('quizzes')
-    .update(updates)
-    .eq('id', quizId)
-    .select()
-    .single();
+export async function unpublishQuizAtomically(quizId, ownerId) {
+  const { data, error } = await supabase.rpc('unpublish_quiz', {
+    p_quiz_id: quizId,
+    p_owner_id: ownerId,
+  });
   if (error) throw error;
   return data;
 }
 
-export async function deleteQuiz(quizId) {
-  const { error } = await supabase.rpc('delete_quiz', { p_quiz_id: quizId });
+export async function deleteQuiz(quizId, ownerId) {
+  const { error } = await supabase.rpc('delete_quiz', {
+    p_quiz_id: quizId,
+    p_owner_id: ownerId,
+  });
   if (error) throw error;
 }

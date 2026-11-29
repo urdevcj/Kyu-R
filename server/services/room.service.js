@@ -55,11 +55,25 @@ local room = cjson.decode(raw)
 if room.hostId ~= ARGV[1] then
   return cjson.encode({ ok = false, reason = 'host_changed' })
 end
+if ARGV[2] ~= '' or ARGV[3] == '1' then
+  local hostPlayer = room.players and room.players[ARGV[1]]
+  if not hostPlayer
+    or (ARGV[2] ~= '' and hostPlayer.socketId ~= ARGV[2])
+    or (ARGV[3] == '1' and hostPlayer.isConnected == true) then
+    return cjson.encode({ ok = false, reason = 'socket_changed' })
+  end
+end
 local nextHostId = nil
+local nextJoinedAt = math.huge
 for userId, player in pairs(room.players or {}) do
   if userId ~= ARGV[1] and player.isConnected == true then
-    nextHostId = userId
-    break
+    local joinedAt = tonumber(player.joinedAt) or math.huge
+    if not nextHostId
+      or joinedAt < nextJoinedAt
+      or (joinedAt == nextJoinedAt and userId < nextHostId) then
+      nextHostId = userId
+      nextJoinedAt = joinedAt
+    end
   end
 end
 if not nextHostId then
@@ -76,6 +90,10 @@ if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
 local room = cjson.decode(raw)
 if room.hostId ~= ARGV[1] then
   return cjson.encode({ ok = false, reason = 'not_host' })
+end
+local hostPlayer = room.players and room.players[ARGV[1]]
+if not hostPlayer or hostPlayer.socketId ~= ARGV[3] then
+  return cjson.encode({ ok = false, reason = 'socket_changed' })
 end
 if room.status ~= 'waiting' then
   return cjson.encode({ ok = false, reason = 'already_started' })
@@ -109,6 +127,14 @@ if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
 local room = cjson.decode(raw)
 if room.hostId ~= ARGV[1] then
   return cjson.encode({ ok = false, reason = 'host_changed' })
+end
+if ARGV[5] ~= '' or ARGV[6] == '1' then
+  local hostPlayer = room.players and room.players[ARGV[1]]
+  if not hostPlayer
+    or (ARGV[5] ~= '' and hostPlayer.socketId ~= ARGV[5])
+    or (ARGV[6] == '1' and hostPlayer.isConnected == true) then
+    return cjson.encode({ ok = false, reason = 'socket_changed' })
+  end
 end
 if room.status ~= 'waiting' then
   if room.status ~= 'in_progress' then
@@ -156,6 +182,10 @@ local room = cjson.decode(raw)
 if room.hostId ~= ARGV[1] then
   return cjson.encode({ ok = false, reason = 'not_host' })
 end
+local hostPlayer = room.players and room.players[ARGV[1]]
+if not hostPlayer or hostPlayer.socketId ~= ARGV[3] then
+  return cjson.encode({ ok = false, reason = 'socket_changed' })
+end
 if room.status ~= 'waiting' then
   return cjson.encode({ ok = false, reason = 'game_started' })
 end
@@ -177,6 +207,16 @@ if room.status ~= 'in_progress' then
   return cjson.encode({ ok = false, reason = 'game_not_active' })
 end
 local updates = cjson.decode(ARGV[1])
+local requestedIndex = tonumber(updates.currentIndex)
+local currentIndex = tonumber(room.currentIndex or 0)
+
+if not requestedIndex or requestedIndex < currentIndex or requestedIndex > currentIndex + 1 then
+  return cjson.encode({ ok = false, reason = 'stale_question' })
+end
+if requestedIndex == currentIndex and room.startTime ~= nil then
+  return cjson.encode({ ok = false, reason = 'question_already_active' })
+end
+
 for key, value in pairs(updates) do
   if key == 'currentIndex' or key == 'startTime' or key == 'durationMs' then
     room[key] = value
@@ -225,13 +265,62 @@ local room = cjson.decode(raw)
 if room.status == 'finishing' then
   return cjson.encode({ ok = false, reason = 'game_finishing' })
 end
+if ARGV[3] ~= '' then
+  if room.hostId ~= ARGV[3] then
+    return cjson.encode({ ok = false, reason = 'host_changed' })
+  end
+  local hostPlayer = room.players and room.players[ARGV[3]]
+  if not hostPlayer or hostPlayer.socketId ~= ARGV[4] then
+    return cjson.encode({ ok = false, reason = 'socket_changed' })
+  end
+end
 local userId = ARGV[1]
-if not room.players or not room.players[userId] then
+local player = room.players and room.players[userId]
+if not player then
   return cjson.encode({ ok = false, reason = 'player_missing' })
+end
+if ARGV[2] ~= '' and player.socketId ~= ARGV[2] then
+  return cjson.encode({ ok = false, reason = 'socket_changed' })
+end
+if ARGV[5] == '1' and player.isConnected == true then
+  return cjson.encode({ ok = false, reason = 'socket_changed' })
 end
 room.players[userId] = nil
 redis.call('SET', KEYS[1], cjson.encode(room))
 return cjson.encode({ ok = true, room = room })
+`;
+
+const FORFEIT_ROOM_PLAYER_SCRIPT = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
+local room = cjson.decode(raw)
+if room.status == 'finishing' then
+  return cjson.encode({ ok = false, reason = 'game_finishing' })
+end
+local userId = ARGV[1]
+local expectedSocketId = ARGV[2]
+local now = tonumber(ARGV[3])
+local player = room.players and room.players[userId]
+if not player then
+  return cjson.encode({ ok = false, reason = 'player_missing' })
+end
+if ARGV[4] == '1' and player.isConnected == true then
+  return cjson.encode({ ok = false, reason = 'socket_changed' })
+end
+if expectedSocketId ~= '' and player.socketId ~= expectedSocketId then
+  return cjson.encode({ ok = false, reason = 'socket_changed' })
+end
+player.isConnected = false
+player.socketId = cjson.null
+player.disconnectToken = cjson.null
+player.leftAt = now
+if player.finishedAt == nil or player.finishedAt == cjson.null then
+  player.isForfeited = true
+  player.finishedAt = now
+end
+room.players[userId] = player
+redis.call('SET', KEYS[1], cjson.encode(room))
+return cjson.encode({ ok = true, room = room, player = player })
 `;
 
 const UPDATE_ROOM_PLAYER_SCRIPT = `
@@ -252,6 +341,12 @@ local player = room.players and room.players[userId]
 
 if not player then
   return cjson.encode({ ok = false, reason = 'player_missing' })
+end
+if ARGV[7] ~= '' and player.socketId ~= ARGV[7] then
+  return cjson.encode({ ok = false, reason = 'socket_changed' })
+end
+if ARGV[8] == '1' and player.isForfeited == true then
+  return cjson.encode({ ok = false, reason = 'player_forfeited' })
 end
 
 if expectedQuestionId ~= '' then
@@ -326,73 +421,116 @@ async function generateUniqueRoomCode() {
   } while (true);
 }
 
+const QUESTION_QUERY_PAGE_SIZE = 500;
+
+async function fetchAllQuestionPoolRows(queryFactory) {
+  const rows = [];
+  let offset = 0;
+
+  while (true) {
+    const { data, error } = await queryFactory()
+      .range(offset, offset + QUESTION_QUERY_PAGE_SIZE - 1);
+
+    if (error) throw error;
+
+    const page = data ?? [];
+    rows.push(...page);
+    if (page.length < QUESTION_QUERY_PAGE_SIZE) break;
+    offset += QUESTION_QUERY_PAGE_SIZE;
+  }
+
+  return rows;
+}
+
 async function buildSmartRandomPool(subjectIds, questionCount) {
-  const { data: publishedQuizzes, error: quizError } = await supabase
-    .from('quizzes')
-    .select('id')
-    .eq('status', 'published')
-    .in('subject_id', subjectIds);
+  const publishedQuizzes = await fetchAllQuestionPoolRows(() =>
+    supabase
+      .from('quizzes')
+      .select('id')
+      .eq('status', 'published')
+      .in('subject_id', subjectIds)
+      .order('id', { ascending: true })
+  );
 
-  if (quizError) throw quizError;
-
-  const quizIds = (publishedQuizzes ?? []).map(quiz => quiz.id);
+  const quizIds = publishedQuizzes.map(quiz => quiz.id);
   if (quizIds.length === 0) {
     throw new AppError('No published quizzes are available for the selected subjects.', 422);
   }
 
+  const questions = await fetchAllQuestionPoolRows(() =>
+    supabase
+      .from('questions')
+      .select('id, difficulty, quiz_id')
+      .in('quiz_id', quizIds)
+      .order('id', { ascending: true })
+  );
+
   const requiredQuestions = Math.max(SMART_RANDOM_MIN_QUESTIONS, questionCount);
-  const { data, error } = await supabase
-    .from('questions')
-    .select('id, difficulty, quiz_id')
-    .in('quiz_id', quizIds)
-    .limit(Math.max(questionCount * 3, requiredQuestions));
-
-  if (error) throw error;
-
-  if ((data ?? []).length < requiredQuestions) {
+  if (questions.length < requiredQuestions) {
     throw new AppError(
       `Not enough questions available for the selected subjects. Required: ${requiredQuestions}.`,
       422
     );
   }
 
-  const shuffled = [...data];
-  for (let index = shuffled.length - 1; index > 0; index--) {
-    const randomIndex = Math.floor(Math.random() * (index + 1));
-    [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+  // Reservoir sampling avoids bias toward the first PostgREST page while
+  // keeping the selected set bounded by the requested question count.
+  const selected = [];
+  let seen = 0;
+
+  for (const question of questions) {
+    seen += 1;
+    if (selected.length < questionCount) {
+      selected.push(question);
+      continue;
+    }
+
+    const index = Math.floor(Math.random() * seen);
+    if (index < questionCount) selected[index] = question;
   }
 
-  return shuffled.slice(0, questionCount).map(question => question.id);
+  for (let index = selected.length - 1; index > 0; index--) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [selected[index], selected[randomIndex]] = [selected[randomIndex], selected[index]];
+  }
+
+  return selected.map(question => question.id);
 }
 
 async function buildManualPool(quizIds) {
-  const { data: availableQuizzes, error: quizError } = await supabase
-    .from('quizzes')
-    .select('id')
-    .in('id', quizIds)
-    .eq('status', 'published');
+  const availableQuizzes = await fetchAllQuestionPoolRows(() =>
+    supabase
+      .from('quizzes')
+      .select('id')
+      .in('id', quizIds)
+      .eq('status', 'published')
+      .order('id', { ascending: true })
+  );
 
-  if (quizError) throw quizError;
-
-  if ((availableQuizzes ?? []).length !== quizIds.length) {
+  if (availableQuizzes.length !== quizIds.length) {
     throw new AppError('One or more selected quizzes are unavailable or unpublished.', 422);
   }
 
-  const { data, error } = await supabase
-    .from('questions')
-    .select('id')
-    .in('quiz_id', quizIds);
+  const questions = await fetchAllQuestionPoolRows(() =>
+    supabase
+      .from('questions')
+      .select('id')
+      .in('quiz_id', quizIds)
+      .order('id', { ascending: true })
+  );
 
-  if (error) throw error;
-
-  if ((data ?? []).length < SMART_RANDOM_MIN_QUESTIONS) {
+  if (questions.length < SMART_RANDOM_MIN_QUESTIONS) {
     throw new AppError(
       `Selected quizzes do not have enough questions. Minimum required: ${SMART_RANDOM_MIN_QUESTIONS}.`,
       422
     );
   }
 
-  return (data ?? []).map((question) => question.id);
+  if (questions.length > 32767) {
+    throw new AppError('The selected quizzes contain more questions than a single game session supports.', 422);
+  }
+
+  return questions.map(question => question.id);
 }
 
 export async function createRoom(hostId, hostRoles, payload) {
@@ -477,11 +615,10 @@ export async function createRoom(hostId, hostRoles, payload) {
   return { id: roomCode, code: roomCode, roomCode, ...roomState };
 }
 
-export async function closeRoom(roomCode, hostId, hostRoles) {
+export async function closeRoom(roomCode, hostId, hostRoles, expectedSocketId = '', requireDisconnected = false) {
   const raw = await redis.get(`room:${roomCode}`);
   if (!raw) {
-    await markSessionAbandoned(roomCode);
-    return;
+    throw new AppError('Room not found or has already expired.', 404);
   }
 
   const room = JSON.parse(raw);
@@ -495,12 +632,15 @@ export async function closeRoom(roomCode, hostId, hostRoles) {
       'rooms:count:student',
       'rooms:count:teacher',
     ],
-    [hostId, roomCode, fallbackRole]
+    [hostId, roomCode, fallbackRole, '', expectedSocketId, requireDisconnected ? '1' : '0']
   );
 
   const parsed = typeof result === 'string' ? JSON.parse(result) : result;
   if (!parsed.ok && parsed.reason === 'host_changed') {
     throw new AppError('Only the current room host can close this room.', 403);
+  }
+  if (!parsed.ok && parsed.reason === 'socket_changed') {
+    throw new AppError('This room connection is no longer active.', 409);
   }
   if (!parsed.ok && parsed.reason === 'connected_players_remain') {
     throw new AppError('The room still has connected players and cannot be closed.', 409);
@@ -563,11 +703,11 @@ export async function getRoomState(roomCode) {
   return JSON.parse(raw);
 }
 
-export async function updateLobbySettings(roomCode, hostId, updates) {
+export async function updateLobbySettings(roomCode, hostId, updates, socketId) {
   const result = await redis.eval(
     UPDATE_LOBBY_SETTINGS_SCRIPT,
     [`room:${roomCode}`],
-    [hostId, JSON.stringify(updates)]
+    [hostId, JSON.stringify(updates), socketId ?? '']
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
@@ -603,6 +743,8 @@ export async function updateRoomPlayer(roomCode, userId, updates, options = {}) 
       options.expectedStartTime == null ? '' : String(options.expectedStartTime),
       options.rejectIfAnswered ? '1' : '0',
       String(Date.now()),
+      options.expectedSocketId ?? '',
+      options.rejectIfForfeited ? '1' : '0',
     ]
   );
 
@@ -611,11 +753,20 @@ export async function updateRoomPlayer(roomCode, userId, updates, options = {}) 
 }
 
 
-export async function removeRoomPlayer(roomCode, userId) {
+export async function forfeitRoomPlayer(roomCode, userId, expectedSocketId = '', requireDisconnected = false) {
+  const result = await redis.eval(
+    FORFEIT_ROOM_PLAYER_SCRIPT,
+    [`room:${roomCode}`],
+    [userId, expectedSocketId, Date.now(), requireDisconnected ? '1' : '0']
+  );
+  return parseRedisResult(result);
+}
+
+export async function removeRoomPlayer(roomCode, userId, expectedSocketId = '', actorHostId = '', actorSocketId = '', requireDisconnected = false) {
   const result = await redis.eval(
     REMOVE_ROOM_PLAYER_SCRIPT,
     [`room:${roomCode}`],
-    [userId]
+    [userId, expectedSocketId, actorHostId, actorSocketId, requireDisconnected ? '1' : '0']
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
@@ -650,11 +801,11 @@ export async function markSessionStarted(roomCode, startedAt) {
   });
 }
 
-export async function startRoomGame(roomCode, hostId, startedAt) {
+export async function startRoomGame(roomCode, hostId, startedAt, socketId) {
   const result = await redis.eval(
     START_ROOM_GAME_SCRIPT,
     [`room:${roomCode}`],
-    [hostId, String(startedAt)]
+    [hostId, String(startedAt), socketId ?? '']
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
@@ -673,11 +824,11 @@ export async function deleteRoomState(roomCode) {
 }
 
 
-export async function transferRoomHost(roomCode, currentHostId) {
+export async function transferRoomHost(roomCode, currentHostId, expectedSocketId = '', requireDisconnected = false) {
   const result = await redis.eval(
     TRANSFER_ROOM_HOST_SCRIPT,
     [`room:${roomCode}`],
-    [currentHostId]
+    [currentHostId, expectedSocketId, requireDisconnected ? '1' : '0']
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }

@@ -1,4 +1,5 @@
-import * as roomService    from '../../services/room.service.js';
+import { randomUUID } from 'node:crypto';
+import * as roomService from '../../services/room.service.js';
 import * as roleRepository from '../../repositories/role.repository.js';
 import { RECONNECT_WINDOW_MS } from '../../utils/constants.js';
 
@@ -11,11 +12,13 @@ export async function disconnectHandler(socket, io) {
     if (!room || room.status === 'finishing') return;
 
     const isHost = room.hostId === socket.userId;
+    const disconnectToken = randomUUID();
 
     const disconnectUpdate = await roomService.updateRoomPlayer(
       roomCode,
       socket.userId,
-      { isConnected: false }
+      { isConnected: false, disconnectToken },
+      { expectedSocketId: socket.id }
     );
     if (!disconnectUpdate.ok) return;
 
@@ -24,20 +27,17 @@ export async function disconnectHandler(socket, io) {
       displayName: room.players[socket.userId]?.displayName,
     });
 
-    // Give the player a window to reconnect before removing them.
     setTimeout(async () => {
       try {
         const current = await roomService.getRoomState(roomCode);
-        if (!current) return;
-
-        if (current.status === 'finishing') return;
+        if (!current || current.status === 'finishing') return;
 
         const player = current.players[socket.userId];
-        if (!player || player.isConnected) return;
+        if (!player || player.isConnected || player.disconnectToken !== disconnectToken) return;
 
         if (isHost && current.status === 'waiting') {
           const userRoles = await roleRepository.findRoleNamesByUserId(socket.userId);
-          await roomService.closeRoom(roomCode, socket.userId, userRoles);
+          await roomService.closeRoom(roomCode, socket.userId, userRoles, socket.id, true);
 
           io.to(roomCode).emit('room:closed', {
             message: 'The host disconnected and the room has been closed.',
@@ -52,9 +52,11 @@ export async function disconnectHandler(socket, io) {
         }
 
         if (isHost && current.status === 'in_progress') {
-          const transfer = await roomService.transferRoomHost(roomCode, socket.userId);
+          const transfer = await roomService.transferRoomHost(roomCode, socket.userId, socket.id, true);
 
           if (!transfer.ok && transfer.reason === 'no_connected_players') {
+            const removal = await roomService.removeRoomPlayer(roomCode, socket.userId, socket.id, '', '', true);
+            if (!removal.ok) return;
             const userRoles = await roleRepository.findRoleNamesByUserId(socket.userId);
             await roomService.closeRoom(roomCode, socket.userId, userRoles);
             io.to(roomCode).emit('room:closed', {
@@ -68,19 +70,37 @@ export async function disconnectHandler(socket, io) {
             return;
           }
 
+          if (transfer.reason === 'socket_changed') return;
+
+          const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id, true);
+          if (!forfeiture.ok) return;
+
           if (transfer.ok) {
             io.to(roomCode).emit('room:host_changed', { newHostId: transfer.newHostId });
           }
+          socket.to(roomCode).emit('room:player_left', {
+            userId: socket.userId,
+            forfeited: forfeiture.player?.isForfeited === true,
+          });
           return;
         }
 
-        await roomService.removeRoomPlayer(roomCode, socket.userId);
+        if (current.status === 'waiting') {
+          const removal = await roomService.removeRoomPlayer(roomCode, socket.userId, socket.id);
+          if (!removal.ok) return;
+          socket.to(roomCode).emit('room:player_left', { userId: socket.userId });
+          return;
+        }
 
-        socket.to(roomCode).emit('room:player_removed', {
+        const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id);
+        if (!forfeiture.ok) return;
+
+        socket.to(roomCode).emit('room:player_left', {
           userId: socket.userId,
+          forfeited: forfeiture.player?.isForfeited === true,
         });
       } catch {
-        // Reconnect window cleanup errors are non-fatal.
+        // Reconnect-window cleanup errors are non-fatal.
       }
     }, RECONNECT_WINDOW_MS);
   } catch {

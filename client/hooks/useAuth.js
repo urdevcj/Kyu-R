@@ -3,6 +3,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "../config/firebase";
 import { useAuthStore } from "../store";
 import { getMyRoles } from "../services/user.service";
+import { completePendingRegistration } from "../services/auth.service";
 
 export function useAuth() {
   const {
@@ -28,7 +29,8 @@ export function useAuth() {
       let token;
 
       try {
-        token = await firebaseUser.getIdToken();
+        await firebaseUser.reload();
+        token = await firebaseUser.getIdToken(true);
       } catch {
         hydrate(firebaseUser, [], null);
         return;
@@ -36,6 +38,11 @@ export function useAuth() {
 
       try {
         const { roles: userRoles } = await getMyRoles(token);
+        try {
+          await completePendingRegistration(firebaseUser, token);
+        } catch (error) {
+          console.error("Could not finish the verified account profile setup:", error);
+        }
         hydrate(firebaseUser, userRoles, token);
       } catch {
         hydrate(firebaseUser, [], token);

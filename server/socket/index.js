@@ -3,13 +3,43 @@ import admin                from '../config/firebase.js';
 import { registerHandlers } from './rooms.js';
 import { recoverActiveGames } from '../services/game.service.js';
 
+let ioInstance = null;
+
+export async function disconnectUserSockets(userId) {
+  if (!ioInstance) return;
+  const sockets = await ioInstance.fetchSockets();
+  for (const socket of sockets) {
+    if (socket.userId === userId) socket.disconnect(true);
+  }
+}
+
 export function initSocket(server) {
+  const allowedOrigins = [
+    process.env.CLIENT_URL,
+    process.env.CLIENT_ORIGIN,
+    ...(process.env.CORS_ORIGINS || '').split(','),
+    'http://localhost:3000',
+  ].filter(Boolean).map((value) => {
+    try {
+      return new URL(value.trim()).origin;
+    } catch {
+      return null;
+    }
+  }).filter(Boolean);
+
   const io = new Server(server, {
     cors: {
-      origin:      process.env.CLIENT_ORIGIN,
+      origin(origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+          return callback(null, true);
+        }
+        return callback(null, false);
+      },
       credentials: true,
     },
   });
+
+  ioInstance = io;
 
   // Authenticate every connection at handshake time.
   io.use(async (socket, next) => {
@@ -20,9 +50,12 @@ export function initSocket(server) {
     }
 
     try {
-      const decoded    = await admin.auth().verifyIdToken(token, true);
-      socket.user      = decoded;
-      socket.userId    = decoded.uid;
+      const decoded = await admin.auth().verifyIdToken(token, true);
+      if (decoded.email && decoded.email_verified !== true) {
+        return next(new Error('Please verify your email address before using Kyu-R.'));
+      }
+      socket.user = decoded;
+      socket.userId = decoded.uid;
       next();
     } catch {
       next(new Error('Invalid or expired token.'));

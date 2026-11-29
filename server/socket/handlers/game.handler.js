@@ -1,4 +1,5 @@
 import * as gameService from '../../services/game.service.js';
+import * as multiplayerAccessService from '../../services/multiplayerAccess.service.js';
 
 export function gameHandler(socket, io) {
   socket.on('game:start', async () => {
@@ -6,10 +7,13 @@ export function gameHandler(socket, io) {
       const roomCode = socket.roomCode;
       if (!roomCode) return;
 
-      await gameService.startGame(roomCode, socket.userId, io);
+      await multiplayerAccessService.assertCanJoinMultiplayer(socket.userId);
+      await gameService.startGame(roomCode, socket.userId, socket.id, io);
     } catch (error) {
       socket.emit('room:error', {
-        message: error.message ?? 'Failed to start game.',
+        message: Number.isInteger(error?.status)
+          ? error.message
+          : 'Failed to start game.',
       });
     }
   });

@@ -51,14 +51,16 @@ BEGIN
   -- Lock the selected question rows so content cannot change between room
   -- creation and insertion of the durable session-question references.
   PERFORM 1
-  FROM public.questions
-  WHERE id = ANY(p_question_ids)
-  ORDER BY id
-  FOR SHARE;
+  FROM public.questions q
+  JOIN public.quizzes quiz ON quiz.id = q.quiz_id
+  WHERE q.id = ANY(p_question_ids)
+    AND quiz.status = 'published'
+  ORDER BY q.id
+  FOR SHARE OF q, quiz;
   GET DIAGNOSTICS v_question_count_found = ROW_COUNT;
 
   IF v_question_count_found <> v_question_count THEN
-    RAISE EXCEPTION 'One or more selected questions are no longer available.';
+    RAISE EXCEPTION 'One or more selected questions are unavailable or their quizzes are unpublished.';
   END IF;
 
   IF p_quiz_id IS NOT NULL AND EXISTS (
@@ -117,16 +119,23 @@ LANGUAGE plpgsql
 AS $$
 DECLARE
   v_quiz_id UUID;
+  v_question_ids UUID[];
   v_has_history BOOLEAN;
 BEGIN
   IF TG_TABLE_NAME = 'quizzes' THEN
     v_quiz_id := OLD.id;
+    SELECT COALESCE(array_agg(id), ARRAY[]::UUID[])
+    INTO v_question_ids
+    FROM public.questions
+    WHERE quiz_id = v_quiz_id;
   ELSIF TG_TABLE_NAME = 'questions' THEN
     v_quiz_id := OLD.quiz_id;
+    v_question_ids := ARRAY[OLD.id];
   ELSE
     SELECT quiz_id INTO v_quiz_id
     FROM public.questions
     WHERE id = OLD.question_id;
+    v_question_ids := ARRAY[OLD.question_id];
   END IF;
 
   PERFORM 1 FROM public.quizzes WHERE id = v_quiz_id FOR UPDATE;
@@ -136,7 +145,7 @@ BEGIN
       SELECT 1
       FROM public.game_sessions gs
       WHERE gs.quiz_id = v_quiz_id
-        AND gs.status IN ('waiting', 'in_progress')
+        AND gs.status IN ('waiting', 'in_progress', 'completed')
         AND NOT EXISTS (
           SELECT 1 FROM public.game_session_questions gsq
           WHERE gsq.session_id = gs.id
@@ -157,25 +166,16 @@ BEGIN
       FROM public.game_answers ga
       JOIN public.questions q ON q.id = ga.question_id
       WHERE q.quiz_id = v_quiz_id
-        AND (
-          TG_TABLE_NAME = 'quizzes'
-          OR q.id = CASE
-            WHEN TG_TABLE_NAME = 'questions' THEN OLD.id
-            ELSE OLD.question_id
-          END
-        )
+        AND q.id = ANY(v_question_ids)
     )
     OR CASE
       WHEN TG_TABLE_NAME IN ('questions', 'answer_choices') THEN EXISTS (
         SELECT 1
         FROM public.game_session_questions gsq
         JOIN public.game_sessions gs ON gs.id = gsq.session_id
-        WHERE gsq.question_id = CASE
-          WHEN TG_TABLE_NAME = 'questions' THEN OLD.id
-          ELSE OLD.question_id
-        END
+        WHERE gsq.question_id = ANY(v_question_ids)
           AND (
-            gs.status IN ('waiting', 'in_progress')
+            gs.status IN ('waiting', 'in_progress', 'completed')
             OR EXISTS (
               SELECT 1 FROM public.game_results gr
               WHERE gr.session_id = gs.id
@@ -189,7 +189,7 @@ BEGIN
         JOIN public.game_sessions gs ON gs.id = gsq.session_id
         WHERE q.quiz_id = v_quiz_id
           AND (
-            gs.status IN ('waiting', 'in_progress')
+            gs.status IN ('waiting', 'in_progress', 'completed')
             OR EXISTS (
               SELECT 1 FROM public.game_results gr
               WHERE gr.session_id = gs.id
@@ -274,7 +274,7 @@ BEGIN
           )
         )
         AND (
-          gs.status IN ('waiting', 'in_progress')
+          gs.status IN ('waiting', 'in_progress', 'completed')
           OR EXISTS (
             SELECT 1 FROM public.game_results gr
             WHERE gr.session_id = gs.id
@@ -293,7 +293,7 @@ BEGIN
         OR (TG_TABLE_NAME <> 'quizzes' AND gsq.question_id = ANY(v_question_ids))
       )
       AND (
-        gs.status IN ('waiting', 'in_progress')
+        gs.status IN ('waiting', 'in_progress', 'completed')
         OR EXISTS (
           SELECT 1 FROM public.game_results gr
           WHERE gr.session_id = gs.id
@@ -339,9 +339,8 @@ CREATE TRIGGER answer_choices_preserve_game_history_update
 CREATE OR REPLACE FUNCTION public.lock_quiz_parent_before_child_write()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $$
 DECLARE
-  v_question_id UUID;
   v_quiz_ids UUID[];
 BEGIN
   IF TG_TABLE_NAME = 'questions' THEN
@@ -350,15 +349,23 @@ BEGIN
       v_quiz_ids := ARRAY[OLD.quiz_id, NEW.quiz_id];
     END IF;
   ELSIF TG_TABLE_NAME = 'quiz_languages' THEN
-    v_quiz_ids := ARRAY[COALESCE(NEW.quiz_id, OLD.quiz_id)];
-    IF TG_OP = 'UPDATE' AND OLD.quiz_id IS DISTINCT FROM NEW.quiz_id THEN
+    IF TG_OP = 'DELETE' THEN
+      v_quiz_ids := ARRAY[OLD.quiz_id];
+    ELSIF TG_OP = 'UPDATE' AND OLD.quiz_id IS DISTINCT FROM NEW.quiz_id THEN
       v_quiz_ids := ARRAY[OLD.quiz_id, NEW.quiz_id];
+    ELSE
+      v_quiz_ids := ARRAY[NEW.quiz_id];
     END IF;
   ELSE
-    v_question_id := COALESCE(NEW.question_id, OLD.question_id);
-    SELECT ARRAY[quiz_id] INTO v_quiz_ids
-    FROM public.questions
-    WHERE id = v_question_id;
+    IF TG_OP = 'UPDATE' THEN
+      SELECT array_agg(DISTINCT quiz_id) INTO v_quiz_ids
+      FROM public.questions
+      WHERE id = ANY(ARRAY[OLD.question_id, NEW.question_id]);
+    ELSE
+      SELECT ARRAY[quiz_id] INTO v_quiz_ids
+      FROM public.questions
+      WHERE id = NEW.question_id;
+    END IF;
   END IF;
 
   PERFORM id
@@ -372,7 +379,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS questions_lock_quiz_parent_write ON public.questions;
 CREATE TRIGGER questions_lock_quiz_parent_write

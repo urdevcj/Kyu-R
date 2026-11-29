@@ -40,6 +40,7 @@ export default function Sidebar() {
             <li key={href}>
               <Link
                 href={href}
+                aria-current={isActive(href) ? "page" : undefined}
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-btn)] text-sm font-medium transition-[color,background-color,transform] duration-200 ease-out hover:translate-x-0.5",
                   isActive(href)
@@ -64,6 +65,7 @@ export default function Sidebar() {
                 <li key={href}>
                   <Link
                     href={href}
+                    aria-current={isActive(href) ? "page" : undefined}
                     className={cn(
                       "flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-btn)] text-sm font-medium transition-[color,background-color,transform] duration-200 ease-out hover:translate-x-0.5",
                       isActive(href)
@@ -129,7 +131,15 @@ function ChartIcon({ className }) {
   );
 }
 
-function BellIcon({ className }) {\n  return (\n    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>\n      <path strokeLinecap="round" strokeLinejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />\n    </svg>\n  );\n}\n\nfunction UserIcon({ className }) {
+function BellIcon({ className }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
+    </svg>
+  );
+}
+
+function UserIcon({ className }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />

@@ -1,5 +1,6 @@
 import * as roomService from '../../services/room.service.js';
 import * as userRepository from '../../repositories/user.repository.js';
+import * as multiplayerAccessService from '../../services/multiplayerAccess.service.js';
 
 export function joinHandler(socket, io) {
   socket.on('room:join', async (data) => {
@@ -22,6 +23,8 @@ export function joinHandler(socket, io) {
         });
       }
 
+      await multiplayerAccessService.assertCanJoinMultiplayer(socket.userId);
+
       const room = await roomService.getRoomState(roomCode);
 
       if (room.status !== 'waiting') {
@@ -43,6 +46,7 @@ export function joinHandler(socket, io) {
 
       const newPlayer = {
           userId:            socket.userId,
+          socketId:          socket.id,
           username:          profile.username,
           displayName:       profile.display_name,
           avatarUrl:         profile.avatar_url,
@@ -52,6 +56,7 @@ export function joinHandler(socket, io) {
           answeredQuestions: [],
           correctQuestions:  [],
           isConnected:       true,
+          joinedAt:          Date.now(),
           finishedAt:        null,
       };
 
@@ -95,8 +100,12 @@ export function joinHandler(socket, io) {
         ...updatedPlayers[socket.userId],
         userId: socket.userId,
       });
-    } catch {
-      socket.emit('room:error', { message: 'Failed to join room.' });
+    } catch (error) {
+      socket.emit('room:error', {
+        message: Number.isInteger(error?.status)
+          ? error.message
+          : 'Failed to join room.',
+      });
     }
   });
 }

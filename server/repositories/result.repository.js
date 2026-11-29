@@ -47,7 +47,7 @@ export async function findResultsBySessionId(sessionId) {
       users ( username, display_name, avatar_url )
     `)
     .eq('session_id', sessionId)
-    .order('score', { ascending: false });
+    .order('finish_rank', { ascending: true });
 
   if (error) throw error;
   return data;
@@ -67,7 +67,7 @@ export async function findResultsByUserId(userId) {
       game_sessions ( mode, created_at, quiz_id )
     `)
     .eq('user_id', userId)
-    .order('finished_at', { ascending: false });
+    .order('created_at', { ascending: false, foreignTable: 'game_sessions' });
 
   if (error) throw error;
   return data;

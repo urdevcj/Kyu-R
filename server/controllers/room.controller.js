@@ -56,8 +56,25 @@ export async function closeRoom(req, res, next) {
 
 export async function quickJoin(req, res, next) {
   try {
-    const room = await matchmakingService.quickJoin(req.user.uid);
-    res.status(200).json({ room });
+    const subjectId = req.query.subjectId === undefined || req.query.subjectId === ''
+      ? undefined
+      : Number(req.query.subjectId);
+
+    if (subjectId !== undefined && (!Number.isSafeInteger(subjectId) || subjectId <= 0)) {
+      return res.status(400).json({ message: 'Subject filter must be a valid positive integer.' });
+    }
+
+    const room = await matchmakingService.quickJoin(req.user.uid, { subjectId });
+    res.status(200).json({
+      room: {
+        id: room.roomCode,
+        roomCode: room.roomCode,
+        quizTitle: room.quizTitle,
+        playerCount: Object.keys(room.players ?? {}).length,
+        playerLimit: room.playerLimit,
+        gameMode: room.mode,
+      },
+    });
   } catch (error) {
     next(error);
   }

@@ -10,7 +10,7 @@ async function runQuestionWrite(operation) {
 
     if (error?.code === 'P0001') {
       const status = error.message === 'Question not found.' || error.message === 'Quiz not found.' ? 404
-        : error.message?.startsWith('Unpublish the quiz') || error.message?.startsWith('Cannot delete quiz content') || error.message?.startsWith('Cannot modify quiz content') ? 409
+        : error.message?.startsWith('Quiz ownership has changed') || error.message?.startsWith('Unpublish the quiz') || error.message?.startsWith('Cannot delete quiz content') || error.message?.startsWith('Cannot modify quiz content') || error.message?.startsWith('Cannot add answer choices') ? 409
         : 422;
       throw new AppError(error.message || 'The question operation could not be completed.', status);
     }
@@ -38,12 +38,13 @@ function validateQuestionPayload({ text, difficulty, choices, explanation }) {
   }
 }
 
-export async function createQuestion(payload) {
+export async function createQuestion(payload, ownerId) {
   const { quizId, text, explanation, difficulty, position, choices } = payload;
   validateQuestionPayload({ text, explanation, difficulty, choices });
 
   return runQuestionWrite(() => questionRepository.saveQuestion({
     quizId,
+    ownerId,
     questionId: null,
     text,
     explanation,
@@ -53,7 +54,7 @@ export async function createQuestion(payload) {
   }));
 }
 
-export async function updateQuestion(quizId, questionId, payload) {
+export async function updateQuestion(quizId, questionId, payload, ownerId) {
   const existing = await questionRepository.findQuestionById(questionId);
 
   if (!existing || existing.quiz_id !== quizId) {
@@ -83,24 +84,25 @@ export async function updateQuestion(quizId, questionId, payload) {
 
   return runQuestionWrite(() => questionRepository.saveQuestion({
     quizId,
+    ownerId,
     questionId,
     ...updates,
     choices: mergedChoices,
   }));
 }
 
-export async function deleteQuestion(quizId, questionId) {
+export async function deleteQuestion(quizId, questionId, ownerId) {
   const existing = await questionRepository.findQuestionById(questionId);
 
   if (!existing || existing.quiz_id !== quizId) {
     throw new AppError('Question not found.', 404);
   }
 
-  await runQuestionWrite(() => questionRepository.deleteQuestion(quizId, questionId));
+  await runQuestionWrite(() => questionRepository.deleteQuestion(quizId, ownerId, questionId));
 }
 
-export async function reorderQuestions(quizId, questionIds) {
-  const questions = await runQuestionWrite(() => questionRepository.reorderQuestions(quizId, questionIds));
+export async function reorderQuestions(quizId, questionIds, ownerId) {
+  const questions = await runQuestionWrite(() => questionRepository.reorderQuestions(quizId, ownerId, questionIds));
   return questions;
 }
 

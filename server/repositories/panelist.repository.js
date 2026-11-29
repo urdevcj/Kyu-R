@@ -42,12 +42,12 @@ export async function assignPanelist(userId, grantedBy) {
   if (error) throw error;
 }
 
-export async function revokePanelist(userId) {
+export async function revokePanelist(userId, grantedBy) {
   const { error } = await supabase.rpc('admin_change_user_role', {
     p_user_id: userId,
     p_role: 'Panelist',
     p_action: 'revoke',
-    p_granted_by: null,
+    p_granted_by: grantedBy,
   });
   if (error) throw error;
 }

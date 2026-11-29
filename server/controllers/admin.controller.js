@@ -107,7 +107,7 @@ export async function assignPanelist(req, res, next) {
 
 export async function revokePanelist(req, res, next) {
   try {
-    await panelistService.revokePanelist(req.body.userId);
+    await panelistService.revokePanelist(req.body.userId, req.user.uid);
     res.status(204).send();
   } catch (error) {
     next(error);

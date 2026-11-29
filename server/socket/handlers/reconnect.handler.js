@@ -25,6 +25,12 @@ export function reconnectHandler(socket, io) {
         });
       }
 
+      if (player.isForfeited) {
+        return socket.emit('room:error', {
+          message: 'You forfeited this game and can no longer reconnect to it.',
+        });
+      }
+
       if (room.status === 'completed' || room.status === 'finishing') {
         return socket.emit('room:error', { message: 'This session has already ended.' });
       }
@@ -32,7 +38,7 @@ export function reconnectHandler(socket, io) {
       const reconnectUpdate = await roomService.updateRoomPlayer(
         roomCode,
         socket.userId,
-        { isConnected: true }
+        { isConnected: true, disconnectToken: null, socketId: socket.id }
       );
       if (!reconnectUpdate.ok) {
         return socket.emit('room:error', { message: 'Your room membership has expired.' });
@@ -41,6 +47,16 @@ export function reconnectHandler(socket, io) {
 
       socket.join(roomCode);
       socket.roomCode = roomCode;
+
+      // A reconnect takes over the account's room presence. Disconnect older
+      // sockets only after Redis records this socket as the active connection,
+      // so their disconnect handlers cannot mark the new connection offline.
+      const roomSockets = await io.in(roomCode).fetchSockets();
+      for (const roomSocket of roomSockets) {
+        if (roomSocket.id !== socket.id && roomSocket.userId === socket.userId) {
+          roomSocket.disconnect(true);
+        }
+      }
 
       const isNormalMode = room.mode === 'normal';
       const currentQuestionId = isNormalMode

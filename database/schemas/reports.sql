@@ -24,7 +24,7 @@ alter table reports
 -- A user can only report the same target once.
 create unique index reports_one_per_quiz_idx
   on reports (reporter_id, quiz_id)
-  where quiz_id is not null;
+  where target_type = 'quiz' and quiz_id is not null;
 
 create unique index reports_one_per_question_idx
   on reports (reporter_id, question_id)
@@ -43,12 +43,7 @@ create policy "reports_select_own"
   to authenticated
   using (auth.uid()::text = reporter_id);
 
-create policy "reports_insert_authenticated"
-  on reports
-  for insert
-  to authenticated
-  with check (auth.uid()::text = reporter_id);
-
+-- Report creation is handled by the validated server API.
 -- Moderation queue is admin-only.
 create policy "reports_select_admin"
   on reports
@@ -62,21 +57,3 @@ create policy "reports_select_admin"
     )
   );
 
-create policy "reports_update_admin"
-  on reports
-  for update
-  to authenticated
-  using (
-    exists (
-      select 1 from user_roles
-      where user_id = auth.uid()::text
-        and role in ('Developer', 'Researcher')
-    )
-  )
-  with check (
-    exists (
-      select 1 from user_roles
-      where user_id = auth.uid()::text
-        and role in ('Developer', 'Researcher')
-    )
-  );

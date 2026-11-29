@@ -15,14 +15,4 @@ create policy "saved_quizzes_select_own"
   to authenticated
   using (auth.uid()::text = user_id);
 
-create policy "saved_quizzes_insert_own"
-  on saved_quizzes
-  for insert
-  to authenticated
-  with check (auth.uid()::text = user_id);
 
-create policy "saved_quizzes_delete_own"
-  on saved_quizzes
-  for delete
-  to authenticated
-  using (auth.uid()::text = user_id);

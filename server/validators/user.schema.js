@@ -10,6 +10,14 @@ export const updateProfileSchema = z.object({
     .optional(),
   avatarUrl:   z.string()
     .url('Avatar URL must be a valid URL.')
+    .max(2048, 'Avatar URL cannot exceed 2048 characters.')
+    .refine((value) => {
+      try {
+        return new URL(value).protocol === 'https:';
+      } catch {
+        return false;
+      }
+    }, 'Avatar URL must use HTTPS.')
     .optional(),
   profileVisibility: z.enum(['public', 'private']).optional(),
 }).strict().refine(

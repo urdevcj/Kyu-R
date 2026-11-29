@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kyu-r-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  client-build:
+    name: Client build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+      - name: Install client dependencies
+        working-directory: client
+        run: npm install --no-audit --no-fund
+      - name: Audit client dependencies
+        working-directory: client
+        run: npm audit --audit-level=high
+      - name: Build client
+        working-directory: client
+        env:
+          NEXT_PUBLIC_API_URL: https://api.example.invalid
+          NEXT_PUBLIC_SOCKET_URL: https://socket.example.invalid
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+          NEXT_PUBLIC_FIREBASE_API_KEY: ci-placeholder-api-key
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: example.firebaseapp.com
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: kyu-r-ci
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: kyu-r-ci.appspot.com
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
+          NEXT_PUBLIC_FIREBASE_APP_ID: "1:000000000000:web:0000000000000000000000"
+        run: npm run build
+
+  server-syntax:
+    name: Server dependency and syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Install server dependencies
+        working-directory: server
+        run: npm ci --no-audit --no-fund
+      - name: Audit server dependencies
+        working-directory: server
+        run: npm audit --audit-level=high
+      - name: Check JavaScript syntax
+        working-directory: server
+        run: find . -path './node_modules' -prune -o -name '*.js' -print0 | xargs -0 -n1 node --check

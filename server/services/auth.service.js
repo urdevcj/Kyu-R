@@ -2,8 +2,11 @@ import admin from '../config/firebase.js';
 import supabase from '../config/supabase.js';
 import * as userRepository from '../repositories/user.repository.js';
 import * as roleRepository from '../repositories/role.repository.js';
+import * as quizRepository from '../repositories/quiz.repository.js';
 import { Roles } from '../utils/roles.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { retryWrite } from '../utils/retryWrite.js';
+import { disconnectUserSockets } from '../socket/index.js';
 
 
 function makeUsernameBase(firebaseUser) {
@@ -48,7 +51,13 @@ export async function ensureUserProfile(firebaseUser) {
   if (!uid) throw new AppError('Authenticated user ID is missing.', 401);
 
   let user = await userRepository.findUserById(uid);
-  if (user) return user;
+  if (user) {
+    const existingRoles = await roleRepository.findRoleNamesByUserId(uid);
+    if (existingRoles.length === 0) {
+      await roleRepository.assignRole(uid, Roles.STUDENT, null);
+    }
+    return user;
+  }
 
   const email = String(firebaseUser.email ?? '').trim().toLowerCase();
   if (!email) {
@@ -140,11 +149,33 @@ export async function getUserWithRoles(uid, firebaseUser = {}) {
 }
 
 export async function deleteAccount(uid) {
-  // Firebase identity deletion is performed first; the database cleanup is
-  // one transaction so profile anonymization and role revocation cannot split.
+  const currentRoles = await roleRepository.findRoleNamesByUserId(uid);
+  if (currentRoles.includes(Roles.DEVELOPER)) {
+    throw new AppError(
+      'Remove the Developer role before deleting this account. Another Developer must remain active.',
+      409
+    );
+  }
+
+  const ownedQuizCount = await quizRepository.countOwnedQuizzes(uid);
+  if (ownedQuizCount > 0) {
+    throw new AppError(
+      'Transfer ownership or delete all quizzes you own before deleting your account.',
+      409
+    );
+  }
+
+  // Firebase identity deletion happens first so a failed database cleanup
+  // cannot leave a deleted profile with a still-authenticating identity.
+  await disconnectUserSockets(uid);
   await admin.auth().deleteUser(uid);
-  const { error } = await supabase.rpc('anonymize_deleted_user', {
-    p_user_id: uid,
+
+  // The database RPC is idempotent; retry transient failures because the
+  // Firebase identity is already gone and the user cannot submit this again.
+  await retryWrite(async () => {
+    const { error } = await supabase.rpc('anonymize_deleted_user', {
+      p_user_id: uid,
+    });
+    if (error) throw error;
   });
-  if (error) throw error;
 }

@@ -13,6 +13,11 @@ const answerChoiceSchema = z.object({
     .positive('Position must be a positive number.'),
 }).strict();
 
+const uniqueChoiceIds = (choices) => {
+  const ids = choices.map((choice) => choice.id).filter(Boolean);
+  return new Set(ids).size === ids.length;
+};
+
 export const createQuestionSchema = z.object({
   text:        z.string()
     .min(5,   'Question text must be at least 5 characters.')
@@ -44,6 +49,9 @@ export const createQuestionSchema = z.object({
     return new Set(positions).size === positions.length;
   },
   { message: 'Answer choice positions must be unique.' }
+).refine(
+  data => uniqueChoiceIds(data.choices),
+  { message: 'An answer choice cannot be referenced more than once.' }
 );
 
 export const updateQuestionSchema = z.object({
@@ -84,6 +92,9 @@ export const updateQuestionSchema = z.object({
     return new Set(positions).size === positions.length;
   },
   { message: 'Answer choice positions must be unique.' }
+).refine(
+  data => !data.choices || uniqueChoiceIds(data.choices),
+  { message: 'An answer choice cannot be referenced more than once.' }
 );
 
 export const reorderQuestionsSchema = z.object({

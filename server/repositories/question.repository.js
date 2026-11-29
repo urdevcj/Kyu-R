@@ -50,9 +50,10 @@ export async function findQuestionById(questionId) {
   return data;
 }
 
-export async function saveQuestion({ quizId, questionId, text, explanation, difficulty, position, choices }) {
+export async function saveQuestion({ quizId, ownerId, questionId, text, explanation, difficulty, position, choices }) {
   const { data, error } = await supabase.rpc('save_quiz_question', {
     p_quiz_id: quizId,
+    p_owner_id: ownerId,
     p_question_id: questionId ?? null,
     p_text: text,
     p_explanation: explanation ?? null,
@@ -65,9 +66,10 @@ export async function saveQuestion({ quizId, questionId, text, explanation, diff
   return data;
 }
 
-export async function reorderQuestions(quizId, questionIds) {
+export async function reorderQuestions(quizId, ownerId, questionIds) {
   const { data, error } = await supabase.rpc('reorder_quiz_questions', {
     p_quiz_id: quizId,
+    p_owner_id: ownerId,
     p_question_ids: questionIds,
   });
 
@@ -75,21 +77,10 @@ export async function reorderQuestions(quizId, questionIds) {
   return data ?? [];
 }
 
-export async function updateQuestion(questionId, updates) {
-  const { data, error } = await supabase
-    .from('questions')
-    .update(updates)
-    .eq('id', questionId)
-    .select()
-    .single();
-
-  if (error) throw error;
-  return data;
-}
-
-export async function deleteQuestion(quizId, questionId) {
+export async function deleteQuestion(quizId, ownerId, questionId) {
   const { error } = await supabase.rpc('delete_quiz_question', {
     p_quiz_id: quizId,
+    p_owner_id: ownerId,
     p_question_id: questionId,
   });
   if (error) throw error;

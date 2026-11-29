@@ -74,6 +74,147 @@ export async function recoverActiveGames(io) {
       continue;
     }
 
+    if (room.status === 'waiting') {
+      const hostPlayer = room.players?.[room.hostId];
+      if (!hostPlayer || hostPlayer.isConnected !== true) {
+        try {
+          const closed = await roomService.closeRoom(
+            roomCode,
+            room.hostId,
+            [],
+            hostPlayer?.socketId ?? '',
+            Boolean(hostPlayer)
+          );
+          if (closed?.ok !== false) {
+            io.to(roomCode).emit('room:closed', {
+              message: 'The room was closed because its host did not reconnect.',
+            });
+          }
+        } catch (cleanupError) {
+          console.error(`[game-recovery] Could not close orphaned waiting room ${roomCode}:`, cleanupError);
+        }
+        continue;
+      }
+
+      for (const [userId, player] of Object.entries(room.players ?? {})) {
+        if (userId === room.hostId || player.isConnected === true) continue;
+        try {
+          const removal = await roomService.removeRoomPlayer(
+            roomCode,
+            userId,
+            player.socketId ?? '',
+            '',
+            '',
+            true
+          );
+          if (removal.ok) io.to(roomCode).emit('room:player_left', { userId });
+        } catch (cleanupError) {
+          console.error(`[game-recovery] Could not remove stale waiting player ${userId} from ${roomCode}:`, cleanupError);
+        }
+      }
+      try {
+        room = await roomService.getRoomState(roomCode);
+      } catch (error) {
+        if (error.status === 404) continue;
+        throw error;
+      }
+    }
+
+    if (room.status === 'in_progress') {
+      const hostPlayer = room.players?.[room.hostId];
+      if (!hostPlayer || hostPlayer.isConnected !== true) {
+        try {
+          const transfer = await roomService.transferRoomHost(
+            roomCode,
+            room.hostId,
+            hostPlayer?.socketId ?? '',
+            Boolean(hostPlayer)
+          );
+
+          if (!transfer.ok && transfer.reason === 'no_connected_players') {
+            if (hostPlayer) {
+              const removal = await roomService.removeRoomPlayer(
+                roomCode,
+                room.hostId,
+                hostPlayer.socketId ?? '',
+                '',
+                '',
+                true
+              );
+              if (!removal.ok) {
+                room = await roomService.getRoomState(roomCode);
+              } else {
+                await roomService.closeRoom(roomCode, room.hostId, []);
+                io.to(roomCode).emit('room:closed', {
+                  message: 'The game was closed because no connected players remained.',
+                });
+                continue;
+              }
+            } else {
+              await roomService.closeRoom(roomCode, room.hostId, []);
+              io.to(roomCode).emit('room:closed', {
+                message: 'The game was closed because no connected players remained.',
+              });
+              continue;
+            }
+          } else if (transfer.reason === 'socket_changed') {
+            room = await roomService.getRoomState(roomCode);
+          } else if (transfer.ok) {
+            if (hostPlayer) {
+              const hostForfeiture = await roomService.forfeitRoomPlayer(
+                roomCode,
+                room.hostId,
+                hostPlayer.socketId ?? '',
+                true
+              );
+              if (hostForfeiture.ok) {
+                io.to(roomCode).emit('room:player_left', {
+                  userId: room.hostId,
+                  forfeited: hostForfeiture.player?.isForfeited === true,
+                });
+              }
+            }
+            io.to(roomCode).emit('room:host_changed', { newHostId: transfer.newHostId });
+            room = await roomService.getRoomState(roomCode);
+          }
+        } catch (cleanupError) {
+          console.error(`[game-recovery] Could not recover disconnected host in ${roomCode}:`, cleanupError);
+        }
+        try {
+          room = await roomService.getRoomState(roomCode);
+        } catch (error) {
+          if (error.status === 404) continue;
+          throw error;
+        }
+      }
+
+      for (const [userId, player] of Object.entries(room.players ?? {})) {
+        if (userId === room.hostId || player.isConnected === true || player.isForfeited === true || player.leftAt != null) continue;
+        try {
+          const forfeiture = await roomService.forfeitRoomPlayer(
+            roomCode,
+            userId,
+            player.socketId ?? '',
+            true
+          );
+          if (forfeiture.ok) {
+            io.to(roomCode).emit('room:player_left', {
+              userId,
+              forfeited: forfeiture.player?.isForfeited === true,
+            });
+          }
+        } catch (cleanupError) {
+          console.error(`[game-recovery] Could not forfeit disconnected player ${userId} in ${roomCode}:`, cleanupError);
+        }
+      }
+      try {
+        room = await roomService.getRoomState(roomCode);
+      } catch (error) {
+        if (error.status === 404) continue;
+        throw error;
+      }
+    }
+
     if (room.status === 'in_progress' && session.status === 'waiting') {
       try {
         await roomService.markSessionStarted(roomCode, room.startedAt ?? Date.now());
@@ -159,7 +300,7 @@ export async function recoverActiveGames(io) {
         Number(room.startTime) + Number(room.durationMs) - Date.now()
       );
       setTimeout(() => {
-        endQuestion(roomCode, questionIndex, io).catch(error => {
+        endQuestion(roomCode, questionIndex, room.startTime, io).catch(error => {
           console.error(`[game-recovery] Rush timer failed for ${roomCode}:`, error);
         });
       }, remaining);
@@ -171,9 +312,9 @@ export async function recoverActiveGames(io) {
   }
 }
 
-export async function startGame(roomCode, hostId, io) {
+export async function startGame(roomCode, hostId, socketId, io) {
   const startedAt = getStartTime();
-  const startResult = await roomService.startRoomGame(roomCode, hostId, startedAt);
+  const startResult = await roomService.startRoomGame(roomCode, hostId, startedAt, socketId);
 
   if (!startResult.ok) {
     if (startResult.reason === 'not_host') {
@@ -181,6 +322,9 @@ export async function startGame(roomCode, hostId, io) {
     }
     if (startResult.reason === 'no_players') {
       throw new AppError('Cannot start a game with no players.', 422);
+    }
+    if (startResult.reason === 'socket_changed') {
+      throw new AppError('This room connection is no longer active.', 403);
     }
     throw new AppError('Game has already started.', 409);
   }
@@ -227,7 +371,7 @@ export async function startNormalMode(roomCode, io) {
 export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
   const room = await roomService.getRoomState(roomCode);
   const player = room.players[userId];
-  if (!player || room.status !== 'in_progress') return;
+  if (!player || player.isForfeited || room.status !== 'in_progress') return;
 
   const questionIds = player.questionIds ?? room.questionIds;
   if (questionIndex >= questionIds.length) {
@@ -238,7 +382,7 @@ export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
   const questionId = questionIds[questionIndex];
   const { data: question, error } = await supabase
     .from('questions')
-    .select('id, text, difficulty, answer_choices ( id, text, position )')
+    .select('id, text, difficulty, timer_ms, answer_choices ( id, text, position )')
     .eq('id', questionId)
     .single();
 
@@ -254,12 +398,13 @@ export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
     durationMs,
   };
 
-  await roomService.updateRoomPlayer(roomCode, userId, {
+  const questionUpdate = await roomService.updateRoomPlayer(roomCode, userId, {
     currentIndex: updatedPlayer.currentIndex,
     currentQuestionId: updatedPlayer.currentQuestionId,
     startTime: updatedPlayer.startTime,
     durationMs: updatedPlayer.durationMs,
-  });
+  }, { rejectIfForfeited: true });
+  if (!questionUpdate.ok) return;
 
   const sockets = await io.in(roomCode).fetchSockets();
   const playerSocket = sockets.find(candidate => candidate.userId === userId);
@@ -284,6 +429,7 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
   if (
     room.status !== 'in_progress' ||
     !player ||
+    player.isForfeited ||
     player.currentQuestionId !== questionId ||
     player.startTime !== startTime ||
     player.answeredQuestions?.includes(questionId)
@@ -386,6 +532,7 @@ export async function startQuestion(roomCode, questionIndex, io) {
       id,
       text,
       difficulty,
+      timer_ms,
       answer_choices ( id, text, position )
     `)
     .eq('id', questionId)
@@ -415,14 +562,20 @@ export async function startQuestion(roomCode, questionIndex, io) {
     duration: durationMs / 1000,
   });
 
-  setTimeout(() => endQuestion(roomCode, questionIndex, io), durationMs);
+  setTimeout(() => endQuestion(roomCode, questionIndex, startTime, io), durationMs);
 }
 
-export async function endQuestion(roomCode, questionIndex, io) {
+export async function endQuestion(roomCode, questionIndex, expectedStartTime, io) {
   const room = await roomService.getRoomState(roomCode);
 
-  // Guard against stale timers and finalization races.
-  if (room.status !== 'in_progress' || room.currentIndex !== questionIndex) return;
+  // The question index alone is insufficient: a duplicate activation can
+  // reuse the same index with a newer timer. Only the timer that activated
+  // this exact question instance may end it.
+  if (
+    room.status !== 'in_progress' ||
+    room.currentIndex !== questionIndex ||
+    Number(room.startTime) !== Number(expectedStartTime)
+  ) return;
 
   const questionId = room.questionIds[questionIndex];
 
@@ -447,7 +600,7 @@ export async function endQuestion(roomCode, questionIndex, io) {
   }, 1400);
 }
 
-export async function submitAnswer(roomCode, userId, questionId, choiceId, io) {
+export async function submitAnswer(roomCode, userId, socketId, questionId, choiceId, io) {
   const room = await roomService.getRoomState(roomCode);
 
   if (room.mode !== 'rush') {
@@ -512,6 +665,7 @@ export async function submitAnswer(roomCode, userId, questionId, choiceId, io) {
     {
       expectedQuestionId: questionId,
       expectedStartTime: room.startTime,
+      expectedSocketId: socketId,
       rejectIfAnswered: true,
     }
   );

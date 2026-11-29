@@ -16,6 +16,9 @@ export async function inviteCollaborator(quizId, targetUserId, invitedBy) {
   if (!user) {
     throw new AppError('User not found.', 404);
   }
+  if (user.email?.endsWith('@deleted.invalid')) {
+    throw new AppError('Deleted accounts cannot be invited as collaborators.', 422);
+  }
 
   const quiz = await quizRepository.findQuizById(quizId);
 
@@ -46,7 +49,8 @@ export async function inviteCollaborator(quizId, targetUserId, invitedBy) {
     row = await collaborationRepository.addCollaborator(quizId, targetUserId, invitedBy);
   } catch (error) {
     if (error?.code === 'P0001') {
-      throw new AppError(error.message, 422);
+      const status = /current quiz owner/i.test(error.message) ? 409 : 422;
+      throw new AppError(error.message, status);
     }
     if (error?.code === '23505') {
       throw new AppError('User is already a collaborator on this quiz.', 409);
@@ -60,7 +64,7 @@ export async function inviteCollaborator(quizId, targetUserId, invitedBy) {
   return normalizeCollaborator({ ...row, users: { username: user.username, display_name: user.display_name, avatar_url: user.avatar_url } });
 }
 
-export async function removeCollaborator(quizId, targetUserId) {
+export async function removeCollaborator(quizId, targetUserId, currentOwnerId) {
   const existing = await collaborationRepository.findCollaboratorByQuizAndUser(
     quizId,
     targetUserId
@@ -70,7 +74,19 @@ export async function removeCollaborator(quizId, targetUserId) {
     throw new AppError('User is not a collaborator on this quiz.', 404);
   }
 
-  await collaborationRepository.removeCollaborator(quizId, targetUserId);
+  try {
+    const removed = await collaborationRepository.removeCollaborator(
+      quizId,
+      targetUserId,
+      currentOwnerId
+    );
+    if (!removed) throw new AppError('User is not a collaborator on this quiz.', 404);
+  } catch (error) {
+    if (error?.code === 'P0001') {
+      throw new AppError('Quiz ownership has changed. Refresh and try again.', 409);
+    }
+    throw error;
+  }
 }
 
 export async function transferOwnership(quizId, newOwnerId, currentOwnerId) {
@@ -89,10 +105,10 @@ export async function transferOwnership(quizId, newOwnerId, currentOwnerId) {
     throw new AppError('Ownership can only be transferred to an existing collaborator.', 422);
   }
 
-  // Snapshot the quiz before ownership changes hands.
-  await versionHistoryService.saveVersion(quizId, currentOwnerId);
-
   try {
+    // Snapshot the quiz before ownership changes hands. The database RPC
+    // verifies the owner under the quiz row lock before accepting the snapshot.
+    await versionHistoryService.saveVersion(quizId, currentOwnerId);
     await collaborationRepository.transferOwnership(quizId, currentOwnerId, newOwnerId);
   } catch (error) {
     if (error?.code === 'P0001' && error.message?.includes('ownership has changed')) {

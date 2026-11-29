@@ -27,27 +27,5 @@ create policy "testing_allowlist_select_admin"
     )
   );
 
--- Only Developer can manage the allowlist.
-create policy "testing_allowlist_insert_developer"
-  on testing_allowlist
-  for insert
-  to authenticated
-  with check (
-    exists (
-      select 1 from user_roles
-      where user_id = auth.uid()::text
-        and role = 'Developer'
-    )
-  );
+-- Allowlist changes are handled by the authenticated server API.
 
-create policy "testing_allowlist_delete_developer"
-  on testing_allowlist
-  for delete
-  to authenticated
-  using (
-    exists (
-      select 1 from user_roles
-      where user_id = auth.uid()::text
-        and role = 'Developer'
-    )
-  );

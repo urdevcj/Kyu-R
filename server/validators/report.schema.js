@@ -7,6 +7,7 @@ export const createReportSchema = z.object({
   quizId:      z.string().uuid('Quiz ID must be a valid UUID.'),
   questionId:  z.string().uuid('Question ID must be a valid UUID.').optional(),
   reason:      z.string()
+    .trim()
     .min(10,  'Reason must be at least 10 characters.')
     .max(500, 'Reason cannot exceed 500 characters.'),
 }).strict().refine(

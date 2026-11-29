@@ -27,6 +27,7 @@ export default function RegisterForm() {
   });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState(null);
+  const [verificationSent, setVerificationSent] = useState(false);
   const [loading, setLoading] = useState(false);
 
   function setField(key, value) {
@@ -64,13 +65,17 @@ export default function RegisterForm() {
     setLoading(true);
 
     try {
-      const user = await register({
+      const result = await register({
         displayName: fields.displayName.trim(),
         username: fields.username.trim(),
         email: fields.email.trim(),
         password: fields.password,
       });
-      setUser(user);
+      if (result?.verificationRequired) {
+        setVerificationSent(true);
+        return;
+      }
+      setUser(result);
       router.push(ROUTES.DASHBOARD);
     } catch (err) {
       setFormError(err.message ?? "Registration failed. Please try again.");
@@ -94,6 +99,14 @@ export default function RegisterForm() {
         <ErrorMessage variant="banner" message={formError} />
       )}
 
+      {verificationSent && (
+        <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
+          <p className="font-semibold">Check your email to verify your account.</p>
+          <p className="mt-1">We sent a verification link to {fields.email.trim()}. Open it, then sign in to finish setting up your Kyu-R profile.</p>
+          <Link href={ROUTES.LOGIN} className="mt-2 inline-block font-semibold underline underline-offset-2">Go to sign in</Link>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <Input
           id="displayName"
@@ -104,7 +117,7 @@ export default function RegisterForm() {
           onChange={(e) => setField("displayName", e.target.value)}
           error={errors.displayName}
           hint="This is shown to other players."
-          disabled={loading}
+          disabled={loading || verificationSent}
           fullWidth
         />
 
@@ -117,7 +130,7 @@ export default function RegisterForm() {
           onChange={(e) => setField("username", e.target.value.toLowerCase())}
           error={errors.username}
           hint="Lowercase letters, numbers, and underscores only."
-          disabled={loading}
+          disabled={loading || verificationSent}
           fullWidth
         />
 
@@ -129,7 +142,7 @@ export default function RegisterForm() {
           value={fields.email}
           onChange={(e) => setField("email", e.target.value)}
           error={errors.email}
-          disabled={loading}
+          disabled={loading || verificationSent}
           fullWidth
         />
 
@@ -142,7 +155,7 @@ export default function RegisterForm() {
           onChange={(e) => setField("password", e.target.value)}
           error={errors.password}
           hint="At least 8 characters."
-          disabled={loading}
+          disabled={loading || verificationSent}
           fullWidth
         />
 
@@ -154,7 +167,7 @@ export default function RegisterForm() {
           value={fields.confirmPassword}
           onChange={(e) => setField("confirmPassword", e.target.value)}
           error={errors.confirmPassword}
-          disabled={loading}
+          disabled={loading || verificationSent}
           fullWidth
         />
 
@@ -164,9 +177,9 @@ export default function RegisterForm() {
           size="md"
           fullWidth
           loading={loading}
-          disabled={loading}
+          disabled={loading || verificationSent}
         >
-          Create account
+          {verificationSent ? 'Verification email sent' : 'Create account'}
         </Button>
       </form>
 

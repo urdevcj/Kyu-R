@@ -80,7 +80,7 @@ export async function getOwnQuizzes(req, res, next) {
 
 export async function updateQuiz(req, res, next) {
   try {
-    const quiz = await quizService.updateQuiz(req.params.quizId, req.body);
+    const quiz = await quizService.updateQuiz(req.params.quizId, req.body, req.user.uid);
     res.status(200).json({ quiz });
   } catch (error) {
     next(error);
@@ -89,7 +89,7 @@ export async function updateQuiz(req, res, next) {
 
 export async function publishQuiz(req, res, next) {
   try {
-    const quiz = await quizService.publishQuiz(req.params.quizId);
+    const quiz = await quizService.publishQuiz(req.params.quizId, req.user.uid);
     res.status(200).json({ quiz });
   } catch (error) {
     next(error);
@@ -98,7 +98,7 @@ export async function publishQuiz(req, res, next) {
 
 export async function unpublishQuiz(req, res, next) {
   try {
-    const quiz = await quizService.unpublishQuiz(req.params.quizId);
+    const quiz = await quizService.unpublishQuiz(req.params.quizId, req.user.uid);
     res.status(200).json({ quiz });
   } catch (error) {
     next(error);
@@ -107,7 +107,7 @@ export async function unpublishQuiz(req, res, next) {
 
 export async function deleteQuiz(req, res, next) {
   try {
-    await quizService.deleteQuiz(req.params.quizId);
+    await quizService.deleteQuiz(req.params.quizId, req.user.uid);
     res.status(204).send();
   } catch (error) {
     next(error);

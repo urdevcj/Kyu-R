@@ -33,6 +33,14 @@ BEGIN
     RAISE EXCEPTION 'Quiz ownership has changed. Refresh and try again.';
   END IF;
 
+  IF EXISTS (
+    SELECT 1 FROM public.users
+    WHERE id = p_new_owner_id
+      AND split_part(email, '@', 2) = 'deleted.invalid'
+  ) THEN
+    RAISE EXCEPTION 'Deleted accounts cannot receive quiz ownership.';
+  END IF;
+
   IF NOT EXISTS (
     SELECT 1
     FROM public.quiz_collaborators

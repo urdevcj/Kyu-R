@@ -40,11 +40,11 @@ export function getAnnouncementPlainText(value = '') {
     if (node.nodeType === Node.TEXT_NODE) return node.textContent || '';
     if (node.nodeType !== Node.ELEMENT_NODE) return '';
     const tag = node.tagName;
-    if (tag === 'BR') return '\\n';
+    if (tag === 'BR') return '\n';
     const content = Array.from(node.childNodes).map(collect).join('');
-    return BLOCK_TEXT_TAGS.has(tag) ? `\\n${content}\\n` : content;
+    return BLOCK_TEXT_TAGS.has(tag) ? `\n${content}\n` : content;
   };
-  return Array.from(parsed.body.childNodes).map(collect).join('').replace(/^\\n+|\\n+$/g, '');
+  return Array.from(parsed.body.childNodes).map(collect).join('').replace(/^\n+|\n+$/g, '');
 }
 
 export function countAnnouncementCharacters(value = '') {

@@ -27,14 +27,15 @@ export async function assignPanelist(targetUserId, grantedBy) {
     return await panelistRepository.assignPanelist(targetUserId, grantedBy);
   } catch (error) {
     if (error.code === 'P0001') {
-      const status = /cap has been reached/i.test(error.message) ? 422 : 409;
+      const status = /current Developer actor/i.test(error.message) ? 403
+        : /cap has been reached/i.test(error.message) ? 422 : 409;
       throw new AppError(error.message, status);
     }
     throw error;
   }
 }
 
-export async function revokePanelist(targetUserId) {
+export async function revokePanelist(targetUserId, grantedBy) {
   const currentRoles = await roleRepository.findRoleNamesByUserId(targetUserId);
 
   if (!currentRoles.includes('Panelist')) {
@@ -42,9 +43,12 @@ export async function revokePanelist(targetUserId) {
   }
 
   try {
-    await panelistRepository.revokePanelist(targetUserId);
+    await panelistRepository.revokePanelist(targetUserId, grantedBy);
   } catch (error) {
-    if (error.code === 'P0001') throw new AppError(error.message, 409);
+    if (error.code === 'P0001') {
+      const status = /current Developer actor/i.test(error.message) ? 403 : 409;
+      throw new AppError(error.message, status);
+    }
     throw error;
   }
 }

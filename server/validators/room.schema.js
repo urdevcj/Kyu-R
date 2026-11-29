@@ -10,16 +10,21 @@ const gameModeValues = ['rush', 'normal'];
 const manualSelectionSchema = z.object({
   type:     z.literal('manual'),
   quizIds:  z.array(z.string().uuid())
-    .min(1, 'Select at least one quiz.'),
+    .min(1, 'Select at least one quiz.')
+    .max(100, 'Select no more than 100 quizzes.')
+    .refine((ids) => new Set(ids).size === ids.length, 'A quiz cannot be selected more than once.'),
 }).strict();
 
 const smartRandomSchema = z.object({
   type:          z.literal('smart_random'),
   subjectIds:    z.array(z.number().int().positive())
-    .min(1, 'Select at least one subject.'),
+    .min(1, 'Select at least one subject.')
+    .max(50, 'Select no more than 50 subjects.')
+    .refine((ids) => new Set(ids).size === ids.length, 'A subject cannot be selected more than once.'),
   questionCount: z.number()
     .int('Question count must be an integer.')
-    .positive('Question count must be a positive number.'),
+    .min(1, 'Question count must be a positive number.')
+    .max(32767, 'A game session cannot contain more than 32,767 questions.'),
 }).strict();
 
 export const createRoomSchema = z.object({
