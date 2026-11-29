@@ -20,9 +20,9 @@ const Checkbox = forwardRef(function Checkbox(
         aria-invalid={Boolean(error)}
         aria-describedby={errorId ?? descriptionId}
         className={cn(
-          "mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer appearance-none rounded-[3px] border-2 border-[var(--md-sys-color-on-surface-variant)] bg-transparent",
+          "mt-0.5 h-[1.125rem] w-[1.125rem] shrink-0 cursor-pointer appearance-none rounded-[0.1875rem] border-2 border-[var(--md-sys-color-on-surface-variant)] bg-transparent",
           "checked:border-[var(--md-sys-color-primary)] checked:bg-[var(--md-sys-color-primary)]",
-          "checked:bg-[length:12px_12px] checked:bg-center checked:bg-no-repeat",
+          "checked:bg-[length:0.75rem_0.75rem] checked:bg-center checked:bg-no-repeat",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)]",
           "disabled:cursor-not-allowed",
           error && "border-[var(--md-sys-color-error)]"
