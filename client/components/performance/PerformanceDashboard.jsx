@@ -33,11 +33,11 @@ function OverviewMetric({ label, value, detail }) {
   );
 }
 
-function SectionHeading({ eyebrow, title, description }) {
+function SectionHeading({ id, eyebrow, title, description }) {
   return (
     <div className="mb-4">
       <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-brand)]">{eyebrow}</p>
-      <h2 className="mt-1 text-lg font-bold tracking-tight text-[var(--color-text)] sm:text-xl">{title}</h2>
+      <h2 id={id} className="mt-1 text-lg font-bold tracking-tight text-[var(--color-text)] sm:text-xl">{title}</h2>
       <p className="mt-1 text-sm leading-relaxed text-[var(--color-text-muted)]">{description}</p>
     </div>
   );
@@ -55,7 +55,7 @@ export default function PerformanceDashboard({
 
   if (loading) {
     return (
-      <div className="flex min-h-64 items-center justify-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] py-20">
+      <div role="status" aria-live="polite" className="flex min-h-64 items-center justify-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] py-20">
         <Spinner size="lg" color="neutral" label="Loading performance data..." />
       </div>
     );
@@ -114,11 +114,12 @@ export default function PerformanceDashboard({
       {insights.length > 0 && (
         <section aria-labelledby="performance-insights-heading">
           <SectionHeading
+            id="performance-insights-heading"
             eyebrow="Personalized feedback"
             title="Your insights"
             description="Highlights from the performance data available for your account."
           />
-          <div id="performance-insights-heading" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {insights.map((insight, index) => (
               <InsightCard key={insight.id ?? `${insight.type ?? "insight"}-${index}`} insight={insight} />
             ))}
@@ -129,11 +130,12 @@ export default function PerformanceDashboard({
       {(subjectAccuracy.length > 0 || trend.length > 0) && (
         <section aria-labelledby="performance-breakdown-heading">
           <SectionHeading
+            id="performance-breakdown-heading"
             eyebrow="Explore your results"
             title="Performance breakdown"
             description="Compare how you're doing across subjects and see how your recorded accuracy changes over time."
           />
-          <div id="performance-breakdown-heading" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
+          <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2 xl:gap-5">
             {subjectAccuracy.length > 0 && (
               <SubjectAccuracyChart data={subjectAccuracy} />
             )}
@@ -147,6 +149,7 @@ export default function PerformanceDashboard({
       {weakTopics.length > 0 && (
         <section aria-labelledby="performance-review-heading">
           <SectionHeading
+            id="performance-review-heading"
             eyebrow="Next steps"
             title="Topics to review"
             description="Use these results to decide which topics deserve more practice."
