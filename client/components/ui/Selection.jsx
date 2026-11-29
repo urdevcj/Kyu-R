@@ -190,7 +190,6 @@ export default function Selection({
         className={cn(
           "flex w-full items-center justify-between gap-3 rounded-[var(--md-sys-shape-corner-extra-small)] border bg-transparent text-left text-[var(--md-sys-color-on-surface)] outline-none transition-[border-color,box-shadow] duration-[var(--md-sys-motion-duration-short3)]",
           "border-[var(--md-sys-color-outline)] hover:border-[var(--md-sys-color-on-surface)] focus-visible:border-[var(--md-sys-color-primary)] focus-visible:ring-1 focus-visible:ring-[var(--md-sys-color-primary)]",
-          "",
           "disabled:cursor-not-allowed disabled:opacity-50",
           controlSize,
           hasError && "border-[var(--md-sys-color-error)] focus-visible:border-[var(--md-sys-color-error)] focus-visible:ring-[var(--md-sys-color-error)]"
@@ -199,7 +198,7 @@ export default function Selection({
         <span className={cn("min-w-0 flex-1 truncate", isEmpty ? "text-[var(--md-sys-color-on-surface-variant)]" : "text-[var(--md-sys-color-on-surface)]")}>
           {loading ? "Loading options..." : selectedLabel}
         </span>
-        <span className="flex shrink-0 items-center gap-2 text-neutral-400">
+        <span className="flex shrink-0 items-center gap-2 text-[var(--md-sys-color-on-surface-variant)]">
           <ChevronIcon />
         </span>
       </button>
@@ -209,7 +208,6 @@ export default function Selection({
           <button type="button" aria-label="Close selection panel" tabIndex={-1} onClick={close} className="fixed inset-0 z-40 bg-black/35 sm:hidden" />
           <div className={cn(
             "fixed inset-x-0 bottom-0 z-50 flex max-h-[82dvh] flex-col rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] p-4 text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)]",
-            "",
             "kyu-selection-panel",
             "sm:absolute sm:inset-x-0 sm:bottom-auto sm:top-full sm:mt-2 sm:max-h-80 sm:rounded-[var(--md-sys-shape-corner-large)] sm:p-2 sm:shadow-[var(--md-sys-elevation-level2)]"
           )}>
@@ -280,7 +278,7 @@ export default function Selection({
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{option.label}</span>
-                      {option.description && <span className="mt-0.5 block truncate text-xs font-normal text-neutral-500">{option.description}</span>}
+                      {option.description && <span className="mt-0.5 block truncate text-xs font-normal text-[var(--md-sys-color-on-surface-variant)]">{option.description}</span>}
                     </span>
                     {selected && <span className="shrink-0 text-[var(--md-sys-color-primary)]"><CheckIcon /></span>}
                   </button>
