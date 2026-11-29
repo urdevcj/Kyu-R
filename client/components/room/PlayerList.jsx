@@ -11,64 +11,61 @@ export default function PlayerList({
   className,
 }) {
   const playerCount = players?.length ?? 0;
+  const capacity = playerLimit > 0 ? Math.min((playerCount / playerLimit) * 100, 100) : 0;
 
   return (
-    <div
+    <section
+      aria-label="Room players"
       className={cn(
-        "flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4",
-        "dark:border-neutral-800 dark:bg-neutral-900",
+        "flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.035)] sm:p-5",
         className
       )}
     >
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
-          Players
-        </span>
-
-        <span className="text-xs tabular-nums text-neutral-400 dark:text-neutral-500">
-          {playerCount}
-          {playerLimit != null && (
-            <span> / {playerLimit}</span>
-          )}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-bold text-[var(--color-text)]">Player list</h3>
+          <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">Live room participants</p>
+        </div>
+        <span className="rounded-lg bg-gradient-to-r from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 px-2.5 py-1.5 text-xs font-bold tabular-nums text-[var(--color-brand)]">
+          {playerCount}{playerLimit != null ? ` / ${playerLimit}` : ""}
         </span>
       </div>
 
-      {/* Capacity bar */}
       {playerLimit != null && (
-        <div
-          role="progressbar"
-          aria-valuenow={playerCount}
-          aria-valuemin={0}
-          aria-valuemax={playerLimit}
-          aria-label={`${playerCount} of ${playerLimit} players joined`}
-          className="h-1 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800"
-        >
+        <div className="space-y-1.5">
           <div
-            className={cn(
-              "h-full rounded-full transition-all duration-300",
-              playerCount >= playerLimit
-                ? "bg-error"
-                : playerCount >= playerLimit * 0.8
-                ? "bg-warning"
-                : "bg-brand"
-            )}
-            style={{ width: `${Math.min((playerCount / playerLimit) * 100, 100)}%` }}
-          />
+            role="progressbar"
+            aria-valuenow={playerCount}
+            aria-valuemin={0}
+            aria-valuemax={playerLimit}
+            aria-label={`${playerCount} of ${playerLimit} players joined`}
+            className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-bg-muted)]"
+          >
+            <div
+              className={cn(
+                "h-full rounded-full transition-[width] duration-300",
+                capacity >= 100 ? "bg-amber-500" : "bg-[var(--color-brand)]"
+              )}
+              style={{ width: `${capacity}%` }}
+            />
+          </div>
+          <p className="text-right text-[11px] text-[var(--color-text-muted)]">
+            {Math.max(playerLimit - playerCount, 0)} {playerLimit - playerCount === 1 ? "spot" : "spots"} remaining
+          </p>
         </div>
       )}
 
-      {/* Player list */}
       {loading ? (
-        <div className="flex items-center justify-center py-6">
+        <div className="flex items-center justify-center py-8">
           <Spinner size="sm" color="neutral" label="Loading players..." />
         </div>
       ) : playerCount === 0 ? (
-        <p className="py-2 text-center text-xs text-neutral-400 dark:text-neutral-500">
-          Waiting for players to join...
-        </p>
+        <div className="rounded-xl border border-dashed border-[var(--color-border)] px-4 py-8 text-center">
+          <p className="text-sm font-medium text-[var(--color-text)]">Waiting for the first player</p>
+          <p className="mt-1 text-xs text-[var(--color-text-muted)]">Share the room code to invite others.</p>
+        </div>
       ) : (
-        <ul role="list" className="flex flex-col gap-1">
+        <ul role="list" aria-live="polite" aria-relevant="additions removals" className="flex min-w-0 flex-col gap-1">
           {players.map((player) => (
             <PlayerListItem
               key={player.userId}
@@ -79,6 +76,6 @@ export default function PlayerList({
           ))}
         </ul>
       )}
-    </div>
+    </section>
   );
 }

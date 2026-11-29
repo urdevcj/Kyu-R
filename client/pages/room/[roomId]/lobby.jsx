@@ -12,6 +12,16 @@ import { useGame } from "../../../hooks/useGame";
 import { useRoomStore, useGameStore, useAuthStore } from "../../../store";
 import { GAME_PHASE } from "../../../utils/constants";
 
+function LobbyIcon({ children, className = "" }) {
+  return (
+    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${className}`}>
+      <svg viewBox="0 0 20 20" fill="none" className="h-5 w-5" aria-hidden="true">
+        {children}
+      </svg>
+    </span>
+  );
+}
+
 export default function LobbyPage() {
   const router = useRouter();
   const { roomId } = router.query;
@@ -45,58 +55,163 @@ export default function LobbyPage() {
 
   if (!roomCode) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Spinner size="lg" />
-      </div>
+      <main className="flex min-h-[70vh] items-center justify-center px-4">
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-8 py-7 text-center shadow-[var(--shadow-card)]">
+          <Spinner size="lg" />
+          <div>
+            <p className="text-sm font-semibold text-[var(--color-text)]">Connecting to your room</p>
+            <p className="mt-1 text-xs text-[var(--color-text-muted)]">Getting the lobby ready…</p>
+          </div>
+        </div>
+      </main>
     );
   }
 
+  const playerCount = players?.length ?? 0;
+
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
-      <div className="text-center space-y-1">
-        <h1 className="font-display font-bold text-2xl text-[var(--color-text)]">
-          Waiting for players
-        </h1>
-        <p className="text-sm text-[var(--color-text-muted)]">
-          Share the room code to invite others.
-        </p>
-      </div>
+    <main className="mx-auto w-full max-w-[1280px] space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <section className="relative isolate overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] shadow-[var(--shadow-card)]">
+        <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-fuchsia-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-64 w-64 rounded-full bg-violet-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" aria-hidden="true" />\n        <div className="grid min-w-0 gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)] lg:items-center lg:gap-10 lg:p-9">
+          <div className="min-w-0">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+              LIVE ROOM · WAITING LOBBY
+            </div>
+            <p className="text-sm font-medium text-[var(--color-text-muted)]">
+              {isHost ? "You're hosting this session" : "You're in the lobby"}
+            </p>
+            <h1 className="mt-1 break-words font-display text-3xl font-extrabold tracking-tight text-[var(--color-text)] sm:text-4xl">
+              Waiting for players
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--color-text-muted)] sm:text-base">
+              {isHost
+                ? "Share your room code with everyone you want to play with. You can start the game when you're ready."
+                : "You're all set. Share the room code with friends and get ready for the game."}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5">
+                <LobbyIcon className="h-8 w-8 rounded-lg bg-[var(--color-brand-light)] text-[var(--color-brand)]">
+                  <path d="M10 2.5 3 6v8l7 3.5 7-3.5V6l-7-3.5Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+                  <path d="m3.5 6.2 6.5 3.3 6.5-3.3M10 9.5v8" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+                </LobbyIcon>
+                <span>
+                  <span className="block text-[11px] text-[var(--color-text-muted)]">Players joined</span>
+                  <span className="block text-sm font-bold tabular-nums text-[var(--color-text)]" aria-live="polite" aria-atomic="true">{playerCount} <span className="font-medium text-[var(--color-text-muted)]">/ {playerLimit}</span></span>
+                </span>
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5">
+                <LobbyIcon className="h-8 w-8 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                  <path d="M10 2.5v15M2.5 10h15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                  <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.3" />
+                </LobbyIcon>
+                <span>
+                  <span className="block text-[11px] text-[var(--color-text-muted)]">Game format</span>
+                  <span className="block text-sm font-bold capitalize text-[var(--color-text)]">{mode}</span>
+                </span>
+              </div>
+            </div>
+          </div>
 
-      <RoomCodeDisplay code={roomCode} />
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <RoomSettingsPanel
-          room={{
-            gameMode: mode,
-            isPublic: visibility === "public",
-            playerLimit,
-            questionCount: quiz?.questionCount,
-            quizTitle: quiz?.title,
-          }}
-        />
-        <PlayerList
-          players={players}
-          hostId={host?.userId}
-          currentUserId={user?.uid}
-          playerLimit={playerLimit}
-        />
-      </div>
-
-      {isHost && (
-        <div className="space-y-3">
-          <GameModeSelector
-            value={mode}
-            onChange={(nextMode) => send("lobby:update_settings", { mode: nextMode })}
-            disabled={!isHost}
-          />
-          <StartGameButton
-            roomId={roomId}
-            playerCount={players.length}
-            minPlayers={1}
-          />
+          <div className="min-w-0 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)]/95 p-5 text-center shadow-[0_10px_30px_rgb(20_20_40/0.06)] backdrop-blur-sm sm:p-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-text-muted)]">
+              Invite players with this code
+            </p>
+            <div className="mt-3">
+              <RoomCodeDisplay code={roomCode} />
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-[var(--color-text-muted)]">
+              {visibility === "public"
+                ? "This room is public and can also be discovered through Quick Join."
+                : "This is a private room. Only players with the code can join."}
+            </p>
+          </div>
         </div>
-      )}
-    </div>
+      </section>
+
+      <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(300px,0.75fr)] lg:gap-6">
+        <div className="min-w-0 space-y-5">
+          <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[var(--shadow-card)] sm:p-5">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">Room activity</p>
+                <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-text)]">Players in the room</h2>
+                <p className="mt-1 text-sm text-[var(--color-text-muted)]">Players appear here as they join.</p>
+              </div>
+              <span className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1.5 text-xs font-semibold tabular-nums text-[var(--color-text-muted)]">
+                {playerCount} / {playerLimit} spots
+              </span>
+            </div>
+            <PlayerList
+              players={players}
+              hostId={host?.userId}
+              currentUserId={user?.uid}
+              playerLimit={playerLimit}
+            />
+          </section>
+
+          {isHost && (
+            <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[var(--shadow-card)] sm:p-5">
+              <div className="mb-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">Host controls</p>
+                <h2 className="mt-1 font-display text-lg font-bold text-[var(--color-text)]">Game mode</h2>
+                <p className="mt-1 text-sm text-[var(--color-text-muted)]">Choose the pace for this room before starting.</p>
+              </div>
+              <GameModeSelector
+                value={mode}
+                onChange={(nextMode) => send("lobby:update_settings", { mode: nextMode })}
+                disabled={!isHost}
+              />
+            </section>
+          )}
+        </div>
+
+        <aside className="min-w-0 space-y-5 lg:sticky lg:top-6">
+          <RoomSettingsPanel
+            room={{
+              gameMode: mode,
+              isPublic: visibility === "public",
+              playerLimit,
+              questionCount: quiz?.questionCount,
+              quizTitle: quiz?.title,
+            }}
+          />
+
+          <section className="relative overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-5 shadow-[0_8px_28px_rgb(20_20_40/0.055)] sm:p-6">
+            <div className="mb-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">Ready when you are</p>
+              <h2 className="mt-1 font-display text-lg font-bold text-[var(--color-text)]">
+                {isHost ? "Start the session" : "Hang tight"}
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-[var(--color-text-muted)]">
+                {isHost
+                  ? "Everyone in the room will move into the game together."
+                  : "The host will start the game when everyone has joined."}
+              </p>
+            </div>
+            {isHost ? (
+              <StartGameButton
+                roomId={roomId}
+                playerCount={playerCount}
+                minPlayers={1}
+                className="w-full justify-center"
+              />
+            ) : (
+              <div className="flex items-center gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <svg viewBox="0 0 20 20" fill="none" className="h-5 w-5" aria-hidden="true">
+                    <path d="m5 10 3.2 3.2L15.5 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <span className="text-xs leading-relaxed text-[var(--color-text-muted)]">You’re connected. The game will begin automatically when the host starts.</span>
+              </div>
+            )}
+          </section>
+        </aside>
+      </div>
+    </main>
   );
 }
 

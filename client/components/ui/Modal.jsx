@@ -2,6 +2,22 @@ import { useEffect, useRef, useId } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 
+const FOCUSABLE_SELECTOR = [
+  "button:not(:disabled)",
+  "a[href]",
+  "input:not(:disabled):not([type=\"hidden\"])",
+  "select:not(:disabled)",
+  "textarea:not(:disabled)",
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ");
+
+const getFocusableElements = (container) =>
+  Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+    (element) =>
+      !element.matches(":disabled, [aria-disabled=\"true\"]") &&
+      !element.closest("[hidden], [inert], [aria-hidden=\"true\"]")
+  );
+
 const sizeStyles = {
   sm: "max-w-sm",
   md: "max-w-md",
@@ -58,9 +74,7 @@ const Modal = ({
   useEffect(() => {
     if (!open || !panelRef.current) return;
 
-    const firstFocusable = panelRef.current.querySelector(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
+    const firstFocusable = getFocusableElements(panelRef.current)[0];
 
     // Slight delay so the panel has finished its entrance transition
     // before we move focus — avoids a flash of focus ring mid-animation.
@@ -89,13 +103,13 @@ const Modal = ({
 
       if (e.key !== "Tab") return;
 
-      const focusable = Array.from(
-        panelRef.current.querySelectorAll(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )
-      );
+      const focusable = getFocusableElements(panelRef.current);
 
-      if (focusable.length === 0) return;
+      if (focusable.length === 0) {
+        e.preventDefault();
+        panelRef.current?.focus();
+        return;
+      }
 
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -148,10 +162,10 @@ const Modal = ({
           ref={panelRef}
           tabIndex={-1}
           className={cn(
-            "relative w-full rounded-t-2xl bg-white outline-none",
-            "shadow-xl ring-1 ring-black/5",
+            "relative w-full overflow-hidden rounded-t-3xl border border-neutral-200/80 bg-white outline-none",
+            "shadow-[0_24px_80px_-20px_rgba(15,23,42,0.38)]",
             // Dark mode
-            "dark:bg-neutral-900 dark:ring-white/10",
+            "dark:border-neutral-700/80 dark:bg-neutral-900",
             // Rounded on all sides on tablet and above
             "sm:rounded-2xl",
             // Size cap
@@ -165,12 +179,12 @@ const Modal = ({
         >
           {/* Header */}
           {(title || !hideCloseButton) && (
-            <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-neutral-100 px-5 pb-4 pt-5 sm:px-6 sm:pt-6 dark:border-neutral-800">
               <div className="flex flex-col gap-1">
                 {title && (
                   <h2
                     id={titleId}
-                    className="text-base font-semibold text-neutral-900 dark:text-neutral-100"
+                    className="text-base font-semibold tracking-tight text-neutral-950 dark:text-white"
                   >
                     {title}
                   </h2>
@@ -191,11 +205,10 @@ const Modal = ({
                   disabled={!dismissable}
                   aria-label="Close"
                   className={cn(
-                    "shrink-0 rounded-lg p-1.5 -mt-1 -mr-1",
-                    "text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
-                    "transition-colors duration-150",
-                    "dark:text-neutral-500 dark:hover:text-neutral-300 dark:hover:bg-neutral-800",
+                    "-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+                    "text-neutral-500 transition-colors duration-150 hover:bg-pink-50 hover:text-fuchsia-700",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2",
+                    "dark:text-neutral-400 dark:hover:bg-fuchsia-500/10 dark:hover:text-fuchsia-200 dark:focus-visible:ring-offset-neutral-900",
                     !dismissable && "cursor-not-allowed opacity-30"
                   )}
                 >
@@ -218,7 +231,7 @@ const Modal = ({
           )}
 
           {/* Content */}
-          <div className="px-6 pb-6">{children}</div>
+          <div className="px-5 pb-5 pt-5 sm:px-6 sm:pb-6">{children}</div>
         </div>
       </div>
     </div>,

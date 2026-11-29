@@ -9,23 +9,23 @@ export default function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6",
+        "mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6",
         className
       )}
     >
       <div className="min-w-0">
-        <h1 className="font-display font-bold text-2xl text-[var(--color-text)] leading-tight truncate">
+        <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-[var(--color-text)] sm:text-[1.75rem]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 text-sm text-[var(--color-text-muted)] leading-relaxed">
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[var(--color-text-muted)]">
             {description}
           </p>
         )}
       </div>
 
       {actions && (
-        <div className="flex items-center gap-2 shrink-0">{actions}</div>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0 sm:justify-end">{actions}</div>
       )}
     </div>
   );

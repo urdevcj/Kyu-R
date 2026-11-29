@@ -44,9 +44,9 @@ const VARIANTS = {
         <path d="M12 11v5m0-8v.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
     ),
-    accent: "bg-brand-500",
-    iconStyle: "bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300",
-    progress: "bg-brand-500",
+    accent: "bg-brand-gradient",
+    iconStyle: "bg-gradient-to-br from-pink-50 to-violet-50 text-fuchsia-700 dark:from-pink-500/15 dark:to-violet-500/15 dark:text-fuchsia-200",
+    progress: "bg-brand-gradient",
   },
 };
 
@@ -111,19 +111,19 @@ function ToastItem({ id, type = "info", variant, title, message, duration = 4000
       }}
       className={cn(
         "pointer-events-auto relative w-full overflow-hidden rounded-2xl",
-        "border border-neutral-200/80 bg-white/95 shadow-[0_18px_55px_-18px_rgba(15,23,42,0.35)] backdrop-blur-xl",
+        "border border-neutral-200/80 bg-white/95 shadow-[0_20px_60px_-22px_rgba(15,23,42,0.42)] backdrop-blur-xl",
         "dark:border-neutral-700/80 dark:bg-neutral-900/95",
         "kyu-toast-item",
         exiting ? "kyu-toast-exit" : "kyu-toast-enter"
       )}
     >
       <div className="flex items-start gap-3.5 p-4">
-        <span className={cn("mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", config.iconStyle)}>
+        <span className={cn("mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl", config.iconStyle)}>
           {config.icon}
         </span>
 
         <div className="min-w-0 flex-1 pt-0.5">
-          <p className="text-[13px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+          <p className="text-[13px] font-semibold tracking-tight text-neutral-950 dark:text-white">
             {title || config.label}
           </p>
           {message && (
@@ -137,7 +137,7 @@ function ToastItem({ id, type = "info", variant, title, message, duration = 4000
           type="button"
           onClick={dismiss}
           aria-label="Dismiss notification"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-neutral-400 transition-colors hover:bg-pink-50 hover:text-fuchsia-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2 dark:text-neutral-500 dark:hover:bg-fuchsia-500/10 dark:hover:text-fuchsia-200 dark:focus-visible:ring-offset-neutral-900"
         >
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="h-4 w-4">
             <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -146,7 +146,7 @@ function ToastItem({ id, type = "info", variant, title, message, duration = 4000
       </div>
 
       {duration > 0 && (
-        <div className="h-[3px] w-full bg-neutral-100 dark:bg-neutral-800">
+        <div className="h-1 w-full bg-neutral-100 dark:bg-neutral-800">
           <div
             className={cn("h-full origin-left", config.progress)}
             style={{
@@ -169,7 +169,7 @@ const ToastContainer = ({ toasts = [], onDismiss }) => {
       <style>{`@keyframes toast-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }`}</style>
       <div
         aria-label="Notifications"
-        className="pointer-events-none fixed inset-x-0 top-0 flex flex-col items-center gap-2 px-3 pt-[calc(env(safe-area-inset-top,0px)+12px)] sm:left-auto sm:right-5 sm:inset-x-auto sm:w-[min(420px,calc(100vw-2.5rem))] sm:items-stretch sm:pt-5"
+        className="pointer-events-none fixed inset-x-0 top-0 flex flex-col items-center gap-2.5 px-3 pt-[calc(env(safe-area-inset-top,0px)+12px)] sm:left-auto sm:right-5 sm:inset-x-auto sm:w-[min(420px,calc(100vw-2.5rem))] sm:items-stretch sm:pt-5"
         style={{ zIndex: 2147483647 }}
       >
         {toasts.slice(-5).map((toast) => (

@@ -34,7 +34,7 @@ export default function ReviewSessionHeader({
   const hasBack = true;
 
   return (
-    <div className={cn("flex flex-col gap-4", className)}>
+    <div className={cn("flex flex-col gap-5", className)}>
       {/* Back navigation */}
       <Link
         href={ROUTES.HISTORY}
@@ -49,7 +49,7 @@ export default function ReviewSessionHeader({
       </Link>
 
       {/* Header content */}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <span className="text-brand">{REVIEW_ICON}</span>
@@ -58,13 +58,13 @@ export default function ReviewSessionHeader({
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-3xl">
             {quizTitle ?? "Quiz Review"}
           </h1>
         </div>
 
         {/* Session meta */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-neutral-200/80 bg-neutral-50/80 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900/70">
           {playedAt && (
             <span className="text-sm text-neutral-500 dark:text-neutral-400">
               Played {formatRelativeTime(playedAt)}

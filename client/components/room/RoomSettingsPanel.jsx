@@ -9,19 +9,19 @@ const GAME_MODE_CONFIG = {
   },
   [GAME_MODES.NORMAL]: {
     label: "Normal",
-    description: "Players race through questions independently at their own pace.",
+    description: "Players move through questions independently at their own pace.",
   },
 };
 
 const VISIBILITY_CONFIG = {
   public: {
     label: "Public",
-    description: "Discoverable via Quick Join.",
+    description: "Discoverable through Quick Join.",
     variant: "success",
   },
   private: {
     label: "Private",
-    description: "Accessible by room code only.",
+    description: "Accessible with the room code.",
     variant: "default",
   },
 };
@@ -29,20 +29,19 @@ const VISIBILITY_CONFIG = {
 function SettingRow({ label, value, description, badge }) {
   return (
     <div className="flex items-start justify-between gap-4">
-      <div className="flex flex-col gap-0.5">
-        <span className="text-xs font-medium uppercase tracking-wide text-neutral-400 dark:text-neutral-500">
+      <div className="min-w-0">
+        <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
           {label}
         </span>
         {description && (
-          <span className="text-xs text-neutral-500 dark:text-neutral-400">
+          <span className="mt-1 block max-w-[220px] text-xs leading-relaxed text-[var(--color-text-muted)]">
             {description}
           </span>
         )}
       </div>
-
-      <div className="shrink-0">
+      <div className="shrink-0 text-right">
         {badge ?? (
-          <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+          <span className="text-sm font-semibold text-[var(--color-text)]">
             {value}
           </span>
         )}
@@ -52,80 +51,50 @@ function SettingRow({ label, value, description, badge }) {
 }
 
 export default function RoomSettingsPanel({ room, className }) {
-  const {
-    gameMode,
-    isPublic,
-    playerLimit,
-    questionCount,
-    quizTitle,
-  } = room;
-
-  const modeConfig =
-    GAME_MODE_CONFIG[gameMode] ?? GAME_MODE_CONFIG[GAME_MODES.RUSH];
-  const visibilityConfig = isPublic
-    ? VISIBILITY_CONFIG.public
-    : VISIBILITY_CONFIG.private;
+  const { gameMode, isPublic, playerLimit, questionCount, quizTitle } = room;
+  const modeConfig = GAME_MODE_CONFIG[gameMode] ?? GAME_MODE_CONFIG[GAME_MODES.RUSH];
+  const visibilityConfig = isPublic ? VISIBILITY_CONFIG.public : VISIBILITY_CONFIG.private;
 
   return (
-    <div
+    <section
+      aria-labelledby="room-settings-title"
       className={cn(
-        "flex flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-4",
-        "dark:border-neutral-800 dark:bg-neutral-900",
+        "relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_8px_26px_rgb(20_20_40/0.045)] sm:p-5",
         className
       )}
     >
-      <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
-        Room settings
-      </span>
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">Session overview</p>
+        <h2 id="room-settings-title" className="mt-1 font-display text-lg font-bold text-[var(--color-text)]">
+          Room details
+        </h2>
+      </div>
 
-      <div className="flex flex-col gap-4 divide-y divide-neutral-100 dark:divide-neutral-800">
+      <div className="flex min-w-0 flex-col divide-y divide-[var(--color-border)]">
         {quizTitle && (
-          <SettingRow
-            label="Quiz"
-            value={quizTitle}
-          />
+          <div className="pb-4">
+            <SettingRow label="Selected quiz" value={quizTitle} />
+          </div>
         )}
-
-        <div className={cn(quizTitle && "pt-4")}>
-          <SettingRow
-            label="Game mode"
-            description={modeConfig.description}
-            value={modeConfig.label}
-          />
+        <div className={cn("py-4", !quizTitle && "pt-0")}>
+          <SettingRow label="Game mode" value={modeConfig.label} description={modeConfig.description} />
         </div>
-
-        <div className="pt-4">
+        <div className="py-4">
           <SettingRow
-            label="Visibility"
+            label="Room visibility"
             description={visibilityConfig.description}
-            badge={
-              <Badge
-                variant={visibilityConfig.variant}
-                style="subtle"
-                size="sm"
-              >
-                {visibilityConfig.label}
-              </Badge>
-            }
+            badge={<Badge variant={visibilityConfig.variant} style="subtle" size="sm">{visibilityConfig.label}</Badge>}
           />
         </div>
-
-        <div className="pt-4">
-          <SettingRow
-            label="Player limit"
-            value={`${playerLimit} players`}
-          />
+        <div className="py-4">
+          <SettingRow label="Player capacity" value={`${playerLimit} players`} />
         </div>
-
         {questionCount !== undefined && (
           <div className="pt-4">
-            <SettingRow
-              label="Questions"
-              value={`${questionCount} ${questionCount === 1 ? "question" : "questions"}`}
-            />
+            <SettingRow label="Quiz length" value={`${questionCount} ${questionCount === 1 ? "question" : "questions"}`} />
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

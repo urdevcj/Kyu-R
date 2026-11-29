@@ -17,7 +17,7 @@ const radiusStyles = {
 const variantStyles = {
   brand: {
     track: "bg-neutral-100 dark:bg-neutral-800",
-    fill:  "bg-brand",
+    fill:  "bg-brand-gradient",
   },
   success: {
     track: "bg-neutral-100 dark:bg-neutral-800",
@@ -47,7 +47,7 @@ const variantStyles = {
 // what percentage of the bar remains.
 const resolveAdaptiveFill = (value, max) => {
   const pct = max > 0 ? value / max : 0;
-  if (pct > 0.5) return "bg-brand";
+  if (pct > 0.5) return "bg-brand-gradient";
   if (pct > 0.25) return "bg-amber-500 dark:bg-amber-400";
   return "bg-red-500 dark:bg-red-400";
 };
@@ -61,6 +61,7 @@ const ProgressBar = ({
   animated = false,
   striped = false,
   label,
+  ariaLabel,
   showValue = false,
   valueFormat = "percent",
   className,
@@ -109,7 +110,7 @@ const ProgressBar = ({
         aria-valuenow={clamped}
         aria-valuemin={0}
         aria-valuemax={max}
-        aria-label={label ?? "Progress"}
+        aria-label={ariaLabel ?? label ?? "Progress"}
         aria-valuetext={formattedValue}
         className={cn(
           "relative w-full overflow-hidden",
@@ -123,7 +124,7 @@ const ProgressBar = ({
           aria-hidden="true"
           style={{ width: `${percent}%` }}
           className={cn(
-            "h-full transition-[width] duration-300 ease-out",
+            "h-full transition-[width] duration-300 ease-out motion-reduce:transition-none",
             fillColor,
             radiusStyles[radius],
             // Animated shimmer — communicates active progress when

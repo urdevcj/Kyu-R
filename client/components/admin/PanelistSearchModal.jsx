@@ -37,7 +37,7 @@ function UserResult({ user, isAlreadyPanelist, onAdd, adding }) {
   const isAdding = adding === user.id;
 
   return (
-    <div className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800">
+    <div className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-fuchsia-500/5 dark:hover:bg-fuchsia-400/5 dark:hover:bg-neutral-800">
       <Avatar
         src={user.avatarUrl}
         name={user.displayName ?? "Unknown"}
@@ -183,11 +183,11 @@ export default function PanelistSearchModal({
             autoComplete="off"
             spellCheck={false}
             className={cn(
-              "h-10 w-full rounded-lg border border-neutral-200 bg-white pl-9 pr-4 text-sm",
+              "h-10 w-full rounded-xl border border-neutral-200 bg-white pl-9 pr-4 text-sm shadow-sm",
               "text-neutral-900 placeholder:text-neutral-400",
-              "transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20",
+              "transition-colors focus:border-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20",
               "dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50",
-              "dark:placeholder:text-neutral-500 dark:focus:border-brand",
+              "dark:placeholder:text-neutral-500 dark:focus:border-fuchsia-400",
               "[&::-webkit-search-cancel-button]:hidden"
             )}
           />

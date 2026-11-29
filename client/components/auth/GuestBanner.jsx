@@ -16,7 +16,7 @@ export default function GuestBanner({ className }) {
     <div
       role="banner"
       className={cn(
-        "flex items-center justify-between gap-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3",
+        "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 shadow-sm",
         "dark:border-amber-800/50 dark:bg-amber-950/40",
         className
       )}
@@ -38,7 +38,7 @@ export default function GuestBanner({ className }) {
           onClick={() => setDismissed(true)}
           aria-label="Dismiss"
           className={cn(
-            "rounded p-1 text-amber-600 transition-colors",
+            "rounded-lg p-2 text-amber-600 transition-colors",
             "hover:bg-amber-100 hover:text-amber-800",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500",
             "dark:text-amber-400 dark:hover:bg-amber-900/50 dark:hover:text-amber-200"

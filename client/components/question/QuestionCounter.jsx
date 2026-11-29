@@ -52,14 +52,14 @@ export default function QuestionCounter({
           aria-valuemax={total}
           aria-label={`${percentage}% complete`}
           className={cn(
-            "h-1.5 w-full overflow-hidden rounded-full",
+            "h-2 w-full overflow-hidden rounded-full",
             variant === "default" && "bg-neutral-200 dark:bg-neutral-700",
             variant === "game" && "bg-neutral-700 dark:bg-neutral-700",
           )}
         >
           <div
             className={cn(
-              "h-full rounded-full bg-brand transition-all duration-500 ease-out"
+              "h-full rounded-full bg-brand-gradient transition-all duration-500 ease-out"
             )}
             style={{ width: `${percentage}%` }}
           />

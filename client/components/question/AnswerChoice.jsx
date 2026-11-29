@@ -116,11 +116,11 @@ export default function AnswerChoice({
       aria-pressed={isSelected}
       aria-label={`Choice ${label}: ${choice.text}`}
       className={cn(
-        "flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left transition-colors",
-        "min-h-[44px]",
+        "flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition-all duration-200",
+        "min-h-[52px] shadow-[0_1px_2px_rgb(20_20_40/0.03)]",
         colorClasses,
         isInteractive
-          ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+          ? "cursor-pointer hover:-translate-y-px hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-magenta focus-visible:ring-offset-2"
           : "cursor-default",
         isDisabled && "opacity-60 cursor-not-allowed",
         className
@@ -130,7 +130,7 @@ export default function AnswerChoice({
       <span
         className={cn(
           "flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold",
-          "bg-current/10"
+          "bg-current/10 ring-1 ring-current/10"
         )}
         aria-hidden="true"
       >

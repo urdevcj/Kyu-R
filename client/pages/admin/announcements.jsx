@@ -130,7 +130,7 @@ export default function AdminAnnouncementsPage() {
     <div className="space-y-7">
       <PageHeader title="Announcements" description="Create and manage updates shown to students and teachers." />
 
-      <form onSubmit={handleSubmit} className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[var(--shadow-card)] sm:p-6">
+      <form onSubmit={handleSubmit} className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)] shadow-[0_4px_18px_rgb(20_20_40/0.05)] sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-bold text-[var(--color-text)]">{editingId ? 'Edit announcement' : 'Create announcement'}</h2>
@@ -142,7 +142,7 @@ export default function AdminAnnouncementsPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block sm:col-span-2">
             <span className="mb-1.5 block text-sm font-semibold text-[var(--color-text)]">Title</span>
-            <input required minLength={3} maxLength={120} value={form.title} onChange={(event) => setField('title', event.target.value)} placeholder="e.g. Scheduled maintenance this weekend" className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 text-sm text-[var(--color-text)] outline-none transition focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15" />
+            <input required minLength={3} maxLength={120} value={form.title} onChange={(event) => setField('title', event.target.value)} placeholder="e.g. Scheduled maintenance this weekend" className="min-h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 text-sm text-[var(--color-text)] outline-none transition focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/15" />
           </label>
 
           <div className="sm:col-span-2">
@@ -173,7 +173,7 @@ export default function AdminAnnouncementsPage() {
           </label>
 
           <label className="flex min-h-11 items-center gap-3 self-end rounded-xl border border-[var(--color-border)] px-3">
-            <input type="checkbox" checked={form.isPinned} onChange={(event) => setField('isPinned', event.target.checked)} className="h-4 w-4 accent-[var(--color-brand)]" />
+            <input type="checkbox" checked={form.isPinned} onChange={(event) => setField('isPinned', event.target.checked)} className="h-4 w-4 accent-fuchsia-600" />
             <span className="text-sm font-medium text-[var(--color-text)]">Pin this announcement</span>
           </label>
         </div>

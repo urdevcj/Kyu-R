@@ -58,27 +58,27 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1440px] space-y-8 pb-2">
-      <section className="relative isolate overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-violet-700 via-violet-600 to-indigo-600 px-5 py-7 text-white shadow-[0_18px_50px_-24px_rgba(91,33,182,0.65)] sm:px-8 sm:py-9 lg:px-10">
+      <section className="relative isolate overflow-hidden rounded-[1.5rem] bg-brand-gradient px-5 py-7 text-white shadow-[0_18px_50px_-24px_rgba(192,38,211,0.55)] sm:px-8 sm:py-9 lg:px-10">
         <div className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full border-[36px] border-white/5" />
-        <div className="pointer-events-none absolute -bottom-32 right-1/4 -z-10 h-64 w-64 rounded-full bg-fuchsia-400/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 right-1/4 -z-10 h-64 w-64 rounded-full bg-white/15 blur-3xl" />
         <div className="relative flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white/90 backdrop-blur-sm">
               <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_0_3px_rgba(110,231,183,0.15)]" />
               Your learning space
             </div>
-            <p className="text-sm font-medium text-violet-100">Welcome back,</p>
+            <p className="text-sm font-medium text-white/85">Welcome back,</p>
             <h1 className="mt-1 break-words font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
               {firstName}!
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-violet-100/90 sm:text-base">
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white/90 sm:text-base">
               Ready for another round? Jump into a live game, challenge yourself with a quiz, or explore what others have created.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <button
                 type="button"
                 onClick={() => openModal("quickJoin")}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-violet-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-violet-50 active:translate-y-0"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-fuchsia-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/90 active:translate-y-0"
               >
                 <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
                   <path d="M7 4.5 15 10l-8 5.5v-11Z" fill="currentColor" />
@@ -100,7 +100,7 @@ export default function DashboardPage() {
             <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15 text-lg font-bold text-white">{initial}</span>
             <span className="min-w-0">
               <span className="block max-w-40 truncate text-sm font-semibold">{displayName}</span>
-              <span className="mt-0.5 block text-xs capitalize text-violet-100/80">{highestRole || "Player"}</span>
+              <span className="mt-0.5 block text-xs capitalize text-white/80">{highestRole || "Player"}</span>
             </span>
           </div>
         </div>
@@ -153,7 +153,7 @@ export default function DashboardPage() {
       <section aria-labelledby="recent-quizzes-heading">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">Keep learning</p>
+            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]"><span className="h-1.5 w-6 rounded-full bg-brand-gradient" aria-hidden="true" />Keep learning</p>
             <h2 id="recent-quizzes-heading" className="mt-1 font-display text-xl font-bold tracking-tight text-[var(--color-text)] sm:text-2xl">Explore quizzes</h2>
             <p className="mt-1 text-sm text-[var(--color-text-muted)]">Pick up something new or continue exploring popular topics.</p>
           </div>

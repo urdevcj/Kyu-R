@@ -83,7 +83,7 @@ export default function JoinByCodeModal() {
       description="Enter the 6-character room code to join a private session."
       size="sm"
     >
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5">\n        <div className="h-1 w-full rounded-full bg-brand-gradient" aria-hidden="true" />
         <div className="flex flex-col gap-2">
           <input
             type="text"
@@ -97,14 +97,14 @@ export default function JoinByCodeModal() {
             aria-label="Room code"
             maxLength={CODE_LENGTH}
             className={cn(
-              "h-14 w-full rounded-xl border-2 bg-white text-center font-mono text-2xl font-bold uppercase tracking-[0.3em] tabular-nums text-neutral-900",
+              "h-16 w-full rounded-xl border-2 bg-white text-center font-mono text-2xl font-bold uppercase tracking-[0.3em] tabular-nums text-neutral-900 shadow-sm sm:text-3xl",
               "placeholder:text-neutral-300 placeholder:tracking-[0.3em]",
               "transition-colors focus:outline-none",
               "dark:bg-neutral-900 dark:text-neutral-50 dark:placeholder:text-neutral-700",
               error
                 ? "border-error focus:border-error focus:ring-2 focus:ring-error/20"
                 : isReady
-                ? "border-brand focus:border-brand focus:ring-2 focus:ring-brand/20"
+                ? "border-fuchsia-400 bg-gradient-to-r from-pink-50/50 via-fuchsia-50/40 to-violet-50/50 focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/20 dark:from-pink-950/10 dark:via-fuchsia-950/10 dark:to-violet-950/10"
                 : "border-neutral-200 focus:border-brand focus:ring-2 focus:ring-brand/20 dark:border-neutral-700"
             )}
           />
@@ -113,12 +113,12 @@ export default function JoinByCodeModal() {
             <p className="text-center text-xs text-error">{error}</p>
           )}
 
-          <p className="text-center text-xs text-neutral-400 dark:text-neutral-500">
+          <p className="text-center text-xs font-medium tabular-nums text-neutral-400 dark:text-neutral-500">
             {code.length} / {CODE_LENGTH} characters
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800">
+        <div className="flex flex-col-reverse gap-2 border-t border-neutral-100 pt-4 sm:flex-row sm:items-center sm:justify-end dark:border-neutral-800">
           <Button
             type="button"
             variant="ghost"

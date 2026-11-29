@@ -35,6 +35,7 @@ export default function EditorToolbar({
   status,
   saveState,
   hasErrors,
+  publishDisabledReason = "",
   onPreview,
   onPublish,
   onUnpublish,
@@ -46,19 +47,19 @@ export default function EditorToolbar({
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-4 border-b border-neutral-200 bg-white px-4 py-3",
-        "dark:border-neutral-800 dark:bg-neutral-950",
+        "flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/80 bg-white/95 px-3 py-3 shadow-sm backdrop-blur sm:px-5 dark:border-neutral-800",
+        "dark:bg-neutral-950/95",
         className
       )}
     >
       {/* Left — status and save state */}
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
         <QuizStatusBadge status={status} size="sm" />
         <DraftSaveIndicator state={saveState} />
       </div>
 
       {/* Right — actions */}
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
         <Button
           type="button"
           variant="ghost"
@@ -89,7 +90,7 @@ export default function EditorToolbar({
             leftIcon={PUBLISH_ICON}
             onClick={onPublish}
             disabled={disabled || hasErrors}
-            title={hasErrors ? "Fix all errors before publishing" : undefined}
+            title={hasErrors ? publishDisabledReason || "Complete all publishing requirements first" : undefined}
           >
             Publish
           </Button>

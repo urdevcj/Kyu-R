@@ -57,15 +57,16 @@ export default function AdminReportsPage() {
         description="Review and act on community-submitted reports."
       />
 
-      <div className="flex gap-2">
+      <div className="flex max-w-full gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter reports by status">
         {["pending", "reviewed", "dismissed", "actioned"].map((status) => (
           <button
             key={status}
             onClick={() => setFilter(status)}
-            className={`px-4 py-2 rounded-[var(--radius-btn)] text-sm font-medium capitalize transition-colors touch-target ${
+            aria-pressed={filter === status}
+            className={`shrink-0 rounded-xl px-4 py-2 text-sm font-semibold capitalize transition-all touch-target ${
               filter === status
-                ? "bg-[var(--color-brand)] text-white"
-                : "border border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
+                ? "bg-gradient-to-r from-pink-500 via-fuchsia-600 to-violet-600 text-white shadow-sm shadow-fuchsia-500/20"
+                : "border border-[var(--color-border)] bg-[var(--color-bg-subtle)] text-[var(--color-text-muted)] hover:border-fuchsia-300 hover:bg-fuchsia-500/5 hover:text-[var(--color-text)] dark:hover:border-fuchsia-400/30"
             }`}
           >
             {status}

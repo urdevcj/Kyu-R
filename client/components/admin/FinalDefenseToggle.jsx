@@ -62,9 +62,9 @@ export default function FinalDefenseToggle({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 rounded-xl border p-4",
+        "flex flex-col gap-4 rounded-2xl border p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)]",
         enabled
-          ? "border-brand/30 bg-brand/5 dark:border-brand/20 dark:bg-brand/10"
+          ? "border-fuchsia-400/40 bg-gradient-to-r from-pink-500/5 via-fuchsia-500/5 to-violet-500/5 dark:border-fuchsia-400/25 dark:from-pink-400/10 dark:via-fuchsia-400/10 dark:to-violet-400/10"
           : "border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900",
         className
       )}
@@ -75,7 +75,7 @@ export default function FinalDefenseToggle({
           className={cn(
             "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
             enabled
-              ? "bg-brand/10 text-brand dark:bg-brand/15"
+              ? "bg-gradient-to-br from-pink-500/15 via-fuchsia-500/15 to-violet-500/15 text-fuchsia-700 dark:from-pink-400/15 dark:via-fuchsia-400/15 dark:to-violet-400/15 dark:text-fuchsia-300"
               : "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400"
           )}
         >
@@ -88,7 +88,7 @@ export default function FinalDefenseToggle({
               Final Defense mode
             </span>
             {enabled && (
-              <span className="flex h-2 w-2 rounded-full bg-brand animate-pulse" aria-hidden="true" />
+              <span className="flex h-2 w-2 rounded-full bg-gradient-to-r from-pink-500 via-fuchsia-500 to-violet-500 animate-pulse" aria-hidden="true" />
             )}
           </div>
           <p className="text-xs text-neutral-500 dark:text-neutral-400">

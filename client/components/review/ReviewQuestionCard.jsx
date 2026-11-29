@@ -31,14 +31,14 @@ export default function ReviewQuestionCard({
   return (
     <article
       className={cn(
-        "flex flex-col gap-5 rounded-xl border border-neutral-200 bg-white p-5",
-        "dark:border-neutral-800 dark:bg-neutral-900",
+        "flex flex-col gap-5 rounded-2xl border border-neutral-200/90 bg-white p-5 shadow-[0_6px_22px_rgb(20_20_40/0.045)] sm:p-6",
+        "dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none",
         className
       )}
     >
       {/* Question number and meta */}
       <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 pb-3 dark:border-neutral-800">
           <span className="text-xs font-semibold uppercase tracking-wide text-neutral-400 dark:text-neutral-500">
             Question {index + 1}
           </span>
@@ -65,7 +65,7 @@ export default function ReviewQuestionCard({
       </div>
 
       {/* Question text */}
-      <p className="text-sm font-medium leading-snug text-neutral-900 dark:text-neutral-50 sm:text-base">
+      <p className="text-base font-semibold leading-relaxed text-neutral-900 dark:text-neutral-50 sm:text-lg">
         {text}
       </p>
 

@@ -40,10 +40,10 @@ export default function ScoreDisplay({
         <span
           aria-label={`Score: ${score} points`}
           className={cn(
-            "text-3xl font-bold tabular-nums transition-colors duration-300 sm:text-4xl",
+            "text-3xl font-bold tabular-nums tracking-tight transition-colors duration-300 sm:text-4xl",
             flash === "gain" && "text-correct",
             flash === "loss" && "text-error",
-            flash === null && "text-neutral-900 dark:text-neutral-50"
+            flash === null && "bg-clip-text text-transparent bg-brand-gradient"
           )}
         >
           {formatScore(score)}

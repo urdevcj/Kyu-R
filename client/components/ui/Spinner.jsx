@@ -10,7 +10,7 @@ const sizeStyles = {
 
 const colorStyles = {
   current:  "border-current border-t-transparent",
-  brand:    "border-brand border-t-transparent",
+  brand:    "border-fuchsia-500 border-t-violet-500",
   white:    "border-white border-t-transparent",
   neutral:  "border-neutral-400 border-t-transparent dark:border-neutral-600 dark:border-t-transparent",
 };

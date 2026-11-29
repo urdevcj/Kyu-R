@@ -40,13 +40,13 @@ export default function SmartReviewPrompt({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 rounded-xl border border-brand/20 bg-brand/5 p-5",
-        "dark:border-brand/15 dark:bg-brand/10",
+        "flex flex-col gap-4 rounded-2xl border border-fuchsia-200/80 bg-gradient-to-br from-pink-50 via-fuchsia-50/70 to-violet-50/80 p-5 shadow-[0_6px_22px_rgb(192_38_211/0.06)]",
+        "dark:border-fuchsia-900/50 dark:from-fuchsia-950/35 dark:via-fuchsia-950/20 dark:to-violet-950/35 dark:shadow-none",
         className
       )}
     >
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 shrink-0 text-brand">
+        <span className="mt-0.5 shrink-0 text-fuchsia-600 dark:text-fuchsia-300">
           {LIGHTBULB_ICON}
         </span>
 
@@ -54,7 +54,7 @@ export default function SmartReviewPrompt({
           <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
             Review your mistakes
           </span>
-          <p className="text-sm text-neutral-600 dark:text-neutral-300">
+          <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-300">
             You got{" "}
             <span className="font-semibold text-error">
               {incorrectCount}{" "}

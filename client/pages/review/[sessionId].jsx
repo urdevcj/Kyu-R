@@ -59,10 +59,10 @@ export default function ReviewPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-7 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-8">
       <ReviewSessionHeader session={session} />
 
-      <div className="space-y-4">
+      <div className="space-y-5">
         {incorrectQuestions.map((question) => (
           <ReviewQuestionCard key={question.id} question={question} submittedChoiceId={question.submittedChoiceId} />
         ))}
@@ -70,7 +70,7 @@ export default function ReviewPage() {
 
       <button
         onClick={() => router.push("/profile/history")}
-        className="w-full py-3 rounded-[var(--radius-btn)] border border-[var(--color-border)] text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] transition-colors touch-target"
+        className="min-h-12 w-full rounded-[var(--radius-btn)] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] py-3 text-sm font-semibold text-[var(--color-text-muted)] transition-colors hover:border-fuchsia-300 hover:bg-fuchsia-50/60 hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 focus-visible:ring-offset-2 dark:hover:border-fuchsia-800 dark:hover:bg-fuchsia-950/20 touch-target"
       >
         Back to History
       </button>

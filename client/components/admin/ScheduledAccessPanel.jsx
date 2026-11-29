@@ -51,19 +51,19 @@ export default function ScheduledAccessPanel({ settings, onSettingsUpdated, clas
   }
 
   return (
-    <div className={cn("flex flex-col gap-5 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900", className)}>
+    <div className={cn("flex flex-col gap-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)] dark:border-neutral-800", className)}>
       <div>
         <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Scheduled access</h3>
         <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Restrict access to a time window in Philippine Standard Time.</p>
       </div>
-      <label className="flex items-center justify-between gap-4 text-sm">
+      <label className="flex items-center justify-between gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-muted)]/50 px-3 py-3 text-sm">
         <span className="font-medium text-neutral-900 dark:text-neutral-50">Enable scheduled access</span>
         <input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} disabled={loading} />
       </label>
       {enabled && <>
         <label className="flex flex-col gap-1 text-sm text-neutral-700 dark:text-neutral-300">
           Access scope
-          <select className="rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-neutral-700 dark:bg-neutral-950" value={scope} onChange={(event) => setScope(event.target.value)} disabled={loading}>
+          <select className="rounded-xl border border-neutral-300 bg-white px-3 py-2.5 transition-colors focus:border-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20 dark:border-neutral-700 dark:bg-neutral-950" value={scope} onChange={(event) => setScope(event.target.value)} disabled={loading}>
             <option value="multiplayer">Multiplayer only</option>
             <option value="platform_wide">Entire platform</option>
           </select>

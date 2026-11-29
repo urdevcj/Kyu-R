@@ -36,8 +36,9 @@ export default function QuestionReorderHandle({
 
   return (
     <div
-      className="flex flex-col items-center gap-0.5 pt-2"
+      role="group"
       aria-label={`Reorder question ${index + 1}`}
+      className="flex flex-col items-center gap-0.5 pt-2"
     >
       <button
         type="button"

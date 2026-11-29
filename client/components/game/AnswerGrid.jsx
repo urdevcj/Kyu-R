@@ -15,7 +15,7 @@ export default function AnswerGrid({
       role="group"
       aria-label="Answer choices"
       className={cn(
-        "grid grid-cols-1 gap-3 sm:grid-cols-2",
+        "grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4",
         className
       )}
     >

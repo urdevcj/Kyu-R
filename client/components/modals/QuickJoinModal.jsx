@@ -101,7 +101,7 @@ export default function QuickJoinModal({ subjects }) {
       description="Find an available public room and jump straight in."
       size="sm"
     >
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5">\n        <div className="h-1 w-full rounded-full bg-brand-gradient" aria-hidden="true" />
         {/* Subject filter */}
         {!searching && !result && (
           <Selection
@@ -121,9 +121,9 @@ export default function QuickJoinModal({ subjects }) {
         {searching && (
           <div className="flex flex-col items-center gap-3 py-4">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 animate-bounce rounded-full bg-brand [animation-delay:-0.3s]" aria-hidden="true" />
-              <span className="h-2 w-2 animate-bounce rounded-full bg-brand [animation-delay:-0.15s]" aria-hidden="true" />
-              <span className="h-2 w-2 animate-bounce rounded-full bg-brand" aria-hidden="true" />
+              <span className="h-2 w-2 animate-bounce rounded-full bg-pink-500 [animation-delay:-0.3s]" aria-hidden="true" />
+              <span className="h-2 w-2 animate-bounce rounded-full bg-fuchsia-500 [animation-delay:-0.15s]" aria-hidden="true" />
+              <span className="h-2 w-2 animate-bounce rounded-full bg-violet-500" aria-hidden="true" />
             </div>
             <p
               aria-live="polite"
@@ -136,7 +136,7 @@ export default function QuickJoinModal({ subjects }) {
 
         {/* Room found */}
         {result && !searching && (
-          <div className="flex flex-col gap-3 rounded-xl border border-correct/30 bg-correct/5 p-4 dark:border-correct/20 dark:bg-correct/10">
+          <div className="flex flex-col gap-3 rounded-xl border border-correct/30 bg-correct/5 p-4 shadow-sm dark:border-correct/20 dark:bg-correct/10">
             <div className="flex flex-col gap-0.5">
               <span className="text-xs font-semibold uppercase tracking-wide text-correct dark:text-correct/90">
                 Room found
@@ -172,7 +172,7 @@ export default function QuickJoinModal({ subjects }) {
         )}
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800">
+        <div className="flex flex-col-reverse gap-2 border-t border-neutral-100 pt-4 sm:flex-row sm:items-center sm:justify-end dark:border-neutral-800">
           <Button
             type="button"
             variant="ghost"

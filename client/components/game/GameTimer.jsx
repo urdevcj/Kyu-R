@@ -13,7 +13,7 @@ function getTimerState(secondsRemaining, timeLimit) {
 const TIMER_STYLES = {
   normal: {
     text: "text-neutral-900 dark:text-neutral-50",
-    ring: "stroke-brand",
+    ring: "stroke-fuchsia-500",
     track: "stroke-neutral-200 dark:stroke-neutral-700",
   },
   warning: {
@@ -73,7 +73,7 @@ export default function GameTimer({
   const progress = timeLimit > 0 ? secondsRemaining / timeLimit : 0;
 
   // SVG ring calculation.
-  const size = 80;
+  const size = 76;
   const strokeWidth = 5;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -84,7 +84,7 @@ export default function GameTimer({
       role="timer"
       aria-live="off"
       aria-label={`${displaySeconds} seconds remaining`}
-      className={cn("flex flex-col items-center gap-1", className)}
+      className={cn("flex flex-col items-center gap-1.5", className)}
     >
       <div className="relative flex items-center justify-center">
         <svg

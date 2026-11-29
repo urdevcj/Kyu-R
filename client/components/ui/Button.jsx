@@ -5,9 +5,9 @@ import Spinner from "@/components/ui/Spinner";
 
 const variantStyles = {
   primary:
-    "bg-brand text-white hover:bg-brand-hover active:bg-brand-active focus-visible:ring-brand disabled:bg-neutral-300 disabled:text-neutral-500 dark:disabled:bg-neutral-700 dark:disabled:text-neutral-500",
+    "bg-brand-gradient text-white shadow-sm shadow-fuchsia-900/10 hover:bg-brand-gradient-hover hover:shadow-md hover:shadow-fuchsia-900/15 active:brightness-95 focus-visible:ring-brand disabled:bg-neutral-300 disabled:bg-none disabled:text-neutral-500 disabled:shadow-none dark:disabled:bg-neutral-700 dark:disabled:text-neutral-500",
   secondary:
-    "bg-transparent text-brand border border-brand hover:bg-brand-subtle active:bg-brand-subtle-active focus-visible:ring-brand disabled:border-neutral-300 disabled:text-neutral-400 dark:disabled:border-neutral-600 dark:disabled:text-neutral-500",
+    "border border-fuchsia-300/80 bg-white text-brand hover:border-fuchsia-400 hover:bg-brand-subtle active:bg-brand-subtle-active focus-visible:ring-brand disabled:border-neutral-300 disabled:bg-transparent disabled:text-neutral-400 dark:border-fuchsia-800 dark:bg-transparent dark:hover:bg-fuchsia-950/30 dark:disabled:border-neutral-600 dark:disabled:text-neutral-500",
   ghost:
     "bg-transparent text-neutral-700 hover:bg-neutral-100 active:bg-neutral-200 focus-visible:ring-neutral-400 disabled:text-neutral-400 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:active:bg-neutral-700 dark:disabled:text-neutral-600",
   destructive:
@@ -53,7 +53,7 @@ const Button = forwardRef(function Button(
       aria-busy={loading}
       className={cn(
         // Base
-        "relative inline-flex items-center justify-center rounded-lg font-medium",
+        "relative inline-flex items-center justify-center rounded-xl font-semibold tracking-[-0.01em]",
         "transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out",
         "active:scale-[0.985] motion-reduce:transform-none",
         // Focus ring — only keyboard, not mouse

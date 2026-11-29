@@ -94,8 +94,8 @@ export default function ReportItem({ report, onResolved, className }) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-4",
-        "dark:border-neutral-800 dark:bg-neutral-900",
+        "flex flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)]",
+        "dark:border-neutral-800",
         !isPending && "opacity-70",
         className
       )}
@@ -141,7 +141,7 @@ export default function ReportItem({ report, onResolved, className }) {
 
       {/* Actions — only for pending reports */}
       {isPending && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800">
+        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] pt-3 dark:border-neutral-800">
           <Button
             type="button"
             variant="ghost"

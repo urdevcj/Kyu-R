@@ -12,7 +12,7 @@ function LanguageRow({ language, onToggle, toggling }) {
   const busy = toggling === language.id;
 
   return (
-    <div className="flex items-center justify-between gap-3 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
       <div className="min-w-0">
         <p className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-50">{language.name}</p>
         <p className="text-xs text-neutral-400 dark:text-neutral-500">ID: {language.id}</p>
@@ -63,7 +63,7 @@ export default function LanguageManager({ languages = [], loading = false, onLan
   const inactive = languages.filter((language) => !language.isActive);
 
   return (
-    <section className={cn("flex flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900", className)}>
+    <section className={cn("flex flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 shadow-[0_3px_12px_rgb(20_20_40/0.04)] dark:border-neutral-800", className)}>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Languages</h2>
