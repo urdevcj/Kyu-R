@@ -44,13 +44,13 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
 
   return (
     <article className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] shadow-sm">
-      <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-brand via-brand/55 to-transparent" />
+      <div aria-hidden="true" className="h-1.5 w-full bg-brand-gradient" />
 
       <div className="p-4 sm:p-7 lg:p-9">
         <header className="flex flex-col gap-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 flex-1">
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-brand">
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-fuchsia-700 dark:text-fuchsia-300">
                 Community quiz
               </p>
               <h1 className="break-words text-2xl font-bold leading-tight tracking-tight text-[var(--color-text)] sm:text-3xl lg:text-4xl">
@@ -97,7 +97,7 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
 
         <section aria-label="Quiz information" className="mt-7 grid grid-cols-2 gap-3 border-y border-[var(--color-border)] py-5 sm:grid-cols-4 sm:gap-4">
           {stats.map((item) => (
-            <div key={item.label} className="min-w-0 rounded-xl bg-[var(--color-bg)] px-3 py-3 sm:px-4">
+            <div key={item.label} className="min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-3 shadow-sm sm:px-4">
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--color-text-subtle)] sm:text-[11px]">{item.label}</p>
               <p className="mt-1 break-words text-sm font-semibold text-[var(--color-text)] sm:text-base">{item.value}</p>
             </div>
@@ -120,8 +120,8 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
               type="button"
               onClick={onPlay}
               className={cn(
-                "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-7 py-3 text-sm font-semibold text-white shadow-sm transition",
-                "hover:bg-brand/90 active:bg-brand/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
+                "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-gradient px-7 py-3 text-sm font-semibold text-white shadow-sm transition",
+                "hover:brightness-[0.97] active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
                 "sm:w-auto"
               )}
             >
