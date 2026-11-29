@@ -129,6 +129,10 @@ export default function GamePage() {
         </div>
       </header>
 
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        Question {questionIndex + 1} of {totalQuestions}. {currentQuestion.text}
+      </p>
+
       <main className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-5 px-4 py-5 sm:gap-6 sm:px-6 sm:py-8 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-8">
         <section className="min-w-0 space-y-5 sm:space-y-7">
           <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-4 py-3 sm:px-5">
