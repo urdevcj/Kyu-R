@@ -20,7 +20,7 @@ const getVisibleFocusableElements = (container) =>
     (element) => !element.hasAttribute("hidden") && element.getClientRects().length > 0
   );
 
-const DESKTOP_NAV_QUERY = "(min-width: 80rem)";
+const DESKTOP_NAV_QUERY = "(min-width: 48rem)";
 
 export default function AppShell({ children }) {
   const router = useRouter();
@@ -159,7 +159,7 @@ export default function AppShell({ children }) {
           type="button"
           aria-label="Close navigation"
           tabIndex={-1}
-          className="fixed inset-0 z-[var(--z-overlay)] animate-in fade-in duration-200 bg-neutral-950/45 xl:hidden"
+          className="fixed inset-0 z-[var(--z-overlay)] animate-in fade-in duration-200 bg-neutral-950/45 md:hidden"
           onClick={closeMobileSidebar}
         />
       )}
@@ -174,8 +174,8 @@ export default function AppShell({ children }) {
       <div className={cn(
         "kyu-app-content min-h-screen min-w-0 w-full transition-[margin,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
         isSidebarCollapsed
-          ? "xl:ml-[4.75rem] xl:w-[calc(100%-4.75rem)]"
-          : "xl:ml-[var(--sidebar-width)] xl:w-[calc(100%-var(--sidebar-width))]"
+          ? "md:ml-[4.75rem] md:w-[calc(100%-4.75rem)]"
+          : "md:ml-[var(--sidebar-width)] md:w-[calc(100%-var(--sidebar-width))]"
       )}>
         <TopBar
           menuButtonRef={menuButtonRef}
