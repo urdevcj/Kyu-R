@@ -22,12 +22,12 @@ These SQL files are source-controlled only. Merging or deploying the application
 16. `20261129_track_game_session_questions.sql` — creates durable session-question ordering, the game-session creation RPC, and historical-content protections. The application now requires this migration to create new rooms.
 17. `20261129_atomic_quiz_version_save.sql` — installs consistent version snapshots.
 18. `20261129_auto_capture_quiz_versions.sql` — records a pre-edit snapshot inside the same transaction as quiz, question, answer-choice, and language mutations.
-19. `20261129_atomic_quiz_version_restore.sql` — installs version restoration and calls the save RPC from step 16, so it must run after that migration.
+19. `20261129_atomic_quiz_version_restore.sql` — installs version restoration and calls the save RPC from step 17, so it must run after that migration.
 20. `20261129_fix_report_target_uniqueness.sql` — allows distinct question reports within the same quiz while preventing duplicate reports for the same quiz target.
 
 ## Superseded migration
 
-`20261129_preserve_quiz_game_history.sql` is superseded by step 16, which replaces its deletion guard with the session-question-aware implementation. If it has not already been applied, skip it. If it was applied earlier, step 14 replaces its function and triggers.
+`20261129_preserve_quiz_game_history.sql` is superseded by step 16, which replaces its deletion guard with the session-question-aware implementation. If it has not already been applied, skip it. If it was applied earlier, step 16 replaces its function and triggers.
 
 ## After applying
 
