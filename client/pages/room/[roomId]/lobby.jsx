@@ -99,7 +99,7 @@ export default function LobbyPage() {
                 </LobbyIcon>
                 <span>
                   <span className="block text-[11px] text-[var(--color-text-muted)]">Players joined</span>
-                  <span className="block text-sm font-bold tabular-nums text-[var(--color-text)]">{playerCount} <span className="font-medium text-[var(--color-text-muted)]">/ {playerLimit}</span></span>
+                  <span className="block text-sm font-bold tabular-nums text-[var(--color-text)]" aria-live="polite" aria-atomic="true">{playerCount} <span className="font-medium text-[var(--color-text-muted)]">/ {playerLimit}</span></span>
                 </span>
               </div>
               <div className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5">
