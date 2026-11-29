@@ -49,14 +49,15 @@ export async function addCollaborator(quizId, userId, invitedBy) {
   return data;
 }
 
-export async function removeCollaborator(quizId, userId) {
-  const { error } = await supabase
-    .from('quiz_collaborators')
-    .delete()
-    .eq('quiz_id', quizId)
-    .eq('user_id', userId);
+export async function removeCollaborator(quizId, userId, ownerId) {
+  const { data, error } = await supabase.rpc('remove_quiz_collaborator', {
+    p_quiz_id: quizId,
+    p_user_id: userId,
+    p_owner_id: ownerId,
+  });
 
   if (error) throw error;
+  return data;
 }
 
 export async function transferOwnership(quizId, currentOwnerId, newOwnerId) {
