@@ -661,6 +661,15 @@ export async function submitAnswer(roomCode, userId, socketId, questionId, choic
       answeredQuestions: updatedPlayer.answeredQuestions,
       correctQuestions: updatedPlayer.correctQuestions,
       submittedAnswers: updatedPlayer.submittedAnswers,
+      answerResults: {
+        ...(player.answerResults ?? {}),
+        [questionId]: {
+          isCorrect: choice.is_correct,
+          points,
+          score: updatedPlayer.score,
+          timedOut: false,
+        },
+      },
     },
     {
       expectedQuestionId: questionId,
