@@ -72,7 +72,7 @@ export async function disconnectHandler(socket, io) {
 
           if (transfer.reason === 'socket_changed') return;
 
-          const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id);
+          const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id, true);
           if (!forfeiture.ok) return;
 
           if (transfer.ok) {
