@@ -391,7 +391,7 @@ export default function DateTimePicker({
           title={timeLabel || "Choose a time"}
           description="Enter a time and confirm your selection."
           size="sm"
-          className="h-auto max-h-[min(85dvh,36rem)] w-full max-w-none overflow-y-auto rounded-t-[var(--md-sys-shape-corner-extra-large)] sm:max-h-[min(90dvh,36rem)] sm:max-w-sm sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
+          className="kyu-scroll-container h-auto max-h-[min(85dvh,36rem)] w-full max-w-none overflow-y-auto rounded-t-[var(--md-sys-shape-corner-extra-large)] sm:max-h-[min(90dvh,36rem)] sm:max-w-sm sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
         >
           <div className="flex flex-col gap-5">
             <div className="rounded-[var(--md-sys-shape-corner-large)] bg-[var(--md-sys-color-secondary-container)] px-5 py-6 text-center">
