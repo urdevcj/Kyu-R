@@ -7,7 +7,7 @@ export async function findCollaboratorsByQuizId(quizId) {
       user_id,
       invited_by,
       joined_at,
-      users!user_id ( username, display_name, avatar_url )
+      users!user_id ( id, email, username, display_name, avatar_url )
     `)
     .eq('quiz_id', quizId)
     .order('joined_at', { ascending: true });
