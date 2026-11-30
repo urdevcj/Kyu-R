@@ -688,6 +688,12 @@ export default function AnnouncementsPage() {
             </div>
 
             <div className={isDiscussionPage ? "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 lg:px-8 lg:py-7" : "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}>
+              {activeAnnouncement.commentsDisabled ? (
+                <div className="flex items-start gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3">
+                  <CommentIcon />
+                  <div><p className="text-sm font-semibold">Comments are turned off</p><p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">The announcement owner has disabled new comments and replies. Existing discussion remains available.</p></div>
+                </div>
+              ) : (
               <form onSubmit={(event) => submitComment(event, activeAnnouncement.id)} className="flex items-start gap-2.5">
                 <Avatar name={currentUser?.displayName || currentUser?.email || 'You'} size="sm" className="mt-1" />
                 <div className="min-w-0 flex-1">
@@ -699,6 +705,7 @@ export default function AnnouncementsPage() {
                   </div>
                 </div>
               </form>
+              )}
 
               <div className="mt-2 space-y-4">
                 {commentLoading[activeAnnouncement.id] && activeComments.length === 0 ? (
@@ -745,10 +752,14 @@ export default function AnnouncementsPage() {
                               )}
                             </div>
                             {!reply.isDeleted && <div className="mt-1 flex flex-wrap items-center gap-3 pl-2">
+                              {activeAnnouncement.commentsDisabled ? (
+                                <button type="button" onClick={() => handleCommentHeart(activeAnnouncement.id, reply)} disabled={Boolean(commentHeartPending[reply.id])} aria-pressed={Boolean(reply.hasHearted)} aria-label={reply.hasHearted ? 'Unlike comment' : 'Like comment'} className={`inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold hover:bg-rose-500/10 disabled:opacity-50 ${reply.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}><HeartIcon filled={reply.hasHearted} />{Number(reply.heartCount ?? 0) > 0 ? reply.heartCount : 'Like'}</button>
+                              ) : (<>
                               <button type="button" onClick={() => setReplyOpen((current) => ({ ...current, [reply.id]: !current[reply.id] }))} aria-expanded={isNestedReplyOpen} className="text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-primary)]">Reply</button>
                               <button type="button" onClick={() => handleCommentHeart(activeAnnouncement.id, reply)} disabled={Boolean(commentHeartPending[reply.id])} aria-pressed={Boolean(reply.hasHearted)} className={`inline-flex min-h-7 items-center gap-1 rounded-full px-2 text-xs font-semibold hover:bg-rose-500/10 disabled:opacity-50 ${reply.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}><HeartIcon filled={reply.hasHearted} />{Number(reply.heartCount ?? 0) > 0 ? reply.heartCount : 'Like'}</button>
+                              </>)}
                             </div>}
-                            {!reply.isDeleted && isNestedReplyOpen && (
+                            {!activeAnnouncement.commentsDisabled && !reply.isDeleted && isNestedReplyOpen && (
                               <form onSubmit={(event) => submitComment(event, activeAnnouncement.id, reply.id)} className="mt-2 flex items-start gap-2">
                                 <Avatar name={currentUser?.displayName || 'You'} size="xs" className="mt-1" />
                                 <div className="min-w-0 flex-1">
@@ -799,13 +810,17 @@ export default function AnnouncementsPage() {
                         </div>
                         {!comment.isDeleted && (
                           <div className="mt-1 flex flex-wrap items-center gap-3 pl-2">
+                            {activeAnnouncement.commentsDisabled ? (
+                              <button type="button" onClick={() => handleCommentHeart(activeAnnouncement.id, comment)} disabled={Boolean(commentHeartPending[comment.id])} aria-pressed={Boolean(comment.hasHearted)} aria-label={comment.hasHearted ? 'Unlike comment' : 'Like comment'} className={`inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold transition-colors hover:bg-rose-500/10 disabled:opacity-50 ${comment.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}><HeartIcon filled={comment.hasHearted} />{Number(comment.heartCount ?? 0) > 0 ? comment.heartCount : 'Like'}</button>
+                            ) : (<>
                             <button type="button" onClick={() => setReplyOpen((current) => ({ ...current, [comment.id]: !current[comment.id] }))} aria-expanded={isReplyOpen} className="text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-primary)]">Reply</button>
                             <button type="button" onClick={() => handleCommentHeart(activeAnnouncement.id, comment)} disabled={Boolean(commentHeartPending[comment.id])} aria-pressed={Boolean(comment.hasHearted)} className={`inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold transition-colors hover:bg-rose-500/10 disabled:opacity-50 ${comment.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}><HeartIcon filled={comment.hasHearted} />{Number(comment.heartCount ?? 0) > 0 ? comment.heartCount : 'Like'}</button>
+                            </>)}
                             {comment.authorHasHearted && <span className="text-[0.625rem] font-semibold text-rose-500">Liked by the author</span>}
                           </div>
                         )}
 
-                        {!comment.isDeleted && isReplyOpen && (
+                        {!activeAnnouncement.commentsDisabled && !comment.isDeleted && isReplyOpen && (
                           <form onSubmit={(event) => submitComment(event, activeAnnouncement.id, comment.id)} className="mt-3 flex items-start gap-2">
                             <Avatar name={currentUser?.displayName || 'You'} size="xs" className="mt-1" />
                             <div className="min-w-0 flex-1">
