@@ -11,7 +11,7 @@ const Checkbox = forwardRef(function Checkbox(
   const errorId = error ? `${id}-error` : undefined;
 
   return (
-    <div className={cn("flex min-w-0 items-start gap-3", disabled && "opacity-[0.38]", className)}>
+    <div className={cn("flex min-w-0 items-center gap-3", disabled && "opacity-[0.38]", className)}>
       <label htmlFor={id} className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
       <input
         ref={ref}
@@ -33,7 +33,7 @@ const Checkbox = forwardRef(function Checkbox(
       />
       </label>
       {(label || description || error) && (
-        <div className="min-w-0 space-y-0.5">
+        <div className="min-w-0 flex-1 self-center space-y-0.5">
           {label && <label htmlFor={id} className="block cursor-pointer text-sm font-medium text-[var(--md-sys-color-on-surface)]">{label}</label>}
           {description && <p id={descriptionId} className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{description}</p>}
           {error && <p id={errorId} role="alert" className="text-xs text-[var(--md-sys-color-error)]">{error}</p>}
