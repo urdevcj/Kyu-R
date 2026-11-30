@@ -5,11 +5,13 @@ import { recoverActiveGames } from '../services/game.service.js';
 
 let ioInstance = null;
 
-export async function disconnectUserSockets(userId) {
+export async function disconnectUserSockets(userId, payload = {}) {
   if (!ioInstance) return;
   const sockets = await ioInstance.fetchSockets();
   for (const socket of sockets) {
-    if ((socket.data?.userId ?? socket.userId) === userId) socket.disconnect(true);
+    if ((socket.data?.userId ?? socket.userId) !== userId) continue;
+    socket.emit('account:terminated', payload);
+    socket.disconnect(true);
   }
 }
 
