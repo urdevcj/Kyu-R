@@ -1,8 +1,10 @@
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import AdminNavigation from "../components/layout/AdminLayout";
 import { useAuthStore } from "../store";
 import { ROUTES } from "../utils/constants";
+import { canAccessAdminRoute } from "../utils/adminAccess";
 import Avatar from "../components/ui/Avatar";
 
 const ADMIN_CONTEXT = [
@@ -24,9 +26,45 @@ export default function AdminLayout({ children }) {
   const router = useRouter();
   const profile = useAuthStore((state) => state.profile);
   const role = useAuthStore((state) => state.highestRole);
+  const user = useAuthStore((state) => state.user);
+  const initialized = useAuthStore((state) => state.initialized);
+  const loading = useAuthStore((state) => state.loading);
+  const previousRouteRef = useRef(null);
+
+  useEffect(() => {
+    const rememberPreviousRoute = () => {
+      previousRouteRef.current = router.asPath;
+    };
+
+    router.events.on("routeChangeStart", rememberPreviousRoute);
+    return () => router.events.off("routeChangeStart", rememberPreviousRoute);
+  }, [router]);
+
+  useEffect(() => {
+    if (!router.isReady || !initialized || loading) return;
+
+    if (!user) {
+      router.replace(ROUTES.LOGIN);
+      return;
+    }
+
+    if (!canAccessAdminRoute(role, router.pathname)) {
+      const previousRoute = previousRouteRef.current;
+      const previousPathname = previousRoute?.split("?")[0];
+      const previousRouteIsAllowed =
+        previousPathname &&
+        (!previousPathname.startsWith("/admin") || canAccessAdminRoute(role, previousPathname));
+      const canReturnToPreviousRoute =
+        previousRoute &&
+        previousRoute !== router.asPath &&
+        previousRouteIsAllowed;
+
+      router.replace(canReturnToPreviousRoute ? previousRoute : ROUTES.DASHBOARD);
+    }
+  }, [router, initialized, loading, user, role]);
   const context = ADMIN_CONTEXT.find(([href]) => href === ROUTES.ADMIN ? router.pathname === href : router.pathname === href || router.pathname.startsWith(href + "/")) ?? ["", "Admin workspace", "Manage Kyu-R platform operations"];
   const displayName = profile?.displayName || "Administrator";
-  const initials = displayName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "A";
+  if (!router.isReady || !initialized || loading || !user || !canAccessAdminRoute(role, router.pathname)) return null;
 
   return (
     <div className="admin-workspace min-h-screen min-w-0 bg-[var(--md-sys-color-background)] text-[var(--md-sys-color-on-background)]">
