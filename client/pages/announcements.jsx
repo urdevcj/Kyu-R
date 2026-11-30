@@ -618,7 +618,6 @@ export default function AnnouncementsPage() {
                   </div>
                 ) : activeComments.filter((comment) => !comment.parentCommentId).map((comment) => {
                   const author = comment.author?.displayName || comment.author?.username || 'Kyu-R user';
-                  const replies = activeComments.filter((reply) => reply.parentCommentId === comment.id);
                   const isReplyOpen = Boolean(replyOpen[comment.id]);
                   const renderReplies = (rootId) => {
                     const collectReplies = (parentId, parentComment) => activeComments
@@ -684,6 +683,7 @@ export default function AnnouncementsPage() {
                       </details>
                     );
                   };
+                  const threadReplies = renderReplies(comment.id);
                   return (
                     <article key={comment.id} className="kyu-comment-item-enter flex items-start gap-2.5">
                       {!comment.isDeleted && <Avatar name={author} userId={comment.userId} gravatarUrl={comment.author?.gravatarUrl} googlePhotoUrl={comment.author?.googlePhotoUrl} size="sm" className="mt-1" />}
@@ -723,9 +723,9 @@ export default function AnnouncementsPage() {
                           </form>
                         )}
 
-                        {renderReplies(comment.id).length > 0 && (
+                        {threadReplies.length > 0 && (
                           <div className="mt-3 ml-3 min-w-0 space-y-3 border-l-2 border-[var(--md-sys-color-outline-variant)] pl-3 sm:ml-4 sm:pl-4">
-                            {renderReplies(comment.id)}
+                            {threadReplies}
                           </div>
                         )}
                       </div>
