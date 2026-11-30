@@ -245,7 +245,7 @@ export default function AnnouncementsPage() {
     if (deletePending || (comment.userId !== currentUser?.uid && highestRole !== 'Developer')) return;
     setDeletePending(comment.id);
     try {
-      const deletion = await deleteAnnouncementComment(announcementId, comment.id);
+      await deleteAnnouncementComment(announcementId, comment.id);
       setCommentsByAnnouncement((current) => ({
         ...current,
         [announcementId]: (current[announcementId] ?? [])
