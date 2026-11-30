@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import PageHeader from '../components/layout/PageHeader';
 import Badge from '../components/ui/Badge';
 import Avatar from '../components/ui/Avatar';
+import Selection from '../components/ui/Selection';
 import { AnnouncementRichText } from '../components/announcements/AnnouncementRichText';
 import {
   addAnnouncementComment,
@@ -115,6 +116,14 @@ export default function AnnouncementsPage() {
   const [expandedComments, setExpandedComments] = useState(null);
   const [commentsByAnnouncement, setCommentsByAnnouncement] = useState({});
   const [loadedComments, setLoadedComments] = useState({});
+  const [commentPages, setCommentPages] = useState({});
+  const [reportTarget, setReportTarget] = useState(null);
+  const [reportReason, setReportReason] = useState('');
+  const [reportDetails, setReportDetails] = useState('');
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [deletePending, setDeletePending] = useState(null);
+  const dialogRef = useRef(null);
+  const { user: currentUser, highestRole } = useAuthStore();
   const [commentDrafts, setCommentDrafts] = useState({});
   const [replyDrafts, setReplyDrafts] = useState({});
   const [replyOpen, setReplyOpen] = useState({});
@@ -195,14 +204,9 @@ export default function AnnouncementsPage() {
     commentLoadLocks.current.add(announcementId);
     setCommentLoading((current) => ({ ...current, [announcementId]: true }));
     try {
-      const comments = await getAnnouncementComments(announcementId);
-      setCommentsByAnnouncement((current) => ({
-        ...current,
-        [announcementId]: [
-          ...comments,
-          ...(current[announcementId] ?? []).filter((item) => !comments.some((loaded) => loaded.id === item.id)),
-        ],
-      }));
+      const page = await getAnnouncementComments(announcementId);
+      setCommentsByAnnouncement((current) => ({ ...current, [announcementId]: page.comments }));
+      setCommentPages((current) => ({ ...current, [announcementId]: { hasMore: page.hasMore, nextCursor: page.nextCursor } }));
       setLoadedComments((current) => ({ ...current, [announcementId]: true }));
     } catch (requestError) {
       toast.error(requestError?.message || 'Could not load comments.');
@@ -211,6 +215,109 @@ export default function AnnouncementsPage() {
       setCommentLoading((current) => ({ ...current, [announcementId]: false }));
     }
   };
+
+  const loadMoreComments = async (announcementId) => {
+    const pageState = commentPages[announcementId];
+    if (!pageState?.hasMore || commentLoadLocks.current.has(announcementId)) return;
+    commentLoadLocks.current.add(announcementId);
+    setCommentLoading((current) => ({ ...current, [announcementId]: true }));
+    try {
+      const page = await getAnnouncementComments(announcementId, pageState.nextCursor);
+      setCommentsByAnnouncement((current) => {
+        const existing = current[announcementId] ?? [];
+        const incoming = page.comments.filter((item) => !existing.some((loaded) => loaded.id === item.id));
+        return { ...current, [announcementId]: [...incoming, ...existing] };
+      });
+      setCommentPages((current) => ({ ...current, [announcementId]: { hasMore: page.hasMore, nextCursor: page.nextCursor } }));
+    } catch (requestError) {
+      toast.error(requestError?.message || 'Could not load more comments.');
+    } finally {
+      commentLoadLocks.current.delete(announcementId);
+      setCommentLoading((current) => ({ ...current, [announcementId]: false }));
+    }
+  };
+
+  const removeComment = async (announcementId, comment) => {
+    if (deletePending || (comment.userId !== currentUser?.uid && highestRole !== 'Developer')) return;
+    setDeletePending(comment.id);
+    try {
+      await deleteAnnouncementComment(announcementId, comment.id);
+      const removedIds = new Set([comment.id]);
+      if (!comment.parentCommentId) {
+        (commentsByAnnouncement[announcementId] ?? []).forEach((item) => {
+          if (item.parentCommentId === comment.id) removedIds.add(item.id);
+        });
+      }
+      setCommentsByAnnouncement((current) => ({
+        ...current,
+        [announcementId]: (current[announcementId] ?? []).filter((item) => !removedIds.has(item.id)),
+      }));
+      setAnnouncements((current) => current.map((item) => item.id === announcementId ? {
+        ...item,
+        commentCount: Math.max(0, Number(item.commentCount ?? 0) - removedIds.size),
+      } : item));
+      toast.success('Comment deleted.');
+    } catch (requestError) {
+      toast.error(requestError?.message || 'Could not delete this comment.');
+    } finally {
+      setDeletePending(null);
+    }
+  };
+
+  const submitCommentReport = async () => {
+    if (!reportTarget || !reportReason || reportSubmitting) return;
+    setReportSubmitting(true);
+    try {
+      await reportAnnouncementComment({
+        announcementId: reportTarget.announcementId,
+        commentId: reportTarget.comment.id,
+        reason: reportReason,
+        details: reportDetails,
+      });
+      setReportTarget(null);
+      setReportReason('');
+      setReportDetails('');
+      toast.success('Report submitted for review.');
+    } catch (requestError) {
+      toast.error(requestError?.message || 'Could not submit this report.');
+    } finally {
+      setReportSubmitting(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!expandedComments) return undefined;
+    const dialog = dialogRef.current;
+    const focusable = () => [...(dialog?.querySelectorAll('button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [tabindex="0"]') ?? [])]
+      .filter((element) => element.offsetParent !== null);
+    const previousFocus = document.activeElement;
+    const frame = window.requestAnimationFrame(() => dialog?.querySelector('[data-dialog-close]')?.focus());
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        if (reportTarget) setReportTarget(null);
+        else setExpandedComments(null);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', onKeyDown);
+      previousFocus?.focus?.();
+    };
+  }, [expandedComments, reportTarget]);
 
   const submitComment = async (event, announcementId, parentCommentId = null) => {
     event.preventDefault();
