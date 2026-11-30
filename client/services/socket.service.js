@@ -4,11 +4,13 @@ import { signOut } from "firebase/auth";
 import { useAuthStore } from "../store";
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
+const CONNECT_TIMEOUT = 15000;
 
 let socket = null;
 let socketUserId = null;
 let connectionPromise = null;
 let connectionGeneration = 0;
+const eventHandlers = new Map();
 
 async function getCredentials() {
   await auth.authStateReady();
@@ -20,67 +22,107 @@ async function getCredentials() {
   };
 }
 
+function waitForConnection(activeSocket) {
+  if (activeSocket.connected) return Promise.resolve(activeSocket);
+
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const cleanup = () => {
+      clearTimeout(timeout);
+      activeSocket.off("connect", handleConnect);
+      activeSocket.off("connect_error", handleConnectError);
+    };
+    const finish = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      callback(value);
+    };
+    const handleConnect = () => finish(resolve, activeSocket);
+    const handleConnectError = (error) => {
+      if (error?.message === "Invalid or expired token.") {
+        finish(reject, error);
+      }
+    };
+    const timeout = setTimeout(() => {
+      finish(reject, new Error("Socket connection timed out. Please try again."));
+    }, CONNECT_TIMEOUT);
+
+    activeSocket.once("connect", handleConnect);
+    activeSocket.on("connect_error", handleConnectError);
+    if (activeSocket.connected) handleConnect();
+  });
+}
+
+function attachRegisteredHandlers(activeSocket) {
+  for (const [event, handlers] of eventHandlers) {
+    for (const handler of handlers) activeSocket.on(event, handler);
+  }
+}
+
 export async function connectSocket() {
   if (!SOCKET_URL) throw new Error("Missing NEXT_PUBLIC_SOCKET_URL environment variable.");
-  const credentials = await getCredentials();
-
-  if (socket && socketUserId === credentials.userId) {
-    return socket;
-  }
-
-  if (socket) {
-    socket.disconnect();
-    socket = null;
-    socketUserId = null;
-    connectionGeneration += 1;
-    connectionPromise = null;
-  }
-
   if (connectionPromise) return connectionPromise;
 
   const generation = connectionGeneration;
   const attempt = (async () => {
-    if (generation !== connectionGeneration) return null;
-    const activeSocket = io(SOCKET_URL, {
-      auth: { token: credentials.token },
-      transports: ["websocket"],
-      reconnection: true,
-      reconnectionAttempts: 5,
-      reconnectionDelay: 1000,
-      reconnectionDelayMax: 5000,
-    });
+    const credentials = await getCredentials();
+    if (generation !== connectionGeneration) {
+      throw new Error("Socket connection was cancelled.");
+    }
 
-    socket = activeSocket;
-    socketUserId = credentials.userId;
+    if (socket && socketUserId !== credentials.userId) {
+      socket.disconnect();
+      socket = null;
+      socketUserId = null;
+    }
 
-    activeSocket.on("account:terminated", async (payload = {}) => {
-      try { await signOut(auth); } catch {}
-      useAuthStore.getState().clear();
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("kyu-r:account-terminated", {
-          detail: { message: payload.message ?? "Your account is no longer available. Please sign in again." },
-        }));
-      }
-      disconnectSocket();
-    });
+    if (!socket) {
+      const activeSocket = io(SOCKET_URL, {
+        auth: { token: credentials.token },
+        transports: ["websocket"],
+        reconnection: true,
+        reconnectionAttempts: 5,
+        reconnectionDelay: 1000,
+        reconnectionDelayMax: 5000,
+      });
 
-    activeSocket.on("connect_error", async (err) => {
-      if (err.message !== "Invalid or expired token." || socket !== activeSocket) return;
-      try {
-        const freshCredentials = await getCredentials();
-        if (
-          socket !== activeSocket ||
-          generation !== connectionGeneration ||
-          freshCredentials.userId !== socketUserId
-        ) return;
-        activeSocket.auth = { token: freshCredentials.token };
-        activeSocket.connect();
-      } catch {
-        if (socket === activeSocket) activeSocket.disconnect();
-      }
-    });
+      socket = activeSocket;
+      socketUserId = credentials.userId;
+      attachRegisteredHandlers(activeSocket);
 
-    return activeSocket;
+      activeSocket.on("account:terminated", async (payload = {}) => {
+        try { await signOut(auth); } catch {}
+        useAuthStore.getState().clear();
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("kyu-r:account-terminated", {
+            detail: { message: payload.message ?? "Your account is no longer available. Please sign in again." },
+          }));
+        }
+        disconnectSocket();
+      });
+
+      activeSocket.on("connect_error", async (error) => {
+        if (error.message !== "Invalid or expired token." || socket !== activeSocket) return;
+        try {
+          const freshCredentials = await getCredentials();
+          if (
+            socket !== activeSocket ||
+            generation !== connectionGeneration ||
+            freshCredentials.userId !== socketUserId
+          ) return;
+          activeSocket.auth = { token: freshCredentials.token };
+          activeSocket.connect();
+        } catch {
+          if (socket === activeSocket) activeSocket.disconnect();
+        }
+      });
+    }
+
+    if (generation !== connectionGeneration || socketUserId !== credentials.userId) {
+      throw new Error("Socket connection was cancelled.");
+    }
+    return waitForConnection(socket);
   })();
 
   connectionPromise = attempt;
@@ -110,7 +152,7 @@ export function isConnected() {
 
 export function emit(event, data) {
   if (!socket?.connected) {
-    console.warn("Socket not connected. Dropped event: " + event);
+    console.warn("Socket not connected. Event not sent: " + event);
     return false;
   }
   socket.emit(event, data);
@@ -118,16 +160,22 @@ export function emit(event, data) {
 }
 
 export function on(event, handler) {
-  if (!socket) return;
-  socket.on(event, handler);
+  if (!eventHandlers.has(event)) eventHandlers.set(event, new Set());
+  eventHandlers.get(event).add(handler);
+  socket?.on(event, handler);
 }
 
 export function off(event, handler) {
-  if (!socket) return;
-  socket.off(event, handler);
+  eventHandlers.get(event)?.delete(handler);
+  if (eventHandlers.get(event)?.size === 0) eventHandlers.delete(event);
+  socket?.off(event, handler);
 }
 
 export function once(event, handler) {
-  if (!socket) return;
-  socket.once(event, handler);
+  const wrapped = (...args) => {
+    off(event, wrapped);
+    handler(...args);
+  };
+  on(event, wrapped);
+  return () => off(event, wrapped);
 }
