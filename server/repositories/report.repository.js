@@ -20,6 +20,8 @@ export async function findReportsByStatus(status) {
       target_type,
       quiz_id,
       question_id,
+      announcement_id,
+      comment_id,
       reason,
       status,
       created_at,
@@ -81,13 +83,17 @@ export async function findReportById(reportId) {
       target_type,
       quiz_id,
       question_id,
+      announcement_id,
+      comment_id,
       reason,
       status,
       reviewed_by,
       reviewed_at,
       created_at,
       reporter:users!reports_reporter_id_fkey ( id, email, username, display_name, avatar_url ),
-      quiz:quizzes!reports_quiz_id_fkey ( id, title )
+      quiz:quizzes!reports_quiz_id_fkey ( id, title ),
+      announcement:announcements!reports_announcement_id_fkey ( id, title ),
+      comment:announcement_comments!reports_comment_id_fkey ( id, body, user_id )
     `)
     .eq('id', reportId)
     .maybeSingle();
