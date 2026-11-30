@@ -165,7 +165,7 @@ export default function QuizSelectionPanel({ selectedQuizIds = [], onToggle, err
 
       {error && <p className="text-sm text-[var(--md-sys-color-error)]">{error}</p>}
 
-      <div className="h-80 overflow-y-auto overscroll-contain rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-2" aria-busy={loading}>
+      <div className="kyu-scroll-container h-80 overflow-y-auto overscroll-contain rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-2" aria-busy={loading}>
         {loading ? (
           <div className="flex h-full items-center justify-center">
             <Spinner size="sm" color="neutral" label="Loading community quizzes..." />
