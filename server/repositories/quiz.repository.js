@@ -1,5 +1,28 @@
 import supabase from '../config/supabase.js';
 
+async function attachQuestionCounts(quizzes) {
+  if (!Array.isArray(quizzes) || quizzes.length === 0) return quizzes;
+
+  const quizIds = quizzes.map((quiz) => quiz.id).filter(Boolean);
+  if (!quizIds.length) return quizzes;
+
+  const { data: questions, error } = await supabase
+    .from('questions')
+    .select('quiz_id')
+    .in('quiz_id', quizIds);
+  if (error) throw error;
+
+  const countsByQuiz = new Map();
+  for (const question of questions ?? []) {
+    countsByQuiz.set(question.quiz_id, (countsByQuiz.get(question.quiz_id) ?? 0) + 1);
+  }
+
+  return quizzes.map((quiz) => ({
+    ...quiz,
+    question_count: countsByQuiz.get(quiz.id) ?? 0,
+  }));
+}
+
 async function attachLanguageTags(quizzes) {
   if (!Array.isArray(quizzes) || quizzes.length === 0) return quizzes;
   const quizIds = quizzes.map((quiz) => quiz.id).filter(Boolean);
@@ -37,7 +60,7 @@ export async function findQuizById(quizId) {
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  return (await attachLanguageTags([data]))[0];
+  return (await attachQuestionCounts(await attachLanguageTags([data])))[0];
 }
 
 export async function findPublishedQuizzes({ subjectId, difficulty, languageIds = [], languageId, search, limit = 20, offset = 0 }) {
@@ -65,7 +88,7 @@ export async function findPublishedQuizzes({ subjectId, difficulty, languageIds 
 
   const { data, error, count } = await query;
   if (error) throw error;
-  return { quizzes: await attachLanguageTags(data ?? []), total: count ?? 0 };
+  return { quizzes: await attachQuestionCounts(await attachLanguageTags(data ?? [])), total: count ?? 0 };
 }
 
 export async function findQuizzesByOwner(ownerId) {
@@ -75,7 +98,7 @@ export async function findQuizzesByOwner(ownerId) {
     .eq('owner_id', ownerId)
     .order('updated_at', { ascending: false });
   if (error) throw error;
-  return attachLanguageTags(data ?? []);
+  return attachQuestionCounts(await attachLanguageTags(data ?? []));
 }
 
 export async function countOwnedQuizzes(ownerId) {
