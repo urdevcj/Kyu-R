@@ -30,6 +30,7 @@ export default function TopBar({
   isDesktopNav = false,
   isSidebarCollapsed = true,
   menuButtonRef,
+  unreadCount = 0,
 }) {
   const router = useRouter();
   const pathname = router.pathname;
@@ -73,7 +74,10 @@ export default function TopBar({
             label="Notifications"
             active={pathname === ROUTES.NOTIFICATIONS}
           >
-            <BellIcon />
+            <span className="relative inline-flex">
+              <BellIcon />
+              {unreadCount > 0 && <span className="absolute -right-2 -top-2 inline-flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full border-2 border-[var(--color-bg)] bg-[var(--md-sys-color-error)] px-1 text-[0.625rem] font-bold leading-none text-[var(--md-sys-color-on-error)] tabular-nums" aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+            </span>
           </TopBarLink>
           {!isProfileSection && (
             <TopBarLink className="hidden sm:flex" href={ROUTES.PROFILE} label="My profile" active={false}>
@@ -90,8 +94,8 @@ function TopBarLink({ href, label, active, children, className }) {
   return (
     <Link
       href={href}
-      aria-label={label}
-      title={label}
+      aria-label={label === "Notifications" && unreadCount > 0 ? `${label}, ${unreadCount} unread` : label}
+      title={label === "Notifications" && unreadCount > 0 ? `${label} (${unreadCount > 99 ? "99+" : unreadCount} unread)` : label}
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]",
