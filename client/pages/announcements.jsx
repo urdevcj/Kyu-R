@@ -482,6 +482,9 @@ export default function AnnouncementsPage() {
   };
 
   const activeAnnouncement = announcements.find((item) => item.id === (isDiscussionPage ? discussionRouteId : expandedComments)) ?? null;
+  const visibleAnnouncements = hasAnnouncementDeepLink
+    ? announcements.filter((item) => String(item.id) === discussionRouteId)
+    : announcements;
   const activeComments = activeAnnouncement ? (commentsByAnnouncement[activeAnnouncement.id] ?? []) : [];
   const reportReasons = [
     { value: 'Spam or misleading', label: 'Spam or misleading', description: 'Unwanted or deceptive content' },
@@ -539,7 +542,7 @@ export default function AnnouncementsPage() {
           <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">{error}</p>
           <button onClick={loadAnnouncements} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-medium text-[var(--md-sys-color-on-primary)] transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">Try again</button>
         </div>
-      ) : announcements.length === 0 ? (
+      ) : visibleAnnouncements.length === 0 ? (
         <div className="rounded-[var(--md-sys-shape-corner-extra-large)] border border-dashed border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-6 py-12 text-center sm:py-16">
           <div className="mx-auto flex aspect-square w-[clamp(3rem,8vw,3.5rem)] items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><AnnouncementIcon /></div>
           <h2 className="mt-4 font-display text-lg font-semibold text-[var(--md-sys-color-on-surface)]">You're all caught up</h2>
@@ -547,7 +550,7 @@ export default function AnnouncementsPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {announcements.map((announcement, index) => {
+          {visibleAnnouncements.map((announcement, index) => {
             const isCommentsOpen = expandedComments === announcement.id;
             const audience = announcement.audience === 'all' ? 'Everyone' : announcement.audience === 'teachers' ? 'Teachers' : 'Students';
 
