@@ -116,11 +116,6 @@ BEGIN
 
   DELETE FROM public.quiz_collaborators WHERE user_id = p_user_id;
 
-  UPDATE public.quiz_collaborators
-  SET invited_by = user_id
-  WHERE invited_by = p_user_id
-    AND user_id <> p_user_id;
-
   DELETE FROM public.testing_allowlist WHERE user_id = p_user_id;
   DELETE FROM public.announcement_hearts WHERE user_id = p_user_id;
   DELETE FROM public.performance_record_events WHERE user_id = p_user_id;
