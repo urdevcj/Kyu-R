@@ -68,23 +68,23 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto w-full max-w-[96rem] space-y-8 pb-6 sm:space-y-10">
-      <section className="relative isolate overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)]">
+      <section aria-labelledby="dashboard-hero-title" className="relative isolate overflow-clip rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)]">
         <div className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full bg-[var(--md-sys-color-primary)]/[0.09] blur-3xl sm:-right-8 sm:h-96 sm:w-96" />
         <div className="pointer-events-none absolute bottom-[-7rem] right-[22%] -z-10 h-56 w-56 rounded-full bg-[var(--md-sys-color-tertiary)]/[0.08] blur-3xl" />
-        <div className="grid gap-8 px-5 py-7 sm:px-8 sm:py-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:px-10 lg:py-11">
-          <div className="max-w-3xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]/80 px-3 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+        <div className="grid min-w-0 grid-cols-1 items-center gap-6 px-5 py-6 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10 lg:px-12 lg:py-9">
+          <div className="min-w-0 max-w-3xl">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]/80 px-3 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
               <span className="h-2 w-2 rounded-full bg-[var(--md-sys-color-primary)]" />
               Your learning space
             </div>
             <p className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">Welcome back, {displayName}</p>
-            <h1 className="mt-2 max-w-2xl font-display text-3xl font-semibold leading-[1.12] tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-4xl lg:text-5xl">
+            <h1 id="dashboard-hero-title" className="mt-2 max-w-2xl break-words font-display text-3xl font-semibold leading-[1.08] tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-4xl lg:text-[clamp(3rem,4.4vw,4rem)]">
               Make today a little more <span className="text-[var(--md-sys-color-primary)]">curious.</span>
             </h1>
-            <p className="mt-4 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base sm:leading-7">
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base sm:leading-7">
               Learn something new, challenge your knowledge, or bring people together for a game.
             </p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <button
                 type="button"
                 onClick={() => openModal("quickJoin")}
@@ -102,8 +102,8 @@ export default function DashboardPage() {
               </Link>
             </div>
           </div>
-          <div className="hidden min-w-44 flex-col items-center justify-center self-stretch lg:flex" aria-hidden="true">
-            <div className="relative flex aspect-square w-[clamp(10rem,18vw,15rem)] items-center justify-center rounded-[2.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]/75 shadow-[var(--md-sys-elevation-level1)]">
+          <div className="hidden min-w-0 flex-col items-center justify-center lg:flex" aria-hidden="true">
+            <div className="relative flex aspect-square w-[clamp(9rem,16vw,13rem)] items-center justify-center rounded-[2.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]/75 shadow-[var(--md-sys-elevation-level1)]">
               <div className="absolute inset-[12%] rounded-[2rem] border border-[var(--md-sys-color-primary)]/20" />
               <div className="flex h-[42%] w-[42%] items-center justify-center rounded-[1.5rem] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
                 <Icon className="h-12 w-12"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z" /><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" /></Icon>
