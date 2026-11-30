@@ -27,6 +27,8 @@ export default function LeaderboardRow({
   const {
     displayName,
     avatarUrl,
+    gravatarUrl,
+    googlePhotoUrl,
     score,
     isConnected = true,
   } = player;
@@ -63,6 +65,8 @@ export default function LeaderboardRow({
       {/* Avatar */}
       <Avatar
         src={avatarUrl}
+        gravatarUrl={gravatarUrl}
+        googlePhotoUrl={googlePhotoUrl}
         name={displayName ?? "Unknown"}
         size="xs"
       />
