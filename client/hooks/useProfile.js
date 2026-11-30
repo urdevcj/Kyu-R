@@ -18,6 +18,7 @@ export function useProfile() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [savedLoading, setSavedLoading] = useState(false);
   const [savedError, setSavedError] = useState(false);
+  const [savedLoaded, setSavedLoaded] = useState(false);
   const loading = profileLoading || historyLoading || savedLoading;
   const { toast } = useUiStore();
   const { user, setProfile: setAuthProfile } = useAuthStore();
@@ -74,6 +75,7 @@ export function useProfile() {
       console.error("Could not load saved quizzes:", error);
       return false;
     } finally {
+      setSavedLoaded(true);
       setSavedLoading(false);
     }
   }, []);
@@ -110,6 +112,7 @@ export function useProfile() {
     savedQuizzes,
     savedLoading,
     savedError,
+    savedLoaded,
     loading,
     user,
     fetchProfile,
