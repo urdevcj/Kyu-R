@@ -31,6 +31,7 @@ export default function AppShell({ children }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated());
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
   const isNotificationsRoute = router.pathname === "/notifications";
+  const hasAnnouncementDeepLink = router.pathname === "/announcements" && Boolean(router.query.announcementId);
   const isGameRoute = router.pathname === "/room/[roomId]/game";
   const isSidebarCollapsed = false;
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -269,7 +270,7 @@ export default function AppShell({ children }) {
             : "md:ml-[var(--sidebar-width)] md:w-[calc(100%-var(--sidebar-width))]")
         )}
       >
-        {!isNotificationsRoute && <TopBar
+        {!isNotificationsRoute && !hasAnnouncementDeepLink && <TopBar
           unreadCount={unreadNotificationCount}
           menuButtonRef={menuButtonRef}
           onToggleSidebar={toggleSidebar}
