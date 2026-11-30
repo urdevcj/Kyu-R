@@ -247,10 +247,12 @@ export default function AnnouncementsPage() {
     try {
       const deletion = await deleteAnnouncementComment(announcementId, comment.id);
       const removedIds = new Set([comment.id]);
-      if (!comment.parentCommentId) {
-        (commentsByAnnouncement[announcementId] ?? []).forEach((item) => {
-          if (item.parentCommentId === comment.id) removedIds.add(item.id);
-        });
+      let frontier = [comment.id];
+      const allComments = commentsByAnnouncement[announcementId] ?? [];
+      while (frontier.length) {
+        const children = allComments.filter((item) => frontier.includes(item.parentCommentId) && !removedIds.has(item.id));
+        children.forEach((item) => removedIds.add(item.id));
+        frontier = children.map((item) => item.id);
       }
       setCommentsByAnnouncement((current) => ({
         ...current,
@@ -627,7 +629,7 @@ export default function AnnouncementsPage() {
                     .filter((item) => item.parentCommentId === parentId)
                     .map((reply) => {
                       const replyAuthor = reply.author?.displayName || reply.author?.username || 'Kyu-R user';
-                      const replyOpen = Boolean(replyOpen[reply.id]);
+                      const isNestedReplyOpen = Boolean(replyOpen[reply.id]);
                       return (
                         <div key={reply.id} className="relative flex items-start gap-2.5">
                           <span aria-hidden="true" className="absolute -left-4 top-4 h-px w-3 bg-[var(--md-sys-color-outline-variant)]" />
@@ -641,10 +643,10 @@ export default function AnnouncementsPage() {
                               <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-5">{reply.body}</p>
                             </div>
                             <div className="mt-1 flex flex-wrap items-center gap-3 pl-2">
-                              <button type="button" onClick={() => setReplyOpen((current) => ({ ...current, [reply.id]: !current[reply.id] }))} aria-expanded={replyOpen} className="text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-primary)]">Reply</button>
+                              <button type="button" onClick={() => setReplyOpen((current) => ({ ...current, [reply.id]: !current[reply.id] }))} aria-expanded={isNestedReplyOpen} className="text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-primary)]">Reply</button>
                               <button type="button" onClick={() => handleCommentHeart(activeAnnouncement.id, reply)} disabled={Boolean(commentHeartPending[reply.id])} aria-pressed={Boolean(reply.hasHearted)} className={`inline-flex min-h-7 items-center gap-1 rounded-full px-2 text-xs font-semibold hover:bg-rose-500/10 disabled:opacity-50 ${reply.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}><HeartIcon filled={reply.hasHearted} />{Number(reply.heartCount ?? 0) > 0 ? reply.heartCount : 'Like'}</button>
                             </div>
-                            {replyOpen && (
+                            {isNestedReplyOpen && (
                               <form onSubmit={(event) => submitComment(event, activeAnnouncement.id, reply.id)} className="mt-2 flex items-start gap-2">
                                 <Avatar name={currentUser?.displayName || 'You'} size="xs" className="mt-1" />
                                 <div className="min-w-0 flex-1">
