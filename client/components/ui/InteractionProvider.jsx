@@ -44,7 +44,7 @@ export function InteractionProvider({ children }) {
 
     const onContextMenu = (event) => {
       const data = readTarget(event.target);
-      if (!data) return;
+      if (!data || data.element.dataset.disableContextMenu === "false") return;
       event.preventDefault();
       openMenu(event.target, event.clientX, event.clientY);
     };
