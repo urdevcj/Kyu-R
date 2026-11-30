@@ -558,15 +558,13 @@ export default function AnnouncementsPage() {
         </div>
       )}
       {activeAnnouncement && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-2 backdrop-blur-[2px] sm:p-6" onMouseDown={(event) => {
-          if (event.target === event.currentTarget && !reportTarget) setExpandedComments(null);
-        }}>
+        <div className="fixed inset-0 z-[1000] flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]">
           <section
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="announcement-comments-title"
-            className="kyu-comments-dialog-enter relative flex max-h-[min(92dvh,56rem)] w-full max-w-3xl flex-col overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)]"
+            className="kyu-comments-dialog-enter relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[var(--md-sys-color-surface)]"
           >
             <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-3 sm:px-6">
               <div className="min-w-0">
