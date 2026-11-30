@@ -10,6 +10,7 @@ const PAGE_CONTEXT = [
   { matches: (path) => path === ROUTES.CREATE, title: "Create", description: "Build and manage your quizzes" },
   { matches: (path) => path.startsWith("/create/"), title: "Edit Quiz", description: "Make changes to your quiz" },
   { matches: (path) => path === ROUTES.PERFORMANCE, title: "Performance", description: "Track your learning progress" },
+  { matches: (path) => path === ROUTES.LEADERBOARD, title: "Global Leaderboard", description: "See how you rank across Kyu-R" },
   { matches: (path) => path === ROUTES.ANNOUNCEMENTS, title: "Announcements", description: "The latest updates from Kyu-R" },
   { matches: (path) => path === ROUTES.PROFILE_SETTINGS, title: "Settings", description: "Manage your account and preferences" },
   { matches: (path) => path === ROUTES.PROFILE_HISTORY, title: "Quiz History", description: "Review your previous sessions" },

@@ -1,5 +1,10 @@
 import api from './api';
 
+export async function getGlobalLeaderboard(params = {}) {
+  const query = new URLSearchParams(params).toString();
+  return api.get(`/performance/leaderboard${query ? `?${query}` : ''}`);
+}
+
 export async function getMyPerformance() {
   return api.get('/performance/me');
 }

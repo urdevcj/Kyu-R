@@ -1,5 +1,16 @@
 import supabase from '../config/supabase.js';
 
+export async function findGlobalLeaderboard(userId, limit = 25, offset = 0) {
+  const { data, error } = await supabase.rpc('get_global_leaderboard', {
+    p_user_id: userId,
+    p_limit: limit,
+    p_offset: offset,
+  });
+
+  if (error) throw error;
+  return data ?? [];
+}
+
 export async function findPerformanceByUserId(userId) {
   const { data, error } = await supabase
     .from('performance_records')
