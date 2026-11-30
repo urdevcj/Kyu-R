@@ -22,6 +22,13 @@ export const updateRoomCapsSchema = z.object({
   { message: 'At least one cap value must be provided.' }
 );
 
+export const updateRoomQuestionMinimumSchema = z.object({
+  minimum: z.number()
+    .int('Minimum questions must be a whole number.')
+    .min(1, 'Minimum questions must be at least 1.')
+    .max(32767, 'Minimum questions cannot exceed 32,767.'),
+}).strict();
+
 export const updateScheduledAccessSchema = z.object({
   enabled:   z.boolean(),
   scope:     z.enum(['multiplayer', 'platform_wide']).nullable(),
