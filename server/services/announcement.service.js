@@ -9,6 +9,7 @@ const normalizeAnnouncement = (row) => ({
   audience: row.audience,
   status: row.status,
   isPinned: Boolean(row.is_pinned),
+  commentsDisabled: Boolean(row.comments_disabled),
   publishedAt: row.published_at,
   expiresAt: row.expires_at,
   createdBy: row.created_by,
@@ -71,6 +72,7 @@ export async function updateAnnouncement(id, payload, userId) {
       : existing.published_at;
   }
   if (payload.isPinned !== undefined) updates.is_pinned = payload.isPinned;
+  if (payload.commentsDisabled !== undefined) updates.comments_disabled = payload.commentsDisabled;
   if (payload.expiresAt !== undefined) updates.expires_at = payload.expiresAt;
   updates.updated_by = userId;
 
@@ -114,7 +116,8 @@ export async function getAnnouncementComments(announcementId, role, userId, { be
 }
 
 export async function addAnnouncementComment(announcementId, role, userId, body, parentCommentId = null) {
-  await assertPublishedForAudience(announcementId, role);
+  const announcement = await assertPublishedForAudience(announcementId, role);
+  if (announcement.comments_disabled) throw new AppError('Comments are disabled for this announcement.', 403);
   if (parentCommentId) {
     const parent = await announcementRepository.findCommentById(parentCommentId);
     if (!parent || parent.deleted_at || parent.announcement_id !== announcementId) {
@@ -173,6 +176,7 @@ async function assertPublishedForAudience(announcementId, role) {
       announcement.audience !== 'all' && announcement.audience !== audience) {
     throw new AppError('Announcement not found.', 404);
   }
+  return announcement;
 }
 
 function normalizeComment(row, user, reaction = {}, fallbacks) {
@@ -211,6 +215,7 @@ function toDatabasePayload(payload, createdBy, updatedBy) {
     audience: payload.audience,
     status,
     is_pinned: Boolean(payload.isPinned),
+    comments_disabled: Boolean(payload.commentsDisabled),
     published_at: status === 'published' ? new Date().toISOString() : null,
     expires_at: payload.expiresAt ?? null,
     created_by: createdBy,
