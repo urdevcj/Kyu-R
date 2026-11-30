@@ -44,7 +44,7 @@ export async function findResultsBySessionId(sessionId) {
       incorrect_count,
       finish_rank,
       finished_at,
-      users ( username, display_name, avatar_url )
+      users ( id, email, username, display_name, avatar_url )
     `)
     .eq('session_id', sessionId)
     .order('finish_rank', { ascending: true });
@@ -88,7 +88,7 @@ export async function findResultSummaryByRoomCode(roomCode, userId) {
         incorrect_count,
         finish_rank,
         finished_at,
-        users ( username, display_name, avatar_url )
+        users ( id, email, username, display_name, avatar_url )
       )
     `)
     .eq('room_code', roomCode)
