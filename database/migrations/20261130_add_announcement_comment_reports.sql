@@ -1,8 +1,6 @@
 -- Allow community members to report announcement comments and replies.
 -- Run after the announcement comments and reports migrations.
 
-ALTER TYPE public.report_target ADD VALUE IF NOT EXISTS 'comment';
-
 ALTER TABLE public.reports
   ADD COLUMN IF NOT EXISTS announcement_id UUID
     REFERENCES public.announcements(id) ON DELETE CASCADE,
