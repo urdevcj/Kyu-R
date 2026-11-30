@@ -12,6 +12,7 @@ const PAGE_CONTEXT = [
   { matches: (path) => path === ROUTES.PERFORMANCE, title: "Performance", description: "Track your learning progress" },
   { matches: (path) => path === ROUTES.LEADERBOARD, title: "Global Leaderboard", description: "See how you rank across Kyu-R" },
   { matches: (path) => path === ROUTES.ANNOUNCEMENTS, title: "Announcements", description: "The latest updates from Kyu-R" },
+  { matches: (path) => path === ROUTES.NOTIFICATIONS, title: "Notifications", description: "Announcements and replies that need your attention" },
   { matches: (path) => path === ROUTES.PROFILE_SETTINGS, title: "Settings", description: "Manage your account and preferences" },
   { matches: (path) => path === ROUTES.PROFILE_HISTORY, title: "Quiz History", description: "Review your previous sessions" },
   { matches: (path) => path === ROUTES.PROFILE, title: "My Profile", description: "Your profile and learning activity" },
@@ -68,9 +69,9 @@ export default function TopBar({
 
         <nav className="ml-auto flex shrink-0 items-center gap-1" aria-label="Quick actions">
           <TopBarLink
-            href={ROUTES.ANNOUNCEMENTS}
-            label="Announcements"
-            active={pathname === ROUTES.ANNOUNCEMENTS}
+            href={ROUTES.NOTIFICATIONS}
+            label="Notifications"
+            active={pathname === ROUTES.NOTIFICATIONS}
           >
             <BellIcon />
           </TopBarLink>
