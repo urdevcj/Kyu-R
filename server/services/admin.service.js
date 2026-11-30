@@ -2,6 +2,12 @@ import * as adminRepository from '../repositories/admin.repository.js';
 import * as roleRepository  from '../repositories/role.repository.js';
 import { Roles }            from '../utils/roles.js';
 import { AppError }         from '../middleware/errorHandler.js';
+import supabase from '../config/supabase.js';
+import firebaseApp from '../config/firebase.js';
+import { getAuth } from 'firebase-admin/auth';
+import { disconnectUserSockets } from '../socket/index.js';
+
+const firebaseAuth = getAuth(firebaseApp);
 
 export async function getSettings() {
   return adminRepository.findAllSettings();
@@ -59,6 +65,63 @@ export async function revokeRole(targetUserId, role, revokedBy) {
 
 export async function getUserRoles(targetUserId) {
   return roleRepository.findRolesByUserId(targetUserId);
+}
+
+export async function deleteUserAccount(targetUserId, actorUserId) {
+  const userId = String(targetUserId ?? '').trim();
+  if (!userId) throw new AppError('User ID is required.', 422);
+  if (userId === actorUserId) throw new AppError('You cannot delete your own Developer account.', 403);
+
+  const { data: profile, error: profileError } = await supabase
+    .from('users')
+    .select('id, email, username, display_name')
+    .eq('id', userId)
+    .maybeSingle();
+  if (profileError) throw profileError;
+  if (!profile) throw new AppError('User profile not found.', 404);
+
+  const roles = await roleRepository.findRoleNamesByUserId(userId);
+  if (roles.includes(Roles.DEVELOPER)) {
+    throw new AppError('Developer accounts are protected and cannot be deleted.', 409);
+  }
+
+  let authUser;
+  try {
+    authUser = await firebaseAuth.getUser(userId);
+  } catch (error) {
+    if (error.code === 'auth/user-not-found') {
+      throw new AppError('The connected Firebase Authentication account was not found. No account data was changed.', 404);
+    }
+    throw error;
+  }
+
+  await firebaseAuth.updateUser(userId, { disabled: true });
+  await firebaseAuth.revokeRefreshTokens(userId);
+
+  try {
+    const { error } = await supabase.rpc('anonymize_deleted_user', { p_user_id: userId });
+    if (error) throw error;
+  } catch (error) {
+    try { await firebaseAuth.updateUser(userId, { disabled: false }); } catch (restoreError) {
+      console.error('[admin-delete] Failed to restore Firebase account after database cleanup failed.', restoreError);
+    }
+    if (error.code === 'P0001') {
+      throw new AppError(error.message, /Developer role/i.test(error.message) ? 409 : 422);
+    }
+    throw error;
+  }
+
+  try {
+    await firebaseAuth.deleteUser(userId);
+  } catch (error) {
+    if (error.code !== 'auth/user-not-found') {
+      console.error('[admin-delete] Profile was anonymized but Firebase Auth deletion failed.', { userId, code: error.code });
+      throw new AppError('The profile has been anonymized and sign-in disabled, but Firebase Authentication deletion did not finish. Retry deletion using this User ID.', 503, 'AUTH_DELETE_INCOMPLETE');
+    }
+  }
+
+  await disconnectUserSockets(userId, { reason: 'account_deleted' });
+  return { userId, deleted: true };
 }
 
 export async function getScheduledAccess() {
