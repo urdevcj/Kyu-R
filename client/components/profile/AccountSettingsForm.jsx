@@ -9,11 +9,13 @@ import Textarea from "@/components/ui/Textarea";
 import Avatar from "@/components/ui/Avatar";
 import Divider from "@/components/ui/Divider";
 import ErrorMessage from "@/components/ui/ErrorMessage";
+import { useAuthStore } from "@/store";
 
 const MAX_BIO_LENGTH = 160;
 
 export default function AccountSettingsForm({ user = {}, className }) {
   const { addToast } = useToast();
+  const setGlobalProfile = useAuthStore((state) => state.setProfile);
   const [savedUser, setSavedUser] = useState(user ?? {});
 
   const [fields, setFields] = useState({
@@ -63,7 +65,9 @@ export default function AccountSettingsForm({ user = {}, className }) {
         usernameUpdated = await changeUsername(nextUsername);
       }
       const updated = { ...(profileUpdated?.user ?? profileUpdated), ...(usernameUpdated?.user ?? usernameUpdated) };
-      setSavedUser((current) => ({ ...current, ...updated }));
+      const nextProfile = { ...savedUser, ...updated };
+      setSavedUser(nextProfile);
+      setGlobalProfile(nextProfile);
       addToast({ variant: "success", message: "Profile updated." });
     } catch (err) {
       // Username taken is the most common server rejection here.
