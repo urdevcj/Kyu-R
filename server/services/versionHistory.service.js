@@ -9,6 +9,7 @@ export async function saveVersion(quizId, savedBy) {
 
 export async function getVersions(quizId) {
   const rows = await versionHistoryRepository.findVersionsByQuizId(quizId);
+  const fallbacks = await resolveAvatarFallbacks(rows.map((row) => row.users).filter(Boolean));
   return rows.map((row) => ({
     id: row.id,
     versionNum: row.version_num,
