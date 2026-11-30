@@ -126,22 +126,8 @@ export async function findCommentPage(announcementId, { limit = 10, before = nul
   const nextCursor = hasMore && topLevelRows.length
     ? { createdAt: topLevelRows[topLevelRows.length - 1].created_at, id: topLevelRows[topLevelRows.length - 1].id }
     : null;
-  const parentIds = topLevelRows.map((row) => row.id);
-
-  let replies = [];
-  if (parentIds.length) {
-    const result = await supabase
-      .from('announcement_comments')
-      .select('id, announcement_id, user_id, parent_comment_id, body, created_at')
-      .in('parent_comment_id', parentIds)
-      .order('created_at', { ascending: true })
-      .order('id', { ascending: true });
-    if (result.error) throw result.error;
-    replies = result.data ?? [];
-  }
-
   return {
-    rows: [...topLevelRows.reverse(), ...replies],
+    rows: topLevelRows.reverse(),
     hasMore,
     nextCursor,
   };
