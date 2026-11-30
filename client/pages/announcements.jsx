@@ -10,8 +10,10 @@ import {
   getAnnouncements,
   toggleAnnouncementHeart,
   toggleAnnouncementCommentHeart,
+  deleteAnnouncementComment,
 } from '../services/announcement.service';
-import { useUiStore } from '../store';
+import { reportAnnouncementComment } from '../services/report.service';
+import { useAuthStore, useUiStore } from '../store';
 
 function formatRelativeTime(value, now = Date.now()) {
   if (!value) return '';
@@ -317,7 +319,7 @@ export default function AnnouncementsPage() {
       document.removeEventListener('keydown', onKeyDown);
       previousFocus?.focus?.();
     };
-  }, [expandedComments, reportTarget]);
+  }, [expandedComments]);
 
   const submitComment = async (event, announcementId, parentCommentId = null) => {
     event.preventDefault();
@@ -626,8 +628,7 @@ export default function AnnouncementsPage() {
                   const author = comment.author?.displayName || comment.author?.username || 'Kyu-R user';
                   const replies = activeComments.filter((reply) => reply.parentCommentId === comment.id);
                   const isReplyOpen = Boolean(replyOpen[comment.id]);
-                  const canDelete = comment.userId === currentUser?.uid || highestRole === 'Developer';
-                  const renderActions = (item) => {
+                                  const renderActions = (item) => {
                     const ownComment = item.userId === currentUser?.uid;
                     const mayDelete = ownComment || highestRole === 'Developer';
                     return (
