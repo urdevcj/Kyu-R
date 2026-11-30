@@ -632,7 +632,7 @@ export default function AnnouncementsPage() {
             );
           })}
         </div>
-      )}
+      ))}
       {isDiscussionPage && !activeAnnouncement && (
         <div className="mx-auto w-full max-w-[78rem] rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-6 py-14 text-center">
           <h1 className="text-lg font-bold text-[var(--md-sys-color-on-surface)]">{loading ? "Loading discussion…" : "Discussion unavailable"}</h1>
