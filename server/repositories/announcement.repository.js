@@ -1,6 +1,6 @@
 import supabase from '../config/supabase.js';
 
-const ANNOUNCEMENT_FIELDS = 'id, title, body, audience, status, is_pinned, published_at, expires_at, created_by, updated_by, created_at, updated_at';
+const ANNOUNCEMENT_FIELDS = 'id, title, body, audience, status, is_pinned, comments_disabled, published_at, expires_at, created_by, updated_by, created_at, updated_at';
 
 export async function findPublishedAnnouncements(audience, now) {
   const { data, error } = await supabase
