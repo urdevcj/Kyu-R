@@ -3,6 +3,9 @@ import { useRouter } from "next/router";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
 import { useAuth } from "../../hooks/useAuth";
+import { useAuthStore } from "../../store";
+import { getNotifications } from "../../services/notification.service";
+import { on, off } from "../../services/socket.service";
 import { cn } from "../../utils/cn";
 
 const FOCUSABLE_SELECTOR = [
@@ -25,6 +28,9 @@ const DESKTOP_NAV_QUERY = "(min-width: 48rem)";
 export default function AppShell({ children }) {
   const router = useRouter();
   const { loading, initialized } = useAuth();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated());
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
+  const isNotificationsRoute = router.pathname === "/notifications";
   const isGameRoute = router.pathname === "/room/[roomId]/game";
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -122,6 +128,33 @@ export default function AppShell({ children }) {
   useEffect(() => {
     closeMobileSidebar();
   }, [router.asPath, closeMobileSidebar]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setUnreadNotificationCount(0);
+      return undefined;
+    }
+    let mounted = true;
+    const refreshUnreadCount = async () => {
+      try {
+        const result = await getNotifications();
+        if (mounted) setUnreadNotificationCount(Math.max(0, Number(result.unread?.total) || 0));
+      } catch (error) {
+        console.warn("[notifications] Could not refresh unread count:", error?.message ?? error);
+      }
+    };
+    const handleRealtimeChange = () => refreshUnreadCount();
+    refreshUnreadCount();
+    on("notifications:changed", handleRealtimeChange);
+    const interval = window.setInterval(refreshUnreadCount, 60000);
+    window.addEventListener("focus", refreshUnreadCount);
+    return () => {
+      mounted = false;
+      off("notifications:changed", handleRealtimeChange);
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshUnreadCount);
+    };
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (!isMobileSidebarOpen || isDesktopNav) return undefined;
@@ -222,7 +255,7 @@ export default function AppShell({ children }) {
         )}
         onClick={closeMobileSidebar}
       />
-      <Sidebar
+      {!isNotificationsRoute && <Sidebar
         sidebarRef={sidebarRef}
         isDesktopNav={isDesktopNav}
         isCollapsed={isSidebarCollapsed}
@@ -230,23 +263,24 @@ export default function AppShell({ children }) {
         onNavigate={closeMobileSidebar}
         onClose={closeMobileSidebar}
         onToggleSidebar={toggleSidebar}
-      />
+      />}
       <div
         inert={isMobileSidebarOpen && !isDesktopNav ? "" : undefined}
         className={cn(
           "kyu-app-content min-h-screen min-w-0 w-full transition-[margin,width] motion-reduce:transition-none",
-          isSidebarCollapsed
+          isNotificationsRoute ? "w-full" : (isSidebarCollapsed
             ? "md:ml-[4.75rem] md:w-[calc(100%-4.75rem)]"
-            : "md:ml-[var(--sidebar-width)] md:w-[calc(100%-var(--sidebar-width))]"
+            : "md:ml-[var(--sidebar-width)] md:w-[calc(100%-var(--sidebar-width))]")
         )}
       >
-        <TopBar
+        {!isNotificationsRoute && <TopBar
+          unreadCount={unreadNotificationCount}
           menuButtonRef={menuButtonRef}
           onToggleSidebar={toggleSidebar}
           isMobileSidebarOpen={isMobileSidebarOpen}
           isDesktopNav={isDesktopNav}
           isSidebarCollapsed={isSidebarCollapsed}
-        />
+        />}
         <main className="kyu-page-content w-full min-w-0 mx-auto py-[clamp(1.25rem,2vw,2rem)] pb-8">
           {children}
         </main>
