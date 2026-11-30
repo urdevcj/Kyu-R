@@ -76,19 +76,6 @@ const TRANSFER_ROOM_HOST_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
 local room = cjson.decode(raw)
-if ARGV[7] == '1' then
-  for _, player in pairs(room.players or {}) do
-    if player.isConnected == true then
-      return cjson.encode({ ok = false, reason = 'connected_players_remain' })
-    end
-    if player.leftAt == nil or player.leftAt == cjson.null then
-      local disconnectedAt = tonumber(player.disconnectedAt)
-      if not disconnectedAt or tonumber(ARGV[8]) < disconnectedAt + tonumber(ARGV[9]) then
-        return cjson.encode({ ok = false, reason = 'reconnect_window_active' })
-      end
-    end
-  end
-end
 if room.hostId ~= ARGV[1] then
   return cjson.encode({ ok = false, reason = 'host_changed' })
 end
@@ -202,6 +189,19 @@ const CLOSE_ROOM_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
 local room = cjson.decode(raw)
+if ARGV[7] == '1' then
+  for _, player in pairs(room.players or {}) do
+    if player.isConnected == true then
+      return cjson.encode({ ok = false, reason = 'connected_players_remain' })
+    end
+    if player.leftAt == nil or player.leftAt == cjson.null then
+      local disconnectedAt = tonumber(player.disconnectedAt)
+      if not disconnectedAt or tonumber(ARGV[8]) < disconnectedAt + tonumber(ARGV[9]) then
+        return cjson.encode({ ok = false, reason = 'reconnect_window_active' })
+      end
+    end
+  end
+end
 if room.hostId ~= ARGV[1] then
   return cjson.encode({ ok = false, reason = 'host_changed' })
 end
