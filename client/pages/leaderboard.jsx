@@ -146,6 +146,8 @@ export default function GlobalLeaderboardPage() {
 
   const entries = leaderboard.entries;
   const podium = page === 1 ? entries.slice(0, 3) : [];
+  const podiumOrder = podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium;
+  const podiumGrid = podium.length === 1 ? "grid-cols-1 mx-auto max-w-sm" : podium.length === 2 ? "grid-cols-2 mx-auto max-w-2xl" : "grid-cols-3";
   const remainingEntries = page === 1 ? entries.slice(3) : entries;
   const myEntryIsVisible = Boolean(leaderboard.myEntry && entries.some((entry) => entry.userId === leaderboard.myEntry.userId));
 
@@ -227,8 +229,8 @@ export default function GlobalLeaderboardPage() {
                 </div>
                 <Badge variant="brand" style="subtle">Top 3</Badge>
               </div>
-              <div className="grid grid-cols-3 items-end gap-2 sm:gap-4">
-                {[podium[1], podium[0], podium[2]].filter(Boolean).map((player) => (
+              <div className={`grid items-end gap-2 sm:gap-4 ${podiumGrid}`}>
+                {podiumOrder.map((player) => (
                   <PodiumCard key={player.userId} player={player} rank={player.rank} />
                 ))}
               </div>
