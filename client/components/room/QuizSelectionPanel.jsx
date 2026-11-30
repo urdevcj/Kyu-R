@@ -1,182 +1,213 @@
-import { useState } from "react";
-import { useQuizLibrary } from "@/hooks/useQuizLibrary";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { getPublishedQuizzes } from "@/services/quiz.service";
 import { cn } from "@/utils/cn";
-import Input from "@/components/ui/Input";
 import Spinner from "@/components/ui/Spinner";
 import EmptyState from "@/components/ui/EmptyState";
 import DifficultyBadge from "@/components/ui/DifficultyBadge";
 import SubjectTag from "@/components/ui/SubjectTag";
+import Button from "@/components/ui/Button";
+
+const INITIAL_VISIBLE_COUNT = 4;
+const PAGE_SIZE = 100;
 
 const SEARCH_ICON = (
-  <svg
-    viewBox="0 0 20 20"
-    fill="currentColor"
-    className="h-4 w-4 text-neutral-400 dark:text-neutral-500"
-    aria-hidden="true"
-  >
-    <path
-      fillRule="evenodd"
-      d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9z"
-      clipRule="evenodd"
-    />
+  <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4 text-[var(--md-sys-color-on-surface-variant)]" aria-hidden="true">
+    <path fillRule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9z" clipRule="evenodd" />
   </svg>
 );
 
 const CHECK_ICON = (
   <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4 shrink-0" aria-hidden="true">
-    <path
-      fillRule="evenodd"
-      d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143z"
-      clipRule="evenodd"
-    />
+    <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143z" clipRule="evenodd" />
   </svg>
 );
 
 const QUIZ_ICON = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.5}
-    className="h-10 w-10"
-    aria-hidden="true"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-9 5.25h.008v.008H12v-.008z"
-    />
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-10 w-10" aria-hidden="true">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-9 5.25h.008v.008H12v-.008z" />
   </svg>
 );
 
-function QuizOption({ quiz, isSelected, onSelect }) {
+function QuizOption({ quiz, isSelected, onToggle }) {
   return (
     <button
       type="button"
-      onClick={() => onSelect(quiz.id)}
+      onClick={() => onToggle(quiz.id)}
       aria-pressed={isSelected}
       className={cn(
-        "flex w-full items-start gap-3 rounded-xl border-2 p-3.5 text-left shadow-sm transition-all",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1",
+        "flex min-h-16 w-full items-start gap-3 rounded-[var(--md-sys-shape-corner-medium)] border p-4 text-left transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)]",
         isSelected
-          ? "border-fuchsia-400 bg-gradient-to-br from-pink-50/80 via-fuchsia-50/60 to-violet-50/80 shadow-[0_0.3125rem_1rem_rgb(192_38_211/0.07)] dark:border-fuchsia-700 dark:from-fuchsia-950/30 dark:via-fuchsia-950/20 dark:to-violet-950/30"
-          : "border-neutral-200 bg-white hover:border-brand/40 hover:bg-brand/5 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-brand/30"
+          ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]"
+          : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container-high)]"
       )}
     >
-      <div className="flex flex-1 flex-col gap-1.5 min-w-0">
-        <span
-          className={cn(
-            "text-sm font-semibold leading-snug",
-            isSelected
-              ? "text-brand dark:text-brand/90"
-              : "text-neutral-900 dark:text-neutral-50"
-          )}
-        >
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span className={cn("text-sm font-semibold leading-snug", isSelected ? "text-[var(--md-sys-color-on-primary-container)]" : "text-[var(--md-sys-color-on-surface)]")}>
           {quiz.title}
         </span>
-
-        <div className="flex flex-wrap items-center gap-1.5">
+        <span className="flex flex-wrap items-center gap-1.5">
           <SubjectTag subject={quiz.subject} size="sm" />
           <DifficultyBadge difficulty={quiz.difficulty} size="sm" />
-          <span className="text-xs text-neutral-400 dark:text-neutral-500">
-            {quiz.questionCount}{" "}
-            {quiz.questionCount === 1 ? "question" : "questions"}
+          <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+            {quiz.questionCount} {quiz.questionCount === 1 ? "question" : "questions"}
           </span>
-        </div>
-      </div>
-
-      {isSelected && (
-        <span className="mt-0.5 text-brand">{CHECK_ICON}</span>
-      )}
+        </span>
+      </span>
+      {isSelected && <span className="mt-0.5 text-[var(--md-sys-color-primary)]">{CHECK_ICON}</span>}
     </button>
   );
 }
 
-export default function QuizSelectionPanel({
-  selectedQuizId,
-  onSelect,
-  error,
-  className,
-}) {
+export default function QuizSelectionPanel({ selectedQuizIds = [], onToggle, error, className }) {
   const [search, setSearch] = useState("");
-  const { quizzes, loading } = useQuizLibrary({
-    search,
-    // Only the host's own published quizzes are selectable for a room.
-    filter: "owned",
-    status: "published",
-  });
+  const [quizzes, setQuizzes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
+  const [page, setPage] = useState(1);
+  const [hasMorePages, setHasMorePages] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState("");
+
+  const loadPublishedQuizzes = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      const result = await getPublishedQuizzes({ page: 1, limit: PAGE_SIZE });
+      setQuizzes(result.quizzes);
+      setPage(1);
+      setHasMorePages(result.hasMore);
+    } catch (requestError) {
+      console.error("Could not load published quizzes for room creation:", requestError);
+      setLoadError(requestError?.message || "Could not load your published quizzes.");
+      setQuizzes([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadPublishedQuizzes();
+  }, [loadPublishedQuizzes]);
+
+  const filteredQuizzes = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase();
+    if (!query) return quizzes;
+    return quizzes.filter((quiz) => [quiz.title, quiz.subject, quiz.difficulty]
+      .some((value) => String(value ?? "").toLocaleLowerCase().includes(query)));
+  }, [quizzes, search]);
+
+  const visibleQuizzes = filteredQuizzes.slice(0, visibleCount);
+  const selectedCount = selectedQuizIds.length;
+  const hasMore = visibleCount < filteredQuizzes.length || hasMorePages;
+
+  const loadMoreQuizzes = useCallback(async () => {
+    if (visibleCount < filteredQuizzes.length) {
+      setVisibleCount((current) => Math.min(current + INITIAL_VISIBLE_COUNT, filteredQuizzes.length));
+      return;
+    }
+    if (!hasMorePages || loadingMore) return;
+
+    setLoadingMore(true);
+    setLoadMoreError("");
+    try {
+      const nextPage = page + 1;
+      const result = await getPublishedQuizzes({ page: nextPage, limit: PAGE_SIZE });
+      setQuizzes((current) => {
+        const knownIds = new Set(current.map((quiz) => quiz.id));
+        return [...current, ...result.quizzes.filter((quiz) => !knownIds.has(quiz.id))];
+      });
+      setPage(nextPage);
+      setHasMorePages(result.hasMore);
+      setVisibleCount((current) => current + INITIAL_VISIBLE_COUNT);
+    } catch (requestError) {
+      console.error("Could not load more community quizzes:", requestError);
+      setLoadMoreError(requestError?.message || "Could not load more quizzes. Please try again.");
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [visibleCount, filteredQuizzes.length, hasMorePages, loadingMore, page]);
+
+  useEffect(() => {
+    setVisibleCount(INITIAL_VISIBLE_COUNT);
+  }, [search]);
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
-      <div className="flex flex-col gap-1">
-        <span className="text-sm font-medium text-neutral-900 dark:text-neutral-50">
-          Select a quiz
+    <div className={cn("flex min-w-0 flex-col gap-3", className)}>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex flex-col gap-1">
+          <label htmlFor="room-quiz-search" className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Search published quizzes</label>
+          <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Choose one or more quizzes published by the community.</p>
+        </div>
+        <span className="inline-flex min-h-7 shrink-0 items-center rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 text-xs font-semibold text-[var(--md-sys-color-on-secondary-container)]" aria-live="polite">
+          {selectedCount} selected
         </span>
-        <p className="text-xs text-neutral-500 dark:text-neutral-400">
-          Only your published quizzes are shown.
-        </p>
       </div>
 
       <div className="relative flex items-center">
-        <span className="pointer-events-none absolute left-3">
-          {SEARCH_ICON}
-        </span>
+        <span className="pointer-events-none absolute left-3">{SEARCH_ICON}</span>
         <input
+          id="room-quiz-search"
           type="search"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search your quizzes..."
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search community quizzes..."
           autoComplete="off"
           spellCheck={false}
           className={cn(
-            "h-10 w-full rounded-lg border border-neutral-200 bg-white pl-9 pr-4 text-sm",
-            "text-neutral-900 placeholder:text-neutral-400",
-            "transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20",
-            "dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50",
-            "dark:placeholder:text-neutral-500 dark:focus:border-brand",
-            "[&::-webkit-search-cancel-button]:hidden",
-            error && "border-error focus:border-error focus:ring-error/20"
+            "min-h-12 w-full rounded-[var(--md-sys-shape-corner-small)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] pl-10 pr-4 text-sm",
+            "text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]",
+            "transition-colors focus:border-[var(--md-sys-color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--md-sys-color-primary)]/20"
           )}
         />
       </div>
 
-      {error && (
-        <p className="text-xs text-error">{error}</p>
-      )}
+      {error && <p className="text-sm text-[var(--md-sys-color-error)]">{error}</p>}
 
-      <div
-        className={cn(
-          "flex flex-col gap-2 overflow-y-auto rounded-xl border border-neutral-100 p-2",
-          "dark:border-neutral-800",
-          "max-h-80"
-        )}
-      >
+      <div className="h-80 overflow-y-auto overscroll-contain rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-2" aria-busy={loading}>
         {loading ? (
-          <div className="flex items-center justify-center py-8">
-            <Spinner size="sm" color="neutral" label="Loading quizzes..." />
+          <div className="flex h-full items-center justify-center">
+            <Spinner size="sm" color="neutral" label="Loading community quizzes..." />
           </div>
-        ) : !quizzes || quizzes.length === 0 ? (
-          <EmptyState
-            icon={QUIZ_ICON}
-            title="No published quizzes"
-            description={
-              search
-                ? "No quizzes match your search."
-                : "Publish a quiz to use it in a room."
-            }
-            size="sm"
-          />
-        ) : (
-          quizzes.map((quiz) => (
-            <QuizOption
-              key={quiz.id}
-              quiz={quiz}
-              isSelected={quiz.id === selectedQuizId}
-              onSelect={onSelect}
+        ) : loadError ? (
+          <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center" role="alert">
+            <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">{loadError}</p>
+            <Button type="button" variant="secondary" size="sm" onClick={loadPublishedQuizzes}>Try again</Button>
+          </div>
+        ) : filteredQuizzes.length === 0 ? (
+          <div className="flex h-full items-center justify-center">
+            <EmptyState
+              icon={QUIZ_ICON}
+              title="No community quizzes yet"
+              description={search ? "No published quizzes match your search." : "Published community quizzes will appear here."}
+              size="sm"
             />
-          ))
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {visibleQuizzes.map((quiz) => (
+              <QuizOption key={quiz.id} quiz={quiz} isSelected={selectedQuizIds.includes(quiz.id)} onToggle={onToggle} />
+            ))}
+          </div>
         )}
       </div>
+
+      {!loading && !loadError && loadMoreError && <p className="text-sm text-[var(--md-sys-color-error)]" role="alert">{loadMoreError}</p>}
+
+      {!loading && !loadError && hasMore && (
+        <div className="flex justify-center">
+          <Button type="button" variant="ghost" size="sm" onClick={loadMoreQuizzes} disabled={loadingMore}>
+            {loadingMore ? "Loading..." : "See More"}
+          </Button>
+        </div>
+      )}
+
+      {!loading && !loadError && filteredQuizzes.length > 0 && (
+        <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]" aria-live="polite">
+          Showing {visibleQuizzes.length} of {filteredQuizzes.length}{hasMorePages ? "+" : ""} community-published {filteredQuizzes.length === 1 ? "quiz" : "quizzes"}.
+        </p>
+      )}
     </div>
   );
 }
