@@ -117,6 +117,7 @@ function appendGravatarRefreshToken(url, version) {
 const Avatar = ({
   email,
   googlePhotoUrl,
+  isDeletedAccount = false,
   gravatarUrl: providedGravatarUrl,
   isCurrentUser = false,
   userId,
@@ -142,7 +143,7 @@ const Avatar = ({
   useEffect(() => {
     let cancelled = false;
 
-    if (!normalizedEmail) {
+    if (isDeletedAccount || !normalizedEmail) {
       setGravatar({ email: "", url: null });
       return () => {
         cancelled = true;
@@ -160,13 +161,13 @@ const Avatar = ({
     return () => {
       cancelled = true;
     };
-  }, [normalizedEmail]);
+  }, [normalizedEmail, isDeletedAccount]);
 
   const gravatarUrl = providedGravatarUrl || (gravatar.email === normalizedEmail ? gravatar.url : null);
   // Avatar rendering deliberately ignores database avatar_url. The database
   // value remains intact; visual fallback is Gravatar, linked Google, initials.
   const imageSources = useMemo(
-    () => [
+    () => isDeletedAccount ? [] : [
       gravatarUrl
         ? {
             key: gravatarUrl,
@@ -177,7 +178,7 @@ const Avatar = ({
         ? { key: fallbackGooglePhoto, src: fallbackGooglePhoto }
         : null,
     ].filter(Boolean),
-    [gravatarUrl, fallbackGooglePhoto, gravatarRefreshVersion]
+    [gravatarUrl, fallbackGooglePhoto, gravatarRefreshVersion, isDeletedAccount]
   );
   const imageSource = imageSources.find((candidate) => !failedSources.includes(candidate.key));
   const imageSrc = imageSource?.src;
@@ -189,14 +190,20 @@ const Avatar = ({
       className={cn(
         "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden",
         shape === "circle" ? "rounded-full" : "rounded-lg",
-        !imageSrc && fallbackColor,
+        !imageSrc && !isDeletedAccount && fallbackColor,
+        isDeletedAccount && "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-error)]",
         sizeStyles[size],
         className
       )}
-      aria-label={name || "User avatar"}
+      aria-label={isDeletedAccount ? "Deleted Account" : name || "User avatar"}
       role="img"
     >
-      {imageSrc ? (
+      {isDeletedAccount ? (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-1/2 w-1/2" stroke="currentColor" strokeWidth="1.8">
+          <circle cx="12" cy="12" r="9" />
+          <path d="m9 9 6 6m0-6-6 6" strokeLinecap="round" />
+        </svg>
+      ) : imageSrc ? (
         <img
           src={imageSrc}
           alt={name || "User avatar"}
