@@ -123,13 +123,13 @@ export async function toggleCommentHeart(req, res, next) {
 
 export async function deleteComment(req, res, next) {
   try {
-    await announcementService.removeAnnouncementComment(
+    const result = await announcementService.removeAnnouncementComment(
       req.params.announcementId,
       req.params.commentId,
       req.highestRole,
       req.user.uid
     );
-    res.status(204).send();
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
