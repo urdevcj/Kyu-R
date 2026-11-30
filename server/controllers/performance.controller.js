@@ -1,5 +1,14 @@
 import * as performanceService from '../services/performance.service.js';
 
+export async function getGlobalLeaderboard(req, res, next) {
+  try {
+    const leaderboard = await performanceService.getGlobalLeaderboard(req.user.uid, req.query);
+    res.status(200).json(leaderboard);
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function getOwnPerformance(req, res, next) {
   try {
     const performance = await performanceService.getPerformanceByUser(req.user.uid);
