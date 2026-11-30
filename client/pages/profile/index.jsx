@@ -20,6 +20,9 @@ function ProfilePageContent() {
     profile,
     history,
     savedQuizzes,
+    savedLoading,
+    savedError,
+    savedLoaded,
     loading,
     fetchProfile,
     fetchHistory,
@@ -143,7 +146,12 @@ function ProfilePageContent() {
 
         {activeTab === PROFILE_TABS.SAVED && (
           <section className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6">
-            <SavedQuizList quizzes={savedQuizzes} loading={loading} />
+            <SavedQuizList
+              quizzes={savedQuizzes}
+              loading={savedLoading || !savedLoaded}
+              error={savedError}
+              onRetry={() => void fetchSavedQuizzes()}
+            />
           </section>
         )}
 

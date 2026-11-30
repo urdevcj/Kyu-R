@@ -17,6 +17,8 @@ export function useProfile() {
   const [profileLoading, setProfileLoading] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [savedLoading, setSavedLoading] = useState(false);
+  const [savedError, setSavedError] = useState(false);
+  const [savedLoaded, setSavedLoaded] = useState(false);
   const loading = profileLoading || historyLoading || savedLoading;
   const { toast } = useUiStore();
   const { user, setProfile: setAuthProfile } = useAuthStore();
@@ -63,12 +65,17 @@ export function useProfile() {
 
   const fetchSavedQuizzes = useCallback(async (params = {}) => {
     setSavedLoading(true);
+    setSavedError(false);
     try {
       const data = await getMySavedQuizzes(params);
-      setSavedQuizzes(data?.quizzes ?? []);
-    } catch {
-      toast.error("Could not load saved quizzes.");
+      setSavedQuizzes(Array.isArray(data?.quizzes) ? data.quizzes : []);
+      return true;
+    } catch (error) {
+      setSavedError(true);
+      console.error("Could not load saved quizzes:", error);
+      return false;
     } finally {
+      setSavedLoaded(true);
       setSavedLoading(false);
     }
   }, []);
@@ -103,6 +110,9 @@ export function useProfile() {
     profile,
     history,
     savedQuizzes,
+    savedLoading,
+    savedError,
+    savedLoaded,
     loading,
     user,
     fetchProfile,
