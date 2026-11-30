@@ -51,7 +51,6 @@ export function joinHandler(socket, io) {
           username:          profile.username,
           displayName:       profile.display_name,
           avatarUrl:         profile.avatar_url,
-          ...(await resolveAvatarFallbacks([profile])).get(String(profile.id)),
           score:             0,
           correctCount:      0,
           incorrectCount:    0,
@@ -111,10 +110,8 @@ export function joinHandler(socket, io) {
         isHost,
       });
 
-      socket.to(roomCode).emit('room:player_joined', {
-        ...updatedPlayers[socket.userId],
-        userId: socket.userId,
-      });
+      const joinedPlayer = players.find((player) => player.userId === socket.userId);
+      socket.to(roomCode).emit('room:player_joined', joinedPlayer);
     } catch (error) {
       socket.emit('room:error', {
         message: Number.isInteger(error?.status)
