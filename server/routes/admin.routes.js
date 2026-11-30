@@ -11,6 +11,7 @@ import {
 } from '../validators/announcement.schema.js';
 import {
   updateRoomCapsSchema,
+  updateRoomQuestionMinimumSchema,
   updateScheduledAccessSchema,
   updateFinalDefenseModeSchema,
   grantRoleSchema,
@@ -75,6 +76,13 @@ router.get(
   '/settings/final-defense-mode',
   ...requireAdmin,
   adminController.getFinalDefenseMode
+);
+
+router.patch(
+  '/settings/room-question-minimum',
+  ...requireDeveloper,
+  validateBody(updateRoomQuestionMinimumSchema),
+  adminController.updateRoomQuestionMinimum
 );
 
 router.patch(
