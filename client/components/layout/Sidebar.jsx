@@ -6,7 +6,7 @@ import { cn } from "../../utils/cn";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: ROUTES.DASHBOARD, icon: HomeIcon },
-  { label: "Notifications", href: ROUTES.NOTIFICATIONS, icon: NotificationIcon },
+  { label: "Announcements", href: ROUTES.ANNOUNCEMENTS, icon: AnnouncementIcon },
   { label: "Library", href: ROUTES.LIBRARY, icon: BookIcon },
   { label: "Create", href: ROUTES.CREATE, icon: PlusIcon },
   { label: "Performance", href: ROUTES.PERFORMANCE, icon: ChartIcon },
@@ -143,11 +143,11 @@ export default function Sidebar({
   );
 }
 
-function NotificationIcon({ className }) {
+function AnnouncementIcon({ className }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-      <path d="M10 21h4" />
+      <path d="m3 11 18-5v12L3 13v-2Z" />
+      <path d="M6.5 14.1 8 20h4l-2.1-5.1M21 9v6" />
     </svg>
   );
 }
