@@ -5,7 +5,6 @@ import { recoverActiveGames } from '../services/game.service.js';
 import supabase from '../config/supabase.js';
 
 let ioInstance = null;
-let notificationChannel = null;
 
 export async function disconnectUserSockets(userId, payload = {}) {
   if (!ioInstance) return;
@@ -46,7 +45,7 @@ export function initSocket(server) {
 
   ioInstance = io;
 
-  notificationChannel = supabase
+  supabase
     .channel('kyu-r-notification-events')
     .on(
       'postgres_changes',
