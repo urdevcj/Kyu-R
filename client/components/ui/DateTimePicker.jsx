@@ -310,7 +310,7 @@ export default function DateTimePicker({
           title={calendarTitle}
           description={selectedDateLabel}
           size="md"
-          className="h-[100dvh] max-h-none w-full max-w-none overflow-y-auto rounded-none sm:h-auto sm:max-h-[min(90dvh,48rem)] sm:max-w-md sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
+          className="h-auto max-h-[min(85dvh,48rem)] w-full max-w-none overflow-y-auto rounded-t-[var(--md-sys-shape-corner-extra-large)] sm:max-h-[min(90dvh,48rem)] sm:max-w-md sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
         >
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
@@ -391,7 +391,7 @@ export default function DateTimePicker({
           title={timeLabel || "Choose a time"}
           description="Enter a time and confirm your selection."
           size="sm"
-          className="h-[100dvh] max-h-none w-full max-w-none overflow-y-auto rounded-none sm:h-auto sm:max-h-[min(90dvh,36rem)] sm:max-w-sm sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
+          className="h-auto max-h-[min(85dvh,36rem)] w-full max-w-none overflow-y-auto rounded-t-[var(--md-sys-shape-corner-extra-large)] sm:max-h-[min(90dvh,36rem)] sm:max-w-sm sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
         >
           <div className="flex flex-col gap-5">
             <div className="rounded-[var(--md-sys-shape-corner-large)] bg-[var(--md-sys-color-secondary-container)] px-5 py-6 text-center">
@@ -418,7 +418,7 @@ export default function DateTimePicker({
                 variant="primary"
                 size="md"
                 className="w-full sm:w-fit"
-                disabled={!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(draftTime) || Boolean((minTime && draftTime < minTime) || (maxTime && draftTime > maxTime))}
+                disabled={!/^([01]\d|2[0-3]):[0-5]\d$/.test(draftTime) || Boolean((minTime && draftTime < minTime) || (maxTime && draftTime > maxTime))}
                 onClick={() => { updateTime(draftTime); setTimeOpen(false); }}
               >Apply time</Button>
             </div>
