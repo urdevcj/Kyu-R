@@ -50,7 +50,7 @@ export async function findQuizHistory(userId, limit = 20, offset = 0) {
 export async function findSavedQuizzes(userId, limit = 20, offset = 0) {
   const { data, error } = await supabase
     .from('saved_quizzes')
-    .select(`saved_at, quizzes!inner ( id, owner_id, title, description, difficulty, status, created_at, subjects ( name ), owner:users!quizzes_owner_id_fkey ( display_name, avatar_url ), questions ( count ), game_sessions ( count ) )`)
+    .select(`saved_at, quizzes!inner ( id, owner_id, title, description, difficulty, status, created_at, subjects ( name ), owner:users!quizzes_owner_id_fkey ( id, email, display_name, avatar_url ), questions ( count ), game_sessions ( count ) )`)
     .eq('user_id', userId)
     .eq('quizzes.status', 'published')
     .order('saved_at', { ascending: false })
