@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/router';
 import PageHeader from '../components/layout/PageHeader';
 import Badge from '../components/ui/Badge';
 import Avatar from '../components/ui/Avatar';
@@ -116,6 +117,8 @@ export default function AnnouncementsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [expandedComments, setExpandedComments] = useState(null);
+  const [highlightedCommentId, setHighlightedCommentId] = useState(null);
+  const router = useRouter();
   const [commentsByAnnouncement, setCommentsByAnnouncement] = useState({});
   const [loadedComments, setLoadedComments] = useState({});
   const [commentPages, setCommentPages] = useState({});
@@ -196,22 +199,51 @@ export default function AnnouncementsPage() {
     }
   };
 
-  const toggleComments = async (announcementId) => {
-    if (expandedComments === announcementId) {
+  const toggleComments = async (announcementId, targetCommentId = null) => {
+    if (expandedComments === announcementId && !targetCommentId) {
       setExpandedComments(null);
       return;
     }
 
     setExpandedComments(announcementId);
-    if (loadedComments[announcementId] || commentLoadLocks.current.has(announcementId)) return;
+    if (commentLoadLocks.current.has(announcementId)) return;
+
+    const existingComments = commentsByAnnouncement[announcementId] ?? [];
+    const alreadyLoaded = Boolean(loadedComments[announcementId]);
+    if (alreadyLoaded && !targetCommentId) return;
+    if (alreadyLoaded && targetCommentId && existingComments.some((item) => item.id === targetCommentId)) {
+      setHighlightedCommentId(targetCommentId);
+      return;
+    }
 
     commentLoadLocks.current.add(announcementId);
     setCommentLoading((current) => ({ ...current, [announcementId]: true }));
     try {
-      const page = await getAnnouncementComments(announcementId);
-      setCommentsByAnnouncement((current) => ({ ...current, [announcementId]: page.comments }));
-      setCommentPages((current) => ({ ...current, [announcementId]: { hasMore: page.hasMore, nextCursor: page.nextCursor } }));
+      let allComments = existingComments;
+      let pageState = commentPages[announcementId] ?? null;
+      if (!alreadyLoaded) {
+        const page = await getAnnouncementComments(announcementId);
+        allComments = page.comments;
+        pageState = { hasMore: page.hasMore, nextCursor: page.nextCursor };
+      }
+
+      let pageCount = 0;
+      while (targetCommentId && !allComments.some((item) => item.id === targetCommentId) && pageState?.hasMore && pageCount < 100) {
+        const page = await getAnnouncementComments(announcementId, pageState.nextCursor);
+        allComments = [...page.comments, ...allComments];
+        pageState = { hasMore: page.hasMore, nextCursor: page.nextCursor };
+        pageCount += 1;
+      }
+
+      setCommentsByAnnouncement((current) => ({ ...current, [announcementId]: allComments }));
+      setCommentPages((current) => ({ ...current, [announcementId]: pageState ?? { hasMore: false, nextCursor: null } }));
       setLoadedComments((current) => ({ ...current, [announcementId]: true }));
+
+      if (targetCommentId && allComments.some((item) => item.id === targetCommentId)) {
+        setHighlightedCommentId(targetCommentId);
+      } else if (targetCommentId) {
+        toast.info('That comment is no longer available in this discussion.');
+      }
     } catch (requestError) {
       toast.error(requestError?.message || 'Could not load comments.');
     } finally {
@@ -219,6 +251,33 @@ export default function AnnouncementsPage() {
       setCommentLoading((current) => ({ ...current, [announcementId]: false }));
     }
   };
+
+  const deepLinkHandledRef = useRef(null);
+  useEffect(() => {
+    if (!router.isReady || !announcements.length || !router.query.announcementId) return;
+    const announcementId = String(router.query.announcementId);
+    const commentId = router.query.commentId ? String(router.query.commentId) : null;
+    if (!announcements.some((item) => item.id === announcementId)) return;
+    const key = `${announcementId}:${commentId ?? ''}`;
+    if (deepLinkHandledRef.current === key) return;
+    deepLinkHandledRef.current = key;
+    toggleComments(announcementId, commentId);
+  }, [router.isReady, router.query.announcementId, router.query.commentId, announcements.length]);
+
+  useEffect(() => {
+    if (!highlightedCommentId) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(`announcement-comment-${highlightedCommentId}`)?.scrollIntoView({
+        behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    });
+    const timeout = window.setTimeout(() => setHighlightedCommentId(null), 4000);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timeout);
+    };
+  }, [highlightedCommentId, commentsByAnnouncement]);
 
   const loadMoreComments = async (announcementId) => {
     const pageState = commentPages[announcementId];
@@ -634,7 +693,7 @@ export default function AnnouncementsPage() {
                       const isNestedReplyOpen = Boolean(replyOpen[reply.id]);
 
                       return (
-                        <div key={reply.id} className="flex min-w-0 items-start gap-2.5">
+                        <div id={`announcement-comment-${reply.id}`} key={reply.id} className={`flex min-w-0 items-start gap-2.5 rounded-2xl transition-[background-color,box-shadow] duration-300 ${highlightedCommentId === reply.id ? "bg-[var(--md-sys-color-primary-container)]/45 ring-2 ring-[var(--md-sys-color-primary)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]" : ""}`}>
                           {!reply.isDeleted && <Avatar name={replyAuthor} userId={reply.userId} gravatarUrl={reply.author?.gravatarUrl} googlePhotoUrl={reply.author?.googlePhotoUrl} size="xs" className="mt-1" />}
                           <div className="min-w-0 flex-1">
                             <div className={`rounded-[1.1rem] rounded-tl-md px-3 py-2.5 ${reply.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container)]'}`}>
@@ -685,7 +744,7 @@ export default function AnnouncementsPage() {
                   };
                   const threadReplies = renderReplies(comment.id);
                   return (
-                    <article key={comment.id} className="kyu-comment-item-enter flex items-start gap-2.5">
+                    <article id={`announcement-comment-${comment.id}`} key={comment.id} className={`kyu-comment-item-enter flex items-start gap-2.5 rounded-2xl transition-[background-color,box-shadow] duration-300 ${highlightedCommentId === comment.id ? "bg-[var(--md-sys-color-primary-container)]/45 ring-2 ring-[var(--md-sys-color-primary)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]" : ""}`}>
                       {!comment.isDeleted && <Avatar name={author} userId={comment.userId} gravatarUrl={comment.author?.gravatarUrl} googlePhotoUrl={comment.author?.googlePhotoUrl} size="sm" className="mt-1" />}
                       <div className="min-w-0 flex-1">
                         <div className={`rounded-[1.15rem] rounded-tl-md px-3.5 py-3 ${comment.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container-high)]'}`}>
