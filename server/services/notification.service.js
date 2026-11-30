@@ -3,7 +3,7 @@ import { AppError } from '../middleware/errorHandler.js';
 import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
 export async function getNotifications(userId, role) {
-  const rows = await notificationRepository.findNotifications(userId, 50);
+  const [rows, unreadRows] = await Promise.all([\n    notificationRepository.findNotifications(userId, 50),\n    notificationRepository.findUnreadNotificationTypes(userId),\n  ]);
   const actorIds = [...new Set(rows.map((row) => row.actor_user_id).filter(Boolean))];
   const announcementIds = [...new Set(rows.map((row) => row.announcement_id).filter(Boolean))];
   const commentIds = [...new Set(rows.map((row) => row.comment_id).filter(Boolean))];
