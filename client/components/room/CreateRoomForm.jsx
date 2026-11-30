@@ -134,7 +134,7 @@ export default function CreateRoomForm({ className }) {
 
       <section
         aria-labelledby="room-settings-heading"
-        className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5"
+        className="rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5"
       >
         <div id="room-settings-heading">
           <SectionHeading
