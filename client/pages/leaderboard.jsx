@@ -166,7 +166,7 @@ export default function GlobalLeaderboardPage() {
               Global leaderboard
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
-              Every completed game adds to your lifetime standing. Keep learning, keep playing, and climb the rankings.
+              Every completed room game adds to your lifetime standing. Keep learning, keep playing, and climb the rankings.
             </p>
           </div>
           <div className="flex items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]/80 px-4 py-3">
@@ -281,7 +281,7 @@ export default function GlobalLeaderboardPage() {
       <footer className="rounded-[var(--md-sys-shape-corner-large)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-4 sm:px-5">
         <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">How rankings work</p>
         <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
-          Rankings use total points earned in completed games. Ties are resolved by wins, accuracy, and correct answers. Only players with public profiles appear here; private profiles are excluded.
+          Rankings use total points earned in completed multiplayer room games. Ties are resolved by wins, accuracy, and correct answers. Only players with public profiles appear here; private profiles are excluded.
         </p>
       </footer>
     </div>
