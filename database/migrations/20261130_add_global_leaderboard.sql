@@ -61,7 +61,7 @@ AS $$
           a.wins DESC,
           a.accuracy_ratio DESC,
           a.total_correct DESC,
-          a.last_played_at ASC,
+          a.last_played_at DESC,
           a.user_id ASC
       ) AS rank,
       a.user_id,
