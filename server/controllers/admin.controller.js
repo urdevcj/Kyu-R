@@ -31,6 +31,15 @@ export async function getFinalDefenseMode(req, res, next) {
   }
 }
 
+export async function updateRoomQuestionMinimum(req, res, next) {
+  try {
+    const setting = await adminService.updateRoomQuestionMinimum(req.body.minimum, req.user.uid);
+    res.status(200).json({ setting });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function updateRoomCaps(req, res, next) {
   try {
     const setting = await adminService.updateRoomCaps(req.body, req.user.uid);
