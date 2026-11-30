@@ -19,9 +19,17 @@ create table if not exists reports (
 alter table reports
   add constraint reason_length check (char_length(reason) between 10 and 500),
   add constraint target_reference_consistent check (
-    (target_type = 'quiz'     and quiz_id     is not null and question_id is null) or
-    (target_type = 'question' and question_id is not null and quiz_id     is not null) or
-    (target_type = 'comment'  and comment_id  is not null and announcement_id is not null and quiz_id is null and question_id is null)
+    (target_type = 'quiz'
+      and quiz_id is not null and question_id is null
+      and announcement_id is null and comment_id is null)
+    or
+    (target_type = 'question'
+      and quiz_id is not null and question_id is not null
+      and announcement_id is null and comment_id is null)
+    or
+    (target_type = 'comment'
+      and quiz_id is null and question_id is null
+      and announcement_id is not null and comment_id is not null)
   );
 
 -- A user can only report the same target once.
