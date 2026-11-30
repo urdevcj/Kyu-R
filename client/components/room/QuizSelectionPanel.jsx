@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useQuizLibrary } from "@/hooks/useQuizLibrary";
 import { cn } from "@/utils/cn";
-import Input from "@/components/ui/Input";
 import Spinner from "@/components/ui/Spinner";
 import EmptyState from "@/components/ui/EmptyState";
 import DifficultyBadge from "@/components/ui/DifficultyBadge";
@@ -56,11 +55,11 @@ function QuizOption({ quiz, isSelected, onSelect }) {
       onClick={() => onSelect(quiz.id)}
       aria-pressed={isSelected}
       className={cn(
-        "flex w-full items-start gap-3 rounded-xl border-2 p-3.5 text-left shadow-sm transition-all",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1",
+        "flex w-full min-h-16 items-start gap-3 rounded-[var(--md-sys-shape-corner-medium)] border p-4 text-left transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)]",
         isSelected
-          ? "border-fuchsia-400 bg-gradient-to-br from-pink-50/80 via-fuchsia-50/60 to-violet-50/80 shadow-[0_0.3125rem_1rem_rgb(192_38_211/0.07)] dark:border-fuchsia-700 dark:from-fuchsia-950/30 dark:via-fuchsia-950/20 dark:to-violet-950/30"
-          : "border-neutral-200 bg-white hover:border-brand/40 hover:bg-brand/5 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-brand/30"
+          ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]"
+          : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container-high)]"
       )}
     >
       <div className="flex flex-1 flex-col gap-1.5 min-w-0">
@@ -68,8 +67,8 @@ function QuizOption({ quiz, isSelected, onSelect }) {
           className={cn(
             "text-sm font-semibold leading-snug",
             isSelected
-              ? "text-brand dark:text-brand/90"
-              : "text-neutral-900 dark:text-neutral-50"
+              ? "text-[var(--md-sys-color-on-primary-container)]"
+              : "text-[var(--md-sys-color-on-surface)]"
           )}
         >
           {quiz.title}
@@ -109,10 +108,10 @@ export default function QuizSelectionPanel({
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       <div className="flex flex-col gap-1">
-        <span className="text-sm font-medium text-neutral-900 dark:text-neutral-50">
+        <label htmlFor="room-quiz-search" className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
           Select a quiz
-        </span>
-        <p className="text-xs text-neutral-500 dark:text-neutral-400">
+        </label>
+        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">
           Only your published quizzes are shown.
         </p>
       </div>
@@ -122,6 +121,7 @@ export default function QuizSelectionPanel({
           {SEARCH_ICON}
         </span>
         <input
+          id="room-quiz-search"
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -129,11 +129,9 @@ export default function QuizSelectionPanel({
           autoComplete="off"
           spellCheck={false}
           className={cn(
-            "h-10 w-full rounded-lg border border-neutral-200 bg-white pl-9 pr-4 text-sm",
-            "text-neutral-900 placeholder:text-neutral-400",
-            "transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20",
-            "dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50",
-            "dark:placeholder:text-neutral-500 dark:focus:border-brand",
+            "min-h-12 w-full rounded-[var(--md-sys-shape-corner-small)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] pl-10 pr-4 text-sm",
+            "text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]",
+            "transition-colors focus:border-[var(--md-sys-color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--md-sys-color-primary)]/20",
             "[&::-webkit-search-cancel-button]:hidden",
             error && "border-error focus:border-error focus:ring-error/20"
           )}
@@ -141,14 +139,12 @@ export default function QuizSelectionPanel({
       </div>
 
       {error && (
-        <p className="text-xs text-error">{error}</p>
+        <p className="text-sm text-[var(--md-sys-color-error)]">{error}</p>
       )}
 
       <div
         className={cn(
-          "flex flex-col gap-2 overflow-y-auto rounded-xl border border-neutral-100 p-2",
-          "dark:border-neutral-800",
-          "max-h-80"
+          "flex max-h-80 flex-col gap-2 overflow-y-auto rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-2"
         )}
       >
         {loading ? (
