@@ -8,6 +8,7 @@ export default function SavedPage() {
     savedQuizzes,
     savedLoading,
     savedError,
+    savedLoaded,
     fetchSavedQuizzes,
     toggleSaveQuiz,
   } = useProfile();
@@ -25,7 +26,7 @@ export default function SavedPage() {
 
       <SavedQuizList
         quizzes={savedQuizzes}
-        loading={savedLoading}
+        loading={savedLoading || !savedLoaded}
         error={savedError}
         onRetry={() => void fetchSavedQuizzes()}
         onUnsave={(quizId) => toggleSaveQuiz(quizId, true)}
