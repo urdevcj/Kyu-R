@@ -11,7 +11,8 @@ export default function ReplyNotificationToast({ notification, onDismiss, onOpen
 
   return (
     <section
-      role="status"
+      role="group"
+      aria-label="New reply notification"
       aria-live="polite"
       aria-atomic="true"
       className="kyu-reply-toast pointer-events-auto w-full overflow-hidden rounded-[1.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)]"
