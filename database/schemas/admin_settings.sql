@@ -12,6 +12,9 @@ insert into admin_settings (key, value) values
     'student', 5,
     'teacher', 10
   )),
+  ('room_question_minimum', jsonb_build_object(
+    'minimum', 50
+  )),
   ('scheduled_access', jsonb_build_object(
     'enabled',    false,
     'scope',      null,
