@@ -1,4 +1,4 @@
-import admin from '../config/firebase.js';
+import admin, { getAuth } from '../config/firebase.js';
 import supabase from '../config/supabase.js';
 import * as userRepository from '../repositories/user.repository.js';
 import * as roleRepository from '../repositories/role.repository.js';
@@ -168,7 +168,7 @@ export async function deleteAccount(uid) {
   // Firebase identity deletion happens first so a failed database cleanup
   // cannot leave a deleted profile with a still-authenticating identity.
   await disconnectUserSockets(uid);
-  await admin.auth().deleteUser(uid);
+  await getAuth(admin).deleteUser(uid);
 
   // The database RPC is idempotent; retry transient failures because the
   // Firebase identity is already gone and the user cannot submit this again.
