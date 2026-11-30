@@ -93,9 +93,10 @@ export async function toggleAnnouncementHeart(announcementId, role, userId) {
   };
 }
 
-export async function getAnnouncementComments(announcementId, role, userId) {
+export async function getAnnouncementComments(announcementId, role, userId, { before = null } = {}) {
   await assertPublishedForAudience(announcementId, role);
-  const rows = await announcementRepository.findComments(announcementId);
+  const page = await announcementRepository.findCommentPage(announcementId, { limit: 10, before });
+  const rows = page.rows;
   const [users, reactions] = await Promise.all([
     announcementRepository.findUsersByIds([...new Set(rows.map((row) => row.user_id))]),
     announcementRepository.getCommentReactionSummary(rows.map((row) => row.id), userId),
@@ -104,7 +105,11 @@ export async function getAnnouncementComments(announcementId, role, userId) {
   const userById = new Map(users.map((user) => [user.id, user]));
   const reactionById = new Map(reactions.map((reaction) => [reaction.comment_id, reaction]));
 
-  return rows.reverse().map((row) => normalizeComment(row, userById.get(row.user_id), reactionById.get(row.id), fallbacks));
+  return {
+    comments: rows.map((row) => normalizeComment(row, userById.get(row.user_id), reactionById.get(row.id), fallbacks)),
+    hasMore: page.hasMore,
+    nextCursor: page.nextCursor,
+  };
 }
 
 export async function addAnnouncementComment(announcementId, role, userId, body, parentCommentId = null) {
@@ -133,8 +138,15 @@ export async function toggleAnnouncementCommentHeart(announcementId, commentId, 
 
 export async function removeAnnouncementComment(announcementId, commentId, role, userId) {
   await assertPublishedForAudience(announcementId, role);
-  const deleted = await announcementRepository.deleteComment(announcementId, commentId, userId);
-  if (!deleted) throw new AppError('Comment not found or you cannot delete it.', 404);
+  const comment = await announcementRepository.findCommentById(commentId);
+  if (!comment || comment.announcement_id !== announcementId) {
+    throw new AppError('Comment not found.', 404);
+  }
+  if (comment.user_id !== userId && role !== 'Developer') {
+    throw new AppError('You cannot delete this comment.', 403);
+  }
+  const deleted = await announcementRepository.deleteComment(announcementId, commentId);
+  if (!deleted) throw new AppError('Comment not found.', 404);
 }
 
 async function assertPublishedForAudience(announcementId, role) {
