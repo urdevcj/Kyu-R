@@ -27,6 +27,8 @@ function UserRow({ user, onGrant, onRevoke, revoking }) {
     <div className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--md-sys-color-surface-container)]">
       <Avatar
         src={user.avatarUrl}
+        gravatarUrl={user.gravatarUrl}
+        googlePhotoUrl={user.googlePhotoUrl}
         name={user.displayName ?? "Unknown"}
         size="sm"
       />
