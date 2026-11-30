@@ -13,6 +13,10 @@ export async function getSettings() {
   return adminRepository.findAllSettings();
 }
 
+export async function updateRoomQuestionMinimum(minimum, updatedBy) {
+  return adminRepository.updateSetting('room_question_minimum', { minimum }, updatedBy);
+}
+
 export async function updateRoomCaps(caps, updatedBy) {
   return adminRepository.updateRoomCaps(caps, updatedBy);
 }
