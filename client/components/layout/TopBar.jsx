@@ -45,7 +45,7 @@ export default function TopBar({
 
   return (
     <header className="safe-top sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]">
-      <div className="mx-auto flex min-h-16 max-w-[120rem] items-center gap-2 px-3 sm:gap-3 sm:px-[clamp(1rem,2.5vw,2.5rem)]">
+      <div className="mx-auto flex min-h-16 max-w-[120rem] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-[clamp(1rem,2.5vw,2.5rem)] md:min-h-20 md:py-3">
         <button
           ref={menuButtonRef}
           type="button"
@@ -60,10 +60,13 @@ export default function TopBar({
         </button>
 
         <div key={pathname} className="min-w-0 flex-1">
-          <h1 title={page.title} className="truncate font-display text-sm font-semibold tracking-tight text-[var(--color-text)] sm:text-base">
+          <h1
+            title={page.title}
+            className="break-words font-display text-sm font-semibold leading-tight tracking-tight text-[var(--color-text)] sm:text-base md:text-2xl lg:text-3xl"
+          >
             {page.title}
           </h1>
-          <p className="mt-0.5 hidden truncate text-xs text-[var(--color-text-muted)] sm:block">
+          <p className="mt-0.5 hidden truncate text-xs text-[var(--color-text-muted)] sm:block md:hidden">
             {page.description}
           </p>
         </div>
