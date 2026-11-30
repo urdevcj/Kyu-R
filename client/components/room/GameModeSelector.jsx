@@ -56,12 +56,12 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
             onClick={() => !disabled && onChange(mode)}
             disabled={disabled}
             className={cn(
-              "flex flex-col gap-2 rounded-xl border-2 p-4 text-left shadow-sm transition-all",
-              "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
-              "min-h-[2.75rem]",
+              "flex min-h-36 flex-col gap-3 rounded-[var(--md-sys-shape-corner-large)] border p-4 text-left transition-colors",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)]",
+              
               isSelected
-                ? "border-fuchsia-400 bg-gradient-to-br from-pink-50/90 via-fuchsia-50/70 to-violet-50/90 shadow-[0_0.375rem_1.125rem_rgb(192_38_211/0.08)] dark:border-fuchsia-700 dark:from-fuchsia-950/30 dark:via-fuchsia-950/20 dark:to-violet-950/30"
-                : "border-neutral-200 bg-white hover:border-brand/40 hover:bg-brand/5 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-brand/30",
+                ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)]"
+                : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container-high)]",
               disabled && "cursor-not-allowed opacity-60"
             )}
           >
@@ -70,8 +70,8 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
                 className={cn(
                   "flex h-9 w-9 items-center justify-center rounded-lg",
                   isSelected
-                    ? "bg-brand-gradient text-white shadow-sm shadow-fuchsia-500/20"
-                    : "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400"
+                    ? "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]"
+                    : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
                 )}
                 aria-hidden="true"
               >
@@ -80,10 +80,10 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
 
               <span
                 className={cn(
-                  "h-3 w-3 shrink-0 rounded-full border-2 transition-colors",
+                  "flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
                   isSelected
-                    ? "border-fuchsia-500 bg-brand-gradient"
-                    : "border-neutral-300 bg-transparent dark:border-neutral-600"
+                    ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]"
+                    : "border-[var(--md-sys-color-outline)] bg-transparent"
                 )}
                 aria-hidden="true"
               />
@@ -94,8 +94,8 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
                 className={cn(
                   "text-sm font-semibold",
                   isSelected
-                    ? "text-brand dark:text-brand/90"
-                    : "text-neutral-900 dark:text-neutral-50"
+                    ? "text-[var(--md-sys-color-on-primary-container)]"
+                    : "text-[var(--md-sys-color-on-surface)]"
                 )}
               >
                 {config.label}
