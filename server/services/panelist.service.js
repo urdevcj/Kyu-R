@@ -1,9 +1,21 @@
 import * as panelistRepository from '../repositories/panelist.repository.js';
 import * as roleRepository     from '../repositories/role.repository.js';
 import { AppError }            from '../middleware/errorHandler.js';
+import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
 export async function getPanelists() {
-  return panelistRepository.findAllPanelists();
+  const panelists = await panelistRepository.findAllPanelists();
+  const fallbacks = await resolveAvatarFallbacks(panelists.map((row) => row.users).filter(Boolean));
+  return panelists.map((row) => ({
+    ...row,
+    users: row.users ? {
+      username: row.users.username,
+      display_name: row.users.display_name,
+      avatar_url: row.users.avatar_url,
+      gravatarUrl: fallbacks.get(String(row.users.id))?.gravatarUrl ?? null,
+      googlePhotoUrl: fallbacks.get(String(row.users.id))?.googlePhotoUrl ?? null,
+    } : null,
+  }));
 }
 
 export async function assignPanelist(targetUserId, grantedBy) {

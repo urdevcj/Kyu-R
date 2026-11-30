@@ -3,6 +3,8 @@ import * as roomService from '../../services/room.service.js';
 import { buildPublicRankings } from '../../services/scoring.service.js';
 import { isExpired } from '../../utils/timer.js';
 import * as gameService from '../../services/game.service.js';
+import * as userRepository from '../../repositories/user.repository.js';
+import { resolveAvatarFallbacks } from '../../services/avatarFallback.service.js';
 
 export function reconnectHandler(socket, io) {
   socket.on('room:reconnect', async (data = {}) => {
@@ -127,7 +129,13 @@ export function reconnectHandler(socket, io) {
         };
       }
 
-      const rankings = buildPublicRankings(updatedPlayers);
+      const playerProfiles = await userRepository.findUsersByIds(Object.keys(updatedPlayers));
+      const profileById = new Map(playerProfiles.map((item) => [String(item.id), item]));
+      const fallbacks = await resolveAvatarFallbacks(playerProfiles);
+      const rankings = buildPublicRankings(updatedPlayers).map((ranking) => ({
+        ...ranking,
+        ...(fallbacks.get(String(ranking.userId)) ?? {}),
+      }));
 
       socket.emit('reconnect:state', {
         roomCode,
@@ -146,18 +154,22 @@ export function reconnectHandler(socket, io) {
         myScore: reconnectedPlayer.score ?? 0,
         finishedAt: reconnectedPlayer.finishedAt ?? null,
         rankings,
-        players: Object.entries(updatedPlayers).map(([userId, currentPlayer]) => ({
+        players: Object.entries(updatedPlayers).map(([userId, currentPlayer]) => {
+          const profile = profileById.get(String(userId));
+          return {
           id: userId,
           userId,
-          username: currentPlayer.username ?? null,
-          displayName: currentPlayer.displayName ?? null,
-          avatarUrl: currentPlayer.avatarUrl ?? null,
+          username: profile?.username ?? currentPlayer.username ?? null,
+          displayName: profile?.display_name ?? currentPlayer.displayName ?? null,
+          avatarUrl: profile?.avatar_url ?? currentPlayer.avatarUrl ?? null,
+          ...(fallbacks.get(String(userId)) ?? {}),
           score: currentPlayer.score ?? 0,
           correctCount: currentPlayer.correctCount ?? 0,
           incorrectCount: currentPlayer.incorrectCount ?? 0,
           isConnected: currentPlayer.isConnected === true,
           finishedAt: currentPlayer.finishedAt ?? null,
-        })),
+          };
+        }),
       });
 
       socket.to(roomCode).emit('room:player_reconnected', {

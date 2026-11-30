@@ -138,6 +138,8 @@ export default function RoleGrantModal({
         <div className="flex items-center gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-3">
           <Avatar
             src={user.avatarUrl}
+            gravatarUrl={user.gravatarUrl}
+            googlePhotoUrl={user.googlePhotoUrl}
             name={user.displayName ?? "Unknown"}
             size="sm"
           />

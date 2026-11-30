@@ -4,10 +4,12 @@ import * as versionHistoryService   from './versionHistory.service.js';
 import * as quizRepository          from '../repositories/quiz.repository.js';
 import { AppError }                 from '../middleware/errorHandler.js';
 import { MAX_COLLABORATORS }        from '../utils/constants.js';
+import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
 export async function getCollaborators(quizId) {
   const rows = await collaborationRepository.findCollaboratorsByQuizId(quizId);
-  return rows.map(normalizeCollaborator);
+  const fallbacks = await resolveAvatarFallbacks(rows.map((row) => row.users).filter(Boolean));
+  return rows.map((row) => normalizeCollaborator(row, fallbacks));
 }
 
 export async function inviteCollaborator(quizId, targetUserId, invitedBy) {
@@ -61,7 +63,8 @@ export async function inviteCollaborator(quizId, targetUserId, invitedBy) {
     throw error;
   }
 
-  return normalizeCollaborator({ ...row, users: { username: user.username, display_name: user.display_name, avatar_url: user.avatar_url } });
+  const fallbacks = await resolveAvatarFallbacks([user]);
+  return normalizeCollaborator({ ...row, users: user }, fallbacks);
 }
 
 export async function removeCollaborator(quizId, targetUserId, currentOwnerId) {
@@ -120,7 +123,7 @@ export async function transferOwnership(quizId, newOwnerId, currentOwnerId) {
     throw error;
   }
 }
-function normalizeCollaborator(row) {
+function normalizeCollaborator(row, fallbacks) {
   return {
     userId: row.user_id,
     invitedBy: row.invited_by,
@@ -128,5 +131,7 @@ function normalizeCollaborator(row) {
     username: row.users?.username ?? null,
     displayName: row.users?.display_name ?? null,
     avatarUrl: row.users?.avatar_url ?? null,
+    gravatarUrl: fallbacks?.get(String(row.users?.id))?.gravatarUrl ?? null,
+    googlePhotoUrl: fallbacks?.get(String(row.users?.id))?.googlePhotoUrl ?? null,
   };
 }

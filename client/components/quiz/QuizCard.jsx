@@ -108,6 +108,8 @@ export default function QuizCard({ quiz, showSave = true, className }) {
           <div className="flex min-w-0 items-center gap-2.5">
             <Avatar
               src={owner?.avatarUrl}
+              gravatarUrl={owner?.gravatarUrl}
+              googlePhotoUrl={owner?.googlePhotoUrl}
               name={creatorName}
               size="sm"
             />

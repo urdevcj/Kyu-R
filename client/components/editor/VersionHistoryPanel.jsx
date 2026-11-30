@@ -72,6 +72,8 @@ function VersionEntry({ version, isCurrent, onRestore, restoring }) {
       <div className="flex items-center gap-2">
         <Avatar
           src={version.savedBy?.avatarUrl}
+          gravatarUrl={version.savedBy?.gravatarUrl}
+          googlePhotoUrl={version.savedBy?.googlePhotoUrl}
           name={version.savedBy?.displayName ?? "Unknown"}
           size="xs"
         />

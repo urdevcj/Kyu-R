@@ -19,13 +19,15 @@ export function useProfile() {
   const [savedLoading, setSavedLoading] = useState(false);
   const loading = profileLoading || historyLoading || savedLoading;
   const { toast } = useUiStore();
-  const { user } = useAuthStore();
+  const { user, setProfile: setAuthProfile } = useAuthStore();
 
   const fetchProfile = useCallback(async () => {
     setProfileLoading(true);
     try {
       const data = await getMyProfile();
-      setProfile(data?.user ?? data);
+      const databaseProfile = data?.user ?? data;
+      setProfile(databaseProfile);
+      setAuthProfile(databaseProfile);
     } catch {
       toast.error("Could not load profile.");
     } finally {
@@ -36,7 +38,9 @@ export function useProfile() {
   const updateProfile = useCallback(async (data) => {
     try {
       const updated = await updateMyProfile(data);
-      setProfile(updated?.user ?? updated);
+      const databaseProfile = updated?.user ?? updated;
+      setProfile(databaseProfile);
+      setAuthProfile(databaseProfile);
       toast.success("Profile updated.");
       return true;
     } catch (err) {

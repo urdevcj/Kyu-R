@@ -127,6 +127,8 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
       <div className="flex items-center gap-2">
         <Avatar
           src={reporter?.avatarUrl}
+          gravatarUrl={reporter?.gravatarUrl}
+          googlePhotoUrl={reporter?.googlePhotoUrl}
           name={reporter?.displayName ?? "Unknown"}
           size="xs"
         />

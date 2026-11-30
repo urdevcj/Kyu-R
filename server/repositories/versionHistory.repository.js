@@ -8,7 +8,7 @@ export async function findVersionsByQuizId(quizId) {
       version_num,
       saved_by,
       saved_at,
-      users!saved_by ( username, display_name )
+      users!saved_by ( id, email, username, display_name, avatar_url )
     `)
     .eq('quiz_id', quizId)
     .order('version_num', { ascending: false });

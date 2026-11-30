@@ -31,7 +31,7 @@ function PodiumCard({ player, rank, isCurrentUser }) {
     >
       <span className="text-2xl sm:text-3xl" aria-hidden="true">{medal.emoji}</span>
       <div className={cn("rounded-full ring-4", medal.ringColor)}>
-        <Avatar src={player.avatarUrl} name={player.displayName ?? "Unknown"} size="lg" />
+        <Avatar src={player.avatarUrl} gravatarUrl={player.gravatarUrl} googlePhotoUrl={player.googlePhotoUrl} name={player.displayName ?? "Unknown"} size="lg" />
       </div>
       <div className="flex w-full min-w-0 flex-col gap-1">
         <span className="truncate text-xs font-bold text-neutral-900 dark:text-neutral-50 sm:text-sm">
@@ -56,7 +56,7 @@ function ResultRow({ player, rank, isCurrentUser }) {
       )}
     >
       <span className="w-7 shrink-0 text-center text-sm font-bold tabular-nums text-neutral-400 dark:text-neutral-500" aria-hidden="true">{rank}</span>
-      <Avatar src={player.avatarUrl} name={player.displayName ?? "Unknown"} size="sm" />
+      <Avatar src={player.avatarUrl} gravatarUrl={player.gravatarUrl} googlePhotoUrl={player.googlePhotoUrl} name={player.displayName ?? "Unknown"} size="sm" />
       <span className={cn("min-w-0 flex-1 truncate text-sm font-medium", isCurrentUser ? "text-brand dark:text-brand/90" : "text-neutral-900 dark:text-neutral-50")}>
         {player.displayName ?? "Unknown"}
         {isCurrentUser && <span className="ml-1.5 text-xs text-brand/60 dark:text-brand/50">(You)</span>}

@@ -8,7 +8,7 @@ export async function findAllPanelists() {
       user_id,
       granted_at,
       granted_by,
-      users!user_id ( username, display_name, avatar_url )
+      users!user_id ( id, email, username, display_name, avatar_url )
     `)
     .eq('role', 'Panelist')
     .order('granted_at', { ascending: true });

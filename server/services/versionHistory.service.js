@@ -1,6 +1,7 @@
 import * as versionHistoryRepository from '../repositories/versionHistory.repository.js';
 import * as quizRepository           from '../repositories/quiz.repository.js';
 import { AppError }                  from '../middleware/errorHandler.js';
+import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
 export async function saveVersion(quizId, savedBy) {
   return versionHistoryRepository.createVersion(quizId, savedBy);
@@ -8,11 +9,18 @@ export async function saveVersion(quizId, savedBy) {
 
 export async function getVersions(quizId) {
   const rows = await versionHistoryRepository.findVersionsByQuizId(quizId);
+  const fallbacks = await resolveAvatarFallbacks(rows.map((row) => row.users).filter(Boolean));
   return rows.map((row) => ({
     id: row.id,
     versionNum: row.version_num,
     savedAt: row.saved_at,
-    savedBy: row.users ? { username: row.users.username, displayName: row.users.display_name } : null,
+    savedBy: row.users ? {
+      username: row.users.username,
+      displayName: row.users.display_name,
+      avatarUrl: row.users.avatar_url,
+      gravatarUrl: fallbacks.get(String(row.users.id))?.gravatarUrl ?? null,
+      googlePhotoUrl: fallbacks.get(String(row.users.id))?.googlePhotoUrl ?? null,
+    } : null,
   }));
 }
 

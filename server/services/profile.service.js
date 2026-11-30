@@ -1,6 +1,7 @@
 import * as profileRepository from '../repositories/profile.repository.js';
 import * as quizRepository from '../repositories/quiz.repository.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
 function pagination(query = {}) {
   const limitValue = Number.parseInt(query.limit, 10);
@@ -16,7 +17,17 @@ export async function getHistory(userId, query) {
 }
 
 export async function getSavedQuizzes(userId, query) {
-  return profileRepository.findSavedQuizzes(userId, ...Object.values(pagination(query)));
+  const quizzes = await profileRepository.findSavedQuizzes(userId, ...Object.values(pagination(query)));
+  const fallbacks = await resolveAvatarFallbacks(quizzes.map((quiz) => quiz.owner).filter(Boolean));
+  return quizzes.map((quiz) => ({
+    ...quiz,
+    owner: quiz.owner ? {
+      displayName: quiz.owner.display_name,
+      avatarUrl: quiz.owner.avatar_url,
+      gravatarUrl: fallbacks.get(String(quiz.owner.id))?.gravatarUrl ?? null,
+      googlePhotoUrl: fallbacks.get(String(quiz.owner.id))?.googlePhotoUrl ?? null,
+    } : null,
+  }));
 }
 
 export async function saveQuiz(userId, quizId) {

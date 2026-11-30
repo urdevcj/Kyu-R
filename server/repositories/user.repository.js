@@ -60,12 +60,23 @@ export async function searchUsersByUsername(query, limit = 20) {
   if (!normalized) return [];
   const safePattern = `%${normalized.replace(/[\\%_]/g, '')}%`;
   const [byUsername, byName] = await Promise.all([
-    supabase.from('users').select('id, username, display_name, avatar_url').ilike('username', safePattern).eq('profile_visibility', 'public').limit(limit),
-    supabase.from('users').select('id, username, display_name, avatar_url').ilike('display_name', safePattern).eq('profile_visibility', 'public').limit(limit),
+    supabase.from('users').select('id, email, username, display_name, avatar_url').ilike('username', safePattern).eq('profile_visibility', 'public').limit(limit),
+    supabase.from('users').select('id, email, username, display_name, avatar_url').ilike('display_name', safePattern).eq('profile_visibility', 'public').limit(limit),
   ]);
   if (byUsername.error) throw byUsername.error;
   if (byName.error) throw byName.error;
   const unique = new Map();
   for (const user of [...(byUsername.data ?? []), ...(byName.data ?? [])]) unique.set(user.id, user);
   return [...unique.values()].sort((a, b) => String(a.username ?? '').localeCompare(String(b.username ?? ''))).slice(0, Math.min(50, Math.max(1, limit)));
+}
+
+export async function findUsersByIds(userIds) {
+  const ids = [...new Set((userIds ?? []).filter(Boolean).map(String))];
+  if (!ids.length) return [];
+  const { data, error } = await supabase
+    .from('users')
+    .select('id, email, username, display_name, avatar_url')
+    .in('id', ids);
+  if (error) throw error;
+  return data ?? [];
 }

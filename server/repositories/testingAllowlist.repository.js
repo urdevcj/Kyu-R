@@ -7,7 +7,7 @@ export async function findAllowlistEntries() {
       user_id,
       granted_at,
       granted_by,
-      users!user_id ( username, display_name )
+      users!user_id ( id, email, username, display_name, avatar_url )
     `)
     .order('granted_at', { ascending: true });
 

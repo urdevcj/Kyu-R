@@ -1,6 +1,7 @@
 import * as reportRepository from '../repositories/report.repository.js';
 import * as questionRepository from '../repositories/question.repository.js';
 import { AppError }          from '../middleware/errorHandler.js';
+import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
 export async function submitReport(reporterId, payload) {
   const { targetType, quizId, questionId, reason } = payload;
@@ -42,10 +43,11 @@ export async function getPendingReports() {
 
 export async function getReportsByStatus(status) {
   const reports = await reportRepository.findReportsByStatus(status);
-  return reports.map(normalizeReport);
+  const fallbacks = await resolveAvatarFallbacks(reports.map((report) => report.reporter).filter(Boolean));
+  return reports.map((report) => normalizeReport(report, fallbacks));
 }
 
-function normalizeReport(report) {
+function normalizeReport(report, fallbacks) {
   return {
     id: report.id,
     reporterId: report.reporter_id,
@@ -56,7 +58,13 @@ function normalizeReport(report) {
     details: null,
     status: report.status,
     createdAt: report.created_at,
-    reporter: report.reporter ? { username: report.reporter.username, displayName: report.reporter.display_name, avatarUrl: report.reporter.avatar_url } : null,
+    reporter: report.reporter ? {
+      username: report.reporter.username,
+      displayName: report.reporter.display_name,
+      avatarUrl: report.reporter.avatar_url,
+      gravatarUrl: fallbacks?.get(String(report.reporter.id))?.gravatarUrl ?? null,
+      googlePhotoUrl: fallbacks?.get(String(report.reporter.id))?.googlePhotoUrl ?? null,
+    } : null,
     quiz: report.quiz ? { id: report.quiz.id, title: report.quiz.title } : null,
   };
 }
@@ -68,7 +76,8 @@ export async function getReportById(reportId) {
     throw new AppError('Report not found.', 404);
   }
 
-  return normalizeReport(report);
+  const fallbacks = await resolveAvatarFallbacks(report.reporter ? [report.reporter] : []);
+  return normalizeReport(report, fallbacks);
 }
 
 export async function getReportsByReporter(reporterId) {
@@ -91,7 +100,8 @@ export async function updateReportStatus(reportId, status, reviewedBy) {
     throw new AppError('This report has already been reviewed.', 409);
   }
 
-  return normalizeReport(updated);
+  const fallbacks = await resolveAvatarFallbacks(updated.reporter ? [updated.reporter] : []);
+  return normalizeReport(updated, fallbacks);
 }
 
 async function findExistingReport(reporterId, quizId, questionId) {

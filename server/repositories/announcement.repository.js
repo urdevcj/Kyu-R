@@ -118,7 +118,7 @@ export async function findUsersByIds(userIds) {
   if (!userIds.length) return [];
   const { data, error } = await supabase
     .from('users')
-    .select('id, username, display_name, avatar_url')
+    .select('id, email, username, display_name, avatar_url')
     .in('id', userIds);
   if (error) throw error;
   return data ?? [];
