@@ -78,13 +78,15 @@ export async function getUserPublicProfile(userId) {
     throw new AppError('This profile is private.', 404);
   }
 
+  const fallbacks = await resolveAvatarFallbacks([user]);
+  const fallback = fallbacks.get(String(user.id));
   return {
     id:          user.id,
     username:    user.username,
     displayName: user.display_name,
     avatarUrl:   user.avatar_url,
-    gravatarUrl: fallbacks.get(String(user.id))?.gravatarUrl ?? null,
-    googlePhotoUrl: fallbacks.get(String(user.id))?.googlePhotoUrl ?? null,
+    gravatarUrl: fallback?.gravatarUrl ?? null,
+    googlePhotoUrl: fallback?.googlePhotoUrl ?? null,
     bio:         user.bio,
     createdAt:   user.created_at,
   };
@@ -92,11 +94,14 @@ export async function getUserPublicProfile(userId) {
 
 export async function searchUsers(query) {
   const users = await userRepository.searchUsersByUsername(query);
+  const fallbacks = await resolveAvatarFallbacks(users);
   return Promise.all(users.map(async (user) => ({
     id: user.id,
     username: user.username,
     displayName: user.display_name,
     avatarUrl: user.avatar_url,
+    gravatarUrl: fallbacks.get(String(user.id))?.gravatarUrl ?? null,
+    googlePhotoUrl: fallbacks.get(String(user.id))?.googlePhotoUrl ?? null,
     roles: await roleRepository.findRoleNamesByUserId(user.id),
   })));
 }
