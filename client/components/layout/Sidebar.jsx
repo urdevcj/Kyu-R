@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { label: "Performance", href: ROUTES.PERFORMANCE, icon: ChartIcon },
   { label: "Leaderboard", href: ROUTES.LEADERBOARD, icon: TrophyIcon },
   { label: "Profile", href: ROUTES.PROFILE, icon: UserIcon },
+  { label: "Settings", href: ROUTES.PROFILE_SETTINGS, icon: SettingsIcon },
 ];
 
 const ADMIN_ITEMS = [
@@ -29,10 +30,13 @@ export default function Sidebar({
   const router = useRouter();
   const { isAdmin } = useAuthStore();
 
-  const isActive = (href) =>
-    href === ROUTES.DASHBOARD
-      ? router.pathname === href
-      : router.pathname === href || router.pathname.startsWith(`${href}/`);
+  const isActive = (href) => {
+    if (href === ROUTES.DASHBOARD) return router.pathname === href;
+    if (href === ROUTES.PROFILE) {
+      return router.pathname === ROUTES.PROFILE || router.pathname === ROUTES.PROFILE_HISTORY;
+    }
+    return router.pathname === href || router.pathname.startsWith(`${href}/`);
+  };
 
   const renderNavItem = ({ label, href, icon: Icon }) => {
     const active = isActive(href);
@@ -193,6 +197,15 @@ function UserIcon({ className }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+    </svg>
+  );
+}
+
+function SettingsIcon({ className }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z" />
+      <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z" />
     </svg>
   );
 }
