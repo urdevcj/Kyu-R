@@ -113,9 +113,11 @@ const Avatar = ({
   }, [normalizedEmail]);
 
   const gravatarUrl = gravatar.email === normalizedEmail ? gravatar.url : null;
+  // Avatar rendering deliberately ignores database avatar_url. The database
+  // value remains intact; visual fallback is Gravatar, linked Google, initials.
   const imageSources = useMemo(
-    () => [...new Set([src, gravatarUrl, fallbackGooglePhoto].filter(Boolean))],
-    [src, gravatarUrl, fallbackGooglePhoto]
+    () => [...new Set([gravatarUrl, fallbackGooglePhoto].filter(Boolean))],
+    [gravatarUrl, fallbackGooglePhoto]
   );
   const imageSrc = imageSources.find((candidate) => !failedSources.includes(candidate));
   const initials = getInitials(name);
