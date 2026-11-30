@@ -28,7 +28,7 @@ const QUIZ_ICON = (
   </svg>
 );
 
-function QuizOption({ quiz, isSelected, onSelect }) {
+function QuizOption({ quiz, isSelected, onToggle }) {
   return (
     <button
       type="button"
