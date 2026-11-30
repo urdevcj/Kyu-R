@@ -562,7 +562,7 @@ export default function AnnouncementsPage() {
                 id={`announcement-${announcement.id}`}
                 key={announcement.id}
                 style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
-                className="kyu-feed-enter group min-w-0 overflow-hidden rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-[var(--md-sys-elevation-level1)] transition-shadow duration-200 hover:shadow-[var(--md-sys-elevation-level2)]"
+                className="kyu-feed-enter group min-w-0 overflow-clip rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-[var(--md-sys-elevation-level1)] transition-shadow duration-200 hover:shadow-[var(--md-sys-elevation-level2)]"
               >
                 <div className="p-4 sm:p-5">
                   <div className="flex items-start gap-3">
