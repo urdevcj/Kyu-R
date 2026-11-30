@@ -1,6 +1,60 @@
 import * as performanceRepository from '../repositories/performance.repository.js';
+import * as userRepository from '../repositories/user.repository.js';
+import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 import supabase                   from '../config/supabase.js';
 import { AppError }               from '../middleware/errorHandler.js';
+
+export async function getGlobalLeaderboard(userId, { page = 1, pageSize = 25 } = {}) {
+  const safePage = Math.max(1, Number.parseInt(page, 10) || 1);
+  const safePageSize = Math.min(50, Math.max(1, Number.parseInt(pageSize, 10) || 25));
+  const rows = await performanceRepository.findGlobalLeaderboard(
+    userId,
+    safePageSize,
+    (safePage - 1) * safePageSize
+  );
+
+  const userIds = [...new Set(rows.map((row) => row.user_id).filter(Boolean))];
+  const users = await userRepository.findUsersByIds(userIds);
+  const avatarFallbacks = await resolveAvatarFallbacks(users);
+  const usersById = new Map(users.map((user) => [String(user.id), user]));
+
+  const normalizeEntry = (row) => {
+    const user = usersById.get(String(row.user_id));
+    const fallback = avatarFallbacks.get(String(row.user_id));
+    return {
+      rank: Number(row.rank),
+      userId: row.user_id,
+      username: row.username,
+      displayName: row.display_name,
+      avatarUrl: user?.avatar_url ?? null,
+      gravatarUrl: fallback?.gravatarUrl ?? null,
+      googlePhotoUrl: fallback?.googlePhotoUrl ?? null,
+      totalScore: Number(row.total_score) || 0,
+      gamesPlayed: Number(row.games_played) || 0,
+      wins: Number(row.wins) || 0,
+      totalCorrect: Number(row.total_correct) || 0,
+      totalAnswered: Number(row.total_answered) || 0,
+      accuracy: Number(row.accuracy) || 0,
+      lastPlayedAt: row.last_played_at,
+      isCurrentUser: Boolean(row.is_current_user),
+    };
+  };
+
+  const normalizedRows = rows.map(normalizeEntry);
+  const entries = normalizedRows.filter((entry) => entry.rank >= (safePage - 1) * safePageSize + 1
+    && entry.rank <= safePage * safePageSize);
+  const myEntry = normalizedRows.find((entry) => entry.isCurrentUser) ?? null;
+  const totalPlayers = Number(rows[0]?.total_players) || 0;
+
+  return {
+    entries,
+    myEntry,
+    totalPlayers,
+    page: safePage,
+    pageSize: safePageSize,
+    totalPages: Math.ceil(totalPlayers / safePageSize),
+  };
+}
 
 export async function getPerformanceByUser(userId) {
   const records = await performanceRepository.findPerformanceByUserId(userId);
