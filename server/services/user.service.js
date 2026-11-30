@@ -1,6 +1,7 @@
 import * as userRepository from '../repositories/user.repository.js';
 import * as roleRepository from '../repositories/role.repository.js';
 import { AppError }        from '../middleware/errorHandler.js';
+import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
 export async function getProfile(userId) {
   const user = await userRepository.findUserById(userId);
@@ -9,16 +10,19 @@ export async function getProfile(userId) {
     throw new AppError('User not found.', 404);
   }
 
-  return normalizeUser(user);
+  const fallbacks = await resolveAvatarFallbacks([user]);
+  return normalizeUser(user, fallbacks.get(String(user.id)));
 }
 
-function normalizeUser(user) {
+function normalizeUser(user, fallbacks = {}) {
   return {
     id: user.id,
     email: user.email,
     username: user.username,
     displayName: user.display_name,
     avatarUrl: user.avatar_url,
+    gravatarUrl: fallbacks.gravatarUrl ?? null,
+    googlePhotoUrl: fallbacks.googlePhotoUrl ?? null,
     bio: user.bio,
     profileVisibility: user.profile_visibility ?? 'public',
     createdAt: user.created_at,
@@ -39,7 +43,9 @@ export async function updateProfile(userId, updates) {
   if (updates.avatarUrl   !== undefined) dbUpdates.avatar_url   = updates.avatarUrl;
   if (updates.profileVisibility !== undefined) dbUpdates.profile_visibility = updates.profileVisibility;
 
-  return normalizeUser(await userRepository.updateUser(userId, dbUpdates));
+  const updated = await userRepository.updateUser(userId, dbUpdates);
+  const fallbacks = await resolveAvatarFallbacks([updated]);
+  return normalizeUser(updated, fallbacks.get(String(updated.id)));
 }
 
 export async function changeUsername(userId, newUsername) {
@@ -75,6 +81,8 @@ export async function getUserPublicProfile(userId) {
     username:    user.username,
     displayName: user.display_name,
     avatarUrl:   user.avatar_url,
+    gravatarUrl: fallbacks.get(String(user.id))?.gravatarUrl ?? null,
+    googlePhotoUrl: fallbacks.get(String(user.id))?.googlePhotoUrl ?? null,
     bio:         user.bio,
     createdAt:   user.created_at,
   };
