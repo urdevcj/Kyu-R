@@ -682,21 +682,29 @@ export default function AnnouncementsPage() {
                     <article key={comment.id} className="kyu-comment-item-enter flex items-start gap-2.5">
                       {!comment.isDeleted && <Avatar name={author} userId={comment.userId} gravatarUrl={comment.author?.gravatarUrl} googlePhotoUrl={comment.author?.googlePhotoUrl} size="sm" className="mt-1" />}
                       <div className="min-w-0 flex-1">
-                        <div className="rounded-[1.15rem] rounded-tl-md bg-[var(--md-sys-color-surface-container-high)] px-3.5 py-3">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <span className="text-xs font-bold">{author}</span>
-                              <RelativeTime value={comment.createdAt} className="ml-2 text-[0.625rem] text-[var(--md-sys-color-on-surface-variant)]" />
-                            </div>
-                            {renderActions(comment)}
-                          </div>
-                          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6">{comment.body}</p>
+                        <div className={`rounded-[1.15rem] rounded-tl-md px-3.5 py-3 ${comment.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container-high)]'}`}>
+                          {comment.isDeleted ? (
+                            <p className="text-sm italic text-[var(--md-sys-color-on-surface-variant)]">This comment was deleted</p>
+                          ) : (
+                            <>
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <span className="text-xs font-bold">{author}</span>
+                                  <RelativeTime value={comment.createdAt} className="ml-2 text-[0.625rem] text-[var(--md-sys-color-on-surface-variant)]" />
+                                </div>
+                                {renderActions(comment)}
+                              </div>
+                              <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6">{comment.body}</p>
+                            </>
+                          )}
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-3 pl-2">
-                          <button type="button" onClick={() => setReplyOpen((current) => ({ ...current, [comment.id]: !current[comment.id] }))} aria-expanded={isReplyOpen} className="text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-primary)]">Reply</button>
-                          <button type="button" onClick={() => handleCommentHeart(activeAnnouncement.id, comment)} disabled={Boolean(commentHeartPending[comment.id])} aria-pressed={Boolean(comment.hasHearted)} className={`inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold transition-colors hover:bg-rose-500/10 disabled:opacity-50 ${comment.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}><HeartIcon filled={comment.hasHearted} />{Number(comment.heartCount ?? 0) > 0 ? comment.heartCount : 'Like'}</button>
-                          {comment.authorHasHearted && <span className="text-[0.625rem] font-semibold text-rose-500">Liked by the author</span>}
-                        </div>}
+                        {!comment.isDeleted && (
+                          <div className="mt-1 flex flex-wrap items-center gap-3 pl-2">
+                            <button type="button" onClick={() => setReplyOpen((current) => ({ ...current, [comment.id]: !current[comment.id] }))} aria-expanded={isReplyOpen} className="text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-primary)]">Reply</button>
+                            <button type="button" onClick={() => handleCommentHeart(activeAnnouncement.id, comment)} disabled={Boolean(commentHeartPending[comment.id])} aria-pressed={Boolean(comment.hasHearted)} className={`inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold transition-colors hover:bg-rose-500/10 disabled:opacity-50 ${comment.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}><HeartIcon filled={comment.hasHearted} />{Number(comment.heartCount ?? 0) > 0 ? comment.heartCount : 'Like'}</button>
+                            {comment.authorHasHearted && <span className="text-[0.625rem] font-semibold text-rose-500">Liked by the author</span>}
+                          </div>
+                        )}
 
                         {!comment.isDeleted && isReplyOpen && (
                           <form onSubmit={(event) => submitComment(event, activeAnnouncement.id, comment.id)} className="mt-3 flex items-start gap-2">
