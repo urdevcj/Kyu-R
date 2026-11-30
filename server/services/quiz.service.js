@@ -21,14 +21,16 @@ async function attachQuizOwners(quizzes) {
     const user = usersById.get(ownerId);
     if (!user) return { ...quiz, owner: null };
 
-    const avatarFallback = fallbacks.get(ownerId);
+    const isDeletedAccount = String(user.email ?? '').toLowerCase().endsWith('@deleted.invalid');
+    const avatarFallback = isDeletedAccount ? null : fallbacks.get(ownerId);
     return {
       ...quiz,
       owner: {
         id: user.id,
-        username: user.username,
-        displayName: user.display_name || user.username || 'Quiz creator',
-        avatarUrl: user.avatar_url ?? null,
+        username: isDeletedAccount ? null : user.username,
+        displayName: isDeletedAccount ? 'Deleted Account' : user.display_name || user.username || 'Quiz creator',
+        isDeletedAccount,
+        avatarUrl: isDeletedAccount ? null : user.avatar_url ?? null,
         gravatarUrl: avatarFallback?.gravatarUrl ?? null,
         googlePhotoUrl: avatarFallback?.googlePhotoUrl ?? null,
       },
