@@ -5,6 +5,7 @@ import { isExpired } from '../../utils/timer.js';
 import * as gameService from '../../services/game.service.js';
 import * as userRepository from '../../repositories/user.repository.js';
 import { resolveAvatarFallbacks } from '../../services/avatarFallback.service.js';
+import * as multiplayerAccessService from '../../services/multiplayerAccess.service.js';
 
 export function reconnectHandler(socket, io) {
   socket.on('room:reconnect', async (data = {}) => {
@@ -19,6 +20,8 @@ export function reconnectHandler(socket, io) {
           message: 'Leave your current room before reconnecting to another one.',
         });
       }
+
+      await multiplayerAccessService.assertCanJoinMultiplayer(socket.userId);
 
       const room = await roomService.getRoomState(roomCode);
       const player = room.players?.[socket.userId];
