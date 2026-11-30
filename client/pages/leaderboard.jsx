@@ -62,6 +62,7 @@ function PodiumCard({ player, rank }) {
       />
       <p className="mt-3 w-full truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
         {player.displayName || player.username || "Player"}
+        {player.isCurrentUser && <span className="ml-1 text-xs font-medium text-[var(--md-sys-color-primary)]">You</span>}
       </p>
       <p className="mt-0.5 w-full truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">
         @{player.username || "player"}
