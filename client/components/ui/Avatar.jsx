@@ -85,7 +85,9 @@ const Avatar = ({
   const fallbackGooglePhoto = googlePhotoUrl || (belongsToCurrentUser ? currentGooglePhotoUrl : null);
   const normalizedEmail = String(fallbackEmail ?? "").trim().toLowerCase();
   const [gravatar, setGravatar] = useState({ email: "", url: null });
-  const [failedSources, setFailedSources] = useState([]);
+  const sourceKey = [src || "", normalizedEmail, fallbackGooglePhoto || ""].join("|");
+  const [failureState, setFailureState] = useState({ key: "", sources: [] });
+  const failedSources = failureState.key === sourceKey ? failureState.sources : [];
 
   useEffect(() => {
     let cancelled = false;
@@ -109,10 +111,6 @@ const Avatar = ({
       cancelled = true;
     };
   }, [normalizedEmail]);
-
-  useEffect(() => {
-    setFailedSources([]);
-  }, [src, normalizedEmail, fallbackGooglePhoto]);
 
   const gravatarUrl = gravatar.email === normalizedEmail ? gravatar.url : null;
   const imageSources = useMemo(
@@ -140,9 +138,12 @@ const Avatar = ({
           src={imageSrc}
           alt={name || "User avatar"}
           referrerPolicy="no-referrer"
-          onError={() => setFailedSources((previous) => (
-            previous.includes(imageSrc) ? previous : [...previous, imageSrc]
-          ))}
+          onError={() => setFailureState((previous) => {
+            const sources = previous.key === sourceKey ? previous.sources : [];
+            return sources.includes(imageSrc)
+              ? previous
+              : { key: sourceKey, sources: [...sources, imageSrc] };
+          })}
           className={cn("h-full w-full object-cover", imgClassName)}
         />
       ) : (
