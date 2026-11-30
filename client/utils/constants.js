@@ -20,6 +20,7 @@ export const ROUTES = {
   REVIEW: (sessionId) => `/review/${sessionId}`,
   ROOM_LOBBY: (roomId) => `/room/${roomId}/lobby`,
   PERFORMANCE: "/performance",
+  LEADERBOARD: "/leaderboard",
   ADMIN: "/admin",
   ADMIN_ANNOUNCEMENTS: "/admin/announcements",
   ADMIN_USERS: "/admin/users",
