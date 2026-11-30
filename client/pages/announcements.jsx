@@ -120,6 +120,9 @@ export default function AnnouncementsPage() {
   const [expandedComments, setExpandedComments] = useState(null);
   const [highlightedCommentId, setHighlightedCommentId] = useState(null);
   const router = useRouter();
+  const discussionRouteId = router.query.announcementId ? String(router.query.announcementId) : null;
+  const isDiscussionPage = router.pathname === '/announcements/[announcementId]/discussion' && Boolean(discussionRouteId);
+  const hasAnnouncementDeepLink = router.pathname === '/announcements' && Boolean(router.query.announcementId);
   const [commentsByAnnouncement, setCommentsByAnnouncement] = useState({});
   const [loadedComments, setLoadedComments] = useState({});
   const [commentPages, setCommentPages] = useState({});
@@ -478,9 +481,6 @@ export default function AnnouncementsPage() {
     }
   };
 
-  const discussionRouteId = router.query.announcementId ? String(router.query.announcementId) : null;
-  const isDiscussionPage = router.pathname === '/announcements/[announcementId]/discussion' && Boolean(discussionRouteId);
-  const hasAnnouncementDeepLink = router.pathname === '/announcements' && Boolean(router.query.announcementId);
   const activeAnnouncement = announcements.find((item) => item.id === (isDiscussionPage ? discussionRouteId : expandedComments)) ?? null;
   const activeComments = activeAnnouncement ? (commentsByAnnouncement[activeAnnouncement.id] ?? []) : [];
   const reportReasons = [
