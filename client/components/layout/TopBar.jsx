@@ -33,7 +33,6 @@ export default function TopBar({
   const router = useRouter();
   const pathname = router.pathname;
   const isProfileSection = pathname === ROUTES.PROFILE || pathname.startsWith(`${ROUTES.PROFILE}/`);
-  const isSettingsPage = pathname === ROUTES.PROFILE_SETTINGS;
   const page = PAGE_CONTEXT.find(({ matches }) => matches(pathname)) ?? {
     title: "Kyu-R",
     description: "Learn. Compete. Grow.",
@@ -78,15 +77,6 @@ export default function TopBar({
           {!isProfileSection && (
             <TopBarLink className="hidden sm:flex" href={ROUTES.PROFILE} label="My profile" active={false}>
               <ProfileIcon />
-            </TopBarLink>
-          )}
-          {!isSettingsPage && (
-            <TopBarLink
-              href={ROUTES.PROFILE_SETTINGS}
-              label="Settings"
-              active={false}
-            >
-              <SettingsIcon />
             </TopBarLink>
           )}
         </nav>
@@ -145,15 +135,6 @@ function ProfileIcon() {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
       <circle cx="12" cy="8" r="3.25" />
       <path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
-    </svg>
-  );
-}
-
-function SettingsIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
-      <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
-      <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z" />
     </svg>
   );
 }
