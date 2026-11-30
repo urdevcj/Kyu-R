@@ -3,10 +3,12 @@ import { useRouter } from "next/router";
 import "../styles/globals.css";
 import "../styles/tokens.css";
 import "../styles/game.css";
+import "../styles/interaction.css";
 import { useAuth } from "../hooks/useAuth";
 import { useAdminSettings } from "../hooks/useAdminSettings";
 import { useAdminStore, useAuthStore, useUiStore } from "../store";
 import ToastContainer from "../components/ui/Toast";
+import { InteractionProvider } from "../components/ui/InteractionProvider";
 import GlobalLoadingOverlay from "../components/layout/GlobalLoadingOverlay";
 import ConfirmModal from "../components/modals/ConfirmModal";
 import MainLayout from "../layouts/MainLayout";
@@ -35,7 +37,8 @@ export default function App({ Component, pageProps }) {
   const layoutKey = Component.layout ?? "main";
   const Layout = LAYOUT_MAP[layoutKey] ?? LAYOUT_MAP.main;
 
-  return <>
+  return <InteractionProvider>
+    <>
     <Layout>
       <PageTransition layout={layoutKey} routeKey={router.asPath}>
         <Component {...pageProps} />
@@ -44,5 +47,6 @@ export default function App({ Component, pageProps }) {
     <ToastContainer toasts={toasts} onDismiss={removeToast} />
     <ConfirmModal />
     <GlobalLoadingOverlay />
-  </>;
+    </>
+  </InteractionProvider>;
 }
