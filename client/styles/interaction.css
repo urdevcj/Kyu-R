@@ -1,6 +1,5 @@
 
 /* Opt-in content interaction policies and shared context menu. */
-@layer components {
   .kyu-protected-content--no-select {
     -webkit-user-select: none;
     user-select: none;
@@ -81,7 +80,6 @@
     from { opacity: 0; transform: translateY(0.25rem) scale(0.98); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
-}
 
 @media (max-width: 639px) {
   .kyu-context-menu {
