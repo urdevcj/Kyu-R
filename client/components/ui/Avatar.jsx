@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/utils/cn";
+import { useAuthStore } from "@/store";
 
 // Consistent color palette for initial-based fallback avatars.
-// Assigned deterministically from the first character of the display name
-// so the same user always gets the same color across sessions.
 const FALLBACK_COLORS = [
   "bg-rose-500 text-white",
   "bg-orange-500 text-white",
@@ -18,38 +17,35 @@ const FALLBACK_COLORS = [
 ];
 
 const sizeStyles = {
-  xs:  "h-6 w-6 text-[0.625rem]",
-  sm:  "h-8 w-8 text-xs",
-  md:  "h-10 w-10 text-sm",
-  lg:  "h-12 w-12 text-base",
-  xl:  "h-16 w-16 text-xl",
+  xs: "h-6 w-6 text-[0.625rem]",
+  sm: "h-8 w-8 text-xs",
+  md: "h-10 w-10 text-sm",
+  lg: "h-12 w-12 text-base",
+  xl: "h-16 w-16 text-xl",
   "2xl": "h-24 w-24 text-3xl",
 };
 
 const statusSizeStyles = {
-  xs:  "h-1.5 w-1.5 border",
-  sm:  "h-2 w-2 border",
-  md:  "h-2.5 w-2.5 border-2",
-  lg:  "h-3 w-3 border-2",
-  xl:  "h-3.5 w-3.5 border-2",
+  xs: "h-1.5 w-1.5 border",
+  sm: "h-2 w-2 border",
+  md: "h-2.5 w-2.5 border-2",
+  lg: "h-3 w-3 border-2",
+  xl: "h-3.5 w-3.5 border-2",
   "2xl": "h-4 w-4 border-[0.1875rem]",
 };
 
 const statusColors = {
-  online:       "bg-emerald-500",
-  offline:      "bg-[var(--md-sys-color-outline)]",
+  online: "bg-emerald-500",
+  offline: "bg-[var(--md-sys-color-outline)]",
   disconnected: "bg-red-500",
   reconnecting: "bg-amber-500 animate-pulse",
 };
 
-// Derives a stable color index from the display name so the
-// same player always gets the same fallback color.
 const getFallbackColor = (name = "") => {
   const code = name.trim().charCodeAt(0) || 0;
   return FALLBACK_COLORS[code % FALLBACK_COLORS.length];
 };
 
-// Extracts up to two initials — first letter of first and last word.
 const getInitials = (name = "") => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";
@@ -57,8 +53,24 @@ const getInitials = (name = "") => {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 };
 
+async function createGravatarUrl(email) {
+  const normalizedEmail = String(email ?? "").trim().toLowerCase();
+  if (!normalizedEmail || !globalThis.crypto?.subtle || typeof TextEncoder === "undefined") {
+    return null;
+  }
+
+  const encodedEmail = new TextEncoder().encode(normalizedEmail);
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", encodedEmail);
+  const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `https://gravatar.com/avatar/${hash}?d=404`;
+}
+
 const Avatar = ({
   src,
+  email,
+  googlePhotoUrl,
+  isCurrentUser = false,
+  userId,
   name = "",
   size = "md",
   status,
@@ -66,9 +78,48 @@ const Avatar = ({
   className,
   imgClassName,
 }) => {
-  const [imgFailed, setImgFailed] = useState(false);
+  const currentUser = useAuthStore((state) => state.user);
+  const currentGooglePhotoUrl = useAuthStore((state) => state.googlePhotoUrl);
+  const belongsToCurrentUser = isCurrentUser || Boolean(userId && currentUser?.uid === userId);
+  const fallbackEmail = email || (belongsToCurrentUser ? currentUser?.email : null);
+  const fallbackGooglePhoto = googlePhotoUrl || (belongsToCurrentUser ? currentGooglePhotoUrl : null);
+  const normalizedEmail = String(fallbackEmail ?? "").trim().toLowerCase();
+  const [gravatar, setGravatar] = useState({ email: "", url: null });
+  const [failedSources, setFailedSources] = useState([]);
 
-  const showImage = src && !imgFailed;
+  useEffect(() => {
+    let cancelled = false;
+
+    if (!normalizedEmail) {
+      setGravatar({ email: "", url: null });
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    createGravatarUrl(normalizedEmail)
+      .then((url) => {
+        if (!cancelled) setGravatar({ email: normalizedEmail, url });
+      })
+      .catch(() => {
+        if (!cancelled) setGravatar({ email: normalizedEmail, url: null });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [normalizedEmail]);
+
+  useEffect(() => {
+    setFailedSources([]);
+  }, [src, normalizedEmail, fallbackGooglePhoto]);
+
+  const gravatarUrl = gravatar.email === normalizedEmail ? gravatar.url : null;
+  const imageSources = useMemo(
+    () => [...new Set([src, gravatarUrl, fallbackGooglePhoto].filter(Boolean))],
+    [src, gravatarUrl, fallbackGooglePhoto]
+  );
+  const imageSrc = imageSources.find((candidate) => !failedSources.includes(candidate));
   const initials = getInitials(name);
   const fallbackColor = getFallbackColor(name);
 
@@ -77,23 +128,22 @@ const Avatar = ({
       className={cn(
         "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden",
         shape === "circle" ? "rounded-full" : "rounded-lg",
-        // Fallback background only shown when no image
-        !showImage && fallbackColor,
+        !imageSrc && fallbackColor,
         sizeStyles[size],
         className
       )}
       aria-label={name || "User avatar"}
       role="img"
     >
-      {showImage ? (
+      {imageSrc ? (
         <img
-          src={src}
+          src={imageSrc}
           alt={name || "User avatar"}
-          onError={() => setImgFailed(true)}
-          className={cn(
-            "h-full w-full object-cover",
-            imgClassName
-          )}
+          referrerPolicy="no-referrer"
+          onError={() => setFailedSources((previous) => (
+            previous.includes(imageSrc) ? previous : [...previous, imageSrc]
+          ))}
+          className={cn("h-full w-full object-cover", imgClassName)}
         />
       ) : (
         <span aria-hidden="true" className="font-semibold leading-none">
@@ -101,14 +151,11 @@ const Avatar = ({
         </span>
       )}
 
-      {/* Status indicator dot */}
       {status && (
         <span
           aria-label={status}
           className={cn(
             "absolute bottom-0 right-0 rounded-full",
-            // Border color matches the surface behind the avatar so it
-            // looks like a gap regardless of the background color.
             "border-[var(--md-sys-color-surface)]",
             statusSizeStyles[size],
             statusColors[status]
