@@ -58,6 +58,7 @@ export const createAnnouncementSchema = z.object({
   audience,
   status: status.default('draft'),
   isPinned: z.boolean().default(false),
+  commentsDisabled: z.boolean().default(false),
   expiresAt: expiresAt.optional().default(null),
 }).strict();
 
@@ -67,6 +68,7 @@ export const updateAnnouncementSchema = z.object({
   audience: audience.optional(),
   status: status.optional(),
   isPinned: z.boolean().optional(),
+  commentsDisabled: z.boolean().optional(),
   expiresAt: expiresAt.optional(),
 }).strict().refine(
   (data) => Object.keys(data).length > 0,
