@@ -16,6 +16,7 @@ import AuthLayout from "../layouts/AuthLayout";
 import GameLayout from "../layouts/GameLayout";
 import AdminLayout from "../layouts/AdminLayout";
 import PageTransition from "../components/layout/PageTransition";
+import { connectSocket, disconnectSocket } from "../services/socket.service";
 
 const PassthroughLayout = ({ children }) => <>{children}</>;
 
@@ -25,6 +26,7 @@ export default function App({ Component, pageProps }) {
   const router = useRouter();
   useAuth();
   const isAdmin = useAuthStore((state) => state.isAdmin());
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated());
   const settingsLoaded = useAdminStore((state) => state.settingsLoaded);
   const toasts = useUiStore((state) => state.toasts);
   const removeToast = useUiStore((state) => state.removeToast);
@@ -39,6 +41,18 @@ export default function App({ Component, pageProps }) {
     window.addEventListener("kyu-r:account-terminated", handleAccountTermination);
     return () => window.removeEventListener("kyu-r:account-terminated", handleAccountTermination);
   }, [addToast, router]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      disconnectSocket();
+      return;
+    }
+    let active = true;
+    connectSocket().catch((error) => {
+      if (active) console.error("Socket connection failed:", error?.message ?? error);
+    });
+    return () => { active = false; };
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (isAdmin && !settingsLoaded) fetchSettings();
