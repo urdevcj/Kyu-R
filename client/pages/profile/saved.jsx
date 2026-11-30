@@ -1,38 +1,21 @@
 import { useEffect } from "react";
-import PageHeader from "../../components/layout/PageHeader";
-import SavedQuizList from "../../components/profile/SavedQuizList";
-import { useProfile } from "../../hooks/useProfile";
+import { useRouter } from "next/router";
+import { ROUTES } from "@/utils/constants";
 
-export default function SavedPage() {
-  const {
-    savedQuizzes,
-    savedLoading,
-    savedError,
-    savedLoaded,
-    fetchSavedQuizzes,
-    toggleSaveQuiz,
-  } = useProfile();
+export default function RemovedSavedQuizzesPage() {
+  const router = useRouter();
 
   useEffect(() => {
-    fetchSavedQuizzes();
-  }, []);
+    if (router.isReady) {
+      void router.replace(ROUTES.PROFILE);
+    }
+  }, [router]);
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Saved Quizzes"
-        description="Quizzes you've bookmarked for later."
-      />
-
-      <SavedQuizList
-        quizzes={savedQuizzes}
-        loading={savedLoading || !savedLoaded}
-        error={savedError}
-        onRetry={() => void fetchSavedQuizzes()}
-        onUnsave={(quizId) => toggleSaveQuiz(quizId, true)}
-      />
-    </div>
+    <p className="sr-only" role="status">
+      Saved quizzes are no longer available. Redirecting to your profile.
+    </p>
   );
 }
 
-SavedPage.layout = "main";
+RemovedSavedQuizzesPage.layout = "main";
