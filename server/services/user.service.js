@@ -56,7 +56,9 @@ export async function changeUsername(userId, newUsername) {
   }
 
   try {
-    return normalizeUser(await userRepository.updateUser(userId, { username: newUsername }));
+    const updated = await userRepository.updateUser(userId, { username: newUsername });
+    const fallbacks = await resolveAvatarFallbacks([updated]);
+    return normalizeUser(updated, fallbacks.get(String(updated.id)));
   } catch (error) {
     if (error?.code === '23505') {
       throw new AppError('Username is already taken.', 409);
