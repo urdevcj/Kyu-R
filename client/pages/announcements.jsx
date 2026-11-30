@@ -407,7 +407,7 @@ export default function AnnouncementsPage() {
     { value: 'Hate or discrimination', label: 'Hate or discrimination', description: 'Attacks based on identity' },
     { value: 'Inappropriate content', label: 'Inappropriate content', description: 'Explicit or unsuitable material' },
     { value: 'Threats or violence', label: 'Threats or violence', description: 'Threatening or violent content' },
-    { value: 'Other', label: 'Other', description: 'Something else that needs review' },
+    { value: 'Other reason', label: 'Other', description: 'Something else that needs review' },
   ];
 
   return (\n    <div className="mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8">
@@ -730,6 +730,11 @@ export default function AnnouncementsPage() {
 
 AnnouncementsPage.layout = 'main';
 
+function CloseIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="size-5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>; }
+function MoreIcon() { return <svg viewBox="0 0 24 24" fill="currentColor" className="size-5" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>; }
+function TrashIcon() { return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true"><path d="M3 5h14M8 5V3h4v2m3 0-.7 12H5.7L5 5m3 3v6m4-6v6" /></svg>; }
+function FlagIcon() { return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true"><path d="M4 18V3m0 1c5-3 7 3 12 0v9c-5 3-7-3-12 0" /></svg>; }
+function LoadingIcon() { return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className="size-4 animate-spin" aria-hidden="true"><circle cx="10" cy="10" r="7" opacity=".25" /><path d="M17 10a7 7 0 0 0-7-7" strokeLinecap="round" /></svg>; }
 function AnnouncementIcon() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M4 11V7a2 2 0 0 1 2-2h3l8-3v20l-8-3H6a2 2 0 0 1-2-2v-3" /><path d="M9 19v2a2 2 0 0 0 2 2h1M18 9a3 3 0 0 1 0 6" /></svg>;
 }
