@@ -10,7 +10,7 @@ const ProtectedContent = forwardRef(function ProtectedContent({
   children,
   className,
   title = "Content options",
-  disableSelection = false,
+  disableSelection = true,
   disableCopy = false,
   disableShare = false,
   disableDownload = false,
