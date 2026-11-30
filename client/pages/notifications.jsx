@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import PageHeader from '../components/layout/PageHeader';
 import Avatar from '../components/ui/Avatar';
-import EmptyState from '../components/ui/EmptyState';
 import { useUiStore } from '../store';
 import {
   getNotifications,
