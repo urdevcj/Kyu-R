@@ -51,10 +51,13 @@ export default function AdminLayout({ children }) {
     if (!canAccessAdminRoute(role, router.pathname)) {
       const previousRoute = previousRouteRef.current;
       const previousPathname = previousRoute?.split("?")[0];
+      const previousRouteIsAllowed =
+        previousPathname &&
+        (!previousPathname.startsWith("/admin") || canAccessAdminRoute(role, previousPathname));
       const canReturnToPreviousRoute =
         previousRoute &&
         previousRoute !== router.asPath &&
-        canAccessAdminRoute(role, previousPathname);
+        previousRouteIsAllowed;
 
       router.replace(canReturnToPreviousRoute ? previousRoute : ROUTES.DASHBOARD);
     }
