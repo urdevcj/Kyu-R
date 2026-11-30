@@ -59,8 +59,8 @@ export default function ScoreSummaryCard({
   return (
     <div
       className={cn(
-        "relative flex flex-col gap-5 overflow-hidden rounded-2xl border border-neutral-200/90 bg-white p-5 shadow-[0_0.5rem_1.75rem_rgb(20_20_40/0.055)] sm:p-6",
-        "dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none",
+        "relative flex flex-col gap-5 overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7",
+        "" ,
         className
       )}
     >
@@ -81,7 +81,7 @@ export default function ScoreSummaryCard({
       )}
 
       {/* Stats grid */}
-      <div className="grid grid-cols-2 gap-x-5 gap-y-6 rounded-xl border border-neutral-100 bg-neutral-50/80 p-4 dark:border-neutral-800 dark:bg-neutral-800/40 sm:p-5">
+      <div className="grid grid-cols-2 gap-x-5 gap-y-6 rounded-2xl bg-[var(--md-sys-color-surface-container)] p-4 sm:p-6">
         {STAT_CONFIG.map((stat) => {
           const value = values[stat.key];
           if (value == null) return null;
@@ -94,12 +94,12 @@ export default function ScoreSummaryCard({
 
           return (
             <div key={stat.key} className="flex flex-col gap-0.5">
-              <span className="text-xs font-medium uppercase tracking-wide text-neutral-400 dark:text-neutral-500">
+              <span className="text-xs font-medium tracking-wide text-[var(--md-sys-color-on-surface-variant)]">
                 {stat.label}
               </span>
               <span
                 className={cn(
-                  "text-2xl font-bold tabular-nums leading-none sm:text-3xl",
+                  "text-2xl font-bold tabular-nums leading-none text-[var(--md-sys-color-on-surface)] sm:text-3xl",
                   colorClass
                 )}
               >

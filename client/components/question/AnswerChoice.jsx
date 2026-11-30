@@ -116,8 +116,8 @@ export default function AnswerChoice({
       aria-pressed={isSelected}
       aria-label={`Choice ${label}: ${choice.text}`}
       className={cn(
-        "flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition-all duration-200",
-        "min-h-[3.25rem] shadow-[0_0.0625rem_0.125rem_rgb(20_20_40/0.03)]",
+        "flex w-full items-center gap-3 rounded-2xl border px-4 py-4 text-left transition-[background-color,border-color,box-shadow,transform] duration-200",
+        "min-h-[4rem] shadow-sm sm:px-5 sm:py-[1.125rem]",
         colorClasses,
         isInteractive
           ? "cursor-pointer hover:-translate-y-[0.0625rem] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-magenta focus-visible:ring-offset-2"
@@ -129,7 +129,7 @@ export default function AnswerChoice({
       {/* Choice label badge */}
       <span
         className={cn(
-          "flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold",
+          "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-bold",
           "bg-current/10 ring-1 ring-current/10"
         )}
         aria-hidden="true"
@@ -138,7 +138,7 @@ export default function AnswerChoice({
       </span>
 
       {/* Choice text */}
-      <span className="flex-1 text-sm font-medium leading-snug">
+      <span className="min-w-0 flex-1 text-sm font-medium leading-relaxed sm:text-base">
         {choice.text}
       </span>
 

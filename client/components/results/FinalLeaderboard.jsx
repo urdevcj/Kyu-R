@@ -22,8 +22,8 @@ function PodiumCard({ player, rank, isCurrentUser }) {
     <div
       aria-label={`${medal.label}: ${player.displayName ?? "Unknown"} with ${player.score} points`}
       className={cn(
-        "flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-neutral-200/90 p-3 text-center shadow-[0_0.1875rem_0.75rem_rgb(20_20_40/0.045)] sm:p-5",
-        "dark:border-neutral-800",
+        "flex min-w-0 flex-col items-center gap-2 rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] p-3 text-center shadow-sm sm:p-5",
+        "" ,
         medal.bg,
         isCurrentUser && "ring-2 ring-fuchsia-500/50 ring-offset-2 ring-offset-[var(--color-bg-subtle)]",
         rank === 1 && "sm:-translate-y-3 sm:pb-7"
@@ -51,7 +51,7 @@ function ResultRow({ player, rank, isCurrentUser }) {
     <div
       aria-label={`Rank ${rank}: ${player.displayName ?? "Unknown"}, ${player.score} points`}
       className={cn(
-        "flex items-center gap-3 rounded-xl border border-transparent px-3 py-3 transition-colors",
+        "flex items-center gap-3 rounded-2xl border border-transparent px-3 py-3 transition-colors",
         isCurrentUser && "border-brand/15 bg-brand/5 dark:bg-brand/10"
       )}
     >
@@ -114,7 +114,7 @@ export default function FinalLeaderboard({ players, currentUserId, onShare, clas
       )}
 
       {remaining.length > 0 && (
-        <div className="space-y-1 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+        <div className="space-y-1 border-t border-[var(--md-sys-color-outline-variant)] pt-4">
           <p className="mb-2 px-3 text-xs font-bold uppercase tracking-wide text-neutral-400 dark:text-neutral-500">Other players</p>
           {remaining.map((player) => {
             const rank = sorted.indexOf(player) + 1;
