@@ -4,6 +4,40 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Prevent edge bounce and scroll chaining by default. Opt-in exceptions are below. */
+@layer base {
+  html,
+  body,
+  #__next,
+  .kyu-app-shell,
+  .kyu-app-content,
+  .kyu-page-content,
+  .admin-workspace,
+  * {
+    overscroll-behavior: none;
+  }
+}
+
+/* Explicit opt-ins for components that intentionally need native edge behavior. */
+@layer utilities {
+  .allow-overscroll {
+    overscroll-behavior: auto !important;
+  }
+
+  .allow-overscroll-y {
+    overscroll-behavior-y: auto !important;
+  }
+
+  .allow-overscroll-x {
+    overscroll-behavior-x: auto !important;
+  }
+
+  /* Prevent parent scrolling while retaining the component's local edge affordance. */
+  .contain-overscroll {
+    overscroll-behavior: contain !important;
+  }
+}
+
 /* Hide scrollbar chrome globally without disabling any scrolling mechanism. */
 @layer base {
   html,
