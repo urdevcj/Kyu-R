@@ -2,6 +2,7 @@ import { useEffect, useCallback, useRef } from "react";
 import { useSocket } from "./useSocket";
 import { useRoomStore, useUiStore, useAuthStore } from "../store";
 import { SocketEvents } from "../services/socketEvents";
+import { connectSocket } from "../services/socket.service";
 
 export function useRoom(roomId) {
   const { subscribe, send } = useSocket();
@@ -90,7 +91,6 @@ export function useRoom(roomId) {
   const joinRoom = useCallback(async () => {
     if (!roomId) return false;
     try {
-      const { connectSocket } = await import("../services/socket.service");
       await connectSocket();
       hasJoinedRef.current = true;
       return send(SocketEvents.JOIN_ROOM, { roomCode: roomId });
