@@ -20,23 +20,6 @@ const SEARCH_ICON = (
   </svg>
 );
 
-const BOOKMARK_ICON = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.5}
-    className="h-10 w-10"
-    aria-hidden="true"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0z"
-    />
-  </svg>
-);
-
 const GRID_ICON = (
   <svg
     viewBox="0 0 24 24"
@@ -60,11 +43,6 @@ const EMPTY_CONFIGS = {
     title: "No quizzes found",
     description: "Try adjusting your search or filters.",
   },
-  saved: {
-    icon: BOOKMARK_ICON,
-    title: "No saved quizzes",
-    description: "Save quizzes from the library to find them here.",
-  },
   owned: {
     icon: GRID_ICON,
     title: "No quizzes yet",
@@ -85,7 +63,6 @@ export default function QuizGrid({
   emptyAction,
   emptyMessage,
   renderActions,
-  showSave = true,
   columns,
   className,
 }) {
@@ -124,7 +101,7 @@ export default function QuizGrid({
     >
       {quizzes.map((quiz) => (
         <li key={quiz.id} className="flex flex-col gap-3">
-          <QuizCard quiz={quiz} showSave={showSave} className="h-full" />
+          <QuizCard quiz={quiz} className="h-full" />
           {typeof renderActions === "function" ? renderActions(quiz) : null}
         </li>
       ))}
