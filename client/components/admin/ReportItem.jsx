@@ -174,17 +174,19 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
             Mark reviewed
           </Button>
 
-          <Button
-            type="button"
-            variant="destructive-ghost"
-            size="md"
-            className="w-full sm:w-fit"
-            onClick={handleRemoveQuiz}
-            loading={loading === "remove"}
-            disabled={!!loading || !quiz?.id}
-          >
-            Remove quiz
-          </Button>
+          {quiz?.id && (
+            <Button
+              type="button"
+              variant="destructive-ghost"
+              size="md"
+              className="w-full sm:w-fit"
+              onClick={handleRemoveQuiz}
+              loading={loading === "remove"}
+              disabled={!!loading}
+            >
+              Remove quiz
+            </Button>
+          )}
         </div>
       )}
     </div>
