@@ -94,7 +94,7 @@ export default function NotificationsPage() {
     else return;
     event.preventDefault();
     setActiveTab(TABS[nextIndex].id);
-    document.getElementById(\`notification-tab-\${TABS[nextIndex].id}\`)?.focus();
+    document.getElementById('notification-tab-' + TABS[nextIndex].id)?.focus();
   };
 
   const handleOpen = async (item) => {
