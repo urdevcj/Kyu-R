@@ -11,7 +11,7 @@ import RoomVisibilityToggle from "@/components/room/RoomVisibilityToggle";
 import PlayerLimitInput from "@/components/room/PlayerLimitInput";
 
 const DEFAULT_FORM = {
-  quizId: null,
+  quizIds: [],
   gameMode: GAME_MODES.RUSH,
   isPublic: true,
   playerLimit: 8,
@@ -50,7 +50,7 @@ export default function CreateRoomForm({ className }) {
 
   function validate() {
     const next = {};
-    if (!form.quizId) next.quizId = "Select a quiz before creating a room.";
+    if (form.quizIds.length === 0) next.quizIds = "Select at least one quiz before creating a room.";
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -70,7 +70,7 @@ export default function CreateRoomForm({ className }) {
         playerLimit: form.playerLimit,
         quizSource: {
           type: "manual",
-          quizIds: [form.quizId],
+          quizIds: form.quizIds,
         },
       };
 
@@ -104,13 +104,18 @@ export default function CreateRoomForm({ className }) {
           <SectionHeading
             number="01"
             title="Choose your quiz"
-            description="Select one of your published quizzes for this session."
+            description="Select one or more community-published quizzes for this session."
           />
         </div>
         <QuizSelectionPanel
-          selectedQuizId={form.quizId}
-          onSelect={(quizId) => setField("quizId", quizId)}
-          error={errors.quizId}
+          selectedQuizIds={form.quizIds}
+          onToggle={(quizId) => setField(
+            "quizIds",
+            form.quizIds.includes(quizId)
+              ? form.quizIds.filter((id) => id !== quizId)
+              : [...form.quizIds, quizId]
+          )}
+          error={errors.quizIds}
         />
       </section>
 
