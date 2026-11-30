@@ -13,7 +13,6 @@ const PAGE_CONTEXT = [
   { matches: (path) => path === ROUTES.ANNOUNCEMENTS, title: "Announcements", description: "The latest updates from Kyu-R" },
   { matches: (path) => path === ROUTES.PROFILE_SETTINGS, title: "Settings", description: "Manage your account and preferences" },
   { matches: (path) => path === ROUTES.PROFILE_HISTORY, title: "Quiz History", description: "Review your previous sessions" },
-  { matches: (path) => path === ROUTES.PROFILE_SAVED, title: "Saved Quizzes", description: "Your saved learning collection" },
   { matches: (path) => path === ROUTES.PROFILE, title: "My Profile", description: "Your profile and learning activity" },
   { matches: (path) => path === ROUTES.ADMIN || path.startsWith("/admin/"), title: "Administration", description: "Manage and oversee Kyu-R" },
   { matches: (path) => path === ROUTES.ROOM_CREATE, title: "Create a Room", description: "Set up a multiplayer session" },
