@@ -422,7 +422,7 @@ export default function QuizEditorPage() {
   const canEdit = status !== "published";
 
   return (
-    <div className="mx-auto w-full max-w-[105rem] min-w-0 space-y-5 pb-6">
+    <div className="mx-auto w-full max-w-4xl min-w-0 space-y-5 pb-6">
       <div className="flex min-w-0 flex-col gap-3 border-b border-neutral-200 pb-5 dark:border-neutral-800 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <Link
@@ -456,7 +456,7 @@ export default function QuizEditorPage() {
           disabled={publishLoading || savingMeta || savingQuestion || !quiz}
         />
 
-        <div className="grid min-w-0 grid-cols-1 items-start gap-4 sm:gap-5 xl:grid-cols-[minmax(15rem,18rem)_minmax(0,1fr)] 2xl:gap-6">
+        <div className="grid min-w-0 grid-cols-1 items-start gap-4 sm:gap-5 2xl:gap-6">
           <aside aria-label="Quiz setup and question navigation" className="min-w-0 space-y-4">
             <section className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm sm:p-4 lg:p-5 dark:border-neutral-800 dark:bg-neutral-900">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
