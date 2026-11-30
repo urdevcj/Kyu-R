@@ -73,6 +73,7 @@ export default function TopBar({
             href={ROUTES.NOTIFICATIONS}
             label="Notifications"
             active={pathname === ROUTES.NOTIFICATIONS}
+            unreadCount={unreadCount}
           >
             <span className="relative inline-flex">
               <BellIcon />
@@ -90,7 +91,7 @@ export default function TopBar({
   );
 }
 
-function TopBarLink({ href, label, active, children, className }) {
+function TopBarLink({ href, label, active, children, className, unreadCount = 0 }) {
   return (
     <Link
       href={href}
