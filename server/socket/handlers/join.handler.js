@@ -1,6 +1,7 @@
 import * as roomService from '../../services/room.service.js';
 import * as userRepository from '../../repositories/user.repository.js';
 import * as multiplayerAccessService from '../../services/multiplayerAccess.service.js';
+import { resolveAvatarFallbacks } from '../../services/avatarFallback.service.js';
 
 export function joinHandler(socket, io) {
   socket.on('room:join', async (data) => {
@@ -50,6 +51,7 @@ export function joinHandler(socket, io) {
           username:          profile.username,
           displayName:       profile.display_name,
           avatarUrl:         profile.avatar_url,
+          ...(await resolveAvatarFallbacks([profile])).get(String(profile.id)),
           score:             0,
           correctCount:      0,
           incorrectCount:    0,
@@ -76,10 +78,23 @@ export function joinHandler(socket, io) {
       socket.join(roomCode);
       socket.roomCode = roomCode;
 
-      const players = Object.entries(updatedPlayers).map(([userId, player]) => ({
-        ...player,
-        userId,
-      }));
+      const playerProfiles = await userRepository.findUsersByIds(Object.keys(updatedPlayers));
+      const profileById = new Map(playerProfiles.map((item) => [String(item.id), item]));
+      const fallbacks = await resolveAvatarFallbacks(playerProfiles);
+      const players = Object.entries(updatedPlayers).map(([userId, player]) => {
+        const currentProfile = profileById.get(String(userId));
+        const fallback = fallbacks.get(String(userId));
+        return {
+          ...player,
+          ...(currentProfile ? {
+            username: currentProfile.username,
+            displayName: currentProfile.display_name,
+            avatarUrl: currentProfile.avatar_url,
+          } : {}),
+          ...(fallback ?? {}),
+          userId,
+        };
+      });
       const isHost = room.hostId === socket.userId;
 
       socket.emit('room:joined', {
