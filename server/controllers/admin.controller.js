@@ -118,7 +118,18 @@ export async function revokePanelist(req, res, next) {
 export async function getAllowlist(req, res, next) {
   try {
     const allowlist = await testingAllowlistRep.findAllowlistEntries();
-    res.status(200).json({ allowlist });
+    const fallbacks = await resolveAvatarFallbacks(allowlist.map((entry) => entry.users).filter(Boolean));
+    const enrichedAllowlist = allowlist.map((entry) => ({
+      ...entry,
+      users: entry.users ? {
+        username: entry.users.username,
+        display_name: entry.users.display_name,
+        avatar_url: entry.users.avatar_url,
+        gravatarUrl: fallbacks.get(String(entry.users.id))?.gravatarUrl ?? null,
+        googlePhotoUrl: fallbacks.get(String(entry.users.id))?.googlePhotoUrl ?? null,
+      } : null,
+    }));
+    res.status(200).json({ allowlist: enrichedAllowlist });
   } catch (error) {
     next(error);
   }
