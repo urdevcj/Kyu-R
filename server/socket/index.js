@@ -3,6 +3,7 @@ import admin from '../config/firebase.js';
 import { registerHandlers } from './rooms.js';
 import { recoverActiveGames } from '../services/game.service.js';
 import supabase from '../config/supabase.js';
+import { sendReplyPushNotification } from '../services/notification.service.js';
 
 let ioInstance = null;
 
@@ -57,6 +58,11 @@ export function initSocket(server) {
         io.to(`user:${recipientId}`).emit('notifications:changed', {
           event: payload.eventType,
         });
+        if (payload.eventType === 'INSERT' && notification.type === 'reply') {
+          sendReplyPushNotification(notification).catch((error) => {
+            console.error('[notifications] Could not dispatch reply push:', error?.message ?? error);
+          });
+        }
       }
     )
     .subscribe((status, error) => {
