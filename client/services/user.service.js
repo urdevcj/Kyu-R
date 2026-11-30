@@ -1,7 +1,7 @@
 import api from './api';
 
-export async function getMyProfile() {
-  return api.get('/users/me');
+export async function getMyProfile(token) {
+  return api.get('/users/me', token);
 }
 
 export async function updateMyProfile(data) {
