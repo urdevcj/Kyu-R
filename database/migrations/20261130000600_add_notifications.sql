@@ -7,14 +7,14 @@ create table if not exists public.notifications (
   recipient_user_id text not null references public.users(id) on delete cascade,
   actor_user_id text references public.users(id) on delete set null,
   type text not null check (type in ('announcement', 'reply')),
-  announcement_id uuid references public.announcements(id) on delete set null,
+  announcement_id uuid not null references public.announcements(id) on delete cascade,
   comment_id uuid references public.announcement_comments(id) on delete set null,
   message text not null,
   created_at timestamptz not null default now(),
   read_at timestamptz,
   constraint notifications_announcement_target check (
-    (type = 'announcement' and announcement_id is not null and comment_id is null)
-    or (type = 'reply' and announcement_id is not null and comment_id is not null)
+    (type = 'announcement' and comment_id is null)
+    or type = 'reply'
   )
 );
 
