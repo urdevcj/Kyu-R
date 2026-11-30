@@ -83,8 +83,13 @@ export function initSocket(server) {
       socket.userId = decoded.uid;
       socket.data.userId = decoded.uid;
       return next();
-    } catch {
-      return next(new Error('Invalid or expired token.'));
+    } catch (error) {
+      const authError = new Error('Invalid or expired token.');
+      authError.data = {
+        code: typeof error?.code === 'string' ? error.code : 'auth/unknown',
+      };
+      console.warn('[socket] Firebase token verification rejected a connection:', authError.data.code);
+      return next(authError);
     }
   });
 
