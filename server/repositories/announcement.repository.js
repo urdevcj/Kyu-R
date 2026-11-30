@@ -103,15 +103,48 @@ export async function toggleHeart(announcementId, userId) {
   return data ?? { hasHearted: false, heartCount: 0 };
 }
 
-export async function findComments(announcementId, limit = 50) {
-  const { data, error } = await supabase
+export async function findCommentPage(announcementId, { limit = 10, before = null } = {}) {
+  let query = supabase
     .from('announcement_comments')
     .select('id, announcement_id, user_id, parent_comment_id, body, created_at')
     .eq('announcement_id', announcementId)
+    .is('parent_comment_id', null)
     .order('created_at', { ascending: false })
-    .limit(limit);
+    .order('id', { ascending: false })
+    .limit(limit + 1);
+
+  if (before?.createdAt && before?.id) {
+    query = query.or(`created_at.lt.${before.createdAt},and(created_at.eq.${before.createdAt},id.lt.${before.id})`);
+  }
+
+  const { data, error } = await query;
   if (error) throw error;
-  return data ?? [];
+
+  const pageRows = data ?? [];
+  const hasMore = pageRows.length > limit;
+  const topLevelRows = pageRows.slice(0, limit);
+  const nextCursor = hasMore && topLevelRows.length
+    ? { createdAt: topLevelRows[topLevelRows.length - 1].created_at, id: topLevelRows[topLevelRows.length - 1].id }
+    : null;
+  const parentIds = topLevelRows.map((row) => row.id);
+
+  let replies = [];
+  if (parentIds.length) {
+    const result = await supabase
+      .from('announcement_comments')
+      .select('id, announcement_id, user_id, parent_comment_id, body, created_at')
+      .in('parent_comment_id', parentIds)
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true });
+    if (result.error) throw result.error;
+    replies = result.data ?? [];
+  }
+
+  return {
+    rows: [...topLevelRows.reverse(), ...replies],
+    hasMore,
+    nextCursor,
+  };
 }
 
 export async function findUsersByIds(userIds) {
