@@ -69,3 +69,14 @@ export async function searchUsersByUsername(query, limit = 20) {
   for (const user of [...(byUsername.data ?? []), ...(byName.data ?? [])]) unique.set(user.id, user);
   return [...unique.values()].sort((a, b) => String(a.username ?? '').localeCompare(String(b.username ?? ''))).slice(0, Math.min(50, Math.max(1, limit)));
 }
+
+export async function findUsersByIds(userIds) {
+  const ids = [...new Set((userIds ?? []).filter(Boolean).map(String))];
+  if (!ids.length) return [];
+  const { data, error } = await supabase
+    .from('users')
+    .select('id, email, username, display_name, avatar_url')
+    .in('id', ids);
+  if (error) throw error;
+  return data ?? [];
+}
