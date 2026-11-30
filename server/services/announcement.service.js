@@ -96,7 +96,8 @@ export async function toggleAnnouncementHeart(announcementId, role, userId) {
 export async function getAnnouncementComments(announcementId, role, userId, { before = null } = {}) {
   await assertPublishedForAudience(announcementId, role);
   const page = await announcementRepository.findCommentPage(announcementId, { limit: 10, before });
-  const rows = page.rows;
+  const descendants = await announcementRepository.findCommentDescendants(page.rows.filter((row) => !row.parent_comment_id).map((row) => row.id));
+  const rows = [...page.rows, ...descendants];
   const [users, reactions] = await Promise.all([
     announcementRepository.findUsersByIds([...new Set(rows.map((row) => row.user_id))]),
     announcementRepository.getCommentReactionSummary(rows.map((row) => row.id), userId),
@@ -116,8 +117,8 @@ export async function addAnnouncementComment(announcementId, role, userId, body,
   await assertPublishedForAudience(announcementId, role);
   if (parentCommentId) {
     const parent = await announcementRepository.findCommentById(parentCommentId);
-    if (!parent || parent.announcement_id !== announcementId || parent.parent_comment_id) {
-      throw new AppError('Replies must belong to a top-level comment.', 422);
+    if (!parent || parent.announcement_id !== announcementId) {
+      throw new AppError('Reply target not found.', 404);
     }
   }
   const row = await announcementRepository.createComment(announcementId, userId, body.trim(), parentCommentId);
@@ -145,7 +146,7 @@ export async function removeAnnouncementComment(announcementId, commentId, role,
   if (comment.user_id !== userId && role !== 'Developer') {
     throw new AppError('You cannot delete this comment.', 403);
   }
-  const deletedCount = 1 + (comment.parent_comment_id ? 0 : await announcementRepository.countReplies(commentId));
+  const deletedCount = 1 + await announcementRepository.countCommentDescendants(commentId);
   const deleted = await announcementRepository.deleteComment(announcementId, commentId);
   if (!deleted) throw new AppError('Comment not found.', 404);
   return { deletedCount };
