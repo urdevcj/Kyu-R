@@ -118,5 +118,5 @@ export async function addToTestingAllowlist(userId) { return addToAllowlist(user
 export async function removeFromTestingAllowlist(userId) { return removeFromAllowlist(userId); }
 
 export async function deleteUserAccount(userId) {
-  return api.delete(`/admin/users/${encodeURIComponent(userId)}`);
+  return api.deleteWithBody(`/admin/users/${encodeURIComponent(userId)}`, { confirmation: "DELETE" });
 }
