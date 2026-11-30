@@ -276,7 +276,7 @@ export default function UserRoleManager({ className }) {
             </div>
             <div className="rounded-xl border border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error)]/[0.06] p-3 text-sm text-[var(--md-sys-color-on-surface)]">
               <p className="font-semibold text-[var(--md-sys-color-error)]">This action cannot be undone.</p>
-              <p className="mt-1 text-[var(--md-sys-color-on-surface-variant)]">The profile will be anonymized to preserve historical game records, its roles and associated personal data will be removed, Firebase sign-in will be disabled and the Authentication account will be deleted. Active sessions will be signed out.</p>
+              <p className="mt-1 text-[var(--md-sys-color-on-surface-variant)]">The profile will be anonymized to preserve historical game records, its roles and associated personal data will be removed, Firebase sign-in will be disabled and the Authentication account will be deleted. Active sessions will be signed out. Accounts that still own quizzes must have ownership transferred or their quizzes deleted first.</p>
             </div>
             <div className="flex flex-col gap-2">
               <label htmlFor="delete-account-confirmation" className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Type DELETE to confirm</label>
