@@ -271,7 +271,7 @@ export default function AnnouncementsPage() {
       return;
     }
     toggleComments(announcementId, commentId);
-  }, [router.isReady, router.query.announcementId, router.query.commentId, announcements.length]);
+  }, [router.isReady, router.query.announcementId, router.query.commentId, announcements, toggleComments]);
 
   useEffect(() => {
     if (!highlightedCommentId) return undefined;
