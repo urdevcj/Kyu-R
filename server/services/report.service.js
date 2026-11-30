@@ -43,7 +43,8 @@ export async function getPendingReports() {
 
 export async function getReportsByStatus(status) {
   const reports = await reportRepository.findReportsByStatus(status);
-  return reports.map(normalizeReport);
+  const fallbacks = await resolveAvatarFallbacks(reports.map((report) => report.reporter).filter(Boolean));
+  return reports.map((report) => normalizeReport(report, fallbacks));
 }
 
 function normalizeReport(report, fallbacks) {
