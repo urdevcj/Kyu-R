@@ -10,7 +10,7 @@ const SEARCH_ICON = (
   <svg
     viewBox="0 0 20 20"
     fill="currentColor"
-    className="h-4 w-4 text-neutral-400 dark:text-neutral-500"
+    className="h-4 w-4 text-[var(--md-sys-color-on-surface-variant)]"
     aria-hidden="true"
   >
     <path
@@ -85,7 +85,7 @@ function QuizOption({ quiz, isSelected, onSelect }) {
       </div>
 
       {isSelected && (
-        <span className="mt-0.5 text-brand">{CHECK_ICON}</span>
+        <span className="mt-0.5 text-[var(--md-sys-color-primary)]">{CHECK_ICON}</span>
       )}
     </button>
   );
@@ -109,7 +109,7 @@ export default function QuizSelectionPanel({
     <div className={cn("flex flex-col gap-3", className)}>
       <div className="flex flex-col gap-1">
         <label htmlFor="room-quiz-search" className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
-          Select a quiz
+          Search published quizzes
         </label>
         <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">
           Only your published quizzes are shown.
