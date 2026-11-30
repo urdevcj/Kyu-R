@@ -10,6 +10,22 @@ async function finalizeNormalRoomIfComplete(roomCode, room, io) {
   }
 }
 
+async function closeEmptyRoom(roomCode, io) {
+  const closedRoom = await roomService.closeRoomIfEmpty(roomCode);
+  if (!closedRoom) return false;
+
+  io.to(roomCode).emit('room:closed', {
+    message: 'The room was closed because all players left or disconnected.',
+  });
+
+  const roomSockets = await io.in(roomCode).fetchSockets();
+  for (const roomSocket of roomSockets) {
+    roomSocket.leave(roomCode);
+    roomSocket.roomCode = null;
+  }
+  return true;
+}
+
 export function leaveHandler(socket, io) {
   socket.on('room:leave', async () => {
     try {
@@ -107,6 +123,7 @@ export function leaveHandler(socket, io) {
             forfeited: forfeiture.player?.isForfeited === true,
           });
           await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
+          await closeEmptyRoom(roomCode, io);
         }
         return;
       }
@@ -117,6 +134,7 @@ export function leaveHandler(socket, io) {
       socket.emit('room:left');
 
       if (removal.ok) {
+        if (await closeEmptyRoom(roomCode, io)) return;
         io.to(roomCode).emit('room:player_left', { userId: socket.userId });
       }
     } catch {
