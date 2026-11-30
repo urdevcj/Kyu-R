@@ -1,4 +1,5 @@
 import * as resultRepository from '../repositories/result.repository.js';
+import { resolveAvatarFallbacks } from '../services/avatarFallback.service.js';
 
 export async function getResultsBySession(req, res, next) {
   try {
