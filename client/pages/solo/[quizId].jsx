@@ -147,9 +147,9 @@ export default function SoloPage() {
   const timeLimit = Number(currentQuestion.timer ?? QUESTION_TIMER.DEFAULT);
 
   return (
-    <div className="game-screen relative flex min-h-screen flex-col bg-[var(--md-sys-color-surface)]">
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]/90 px-4 py-3 backdrop-blur-xl sm:px-6">
-        <span className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">{quiz.title || "Solo Mode"}</span>
+    <div className="game-screen relative flex min-h-screen flex-col bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]">
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]/95 px-4 py-3 backdrop-blur-xl sm:px-6">
+        <div className="min-w-0"><p className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">Solo practice</p><span className="block max-w-[42vw] truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)] sm:max-w-none">{quiz.title || "Solo Mode"}</span></div>
         <GameTimer
           key={`${currentQuestion.id ?? index}-${questionStartTime}`}
           startTime={questionStartTime}
@@ -157,10 +157,10 @@ export default function SoloPage() {
           paused={submitted}
           onExpire={handleExpired}
         />
-        <span className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">{index + 1} / {questions.length}</span>
+        <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-2 text-xs font-bold tabular-nums text-[var(--md-sys-color-on-secondary-container)]">{index + 1} of {questions.length}</span>
       </header>
 
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-7 sm:gap-8 sm:px-6 sm:py-10">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10">
         <QuestionDisplay question={currentQuestion} currentIndex={index} total={questions.length} />
         <AnswerGrid
           choices={choices}
@@ -171,7 +171,7 @@ export default function SoloPage() {
           onSelect={handleSelect}
         />
         {submitted && (
-          <button type="button" onClick={handleNext} className="w-full rounded-[var(--radius-btn)] bg-brand-gradient py-3.5 font-semibold text-white shadow-md transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 touch-target">
+          <button type="button" onClick={handleNext} className="min-h-14 w-full rounded-full bg-[var(--md-sys-color-primary)] px-6 py-4 font-semibold text-[var(--md-sys-color-on-primary)] shadow-sm transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 touch-target sm:ml-auto sm:w-auto sm:min-w-56">
             {index + 1 >= questions.length ? "Finish" : "Next Question"}
           </button>
         )}
