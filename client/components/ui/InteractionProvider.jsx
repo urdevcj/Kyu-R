@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 const InteractionContext = createContext(null);
 const LONG_PRESS_DELAY = 480;
 const MENU_WIDTH = 224;
+const RESTRICTED_NOTICE_DURATION = 2800;
 
 function isEditableTarget(target) {
   return Boolean(target?.closest?.("input, textarea, select, [contenteditable='true'], [role='textbox'], .monaco-editor, .CodeMirror"));
@@ -37,6 +38,12 @@ export function InteractionProvider({ children }) {
   const suppressClickRef = useRef(false);
 
   const closeMenu = useCallback(() => setMenu(null), []);
+
+  useEffect(() => {
+    if (!menu || menu.copy || menu.copyLink || menu.share || menu.error) return undefined;
+    const timeoutId = window.setTimeout(closeMenu, RESTRICTED_NOTICE_DURATION);
+    return () => window.clearTimeout(timeoutId);
+  }, [menu, closeMenu]);
 
   const openMenu = useCallback((target, x, y) => {
     const data = readTarget(target);
