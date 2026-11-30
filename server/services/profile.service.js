@@ -1,6 +1,7 @@
 import * as profileRepository from '../repositories/profile.repository.js';
 import * as quizRepository from '../repositories/quiz.repository.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
 function pagination(query = {}) {
   const limitValue = Number.parseInt(query.limit, 10);
