@@ -1,4 +1,4 @@
-import { useEffect, useRef, useId } from "react";
+import { useEffect, useRef, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 
@@ -46,11 +46,32 @@ const Modal = ({
   children,
 }) => {
   const open = isOpen ?? openProp;
+  const [mounted, setMounted] = useState(open);
+  const [motionState, setMotionState] = useState(open ? "opening" : "closed");
   const titleId = useId();
   const descriptionId = useId();
   const overlayRef = useRef(null);
   const panelRef = useRef(null);
   const previousFocusRef = useRef(null);
+
+  // Keep the surface mounted briefly after close so its spatial exit can finish.
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      setMotionState("opening");
+      return undefined;
+    }
+
+    if (!mounted) return undefined;
+
+    setMotionState("closing");
+    const timer = window.setTimeout(() => {
+      setMounted(false);
+      setMotionState("closed");
+    }, 440);
+
+    return () => window.clearTimeout(timer);
+  }, [open]);
 
   // Lock body scroll while open. Stacked modals each increment the counter
   // so the lock only releases when every modal is gone.
@@ -171,11 +192,12 @@ const Modal = ({
     }
   };
 
-  if (!open) return null;
+  if (!mounted) return null;
 
   return createPortal(
     <div
       role="dialog"
+      data-state={motionState}
       aria-modal="true"
       aria-labelledby={title ? titleId : undefined}
       aria-describedby={description ? descriptionId : undefined}
@@ -192,6 +214,7 @@ const Modal = ({
           // Entrance animation
           "kyu-modal-overlay"
         )}
+        data-state={motionState}
       >
         {/* Panel */}
         <div
@@ -212,6 +235,7 @@ const Modal = ({
             "pb-[env(safe-area-inset-bottom,0)]",
             className
           )}
+          data-state={motionState}
         >
           {/* Header */}
           {(title || !hideCloseButton) && (
