@@ -468,6 +468,19 @@ async function getRoomCaps() {
   return setting.value;
 }
 
+async function getMinimumRoomQuestions() {
+  try {
+    const setting = await adminRepository.findSettingByKey('room_question_minimum');
+    const minimum = Number(setting.value?.minimum);
+    return Number.isSafeInteger(minimum) && minimum >= 1 && minimum <= 32767
+      ? minimum
+      : SMART_RANDOM_MIN_QUESTIONS;
+  } catch (error) {
+    if (error?.code !== 'PGRST116') throw error;
+    return SMART_RANDOM_MIN_QUESTIONS;
+  }
+}
+
 async function generateUniqueRoomCode() {
   let code;
   let attempts = 0;
@@ -516,7 +529,7 @@ async function fetchAllQuestionPoolRows(queryFactory) {
   return rows;
 }
 
-async function buildSmartRandomPool(subjectIds, questionCount) {
+async function buildSmartRandomPool(subjectIds, questionCount, minimumQuestions) {
   const publishedQuizzes = await fetchAllQuestionPoolRows(() =>
     supabase
       .from('quizzes')
@@ -539,7 +552,7 @@ async function buildSmartRandomPool(subjectIds, questionCount) {
       .order('id', { ascending: true })
   );
 
-  const requiredQuestions = Math.max(SMART_RANDOM_MIN_QUESTIONS, questionCount);
+  const requiredQuestions = Math.max(minimumQuestions, questionCount);
   if (questions.length < requiredQuestions) {
     throw new AppError(
       `Not enough questions available for the selected subjects. Required: ${requiredQuestions}.`,
@@ -571,7 +584,7 @@ async function buildSmartRandomPool(subjectIds, questionCount) {
   return selected.map(question => question.id);
 }
 
-async function buildManualPool(quizIds) {
+async function buildManualPool(quizIds, minimumQuestions) {
   const availableQuizzes = await fetchAllQuestionPoolRows(() =>
     supabase
       .from('quizzes')
@@ -593,9 +606,9 @@ async function buildManualPool(quizIds) {
       .order('id', { ascending: true })
   );
 
-  if (questions.length < SMART_RANDOM_MIN_QUESTIONS) {
+  if (questions.length < minimumQuestions) {
     throw new AppError(
-      `Selected quizzes do not have enough questions. Minimum required: ${SMART_RANDOM_MIN_QUESTIONS}.`,
+      `Selected quizzes do not have enough questions. Minimum required: ${minimumQuestions}.`,
       422
     );
   }
@@ -612,11 +625,11 @@ export async function createRoom(hostId, hostRoles, payload) {
 
   const highestRole = resolveHighestRole(hostRoles);
   const caps        = await getRoomCaps();
-
+  const minimumQuestions = await getMinimumRoomQuestions();
 
   const questionIds = quizSource.type === 'smart_random'
-    ? await buildSmartRandomPool(quizSource.subjectIds, quizSource.questionCount)
-    : await buildManualPool(quizSource.quizIds);
+    ? await buildSmartRandomPool(quizSource.subjectIds, quizSource.questionCount, minimumQuestions)
+    : await buildManualPool(quizSource.quizIds, minimumQuestions);
 
   const roomCode = await generateUniqueRoomCode();
 
