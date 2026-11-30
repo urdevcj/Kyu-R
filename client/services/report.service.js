@@ -19,3 +19,14 @@ export async function reportQuiz({ quizId, reason, details = null }) {
     .filter(Boolean).join(": ").slice(0, 500);
   return api.post("/reports", { targetType: "quiz", quizId, reason: fullReason });
 }
+
+export async function reportAnnouncementComment({ announcementId, commentId, reason, details = null }) {
+  const fullReason = [String(reason ?? "").trim(), String(details ?? "").trim()]
+    .filter(Boolean).join(": ").slice(0, 500);
+  return api.post("/reports", {
+    targetType: "comment",
+    announcementId,
+    commentId,
+    reason: fullReason,
+  });
+}
