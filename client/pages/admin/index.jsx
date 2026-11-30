@@ -24,7 +24,12 @@ export default function AdminOverviewPage() {
     if (!platformSettings) fetchSettings();
   }, [platformSettings, fetchSettings]);
 
-  const visibleShortcuts = ADMIN_SHORTCUTS.filter((item) => {\n    const access = ADMIN_ROUTE_ACCESS.find((entry) => entry.href === item.href);\n    return access && hasMinimumRole(highestRole, access.minRole);\n  });\n\n  const summaries = [
+  const visibleShortcuts = ADMIN_SHORTCUTS.filter((item) => {
+    const access = ADMIN_ROUTE_ACCESS.find((entry) => entry.href === item.href);
+    return access && hasMinimumRole(highestRole, access.minRole);
+  });
+
+  const summaries = [
     { label: "Your role", value: highestRole ?? "—", note: "Current access level" },
     { label: "Final Defense Mode", value: finalDefenseEnabled ? "Enabled" : "Disabled", note: "Platform feature status", positive: finalDefenseEnabled },
     { label: "Student room cap", value: roomCaps?.studentCap != null ? String(roomCaps.studentCap) : "—", note: "Maximum active rooms" },
