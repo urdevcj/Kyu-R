@@ -480,6 +480,7 @@ export default function AnnouncementsPage() {
 
   const discussionRouteId = router.query.announcementId ? String(router.query.announcementId) : null;
   const isDiscussionPage = router.pathname === '/announcements/[announcementId]/discussion' && Boolean(discussionRouteId);
+  const hasAnnouncementDeepLink = router.pathname === '/announcements' && Boolean(router.query.announcementId);
   const activeAnnouncement = announcements.find((item) => item.id === (isDiscussionPage ? discussionRouteId : expandedComments)) ?? null;
   const activeComments = activeAnnouncement ? (commentsByAnnouncement[activeAnnouncement.id] ?? []) : [];
   const reportReasons = [
@@ -493,7 +494,7 @@ export default function AnnouncementsPage() {
 
   return (
     <div className={isDiscussionPage ? "mx-auto w-full max-w-[90rem] px-4 py-5 pb-10 sm:px-6 lg:px-10 lg:py-8" : "mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8"}>
-      {!isDiscussionPage && <PageHeader
+      {!isDiscussionPage && !hasAnnouncementDeepLink && <PageHeader
         title="Announcements"
         description="The latest updates from your Kyu-R community."
         actions={
