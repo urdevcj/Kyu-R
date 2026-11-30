@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useRef } from "react";
 import { useSocket } from "./useSocket";
 import { useRoomStore, useUiStore, useAuthStore } from "../store";
 import { SocketEvents } from "../services/socketEvents";
@@ -19,11 +19,20 @@ export function useRoom(roomId) {
   } = useRoomStore();
   const { toast } = useUiStore();
   const { user } = useAuthStore();
+  const hasJoinedRef = useRef(false);
 
   useEffect(() => {
     if (!roomId) return;
 
+    hasJoinedRef.current = false;
+
     const cleanups = [
+      subscribe(SocketEvents.CONNECT, () => {
+        if (hasJoinedRef.current) {
+          send(SocketEvents.JOIN_ROOM, { roomCode: roomId });
+        }
+      }),
+
       subscribe(SocketEvents.ROOM_JOINED, (data) => {
         setRoom(data.room);
         setPlayers(data.players);
@@ -76,11 +85,21 @@ export function useRoom(roomId) {
     return () => {
       cleanups.forEach((cleanup) => cleanup());
     };
-  }, [roomId]);
+  }, [roomId, subscribe, send, setRoom, setPlayers, setIsHost, updateRoomSettings, setHost, user?.uid, addPlayer, removePlayer, markPlayerDisconnected, markPlayerReconnected, toast]);
 
-  const joinRoom = useCallback(() => {
-    send(SocketEvents.JOIN_ROOM, { roomCode: roomId });
-  }, [roomId, send]);
+  const joinRoom = useCallback(async () => {
+    if (!roomId) return false;
+    try {
+      const { connectSocket } = await import("../services/socket.service");
+      await connectSocket();
+      hasJoinedRef.current = true;
+      return send(SocketEvents.JOIN_ROOM, { roomCode: roomId });
+    } catch (error) {
+      hasJoinedRef.current = false;
+      toast.error(error?.message ?? "Unable to connect to the room. Please try again.");
+      return false;
+    }
+  }, [roomId, send, toast]);
 
   const leaveRoom = useCallback(() => {
     send(SocketEvents.LEAVE_ROOM, { roomId });
