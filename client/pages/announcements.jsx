@@ -669,7 +669,7 @@ export default function AnnouncementsPage() {
               {isDiscussionPage ? <button type="button" onClick={() => router.push(discussionReturnPath)} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><BackIcon /> Back to announcements</button> : <button data-dialog-close type="button" onClick={() => { setExpandedComments(null); setReportTarget(null); }} aria-label="Close comments" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><CloseIcon /></button>}
             </header>
 
-            <div className="max-h-[30dvh] shrink-0 overflow-y-auto overscroll-contain border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-4 sm:px-6 lg:max-h-[34dvh]">
+            <div className="kyu-scroll-container max-h-[30dvh] shrink-0 overflow-y-auto overscroll-contain border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-4 sm:px-6 lg:max-h-[34dvh]">
               <div className="flex items-center gap-2.5">
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><AnnouncementIcon /></div>
                 <div className="min-w-0 flex-1">
@@ -687,7 +687,7 @@ export default function AnnouncementsPage() {
               </div>
             </div>
 
-            <div className={isDiscussionPage ? "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 lg:px-8 lg:py-7" : "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}>
+            <div className={isDiscussionPage ? "kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 lg:px-8 lg:py-7" : "kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}>
               {activeAnnouncement.commentsDisabled ? (
                 <div className="flex items-start gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3">
                   <CommentIcon />
