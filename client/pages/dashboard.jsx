@@ -79,7 +79,12 @@ export default function DashboardPage() {
             </div>
             <p className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">Welcome back, {displayName}</p>
             <h1 id="dashboard-hero-title" className="mt-2 max-w-2xl break-words font-display text-3xl font-semibold leading-[1.08] tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-4xl lg:text-[clamp(3rem,4.4vw,4rem)]">
-              Make today a little more <span className="text-[var(--md-sys-color-primary)]">curious.</span>
+              Make today a little more{" "}
+              <span className="kyu-hero-word-rotator text-[var(--md-sys-color-primary)]" aria-label="meaningful, creative, curious, confident, inspiring">
+                {["meaningful", "creative", "curious", "confident", "inspiring"].map((word, index) => (
+                  <span key={word} style={{ "--kyu-word-index": index }} aria-hidden="true">{word}.</span>
+                ))}
+              </span>
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base sm:leading-7">
               Learn something new, challenge your knowledge, or bring people together for a game.
