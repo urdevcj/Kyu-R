@@ -135,7 +135,7 @@ export default function SubjectPickerModal({
         </div>
 
         {/* Subject list */}
-        <div className="flex flex-col max-h-72 overflow-y-auto -mx-1 px-1">
+        <div className="kyu-scroll-container flex flex-col max-h-72 overflow-y-auto -mx-1 px-1">
           {subjects.length === 0 ? (
             <p className="py-4 text-center text-sm text-neutral-400 dark:text-neutral-500">
               No subjects available.
