@@ -399,8 +399,18 @@ export default function AnnouncementsPage() {
     }
   };
 
-  return (
-    <div className="mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8">
+  const activeAnnouncement = announcements.find((item) => item.id === expandedComments) ?? null;
+  const activeComments = activeAnnouncement ? (commentsByAnnouncement[activeAnnouncement.id] ?? []) : [];
+  const reportReasons = [
+    { value: 'Spam or misleading', label: 'Spam or misleading', description: 'Unwanted or deceptive content' },
+    { value: 'Harassment or bullying', label: 'Harassment or bullying', description: 'Targeted abuse or intimidation' },
+    { value: 'Hate or discrimination', label: 'Hate or discrimination', description: 'Attacks based on identity' },
+    { value: 'Inappropriate content', label: 'Inappropriate content', description: 'Explicit or unsuitable material' },
+    { value: 'Threats or violence', label: 'Threats or violence', description: 'Threatening or violent content' },
+    { value: 'Other', label: 'Other', description: 'Something else that needs review' },
+  ];
+
+  return (\n    <div className="mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8">
       <PageHeader
         title="Announcements"
         description="The latest updates from your Kyu-R community."
@@ -536,120 +546,182 @@ export default function AnnouncementsPage() {
                   </button>
                 </div>
 
-                {isCommentsOpen && (
-                  <section className="kyu-comments-enter border-t border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-4 sm:px-5" aria-label={`Comments for ${announcement.title}`}>
-                    <form onSubmit={(event) => submitComment(event, announcement.id)} className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-start">
-                      <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><UserIcon /></div>
-                      <div className="min-w-0 flex-1">
-                        <label htmlFor={`comment-${announcement.id}`} className="sr-only">Write a comment</label>
-                        <textarea
-                          id={`comment-${announcement.id}`}
-                          value={commentDrafts[announcement.id] ?? ''}
-                          onChange={(event) => setCommentDrafts((current) => ({ ...current, [announcement.id]: event.target.value }))}
-                          maxLength={2000}
-                          rows={2}
-                          placeholder="Write something..."
-                          className="w-full resize-y rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-4 py-3 text-sm leading-6 text-[var(--md-sys-color-on-surface)] outline-none transition-colors placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]"
-                        />
-                        <div className="mt-2 flex items-center justify-between gap-3">
-                          <span className="text-[0.6875rem] text-[var(--md-sys-color-on-surface-variant)]">{(commentDrafts[announcement.id] ?? '').length.toLocaleString()} / 2,000</span>
-                          <button type="submit" disabled={Boolean(commentSubmitting[announcement.id]) || !(commentDrafts[announcement.id] ?? '').trim()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-medium text-[var(--md-sys-color-on-primary)] transition-colors hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50">
-                            {commentSubmitting[announcement.id] ? 'Posting…' : 'Post comment'} <SendIcon />
-                          </button>
-                        </div>
-                      </div>
-                    </form>
 
-                    <div className="mt-4 space-y-3">
-                      {commentLoading[announcement.id] ? (
-                        <div className="space-y-3"><div className="h-14 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container)]" /><div className="h-14 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container)]" /></div>
-                      ) : comments.length === 0 ? (
-                        <div className="rounded-[var(--md-sys-shape-corner-large)] border border-dashed border-[var(--md-sys-color-outline-variant)] px-4 py-7 text-center">
-                          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><CommentIcon /></div>
-                          <p className="mt-2 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">No comments yet</p>
-                          <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">Start the conversation.</p>
-                        </div>
-                      ) : comments.filter((comment) => !comment.parentCommentId).map((comment) => {
-                        const author = comment.author?.displayName || comment.author?.username || 'Kyu-R user';
-                        const replies = comments.filter((reply) => reply.parentCommentId === comment.id);
-                        const isReplyOpen = Boolean(replyOpen[comment.id]);
-                        return (
-                          <div key={comment.id} className="space-y-2">
-                            <div className="flex items-start gap-2.5">
-                              <Avatar
-                                name={author}
-                                userId={comment.userId}
-                                gravatarUrl={comment.author?.gravatarUrl}
-                                googlePhotoUrl={comment.author?.googlePhotoUrl}
-                                size="sm"
-                                className="mt-0.5"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <div className="rounded-[var(--md-sys-shape-corner-large)] rounded-tl-md bg-[var(--md-sys-color-surface-container-high)] px-3.5 py-2.5">
-                                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                                    <span className="text-xs font-extrabold text-[var(--md-sys-color-on-surface)]">{author}</span>
-                                    <RelativeTime value={comment.createdAt} className="text-[0.625rem] text-[var(--md-sys-color-on-surface-variant)]" />
-                                  </div>
-                                  <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{comment.body}</p>
-                                </div>
-                                <div className="mt-1 flex items-center gap-3 pl-2">
-                                  <button type="button" onClick={() => setReplyOpen((current) => ({ ...current, [comment.id]: !current[comment.id] }))} aria-expanded={isReplyOpen} className="text-[0.6875rem] font-bold text-[var(--md-sys-color-on-surface-variant)] transition hover:text-[var(--md-sys-color-primary)]">Reply</button>
-                                  <button type="button" onClick={() => handleCommentHeart(announcement.id, comment)} disabled={Boolean(commentHeartPending[comment.id])} aria-pressed={Boolean(comment.hasHearted)} aria-label={comment.hasHearted ? 'Unlike comment' : 'Like comment'} className={`inline-flex min-h-[1.75rem] items-center gap-1.5 rounded-md px-1 text-[0.6875rem] transition hover:bg-rose-500/10 disabled:opacity-50 ${comment.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-rose-500'}`}>
-                                    <HeartIcon filled={comment.hasHearted} />
-                                    {Number(comment.heartCount ?? 0) > 0 && <span>{comment.heartCount}</span>}
-                                  </button>
-                                  {comment.authorHasHearted && <span className="text-[0.625rem] font-semibold text-rose-500">Liked by the author</span>}
-                                </div>
-                              </div>
-                            </div>
-                            {isReplyOpen && (
-                              <form onSubmit={(event) => submitComment(event, announcement.id, comment.id)} className="ml-0 flex min-w-0 flex-col items-stretch gap-2 sm:ml-11 sm:flex-row sm:items-start">
-                                <label htmlFor={`reply-${comment.id}`} className="sr-only">Write a reply</label>
-                                <textarea id={`reply-${comment.id}`} value={replyDrafts[comment.id] ?? ''} onChange={(event) => setReplyDrafts((current) => ({ ...current, [comment.id]: event.target.value }))} maxLength={2000} rows={2} placeholder="Write a reply..." className="min-w-0 flex-1 resize-y rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 py-2 text-sm leading-5 text-[var(--md-sys-color-on-surface)] outline-none transition-colors placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
-                                <button type="submit" disabled={Boolean(replySubmitting[comment.id]) || !(replyDrafts[comment.id] ?? '').trim()} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-medium text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{replySubmitting[comment.id] ? 'Sending…' : 'Reply'}</button>
-                              </form>
-                            )}
-                            {replies.length > 0 && (
-                              <div className="ml-0 space-y-2 border-l-2 border-[var(--md-sys-color-outline-variant)] pl-3 sm:ml-11">
-                                {replies.map((reply) => {
-                                  const replyAuthor = reply.author?.displayName || reply.author?.username || 'Kyu-R user';
-                                  return (
-                                    <div key={reply.id} className="flex items-start gap-2">
-                                      <Avatar
-                                        name={replyAuthor}
-                                        userId={reply.userId}
-                                        gravatarUrl={reply.author?.gravatarUrl}
-                                        googlePhotoUrl={reply.author?.googlePhotoUrl}
-                                        size="xs"
-                                      />
-                                      <div className="min-w-0 flex-1 rounded-xl rounded-tl-sm bg-[var(--md-sys-color-surface-container-low)] px-3 py-2">
-                                        <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                                          <span className="text-[0.6875rem] font-extrabold text-[var(--md-sys-color-on-surface)]">{replyAuthor}</span>
-                                          <RelativeTime value={reply.createdAt} className="text-[0.625rem] text-[var(--md-sys-color-on-surface-variant)]" />
-                                        </div>
-                                        <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{reply.body}</p>
-                                        <div className="mt-1">
-                                          <button type="button" onClick={() => handleCommentHeart(announcement.id, reply)} disabled={Boolean(commentHeartPending[reply.id])} aria-pressed={Boolean(reply.hasHearted)} aria-label={reply.hasHearted ? 'Unlike reply' : 'Like reply'} className={`inline-flex min-h-[1.5rem] items-center gap-1 rounded-md px-1 text-[0.625rem] transition hover:bg-rose-500/10 disabled:opacity-50 ${reply.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-rose-500'}`}>
-                                            <HeartIcon filled={reply.hasHearted} />
-                                            {Number(reply.heartCount ?? 0) > 0 && <span>{reply.heartCount}</span>}
-                                          </button>
-                                          {reply.authorHasHearted && <span className="text-[0.625rem] font-semibold text-rose-500">Liked by the author</span>}
-                                        </div>
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </section>
-                )}
               </article>
             );
           })}
+        </div>
+      )}
+      {activeAnnouncement && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-2 backdrop-blur-[2px] sm:p-6" onMouseDown={(event) => {
+          if (event.target === event.currentTarget && !reportTarget) setExpandedComments(null);
+        }}>
+          <section
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="announcement-comments-title"
+            className="kyu-comments-dialog-enter flex max-h-[min(92dvh,56rem)] w-full max-w-3xl flex-col overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)]"
+          >
+            <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-3 sm:px-6">
+              <div className="min-w-0">
+                <h2 id="announcement-comments-title" className="text-lg font-bold tracking-tight">Discussion</h2>
+                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{Number(activeAnnouncement.commentCount ?? 0).toLocaleString()} comments</p>
+              </div>
+              <button data-dialog-close type="button" onClick={() => { setExpandedComments(null); setReportTarget(null); }} aria-label="Close comments" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+                <CloseIcon />
+              </button>
+            </header>
+
+            <div className="shrink-0 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-4 sm:px-6">
+              <div className="flex items-center gap-2.5">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><AnnouncementIcon /></div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-bold">Kyu-R Team</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-tertiary-container)] px-2 py-0.5 text-[0.625rem] font-semibold text-[var(--md-sys-color-on-tertiary-container)]"><VerifiedIcon /> Official</span>
+                    {activeAnnouncement.isPinned && <Badge variant="warning">Pinned</Badge>}
+                  </div>
+                  <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]"><RelativeTime value={activeAnnouncement.publishedAt} /> · {activeAnnouncement.audience === 'all' ? 'Everyone' : activeAnnouncement.audience === 'teachers' ? 'Teachers' : 'Students'}</p>
+                </div>
+              </div>
+              <div className="mt-3 max-h-36 overflow-y-auto pl-0.5">
+                <h3 className="break-words text-base font-bold leading-snug">{activeAnnouncement.title}</h3>
+                <AnnouncementRichText html={activeAnnouncement.body} className="mt-1 break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]" />
+              </div>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
+              <form onSubmit={(event) => submitComment(event, activeAnnouncement.id)} className="flex items-start gap-2.5">
+                <Avatar name={currentUser?.displayName || currentUser?.email || 'You'} size="sm" className="mt-1" />
+                <div className="min-w-0 flex-1">
+                  <label htmlFor={`comment-${activeAnnouncement.id}`} className="sr-only">Write a comment</label>
+                  <textarea id={`comment-${activeAnnouncement.id}`} value={commentDrafts[activeAnnouncement.id] ?? ''} onChange={(event) => setCommentDrafts((current) => ({ ...current, [activeAnnouncement.id]: event.target.value }))} maxLength={2000} rows={2} placeholder="Add to the discussion…" className="w-full resize-y rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 text-sm leading-6 outline-none transition-colors placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
+                  <div className="mt-2 flex items-center justify-between gap-3">
+                    <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{(commentDrafts[activeAnnouncement.id] ?? '').length}/2,000</span>
+                    <button type="submit" disabled={Boolean(commentSubmitting[activeAnnouncement.id]) || !(commentDrafts[activeAnnouncement.id] ?? '').trim()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-transform hover:brightness-95 active:scale-[.98] disabled:opacity-50">{commentSubmitting[activeAnnouncement.id] ? 'Posting…' : 'Post comment'} <SendIcon /></button>
+                  </div>
+                </div>
+              </form>
+
+              {commentPages[activeAnnouncement.id]?.hasMore && (
+                <div className="flex justify-center py-3">
+                  <button type="button" onClick={() => loadMoreComments(activeAnnouncement.id)} disabled={Boolean(commentLoading[activeAnnouncement.id])} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] disabled:opacity-50">
+                    {commentLoading[activeAnnouncement.id] ? <LoadingIcon /> : null}
+                    {commentLoading[activeAnnouncement.id] ? 'Loading…' : 'Load more comments'}
+                  </button>
+                </div>
+              )}
+
+              <div className="mt-2 space-y-4">
+                {commentLoading[activeAnnouncement.id] && activeComments.length === 0 ? (
+                  <div className="space-y-3 py-2"><div className="h-16 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container)]" /><div className="h-16 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container)]" /></div>
+                ) : activeComments.filter((comment) => !comment.parentCommentId).length === 0 ? (
+                  <div className="rounded-[var(--md-sys-shape-corner-large)] border border-dashed border-[var(--md-sys-color-outline-variant)] px-4 py-10 text-center">
+                    <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><CommentIcon /></div>
+                    <p className="mt-2 text-sm font-semibold">No comments yet</p>
+                    <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Be the first to start the conversation.</p>
+                  </div>
+                ) : activeComments.filter((comment) => !comment.parentCommentId).map((comment) => {
+                  const author = comment.author?.displayName || comment.author?.username || 'Kyu-R user';
+                  const replies = activeComments.filter((reply) => reply.parentCommentId === comment.id);
+                  const isReplyOpen = Boolean(replyOpen[comment.id]);
+                  const canDelete = comment.userId === currentUser?.uid || highestRole === 'Developer';
+                  const renderActions = (item) => {
+                    const ownComment = item.userId === currentUser?.uid;
+                    const mayDelete = ownComment || highestRole === 'Developer';
+                    return (
+                      <details className="relative shrink-0">
+                        <summary aria-label="Comment options" className="flex size-8 cursor-pointer list-none items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] [&::-webkit-details-marker]:hidden"><MoreIcon /></summary>
+                        <div className="absolute right-0 top-full z-20 mt-1 min-w-40 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] p-1 shadow-[var(--md-sys-elevation-level2)]">
+                          {mayDelete && <button type="button" onClick={() => removeComment(activeAnnouncement.id, item)} className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-[var(--md-sys-color-error)] hover:bg-[var(--md-sys-color-error)]/[0.08]"><TrashIcon /> Delete comment</button>}
+                          {!ownComment && <button type="button" onClick={() => { setReportTarget({ announcementId: activeAnnouncement.id, comment: item }); setReportReason(''); setReportDetails(''); }} className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm hover:bg-[var(--md-sys-color-on-surface)]/[0.08]"><FlagIcon /> Report comment</button>}
+                        </div>
+                      </details>
+                    );
+                  };
+                  return (
+                    <article key={comment.id} className="kyu-comment-item-enter flex items-start gap-2.5">
+                      <Avatar name={author} userId={comment.userId} gravatarUrl={comment.author?.gravatarUrl} googlePhotoUrl={comment.author?.googlePhotoUrl} size="sm" className="mt-1" />
+                      <div className="min-w-0 flex-1">
+                        <div className="rounded-[1.15rem] rounded-tl-md bg-[var(--md-sys-color-surface-container-high)] px-3.5 py-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="text-xs font-bold">{author}</span>
+                              <RelativeTime value={comment.createdAt} className="ml-2 text-[0.625rem] text-[var(--md-sys-color-on-surface-variant)]" />
+                            </div>
+                            {renderActions(comment)}
+                          </div>
+                          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6">{comment.body}</p>
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-3 pl-2">
+                          <button type="button" onClick={() => setReplyOpen((current) => ({ ...current, [comment.id]: !current[comment.id] }))} aria-expanded={isReplyOpen} className="text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-primary)]">Reply</button>
+                          <button type="button" onClick={() => handleCommentHeart(activeAnnouncement.id, comment)} disabled={Boolean(commentHeartPending[comment.id])} aria-pressed={Boolean(comment.hasHearted)} className={`inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold transition-colors hover:bg-rose-500/10 disabled:opacity-50 ${comment.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}><HeartIcon filled={comment.hasHearted} />{Number(comment.heartCount ?? 0) > 0 ? comment.heartCount : 'Like'}</button>
+                          {comment.authorHasHearted && <span className="text-[0.625rem] font-semibold text-rose-500">Liked by the author</span>}
+                        </div>
+
+                        {isReplyOpen && (
+                          <form onSubmit={(event) => submitComment(event, activeAnnouncement.id, comment.id)} className="mt-3 flex items-start gap-2">
+                            <Avatar name={currentUser?.displayName || 'You'} size="xs" className="mt-1" />
+                            <div className="min-w-0 flex-1">
+                              <label htmlFor={`reply-${comment.id}`} className="sr-only">Write a reply</label>
+                              <textarea id={`reply-${comment.id}`} value={replyDrafts[comment.id] ?? ''} onChange={(event) => setReplyDrafts((current) => ({ ...current, [comment.id]: event.target.value }))} maxLength={2000} rows={2} placeholder={`Reply to ${author}…`} className="w-full resize-y rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 text-sm outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
+                              <div className="mt-1 flex justify-end"><button type="submit" disabled={Boolean(replySubmitting[comment.id]) || !(replyDrafts[comment.id] ?? '').trim()} className="inline-flex min-h-9 items-center rounded-full bg-[var(--md-sys-color-primary)] px-3 text-xs font-semibold text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{replySubmitting[comment.id] ? 'Sending…' : 'Post reply'}</button></div>
+                            </div>
+                          </form>
+                        )}
+
+                        {replies.length > 0 && (
+                          <div className="relative ml-3 mt-3 space-y-3 border-l-2 border-[var(--md-sys-color-outline-variant)] pl-4">
+                            {replies.map((reply) => {
+                              const replyAuthor = reply.author?.displayName || reply.author?.username || 'Kyu-R user';
+                              return (
+                                <div key={reply.id} className="relative flex items-start gap-2.5">
+                                  <span aria-hidden="true" className="absolute -left-4 top-4 h-px w-3 bg-[var(--md-sys-color-outline-variant)]" />
+                                  <Avatar name={replyAuthor} userId={reply.userId} gravatarUrl={reply.author?.gravatarUrl} googlePhotoUrl={reply.author?.googlePhotoUrl} size="xs" className="mt-1" />
+                                  <div className="min-w-0 flex-1 rounded-[1.1rem] rounded-tl-md bg-[var(--md-sys-color-surface-container)] px-3 py-2.5">
+                                    <div className="flex items-start justify-between gap-2">
+                                      <div className="min-w-0"><span className="text-xs font-bold">{replyAuthor}</span><RelativeTime value={reply.createdAt} className="ml-2 text-[0.625rem] text-[var(--md-sys-color-on-surface-variant)]" /></div>
+                                      {renderActions(reply)}
+                                    </div>
+                                    <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-5">{reply.body}</p>
+                                    <div className="mt-1"><button type="button" onClick={() => handleCommentHeart(activeAnnouncement.id, reply)} disabled={Boolean(commentHeartPending[reply.id])} aria-pressed={Boolean(reply.hasHearted)} className={`inline-flex min-h-7 items-center gap-1 rounded-full px-2 text-xs font-semibold hover:bg-rose-500/10 disabled:opacity-50 ${reply.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}><HeartIcon filled={reply.hasHearted} />{Number(reply.heartCount ?? 0) > 0 ? reply.heartCount : 'Like'}</button>{reply.authorHasHearted && <span className="ml-2 text-[0.625rem] font-semibold text-rose-500">Liked by the author</span>}</div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+              {commentPages[activeAnnouncement.id]?.hasMore && (
+                <div className="flex justify-center pt-4">
+                  <button type="button" onClick={() => loadMoreComments(activeAnnouncement.id)} disabled={Boolean(commentLoading[activeAnnouncement.id])} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] px-4 text-sm font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)]/[0.08] disabled:opacity-50">{commentLoading[activeAnnouncement.id] ? 'Loading…' : 'Load more comments'}</button>
+                </div>
+              )}
+            </div>
+
+            {reportTarget && (
+              <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/35 p-3">
+                <div role="dialog" aria-modal="true" aria-labelledby="report-comment-title" className="w-full max-w-md rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] p-5 shadow-[var(--md-sys-elevation-level3)]">
+                  <h3 id="report-comment-title" className="text-lg font-bold">Report comment</h3>
+                  <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Choose the reason that best describes the issue. Reports are reviewed by the moderation team.</p>
+                  <div className="mt-4">
+                    <Selection label="Report reason" options={reportReasons} value={reportReason} onChange={setReportReason} placeholder="Select a reason" searchable={false} clearable={false} />
+                  </div>
+                  <label htmlFor="report-comment-details" className="mt-4 block text-sm font-medium">Additional details <span className="font-normal text-[var(--md-sys-color-on-surface-variant)]">(optional)</span></label>
+                  <textarea id="report-comment-details" value={reportDetails} onChange={(event) => setReportDetails(event.target.value)} maxLength={350} rows={3} placeholder="Add context for the moderator…" className="mt-1.5 w-full resize-y rounded-xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 py-2.5 text-sm outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
+                  <div className="mt-4 flex justify-end gap-2">
+                    <button type="button" onClick={() => setReportTarget(null)} disabled={reportSubmitting} className="min-h-10 rounded-full px-4 text-sm font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)]/[0.08] disabled:opacity-50">Cancel</button>
+                    <button type="button" onClick={submitCommentReport} disabled={!reportReason || reportSubmitting} className="min-h-10 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{reportSubmitting ? 'Submitting…' : 'Submit report'}</button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
         </div>
       )}
     </div>
