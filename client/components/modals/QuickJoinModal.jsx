@@ -108,7 +108,8 @@ export default function QuickJoinModal({ subjects }) {
       description="Find an available public room and jump straight in."
       size="sm"
     >
-      <div className="flex flex-col gap-5">\n        <div className="h-1 w-full rounded-full bg-brand-gradient" aria-hidden="true" />
+      <div className="flex flex-col gap-5">
+        <div className="h-1 w-full rounded-full bg-brand-gradient" aria-hidden="true" />
         {/* Subject filter */}
         {!searching && !result && (
           <Selection
@@ -213,7 +214,7 @@ export default function QuickJoinModal({ subjects }) {
               size="sm"
               onClick={handleSearch}
               loading={searching}
-              disabled={searching}
+              disabled={searching || Boolean(accessDenied)}
             >
               {notFound ? "Try again" : "Find a room"}
             </Button>
