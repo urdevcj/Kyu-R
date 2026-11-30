@@ -19,6 +19,10 @@ const ProtectedContent = forwardRef(function ProtectedContent({
   allowShare = false,
   allowCopyLink = false,
   protectionMessage,
+  onCopy,
+  onCut,
+  onDragStart,
+  onContextMenu,
   ...props
 }, ref) {
   const protectCopy = disableCopy || disableSelection;
@@ -37,10 +41,10 @@ const ProtectedContent = forwardRef(function ProtectedContent({
       data-allow-copy-link={allowCopyLink ? "true" : "false"}
       data-protection-message={protectionMessage}
       data-disable-context-menu={disableContextMenu ? "true" : "false"}
-      onCopy={protectCopy ? (event) => event.preventDefault() : props.onCopy}
-      onCut={protectCopy ? (event) => event.preventDefault() : props.onCut}
-      onDragStart={disableDownload ? (event) => event.preventDefault() : props.onDragStart}
-      onContextMenu={disableContextMenu ? (event) => event.preventDefault() : props.onContextMenu}
+      onCopy={protectCopy ? (event) => event.preventDefault() : onCopy}
+      onCut={protectCopy ? (event) => event.preventDefault() : onCut}
+      onDragStart={disableDownload ? (event) => event.preventDefault() : onDragStart}
+      onContextMenu={disableContextMenu ? (event) => event.preventDefault() : onContextMenu}
       {...props}
     >
       {children}
