@@ -310,7 +310,7 @@ export default function DateTimePicker({
           title={calendarTitle}
           description={selectedDateLabel}
           size="md"
-          className="h-auto max-h-[min(85dvh,48rem)] w-full max-w-none overflow-y-auto rounded-t-[var(--md-sys-shape-corner-extra-large)] sm:max-h-[min(90dvh,48rem)] sm:max-w-md sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
+          className="kyu-scroll-container h-auto max-h-[min(85dvh,48rem)] w-full max-w-none overflow-y-auto rounded-t-[var(--md-sys-shape-corner-extra-large)] sm:max-h-[min(90dvh,48rem)] sm:max-w-md sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
         >
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
