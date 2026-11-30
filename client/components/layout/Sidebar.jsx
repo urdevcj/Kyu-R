@@ -214,10 +214,8 @@ function SettingsIcon({ className }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M3.5 6h6m5 0h6M3.5 12h2m5 0h10M3.5 18h10m5 0h2" />
-      <rect x="9.5" y="4.25" width="4" height="3.5" rx="1" fill="currentColor" stroke="none" />
-      <rect x="5.5" y="10.25" width="4" height="3.5" rx="1" fill="currentColor" stroke="none" />
-      <rect x="13.5" y="16.25" width="4" height="3.5" rx="1" fill="currentColor" stroke="none" />
+      <path d="M9.25 2.75h5.5l.65 2.5c.48.16.94.35 1.37.57l2.3-1.2 3.9 3.9-1.2 2.3c.22.43.41.89.57 1.37l2.5.65v5.5l-2.5.65c-.16.48-.35.94-.57 1.37l1.2 2.3-3.9 3.9-2.3-1.2c-.43.22-.89.41-1.37.57l-.65 2.5h-5.5l-.65-2.5a8.2 8.2 0 0 1-1.37-.57l-2.3 1.2-3.9-3.9 1.2-2.3a8.2 8.2 0 0 1-.57-1.37l-2.5-.65v-5.5l2.5-.65c.16-.48.35-.94.57-1.37l-1.2-2.3 3.9-3.9 2.3 1.2c.43-.22.89-.41 1.37-.57l.65-2.5Z" transform="translate(1.25 0) scale(.9)" />
+      <path d="m12 8.5 3.03 1.75v3.5L12 15.5l-3.03-1.75v-3.5L12 8.5Z" />
     </svg>
   );
 }
