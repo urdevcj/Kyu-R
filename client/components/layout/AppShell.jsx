@@ -80,7 +80,8 @@ export default function AppShell({ children }) {
       return;
     }
 
-    if (start.sidebarOpen && deltaX < 0 && start.x <= 304) {
+    const sidebarWidth = sidebarRef.current?.getBoundingClientRect().width ?? 288;
+    if (start.sidebarOpen && deltaX < 0 && start.x <= sidebarWidth + 8) {
       closeMobileSidebar();
     }
   }, [isDesktopNav, closeMobileSidebar]);
