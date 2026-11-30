@@ -12,12 +12,12 @@ let connectionPromise = null;
 let connectionGeneration = 0;
 const eventHandlers = new Map();
 
-async function getCredentials() {
+async function getCredentials(forceRefresh = false) {
   await auth.authStateReady();
   const user = auth.currentUser;
   if (!user) throw new Error("Not authenticated.");
   return {
-    token: await user.getIdToken(),
+    token: await user.getIdToken(forceRefresh),
     userId: user.uid,
   };
 }
@@ -73,6 +73,7 @@ function attachConnectionDiagnostics(activeSocket) {
   activeSocket.on("connect_error", (error) => {
     console.warn("[socket] Connection error.", {
       message: error.message,
+      code: error.data?.code,
       active: activeSocket.active,
     });
   });
@@ -127,6 +128,12 @@ export async function connectSocket() {
       attachRegisteredHandlers(activeSocket);
       attachConnectionDiagnostics(activeSocket);
 
+      let forcedRefreshAttempted = false;
+
+      activeSocket.on("connect", () => {
+        forcedRefreshAttempted = false;
+      });
+
       activeSocket.on("account:terminated", async (payload = {}) => {
         try { await signOut(auth); } catch {}
         useAuthStore.getState().clear();
@@ -139,18 +146,28 @@ export async function connectSocket() {
       });
 
       activeSocket.on("connect_error", async (error) => {
-        if (error.message !== "Invalid or expired token." || socket !== activeSocket) return;
+        if (
+          error.message !== "Invalid or expired token." ||
+          socket !== activeSocket ||
+          forcedRefreshAttempted
+        ) return;
+
+        forcedRefreshAttempted = true;
         try {
-          const freshCredentials = await getCredentials();
+          const freshCredentials = await getCredentials(true);
           if (
             socket !== activeSocket ||
             generation !== connectionGeneration ||
             freshCredentials.userId !== socketUserId
           ) return;
+
           activeSocket.auth = { token: freshCredentials.token };
+          console.info("[socket] Retrying authentication with a force-refreshed Firebase ID token.");
           activeSocket.connect();
-        } catch {
-          if (socket === activeSocket) activeSocket.disconnect();
+        } catch (refreshError) {
+          console.error("[socket] Firebase ID token refresh failed.", {
+            message: refreshError?.message ?? "Unknown token refresh error.",
+          });
         }
       });
     }
