@@ -64,6 +64,17 @@ export async function updateScheduledAccess(data) {
   };
 }
 
+export async function getRoomQuestionMinimum() {
+  const response = await getSettings();
+  const setting = (response?.settings ?? []).find((row) => row.key === 'room_question_minimum');
+  return Number(setting?.value?.minimum ?? 50);
+}
+
+export async function updateRoomQuestionMinimum(minimum) {
+  const response = await api.patch('/admin/settings/room-question-minimum', { minimum });
+  return Number(response?.setting?.value?.minimum ?? response?.setting?.minimum ?? minimum);
+}
+
 export async function getRoomCapSettings() {
   const settings = await getPlatformSettings();
   return settings.roomCaps;
