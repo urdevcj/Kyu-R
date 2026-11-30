@@ -80,6 +80,7 @@ const api = {
   put: (path, body, token) => request("PUT", path, body, token),
   patch: (path, body, token) => request("PATCH", path, body, token),
   delete: (path, token) => request("DELETE", path, undefined, token),
+  deleteWithBody: (path, body, token) => request("DELETE", path, body, token),
 };
 
 export default api;
