@@ -13,7 +13,8 @@ async function attachQuizOwners(quizzes) {
   if (!ownerIds.length) return quizzes.map((quiz) => ({ ...quiz, owner: null }));
 
   const users = await userRepository.findUsersByIds(ownerIds);
-  const fallbacks = await resolveAvatarFallbacks(users);
+  const activeUsers = users.filter((user) => !String(user.email ?? '').toLowerCase().endsWith('@deleted.invalid'));
+  const fallbacks = await resolveAvatarFallbacks(activeUsers);
   const usersById = new Map(users.map((user) => [String(user.id), user]));
 
   return quizzes.map((quiz) => {
