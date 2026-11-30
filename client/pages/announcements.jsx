@@ -642,12 +642,17 @@ export default function AnnouncementsPage() {
         </div>
       )}
       {activeAnnouncement && (
-        <div className={isDiscussionPage ? "mx-auto w-full max-w-[78rem] overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level1)]" : "fixed inset-0 z-[1000] flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]"}>
+        <div
+          onClick={(event) => { if (!isDiscussionPage && event.target === event.currentTarget) setExpandedComments(null); }}
+          data-state="opening"
+          className={isDiscussionPage ? "mx-auto w-full max-w-[78rem] overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level1)]" : "kyu-modal-overlay fixed inset-0 z-[49] flex items-end justify-center bg-[var(--md-sys-color-scrim)]/40 sm:items-center sm:p-6"}
+        >
           <section
             ref={dialogRef}
             {...(!isDiscussionPage ? { role: "dialog", "aria-modal": true } : {})}
             aria-labelledby="announcement-comments-title"
-            className={isDiscussionPage ? "relative flex min-h-[70dvh] w-full flex-col overflow-hidden" : "kyu-comments-dialog-enter relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[var(--md-sys-color-surface)]"}
+            data-state={isDiscussionPage ? undefined : "opening"}
+            className={isDiscussionPage ? "relative flex min-h-[70dvh] w-full flex-col overflow-hidden" : "kyu-modal-panel relative flex h-[min(92dvh,56rem)] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)] sm:h-[min(88dvh,56rem)] sm:rounded-[var(--md-sys-shape-corner-extra-large)]"}
           >
             <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-4 sm:px-6 lg:px-8">
               <div className="min-w-0">
