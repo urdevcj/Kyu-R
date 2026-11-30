@@ -44,7 +44,6 @@ export async function getNotifications(userId, role) {
         const actor = userById.get(row.actor_user_id);
         return actor ? {
           id: actor.id,
-          email: actor.email,
           username: actor.username,
           displayName: actor.display_name ?? actor.username,
           gravatarUrl: fallbacks.get(String(actor.id))?.gravatarUrl ?? null,
