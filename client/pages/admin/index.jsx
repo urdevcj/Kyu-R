@@ -46,20 +46,20 @@ export default function AdminOverviewPage() {
         <PageHeader title="Platform snapshot" description="A quick look at the current administrative configuration." className="mb-0" />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {summaries.map((item) => (
-            <article key={item.label} className="min-w-0 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-[var(--md-sys-elevation-level1)] transition-shadow hover:shadow-[var(--md-sys-elevation-level2)] sm:p-5">
-              <p className="text-xs font-medium text-[var(--color-text-muted)]">{item.label}</p>
-              <p className="mt-2 break-words font-display text-xl font-bold tracking-tight text-[var(--color-text)] sm:text-2xl">{item.value}</p>
+            <article key={item.label} className="min-w-0 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+              <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{item.label}</p>
+              <p className="mt-2 break-words font-display text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">{item.value}</p>
               <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">{item.note}</p>
               {item.positive !== undefined && (
-                <span className={`mt-3 inline-flex items-center gap-2 text-xs font-semibold ${item.positive ? "text-emerald-700 dark:text-emerald-400" : "text-[var(--color-text-muted)]"}`}>
-                  <span aria-hidden="true" className={`h-2 w-2 rounded-full ${item.positive ? "bg-emerald-500" : "bg-[var(--color-text-subtle)]"}`} />
+                <span className={`mt-3 inline-flex items-center gap-2 text-xs font-semibold ${item.positive ? "text-emerald-700 dark:text-emerald-400" : "text-[var(--md-sys-color-on-surface-variant)]"}`}>
+                  <span aria-hidden="true" className={`h-2 w-2 rounded-full ${item.positive ? "bg-emerald-500" : "bg-[var(--md-sys-color-outline)]"}`} />
                   {item.positive ? "Active" : "Inactive"}
                 </span>
               )}
             </article>
           ))}
         </div>
-        {!platformSettings && <p role="status" className="text-xs text-[var(--color-text-subtle)]">Loading platform configuration…</p>}
+        {!platformSettings && <p role="status" className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Loading platform configuration…</p>}
       </section>
 
       <section className="space-y-4">
@@ -69,16 +69,16 @@ export default function AdminOverviewPage() {
             <Link
               key={item.href}
               href={item.href}
-              className="group flex min-w-0 items-start gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4 transition-colors hover:border-[var(--color-brand)]/50 hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-color)] focus-visible:ring-offset-2 sm:p-5"
+              className="group flex min-w-0 items-start gap-4 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 transition-colors hover:bg-[var(--md-sys-color-surface-container-low)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 sm:p-5"
             >
-              <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--md-sys-shape-corner-medium)] bg-[var(--md-sys-color-secondary-container)] text-sm font-bold text-[var(--md-sys-color-on-secondary-container)]">
+              <span aria-hidden="true" className="kyu-shape-accent h-10 w-10 shrink-0 text-sm font-bold">
                 {item.symbol}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-[var(--color-text)]">{item.label}</span>
-                <span className="mt-1 block text-xs leading-5 text-[var(--color-text-muted)]">{item.description}</span>
+                <span className="block text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{item.label}</span>
+                <span className="mt-1 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{item.description}</span>
               </span>
-              <span aria-hidden="true" className="mt-0.5 text-[var(--color-text-subtle)] transition-transform group-hover:translate-x-0.5">→</span>
+              <span aria-hidden="true" className="mt-0.5 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-0.5">→</span>
             </Link>
           ))}
         </div>

@@ -68,14 +68,14 @@ export default function LibraryPage() {
 
   return (
     <div className="mx-auto w-full max-w-[90rem] space-y-7 sm:space-y-8">
-      <header className="relative overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-6 sm:px-7 sm:py-8 lg:px-9">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full bg-[var(--md-sys-color-primary)]/[0.08] blur-3xl sm:h-72 sm:w-72" />
-        <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-1/4 h-24 w-24 rounded-full bg-[var(--md-sys-color-tertiary)]/[0.06] blur-2xl" />
+      <header className="rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-6 sm:px-7 sm:py-8 lg:px-9">
 
-        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 max-w-2xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1 text-xs font-semibold text-[var(--md-sys-color-on-primary-container)]">
-              {SPARKLE_ICON}
+            <div className="mb-3 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-[var(--md-sys-color-on-surface-variant)]">
+              <span aria-hidden="true" className="kyu-shape-accent kyu-shape-accent--soft h-7 w-7">
+                {SPARKLE_ICON}
+              </span>
               <span>THE COMMUNITY LIBRARY</span>
             </div>
             <h1 className="md3-headline-large text-[var(--md-sys-color-on-surface)]">
@@ -145,7 +145,7 @@ export default function LibraryPage() {
               onClick={fetchNextPage}
               disabled={loading}
               aria-label={loadingMore ? "Loading more quizzes" : "Load more quizzes"}
-              className="inline-flex min-h-11 w-full max-w-xs items-center justify-center rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-6 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] shadow-sm transition hover:border-fuchsia-300 hover:bg-fuchsia-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 dark:hover:border-fuchsia-900/60 dark:hover:bg-fuchsia-950/20 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              className="inline-flex min-h-11 w-full max-w-xs items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] bg-transparent px-6 py-2.5 text-sm font-medium text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {loadingMore ? "Loading…" : "Load more quizzes"}
             </button>
