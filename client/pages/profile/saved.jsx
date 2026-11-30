@@ -4,8 +4,13 @@ import SavedQuizList from "../../components/profile/SavedQuizList";
 import { useProfile } from "../../hooks/useProfile";
 
 export default function SavedPage() {
-  const { savedQuizzes, loading, fetchSavedQuizzes, toggleSaveQuiz } =
-    useProfile();
+  const {
+    savedQuizzes,
+    savedLoading,
+    savedError,
+    fetchSavedQuizzes,
+    toggleSaveQuiz,
+  } = useProfile();
 
   useEffect(() => {
     fetchSavedQuizzes();
@@ -20,7 +25,9 @@ export default function SavedPage() {
 
       <SavedQuizList
         quizzes={savedQuizzes}
-        loading={loading}
+        loading={savedLoading}
+        error={savedError}
+        onRetry={() => void fetchSavedQuizzes()}
         onUnsave={(quizId) => toggleSaveQuiz(quizId, true)}
       />
     </div>
