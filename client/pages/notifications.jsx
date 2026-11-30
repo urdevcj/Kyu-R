@@ -166,6 +166,19 @@ export default function NotificationsPage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-[clamp(1rem,3vw,2rem)]">
+      <button
+        type="button"
+        onClick={() => {
+          if (typeof window !== "undefined" && window.history.length > 1) router.back();
+          else router.push("/dashboard");
+        }}
+        className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+        aria-label="Go back to previous page"
+        title="Go back"
+      >
+        <BackIcon />
+        <span>Back</span>
+      </button>
       <PageHeader
         title="Notifications"
         description="Stay up to date with announcements and conversations."
@@ -290,3 +303,5 @@ function MessageIcon({ large = false }) {
 }
 function CheckAllIcon() { return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true"><path d="m2.5 10 3.2 3.2 6.1-6.1M8.5 13.2l1.8 1.8 7.2-7.2" /></svg>; }
 function ChevronRightIcon() { return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="mt-3 h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-0.5" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>; }
+
+function BackIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>; }
