@@ -13,6 +13,7 @@ const requireNotificationUser = [
 router.get('/push/public-key', ...requireNotificationUser, notificationController.getPushPublicKey);
 router.post('/push/subscriptions', ...requireNotificationUser, notificationController.savePushSubscription);
 router.delete('/push/subscriptions', ...requireNotificationUser, notificationController.removePushSubscription);
+router.delete('/push/subscriptions', ...requireNotificationUser, notificationController.removePushSubscription);
 router.get('/', ...requireNotificationUser, notificationController.getNotifications);
 router.post('/read-all', ...requireNotificationUser, notificationController.markAllNotificationsRead);
 router.post('/:notificationId/read', ...requireNotificationUser, notificationController.markNotificationRead);
