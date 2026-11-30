@@ -32,20 +32,3 @@ export async function getMyQuizHistory(params = {}) {
   const query = new URLSearchParams(params).toString();
   return api.get(`/users/me/history${query ? `?${query}` : ""}`);
 }
-
-export async function getMySavedQuizzes(params = {}) {
-  const query = new URLSearchParams(params).toString();
-  return api.get(`/users/me/saved-quizzes${query ? `?${query}` : ""}`);
-}
-
-export async function saveQuiz(quizId) {
-  return api.post(`/users/me/saved-quizzes/${quizId}`);
-}
-
-export async function unsaveQuiz(quizId) {
-  return api.delete(`/users/me/saved-quizzes/${quizId}`);
-}
-
-export async function checkQuizSaved(quizId) {
-  return api.get(`/users/me/saved-quizzes/${quizId}/check`);
-}
