@@ -1,8 +1,40 @@
 import * as quizRepository from '../repositories/quiz.repository.js';
 import * as subjectRepository from '../repositories/subject.repository.js';
 import * as validationService from './validation.service.js';
+import * as userRepository from '../repositories/user.repository.js';
+import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 import supabase from '../config/supabase.js';
 import { AppError } from '../middleware/errorHandler.js';
+
+async function attachQuizOwners(quizzes) {
+  if (!Array.isArray(quizzes) || quizzes.length === 0) return quizzes;
+
+  const ownerIds = [...new Set(quizzes.map((quiz) => quiz.owner_id ?? quiz.ownerId).filter(Boolean).map(String))];
+  if (!ownerIds.length) return quizzes.map((quiz) => ({ ...quiz, owner: null }));
+
+  const users = await userRepository.findUsersByIds(ownerIds);
+  const fallbacks = await resolveAvatarFallbacks(users);
+  const usersById = new Map(users.map((user) => [String(user.id), user]));
+
+  return quizzes.map((quiz) => {
+    const ownerId = String(quiz.owner_id ?? quiz.ownerId ?? '');
+    const user = usersById.get(ownerId);
+    if (!user) return { ...quiz, owner: null };
+
+    const avatarFallback = fallbacks.get(ownerId);
+    return {
+      ...quiz,
+      owner: {
+        id: user.id,
+        username: user.username,
+        displayName: user.display_name || user.username || 'Quiz creator',
+        avatarUrl: user.avatar_url ?? null,
+        gravatarUrl: avatarFallback?.gravatarUrl ?? null,
+        googlePhotoUrl: avatarFallback?.googlePhotoUrl ?? null,
+      },
+    };
+  });
+}
 
 function rethrowQuizDatabaseError(error) {
   if (error instanceof AppError) throw error;
