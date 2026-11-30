@@ -14,7 +14,7 @@ export async function findNotifications(userId, limit = 50) {
   return data ?? [];
 }
 
-export async function findUsersByIds(ids) {
+export async function findUnreadNotificationTypes(userId) {\n  const { data, error } = await supabase\n    .from('notifications')\n    .select('type')\n    .eq('recipient_user_id', userId)\n    .is('read_at', null);\n  if (error) throw error;\n  return data ?? [];\n}\n\nexport async function findUsersByIds(ids) {
   if (!ids.length) return [];
   const { data, error } = await supabase
     .from('users')
