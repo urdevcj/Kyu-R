@@ -7,6 +7,7 @@ export const ROUTES = {
   REGISTER: "/auth/register",
   DASHBOARD: "/dashboard",
   ANNOUNCEMENTS: "/announcements",
+  NOTIFICATIONS: "/notifications",
   LIBRARY: "/library",
   CREATE: "/create",
   ROOM_CREATE: "/room/create",
