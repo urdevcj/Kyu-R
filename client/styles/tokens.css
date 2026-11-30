@@ -267,6 +267,8 @@
   --md-sys-shape-corner-large: 1rem;
   --md-sys-shape-corner-extra-large: 1.75rem;
   --md-sys-shape-corner-full: 9999px;
+  /* Kyu-R expressive accent shape, inspired by soft geometric silhouettes. */
+  --kyu-shape-organic: 46% 54% 62% 38% / 52% 42% 58% 48%;
   --control-radius: var(--md-sys-shape-corner-medium);
   --surface-radius-sm: var(--md-sys-shape-corner-small);
   --surface-radius-md: var(--md-sys-shape-corner-large);
