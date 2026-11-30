@@ -132,7 +132,7 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
 
         <footer className="mt-6 flex flex-col gap-5 border-t border-[var(--md-sys-color-outline-variant)] pt-5 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
           <div className="flex min-w-0 items-center gap-3">
-            <Avatar src={owner?.avatarUrl} gravatarUrl={owner?.gravatarUrl} googlePhotoUrl={owner?.googlePhotoUrl} name={creatorName} size="md" />
+            <Avatar src={owner?.avatarUrl} isDeletedAccount={owner?.isDeletedAccount} gravatarUrl={owner?.gravatarUrl} googlePhotoUrl={owner?.googlePhotoUrl} name={creatorName} size="md" />
             <div className="min-w-0">
               <p className="md3-title-small truncate text-[var(--md-sys-color-on-surface)]">
                 {creatorName}
