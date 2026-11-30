@@ -34,6 +34,7 @@ export default function AppShell({ children }) {
   const menuButtonRef = useRef(null);
   const routeTransitionCountRef = useRef(0);
   const wasMobileSidebarOpenRef = useRef(false);
+  const touchStartRef = useRef(null);
 
   const toggleSidebar = useCallback(() => {
     if (typeof window !== "undefined" && window.matchMedia(DESKTOP_NAV_QUERY).matches) {
@@ -47,6 +48,43 @@ export default function AppShell({ children }) {
   const closeMobileSidebar = useCallback(() => {
     setIsMobileSidebarOpen(false);
   }, []);
+
+  const handleTouchStart = useCallback((event) => {
+    if (isDesktopNav || event.touches.length !== 1) {
+      touchStartRef.current = null;
+      return;
+    }
+
+    const touch = event.touches[0];
+    touchStartRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      sidebarOpen: isMobileSidebarOpen,
+    };
+  }, [isDesktopNav, isMobileSidebarOpen]);
+
+  const handleTouchEnd = useCallback((event) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || isDesktopNav || event.changedTouches.length !== 1) return;
+
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+
+    // Ignore vertical scrolling and short horizontal movements.
+    if (Math.abs(deltaX) < 64 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+
+    if (!start.sidebarOpen && deltaX > 0 && start.x <= 28) {
+      setIsMobileSidebarOpen(true);
+      return;
+    }
+
+    const sidebarWidth = sidebarRef.current?.getBoundingClientRect().width ?? 288;
+    if (start.sidebarOpen && deltaX < 0 && start.x <= sidebarWidth + 8) {
+      closeMobileSidebar();
+    }
+  }, [isDesktopNav, closeMobileSidebar]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(DESKTOP_NAV_QUERY);
@@ -154,7 +192,11 @@ export default function AppShell({ children }) {
   if (isGameRoute) return <>{children}</>;
 
   return (
-    <div className="kyu-app-shell min-h-screen bg-[var(--color-bg)]">
+    <div
+      className="kyu-app-shell min-h-screen bg-[var(--color-bg)]"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
       {isRouteChanging && (
         <div
           className="fixed inset-x-0 top-0 z-[var(--z-toast)] h-0.5 overflow-hidden bg-[var(--color-brand-light)]"
