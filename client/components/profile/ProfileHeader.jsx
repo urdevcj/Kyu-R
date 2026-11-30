@@ -26,6 +26,8 @@ export default function ProfileHeader({ user, role, highestRole, className }) {
       <div className="flex min-w-0 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-6">
         <Avatar
           src={avatarUrl}
+          email={user?.email}
+          userId={user?.id}
           name={displayName ?? "Unknown"}
           size="xl"
           shape="rounded"
