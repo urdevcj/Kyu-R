@@ -218,15 +218,12 @@ export async function countCommentDescendants(commentId) {
   return total;
 }
 
-export async function deleteComment(announcementId, commentId, deletedBy) {
-  const { data, error } = await supabase
-    .from('announcement_comments')
-    .update({ deleted_at: new Date().toISOString(), deleted_by: deletedBy })
-    .eq('id', commentId)
-    .eq('announcement_id', announcementId)
-    .is('deleted_at', null)
-    .select('id')
-    .maybeSingle();
+export async function deleteCommentAndPrune(announcementId, commentId, deletedBy) {
+  const { data, error } = await supabase.rpc('delete_announcement_comment_and_prune', {
+    p_announcement_id: announcementId,
+    p_comment_id: commentId,
+    p_deleted_by: deletedBy,
+  });
   if (error) throw error;
-  return data ?? null;
+  return data ?? { deleted_ids: [], retained_comment: false };
 }
