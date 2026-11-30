@@ -209,13 +209,15 @@ export async function deleteQuiz(quizId, ownerId) {
 export async function getQuizById(quizId) {
   const quiz = await quizRepository.findQuizById(quizId);
   if (!quiz) throw new AppError('Quiz not found.', 404);
-  return quiz;
+  return (await attachQuizOwners([quiz]))[0];
 }
 
 export async function getPublishedQuizzes(filters) {
-  return quizRepository.findPublishedQuizzes(filters);
+  const result = await quizRepository.findPublishedQuizzes(filters);
+  return { ...result, quizzes: await attachQuizOwners(result.quizzes ?? []) };
 }
 
 export async function getQuizzesByOwner(ownerId) {
-  return quizRepository.findQuizzesByOwner(ownerId);
+  const quizzes = await quizRepository.findQuizzesByOwner(ownerId);
+  return attachQuizOwners(quizzes.map((quiz) => ({ ...quiz, owner_id: ownerId })));
 }
