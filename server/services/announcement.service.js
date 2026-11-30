@@ -146,10 +146,9 @@ export async function removeAnnouncementComment(announcementId, commentId, role,
   if (comment.user_id !== userId && role !== 'Developer') {
     throw new AppError('You cannot delete this comment.', 403);
   }
-  const deletedCount = 1 + await announcementRepository.countCommentDescendants(commentId);
   const deleted = await announcementRepository.deleteComment(announcementId, commentId);
   if (!deleted) throw new AppError('Comment not found.', 404);
-  return { deletedCount };
+  return { deletedCount: 1 };
 }
 
 async function assertPublishedForAudience(announcementId, role) {
