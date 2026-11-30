@@ -64,8 +64,8 @@ export async function resolveAvatarFallbacks(users = []) {
         writeCached(uid, googleProvider?.photoURL ?? null);
       }
     } catch {
-      // A Firebase lookup outage must not break profile, room, or leaderboard APIs.
-      for (const uid of batch) writeCached(uid, null);
+      // A Firebase lookup outage must not break profile or leaderboard APIs.
+      // Leave these IDs uncached so a later request can retry the lookup.
     }
   }
 
