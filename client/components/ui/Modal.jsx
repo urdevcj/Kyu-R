@@ -1,4 +1,4 @@
-import { useEffect, useRef, useId } from "react";
+import { useEffect, useRef, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 
@@ -46,16 +46,37 @@ const Modal = ({
   children,
 }) => {
   const open = isOpen ?? openProp;
+  const [mounted, setMounted] = useState(open);
+  const [motionState, setMotionState] = useState(open ? "opening" : "closed");
   const titleId = useId();
   const descriptionId = useId();
   const overlayRef = useRef(null);
   const panelRef = useRef(null);
   const previousFocusRef = useRef(null);
 
-  // Lock body scroll while open. Stacked modals each increment the counter
+  // Keep the surface mounted briefly after close so its spatial exit can finish.
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      setMotionState("opening");
+      return undefined;
+    }
+
+    if (!mounted) return undefined;
+
+    setMotionState("closing");
+    const timer = window.setTimeout(() => {
+      setMounted(false);
+      setMotionState("closed");
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [open, mounted]);
+
+  // Lock body scroll while the surface is mounted. Stacked modals each increment the counter
   // so the lock only releases when every modal is gone.
   useEffect(() => {
-    if (!open) return;
+    if (!mounted) return;
 
     if (openModalCount === 0) {
       previousBodyOverflow = document.body.style.overflow;
@@ -70,7 +91,7 @@ const Modal = ({
         previousBodyOverflow = "";
       }
     };
-  }, [open]);
+  }, [mounted]);
 
   // Notify callers after the modal has entered its open state.
   useEffect(() => {
@@ -86,7 +107,7 @@ const Modal = ({
 
   // Move focus into the panel when it opens, return it on close.
   useEffect(() => {
-    if (!open || !panelRef.current) return;
+    if (!mounted || !panelRef.current) return;
 
     const panel = panelRef.current;
     openModalStack.push(panel);
@@ -116,16 +137,16 @@ const Modal = ({
         previousFocus.focus();
       }
     };
-  }, [open]);
+  }, [mounted]);
 
   // Trap focus inside the panel while it's open.
   useEffect(() => {
-    if (!open || !panelRef.current) return;
+    if (!mounted || !panelRef.current) return;
 
     const handleKeyDown = (e) => {
       if (openModalStack[openModalStack.length - 1] !== panelRef.current) return;
 
-      if (e.key === "Escape" && dismissable) {
+      if (e.key === "Escape" && dismissable && open) {
         e.stopPropagation();
         onClose?.();
         return;
@@ -161,7 +182,7 @@ const Modal = ({
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, dismissable, onClose]);
+  }, [mounted, open, dismissable, onClose]);
 
   const handleOverlayClick = (e) => {
     // Only close if the click landed directly on the overlay, not bubbled
@@ -171,12 +192,13 @@ const Modal = ({
     }
   };
 
-  if (!open) return null;
+  if (!mounted) return null;
 
   return createPortal(
     <div
       role="dialog"
-      aria-modal="true"
+      data-state={motionState}
+      aria-modal={open ? "true" : undefined}
       aria-labelledby={title ? titleId : undefined}
       aria-describedby={description ? descriptionId : undefined}
     >
@@ -192,6 +214,7 @@ const Modal = ({
           // Entrance animation
           "kyu-modal-overlay"
         )}
+        data-state={motionState}
       >
         {/* Panel */}
         <div
@@ -212,6 +235,7 @@ const Modal = ({
             "pb-[env(safe-area-inset-bottom,0)]",
             className
           )}
+          data-state={motionState}
         >
           {/* Header */}
           {(title || !hideCloseButton) && (

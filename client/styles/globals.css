@@ -220,12 +220,32 @@
   }
 
   .kyu-modal-overlay {
-    animation: kyu-overlay-in 220ms ease-out both;
+    opacity: 0;
+  }
+
+  .kyu-modal-overlay[data-state="opening"] {
+    animation: kyu-overlay-in 280ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .kyu-modal-overlay[data-state="closing"] {
+    pointer-events: none;
+    animation: kyu-overlay-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
   }
 
   .kyu-modal-panel {
-    transform-origin: center bottom;
-    animation: kyu-modal-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: center;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+  }
+
+  .kyu-modal-panel[data-state="opening"] {
+    animation: kyu-modal-spatial-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .kyu-modal-panel[data-state="closing"] {
+    pointer-events: none;
+    animation: kyu-modal-spatial-out 260ms cubic-bezier(0.4, 0, 1, 1) both;
   }
 
   .kyu-selection-panel {
@@ -258,9 +278,35 @@
   to { opacity: 1; }
 }
 
-@keyframes kyu-modal-in {
-  from { opacity: 0; transform: translate3d(0, 1.125rem, 0) scale(.975); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+@keyframes kyu-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes kyu-modal-spatial-in {
+  from {
+    opacity: 0;
+    transform: perspective(1100px) translate3d(0, 1.25rem, -110px) scale(.92) rotateX(2deg);
+  }
+  72% {
+    opacity: 1;
+    transform: perspective(1100px) translate3d(0, -.12rem, 0) scale(1.006) rotateX(0);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1100px) translate3d(0, 0, 0) scale(1) rotateX(0);
+  }
+}
+
+@keyframes kyu-modal-spatial-out {
+  from {
+    opacity: 1;
+    transform: perspective(1100px) translate3d(0, 0, 0) scale(1) rotateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: perspective(1100px) translate3d(0, .75rem, -90px) scale(.94) rotateX(1deg);
+  }
 }
 
 @keyframes kyu-popover-in {
@@ -271,12 +317,42 @@
 @media (max-width: 639px) {
   .kyu-modal-panel {
     transform-origin: center bottom;
-    animation-name: kyu-sheet-in;
   }
 
-  @keyframes kyu-sheet-in {
-    from { opacity: .85; transform: translate3d(0, 1.75rem, 0); }
-    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  .kyu-modal-panel[data-state="opening"] {
+    animation-name: kyu-sheet-spatial-in;
+    animation-duration: 440ms;
+  }
+
+  .kyu-modal-panel[data-state="closing"] {
+    animation-name: kyu-sheet-spatial-out;
+    animation-duration: 280ms;
+  }
+
+  @keyframes kyu-sheet-spatial-in {
+    from {
+      opacity: 0;
+      transform: perspective(1000px) translate3d(0, 2rem, -90px) scale(.94) rotateX(2deg);
+    }
+    74% {
+      opacity: 1;
+      transform: perspective(1000px) translate3d(0, -.1rem, 0) scale(1.004) rotateX(0);
+    }
+    to {
+      opacity: 1;
+      transform: perspective(1000px) translate3d(0, 0, 0) scale(1) rotateX(0);
+    }
+  }
+
+  @keyframes kyu-sheet-spatial-out {
+    from {
+      opacity: 1;
+      transform: perspective(1000px) translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: perspective(1000px) translate3d(0, 1.5rem, -80px) scale(.95);
+    }
   }
 }
 
@@ -519,6 +595,36 @@
   }
 }
 
+/* Lightweight CSS-only hero word rotation; no interval or layout reflow. */
+.kyu-hero-word-rotator {
+  display: inline-grid;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.kyu-hero-word-rotator > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translate3d(0, 0.3em, 0);
+  animation: kyu-hero-word-cycle 25s cubic-bezier(0.2, 0, 0, 1) infinite both;
+  animation-delay: calc(var(--kyu-word-index) * -5s);
+}
+@keyframes kyu-hero-word-cycle {
+  0% { opacity: 0; filter: blur(8px); transform: translate3d(0, 0.3em, 0); }
+  1.5% { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0); }
+  18% { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0); }
+  20% { opacity: 0; filter: blur(8px); transform: translate3d(0, -0.25em, 0); }
+  100% { opacity: 0; filter: blur(8px); transform: translate3d(0, -0.25em, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-hero-word-rotator > span {
+    animation: none !important;
+  }
+  .kyu-hero-word-rotator > span:first-child {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes kyu-comments-dialog-in {
   from { opacity: 0; transform: translate3d(0, 0.75rem, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
@@ -528,7 +634,11 @@
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 .kyu-comments-dialog-enter {
-  animation: kyu-comments-dialog-in 220ms cubic-bezier(.2, .8, .2, 1) both;
+  transform-origin: center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: kyu-modal-spatial-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .kyu-comment-item-enter {
   animation: kyu-comment-item-in 180ms cubic-bezier(.2, .8, .2, 1) both;
@@ -537,5 +647,84 @@
   .kyu-comments-dialog-enter,
   .kyu-comment-item-enter {
     animation: none !important;
+  }
+}
+
+
+/* Subtle, responsive motion for the admin navigation and common controls. */
+@layer components {
+  .kyu-admin-nav-link {
+    transition:
+      color 160ms ease,
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .kyu-admin-nav-link::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--md-sys-color-on-surface);
+    content: "";
+    opacity: 0;
+    transform: scale(0.92);
+    transition:
+      opacity 180ms ease,
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms ease;
+  }
+
+  .kyu-admin-nav-link[data-active="true"]::before {
+    background: var(--md-sys-color-secondary-container);
+    box-shadow: var(--md-sys-elevation-level1);
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .kyu-admin-nav-link:not([data-active="true"]):hover::before {
+    opacity: 0.06;
+    transform: scale(1);
+  }
+
+  .kyu-admin-nav-link:active {
+    transform: scale(0.98);
+  }
+
+  .admin-page-content :where(button, [role="button"], a) {
+    transition:
+      color 160ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .admin-page-content :where(button, [role="button"]):active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.985);
+  }
+
+  .admin-page-content :where(input, textarea, select) {
+    transition:
+      border-color 160ms ease,
+      box-shadow 180ms ease,
+      background-color 180ms ease;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .admin-page-content [data-motion="surface"]:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kyu-admin-nav-link,
+  .kyu-admin-nav-link::before,
+  .admin-page-content :where(button, [role="button"], a, input, textarea, select) {
+    transition-duration: 0.01ms !important;
+  }
+
+  .admin-page-content :where(button, [role="button"]):active:not(:disabled):not([aria-disabled="true"]) {
+    transform: none;
   }
 }

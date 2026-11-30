@@ -69,7 +69,7 @@ export default function AdminLayout({ children }) {
   return (
     <div className="admin-workspace min-h-screen min-w-0 bg-[var(--md-sys-color-background)] text-[var(--md-sys-color-on-background)]">
       <header className="safe-top sticky top-0 z-[var(--z-sticky)] border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]/95 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-16 w-full max-w-[120rem] items-center gap-3 px-[clamp(1rem,3vw,2.5rem)]">
+        <div className="mx-auto flex min-h-16 w-full max-w-[120rem] items-start gap-3 px-[clamp(1rem,3vw,2.5rem)] py-3 md:items-center">
           <Link href={ROUTES.ADMIN} aria-label="Kyu-R administration overview" className="flex shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">
             <AdminMark />
             <span className="hidden min-w-0 sm:block">
@@ -81,8 +81,8 @@ export default function AdminLayout({ children }) {
           <span aria-hidden="true" className="hidden h-8 w-px bg-[var(--md-sys-color-outline-variant)] sm:block" />
 
           <div key={router.pathname} className="min-w-0 flex-1">
-            <h1 className="truncate text-sm font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-base">{context[1]}</h1>
-            <p className="mt-0.5 hidden truncate text-xs text-[var(--md-sys-color-on-surface-variant)] sm:block">{context[2]}</p>
+            <h1 className="whitespace-normal break-words text-base font-semibold leading-tight tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl lg:text-3xl">{context[1]}</h1>
+            <p className="mt-1 hidden text-xs text-[var(--md-sys-color-on-surface-variant)] sm:block md:hidden">{context[2]}</p>
           </div>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -103,13 +103,6 @@ export default function AdminLayout({ children }) {
       <main className="mx-auto w-full max-w-[120rem] min-w-0 px-[clamp(1rem,3vw,2.5rem)] pb-[clamp(2rem,5vw,3.5rem)] pt-[clamp(1.25rem,3vw,2rem)]">
         <AdminNavigation>{children}</AdminNavigation>
       </main>
-
-      <footer className="border-t border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]">
-        <div className="mx-auto flex w-full max-w-[120rem] flex-col gap-1 px-[clamp(1rem,3vw,2.5rem)] py-5 text-xs text-[var(--md-sys-color-on-surface-variant)] sm:flex-row sm:items-center sm:justify-between">
-          <span className="font-medium">Kyu-R Administration</span>
-          <span>Platform management workspace</span>
-        </div>
-      </footer>
     </div>
   );
 }

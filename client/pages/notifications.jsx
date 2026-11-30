@@ -134,13 +134,15 @@ export default function NotificationsPage() {
         toast.info('This announcement is no longer available.');
         return;
       }
-      await router.push({
-        pathname: '/announcements',
-        query: {
-          announcementId: item.announcementId,
-          ...(item.type === 'reply' && item.commentId ? { commentId: item.commentId } : {}),
-        },
-      });
+      await router.push(item.type === 'reply' && item.commentId
+        ? {
+          pathname: '/announcements/[announcementId]/discussion',
+          query: { announcementId: item.announcementId, commentId: item.commentId },
+        }
+        : {
+          pathname: '/announcements',
+          query: { announcementId: item.announcementId },
+        });
     } catch (error) {
       toast.error(error?.message || 'Could not open this notification.');
     } finally {

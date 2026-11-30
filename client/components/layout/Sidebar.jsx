@@ -6,7 +6,7 @@ import { cn } from "../../utils/cn";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: ROUTES.DASHBOARD, icon: HomeIcon },
-  { label: "Notifications", href: ROUTES.NOTIFICATIONS, icon: NotificationIcon },
+  { label: "Announcements", href: ROUTES.ANNOUNCEMENTS, icon: AnnouncementIcon },
   { label: "Library", href: ROUTES.LIBRARY, icon: BookIcon },
   { label: "Create", href: ROUTES.CREATE, icon: PlusIcon },
   { label: "Performance", href: ROUTES.PERFORMANCE, icon: ChartIcon },
@@ -95,16 +95,6 @@ export default function Sidebar({
         "flex h-16 shrink-0 items-center border-b border-[var(--color-border)] px-3",
         isCollapsed ? "md:justify-center" : "md:justify-between md:px-4"
       )}>
-        <button
-          type="button"
-          onClick={onToggleSidebar}
-          aria-label={isCollapsed ? "Expand navigation" : "Collapse navigation"}
-          title={isCollapsed ? "Expand navigation" : "Collapse navigation"}
-          aria-expanded={!isCollapsed}
-          className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] md:inline-flex"
-        >
-          <MenuIcon />
-        </button>
         <Link
           href={ROUTES.DASHBOARD}
           onClick={onNavigate}
@@ -153,11 +143,11 @@ export default function Sidebar({
   );
 }
 
-function NotificationIcon({ className }) {
+function AnnouncementIcon({ className }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-      <path d="M10 21h4" />
+      <path d="m3 11 18-5v12L3 13v-2Z" />
+      <path d="M6.5 14.1 8 20h4l-2.1-5.1M21 9v6" />
     </svg>
   );
 }
@@ -232,14 +222,6 @@ function ShieldIcon({ className }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
-    </svg>
-  );
-}
-
-function MenuIcon() {
-  return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
-      <path d="M4 6h16M4 12h16M4 18h16" />
     </svg>
   );
 }
