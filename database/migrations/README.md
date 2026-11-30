@@ -39,7 +39,8 @@ These SQL files are source-controlled only. Merging or deploying the application
 33. `20261130_account_deletion_quiz_transfer.sql` — records question authorship for new questions and replaces account anonymization with transactional quiz-owner succession. Apply after `20261129_cleanup_deleted_user_associations.sql` and after `20261130_remove_saved_quizzes.sql` if that migration has been applied; it redefines the final anonymization RPC to preserve quizzes and their history.
 34. `20261130000100_add_comment_report_target.sql` — adds the `comment` value to the report target enum. Apply after the base reports schema exists and commit this migration before applying the next one, because PostgreSQL does not allow a newly added enum value to be used until its transaction commits.
 35. `20261130000200_add_announcement_comment_reports.sql` — adds announcement/comment target references, consistency checks, and per-user duplicate-report protection. Apply after the announcement comments and report tables exist and after step 34.
-36. `20261130000300_preserve_announcement_comment_replies.sql` — changes the self-referencing reply foreign key to `ON DELETE SET NULL`, so deleting a comment preserves its direct replies and promotes them to the deleted comment's parent level. Deeper reply relationships remain intact. Apply after the threaded-replies migration.
+36. `20261130000300_preserve_announcement_comment_replies.sql` — changes the self-referencing reply foreign key to `ON DELETE SET NULL` as a safeguard against losing replies if a comment row is physically removed. Apply after the threaded-replies migration.
+37. `20261130000400_soft_delete_announcement_comments.sql` — adds comment tombstones. Deleting a comment now hides its author and content while retaining its row and every descendant in the same thread. Visible comment totals exclude deleted comments. Apply after step 36.
 
 ## Superseded migration
 
