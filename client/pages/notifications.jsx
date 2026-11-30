@@ -208,7 +208,7 @@ export default function NotificationsPage() {
               >
                 <Icon />
                 <span className="truncate">{label}</span>
-                {count > 0 && <span className={`min-w-5 rounded-full px-1.5 py-0.5 text-[0.6875rem] tabular-nums ${active ? 'bg-[var(--md-sys-color-on-secondary-container)]/10' : 'bg-[var(--md-sys-color-surface-container-highest)]'}`}>{count > 99 ? '99+' : count}</span>}
+                {count > 0 && <span className={`min-w-5 rounded-full px-1.5 py-0.5 text-[0.6875rem] tabular-nums ${'bg-[var(--md-sys-color-error)] text-[var(--md-sys-color-on-error)]'}`}>{count > 99 ? '99+' : count}</span>}
               </button>
             );
           })}
