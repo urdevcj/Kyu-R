@@ -63,7 +63,7 @@
 
   .kyu-context-menu [role="menuitem"]:hover,
   .kyu-context-menu [role="menuitem"]:focus-visible {
-    background: var(--md-sys-color-on-surface)/0.08;
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
   }
 
   .kyu-context-restricted,
