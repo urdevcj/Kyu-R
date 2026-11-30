@@ -67,11 +67,24 @@ export async function toggleHeart(req, res, next) {
 
 export async function getComments(req, res, next) {
   try {
+    let before = null;
+    if (req.query.before) {
+      try {
+        before = JSON.parse(req.query.before);
+      } catch {
+        return res.status(400).json({ message: 'Invalid comment pagination cursor.' });
+      }
+      if (!before || typeof before.createdAt !== 'string' ||
+          !Number.isFinite(Date.parse(before.createdAt)) ||
+          typeof before.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(before.id)) {
+        return res.status(400).json({ message: 'Invalid comment pagination cursor.' });
+      }
+    }
     const result = await announcementService.getAnnouncementComments(
       req.params.announcementId,
       req.highestRole,
       req.user.uid,
-      { before: req.query.before ? JSON.parse(req.query.before) : null }
+      { before }
     );
     res.status(200).json(result);
   } catch (error) {
