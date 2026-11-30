@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import PageHeader from '../components/layout/PageHeader';
 import Avatar from '../components/ui/Avatar';
 import { useUiStore } from '../store';
+import { connectSocket, on, off } from '../services/socket.service';
 import {
   getNotifications,
   markAllNotificationsRead,
@@ -59,11 +60,24 @@ export default function NotificationsPage() {
   }, [toast]);
 
   useEffect(() => {
+    let mounted = true;
+    const handleRealtimeChange = () => {
+      if (mounted) refresh(false);
+    };
     refresh();
+    connectSocket()
+      .then(() => {
+        if (mounted) on('notifications:changed', handleRealtimeChange);
+      })
+      .catch((error) => {
+        console.warn('[notifications] Realtime connection unavailable; periodic refresh remains active.', error?.message ?? error);
+      });
     const interval = window.setInterval(() => refresh(false), 60000);
     const onFocus = () => refresh(false);
     window.addEventListener('focus', onFocus);
     return () => {
+      mounted = false;
+      off('notifications:changed', handleRealtimeChange);
       window.clearInterval(interval);
       window.removeEventListener('focus', onFocus);
     };
