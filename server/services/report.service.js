@@ -4,7 +4,7 @@ import * as announcementRepository from '../repositories/announcement.repository
 import { AppError }          from '../middleware/errorHandler.js';
 import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
-export async function submitReport(reporterId, payload) {
+export async function submitReport(reporterId, payload, role) {
   const { targetType, quizId, questionId, announcementId, commentId, reason } = payload;
 
   if (targetType === 'question') {
@@ -24,7 +24,13 @@ export async function submitReport(reporterId, payload) {
     }
     const announcement = await announcementRepository.findAnnouncementById(announcementId);
     if (!announcement || announcement.status !== 'published' ||
+        (announcement.published_at && new Date(announcement.published_at) > new Date()) ||
         (announcement.expires_at && new Date(announcement.expires_at) <= new Date())) {
+      throw new AppError('Announcement not found.', 404);
+    }
+    const audience = role === 'Teacher' ? 'teachers' : 'students';
+    if (role !== 'Developer' && role !== 'Researcher' &&
+        announcement.audience !== 'all' && announcement.audience !== audience) {
       throw new AppError('Announcement not found.', 404);
     }
   }
