@@ -4,21 +4,21 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Prevent edge bounce and scroll chaining by default. Opt-in exceptions are below. */
+/* Prevent viewport edge bounce without blocking scroll chaining inside the app. */
 @layer base {
   html,
-  body,
-  #__next,
-  .kyu-app-shell,
-  .kyu-app-content,
-  .kyu-page-content,
-  .admin-workspace {
+  body {
     overscroll-behavior: none;
   }
 }
 
-/* Only explicitly marked components may create nested vertical scroll areas. */
+/* Clipped surfaces must not become invisible scroll containers that intercept wheel input. */
 @layer utilities {
+  .overflow-hidden {
+    overflow: clip !important;
+  }
+
+  /* Only explicitly marked components may create nested vertical scroll areas. */
   .overflow-y-auto:not(.kyu-scroll-container) {
     overflow-y: visible !important;
   }
