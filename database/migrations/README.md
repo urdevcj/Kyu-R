@@ -31,9 +31,10 @@ These SQL files are source-controlled only. Merging or deploying the application
 25. `20261129_enforce_quiz_owner_mutations.sql` — redefines quiz, question, and version mutation RPCs to verify the current owner under the same row lock, closing ownership-transfer races.
 26. `20261129_fix_report_target_uniqueness.sql` — allows distinct question reports within the same quiz while preventing duplicate reports for the same quiz target.
 27. `20261129_enforce_role_actor.sql` — reapplies the role RPC with a transaction-locked Developer actor check and serialized last-Developer protection.
-28. `20261129_cleanup_deleted_user_associations.sql` — removes saved items, reactions, collaborator access, allowlist entries, and performance records when anonymizing an account; prevents deleted accounts from receiving quiz ownership or new performance records.
+28. `20261129_cleanup_deleted_user_associations.sql` — removes reactions, collaborator access, allowlist entries, and performance records when anonymizing an account; prevents deleted accounts from receiving quiz ownership or new performance records.
 29. `20261129_persist_player_question_order.sql` — stores each participant's actual question order for Normal Mode review and restricts those records to server-side access.
 30. `20261130_remove_single_active_device_sessions.sql` — removes the optional single-device enforcement tables and RPCs. Apply this cleanup migration if `20261129_single_active_device_sessions.sql` was previously applied; it does not affect Firebase authentication or game sessions.
+31. `20261130_remove_saved_quizzes.sql` — drops the saved-quiz collection and removes the saved-quiz cleanup dependency from account anonymization. This permanently deletes existing saved-quiz bookmarks.
 
 ## Superseded migration
 

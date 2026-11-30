@@ -5,7 +5,6 @@ import { cn } from "@/utils/cn";
 import Avatar from "@/components/ui/Avatar";
 import DifficultyBadge from "@/components/ui/DifficultyBadge";
 import SubjectTag from "@/components/ui/SubjectTag";
-import SaveQuizButton from "@/components/quiz/SaveQuizButton";
 
 const QUESTION_ICON = (
   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className="h-4 w-4">
@@ -20,7 +19,7 @@ const PLAY_ICON = (
   </svg>
 );
 
-export default function QuizCard({ quiz, showSave = true, className }) {
+export default function QuizCard({ quiz, className }) {
   const {
     id,
     title,
@@ -31,7 +30,6 @@ export default function QuizCard({ quiz, showSave = true, className }) {
     playCount,
     owner,
     createdAt,
-    isSaved,
   } = quiz;
 
   const questions = Number(questionCount) || 0;
@@ -53,13 +51,6 @@ export default function QuizCard({ quiz, showSave = true, className }) {
         <span className="md3-label-small uppercase tracking-[0.08em] text-[var(--md-sys-color-on-surface-variant)]">
           Community quiz
         </span>
-        {showSave && (
-          <SaveQuizButton
-            quizId={id}
-            isSaved={isSaved}
-            className="shrink-0"
-          />
-        )}
       </div>
 
       <Link

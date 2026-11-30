@@ -30,7 +30,6 @@ BEGIN
   END IF;
 
   DELETE FROM public.quiz_collaborators WHERE user_id = p_user_id;
-  DELETE FROM public.saved_quizzes WHERE user_id = p_user_id;
   DELETE FROM public.testing_allowlist WHERE user_id = p_user_id;
   DELETE FROM public.announcement_hearts WHERE user_id = p_user_id;
   DELETE FROM public.performance_records WHERE user_id = p_user_id;

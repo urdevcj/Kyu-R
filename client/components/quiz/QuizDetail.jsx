@@ -5,7 +5,6 @@ import Avatar from "@/components/ui/Avatar";
 import Badge from "@/components/ui/Badge";
 import DifficultyBadge from "@/components/ui/DifficultyBadge";
 import SubjectTag from "@/components/ui/SubjectTag";
-import SaveQuizButton from "@/components/quiz/SaveQuizButton";
 import QuizOwnerActions from "@/components/quiz/QuizOwnerActions";
 import QuizStatusBadge from "@/components/quiz/QuizStatusBadge";
 
@@ -33,7 +32,6 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
     status,
     createdAt,
     updatedAt,
-    isSaved,
   } = quiz;
 
   const normalizedSubject = typeof subject === "string" ? subject : subject?.name ?? "Unknown Subject";
@@ -68,7 +66,6 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
             </div>
 
             <div className="flex w-full min-w-0 flex-wrap items-center justify-start gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
-              {!isOwner && <SaveQuizButton quizId={id} isSaved={isSaved} />}
               {isOwner && (
                 <QuizOwnerActions
                   quiz={quiz}

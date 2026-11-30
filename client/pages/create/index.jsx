@@ -47,7 +47,6 @@ export default function CreateIndexPage() {
       <QuizGrid
         quizzes={quizzes}
         loading={loading}
-        showSave={false}
         emptyVariant="owned"
         emptyMessage="You haven't created any quizzes yet."
         renderActions={(quiz) => (

@@ -95,9 +95,6 @@ begin
   if to_regclass('public.quiz_versions') is not null then
     alter table public.quiz_versions alter column saved_at set default now();
   end if;
-  if to_regclass('public.saved_quizzes') is not null then
-    alter table public.saved_quizzes alter column saved_at set default now();
-  end if;
   if to_regclass('public.reports') is not null then
     alter table public.reports alter column created_at set default now();
   end if;

@@ -19,7 +19,6 @@ export const ROUTES = {
   QUIZ_EDIT: (quizId) => `/create/${quizId}`,
   REVIEW: (sessionId) => `/review/${sessionId}`,
   ROOM_LOBBY: (roomId) => `/room/${roomId}/lobby`,
-  PROFILE_SAVED: "/profile/saved",
   PERFORMANCE: "/performance",
   ADMIN: "/admin",
   ADMIN_ANNOUNCEMENTS: "/admin/announcements",
@@ -34,14 +33,12 @@ export const ROUTES = {
 export const PROFILE_TABS = {
   OVERVIEW: "overview",
   HISTORY: "history",
-  SAVED: "saved",
   PERFORMANCE: "performance",
   SETTINGS: "settings",
 };
 
 export const PROFILE_TAB_ITEMS = [
   { id: PROFILE_TABS.OVERVIEW, label: "Overview" },
-  { id: PROFILE_TABS.SAVED, label: "Saved Quizzes" },
   { id: PROFILE_TABS.PERFORMANCE, label: "Performance" },
 ];
 
