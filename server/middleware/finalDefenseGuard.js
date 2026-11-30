@@ -1,6 +1,7 @@
 import supabase from '../config/supabase.js';
 import { Roles } from '../utils/roles.js';
 import { hasDefenseAccess } from '../utils/isPanelist.js';
+import { isUserAllowlisted } from '../repositories/testingAllowlist.repository.js';
 
 export async function finalDefenseGuard(req, res, next) {
   try {
@@ -25,12 +26,13 @@ export async function finalDefenseGuard(req, res, next) {
       return next();
     }
 
-    if (hasDefenseAccess(userRoles, enabled)) {
+    if (hasDefenseAccess(userRoles, enabled) || await isUserAllowlisted(req.user.uid)) {
       return next();
     }
 
     res.status(403).json({
-      message: 'Multiplayer access is restricted during Final Defense Mode.',
+      code: 'FINAL_DEFENSE_RESTRICTED',
+      message: 'Multiplayer access is restricted during Final Defense Mode. Contact an administrator if you need testing access.',
     });
   } catch {
     res.status(500).json({ message: 'Failed to verify Final Defense Mode status.' });
