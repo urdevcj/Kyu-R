@@ -1,5 +1,6 @@
 import * as announcementRepository from '../repositories/announcement.repository.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
 const normalizeAnnouncement = (row) => ({
   id: row.id,
@@ -99,10 +100,11 @@ export async function getAnnouncementComments(announcementId, role, userId) {
     announcementRepository.findUsersByIds([...new Set(rows.map((row) => row.user_id))]),
     announcementRepository.getCommentReactionSummary(rows.map((row) => row.id), userId),
   ]);
+  const fallbacks = await resolveAvatarFallbacks(users);
   const userById = new Map(users.map((user) => [user.id, user]));
   const reactionById = new Map(reactions.map((reaction) => [reaction.comment_id, reaction]));
 
-  return rows.reverse().map((row) => normalizeComment(row, userById.get(row.user_id), reactionById.get(row.id)));
+  return rows.reverse().map((row) => normalizeComment(row, userById.get(row.user_id), reactionById.get(row.id), fallbacks));
 }
 
 export async function addAnnouncementComment(announcementId, role, userId, body, parentCommentId = null) {
@@ -152,7 +154,7 @@ async function assertPublishedForAudience(announcementId, role) {
   }
 }
 
-function normalizeComment(row, user, reaction = {}) {
+function normalizeComment(row, user, reaction = {}, fallbacks) {
   return {
     id: row.id,
     announcementId: row.announcement_id,
@@ -167,6 +169,8 @@ function normalizeComment(row, user, reaction = {}) {
       username: user?.username ?? 'user',
       displayName: user?.display_name ?? user?.username ?? 'Kyu-R user',
       avatarUrl: user?.avatar_url ?? null,
+      gravatarUrl: fallbacks?.get(String(user?.id))?.gravatarUrl ?? null,
+      googlePhotoUrl: fallbacks?.get(String(user?.id))?.googlePhotoUrl ?? null,
     },
   };
 }
