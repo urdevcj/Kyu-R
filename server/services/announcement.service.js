@@ -117,7 +117,8 @@ export async function addAnnouncementComment(announcementId, role, userId, body,
   }
   const row = await announcementRepository.createComment(announcementId, userId, body.trim(), parentCommentId);
   const [user] = await announcementRepository.findUsersByIds([userId]);
-  return normalizeComment(row, user);
+  const fallbacks = await resolveAvatarFallbacks(user ? [user] : []);
+  return normalizeComment(row, user, {}, fallbacks);
 }
 
 export async function toggleAnnouncementCommentHeart(announcementId, commentId, role, userId) {
