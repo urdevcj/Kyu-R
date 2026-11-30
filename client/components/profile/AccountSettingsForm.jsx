@@ -112,6 +112,7 @@ export default function AccountSettingsForm({ user = {}, className }) {
           src={savedUser.avatarUrl}
           name={fields.displayName || savedUser.displayName || "?"}
           size="lg"
+          isCurrentUser
         />
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
