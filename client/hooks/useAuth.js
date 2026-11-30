@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "../config/firebase";
 import { useAuthStore } from "../store";
-import { getMyRoles } from "../services/user.service";
+import { getMyRoles, getMyProfile } from "../services/user.service";
 import { completePendingRegistration } from "../services/auth.service";
 
 export function useAuth() {
@@ -42,20 +42,30 @@ export function useAuth() {
 
       if (currentGeneration !== generation || auth.currentUser?.uid !== firebaseUser.uid) return;
 
+      let userRoles = [];
       try {
-        const { roles: userRoles } = await getMyRoles(token);
-        try {
-          await completePendingRegistration(firebaseUser, token);
-        } catch (error) {
-          console.error("Could not finish the verified account profile setup:", error);
-        }
-        if (currentGeneration === generation && auth.currentUser?.uid === firebaseUser.uid) {
-          hydrate(firebaseUser, userRoles, token);
-        }
+        const result = await getMyRoles(token);
+        userRoles = result?.roles ?? [];
       } catch (error) {
-        if (currentGeneration !== generation || auth.currentUser?.uid !== firebaseUser.uid) return;
         console.error("[auth] Could not load account roles:", error?.message ?? error);
-        hydrate(firebaseUser, [], token);
+      }
+
+      try {
+        await completePendingRegistration(firebaseUser, token);
+      } catch (error) {
+        console.error("Could not finish the verified account profile setup:", error);
+      }
+
+      let databaseProfile = null;
+      try {
+        const result = await getMyProfile(token);
+        databaseProfile = result?.user ?? result ?? null;
+      } catch (error) {
+        console.error("[auth] Could not load the canonical database profile:", error?.message ?? error);
+      }
+
+      if (currentGeneration === generation && auth.currentUser?.uid === firebaseUser.uid) {
+        hydrate(firebaseUser, userRoles, token, databaseProfile);
       }
     });
 
