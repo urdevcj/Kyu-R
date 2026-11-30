@@ -30,7 +30,6 @@ function waitForConnection(activeSocket) {
     const cleanup = () => {
       clearTimeout(timeout);
       activeSocket.off("connect", handleConnect);
-      activeSocket.off("connect_error", handleConnectError);
     };
     const finish = (callback, value) => {
       if (settled) return;
@@ -39,17 +38,11 @@ function waitForConnection(activeSocket) {
       callback(value);
     };
     const handleConnect = () => finish(resolve, activeSocket);
-    const handleConnectError = (error) => {
-      if (error?.message === "Invalid or expired token.") {
-        finish(reject, error);
-      }
-    };
     const timeout = setTimeout(() => {
       finish(reject, new Error("Socket connection timed out. Please try again."));
     }, CONNECT_TIMEOUT);
 
     activeSocket.once("connect", handleConnect);
-    activeSocket.on("connect_error", handleConnectError);
     if (activeSocket.connected) handleConnect();
   });
 }
