@@ -103,13 +103,6 @@ export default function AdminLayout({ children }) {
       <main className="mx-auto w-full max-w-[120rem] min-w-0 px-[clamp(1rem,3vw,2.5rem)] pb-[clamp(2rem,5vw,3.5rem)] pt-[clamp(1.25rem,3vw,2rem)]">
         <AdminNavigation>{children}</AdminNavigation>
       </main>
-
-      <footer className="border-t border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]">
-        <div className="mx-auto flex w-full max-w-[120rem] flex-col gap-1 px-[clamp(1rem,3vw,2.5rem)] py-5 text-xs text-[var(--md-sys-color-on-surface-variant)] sm:flex-row sm:items-center sm:justify-between">
-          <span className="font-medium">Kyu-R Administration</span>
-          <span>Platform management workspace</span>
-        </div>
-      </footer>
     </div>
   );
 }
