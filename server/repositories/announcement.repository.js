@@ -179,7 +179,7 @@ export async function toggleCommentHeart(commentId, userId) {
 export async function findCommentById(commentId) {
   const { data, error } = await supabase
     .from('announcement_comments')
-    .select('id, announcement_id, parent_comment_id')
+    .select('id, announcement_id, user_id, parent_comment_id, body')
     .eq('id', commentId)
     .maybeSingle();
   if (error) throw error;
