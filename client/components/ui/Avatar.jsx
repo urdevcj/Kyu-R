@@ -66,9 +66,9 @@ async function createGravatarUrl(email) {
 }
 
 const Avatar = ({
-  src,
   email,
   googlePhotoUrl,
+  gravatarUrl: providedGravatarUrl,
   isCurrentUser = false,
   userId,
   name = "",
