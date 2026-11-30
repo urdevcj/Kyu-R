@@ -24,13 +24,24 @@ export async function findReportsByStatus(status) {
       status,
       created_at,
       reporter:users!reports_reporter_id_fkey ( id, email, username, display_name, avatar_url ),
-      quiz:quizzes!reports_quiz_id_fkey ( id, title )
+      quiz:quizzes!reports_quiz_id_fkey ( id, title ),\n      announcement:announcements!reports_announcement_id_fkey ( id, title ),\n      comment:announcement_comments!reports_comment_id_fkey ( id, body, user_id )
     `)
     .eq('status', status)
     .order('created_at', { ascending: true });
 
   if (error) throw error;
   return data;
+}
+
+export async function findExistingCommentReport(reporterId, commentId) {
+  const { data, error } = await supabase
+    .from('reports')
+    .select('id')
+    .eq('reporter_id', reporterId)
+    .eq('comment_id', commentId)
+    .maybeSingle();
+  if (error) throw error;
+  return data ?? null;
 }
 
 export async function findExistingReport(reporterId, quizId, questionId) {
