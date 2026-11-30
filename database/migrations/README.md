@@ -41,6 +41,7 @@ These SQL files are source-controlled only. Merging or deploying the application
 35. `20261130000200_add_announcement_comment_reports.sql` — adds announcement/comment target references, consistency checks, and per-user duplicate-report protection. Apply after the announcement comments and report tables exist and after step 34.
 36. `20261130000300_preserve_announcement_comment_replies.sql` — changes the self-referencing reply foreign key to `ON DELETE SET NULL` as a safeguard against losing replies if a comment row is physically removed. Apply after the threaded-replies migration.
 37. `20261130000400_soft_delete_announcement_comments.sql` — adds comment tombstones. Deleting a comment now hides its author and content while retaining its row and every descendant in the same thread. Visible comment totals exclude deleted comments. Apply after step 36.
+38. `20261130000500_prune_deleted_announcement_comment_threads.sql` — permanently removes deleted comments when they have no surviving descendants, recursively prunes deleted leaf replies and now-empty deleted ancestors, and returns the exact removed IDs to the client. Apply after step 37.
 
 ## Superseded migration
 
