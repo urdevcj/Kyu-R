@@ -5,19 +5,28 @@ const InteractionContext = createContext(null);
 const LONG_PRESS_DELAY = 480;
 const MENU_WIDTH = 224;
 
+function isEditableTarget(target) {
+  return Boolean(target?.closest?.("input, textarea, select, [contenteditable='true'], [role='textbox'], .monaco-editor, .CodeMirror"));
+}
+
 function readTarget(target) {
-  const element = target?.closest?.("[data-kyu-context]");
-  if (!element) return null;
-  const rect = element.getBoundingClientRect();
+  if (isEditableTarget(target)) return null;
+  const optedIn = target?.closest?.("[data-kyu-context]");
+  const media = target?.closest?.("img, picture, video, canvas, svg");
+  const element = optedIn || media || target?.closest?.("main, [role='main']") || document.body;
+  if (!element || element.closest?.("[data-disable-global-protection='true']")) return null;
+  const isMedia = Boolean(media);
   return {
     element,
-    rect,
-    title: element.dataset.contextTitle || "Content options",
-    text: element.dataset.contextText || element.innerText || element.textContent || "",
+    rect: element.getBoundingClientRect(),
+    title: element.dataset.contextTitle || (isMedia ? "Image options" : "Content options"),
+    text: element.dataset.contextText || (optedIn ? element.innerText || element.textContent || "" : ""),
     copy: element.dataset.allowCopy === "true",
     share: element.dataset.allowShare === "true",
     copyLink: element.dataset.allowCopyLink === "true",
-    disabledMessage: element.dataset.protectionMessage || "Copying and sharing are disabled for this content.",
+    disabledMessage: element.dataset.protectionMessage || (isMedia
+      ? "Saving, copying, and sharing are disabled for this image."
+      : "Copying and sharing are disabled for this content."),
   };
 }
 
@@ -46,13 +55,26 @@ export function InteractionProvider({ children }) {
       const data = readTarget(event.target);
       if (!data || data.element.dataset.disableContextMenu === "false") return;
       event.preventDefault();
+      event.stopPropagation();
       openMenu(event.target, event.clientX, event.clientY);
+    };
+
+    const onCopyOrCut = (event) => {
+      if (!isEditableTarget(event.target) && !event.target?.closest?.("[data-allow-global-copy='true']")) {
+        event.preventDefault();
+      }
+    };
+
+    const onDragStart = (event) => {
+      if (event.target?.closest?.("img, picture, video, canvas") && !event.target.closest("[data-allow-global-download='true']")) {
+        event.preventDefault();
+      }
     };
 
     const onPointerDown = (event) => {
       if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
       const data = readTarget(event.target);
-      if (!data || event.target.closest("input, textarea, select, button, a, [contenteditable='true']")) return;
+      if (!data || event.target.closest("input, textarea, select, button, [contenteditable='true'], [role='button']")) return;
       clearTimer();
       pointerRef.current = { target: event.target, x: event.clientX, y: event.clientY };
       timerRef.current = window.setTimeout(() => {
@@ -85,7 +107,11 @@ export function InteractionProvider({ children }) {
       if (event.key === "Escape") closeMenu();
     };
 
-    document.addEventListener("contextmenu", onContextMenu);
+    document.documentElement.classList.add("kyu-global-protection");
+    document.addEventListener("contextmenu", onContextMenu, true);
+    document.addEventListener("copy", onCopyOrCut, true);
+    document.addEventListener("cut", onCopyOrCut, true);
+    document.addEventListener("dragstart", onDragStart, true);
     document.addEventListener("pointerdown", onPointerDown, { passive: true });
     document.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("pointerup", onPointerEnd, { passive: true });
@@ -94,7 +120,11 @@ export function InteractionProvider({ children }) {
     document.addEventListener("keydown", onKeyDown);
     return () => {
       clearTimer();
-      document.removeEventListener("contextmenu", onContextMenu);
+      document.documentElement.classList.remove("kyu-global-protection");
+      document.removeEventListener("contextmenu", onContextMenu, true);
+      document.removeEventListener("copy", onCopyOrCut, true);
+      document.removeEventListener("cut", onCopyOrCut, true);
+      document.removeEventListener("dragstart", onDragStart, true);
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerup", onPointerEnd);
