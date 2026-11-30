@@ -218,17 +218,10 @@ export default function Selection({
       </div>
 
       {open && (
-        <>
-          <button type="button" aria-label="Close selection panel" tabIndex={-1} onClick={close} className="fixed inset-0 z-40 bg-black/35 sm:hidden" />
           <div className={cn(
-            "fixed inset-x-0 bottom-0 z-50 flex max-h-[min(82dvh,42rem)] flex-col rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-4 text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)]",
-            "kyu-selection-panel",
-            "sm:absolute sm:inset-x-0 sm:bottom-auto sm:top-full sm:mt-2 sm:max-h-[min(24rem,60vh)] sm:rounded-[var(--md-sys-shape-corner-large)] sm:p-2 sm:shadow-[var(--md-sys-elevation-level2)]"
+            "absolute inset-x-0 top-full z-50 mt-2 flex max-h-[min(24rem,60dvh)] flex-col overflow-hidden rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] p-2 text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level2)]",
+            "kyu-selection-panel"
           )}>
-            <div className="mb-3 flex items-center justify-between gap-3 sm:hidden">
-              <span className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{label ?? "Choose an option"}</span>
-              <button type="button" onClick={close} className="rounded-full px-3 py-2 text-sm font-medium text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)]/[0.08]">Done</button>
-            </div>
 
             {searchable && (
               <div className="relative mb-2 shrink-0">
@@ -307,7 +300,6 @@ export default function Selection({
               </div>
             )}
           </div>
-        </>
       )}
 
       {hasError ? (
