@@ -18,6 +18,13 @@
   }
 }
 
+/* Only explicitly marked components may create nested vertical scroll areas. */
+@layer utilities {
+  .overflow-y-auto:not(.kyu-scroll-container) {
+    overflow-y: visible !important;
+  }
+}
+
 /* Explicit opt-ins for components that intentionally need native edge behavior. */
 @layer utilities {
   .allow-overscroll {
