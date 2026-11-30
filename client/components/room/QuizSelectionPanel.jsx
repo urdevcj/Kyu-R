@@ -156,7 +156,7 @@ export default function QuizSelectionPanel({ selectedQuizId, onSelect, error, cl
 
       {!loading && !loadError && hasMore && (
         <div className="flex justify-center">
-          <Button type="button" variant="text" size="sm" onClick={() => setExpanded((current) => !current)} aria-expanded={expanded}>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setExpanded((current) => !current)} aria-expanded={expanded}>
             {expanded ? "See Less" : "See More (" + (filteredQuizzes.length - INITIAL_VISIBLE_COUNT) + ")"}
           </Button>
         </div>
