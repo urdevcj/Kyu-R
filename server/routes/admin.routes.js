@@ -98,6 +98,12 @@ router.patch(
   adminController.toggleFinalDefenseMode
 );
 
+router.delete(
+  '/users/:userId',
+  ...requireDeveloper,
+  adminController.deleteUserAccount
+);
+
 router.get(
   '/users/:userId/roles',
   ...requireAdmin,

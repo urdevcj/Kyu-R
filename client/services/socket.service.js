@@ -1,5 +1,7 @@
 import { io } from "socket.io-client";
 import { auth } from "../config/firebase";
+import { signOut } from "firebase/auth";
+import { useAuthStore } from "../store";
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
 
@@ -50,6 +52,17 @@ export async function connectSocket() {
 
     socket = activeSocket;
     socketUserId = credentials.userId;
+
+    activeSocket.on("account:terminated", async (payload = {}) => {
+      try { await signOut(auth); } catch {}
+      useAuthStore.getState().clear();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("kyu-r:account-terminated", {
+          detail: { message: payload.message ?? "Your account is no longer available. Please sign in again." },
+        }));
+      }
+      disconnectSocket();
+    });
 
     activeSocket.on("connect_error", async (err) => {
       if (err.message !== "Invalid or expired token." || socket !== activeSocket) return;

@@ -10,6 +10,8 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Spinner from "@/components/ui/Spinner";
 import RoleGrantModal from "@/components/admin/RoleGrantModal";
+import Modal from "@/components/ui/Modal";
+import { deleteUserAccount } from "@/services/admin.service";
 
 const ROLE_CONFIG = {
   [Roles.DEVELOPER]: { label: "Developer", variant: "error" },
@@ -20,7 +22,7 @@ const ROLE_CONFIG = {
 
 const GRANTABLE_ROLES = [Roles.RESEARCHER, Roles.TEACHER, Roles.DEVELOPER];
 
-function UserRow({ user, onGrant, onRevoke, revoking }) {
+function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting }) {
   const nonStudentRoles = user.roles?.filter((r) => r !== Roles.STUDENT) ?? [];
 
   return (
@@ -91,6 +93,18 @@ function UserRow({ user, onGrant, onRevoke, revoking }) {
         >
           + Role
         </Button>
+        {!user.roles?.includes(Roles.DEVELOPER) && (
+          <Button
+            type="button"
+            variant="destructive-ghost"
+            size="md"
+            onClick={() => onDelete(user)}
+            disabled={Boolean(deleting)}
+            leftIcon={<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M3.5 5.5h13m-11.5 0 .7 11h8.6l.7-11M8 5.5V3.7h4v1.8m-3 3v5m2-5v5" /></svg>}
+          >
+            Delete account
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -104,6 +118,9 @@ export default function UserRoleManager({ className }) {
   const [searching, setSearching] = useState(false);
   const [revoking, setRevoking] = useState(null);
   const [grantTarget, setGrantTarget] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [deleting, setDeleting] = useState(false);
   const [debounceTimer, setDebounceTimer] = useState(null);
 
   function handleQueryChange(e) {
@@ -148,6 +165,22 @@ export default function UserRoleManager({ className }) {
       addToast({ variant: "error", message: err.message ?? "Failed to revoke role." });
     } finally {
       setRevoking(null);
+    }
+  }
+
+  async function handleDeleteAccount() {
+    if (!deleteTarget || deleteConfirmation !== "DELETE" || deleting) return;
+    setDeleting(true);
+    try {
+      await deleteUserAccount(deleteTarget.id);
+      setResults((current) => current.filter((user) => user.id !== deleteTarget.id));
+      addToast({ variant: "success", message: `Account ${deleteTarget.displayName ?? deleteTarget.username ?? deleteTarget.id} was deleted.` });
+      setDeleteTarget(null);
+      setDeleteConfirmation("");
+    } catch (error) {
+      addToast({ variant: "error", message: error.message ?? "Account deletion failed. Please retry." });
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -205,6 +238,8 @@ export default function UserRoleManager({ className }) {
                 onGrant={setGrantTarget}
                 onRevoke={handleRevoke}
                 revoking={revoking}
+                onDelete={(user) => { setDeleteTarget(user); setDeleteConfirmation(""); }}
+                deleting={deleting}
               />
             ))}
           </div>
@@ -216,6 +251,44 @@ export default function UserRoleManager({ className }) {
           </p>
         )}
       </div>
+
+      <Modal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => { if (!deleting) { setDeleteTarget(null); setDeleteConfirmation(""); } }}
+        title="Delete user account"
+        description="Review the connected profile before permanently deleting this account."
+        size="md"
+        dismissable={!deleting}
+      >
+        {deleteTarget && (
+          <div className="flex flex-col gap-5">
+            <div className="flex items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-3">
+              <Avatar src={deleteTarget.avatarUrl} gravatarUrl={deleteTarget.gravatarUrl} googlePhotoUrl={deleteTarget.googlePhotoUrl} name={deleteTarget.displayName ?? "Unknown"} size="lg" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{deleteTarget.displayName ?? "Unknown user"}</p>
+                <p className="truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">@{deleteTarget.username ?? "unknown"}</p>
+                <div className="mt-1 flex flex-wrap gap-1">{(deleteTarget.roles ?? [Roles.STUDENT]).map((role) => <Badge key={role} size="sm" style="subtle" variant={ROLE_CONFIG[role]?.variant ?? "default"}>{role}</Badge>)}</div>
+              </div>
+            </div>
+            <div className="rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-3">
+              <p className="mb-1 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">Connected Firebase User ID</p>
+              <p className="break-all font-mono text-xs text-[var(--md-sys-color-on-surface)]">{deleteTarget.id}</p>
+            </div>
+            <div className="rounded-xl border border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error)]/[0.06] p-3 text-sm text-[var(--md-sys-color-on-surface)]">
+              <p className="font-semibold text-[var(--md-sys-color-error)]">This action cannot be undone.</p>
+              <p className="mt-1 text-[var(--md-sys-color-on-surface-variant)]">The profile will be anonymized to preserve historical game records, its roles and associated personal data will be removed, Firebase sign-in will be disabled and the Authentication account will be deleted. Active sessions will be signed out. Accounts that still own quizzes must have ownership transferred or their quizzes deleted first.</p>
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="delete-account-confirmation" className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Type DELETE to confirm</label>
+              <Input id="delete-account-confirmation" value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} placeholder="DELETE" autoComplete="off" fullWidth disabled={deleting} />
+            </div>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button type="button" variant="ghost" onClick={() => { setDeleteTarget(null); setDeleteConfirmation(""); }} disabled={deleting}>Cancel</Button>
+              <Button type="button" variant="destructive" onClick={handleDeleteAccount} disabled={deleteConfirmation !== "DELETE" || deleting} loading={deleting}>Delete account permanently</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       {grantTarget && (
         <RoleGrantModal

@@ -116,3 +116,7 @@ export async function addToAllowlist(userId) { return api.post('/admin/allowlist
 export async function removeFromAllowlist(userId) { return api.post('/admin/allowlist/remove', { userId }); }
 export async function addToTestingAllowlist(userId) { return addToAllowlist(userId); }
 export async function removeFromTestingAllowlist(userId) { return removeFromAllowlist(userId); }
+
+export async function deleteUserAccount(userId) {
+  return api.deleteWithBody(`/admin/users/${encodeURIComponent(userId)}`, { confirmation: "DELETE" });
+}

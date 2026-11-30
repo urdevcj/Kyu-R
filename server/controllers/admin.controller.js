@@ -79,6 +79,18 @@ export async function revokeRole(req, res, next) {
   }
 }
 
+export async function deleteUserAccount(req, res, next) {
+  try {
+    if (req.body?.confirmation !== 'DELETE') {
+      return res.status(400).json({ code: 'CONFIRMATION_REQUIRED', message: 'Type DELETE to confirm account deletion.' });
+    }
+    const result = await adminService.deleteUserAccount(req.params.userId, req.user.uid);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function getUserRoles(req, res, next) {
   try {
     const roles = await adminService.getUserRoles(req.params.userId);
