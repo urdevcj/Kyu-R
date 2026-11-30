@@ -31,6 +31,9 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
   const {
     id,
     quiz,
+    announcement,
+    comment,
+    targetType,
     reporter,
     reason,
     status,
@@ -122,6 +125,13 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
           </div>
         </div>
       </div>
+
+      {targetType === "comment" && comment?.body && (
+        <div className="rounded-lg bg-[var(--md-sys-color-surface-container-low)] p-3">
+          <p className="mb-1 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">Reported comment</p>
+          <p className="whitespace-pre-wrap break-words text-sm text-[var(--md-sys-color-on-surface)]">{comment.body}</p>
+        </div>
+      )}
 
       {targetType === "comment" && comment?.body && (
         <div className="rounded-lg bg-[var(--md-sys-color-surface-container-low)] p-3">
