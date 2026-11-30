@@ -708,7 +708,7 @@ export async function closeRoom(roomCode, hostId, hostRoles, expectedSocketId = 
     throw new AppError('Room not found or has already expired.', 404);
   }
 
-  const room = JSON.parse(raw);
+  const room = typeof raw === 'string' ? JSON.parse(raw) : raw;
   const ownerId = room.ownerId ?? room.hostId;
   const fallbackRole = room.hostRole ?? resolveHighestRole(hostRoles);
   const result = await redis.eval(
@@ -787,7 +787,7 @@ export async function consumeRoomJoinAttempt(userId) {
 export async function getRoomState(roomCode) {
   const raw = await redis.get(`room:${roomCode}`);
   if (!raw) throw new AppError('Room not found.', 404);
-  return JSON.parse(raw);
+  return typeof raw === 'string' ? JSON.parse(raw) : raw;
 }
 
 export async function updateLobbySettings(roomCode, hostId, updates, socketId) {
