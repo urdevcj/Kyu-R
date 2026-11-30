@@ -108,6 +108,7 @@ export async function findResultSummaryByRoomCode(roomCode, userId) {
       .sort((a, b) => (a.finish_rank ?? Number.MAX_SAFE_INTEGER) - (b.finish_rank ?? Number.MAX_SAFE_INTEGER))
       .map((row) => ({
         userId: row.user_id,
+        email: row.users?.email ?? null,
         username: row.users?.username ?? null,
         displayName: row.users?.display_name ?? row.users?.username ?? null,
         avatarUrl: row.users?.avatar_url ?? null,
