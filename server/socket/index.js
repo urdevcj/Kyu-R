@@ -11,6 +11,7 @@ export async function disconnectUserSockets(userId, payload = {}) {
   for (const socket of sockets) {
     if ((socket.data?.userId ?? socket.userId) !== userId) continue;
     socket.emit('account:terminated', payload);
+    await new Promise((resolve) => setTimeout(resolve, 150));
     socket.disconnect(true);
   }
 }
