@@ -64,8 +64,13 @@ export function useAuth() {
         console.error("[auth] Could not load the canonical database profile:", error?.message ?? error);
       }
 
+      const googleProvider = firebaseUser.providerData?.find(
+        (provider) => provider.providerId === "google.com"
+      );
+      const googlePhotoUrl = googleProvider?.photoURL ?? null;
+
       if (currentGeneration === generation && auth.currentUser?.uid === firebaseUser.uid) {
-        hydrate(firebaseUser, userRoles, token, databaseProfile);
+        hydrate(firebaseUser, userRoles, token, databaseProfile, googlePhotoUrl);
       }
     });
 
