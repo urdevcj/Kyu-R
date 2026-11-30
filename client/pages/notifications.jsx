@@ -85,6 +85,18 @@ export default function NotificationsPage() {
     return groups;
   }, [visibleNotifications]);
 
+  const handleTabKeyDown = (event, index) => {
+    let nextIndex = index;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % TABS.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + TABS.length) % TABS.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = TABS.length - 1;
+    else return;
+    event.preventDefault();
+    setActiveTab(TABS[nextIndex].id);
+    document.getElementById(\`notification-tab-\${TABS[nextIndex].id}\`)?.focus();
+  };
+
   const handleOpen = async (item) => {
     if (pendingId) return;
     setPendingId(item.id);
@@ -163,8 +175,8 @@ export default function NotificationsPage() {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-1 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-2 sm:px-4" role="tablist" aria-label="Notification categories">
-          {TABS.map(({ id, label, icon: Icon, unreadKey }) => {
+        <div className="flex border-b border-[var(--md-sys-color-outline-variant)] px-2 sm:px-4" role="tablist" aria-label="Notification categories">
+          {TABS.map(({ id, label, icon: Icon, unreadKey }, index) => {
             const active = activeTab === id;
             const count = unread[unreadKey] ?? 0;
             return (
@@ -173,10 +185,12 @@ export default function NotificationsPage() {
                 type="button"
                 role="tab"
                 id={`notification-tab-${id}`}
+                tabIndex={active ? 0 : -1}
                 aria-selected={active}
-                aria-controls="notification-list"
+                aria-controls="notification-panel"
                 onClick={() => setActiveTab(id)}
-                className={`flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold transition-[background-color,color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] ${active ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] shadow-sm' : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-high)]'}`}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
+                className={`relative flex min-h-14 min-w-0 flex-1 items-center justify-center gap-2 border-b-[3px] px-2 text-sm font-semibold transition-[color,border-color,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--md-sys-color-primary)] sm:px-4 ${active ? 'border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]' : 'border-transparent text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-low)]'}`}
               >
                 <Icon />
                 <span className="truncate">{label}</span>
@@ -186,7 +200,7 @@ export default function NotificationsPage() {
           })}
         </div>
 
-        <div id="notification-list" role="tabpanel" aria-labelledby={`notification-tab-${activeTab}`} aria-live="polite" className="min-h-[18rem]">
+        <div id="notification-panel" role="tabpanel" tabIndex={0} aria-labelledby={`notification-tab-${activeTab}`} aria-live="polite" className="min-h-[18rem]">
           {loading ? (
             <div className="flex min-h-[18rem] items-center justify-center">
               <span role="status" aria-label="Loading notifications" className="h-7 w-7 animate-spin rounded-full border-[0.1875rem] border-[var(--md-sys-color-primary)]/20 border-t-[var(--md-sys-color-primary)]" />
