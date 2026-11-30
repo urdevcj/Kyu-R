@@ -4,6 +4,28 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Hide scrollbar chrome globally without disabling any scrolling mechanism. */
+@layer base {
+  html,
+  body,
+  *,
+  *::before,
+  *::after {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar,
+  *::before::-webkit-scrollbar,
+  *::after::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
 @layer base {
   :root {
     color-scheme: light;
