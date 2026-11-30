@@ -292,9 +292,11 @@ export default function AnnouncementsPage() {
   useEffect(() => {
     if (!expandedComments) return undefined;
     const dialog = dialogRef.current;
-    const focusable = () => [...(dialog?.querySelectorAll('button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [tabindex="0"]') ?? [])]
+    const focusable = () => [...(dialog?.querySelectorAll('button:not([disabled]), textarea:not([disabled]), input:not([disabled]), summary, a[href], [tabindex="0"]') ?? [])]
       .filter((element) => element.offsetParent !== null);
     const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const frame = window.requestAnimationFrame(() => dialog?.querySelector('[data-dialog-close]')?.focus());
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
@@ -319,6 +321,7 @@ export default function AnnouncementsPage() {
     return () => {
       window.cancelAnimationFrame(frame);
       document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
       previousFocus?.focus?.();
     };
   }, [expandedComments]);
