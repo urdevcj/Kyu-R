@@ -68,15 +68,15 @@ const Modal = ({
     const timer = window.setTimeout(() => {
       setMounted(false);
       setMotionState("closed");
-    }, 440);
+    }, 300);
 
     return () => window.clearTimeout(timer);
-  }, [open]);
+  }, [open, mounted]);
 
-  // Lock body scroll while open. Stacked modals each increment the counter
+  // Lock body scroll while the surface is mounted. Stacked modals each increment the counter
   // so the lock only releases when every modal is gone.
   useEffect(() => {
-    if (!open) return;
+    if (!mounted) return;
 
     if (openModalCount === 0) {
       previousBodyOverflow = document.body.style.overflow;
@@ -91,7 +91,7 @@ const Modal = ({
         previousBodyOverflow = "";
       }
     };
-  }, [open]);
+  }, [mounted]);
 
   // Notify callers after the modal has entered its open state.
   useEffect(() => {
@@ -107,7 +107,7 @@ const Modal = ({
 
   // Move focus into the panel when it opens, return it on close.
   useEffect(() => {
-    if (!open || !panelRef.current) return;
+    if (!mounted || !panelRef.current) return;
 
     const panel = panelRef.current;
     openModalStack.push(panel);
@@ -137,16 +137,16 @@ const Modal = ({
         previousFocus.focus();
       }
     };
-  }, [open]);
+  }, [mounted]);
 
   // Trap focus inside the panel while it's open.
   useEffect(() => {
-    if (!open || !panelRef.current) return;
+    if (!mounted || !panelRef.current) return;
 
     const handleKeyDown = (e) => {
       if (openModalStack[openModalStack.length - 1] !== panelRef.current) return;
 
-      if (e.key === "Escape" && dismissable) {
+      if (e.key === "Escape" && dismissable && open) {
         e.stopPropagation();
         onClose?.();
         return;
@@ -182,7 +182,7 @@ const Modal = ({
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, dismissable, onClose]);
+  }, [mounted, open, dismissable, onClose]);
 
   const handleOverlayClick = (e) => {
     // Only close if the click landed directly on the overlay, not bubbled
@@ -198,7 +198,7 @@ const Modal = ({
     <div
       role="dialog"
       data-state={motionState}
-      aria-modal="true"
+      aria-modal={open ? "true" : undefined}
       aria-labelledby={title ? titleId : undefined}
       aria-describedby={description ? descriptionId : undefined}
     >
