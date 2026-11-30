@@ -117,7 +117,7 @@ export async function addAnnouncementComment(announcementId, role, userId, body,
   await assertPublishedForAudience(announcementId, role);
   if (parentCommentId) {
     const parent = await announcementRepository.findCommentById(parentCommentId);
-    if (!parent || parent.announcement_id !== announcementId) {
+    if (!parent || parent.deleted_at || parent.announcement_id !== announcementId) {
       throw new AppError('Reply target not found.', 404);
     }
   }
@@ -130,7 +130,7 @@ export async function addAnnouncementComment(announcementId, role, userId, body,
 export async function toggleAnnouncementCommentHeart(announcementId, commentId, role, userId) {
   await assertPublishedForAudience(announcementId, role);
   const comment = await announcementRepository.findCommentById(commentId);
-  if (!comment || comment.announcement_id !== announcementId) {
+  if (!comment || comment.deleted_at || comment.announcement_id !== announcementId) {
     throw new AppError('Comment not found.', 404);
   }
   const result = await announcementRepository.toggleCommentHeart(commentId, userId);
@@ -178,9 +178,10 @@ function normalizeComment(row, user, reaction = {}, fallbacks) {
     hasHearted: Boolean(reaction.has_hearted),
     authorHasHearted: Boolean(reaction.author_has_hearted),
     userId: row.user_id,
-    body: row.body,
+    body: row.deleted_at ? null : row.body,
+    isDeleted: Boolean(row.deleted_at),
     createdAt: row.created_at,
-    author: {
+    author: row.deleted_at ? null : {
       username: user?.username ?? 'user',
       displayName: user?.display_name ?? user?.username ?? 'Kyu-R user',
       avatarUrl: user?.avatar_url ?? null,
