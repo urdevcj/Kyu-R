@@ -29,6 +29,16 @@ export default function App({ Component, pageProps }) {
   const toasts = useUiStore((state) => state.toasts);
   const removeToast = useUiStore((state) => state.removeToast);
   const { fetchSettings } = useAdminSettings();
+  const addToast = useUiStore((state) => state.addToast);
+
+  useEffect(() => {
+    const handleAccountTermination = (event) => {
+      addToast(event.detail?.message ?? "Your account is no longer available. Please sign in again.", "error", 7000);
+      router.replace("/auth/login");
+    };
+    window.addEventListener("kyu-r:account-terminated", handleAccountTermination);
+    return () => window.removeEventListener("kyu-r:account-terminated", handleAccountTermination);
+  }, [addToast, router]);
 
   useEffect(() => {
     if (isAdmin && !settingsLoaded) fetchSettings();
