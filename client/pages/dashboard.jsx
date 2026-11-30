@@ -80,7 +80,8 @@ export default function DashboardPage() {
             <p className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">Welcome back, {displayName}</p>
             <h1 id="dashboard-hero-title" className="mt-2 max-w-2xl break-words font-display text-3xl font-semibold leading-[1.08] tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-4xl lg:text-[clamp(3rem,4.4vw,4rem)]">
               Make today a little more{" "}
-              <span className="kyu-hero-word-rotator text-[var(--md-sys-color-primary)]" aria-label="meaningful, creative, curious, confident, inspiring">
+              <span className="kyu-hero-word-rotator text-[var(--md-sys-color-primary)]">
+                <span className="sr-only">meaningful.</span>
                 {["meaningful", "creative", "curious", "confident", "inspiring"].map((word, index) => (
                   <span key={word} style={{ "--kyu-word-index": index }} aria-hidden="true">{word}.</span>
                 ))}
