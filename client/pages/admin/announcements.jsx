@@ -22,6 +22,7 @@ const EMPTY_FORM = {
   audience: 'all',
   status: 'draft',
   isPinned: false,
+  commentsDisabled: false,
   expiresAt: '',
 };
 
@@ -86,6 +87,7 @@ export default function AdminAnnouncementsPage() {
       audience: item.audience,
       status: item.status,
       isPinned: item.isPinned,
+      commentsDisabled: Boolean(item.commentsDisabled),
       expiresAt: toLocalDateTimeInput(item.expiresAt),
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -107,6 +109,7 @@ export default function AdminAnnouncementsPage() {
       audience: form.audience,
       status: form.status,
       isPinned: form.isPinned,
+      commentsDisabled: form.commentsDisabled,
       expiresAt: form.expiresAt ? new Date(form.expiresAt).toISOString() : null,
     };
 
@@ -212,6 +215,9 @@ export default function AdminAnnouncementsPage() {
           <div className="flex min-h-12 min-w-0 items-center rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-3 md:self-end">
             <Checkbox label="Pin this announcement" checked={form.isPinned} onChange={(event) => setField('isPinned', event.target.checked)} />
           </div>
+          <div className="flex min-h-12 min-w-0 items-center rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-3 md:self-end">
+            <Checkbox label="Disable comments" checked={form.commentsDisabled} onChange={(event) => setField('commentsDisabled', event.target.checked)} />
+          </div>
         </div>
 
         <div className="mt-6 flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 sm:flex-row sm:justify-end">
@@ -247,6 +253,7 @@ export default function AdminAnnouncementsPage() {
                       <Badge variant={item.status === 'published' ? 'success' : item.status === 'draft' ? 'warning' : 'default'}>{item.status}</Badge>
                       <Badge variant="info">{item.audience === 'all' ? 'Everyone' : item.audience === 'teachers' ? 'Teachers' : 'Students'}</Badge>
                       {item.isPinned && <Badge variant="warning">Pinned</Badge>}
+                      {item.commentsDisabled && <Badge variant="warning">Comments disabled</Badge>}
                     </div>
                     <h3 className="mt-2 break-words text-base font-semibold tracking-tight text-[var(--color-text)]">{item.title}</h3>
                     <AnnouncementRichText html={item.body} className="mt-1 line-clamp-3 break-words text-sm leading-6 text-[var(--color-text-muted)]" />
