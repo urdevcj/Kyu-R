@@ -258,9 +258,13 @@ export default function AnnouncementsPage() {
     const announcementId = String(router.query.announcementId);
     const commentId = router.query.commentId ? String(router.query.commentId) : null;
     if (!announcements.some((item) => item.id === announcementId)) return;
-    const key = `${announcementId}:${commentId ?? ''}`;
+    const key = `${announcementId}:${commentId ?? ''}:${isDiscussionPage ? 'page' : 'feed'}`;
     if (deepLinkHandledRef.current === key) return;
     deepLinkHandledRef.current = key;
+    if (isDiscussionPage) {
+      toggleComments(announcementId, commentId);
+      return;
+    }
     if (!commentId) {
       window.requestAnimationFrame(() => {
         document.getElementById(`announcement-${announcementId}`)?.scrollIntoView({
@@ -271,7 +275,7 @@ export default function AnnouncementsPage() {
       return;
     }
     toggleComments(announcementId, commentId);
-  }, [router.isReady, router.query.announcementId, router.query.commentId, announcements, toggleComments]);
+  }, [router.isReady, router.pathname, router.query.announcementId, router.query.commentId, announcements, toggleComments, isDiscussionPage]);
 
   useEffect(() => {
     if (!highlightedCommentId) return undefined;
@@ -357,7 +361,7 @@ export default function AnnouncementsPage() {
   };
 
   useEffect(() => {
-    if (!expandedComments) return undefined;
+    if (!expandedComments || isDiscussionPage) return undefined;
     const dialog = dialogRef.current;
     const focusable = () => [...(dialog?.querySelectorAll('button:not([disabled]), textarea:not([disabled]), input:not([disabled]), summary, a[href], [tabindex="0"]') ?? [])]
       .filter((element) => element.offsetParent !== null);
@@ -391,7 +395,7 @@ export default function AnnouncementsPage() {
       document.body.style.overflow = previousOverflow;
       previousFocus?.focus?.();
     };
-  }, [expandedComments]);
+  }, [expandedComments, isDiscussionPage]);
 
   const submitComment = async (event, announcementId, parentCommentId = null) => {
     event.preventDefault();
@@ -473,7 +477,9 @@ export default function AnnouncementsPage() {
     }
   };
 
-  const activeAnnouncement = announcements.find((item) => item.id === expandedComments) ?? null;
+  const discussionRouteId = router.query.announcementId ? String(router.query.announcementId) : null;
+  const isDiscussionPage = router.pathname === '/announcements/[announcementId]/discussion' && Boolean(discussionRouteId);
+  const activeAnnouncement = announcements.find((item) => item.id === (isDiscussionPage ? discussionRouteId : expandedComments)) ?? null;
   const activeComments = activeAnnouncement ? (commentsByAnnouncement[activeAnnouncement.id] ?? []) : [];
   const reportReasons = [
     { value: 'Spam or misleading', label: 'Spam or misleading', description: 'Unwanted or deceptive content' },
@@ -485,8 +491,8 @@ export default function AnnouncementsPage() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8">
-      <PageHeader
+    <div className={isDiscussionPage ? "mx-auto w-full max-w-[90rem] px-4 py-5 pb-10 sm:px-6 lg:px-10 lg:py-8" : "mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8"}>
+      {!isDiscussionPage && <PageHeader
         title="Announcements"
         description="The latest updates from your Kyu-R community."
         actions={
@@ -500,9 +506,9 @@ export default function AnnouncementsPage() {
             Refresh
           </button>
         }
-      />
+      />}
 
-      <div className="flex min-w-0 items-center gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-4 sm:px-5">
+      {!isDiscussionPage && <div className="flex min-w-0 items-center gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-4 sm:px-5">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
           <AnnouncementIcon />
         </div>
@@ -510,9 +516,9 @@ export default function AnnouncementsPage() {
           <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Community updates</p>
           <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Updates, reminders, and important news in one place.</p>
         </div>
-      </div>
+      </div>}
 
-      {loading ? (
+      {!isDiscussionPage && (loading ? (
         <div className="space-y-4" aria-label="Loading announcements">
           {[1, 2, 3].map((item) => (
             <div key={item} className="space-y-4 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
@@ -593,7 +599,7 @@ export default function AnnouncementsPage() {
                     )}
                     <span>{Number(announcement.heartCount ?? 0) > 0 ? <><AnimatedNumber value={announcement.heartCount} /> {Number(announcement.heartCount) === 1 ? 'like' : 'likes'}</> : 'Be the first to react'}</span>
                   </div>
-                  <button type="button" onClick={() => toggleComments(announcement.id)} className="shrink-0 rounded-md transition-colors hover:text-[var(--md-sys-color-primary)]">
+                  <button type="button" onClick={() => router.push(`/announcements/${announcement.id}/discussion`)} className="shrink-0 rounded-md transition-colors hover:text-[var(--md-sys-color-primary)]">
                     <AnimatedNumber value={announcement.commentCount ?? 0} /> {Number(announcement.commentCount ?? 0) === 1 ? 'comment' : 'comments'}
                   </button>
                 </div>
@@ -613,7 +619,7 @@ export default function AnnouncementsPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => toggleComments(announcement.id)}
+                    onClick={() => router.push(`/announcements/${announcement.id}/discussion`)}
                     aria-expanded={isCommentsOpen}
                     className={`flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] ${isCommentsOpen ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}
                   >
@@ -628,22 +634,19 @@ export default function AnnouncementsPage() {
         </div>
       )}
       {activeAnnouncement && (
-        <div className="fixed inset-0 z-[1000] flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]">
+        <div className={isDiscussionPage ? "mx-auto w-full max-w-[78rem] overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level1)]" : "fixed inset-0 z-[1000] flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]"}>
           <section
             ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
+            {...(!isDiscussionPage ? { role: "dialog", "aria-modal": true } : {})}
             aria-labelledby="announcement-comments-title"
-            className="kyu-comments-dialog-enter relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[var(--md-sys-color-surface)]"
+            className={isDiscussionPage ? "relative flex min-h-[70dvh] w-full flex-col overflow-hidden" : "kyu-comments-dialog-enter relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[var(--md-sys-color-surface)]"}
           >
-            <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-3 sm:px-6">
+            <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-4 sm:px-6 lg:px-8">
               <div className="min-w-0">
                 <h2 id="announcement-comments-title" className="text-lg font-bold tracking-tight">Discussion</h2>
                 <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{Number(activeAnnouncement.commentCount ?? 0).toLocaleString()} comments</p>
               </div>
-              <button data-dialog-close type="button" onClick={() => { setExpandedComments(null); setReportTarget(null); }} aria-label="Close comments" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
-                <CloseIcon />
-              </button>
+              {isDiscussionPage ? <button type="button" onClick={() => router.push("/announcements")} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><BackIcon /> Back to announcements</button> : <button data-dialog-close type="button" onClick={() => { setExpandedComments(null); setReportTarget(null); }} aria-label="Close comments" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><CloseIcon /></button>}
             </header>
 
             <div className="shrink-0 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-4 sm:px-6">
@@ -664,7 +667,7 @@ export default function AnnouncementsPage() {
               </div>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
+            <div className={isDiscussionPage ? "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 lg:px-8 lg:py-7" : "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}>
               <form onSubmit={(event) => submitComment(event, activeAnnouncement.id)} className="flex items-start gap-2.5">
                 <Avatar name={currentUser?.displayName || currentUser?.email || 'You'} size="sm" className="mt-1" />
                 <div className="min-w-0 flex-1">
@@ -836,6 +839,7 @@ export default function AnnouncementsPage() {
 
 AnnouncementsPage.layout = 'main';
 
+function BackIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12" /></svg>; }
 function CloseIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="size-5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>; }
 function MoreIcon() { return <svg viewBox="0 0 24 24" fill="currentColor" className="size-5" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>; }
 function TrashIcon() { return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true"><path d="M3 5h14M8 5V3h4v2m3 0-.7 12H5.7L5 5m3 3v6m4-6v6" /></svg>; }
