@@ -53,6 +53,47 @@ function attachRegisteredHandlers(activeSocket) {
   }
 }
 
+function attachConnectionDiagnostics(activeSocket) {
+  activeSocket.on("connect", () => {
+    console.info("[socket] Connected.", {
+      transport: activeSocket.io.engine?.transport?.name ?? "unknown",
+      recovered: activeSocket.recovered,
+    });
+  });
+
+  activeSocket.on("disconnect", (reason, details) => {
+    console.warn("[socket] Disconnected.", {
+      reason,
+      message: details?.message,
+      description: details?.description,
+      willReconnect: activeSocket.active,
+    });
+  });
+
+  activeSocket.on("connect_error", (error) => {
+    console.warn("[socket] Connection error.", {
+      message: error.message,
+      active: activeSocket.active,
+    });
+  });
+
+  activeSocket.io.on("reconnect_attempt", (attempt) => {
+    console.info("[socket] Reconnection attempt.", { attempt });
+  });
+
+  activeSocket.io.on("reconnect", (attempt) => {
+    console.info("[socket] Reconnected.", { attempt });
+  });
+
+  activeSocket.io.on("reconnect_error", (error) => {
+    console.warn("[socket] Reconnection error.", { message: error.message });
+  });
+
+  activeSocket.io.on("reconnect_failed", () => {
+    console.error("[socket] Reconnection attempts exhausted.");
+  });
+}
+
 export async function connectSocket() {
   if (!SOCKET_URL) throw new Error("Missing NEXT_PUBLIC_SOCKET_URL environment variable.");
   if (connectionPromise) return connectionPromise;
@@ -73,16 +114,18 @@ export async function connectSocket() {
     if (!socket) {
       const activeSocket = io(SOCKET_URL, {
         auth: { token: credentials.token },
-        transports: ["websocket"],
+        // Keep Socket.IO's polling-first transport fallback before upgrading to WebSocket.
         reconnection: true,
-        reconnectionAttempts: 5,
+        reconnectionAttempts: Infinity,
         reconnectionDelay: 1000,
-        reconnectionDelayMax: 5000,
+        reconnectionDelayMax: 10000,
+        randomizationFactor: 0.5,
       });
 
       socket = activeSocket;
       socketUserId = credentials.userId;
       attachRegisteredHandlers(activeSocket);
+      attachConnectionDiagnostics(activeSocket);
 
       activeSocket.on("account:terminated", async (payload = {}) => {
         try { await signOut(auth); } catch {}
