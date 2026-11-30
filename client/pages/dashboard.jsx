@@ -108,16 +108,7 @@ export default function DashboardPage() {
               </Link>
             </div>
           </div>
-          <div className="hidden min-w-0 flex-col items-center justify-center lg:flex" aria-hidden="true">
-            <div className="relative flex aspect-square w-[clamp(9rem,16vw,13rem)] items-center justify-center rounded-[2.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]/75 shadow-[var(--md-sys-elevation-level1)]">
-              <div className="absolute inset-[12%] rounded-[2rem] border border-[var(--md-sys-color-primary)]/20" />
-              <div className="flex h-[42%] w-[42%] items-center justify-center rounded-[1.5rem] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
-                <Icon className="h-12 w-12"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z" /><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" /></Icon>
-              </div>
-              <span className="absolute right-[10%] top-[15%] h-3 w-3 rounded-full bg-[var(--md-sys-color-tertiary)]" />
-              <span className="absolute bottom-[15%] left-[12%] h-2.5 w-2.5 rounded-full bg-[var(--md-sys-color-secondary)]" />
-            </div>
-          </div>
+
         </div>
       </section>
 
