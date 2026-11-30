@@ -187,6 +187,22 @@ async function finalizeNormalRoomIfComplete(roomCode, room, io) {
   return true;
 }
 
+async function closeEmptyRoom(roomCode, io) {
+  const closedRoom = await roomService.closeRoomIfEmpty(roomCode);
+  if (!closedRoom) return false;
+
+  io.to(roomCode).emit('room:closed', {
+    message: 'The room was closed because all players left or disconnected.',
+  });
+
+  const roomSockets = await io.in(roomCode).fetchSockets();
+  for (const roomSocket of roomSockets) {
+    roomSocket.leave(roomCode);
+    roomSocket.roomCode = null;
+  }
+  return true;
+}
+
 async function recoverDisconnectedPlayer(roomCode, userId, expectedSocketId, disconnectToken, io) {
   const room = await roomService.getRoomState(roomCode);
   if (room.status !== 'in_progress' && room.status !== 'waiting') return;
@@ -207,7 +223,10 @@ async function recoverDisconnectedPlayer(roomCode, userId, expectedSocketId, dis
       });
     } else {
       const removal = await roomService.removeRoomPlayer(roomCode, userId, expectedSocketId, '', '', true);
-      if (removal.ok) io.to(roomCode).emit('room:player_left', { userId });
+      if (removal.ok) {
+        if (await closeEmptyRoom(roomCode, io)) return;
+        io.to(roomCode).emit('room:player_left', { userId });
+      }
     }
     return;
   }
@@ -242,6 +261,7 @@ async function recoverDisconnectedPlayer(roomCode, userId, expectedSocketId, dis
   const forfeiture = await roomService.forfeitRoomPlayer(roomCode, userId, expectedSocketId, true);
   if (forfeiture.ok) {
     await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
+    if (await closeEmptyRoom(roomCode, io)) return;
     io.to(roomCode).emit('room:player_left', { userId, forfeited: true });
   }
 }
