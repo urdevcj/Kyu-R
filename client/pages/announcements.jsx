@@ -246,21 +246,17 @@ export default function AnnouncementsPage() {
     setDeletePending(comment.id);
     try {
       const deletion = await deleteAnnouncementComment(announcementId, comment.id);
-      const removedIds = new Set([comment.id]);
-      let frontier = [comment.id];
-      const allComments = commentsByAnnouncement[announcementId] ?? [];
-      while (frontier.length) {
-        const children = allComments.filter((item) => frontier.includes(item.parentCommentId) && !removedIds.has(item.id));
-        children.forEach((item) => removedIds.add(item.id));
-        frontier = children.map((item) => item.id);
-      }
       setCommentsByAnnouncement((current) => ({
         ...current,
-        [announcementId]: (current[announcementId] ?? []).filter((item) => !removedIds.has(item.id)),
+        [announcementId]: (current[announcementId] ?? [])
+          .filter((item) => item.id !== comment.id)
+          .map((item) => item.parentCommentId === comment.id
+            ? { ...item, parentCommentId: comment.parentCommentId ?? null }
+            : item),
       }));
       setAnnouncements((current) => current.map((item) => item.id === announcementId ? {
         ...item,
-        commentCount: Math.max(0, Number(item.commentCount ?? 0) - Number(deletion?.deletedCount ?? removedIds.size)),
+        commentCount: Math.max(0, Number(item.commentCount ?? 0) - 1),
       } : item));
       toast.success('Comment deleted.');
     } catch (requestError) {
