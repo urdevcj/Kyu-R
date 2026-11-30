@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
+import ReplyNotificationToast from "../notifications/ReplyNotificationToast";
 import { useAuth } from "../../hooks/useAuth";
 import { useAuthStore } from "../../store";
-import { getNotifications } from "../../services/notification.service";
-import { on, off } from "../../services/socket.service";
+import { getNotifications, markNotificationRead } from "../../services/notification.service";
+import { connectSocket, on, off } from "../../services/socket.service";
 import { cn } from "../../utils/cn";
 
 const FOCUSABLE_SELECTOR = [
@@ -30,6 +31,8 @@ export default function AppShell({ children }) {
   const { loading, initialized } = useAuth();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated());
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
+  const [replyToasts, setReplyToasts] = useState([]);
+  const knownNotificationIdsRef = useRef(null);
   const isNotificationsRoute = router.pathname === "/notifications";
   const isGameRoute = router.pathname === "/room/[roomId]/game";
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
@@ -132,29 +135,92 @@ export default function AppShell({ children }) {
   useEffect(() => {
     if (!isAuthenticated) {
       setUnreadNotificationCount(0);
+      setReplyToasts([]);
+      knownNotificationIdsRef.current = null;
       return undefined;
     }
+
     let mounted = true;
-    const refreshUnreadCount = async () => {
+    let subscribed = false;
+
+    const refreshNotifications = async ({ showReplyToast = false } = {}) => {
       try {
         const result = await getNotifications();
-        if (mounted) setUnreadNotificationCount(Math.max(0, Number(result.unread?.total) || 0));
+        if (!mounted) return;
+
+        setUnreadNotificationCount(Math.max(0, Number(result.unread?.total) || 0));
+        const currentIds = new Set(result.notifications.map((item) => item.id));
+        const previousIds = knownNotificationIdsRef.current;
+
+        if (showReplyToast && previousIds && document.visibilityState === "visible") {
+          const newReplies = result.notifications.filter(
+            (item) => item.type === "reply" && !previousIds.has(item.id)
+          );
+          if (newReplies.length) {
+            setReplyToasts((current) => [
+              ...newReplies.slice(0, 2).map((item) => ({ ...item, toastKey: item.id })),
+              ...current.filter((item) => !newReplies.some((next) => next.id === item.id)),
+            ].slice(0, 3));
+          }
+        }
+
+        knownNotificationIdsRef.current = currentIds;
       } catch (error) {
-        console.warn("[notifications] Could not refresh unread count:", error?.message ?? error);
+        console.warn("[notifications] Could not refresh notifications:", error?.message ?? error);
       }
     };
-    const handleRealtimeChange = () => refreshUnreadCount();
-    refreshUnreadCount();
-    on("notifications:changed", handleRealtimeChange);
-    const interval = window.setInterval(refreshUnreadCount, 60000);
-    window.addEventListener("focus", refreshUnreadCount);
+
+    const handleRealtimeChange = (payload) => {
+      if (payload?.event === "INSERT") refreshNotifications({ showReplyToast: true });
+      else refreshNotifications();
+    };
+
+    refreshNotifications();
+    connectSocket()
+      .then(() => {
+        if (!mounted || subscribed) return;
+        on("notifications:changed", handleRealtimeChange);
+        subscribed = true;
+      })
+      .catch((error) => {
+        console.warn("[notifications] Realtime connection unavailable:", error?.message ?? error);
+      });
+
+    const interval = window.setInterval(() => refreshNotifications(), 60000);
+    const onFocus = () => refreshNotifications();
+    window.addEventListener("focus", onFocus);
+
     return () => {
       mounted = false;
-      off("notifications:changed", handleRealtimeChange);
+      if (subscribed) off("notifications:changed", handleRealtimeChange);
       window.clearInterval(interval);
-      window.removeEventListener("focus", refreshUnreadCount);
+      window.removeEventListener("focus", onFocus);
     };
   }, [isAuthenticated]);
+
+  const dismissReplyToast = useCallback((notificationId) => {
+    setReplyToasts((current) => current.filter((item) => item.id !== notificationId));
+  }, []);
+
+  const openReplyToast = useCallback(async (notification) => {
+    dismissReplyToast(notification.id);
+    try {
+      await markNotificationRead(notification.id);
+    } catch (error) {
+      console.warn("[notifications] Could not mark reply as read:", error?.message ?? error);
+    }
+    if (!notification.announcementId) {
+      router.push("/notifications");
+      return;
+    }
+    router.push({
+      pathname: "/announcements",
+      query: {
+        announcementId: notification.announcementId,
+        ...(notification.commentId ? { commentId: notification.commentId } : {}),
+      },
+    });
+  }, [dismissReplyToast, router]);
 
   useEffect(() => {
     if (!isMobileSidebarOpen || isDesktopNav) return undefined;
@@ -230,6 +296,22 @@ export default function AppShell({ children }) {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
+      {replyToasts.length > 0 && (
+        <div
+          aria-label="New replies"
+          className="pointer-events-none fixed inset-x-0 top-0 z-[var(--z-toast)] flex flex-col items-center gap-3 px-3 pt-[calc(env(safe-area-inset-top,0)+0.75rem)] sm:left-auto sm:right-5 sm:inset-x-auto sm:w-[min(25rem,calc(100vw-2.5rem))] sm:items-stretch sm:pt-5"
+        >
+          {replyToasts.map((notification) => (
+            <ReplyNotificationToast
+              key={notification.id}
+              notification={notification}
+              onDismiss={dismissReplyToast}
+              onOpen={openReplyToast}
+            />
+          ))}
+        </div>
+      )}
+
       {isRouteChanging && (
         <div
           className="fixed inset-x-0 top-0 z-[var(--z-toast)] h-0.5 overflow-hidden bg-[var(--color-brand-light)]"
