@@ -71,7 +71,7 @@ export default function AdminOverviewPage() {
               href={item.href}
               className="group flex min-w-0 items-start gap-4 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 transition-colors hover:bg-[var(--md-sys-color-surface-container-low)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 sm:p-5"
             >
-              <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--md-sys-shape-corner-medium)] bg-[var(--md-sys-color-secondary-container)] text-sm font-bold text-[var(--md-sys-color-on-secondary-container)]">
+              <span aria-hidden="true" className="kyu-shape-accent h-10 w-10 shrink-0 text-sm font-bold">
                 {item.symbol}
               </span>
               <span className="min-w-0 flex-1">
