@@ -42,10 +42,10 @@ export default function PlayerLimitInput({
     <div className={cn("flex flex-col gap-2", className)}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+          <span className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
             Player limit
           </span>
-          <span className="text-xs text-neutral-400 dark:text-neutral-500">
+          <span className="text-sm text-[var(--md-sys-color-on-surface-variant)]">
             {PLAYER_LIMIT_MIN}–{PLAYER_LIMIT_MAX} players.
           </span>
         </div>
@@ -57,10 +57,9 @@ export default function PlayerLimitInput({
             disabled={disabled || atMin}
             aria-label="Decrease player limit"
             className={cn(
-              "flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 transition-colors",
-              "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
-              "dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100",
+              "flex size-11 items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] text-[var(--md-sys-color-on-surface-variant)] transition-colors",
+              "hover:bg-[var(--md-sys-color-surface-container-high)] hover:text-[var(--md-sys-color-on-surface)]",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2",
               (disabled || atMin) && "cursor-not-allowed opacity-40"
             )}
           >
@@ -76,10 +75,9 @@ export default function PlayerLimitInput({
             disabled={disabled}
             aria-label={`Player limit: ${value}`}
             className={cn(
-              "h-10 w-16 rounded-xl border border-neutral-200 bg-white text-center text-sm font-semibold tabular-nums shadow-sm",
-              "text-neutral-900 transition-colors",
-              "focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20",
-              "dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50",
+              "h-11 w-20 rounded-[var(--md-sys-shape-corner-small)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] text-center text-base font-semibold tabular-nums",
+              "text-[var(--md-sys-color-on-surface)] transition-colors",
+              "focus:border-[var(--md-sys-color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--md-sys-color-primary)]/20",
               "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
               disabled && "cursor-not-allowed opacity-60"
             )}
@@ -91,10 +89,9 @@ export default function PlayerLimitInput({
             disabled={disabled || atMax}
             aria-label="Increase player limit"
             className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 transition-colors",
-              "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
-              "dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100",
+              "flex size-11 items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] text-[var(--md-sys-color-on-surface-variant)] transition-colors",
+              "hover:bg-[var(--md-sys-color-surface-container-high)] hover:text-[var(--md-sys-color-on-surface)]",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2",
               (disabled || atMax) && "cursor-not-allowed opacity-40"
             )}
           >
