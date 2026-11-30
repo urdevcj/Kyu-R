@@ -1,6 +1,7 @@
 import * as panelistRepository from '../repositories/panelist.repository.js';
 import * as roleRepository     from '../repositories/role.repository.js';
 import { AppError }            from '../middleware/errorHandler.js';
+import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
 export async function getPanelists() {
   return panelistRepository.findAllPanelists();
