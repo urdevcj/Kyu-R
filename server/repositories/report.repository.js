@@ -75,7 +75,7 @@ export async function findReportById(reportId) {
       reviewed_by,
       reviewed_at,
       created_at,
-      reporter:users!reports_reporter_id_fkey ( username, display_name, avatar_url ),
+      reporter:users!reports_reporter_id_fkey ( id, email, username, display_name, avatar_url ),
       quiz:quizzes!reports_quiz_id_fkey ( id, title )
     `)
     .eq('id', reportId)
