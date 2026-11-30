@@ -16,19 +16,6 @@ function TrophyIcon({ className = "h-5 w-5" }) {
   );
 }
 
-function MedalIcon({ rank, className = "h-5 w-5" }) {
-  const colors = {
-    1: "text-amber-500",
-    2: "text-[var(--md-sys-color-outline)]",
-    3: "text-amber-800 dark:text-amber-600",
-  };
-  return (
-    <span className={`inline-flex items-center justify-center ${colors[rank] ?? "text-[var(--md-sys-color-on-surface-variant)]"}`}>
-      {rank <= 3 ? <TrophyIcon className={className} /> : <span className="text-sm font-semibold tabular-nums">{rank}</span>}
-    </span>
-  );
-}
-
 function PlayerIdentity({ player, size = "md" }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
