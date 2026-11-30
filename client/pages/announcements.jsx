@@ -484,7 +484,8 @@ export default function AnnouncementsPage() {
     { value: 'Other reason', label: 'Other', description: 'Something else that needs review' },
   ];
 
-  return (\n    <div className="mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8">
+  return (
+    <div className="mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8">
       <PageHeader
         title="Announcements"
         description="The latest updates from your Kyu-R community."
