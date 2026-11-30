@@ -77,3 +77,54 @@ export async function markAllNotificationsRead(userId) {
   if (error) throw error;
   return data?.length ?? 0;
 }
+
+
+export async function upsertPushSubscription(userId, subscription) {
+  const { error } = await supabase
+    .from('notification_push_subscriptions')
+    .upsert({
+      user_id: userId,
+      endpoint: subscription.endpoint,
+      p256dh: subscription.keys.p256dh,
+      auth: subscription.keys.auth,
+      expiration_time: subscription.expirationTime ?? null,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'endpoint' });
+  if (error) throw error;
+}
+
+export async function deletePushSubscription(userId, endpoint) {
+  const { error } = await supabase
+    .from('notification_push_subscriptions')
+    .delete()
+    .eq('user_id', userId)
+    .eq('endpoint', endpoint);
+  if (error) throw error;
+}
+
+export async function findPushSubscriptions(userId) {
+  const { data, error } = await supabase
+    .from('notification_push_subscriptions')
+    .select('id, endpoint, p256dh, auth')
+    .eq('user_id', userId);
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function deletePushSubscriptionById(id) {
+  const { error } = await supabase
+    .from('notification_push_subscriptions')
+    .delete()
+    .eq('id', id);
+  if (error) throw error;
+}
+
+export async function findReplyPushContext(notification) {
+  const [userResult, announcementResult] = await Promise.all([
+    supabase.from('users').select('username, display_name').eq('id', notification.actor_user_id).maybeSingle(),
+    supabase.from('announcements').select('title, status, audience, published_at, expires_at').eq('id', notification.announcement_id).maybeSingle(),
+  ]);
+  if (userResult.error) throw userResult.error;
+  if (announcementResult.error) throw announcementResult.error;
+  return { actor: userResult.data, announcement: announcementResult.data };
+}
