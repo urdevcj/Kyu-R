@@ -2,21 +2,19 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { ROUTES } from "@/utils/constants";
 import useAuthStore from "@/store/authStore";
-import { Roles } from "@/utils/roles";
+import { ADMIN_ROUTE_ACCESS, hasMinimumRole } from "@/utils/adminAccess";
 import { cn } from "@/utils/cn";
 
 const NAV_ITEMS = [
-  { label: "Overview", href: ROUTES.ADMIN, minRole: Roles.RESEARCHER, icon: "grid" },
-  { label: "Announcements", href: ROUTES.ADMIN_ANNOUNCEMENTS, minRole: Roles.RESEARCHER, icon: "megaphone" },
-  { label: "Users", href: ROUTES.ADMIN_USERS, minRole: Roles.DEVELOPER, icon: "users" },
-  { label: "Subjects", href: ROUTES.ADMIN_SUBJECTS, minRole: Roles.RESEARCHER, icon: "book" },
-  { label: "Languages", href: ROUTES.ADMIN_LANGUAGES, minRole: Roles.RESEARCHER, icon: "globe" },
-  { label: "Settings", href: ROUTES.ADMIN_SETTINGS, minRole: Roles.DEVELOPER, icon: "settings" },
-  { label: "Reports", href: ROUTES.ADMIN_REPORTS, minRole: Roles.RESEARCHER, icon: "flag" },
-  { label: "Research", href: ROUTES.ADMIN_RESEARCH, minRole: Roles.RESEARCHER, icon: "chart" },
+  { label: "Overview", href: ROUTES.ADMIN, icon: "grid" },
+  { label: "Announcements", href: ROUTES.ADMIN_ANNOUNCEMENTS, icon: "megaphone" },
+  { label: "Users", href: ROUTES.ADMIN_USERS, icon: "users" },
+  { label: "Subjects", href: ROUTES.ADMIN_SUBJECTS, icon: "book" },
+  { label: "Languages", href: ROUTES.ADMIN_LANGUAGES, icon: "globe" },
+  { label: "Settings", href: ROUTES.ADMIN_SETTINGS, icon: "settings" },
+  { label: "Reports", href: ROUTES.ADMIN_REPORTS, icon: "flag" },
+  { label: "Research", href: ROUTES.ADMIN_RESEARCH, icon: "chart" },
 ];
-
-const ROLE_HIERARCHY = [Roles.DEVELOPER, Roles.RESEARCHER, Roles.TEACHER, Roles.STUDENT];
 const ICON_PATHS = {
   grid: <><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></>,
   megaphone: <><path d="m3 11 18-6v14L3 13z"/><path d="m7 14 2 6h4l-2-7"/></>,
@@ -32,16 +30,13 @@ function NavIcon({ name }) {
   return <svg viewBox="0 0 24 24" className="size-[1.125rem] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON_PATHS[name]}</svg>;
 }
 
-function hasMinRole(highestRole, minRole) {
-  const userIndex = ROLE_HIERARCHY.indexOf(highestRole);
-  const minIndex = ROLE_HIERARCHY.indexOf(minRole);
-  return userIndex !== -1 && userIndex <= minIndex;
-}
-
 export default function AdminNav({ className }) {
   const router = useRouter();
   const highestRole = useAuthStore((state) => state.highestRole);
-  const visibleItems = NAV_ITEMS.filter((item) => hasMinRole(highestRole, item.minRole));
+  const visibleItems = NAV_ITEMS.filter((item) => {
+    const access = ADMIN_ROUTE_ACCESS.find((entry) => entry.href === item.href);
+    return access && hasMinimumRole(highestRole, access.minRole);
+  });
 
   return (
     <nav aria-label="Admin navigation" className={cn("mb-6 min-w-0", className)}>
