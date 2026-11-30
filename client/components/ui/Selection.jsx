@@ -174,49 +174,48 @@ export default function Selection({
         </label>
       )}
 
-      <button
-        ref={triggerRef}
-        id={id}
-        type="button"
-        name={name}
-        disabled={disabled || loading}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={open ? listboxId : undefined}
-        aria-invalid={hasError}
-        aria-describedby={hasError ? `${id}-error` : hint ? `${id}-hint` : undefined}
-        onClick={() => setOpen((current) => !current)}
-        onKeyDown={handleTriggerKeyDown}
-        className={cn(
-          "flex w-full items-center justify-between gap-3 rounded-[var(--md-sys-shape-corner-extra-small)] border bg-transparent text-left text-[var(--md-sys-color-on-surface)] outline-none transition-[border-color,box-shadow] duration-[var(--md-sys-motion-duration-short3)]",
-          "border-[var(--md-sys-color-outline)] hover:border-[var(--md-sys-color-on-surface)] focus-visible:border-[var(--md-sys-color-primary)] focus-visible:ring-1 focus-visible:ring-[var(--md-sys-color-primary)]",
-          "disabled:cursor-not-allowed disabled:opacity-50",
-          controlSize,
-          clearable && !isEmpty && "pr-20",
-          hasError && "border-[var(--md-sys-color-error)] focus-visible:border-[var(--md-sys-color-error)] focus-visible:ring-[var(--md-sys-color-error)]"
-        )}
-      >
-        <span className={cn("min-w-0 flex-1 truncate", isEmpty ? "text-[var(--md-sys-color-on-surface-variant)]" : "text-[var(--md-sys-color-on-surface)]")}>
-          {loading ? "Loading options..." : selectedLabel}
-        </span>
-        <span className="flex shrink-0 items-center gap-2 text-[var(--md-sys-color-on-surface-variant)]">
-          <ChevronIcon />
-        </span>
-      </button>
-
-      {clearable && !isEmpty && !disabled && !loading && (
+      <div className="relative">
         <button
+          ref={triggerRef}
+          id={id}
           type="button"
-          aria-label="Clear selection"
-          onClick={clearSelection}
+          name={name}
+          disabled={disabled || loading}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={open ? listboxId : undefined}
+          aria-invalid={hasError}
+          aria-describedby={hasError ? `${id}-error` : hint ? `${id}-hint` : undefined}
+          onClick={() => setOpen((current) => !current)}
+          onKeyDown={handleTriggerKeyDown}
           className={cn(
-            "absolute right-9 z-10 flex size-8 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]",
-            hint || error ? "bottom-7" : "bottom-1.5"
+            "flex w-full items-center justify-between gap-3 rounded-[var(--md-sys-shape-corner-extra-small)] border bg-transparent text-left text-[var(--md-sys-color-on-surface)] outline-none transition-[border-color,box-shadow] duration-[var(--md-sys-motion-duration-short3)]",
+            "border-[var(--md-sys-color-outline)] hover:border-[var(--md-sys-color-on-surface)] focus-visible:border-[var(--md-sys-color-primary)] focus-visible:ring-1 focus-visible:ring-[var(--md-sys-color-primary)]",
+            "disabled:cursor-not-allowed disabled:opacity-50",
+            controlSize,
+            clearable && !isEmpty && "pr-20",
+            hasError && "border-[var(--md-sys-color-error)] focus-visible:border-[var(--md-sys-color-error)] focus-visible:ring-[var(--md-sys-color-error)]"
           )}
         >
-          <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="m6 6 8 8M14 6l-8 8" /></svg>
+          <span className={cn("min-w-0 flex-1 truncate", isEmpty ? "text-[var(--md-sys-color-on-surface-variant)]" : "text-[var(--md-sys-color-on-surface)]")}>
+            {loading ? "Loading options..." : selectedLabel}
+          </span>
+          <span className="flex shrink-0 items-center gap-2 text-[var(--md-sys-color-on-surface-variant)]">
+            <ChevronIcon />
+          </span>
         </button>
-      )}
+
+        {clearable && !isEmpty && !disabled && !loading && (
+          <button
+            type="button"
+            aria-label="Clear selection"
+            onClick={clearSelection}
+            className="absolute right-9 top-1/2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+          >
+            <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="m6 6 8 8M14 6l-8 8" /></svg>
+          </button>
+        )}
+      </div>
 
       {open && (
         <>
