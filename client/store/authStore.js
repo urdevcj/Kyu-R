@@ -4,6 +4,7 @@ import { Roles, resolveHighestRole } from "../utils/roles";
 const useAuthStore = create((set, get) => ({
   user: null,
   profile: null,
+  googlePhotoUrl: null,
   roles: [],
   highestRole: Roles.STUDENT,
   token: null,
@@ -25,15 +26,16 @@ const useAuthStore = create((set, get) => ({
 
   setInitialized: (initialized) => set({ initialized }),
 
-  hydrate: (user, roles, token, profile = null) => {
+  hydrate: (user, roles, token, profile = null, googlePhotoUrl = null) => {
     const highestRole = resolveHighestRole(roles);
-    set({ user, profile, roles, highestRole, token, loading: false, initialized: true });
+    set({ user, profile, googlePhotoUrl, roles, highestRole, token, loading: false, initialized: true });
   },
 
   clear: () =>
     set({
       user: null,
       profile: null,
+      googlePhotoUrl: null,
       roles: [],
       highestRole: Roles.STUDENT,
       token: null,
