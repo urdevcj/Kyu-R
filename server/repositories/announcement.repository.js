@@ -218,10 +218,10 @@ export async function countCommentDescendants(commentId) {
   return total;
 }
 
-export async function deleteComment(announcementId, commentId) {
+export async function deleteComment(announcementId, commentId, deletedBy) {
   const { data, error } = await supabase
     .from('announcement_comments')
-    .update({ deleted_at: new Date().toISOString() })
+    .update({ deleted_at: new Date().toISOString(), deleted_by: deletedBy })
     .eq('id', commentId)
     .eq('announcement_id', announcementId)
     .is('deleted_at', null)
