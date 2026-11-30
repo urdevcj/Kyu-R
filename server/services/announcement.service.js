@@ -146,9 +146,15 @@ export async function removeAnnouncementComment(announcementId, commentId, role,
   if (comment.user_id !== userId && role !== 'Developer') {
     throw new AppError('You cannot delete this comment.', 403);
   }
-  const deleted = await announcementRepository.deleteComment(announcementId, commentId, userId);
-  if (!deleted) throw new AppError('Comment not found.', 404);
-  return { deletedCount: 1 };
+  const result = await announcementRepository.deleteCommentAndPrune(announcementId, commentId, userId);
+  if (!result?.deleted_ids?.length && !result?.retained_comment) {
+    throw new AppError('Comment not found.', 404);
+  }
+  return {
+    deletedIds: result.deleted_ids ?? [],
+    retainedComment: Boolean(result.retained_comment),
+    deletedCount: (result.deleted_ids ?? []).length,
+  };
 }
 
 async function assertPublishedForAudience(announcementId, role) {
