@@ -1,5 +1,6 @@
 import * as notificationRepository from '../repositories/notification.repository.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
 export async function getNotifications(userId, role) {
   const rows = await notificationRepository.findNotifications(userId, 50);
@@ -11,6 +12,7 @@ export async function getNotifications(userId, role) {
     notificationRepository.findAnnouncementsByIds(announcementIds),
     notificationRepository.findCommentsByIds(commentIds),
   ]);
+  const fallbacks = await resolveAvatarFallbacks(users);
   const userById = new Map(users.map((user) => [user.id, user]));
   const announcementById = new Map(announcements.map((item) => [item.id, item]));
   const commentById = new Map(comments.map((item) => [item.id, item]));
@@ -41,15 +43,18 @@ export async function getNotifications(userId, role) {
       actor: row.actor_user_id ? (() => {
         const actor = userById.get(row.actor_user_id);
         return actor ? {
+          id: actor.id,
+          email: actor.email,
           username: actor.username,
           displayName: actor.display_name ?? actor.username,
-          avatarUrl: actor.avatar_url,
+          gravatarUrl: fallbacks.get(String(actor.id))?.gravatarUrl ?? null,
+          googlePhotoUrl: fallbacks.get(String(actor.id))?.googlePhotoUrl ?? null,
         } : null;
       })() : null,
       announcementTitle: announcement?.title ?? 'Announcement',
       isAvailable: Boolean(canViewAnnouncement && validComment),
     };
-  }).filter((item) => item.isAvailable || item.type === 'announcement');
+  }).filter((item) => item.isAvailable);
 
   return {
     notifications,
