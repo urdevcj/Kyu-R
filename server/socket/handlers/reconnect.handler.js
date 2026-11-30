@@ -168,7 +168,8 @@ export function reconnectHandler(socket, io) {
           incorrectCount: currentPlayer.incorrectCount ?? 0,
           isConnected: currentPlayer.isConnected === true,
           finishedAt: currentPlayer.finishedAt ?? null,
-        })),
+          };
+        }),
       });
 
       socket.to(roomCode).emit('room:player_reconnected', {
