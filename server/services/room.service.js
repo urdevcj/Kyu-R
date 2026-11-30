@@ -11,6 +11,7 @@ import { retryWrite }          from '../utils/retryWrite.js';
 import {
   SMART_RANDOM_MIN_QUESTIONS,
   DEFAULT_PLAYER_LIMIT,
+  RECONNECT_WINDOW_MS,
 } from '../utils/constants.js';
 
 
@@ -75,6 +76,19 @@ const TRANSFER_ROOM_HOST_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return cjson.encode({ ok = false, reason = 'room_missing' }) end
 local room = cjson.decode(raw)
+if ARGV[7] == '1' then
+  for _, player in pairs(room.players or {}) do
+    if player.isConnected == true then
+      return cjson.encode({ ok = false, reason = 'connected_players_remain' })
+    end
+    if player.leftAt == nil or player.leftAt == cjson.null then
+      local disconnectedAt = tonumber(player.disconnectedAt)
+      if not disconnectedAt or tonumber(ARGV[8]) < disconnectedAt + tonumber(ARGV[9]) then
+        return cjson.encode({ ok = false, reason = 'reconnect_window_active' })
+      end
+    end
+  end
+end
 if room.hostId ~= ARGV[1] then
   return cjson.encode({ ok = false, reason = 'host_changed' })
 end
@@ -702,7 +716,7 @@ export async function createRoom(hostId, hostRoles, payload) {
   return { id: roomCode, code: roomCode, roomCode, ...roomState };
 }
 
-export async function closeRoom(roomCode, hostId, hostRoles, expectedSocketId = '', requireDisconnected = false) {
+export async function closeRoom(roomCode, hostId, hostRoles, expectedSocketId = '', requireDisconnected = false, requireEmpty = false) {
   const raw = await redis.get(`room:${roomCode}`);
   if (!raw) {
     throw new AppError('Room not found or has already expired.', 404);
@@ -719,7 +733,7 @@ export async function closeRoom(roomCode, hostId, hostRoles, expectedSocketId = 
       'rooms:count:student',
       'rooms:count:teacher',
     ],
-    [hostId, roomCode, fallbackRole, '', expectedSocketId, requireDisconnected ? '1' : '0']
+    [hostId, roomCode, fallbackRole, '', expectedSocketId, requireDisconnected ? '1' : '0', requireEmpty ? '1' : '0', String(Date.now()), String(RECONNECT_WINDOW_MS)]
   );
 
   const parsed = typeof result === 'string' ? JSON.parse(result) : result;
@@ -737,6 +751,21 @@ export async function closeRoom(roomCode, hostId, hostRoles, expectedSocketId = 
   }
   if (parsed.ok) await markSessionAbandoned(roomCode);
   return parsed;
+}
+
+export async function closeRoomIfEmpty(roomCode) {
+  let room;
+  try {
+    room = await getRoomState(roomCode);
+  } catch (error) {
+    if (error?.status === 404) return null;
+    throw error;
+  }
+
+  if (room.status !== 'waiting' && room.status !== 'in_progress') return null;
+
+  const result = await closeRoom(roomCode, room.hostId, [], '', false, true);
+  return result?.ok === true ? room : null;
 }
 
 export async function abandonMissingRoom(roomCode, ownerId) {
