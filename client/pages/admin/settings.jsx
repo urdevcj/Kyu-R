@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import PageHeader from "../../components/layout/PageHeader";
 import RoomCapSettings from "../../components/admin/RoomCapSettings";
+import RoomQuestionMinimumSettings from "../../components/admin/RoomQuestionMinimumSettings";
 import ScheduledAccessPanel from "../../components/admin/ScheduledAccessPanel";
 import FinalDefenseToggle from "../../components/admin/FinalDefenseToggle";
 import { useAdminSettings } from "../../hooks/useAdminSettings";
@@ -85,7 +86,7 @@ export default function AdminSettingsPage() {
           <div className="min-w-0">
             <p className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Some controls are restricted</p>
             <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
-              You can review platform settings, but only Developer accounts can change Final Defense mode.
+              You can review platform settings, but only Developer accounts can change platform limits and operating modes.
             </p>
           </div>
         </div>
@@ -102,8 +103,17 @@ export default function AdminSettingsPage() {
         </SettingsSection>
 
         <SettingsSection
-          id="scheduled-access"
+          id="room-question-minimum"
           number="02"
+          title="Room question minimum"
+          description="Set the minimum question pool required before anyone can create a multiplayer room."
+        >
+          <RoomQuestionMinimumSettings canManage={canManage} />
+        </SettingsSection>
+
+        <SettingsSection
+          id="scheduled-access"
+          number="03"
           title="Scheduled access"
           description="Define when platform access is available and which areas the schedule affects."
         >
@@ -115,7 +125,7 @@ export default function AdminSettingsPage() {
 
         <SettingsSection
           id="final-defense"
-          number="03"
+          number="04"
           title="Final Defense mode"
           description="Temporarily restrict platform access to panelists and allowlisted testers."
           className="xl:col-span-2"
