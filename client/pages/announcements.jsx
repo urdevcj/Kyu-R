@@ -4,6 +4,7 @@ import PageHeader from '../components/layout/PageHeader';
 import Badge from '../components/ui/Badge';
 import Avatar from '../components/ui/Avatar';
 import Selection from '../components/ui/Selection';
+import Modal from '../components/ui/Modal';
 import { AnnouncementRichText } from '../components/announcements/AnnouncementRichText';
 import {
   addAnnouncementComment,
@@ -820,23 +821,25 @@ export default function AnnouncementsPage() {
               )}
             </div>
 
-            {reportTarget && (
-              <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/35 p-3">
-                <div role="dialog" aria-modal="true" aria-labelledby="report-comment-title" className="w-full max-w-md rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] p-5 shadow-[var(--md-sys-elevation-level3)]">
-                  <h3 id="report-comment-title" className="text-lg font-bold">Report comment</h3>
-                  <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Choose the reason that best describes the issue. Reports are reviewed by the moderation team.</p>
-                  <div className="mt-4">
-                    <Selection label="Report reason" options={reportReasons} value={reportReason} onChange={setReportReason} placeholder="Select a reason" searchable={false} clearable={false} />
-                  </div>
-                  <label htmlFor="report-comment-details" className="mt-4 block text-sm font-medium">Additional details <span className="font-normal text-[var(--md-sys-color-on-surface-variant)]">(optional)</span></label>
-                  <textarea id="report-comment-details" value={reportDetails} onChange={(event) => setReportDetails(event.target.value)} maxLength={350} rows={3} placeholder="Add context for the moderator…" className="mt-1.5 w-full resize-y rounded-xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 py-2.5 text-sm outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
-                  <div className="mt-4 flex justify-end gap-2">
-                    <button type="button" onClick={() => setReportTarget(null)} disabled={reportSubmitting} className="min-h-10 rounded-full px-4 text-sm font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)]/[0.08] disabled:opacity-50">Cancel</button>
-                    <button type="button" onClick={submitCommentReport} disabled={!reportReason || reportSubmitting} className="min-h-10 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{reportSubmitting ? 'Submitting…' : 'Submit report'}</button>
-                  </div>
-                </div>
+            <Modal
+              open={Boolean(reportTarget)}
+              onClose={() => setReportTarget(null)}
+              title="Report comment"
+              description="Choose the reason that best describes the issue. Reports are reviewed by the moderation team."
+              size="md"
+              dismissable={false}
+              hideCloseButton
+            >
+              <div className="mt-1">
+                <Selection label="Report reason" options={reportReasons} value={reportReason} onChange={setReportReason} placeholder="Select a reason" searchable={false} clearable={false} />
               </div>
-            )}
+              <label htmlFor="report-comment-details" className="mt-4 block text-sm font-medium">Additional details <span className="font-normal text-[var(--md-sys-color-on-surface-variant)]">(optional)</span></label>
+              <textarea id="report-comment-details" value={reportDetails} onChange={(event) => setReportDetails(event.target.value)} maxLength={350} rows={3} placeholder="Add context for the moderator…" className="mt-1.5 w-full resize-y rounded-xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 py-2.5 text-sm outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
+              <div className="mt-4 flex justify-end gap-2">
+                <button type="button" onClick={() => setReportTarget(null)} disabled={reportSubmitting} className="min-h-10 rounded-full px-4 text-sm font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)]/[0.08] disabled:opacity-50">Cancel</button>
+                <button type="button" onClick={submitCommentReport} disabled={!reportReason || reportSubmitting} className="min-h-10 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{reportSubmitting ? 'Submitting…' : 'Submit report'}</button>
+              </div>
+            </Modal>
           </section>
         </div>
       )}
