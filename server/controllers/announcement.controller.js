@@ -67,12 +67,13 @@ export async function toggleHeart(req, res, next) {
 
 export async function getComments(req, res, next) {
   try {
-    const comments = await announcementService.getAnnouncementComments(
+    const result = await announcementService.getAnnouncementComments(
       req.params.announcementId,
       req.highestRole,
-      req.user.uid
+      req.user.uid,
+      { before: req.query.before ? JSON.parse(req.query.before) : null }
     );
-    res.status(200).json({ comments });
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
