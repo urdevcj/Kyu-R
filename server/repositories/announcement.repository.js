@@ -147,6 +147,25 @@ export async function findCommentPage(announcementId, { limit = 10, before = nul
   };
 }
 
+export async function findCommentDescendants(parentIds) {
+  const descendants = [];
+  let frontier = [...parentIds];
+  while (frontier.length) {
+    const { data, error } = await supabase
+      .from('announcement_comments')
+      .select('id, announcement_id, user_id, parent_comment_id, body, created_at')
+      .in('parent_comment_id', frontier)
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true });
+    if (error) throw error;
+    const rows = data ?? [];
+    if (!rows.length) break;
+    descendants.push(...rows);
+    frontier = rows.map((row) => row.id);
+  }
+  return descendants;
+}
+
 export async function findUsersByIds(userIds) {
   if (!userIds.length) return [];
   const { data, error } = await supabase
@@ -196,13 +215,21 @@ export async function createComment(announcementId, userId, body, parentCommentI
   return data;
 }
 
-export async function countReplies(parentCommentId) {
-  const { count, error } = await supabase
-    .from('announcement_comments')
-    .select('id', { count: 'exact', head: true })
-    .eq('parent_comment_id', parentCommentId);
-  if (error) throw error;
-  return Number(count ?? 0);
+export async function countCommentDescendants(commentId) {
+  let total = 0;
+  let frontier = [commentId];
+  while (frontier.length) {
+    const { data, error } = await supabase
+      .from('announcement_comments')
+      .select('id')
+      .in('parent_comment_id', frontier);
+    if (error) throw error;
+    const rows = data ?? [];
+    if (!rows.length) break;
+    total += rows.length;
+    frontier = rows.map((row) => row.id);
+  }
+  return total;
 }
 
 export async function deleteComment(announcementId, commentId) {
