@@ -483,3 +483,27 @@
     animation: none !important;
   }
 }
+
+
+/* Realtime reply toast: compact MD3 surface with restrained entrance and timeout. */
+.kyu-reply-toast {
+  transform-origin: top right;
+  animation: kyu-reply-toast-in 320ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.kyu-reply-toast-progress {
+  animation: kyu-reply-toast-countdown 8s linear forwards;
+}
+@keyframes kyu-reply-toast-in {
+  from { opacity: 0; transform: translate3d(0, -0.75rem, 0) scale(.98); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes kyu-reply-toast-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-reply-toast,
+  .kyu-reply-toast-progress {
+    animation: none !important;
+  }
+}
