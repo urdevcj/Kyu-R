@@ -9,6 +9,12 @@ const router = Router();
 // All /me/* sub-routes before /me itself, and before any wildcard.
 
 router.get(
+  '/leaderboard',
+  authenticate,
+  performanceController.getGlobalLeaderboard
+);
+
+router.get(
   '/me/subjects',
   authenticate,
   performanceController.getSubjectAccuracy
