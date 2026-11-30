@@ -82,7 +82,7 @@ export default function DashboardPage() {
               Make today a little more{" "}
               <span className="kyu-hero-word-rotator text-[var(--md-sys-color-primary)]">
                 <span className="sr-only">meaningful.</span>
-                {["meaningful", "creative", "curious", "confident", "inspiring"].map((word, index) => (
+                {["meaningful", "creative", "curious", "confident", "inspiring", "capable", "connected", "thoughtful", "brilliant", "adventurous", "resourceful", "unstoppable"].map((word, index) => (
                   <span key={word} style={{ "--kyu-word-index": index }} aria-hidden="true">{word}.</span>
                 ))}
               </span>
