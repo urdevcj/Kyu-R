@@ -245,12 +245,15 @@ export default function AnnouncementsPage() {
     if (deletePending || (comment.userId !== currentUser?.uid && highestRole !== 'Developer')) return;
     setDeletePending(comment.id);
     try {
-      await deleteAnnouncementComment(announcementId, comment.id);
+      const result = await deleteAnnouncementComment(announcementId, comment.id);
+      const deletedIds = new Set(result?.deletedIds ?? []);
       setCommentsByAnnouncement((current) => ({
         ...current,
-        [announcementId]: (current[announcementId] ?? []).map((item) => item.id === comment.id
-          ? { ...item, body: null, isDeleted: true, author: null, heartCount: 0, hasHearted: false, authorHasHearted: false }
-          : item),
+        [announcementId]: (current[announcementId] ?? [])
+          .filter((item) => !deletedIds.has(item.id))
+          .map((item) => item.id === comment.id && result?.retainedComment
+            ? { ...item, body: null, isDeleted: true, author: null, heartCount: 0, hasHearted: false, authorHasHearted: false }
+            : item),
       }));
       setAnnouncements((current) => current.map((item) => item.id === announcementId ? {
         ...item,
