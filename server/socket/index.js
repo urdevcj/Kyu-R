@@ -1,5 +1,5 @@
 import { Server } from 'socket.io';
-import admin from '../config/firebase.js';
+import admin, { getAuth } from '../config/firebase.js';
 import { registerHandlers } from './rooms.js';
 import { recoverActiveGames } from '../services/game.service.js';
 import supabase from '../config/supabase.js';
@@ -75,7 +75,7 @@ export function initSocket(server) {
     }
 
     try {
-      const decoded = await admin.auth().verifyIdToken(token, true);
+      const decoded = await getAuth(admin).verifyIdToken(token, true);
       if (decoded.email && decoded.email_verified !== true) {
         return next(new Error('Please verify your email address before using Kyu-R.'));
       }
