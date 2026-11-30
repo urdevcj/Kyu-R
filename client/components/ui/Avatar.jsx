@@ -85,7 +85,7 @@ const Avatar = ({
   const fallbackGooglePhoto = googlePhotoUrl || (belongsToCurrentUser ? currentGooglePhotoUrl : null);
   const normalizedEmail = String(fallbackEmail ?? "").trim().toLowerCase();
   const [gravatar, setGravatar] = useState({ email: "", url: null });
-  const sourceKey = [src || "", normalizedEmail, fallbackGooglePhoto || ""].join("|");
+  const sourceKey = [providedGravatarUrl || "", normalizedEmail, fallbackGooglePhoto || ""].join("|");
   const [failureState, setFailureState] = useState({ key: "", sources: [] });
   const failedSources = failureState.key === sourceKey ? failureState.sources : [];
 
@@ -112,7 +112,7 @@ const Avatar = ({
     };
   }, [normalizedEmail]);
 
-  const gravatarUrl = gravatar.email === normalizedEmail ? gravatar.url : null;
+  const gravatarUrl = providedGravatarUrl || (gravatar.email === normalizedEmail ? gravatar.url : null);
   // Avatar rendering deliberately ignores database avatar_url. The database
   // value remains intact; visual fallback is Gravatar, linked Google, initials.
   const imageSources = useMemo(
