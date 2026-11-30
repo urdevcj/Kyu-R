@@ -239,7 +239,7 @@ export default function Selection({
               </div>
             )}
 
-            <div id={listboxId} role="listbox" aria-multiselectable={multiple || undefined} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <div id={listboxId} role="listbox" aria-multiselectable={multiple || undefined} className="kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain">
               {loading ? (
                 <p className="px-3 py-6 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading options...</p>
               ) : filteredOptions.length === 0 ? (
