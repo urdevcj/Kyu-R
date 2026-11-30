@@ -65,7 +65,7 @@ async function createGravatarUrl(email) {
   return `https://gravatar.com/avatar/${hash}?d=404`;
 }
 
-const GRAVATAR_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+const GRAVATAR_REFRESH_INTERVAL_MS = 60 * 1000;
 let gravatarRefreshVersion = Math.floor(Date.now() / GRAVATAR_REFRESH_INTERVAL_MS);
 const gravatarRefreshSubscribers = new Set();
 let gravatarRefreshTimer = null;
