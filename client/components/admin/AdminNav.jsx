@@ -49,12 +49,13 @@ export default function AdminNav({ className }) {
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
+                  data-active={active ? "true" : "false"}
                   className={cn(
-                    "group inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-[background-color,color,box-shadow] duration-200 sm:px-4",
+                    "kyu-admin-nav-link group relative isolate inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors duration-200 sm:px-4",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface-container-low)]",
                     active
-                      ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] shadow-[var(--md-sys-elevation-level1)]"
-                      : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/[0.06] hover:text-[var(--md-sys-color-on-surface)]"
+                      ? "text-[var(--md-sys-color-on-secondary-container)]"
+                      : "text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
                   )}
                 >
                   <NavIcon name={item.icon} />
