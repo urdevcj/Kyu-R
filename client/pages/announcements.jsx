@@ -633,6 +633,13 @@ export default function AnnouncementsPage() {
           })}
         </div>
       )}
+      {isDiscussionPage && !activeAnnouncement && (
+        <div className="mx-auto w-full max-w-[78rem] rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-6 py-14 text-center">
+          <h1 className="text-lg font-bold text-[var(--md-sys-color-on-surface)]">{loading ? "Loading discussion…" : "Discussion unavailable"}</h1>
+          <p className="mt-2 text-sm text-[var(--md-sys-color-on-surface-variant)]">{loading ? "Please wait while we load this announcement." : "This announcement may have been removed or is not available to your account."}</p>
+          <button type="button" onClick={() => router.push("/announcements")} className="mt-5 inline-flex min-h-10 items-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)]">Back to announcements</button>
+        </div>
+      )}
       {activeAnnouncement && (
         <div className={isDiscussionPage ? "mx-auto w-full max-w-[78rem] overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level1)]" : "fixed inset-0 z-[1000] flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]"}>
           <section
