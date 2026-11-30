@@ -1,6 +1,7 @@
     import * as adminService        from '../services/admin.service.js';
 import * as panelistService     from '../services/panelist.service.js';
 import * as testingAllowlistRep from '../repositories/testingAllowlist.repository.js';
+import { resolveAvatarFallbacks } from '../services/avatarFallback.service.js';
 
 export async function getSettings(req, res, next) {
   try {
