@@ -25,6 +25,7 @@ export default function QuickJoinModal({ subjects }) {
   const [searchMessage, setSearchMessage] = useState(SEARCHING_MESSAGES[0]);
   const [result, setResult] = useState(null);
   const [notFound, setNotFound] = useState(false);
+  const [accessDenied, setAccessDenied] = useState(null);
   const [messageTimer, setMessageTimer] = useState(null);
 
   if (modal?.type !== "quickJoin") return null;
@@ -51,6 +52,7 @@ export default function QuickJoinModal({ subjects }) {
     setSearching(true);
     setResult(null);
     setNotFound(false);
+    setAccessDenied(null);
     setSearchMessage(SEARCHING_MESSAGES[0]);
 
     const timer = cycleMessages();
@@ -68,10 +70,14 @@ export default function QuickJoinModal({ subjects }) {
       } else {
         setNotFound(true);
       }
-    } catch {
+    } catch (error) {
       clearInterval(timer);
       setMessageTimer(null);
-      setNotFound(true);
+      if (error?.code === "FINAL_DEFENSE_RESTRICTED" || error?.status === 403) {
+        setAccessDenied(error.message || "Quick Join is unavailable during Final Defense Mode. Contact an administrator if you need testing access.");
+      } else {
+        setNotFound(true);
+      }
     } finally {
       setSearching(false);
     }
@@ -89,6 +95,7 @@ export default function QuickJoinModal({ subjects }) {
     setSearching(false);
     setResult(null);
     setNotFound(false);
+    setAccessDenied(null);
     setSearchMessage(SEARCHING_MESSAGES[0]);
     closeModal();
   }
@@ -101,7 +108,8 @@ export default function QuickJoinModal({ subjects }) {
       description="Find an available public room and jump straight in."
       size="sm"
     >
-      <div className="flex flex-col gap-5">\n        <div className="h-1 w-full rounded-full bg-brand-gradient" aria-hidden="true" />
+      <div className="flex flex-col gap-5">
+        <div className="h-1 w-full rounded-full bg-brand-gradient" aria-hidden="true" />
         {/* Subject filter */}
         {!searching && !result && (
           <Selection
@@ -159,8 +167,15 @@ export default function QuickJoinModal({ subjects }) {
           </div>
         )}
 
+        {accessDenied && !searching && (
+          <div role="alert" aria-live="assertive" className="rounded-xl border border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)]">
+            <p className="font-semibold">Multiplayer access restricted</p>
+            <p className="mt-1 leading-relaxed">{accessDenied}</p>
+          </div>
+        )}
+
         {/* Not found */}
-        {notFound && !searching && (
+        {notFound && !searching && !accessDenied && (
           <div className="flex flex-col items-center gap-2 py-2 text-center">
             <p className="text-sm text-neutral-500 dark:text-neutral-400">
               No available rooms found.
@@ -199,7 +214,7 @@ export default function QuickJoinModal({ subjects }) {
               size="sm"
               onClick={handleSearch}
               loading={searching}
-              disabled={searching}
+              disabled={searching || Boolean(accessDenied)}
             >
               {notFound ? "Try again" : "Find a room"}
             </Button>

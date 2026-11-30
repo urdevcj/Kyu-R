@@ -1,5 +1,6 @@
 import * as adminRepository from '../repositories/admin.repository.js';
 import * as roleRepository from '../repositories/role.repository.js';
+import * as testingAllowlistRepository from '../repositories/testingAllowlist.repository.js';
 import { Roles, resolveHighestRole } from '../utils/roles.js';
 import { hasDefenseAccess } from '../utils/isPanelist.js';
 import { isWithinWindow } from '../utils/pstTime.js';
@@ -20,7 +21,14 @@ export async function assertCanJoinMultiplayer(userId) {
     && highestRole !== Roles.RESEARCHER
     && !hasDefenseAccess(roles, true)
   ) {
-    throw new AppError('Multiplayer access is restricted during Final Defense Mode.', 403);
+    const allowlisted = await testingAllowlistRepository.isUserAllowlisted(userId);
+    if (!allowlisted) {
+      throw new AppError(
+        'Multiplayer access is restricted during Final Defense Mode. Contact an administrator if you need testing access.',
+        403,
+        'FINAL_DEFENSE_RESTRICTED'
+      );
+    }
   }
 
   const scheduledSetting = await adminRepository.findSettingByKey('scheduled_access');
