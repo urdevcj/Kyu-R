@@ -1,4 +1,4 @@
-create type report_target as enum ('quiz', 'question');
+create type report_target as enum ('quiz', 'question', 'comment');
 create type report_status as enum ('pending', 'reviewed', 'dismissed', 'actioned');
 
 create table if not exists reports (
@@ -7,6 +7,8 @@ create table if not exists reports (
   target_type   report_target not null,
   quiz_id       uuid          references quizzes(id)   on delete cascade,
   question_id   uuid          references questions(id) on delete cascade,
+  announcement_id uuid        references announcements(id) on delete cascade,
+  comment_id    uuid          references announcement_comments(id) on delete cascade,
   reason        text          not null,
   status        report_status not null default 'pending',
   reviewed_by   text          references users(id) on delete set null,
@@ -17,8 +19,17 @@ create table if not exists reports (
 alter table reports
   add constraint reason_length check (char_length(reason) between 10 and 500),
   add constraint target_reference_consistent check (
-    (target_type = 'quiz'     and quiz_id     is not null and question_id is null) or
-    (target_type = 'question' and question_id is not null and quiz_id     is not null)
+    (target_type = 'quiz'
+      and quiz_id is not null and question_id is null
+      and announcement_id is null and comment_id is null)
+    or
+    (target_type = 'question'
+      and quiz_id is not null and question_id is not null
+      and announcement_id is null and comment_id is null)
+    or
+    (target_type = 'comment'
+      and quiz_id is null and question_id is null
+      and announcement_id is not null and comment_id is not null)
   );
 
 -- A user can only report the same target once.
@@ -33,6 +44,9 @@ create unique index reports_one_per_question_idx
 create index reports_status_idx     on reports (status) where status = 'pending';
 create index reports_quiz_id_idx    on reports (quiz_id);
 create index reports_question_id_idx on reports (question_id);
+create unique index reports_one_per_comment_idx on reports (reporter_id, comment_id) where target_type = 'comment' and comment_id is not null;
+create index reports_announcement_id_idx on reports (announcement_id);
+create index reports_comment_id_idx on reports (comment_id);
 
 alter table reports enable row level security;
 

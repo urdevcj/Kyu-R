@@ -6,6 +6,7 @@ import { cn } from "../../utils/cn";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: ROUTES.DASHBOARD, icon: HomeIcon },
+  { label: "Notifications", href: ROUTES.NOTIFICATIONS, icon: NotificationIcon },
   { label: "Library", href: ROUTES.LIBRARY, icon: BookIcon },
   { label: "Create", href: ROUTES.CREATE, icon: PlusIcon },
   { label: "Performance", href: ROUTES.PERFORMANCE, icon: ChartIcon },
@@ -152,7 +153,15 @@ export default function Sidebar({
   );
 }
 
-function HomeIcon({ className }) {
+function NotificationIcon({ className }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+      <path d="M10 21h4" />
+    </svg>
+  );
+}
+\nfunction HomeIcon({ className }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
       <path strokeLinecap="round" strokeLinejoin="round" d="m3 12 2-2m0 0 7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11 2 2m-2-2v10a1 1 0 0 1-1 1h-3m-6 0a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1m-6 0h6" />
@@ -208,13 +217,13 @@ function SettingsIcon({ className }) {
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"
-      strokeWidth={1.75}
+      strokeWidth={1.8}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
-      <path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.3a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9h-.3a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2v-.3a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.3a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z" />
+      <path d="M9.25 2.75h5.5l.65 2.5c.48.16.94.35 1.37.57l2.3-1.2 3.9 3.9-1.2 2.3c.22.43.41.89.57 1.37l2.5.65v5.5l-2.5.65c-.16.48-.35.94-.57 1.37l1.2 2.3-3.9 3.9-2.3-1.2c-.43.22-.89.41-1.37.57l-.65 2.5h-5.5l-.65-2.5a8.2 8.2 0 0 1-1.37-.57l-2.3 1.2-3.9-3.9 1.2-2.3a8.2 8.2 0 0 1-.57-1.37l-2.5-.65v-5.5l2.5-.65c.16-.48.35-.94.57-1.37l-1.2-2.3 3.9-3.9 2.3 1.2c.43-.22.89-.41 1.37-.57l.65-2.5Z" transform="translate(1.25 0) scale(.9)" />
+      <path d="m12 8.5 3.03 1.75v3.5L12 15.5l-3.03-1.75v-3.5L12 8.5Z" />
     </svg>
   );
 }

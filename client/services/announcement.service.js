@@ -28,9 +28,14 @@ export async function toggleAnnouncementHeart(id) {
   return api.post(`/announcements/${id}/heart`, {});
 }
 
-export async function getAnnouncementComments(id) {
-  const data = await api.get(`/announcements/${id}/comments`);
-  return data?.comments ?? [];
+export async function getAnnouncementComments(id, before = null) {
+  const query = before ? `?before=${encodeURIComponent(JSON.stringify(before))}` : '';
+  const data = await api.get(`/announcements/${id}/comments${query}`);
+  return {
+    comments: data?.comments ?? [],
+    hasMore: Boolean(data?.hasMore),
+    nextCursor: data?.nextCursor ?? null,
+  };
 }
 
 export async function addAnnouncementComment(id, body, parentCommentId = null) {

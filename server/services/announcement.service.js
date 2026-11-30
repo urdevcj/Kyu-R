@@ -93,9 +93,11 @@ export async function toggleAnnouncementHeart(announcementId, role, userId) {
   };
 }
 
-export async function getAnnouncementComments(announcementId, role, userId) {
+export async function getAnnouncementComments(announcementId, role, userId, { before = null } = {}) {
   await assertPublishedForAudience(announcementId, role);
-  const rows = await announcementRepository.findComments(announcementId);
+  const page = await announcementRepository.findCommentPage(announcementId, { limit: 10, before });
+  const descendants = await announcementRepository.findCommentDescendants(page.rows.filter((row) => !row.parent_comment_id).map((row) => row.id));
+  const rows = [...page.rows, ...descendants];
   const [users, reactions] = await Promise.all([
     announcementRepository.findUsersByIds([...new Set(rows.map((row) => row.user_id))]),
     announcementRepository.getCommentReactionSummary(rows.map((row) => row.id), userId),
@@ -104,15 +106,19 @@ export async function getAnnouncementComments(announcementId, role, userId) {
   const userById = new Map(users.map((user) => [user.id, user]));
   const reactionById = new Map(reactions.map((reaction) => [reaction.comment_id, reaction]));
 
-  return rows.reverse().map((row) => normalizeComment(row, userById.get(row.user_id), reactionById.get(row.id), fallbacks));
+  return {
+    comments: rows.map((row) => normalizeComment(row, userById.get(row.user_id), reactionById.get(row.id), fallbacks)),
+    hasMore: page.hasMore,
+    nextCursor: page.nextCursor,
+  };
 }
 
 export async function addAnnouncementComment(announcementId, role, userId, body, parentCommentId = null) {
   await assertPublishedForAudience(announcementId, role);
   if (parentCommentId) {
     const parent = await announcementRepository.findCommentById(parentCommentId);
-    if (!parent || parent.announcement_id !== announcementId || parent.parent_comment_id) {
-      throw new AppError('Replies must belong to a top-level comment.', 422);
+    if (!parent || parent.deleted_at || parent.announcement_id !== announcementId) {
+      throw new AppError('Reply target not found.', 404);
     }
   }
   const row = await announcementRepository.createComment(announcementId, userId, body.trim(), parentCommentId);
@@ -124,7 +130,7 @@ export async function addAnnouncementComment(announcementId, role, userId, body,
 export async function toggleAnnouncementCommentHeart(announcementId, commentId, role, userId) {
   await assertPublishedForAudience(announcementId, role);
   const comment = await announcementRepository.findCommentById(commentId);
-  if (!comment || comment.announcement_id !== announcementId) {
+  if (!comment || comment.deleted_at || comment.announcement_id !== announcementId) {
     throw new AppError('Comment not found.', 404);
   }
   const result = await announcementRepository.toggleCommentHeart(commentId, userId);
@@ -133,8 +139,22 @@ export async function toggleAnnouncementCommentHeart(announcementId, commentId, 
 
 export async function removeAnnouncementComment(announcementId, commentId, role, userId) {
   await assertPublishedForAudience(announcementId, role);
-  const deleted = await announcementRepository.deleteComment(announcementId, commentId, userId);
-  if (!deleted) throw new AppError('Comment not found or you cannot delete it.', 404);
+  const comment = await announcementRepository.findCommentById(commentId);
+  if (!comment || comment.announcement_id !== announcementId) {
+    throw new AppError('Comment not found.', 404);
+  }
+  if (comment.user_id !== userId && role !== 'Developer') {
+    throw new AppError('You cannot delete this comment.', 403);
+  }
+  const result = await announcementRepository.deleteCommentAndPrune(announcementId, commentId, userId);
+  if (!result?.deleted_ids?.length && !result?.retained_comment) {
+    throw new AppError('Comment not found.', 404);
+  }
+  return {
+    deletedIds: result.deleted_ids ?? [],
+    retainedComment: Boolean(result.retained_comment),
+    deletedCount: (result.deleted_ids ?? []).length,
+  };
 }
 
 async function assertPublishedForAudience(announcementId, role) {
@@ -160,13 +180,14 @@ function normalizeComment(row, user, reaction = {}, fallbacks) {
     id: row.id,
     announcementId: row.announcement_id,
     parentCommentId: row.parent_comment_id ?? null,
-    heartCount: Number(reaction.heart_count ?? 0),
-    hasHearted: Boolean(reaction.has_hearted),
-    authorHasHearted: Boolean(reaction.author_has_hearted),
+    heartCount: row.deleted_at ? 0 : Number(reaction.heart_count ?? 0),
+    hasHearted: row.deleted_at ? false : Boolean(reaction.has_hearted),
+    authorHasHearted: row.deleted_at ? false : Boolean(reaction.author_has_hearted),
     userId: row.user_id,
-    body: row.body,
+    body: row.deleted_at ? null : row.body,
+    isDeleted: Boolean(row.deleted_at),
     createdAt: row.created_at,
-    author: {
+    author: row.deleted_at ? null : {
       username: user?.username ?? 'user',
       displayName: user?.display_name ?? user?.username ?? 'Kyu-R user',
       avatarUrl: user?.avatar_url ?? null,

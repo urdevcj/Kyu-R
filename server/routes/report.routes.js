@@ -19,6 +19,7 @@ const requireAdmin = [
 router.post(
   '/',
   authenticate,
+  authorize(Roles.STUDENT, Roles.TEACHER, Roles.DEVELOPER, Roles.RESEARCHER),
   validateBody(createReportSchema),
   reportController.submitReport
 );

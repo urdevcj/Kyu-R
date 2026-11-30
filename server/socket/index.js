@@ -2,6 +2,7 @@ import { Server } from 'socket.io';
 import admin from '../config/firebase.js';
 import { registerHandlers } from './rooms.js';
 import { recoverActiveGames } from '../services/game.service.js';
+import supabase from '../config/supabase.js';
 
 let ioInstance = null;
 
@@ -44,6 +45,28 @@ export function initSocket(server) {
 
   ioInstance = io;
 
+  supabase
+    .channel('kyu-r-notification-events')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'notifications' },
+      (payload) => {
+        const notification = payload.new ?? payload.old;
+        const recipientId = notification?.recipient_user_id;
+        if (!recipientId) return;
+        io.to(`user:${recipientId}`).emit('notifications:changed', {
+          event: payload.eventType,
+        });
+      }
+    )
+    .subscribe((status, error) => {
+      if (status === 'SUBSCRIBED') {
+        console.info('[notifications] Realtime subscription active.');
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        console.error('[notifications] Realtime subscription unavailable:', error?.message ?? status);
+      }
+    });
+
   io.use(async (socket, next) => {
     const token = socket.handshake.auth?.token;
 
@@ -70,6 +93,7 @@ export function initSocket(server) {
   });
 
   io.on('connection', (socket) => {
+    socket.join(`user:${socket.userId}`);
     registerHandlers(socket, io);
   });
 

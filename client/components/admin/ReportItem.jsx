@@ -31,6 +31,9 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
   const {
     id,
     quiz,
+    announcement,
+    comment,
+    targetType,
     reporter,
     reason,
     status,
@@ -103,7 +106,7 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1 min-w-0">
           <span className="break-words text-sm font-semibold tracking-tight text-[var(--md-sys-color-on-surface)]">
-            {quiz?.title ?? "Unknown quiz"}
+            {quiz?.title ?? announcement?.title ?? (targetType === "comment" ? "Announcement comment" : "Unknown quiz")}
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge
@@ -122,6 +125,20 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
           </div>
         </div>
       </div>
+
+      {targetType === "comment" && comment?.body && (
+        <div className="rounded-lg bg-[var(--md-sys-color-surface-container-low)] p-3">
+          <p className="mb-1 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">Reported comment</p>
+          <p className="whitespace-pre-wrap break-words text-sm text-[var(--md-sys-color-on-surface)]">{comment.body}</p>
+        </div>
+      )}
+
+      {targetType === "comment" && comment?.body && (
+        <div className="rounded-lg bg-[var(--md-sys-color-surface-container-low)] p-3">
+          <p className="mb-1 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">Reported comment</p>
+          <p className="whitespace-pre-wrap break-words text-sm text-[var(--md-sys-color-on-surface)]">{comment.body}</p>
+        </div>
+      )}
 
       {/* Reporter */}
       <div className="flex items-center gap-2">
@@ -167,17 +184,19 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
             Mark reviewed
           </Button>
 
-          <Button
-            type="button"
-            variant="destructive-ghost"
-            size="md"
-            className="w-full sm:w-fit"
-            onClick={handleRemoveQuiz}
-            loading={loading === "remove"}
-            disabled={!!loading || !quiz?.id}
-          >
-            Remove quiz
-          </Button>
+          {quiz?.id && (
+            <Button
+              type="button"
+              variant="destructive-ghost"
+              size="md"
+              className="w-full sm:w-fit"
+              onClick={handleRemoveQuiz}
+              loading={loading === "remove"}
+              disabled={!!loading}
+            >
+              Remove quiz
+            </Button>
+          )}
         </div>
       )}
     </div>

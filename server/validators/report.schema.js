@@ -1,21 +1,21 @@
 import { z } from 'zod';
 
 export const createReportSchema = z.object({
-  targetType:  z.enum(['quiz', 'question'], {
-    errorMap: () => ({ message: 'Target type must be quiz or question.' }),
-  }),
-  quizId:      z.string().uuid('Quiz ID must be a valid UUID.'),
-  questionId:  z.string().uuid('Question ID must be a valid UUID.').optional(),
-  reason:      z.string()
-    .trim()
-    .min(10,  'Reason must be at least 10 characters.')
-    .max(500, 'Reason cannot exceed 500 characters.'),
-}).strict().refine(
-  data => data.targetType === 'question'
-    ? data.questionId !== undefined
-    : data.questionId === undefined,
-  { message: 'Provide a question ID only when reporting a question.' }
-);
+  targetType: z.enum(['quiz', 'question', 'comment']),
+  quizId: z.string().uuid().optional(),
+  questionId: z.string().uuid().optional(),
+  announcementId: z.string().uuid().optional(),
+  commentId: z.string().uuid().optional(),
+  reason: z.string().trim().min(10, 'Reason must be at least 10 characters.').max(500, 'Reason cannot exceed 500 characters.'),
+}).strict().refine((data) => {
+  if (data.targetType === 'quiz') {
+    return Boolean(data.quizId) && !data.questionId && !data.announcementId && !data.commentId;
+  }
+  if (data.targetType === 'question') {
+    return Boolean(data.quizId && data.questionId) && !data.announcementId && !data.commentId;
+  }
+  return Boolean(data.announcementId && data.commentId) && !data.quizId && !data.questionId;
+}, { message: 'Provide only the IDs required for the selected report target.' });
 
 export const updateReportStatusSchema = z.object({
   status: z.enum(['reviewed', 'dismissed', 'actioned'], {

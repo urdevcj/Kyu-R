@@ -12,6 +12,7 @@ const PAGE_CONTEXT = [
   { matches: (path) => path === ROUTES.PERFORMANCE, title: "Performance", description: "Track your learning progress" },
   { matches: (path) => path === ROUTES.LEADERBOARD, title: "Global Leaderboard", description: "See how you rank across Kyu-R" },
   { matches: (path) => path === ROUTES.ANNOUNCEMENTS, title: "Announcements", description: "The latest updates from Kyu-R" },
+  { matches: (path) => path === ROUTES.NOTIFICATIONS, title: "Notifications", description: "Announcements and replies that need your attention" },
   { matches: (path) => path === ROUTES.PROFILE_SETTINGS, title: "Settings", description: "Manage your account and preferences" },
   { matches: (path) => path === ROUTES.PROFILE_HISTORY, title: "Quiz History", description: "Review your previous sessions" },
   { matches: (path) => path === ROUTES.PROFILE, title: "My Profile", description: "Your profile and learning activity" },
@@ -29,6 +30,7 @@ export default function TopBar({
   isDesktopNav = false,
   isSidebarCollapsed = true,
   menuButtonRef,
+  unreadCount = 0,
 }) {
   const router = useRouter();
   const pathname = router.pathname;
@@ -68,11 +70,14 @@ export default function TopBar({
 
         <nav className="ml-auto flex shrink-0 items-center gap-1" aria-label="Quick actions">
           <TopBarLink
-            href={ROUTES.ANNOUNCEMENTS}
-            label="Announcements"
-            active={pathname === ROUTES.ANNOUNCEMENTS}
+            href={ROUTES.NOTIFICATIONS}
+            label="Notifications"
+            active={pathname === ROUTES.NOTIFICATIONS}
           >
-            <BellIcon />
+            <span className="relative inline-flex">
+              <BellIcon />
+              {unreadCount > 0 && <span className="absolute -right-2 -top-2 inline-flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full border-2 border-[var(--color-bg)] bg-[var(--md-sys-color-error)] px-1 text-[0.625rem] font-bold leading-none text-[var(--md-sys-color-on-error)] tabular-nums" aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+            </span>
           </TopBarLink>
           {!isProfileSection && (
             <TopBarLink className="hidden sm:flex" href={ROUTES.PROFILE} label="My profile" active={false}>
@@ -89,8 +94,8 @@ function TopBarLink({ href, label, active, children, className }) {
   return (
     <Link
       href={href}
-      aria-label={label}
-      title={label}
+      aria-label={label === "Notifications" && unreadCount > 0 ? `${label}, ${unreadCount} unread` : label}
+      title={label === "Notifications" && unreadCount > 0 ? `${label} (${unreadCount > 99 ? "99+" : unreadCount} unread)` : label}
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]",

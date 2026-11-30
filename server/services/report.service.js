@@ -1,10 +1,11 @@
 import * as reportRepository from '../repositories/report.repository.js';
 import * as questionRepository from '../repositories/question.repository.js';
+import * as announcementRepository from '../repositories/announcement.repository.js';
 import { AppError }          from '../middleware/errorHandler.js';
 import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
-export async function submitReport(reporterId, payload) {
-  const { targetType, quizId, questionId, reason } = payload;
+export async function submitReport(reporterId, payload, role) {
+  const { targetType, quizId, questionId, announcementId, commentId, reason } = payload;
 
   if (targetType === 'question') {
     const question = await questionRepository.findQuestionById(questionId);
@@ -13,9 +14,32 @@ export async function submitReport(reporterId, payload) {
     }
   }
 
-  const existing = targetType === 'question'
-    ? await findExistingReport(reporterId, null, questionId)
-    : await findExistingReport(reporterId, quizId, null);
+  if (targetType === 'comment') {
+    const comment = await announcementRepository.findCommentById(commentId);
+    if (!comment || comment.announcement_id !== announcementId) {
+      throw new AppError('The selected comment does not belong to this announcement.', 404);
+    }
+    if (comment.user_id === reporterId) {
+      throw new AppError('You cannot report your own comment.', 422);
+    }
+    const announcement = await announcementRepository.findAnnouncementById(announcementId);
+    if (!announcement || announcement.status !== 'published' ||
+        (announcement.published_at && new Date(announcement.published_at) > new Date()) ||
+        (announcement.expires_at && new Date(announcement.expires_at) <= new Date())) {
+      throw new AppError('Announcement not found.', 404);
+    }
+    const audience = role === 'Teacher' ? 'teachers' : 'students';
+    if (role !== 'Developer' && role !== 'Researcher' &&
+        announcement.audience !== 'all' && announcement.audience !== audience) {
+      throw new AppError('Announcement not found.', 404);
+    }
+  }
+
+  const existing = targetType === 'comment'
+    ? await reportRepository.findExistingCommentReport(reporterId, commentId)
+    : targetType === 'question'
+      ? await findExistingReport(reporterId, null, questionId)
+      : await findExistingReport(reporterId, quizId, null);
 
   if (existing) {
     throw new AppError('You have already reported this content.', 409);
@@ -25,8 +49,10 @@ export async function submitReport(reporterId, payload) {
     return await reportRepository.createReport({
       reporter_id:  reporterId,
       target_type:  targetType,
-      quiz_id:      quizId,
+      quiz_id:      quizId ?? null,
       question_id:  questionId ?? null,
+      announcement_id: announcementId ?? null,
+      comment_id: commentId ?? null,
       reason,
     });
   } catch (error) {
@@ -54,6 +80,10 @@ function normalizeReport(report, fallbacks) {
     targetType: report.target_type,
     quizId: report.quiz_id,
     questionId: report.question_id,
+    announcementId: report.announcement_id,
+    commentId: report.comment_id,
+    announcement: report.announcement ? { id: report.announcement.id, title: report.announcement.title } : null,
+    comment: report.comment ? { id: report.comment.id, body: report.comment.body, userId: report.comment.user_id } : null,
     reason: report.reason,
     details: null,
     status: report.status,

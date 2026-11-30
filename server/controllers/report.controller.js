@@ -2,7 +2,7 @@ import * as reportService from '../services/report.service.js';
 
 export async function submitReport(req, res, next) {
   try {
-    const report = await reportService.submitReport(req.user.uid, req.body);
+    const report = await reportService.submitReport(req.user.uid, req.body, req.highestRole);
     res.status(201).json({ report });
   } catch (error) {
     next(error);

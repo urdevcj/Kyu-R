@@ -67,12 +67,26 @@ export async function toggleHeart(req, res, next) {
 
 export async function getComments(req, res, next) {
   try {
-    const comments = await announcementService.getAnnouncementComments(
+    let before = null;
+    if (req.query.before) {
+      try {
+        before = JSON.parse(req.query.before);
+      } catch {
+        return res.status(400).json({ message: 'Invalid comment pagination cursor.' });
+      }
+      if (!before || typeof before.createdAt !== 'string' ||
+          !Number.isFinite(Date.parse(before.createdAt)) ||
+          typeof before.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(before.id)) {
+        return res.status(400).json({ message: 'Invalid comment pagination cursor.' });
+      }
+    }
+    const result = await announcementService.getAnnouncementComments(
       req.params.announcementId,
       req.highestRole,
-      req.user.uid
+      req.user.uid,
+      { before }
     );
-    res.status(200).json({ comments });
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
@@ -109,13 +123,13 @@ export async function toggleCommentHeart(req, res, next) {
 
 export async function deleteComment(req, res, next) {
   try {
-    await announcementService.removeAnnouncementComment(
+    const result = await announcementService.removeAnnouncementComment(
       req.params.announcementId,
       req.params.commentId,
       req.highestRole,
       req.user.uid
     );
-    res.status(204).send();
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
