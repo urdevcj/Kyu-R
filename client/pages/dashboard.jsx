@@ -77,7 +77,7 @@ export default function DashboardPage() {
               <span className="h-2 w-2 rounded-full bg-[var(--md-sys-color-primary)]" />
               Your learning space
             </div>
-            <p className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">Welcome back, {displayName}</p>
+            <p className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">Welcome back, {displayName}!</p>
             <h1 id="dashboard-hero-title" className="mt-2 max-w-3xl break-words font-display text-3xl font-semibold leading-[1.12] tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-4xl sm:leading-[1.1] lg:text-[clamp(2.75rem,4vw,3.75rem)] lg:leading-[1.1]">
               Make today a little more{" "}
               <span className="kyu-hero-word-rotator text-[var(--md-sys-color-primary)]">
