@@ -32,7 +32,7 @@ export default function AppShell({ children }) {
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
   const isNotificationsRoute = router.pathname === "/notifications";
   const isGameRoute = router.pathname === "/room/[roomId]/game";
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
+  const isSidebarCollapsed = false;
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isDesktopNav, setIsDesktopNav] = useState(false);
   const [isRouteChanging, setIsRouteChanging] = useState(false);
@@ -43,11 +43,7 @@ export default function AppShell({ children }) {
   const touchStartRef = useRef(null);
 
   const toggleSidebar = useCallback(() => {
-    if (typeof window !== "undefined" && window.matchMedia(DESKTOP_NAV_QUERY).matches) {
-      setIsSidebarCollapsed((collapsed) => !collapsed);
-      return;
-    }
-
+    if (typeof window !== "undefined" && window.matchMedia(DESKTOP_NAV_QUERY).matches) return;
     setIsMobileSidebarOpen((open) => !open);
   }, []);
 
