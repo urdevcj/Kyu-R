@@ -45,6 +45,7 @@ These SQL files are source-controlled only. Merging or deploying the application
 39. `20261130000600_add_notifications.sql` — creates the in-app notification inbox, automatically notifies audience-eligible users when an announcement is published, and notifies the author of a comment when someone replies to it. Apply after the announcement and threaded-comment migrations (steps 3–6) and after the user-role schema exists.
 40. `20261130000700_enable_notification_realtime.sql` — adds the notifications table to the Supabase Realtime publication so the server can relay inserts and read-state changes to authenticated Socket.IO user rooms. Apply after step 39; if Realtime is disabled for the project, enable it in Supabase before expecting push updates.
 41. `20261130000800_add_announcement_comments_disabled.sql` — adds a per-announcement switch that blocks new comments and replies without deleting existing discussion history. Apply after the base announcements migration (step 3).
+42. `20261130000900_add_room_question_minimum.sql` — seeds the Developer-managed minimum question pool for multiplayer room creation (default 50). Apply before deploying the room-minimum setting code.
 
 ## Superseded migration
 
