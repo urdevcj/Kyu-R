@@ -175,16 +175,18 @@ export default function AppShell({ children }) {
       else refreshNotifications();
     };
 
-    refreshNotifications();
-    connectSocket()
-      .then(() => {
-        if (!mounted || subscribed) return;
-        on("notifications:changed", handleRealtimeChange);
-        subscribed = true;
-      })
-      .catch((error) => {
-        console.warn("[notifications] Realtime connection unavailable:", error?.message ?? error);
-      });
+    refreshNotifications().then(() => {
+      if (!mounted) return;
+      return connectSocket()
+        .then(() => {
+          if (!mounted || subscribed) return;
+          on("notifications:changed", handleRealtimeChange);
+          subscribed = true;
+        })
+        .catch((error) => {
+          console.warn("[notifications] Realtime connection unavailable:", error?.message ?? error);
+        });
+    });
 
     const interval = window.setInterval(() => refreshNotifications(), 60000);
     const onFocus = () => refreshNotifications();
