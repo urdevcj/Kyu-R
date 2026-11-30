@@ -70,8 +70,8 @@ export default function LobbyPage() {
   const playerCount = players?.length ?? 0;
 
   return (
-    <main className="mx-auto w-full max-w-[80rem] space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <section className="relative isolate overflow-hidden rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-[var(--shadow-card)]">
+    <main className="mx-auto w-full max-w-[80rem] space-y-6 px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
+      <section className="relative isolate overflow-hidden rounded-[2rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-sm">
         <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-fuchsia-500/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-64 w-64 rounded-full bg-violet-500/10 blur-3xl" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" aria-hidden="true" />\n        <div className="grid min-w-0 gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(17.5rem,0.8fr)] lg:items-center lg:gap-10 lg:p-9">
@@ -133,7 +133,7 @@ export default function LobbyPage() {
 
       <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(18.75rem,0.75fr)] lg:gap-6">
         <div className="min-w-0 space-y-5">
-          <section className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-[var(--shadow-card)] sm:p-5">
+          <section className="rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-sm sm:p-6">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Room activity</p>
@@ -179,7 +179,7 @@ export default function LobbyPage() {
             }}
           />
 
-          <section className="relative overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 shadow-[0_0.5rem_1.75rem_rgb(20_20_40/0.055)] sm:p-6">
+          <section className="relative overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 shadow-sm sm:p-6">
             <div className="mb-4">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Ready when you are</p>
               <h2 className="mt-1 font-display text-lg font-bold text-[var(--md-sys-color-on-surface)]">
