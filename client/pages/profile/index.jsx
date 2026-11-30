@@ -3,7 +3,6 @@ import AuthGuard from "@/components/auth/AuthGuard";
 import ProfileHeader from "@/components/profile/ProfileHeader";
 import ProfileStats from "@/components/profile/ProfileStats";
 import QuizHistoryList from "@/components/profile/QuizHistoryList";
-import SavedQuizList from "@/components/profile/SavedQuizList";
 import PerformanceDashboard from "@/components/performance/PerformanceDashboard";
 import { useProfile } from "@/hooks/useProfile";
 import { usePerformance } from "@/hooks/usePerformance";
@@ -19,14 +18,9 @@ function ProfilePageContent() {
   const {
     profile,
     history,
-    savedQuizzes,
-    savedLoading,
-    savedError,
-    savedLoaded,
     loading,
     fetchProfile,
     fetchHistory,
-    fetchSavedQuizzes,
   } = useProfile();
   const {
     summary,
@@ -51,12 +45,11 @@ function ProfilePageContent() {
   const selectTab = useCallback(async (tab) => {
     setActiveTab(tab);
     try {
-      if (tab === PROFILE_TABS.SAVED) await fetchSavedQuizzes();
-      else if (tab === PROFILE_TABS.PERFORMANCE) await Promise.all([fetchPerformance(), fetchTrend()]);
+      if (tab === PROFILE_TABS.PERFORMANCE) await Promise.all([fetchPerformance(), fetchTrend()]);
     } catch (error) {
       console.error("Could not load the selected profile section:", error);
     }
-  }, [fetchSavedQuizzes, fetchPerformance, fetchTrend]);
+  }, [fetchPerformance, fetchTrend]);
 
   const performanceData = {
     summary,
@@ -142,17 +135,6 @@ function ProfilePageContent() {
               />
             </section>
           </div>
-        )}
-
-        {activeTab === PROFILE_TABS.SAVED && (
-          <section className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6">
-            <SavedQuizList
-              quizzes={savedQuizzes}
-              loading={savedLoading || !savedLoaded}
-              error={savedError}
-              onRetry={() => void fetchSavedQuizzes()}
-            />
-          </section>
         )}
 
         {activeTab === PROFILE_TABS.PERFORMANCE && (
