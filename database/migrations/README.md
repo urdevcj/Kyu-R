@@ -36,6 +36,7 @@ These SQL files are source-controlled only. Merging or deploying the application
 30. `20261130_remove_single_active_device_sessions.sql` — removes the optional single-device enforcement tables and RPCs. Apply this cleanup migration if `20261129_single_active_device_sessions.sql` was previously applied; it does not affect Firebase authentication or game sessions.
 32. `20261130_add_global_leaderboard.sql` — installs a server-only aggregate query for lifetime rankings from completed game results; only public profiles are listed.
 31. `20261130_remove_saved_quizzes.sql` — drops the saved-quiz collection and removes the saved-quiz cleanup dependency from account anonymization. This permanently deletes existing saved-quiz bookmarks.
+33. `20261130_account_deletion_quiz_transfer.sql` — records question authorship for new questions and replaces account anonymization with transactional quiz-owner succession. Apply after `20261129_cleanup_deleted_user_associations.sql` and after `20261130_remove_saved_quizzes.sql` if that migration has been applied; it redefines the final anonymization RPC to preserve quizzes and their history.
 
 ## Superseded migration
 
@@ -47,3 +48,4 @@ These SQL files are source-controlled only. Merging or deploying the application
 - The browser client does not write directly to protected tables; all such writes go through the server API using the service role.
 - Do not manually run the SQL files repeatedly unless the file explicitly supports reapplication; most use `CREATE OR REPLACE` or `IF NOT EXISTS`, but that does not make every DDL operation universally repeatable.
 - Keep a record of which migrations were applied. The repository does not currently maintain an automated migration ledger.
+- The account-deletion quiz-transfer migration intentionally leaves legacy questions with `created_by = NULL`; these cannot be reliably attributed retroactively. For those quizzes, collaborator tenure (`joined_at`) determines succession unless newer question-author history exists.

@@ -99,6 +99,7 @@ export default function QuizCard({ quiz, className }) {
           <div className="flex min-w-0 items-center gap-2.5">
             <Avatar
               src={owner?.avatarUrl}
+              isDeletedAccount={owner?.isDeletedAccount}
               gravatarUrl={owner?.gravatarUrl}
               googlePhotoUrl={owner?.googlePhotoUrl}
               name={creatorName}
