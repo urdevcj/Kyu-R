@@ -22,6 +22,7 @@ function ProfilePageContent() {
     savedQuizzes,
     savedLoading,
     savedError,
+    savedLoaded,
     loading,
     fetchProfile,
     fetchHistory,
@@ -147,7 +148,7 @@ function ProfilePageContent() {
           <section className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6">
             <SavedQuizList
               quizzes={savedQuizzes}
-              loading={savedLoading}
+              loading={savedLoading || !savedLoaded}
               error={savedError}
               onRetry={() => void fetchSavedQuizzes()}
             />
