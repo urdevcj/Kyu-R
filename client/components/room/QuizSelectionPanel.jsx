@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getMyQuizzes } from "@/services/quiz.service";
+import { getPublishedQuizzes } from "@/services/quiz.service";
 import { cn } from "@/utils/cn";
 import Spinner from "@/components/ui/Spinner";
 import EmptyState from "@/components/ui/EmptyState";
@@ -8,6 +8,7 @@ import SubjectTag from "@/components/ui/SubjectTag";
 import Button from "@/components/ui/Button";
 
 const INITIAL_VISIBLE_COUNT = 4;
+const PAGE_SIZE = 100;
 
 const SEARCH_ICON = (
   <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4 text-[var(--md-sys-color-on-surface-variant)]" aria-hidden="true">
@@ -63,15 +64,19 @@ export default function QuizSelectionPanel({ selectedQuizId, onSelect, error, cl
   const [quizzes, setQuizzes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [expanded, setExpanded] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
+  const [page, setPage] = useState(1);
+  const [hasMorePages, setHasMorePages] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const loadPublishedQuizzes = useCallback(async () => {
     setLoading(true);
     setLoadError("");
     try {
-      const ownedQuizzes = await getMyQuizzes();
-      setQuizzes((Array.isArray(ownedQuizzes) ? ownedQuizzes : [])
-        .filter((quiz) => String(quiz.status ?? "").toLowerCase() === "published"));
+      const result = await getPublishedQuizzes({ page: 1, limit: PAGE_SIZE });
+      setQuizzes(result.quizzes);
+      setPage(1);
+      setHasMorePages(result.hasMore);
     } catch (requestError) {
       console.error("Could not load published quizzes for room creation:", requestError);
       setLoadError(requestError?.message || "Could not load your published quizzes.");
@@ -92,18 +97,44 @@ export default function QuizSelectionPanel({ selectedQuizId, onSelect, error, cl
       .some((value) => String(value ?? "").toLocaleLowerCase().includes(query)));
   }, [quizzes, search]);
 
-  const visibleQuizzes = expanded ? filteredQuizzes : filteredQuizzes.slice(0, INITIAL_VISIBLE_COUNT);
-  const hasMore = filteredQuizzes.length > INITIAL_VISIBLE_COUNT;
+  const visibleQuizzes = filteredQuizzes.slice(0, visibleCount);
+  const hasMore = visibleCount < filteredQuizzes.length || hasMorePages;
+
+  const loadMoreQuizzes = useCallback(async () => {
+    if (visibleCount < filteredQuizzes.length) {
+      setVisibleCount((current) => Math.min(current + INITIAL_VISIBLE_COUNT, filteredQuizzes.length));
+      return;
+    }
+    if (!hasMorePages || loadingMore) return;
+
+    setLoadingMore(true);
+    try {
+      const nextPage = page + 1;
+      const result = await getPublishedQuizzes({ page: nextPage, limit: PAGE_SIZE });
+      setQuizzes((current) => {
+        const knownIds = new Set(current.map((quiz) => quiz.id));
+        return [...current, ...result.quizzes.filter((quiz) => !knownIds.has(quiz.id))];
+      });
+      setPage(nextPage);
+      setHasMorePages(result.hasMore);
+      setVisibleCount((current) => current + INITIAL_VISIBLE_COUNT);
+    } catch (requestError) {
+      console.error("Could not load more community quizzes:", requestError);
+      setLoadError(requestError?.message || "Could not load more quizzes. Please try again.");
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [visibleCount, filteredQuizzes.length, hasMorePages, loadingMore, page]);
 
   useEffect(() => {
-    setExpanded(false);
+    setVisibleCount(INITIAL_VISIBLE_COUNT);
   }, [search]);
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-3", className)}>
       <div className="flex flex-col gap-1">
         <label htmlFor="room-quiz-search" className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Search published quizzes</label>
-        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Only your published quizzes are shown.</p>
+        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Browse quizzes published by the community.</p>
       </div>
 
       <div className="relative flex items-center">
@@ -113,7 +144,7 @@ export default function QuizSelectionPanel({ selectedQuizId, onSelect, error, cl
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search your quizzes..."
+          placeholder="Search community quizzes..."
           autoComplete="off"
           spellCheck={false}
           className={cn(
@@ -129,7 +160,7 @@ export default function QuizSelectionPanel({ selectedQuizId, onSelect, error, cl
       <div className="h-80 overflow-y-auto overscroll-contain rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-2" aria-busy={loading}>
         {loading ? (
           <div className="flex h-full items-center justify-center">
-            <Spinner size="sm" color="neutral" label="Loading your published quizzes..." />
+            <Spinner size="sm" color="neutral" label="Loading community quizzes..." />
           </div>
         ) : loadError ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center" role="alert">
@@ -140,8 +171,8 @@ export default function QuizSelectionPanel({ selectedQuizId, onSelect, error, cl
           <div className="flex h-full items-center justify-center">
             <EmptyState
               icon={QUIZ_ICON}
-              title="No published quizzes"
-              description={search ? "No published quizzes match your search." : "Publish one of your quizzes to use it in a room."}
+              title="No community quizzes yet"
+              description={search ? "No published quizzes match your search." : "Published community quizzes will appear here."}
               size="sm"
             />
           </div>
@@ -156,15 +187,15 @@ export default function QuizSelectionPanel({ selectedQuizId, onSelect, error, cl
 
       {!loading && !loadError && hasMore && (
         <div className="flex justify-center">
-          <Button type="button" variant="ghost" size="sm" onClick={() => setExpanded((current) => !current)} aria-expanded={expanded}>
-            {expanded ? "See Less" : "See More (" + (filteredQuizzes.length - INITIAL_VISIBLE_COUNT) + ")"}
+          <Button type="button" variant="ghost" size="sm" onClick={loadMoreQuizzes} disabled={loadingMore}>
+            {loadingMore ? "Loading..." : "See More"}
           </Button>
         </div>
       )}
 
       {!loading && !loadError && filteredQuizzes.length > 0 && (
         <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]" aria-live="polite">
-          Showing {visibleQuizzes.length} of {filteredQuizzes.length} published {filteredQuizzes.length === 1 ? "quiz" : "quizzes"}.
+          Showing {visibleQuizzes.length} of {filteredQuizzes.length}{hasMorePages ? "+" : ""} community-published {filteredQuizzes.length === 1 ? "quiz" : "quizzes"}.
         </p>
       )}
     </div>
