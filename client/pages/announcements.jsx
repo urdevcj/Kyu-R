@@ -620,14 +620,22 @@ export default function AnnouncementsPage() {
                   const author = comment.author?.displayName || comment.author?.username || 'Kyu-R user';
                   const replies = activeComments.filter((reply) => reply.parentCommentId === comment.id);
                   const isReplyOpen = Boolean(replyOpen[comment.id]);
-                                  const renderReplies = (parentId, depth = 1) => activeComments
-                    .filter((item) => item.parentCommentId === parentId)
-                    .map((reply) => {
+                  const renderReplies = (rootId) => {
+                    const collectReplies = (parentId, parentComment) => activeComments
+                      .filter((item) => item.parentCommentId === parentId)
+                      .flatMap((reply) => [
+                        { reply, replyingTo: parentComment },
+                        ...collectReplies(reply.id, reply),
+                      ]);
+
+                    return collectReplies(rootId, comment).map(({ reply, replyingTo }) => {
                       const replyAuthor = reply.author?.displayName || reply.author?.username || 'Kyu-R user';
+                      const replyTarget = replyingTo?.author?.username || replyingTo?.author?.displayName || 'deleted comment';
+                      const replyTargetLabel = String(replyTarget).replace(/^@/, '');
                       const isNestedReplyOpen = Boolean(replyOpen[reply.id]);
+
                       return (
-                        <div key={reply.id} className="relative flex items-start gap-2.5">
-                          <span aria-hidden="true" className="absolute -left-4 top-4 h-px w-3 bg-[var(--md-sys-color-outline-variant)]" />
+                        <div key={reply.id} className="flex min-w-0 items-start gap-2.5">
                           {!reply.isDeleted && <Avatar name={replyAuthor} userId={reply.userId} gravatarUrl={reply.author?.gravatarUrl} googlePhotoUrl={reply.author?.googlePhotoUrl} size="xs" className="mt-1" />}
                           <div className="min-w-0 flex-1">
                             <div className={`rounded-[1.1rem] rounded-tl-md px-3 py-2.5 ${reply.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container)]'}`}>
@@ -639,6 +647,7 @@ export default function AnnouncementsPage() {
                                     <div className="min-w-0"><span className="text-xs font-bold">{replyAuthor}</span><RelativeTime value={reply.createdAt} className="ml-2 text-[0.625rem] text-[var(--md-sys-color-on-surface-variant)]" /></div>
                                     {renderActions(reply)}
                                   </div>
+                                  <p className="mt-1 text-[0.6875rem] font-medium text-[var(--md-sys-color-primary)]">Replying to @{replyTargetLabel}</p>
                                   <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-5">{reply.body}</p>
                                 </>
                               )}
@@ -657,15 +666,11 @@ export default function AnnouncementsPage() {
                                 </div>
                               </form>
                             )}
-                            {renderReplies(reply.id, depth + 1).length > 0 && (
-                              <div className="relative ml-3 mt-3 space-y-3 border-l-2 border-[var(--md-sys-color-outline-variant)] pl-4">
-                                {renderReplies(reply.id, depth + 1)}
-                              </div>
-                            )}
                           </div>
                         </div>
                       );
                     });
+                  };
                   const renderActions = (item) => {
                     const ownComment = item.userId === currentUser?.uid;
                     const mayDelete = ownComment || highestRole === 'Developer';
@@ -719,7 +724,7 @@ export default function AnnouncementsPage() {
                         )}
 
                         {renderReplies(comment.id).length > 0 && (
-                          <div className="relative ml-3 mt-3 space-y-3 border-l-2 border-[var(--md-sys-color-outline-variant)] pl-4">
+                          <div className="mt-3 ml-3 min-w-0 space-y-3 border-l-2 border-[var(--md-sys-color-outline-variant)] pl-3 sm:ml-4 sm:pl-4">
                             {renderReplies(comment.id)}
                           </div>
                         )}
