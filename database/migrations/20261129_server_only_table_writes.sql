@@ -37,5 +37,3 @@ DROP POLICY IF EXISTS subjects_delete_admin ON public.subjects;
 DROP POLICY IF EXISTS testing_allowlist_insert_developer ON public.testing_allowlist;
 DROP POLICY IF EXISTS testing_allowlist_delete_developer ON public.testing_allowlist;
 
-DROP POLICY IF EXISTS saved_quizzes_insert_own ON public.saved_quizzes;
-DROP POLICY IF EXISTS saved_quizzes_delete_own ON public.saved_quizzes;
