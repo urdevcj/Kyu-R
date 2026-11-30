@@ -3,6 +3,7 @@ import { Roles, resolveHighestRole } from "../utils/roles";
 
 const useAuthStore = create((set, get) => ({
   user: null,
+  profile: null,
   roles: [],
   highestRole: Roles.STUDENT,
   token: null,
@@ -10,6 +11,8 @@ const useAuthStore = create((set, get) => ({
   initialized: false,
 
   setUser: (user) => set({ user }),
+
+  setProfile: (profile) => set({ profile }),
 
   setRoles: (roles) => {
     const highestRole = resolveHighestRole(roles);
@@ -22,14 +25,15 @@ const useAuthStore = create((set, get) => ({
 
   setInitialized: (initialized) => set({ initialized }),
 
-  hydrate: (user, roles, token) => {
+  hydrate: (user, roles, token, profile = null) => {
     const highestRole = resolveHighestRole(roles);
-    set({ user, roles, highestRole, token, loading: false, initialized: true });
+    set({ user, profile, roles, highestRole, token, loading: false, initialized: true });
   },
 
   clear: () =>
     set({
       user: null,
+      profile: null,
       roles: [],
       highestRole: Roles.STUDENT,
       token: null,
