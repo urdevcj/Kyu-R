@@ -595,6 +595,37 @@
   }
 }
 
+/* Lightweight CSS-only hero word rotation; no interval or layout reflow. */
+.kyu-hero-word-rotator {
+  display: inline-grid;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.kyu-hero-word-rotator > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translate3d(0, 0.3em, 0);
+  animation: kyu-hero-word-cycle 5s cubic-bezier(0.2, 0, 0, 1) infinite both;
+  animation-delay: calc(var(--kyu-word-index) * -1s);
+  will-change: transform, opacity;
+}
+@keyframes kyu-hero-word-cycle {
+  0% { opacity: 0; transform: translate3d(0, 0.3em, 0); }
+  3% { opacity: 1; transform: translate3d(0, 0, 0); }
+  17% { opacity: 1; transform: translate3d(0, 0, 0); }
+  20% { opacity: 0; transform: translate3d(0, -0.25em, 0); }
+  100% { opacity: 0; transform: translate3d(0, -0.25em, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-hero-word-rotator > span {
+    animation: none !important;
+  }
+  .kyu-hero-word-rotator > span:first-child {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes kyu-comments-dialog-in {
   from { opacity: 0; transform: translate3d(0, 0.75rem, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
