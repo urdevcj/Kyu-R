@@ -8,7 +8,8 @@ import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
 export async function getCollaborators(quizId) {
   const rows = await collaborationRepository.findCollaboratorsByQuizId(quizId);
-  return rows.map(normalizeCollaborator);
+  const fallbacks = await resolveAvatarFallbacks(rows.map((row) => row.users).filter(Boolean));
+  return rows.map((row) => normalizeCollaborator(row, fallbacks));
 }
 
 export async function inviteCollaborator(quizId, targetUserId, invitedBy) {
