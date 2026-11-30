@@ -191,12 +191,12 @@ export default function AdminAnnouncementsPage() {
           {editingId && <Badge variant="info">Editing</Badge>}
         </div>
 
-        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <div className="min-w-0 md:col-span-2 xl:col-span-4">
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
+          <div className="min-w-0 md:col-span-2 xl:col-span-5">
             <Input id="announcement-title" label="Title" required minLength={3} maxLength={120} value={form.title} onChange={(event) => setField('title', event.target.value)} placeholder="e.g. Scheduled maintenance this weekend" fullWidth />
           </div>
 
-          <div className="min-w-0 md:col-span-2 xl:col-span-4">
+          <div className="min-w-0 md:col-span-2 xl:col-span-5">
             <span className="mb-2 block text-sm font-medium text-[var(--md-sys-color-on-surface)]">Message</span>
             <AnnouncementRichTextEditor value={form.body} onChange={(value) => setField('body', value)} />
           </div>
@@ -205,7 +205,9 @@ export default function AdminAnnouncementsPage() {
 
           <Selection label="Status" value={form.status} onChange={(value) => setField('status', value)} searchable={false} clearable={false} options={[{ value: 'draft', label: 'Save as draft' }, { value: 'published', label: 'Publish now' }]} />
 
-          <DateTimePicker id="announcement-expiry" label="Expiry date (optional)" mode="datetime" value={form.expiresAt} onChange={(value) => setField('expiresAt', value)} min={getLocalDateTimeMinimum()} hint="Uses your local date and time." />
+          <div className="min-w-0 xl:col-span-2">
+            <DateTimePicker id="announcement-expiry" label="Expiry date (optional)" mode="datetime" value={form.expiresAt} onChange={(value) => setField('expiresAt', value)} min={getLocalDateTimeMinimum()} hint="Uses your local date and time." />
+          </div>
 
           <div className="flex min-h-12 min-w-0 items-center rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-3 md:self-end">
             <Checkbox label="Pin this announcement" checked={form.isPinned} onChange={(event) => setField('isPinned', event.target.checked)} />
