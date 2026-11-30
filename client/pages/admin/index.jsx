@@ -4,6 +4,7 @@ import PageHeader from "../../components/layout/PageHeader";
 import { useAdminSettings } from "../../hooks/useAdminSettings";
 import { useAuthStore } from "../../store";
 import { ROUTES } from "../../utils/constants";
+import { ADMIN_ROUTE_ACCESS, hasMinimumRole } from "../../utils/adminAccess";
 
 const ADMIN_SHORTCUTS = [
   { label: "Announcements", description: "Publish updates for students and teachers.", href: ROUTES.ADMIN_ANNOUNCEMENTS, symbol: "A" },
@@ -23,7 +24,7 @@ export default function AdminOverviewPage() {
     if (!platformSettings) fetchSettings();
   }, [platformSettings, fetchSettings]);
 
-  const summaries = [
+  const visibleShortcuts = ADMIN_SHORTCUTS.filter((item) => {\n    const access = ADMIN_ROUTE_ACCESS.find((entry) => entry.href === item.href);\n    return access && hasMinimumRole(highestRole, access.minRole);\n  });\n\n  const summaries = [
     { label: "Your role", value: highestRole ?? "—", note: "Current access level" },
     { label: "Final Defense Mode", value: finalDefenseEnabled ? "Enabled" : "Disabled", note: "Platform feature status", positive: finalDefenseEnabled },
     { label: "Student room cap", value: roomCaps?.studentCap != null ? String(roomCaps.studentCap) : "—", note: "Maximum active rooms" },
@@ -65,7 +66,7 @@ export default function AdminOverviewPage() {
       <section className="space-y-4">
         <PageHeader title="Management areas" description="Open a section to manage that part of the platform." className="mb-0" />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {ADMIN_SHORTCUTS.map((item) => (
+          {visibleShortcuts.map((item) => (
             <Link
               key={item.href}
               href={item.href}
