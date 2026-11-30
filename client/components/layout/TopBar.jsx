@@ -45,7 +45,7 @@ export default function TopBar({
 
   return (
     <header className="safe-top sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]">
-      <div className="mx-auto flex min-h-16 max-w-[120rem] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-[clamp(1rem,2.5vw,2.5rem)] md:min-h-20 md:py-3">
+      <div className="mx-auto flex min-h-16 max-w-[120rem] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-[clamp(1rem,2.5vw,2.5rem)] md:h-16 md:min-h-16 md:py-0">
         <button
           ref={menuButtonRef}
           type="button"
