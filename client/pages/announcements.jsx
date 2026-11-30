@@ -470,7 +470,6 @@ export default function AnnouncementsPage() {
         <div className="space-y-4">
           {announcements.map((announcement, index) => {
             const isCommentsOpen = expandedComments === announcement.id;
-            const comments = commentsByAnnouncement[announcement.id] ?? [];
             const audience = announcement.audience === 'all' ? 'Everyone' : announcement.audience === 'teachers' ? 'Teachers' : 'Students';
 
             return (
@@ -565,7 +564,7 @@ export default function AnnouncementsPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="announcement-comments-title"
-            className="kyu-comments-dialog-enter flex max-h-[min(92dvh,56rem)] w-full max-w-3xl flex-col overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)]"
+            className="kyu-comments-dialog-enter relative flex max-h-[min(92dvh,56rem)] w-full max-w-3xl flex-col overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)]"
           >
             <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-3 sm:px-6">
               <div className="min-w-0">
