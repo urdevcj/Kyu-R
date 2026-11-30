@@ -125,6 +125,8 @@ export default function AnnouncementsPage() {
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [deletePending, setDeletePending] = useState(null);
   const dialogRef = useRef(null);
+  const reportTargetRef = useRef(null);
+  reportTargetRef.current = reportTarget;
   const { user: currentUser, highestRole } = useAuthStore();
   const [commentDrafts, setCommentDrafts] = useState({});
   const [replyDrafts, setReplyDrafts] = useState({});
@@ -296,7 +298,7 @@ export default function AnnouncementsPage() {
     const frame = window.requestAnimationFrame(() => dialog?.querySelector('[data-dialog-close]')?.focus());
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
-        if (reportTarget) setReportTarget(null);
+        if (reportTargetRef.current) setReportTarget(null);
         else setExpandedComments(null);
         return;
       }
