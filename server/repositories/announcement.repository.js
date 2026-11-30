@@ -196,6 +196,15 @@ export async function createComment(announcementId, userId, body, parentCommentI
   return data;
 }
 
+export async function countReplies(parentCommentId) {
+  const { count, error } = await supabase
+    .from('announcement_comments')
+    .select('id', { count: 'exact', head: true })
+    .eq('parent_comment_id', parentCommentId);
+  if (error) throw error;
+  return Number(count ?? 0);
+}
+
 export async function deleteComment(announcementId, commentId) {
   const { data, error } = await supabase
     .from('announcement_comments')
