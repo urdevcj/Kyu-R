@@ -17,7 +17,7 @@ const ADMIN_SHORTCUTS = [
 
 export default function AdminOverviewPage() {
   const { platformSettings, roomCaps, finalDefenseEnabled, fetchSettings } = useAdminSettings();
-  const { highestRole, user } = useAuthStore();
+  const { highestRole, profile } = useAuthStore();
 
   useEffect(() => {
     if (!platformSettings) fetchSettings();
@@ -35,7 +35,7 @@ export default function AdminOverviewPage() {
       <header className="border-b border-[var(--md-sys-color-outline-variant)] pb-6 sm:pb-7">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Administration</p>
         <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
-          Welcome back{user?.displayName ? `, ${user.displayName}` : ""}.
+          Welcome back{profile?.displayName ? `, ${profile.displayName}` : ""}.
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
           Manage platform operations, review configuration, and access administrative tools.
