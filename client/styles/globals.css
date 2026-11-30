@@ -12,8 +12,7 @@
   .kyu-app-shell,
   .kyu-app-content,
   .kyu-page-content,
-  .admin-workspace,
-  * {
+  .admin-workspace {
     overscroll-behavior: none;
   }
 }
