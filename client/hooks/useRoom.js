@@ -102,6 +102,7 @@ export function useRoom(roomId) {
   }, [roomId, send, toast]);
 
   const leaveRoom = useCallback(() => {
+    hasJoinedRef.current = false;
     send(SocketEvents.LEAVE_ROOM, { roomId });
     clear();
   }, [roomId, send, clear]);
