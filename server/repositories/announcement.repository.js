@@ -106,7 +106,7 @@ export async function toggleHeart(announcementId, userId) {
 export async function findCommentPage(announcementId, { limit = 10, before = null } = {}) {
   let query = supabase
     .from('announcement_comments')
-    .select('id, announcement_id, user_id, parent_comment_id, body, created_at')
+    .select('id, announcement_id, user_id, parent_comment_id, body, created_at, deleted_at')
     .eq('announcement_id', announcementId)
     .is('parent_comment_id', null)
     .order('created_at', { ascending: false })
@@ -139,7 +139,7 @@ export async function findCommentDescendants(parentIds) {
   while (frontier.length) {
     const { data, error } = await supabase
       .from('announcement_comments')
-      .select('id, announcement_id, user_id, parent_comment_id, body, created_at')
+      .select('id, announcement_id, user_id, parent_comment_id, body, created_at, deleted_at')
       .in('parent_comment_id', frontier)
       .order('created_at', { ascending: true })
       .order('id', { ascending: true });
@@ -184,7 +184,7 @@ export async function toggleCommentHeart(commentId, userId) {
 export async function findCommentById(commentId) {
   const { data, error } = await supabase
     .from('announcement_comments')
-    .select('id, announcement_id, user_id, parent_comment_id, body')
+    .select('id, announcement_id, user_id, parent_comment_id, body, deleted_at')
     .eq('id', commentId)
     .maybeSingle();
   if (error) throw error;
@@ -195,7 +195,7 @@ export async function createComment(announcementId, userId, body, parentCommentI
   const { data, error } = await supabase
     .from('announcement_comments')
     .insert({ announcement_id: announcementId, user_id: userId, body, parent_comment_id: parentCommentId })
-    .select('id, announcement_id, user_id, parent_comment_id, body, created_at')
+    .select('id, announcement_id, user_id, parent_comment_id, body, created_at, deleted_at')
     .single();
   if (error) throw error;
   return data;
@@ -221,9 +221,10 @@ export async function countCommentDescendants(commentId) {
 export async function deleteComment(announcementId, commentId) {
   const { data, error } = await supabase
     .from('announcement_comments')
-    .delete()
+    .update({ deleted_at: new Date().toISOString() })
     .eq('id', commentId)
     .eq('announcement_id', announcementId)
+    .is('deleted_at', null)
     .select('id')
     .maybeSingle();
   if (error) throw error;
