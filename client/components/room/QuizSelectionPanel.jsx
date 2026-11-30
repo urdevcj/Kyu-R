@@ -68,6 +68,7 @@ export default function QuizSelectionPanel({ selectedQuizId, onSelect, error, cl
   const [page, setPage] = useState(1);
   const [hasMorePages, setHasMorePages] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState("");
 
   const loadPublishedQuizzes = useCallback(async () => {
     setLoading(true);
@@ -108,6 +109,7 @@ export default function QuizSelectionPanel({ selectedQuizId, onSelect, error, cl
     if (!hasMorePages || loadingMore) return;
 
     setLoadingMore(true);
+    setLoadMoreError("");
     try {
       const nextPage = page + 1;
       const result = await getPublishedQuizzes({ page: nextPage, limit: PAGE_SIZE });
@@ -120,7 +122,7 @@ export default function QuizSelectionPanel({ selectedQuizId, onSelect, error, cl
       setVisibleCount((current) => current + INITIAL_VISIBLE_COUNT);
     } catch (requestError) {
       console.error("Could not load more community quizzes:", requestError);
-      setLoadError(requestError?.message || "Could not load more quizzes. Please try again.");
+      setLoadMoreError(requestError?.message || "Could not load more quizzes. Please try again.");
     } finally {
       setLoadingMore(false);
     }
@@ -184,6 +186,8 @@ export default function QuizSelectionPanel({ selectedQuizId, onSelect, error, cl
           </div>
         )}
       </div>
+
+      {!loading && !loadError && loadMoreError && <p className="text-sm text-[var(--md-sys-color-error)]" role="alert">{loadMoreError}</p>}
 
       {!loading && !loadError && hasMore && (
         <div className="flex justify-center">
