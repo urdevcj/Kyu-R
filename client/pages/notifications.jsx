@@ -43,8 +43,48 @@ export default function NotificationsPage() {
   const [unread, setUnread] = useState({ announcements: 0, replies: 0, total: 0 });
   const [loading, setLoading] = useState(true);
   const [pendingId, setPendingId] = useState(null);
-  const [markingAll, setMarkingAll] = useState(false);
+  const [markingAll, setMarkingAll] = useState(false);\n  const [pushEnabled, setPushEnabled] = useState(false);\n  const [pushBusy, setPushBusy] = useState(false);\n  const [pushSupported, setPushSupported] = useState(true);
   const { toast } = useUiStore();
+
+  useEffect(() => {
+    let active = true;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      setPushSupported(false);
+      return undefined;
+    }
+    getPushSubscription()
+      .then((subscription) => { if (active) setPushEnabled(Boolean(subscription)); })
+      .catch(() => { if (active) setPushSupported(false); });
+    return () => { active = false; };
+  }, []);
+
+  const handleEnablePush = async () => {
+    if (pushBusy) return;
+    setPushBusy(true);
+    try {
+      await enableReplyPushNotifications();
+      setPushEnabled(true);
+      toast.success('Background reply notifications are enabled on this device.');
+    } catch (error) {
+      toast.error(error?.message || 'Could not enable background notifications.');
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const handleDisablePush = async () => {
+    if (pushBusy) return;
+    setPushBusy(true);
+    try {
+      await disableReplyPushNotifications();
+      setPushEnabled(false);
+      toast.success('Background reply notifications are turned off on this device.');
+    } catch (error) {
+      toast.error(error?.message || 'Could not turn off background notifications.');
+    } finally {
+      setPushBusy(false);
+    }
+  };
 
   const refresh = useCallback(async (showLoader = true) => {
     if (showLoader) setLoading(true);
@@ -183,6 +223,33 @@ export default function NotificationsPage() {
         title="Notifications"
         description="Stay up to date with announcements and conversations."
       />
+      <section className="mt-5 flex flex-col gap-3 rounded-[1.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
+            <BellIcon />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Background reply notifications</h2>
+            <p className="mt-1 text-sm leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+              {pushEnabled
+                ? 'This device can receive reply alerts when Kyu-R is closed.'
+                : pushSupported
+                  ? 'Get reply alerts even when Kyu-R is not open. Permission is requested only when you enable this.'
+                  : 'Background push is not supported in this browser.'}
+            </p>
+          </div>
+        </div>
+        {pushSupported && (
+          <button
+            type="button"
+            onClick={pushEnabled ? handleDisablePush : handleEnablePush}
+            disabled={pushBusy}
+            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 disabled:opacity-50"
+          >
+            {pushBusy ? 'Please wait…' : pushEnabled ? 'Turn off' : 'Enable'}
+          </button>
+        )}
+      </section>
       <section className="mt-6 overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] shadow-sm">
         <div className="flex flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="min-w-0">
@@ -303,5 +370,9 @@ function MessageIcon({ large = false }) {
 }
 function CheckAllIcon() { return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true"><path d="m2.5 10 3.2 3.2 6.1-6.1M8.5 13.2l1.8 1.8 7.2-7.2" /></svg>; }
 function ChevronRightIcon() { return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="mt-3 h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-0.5" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>; }
+
+function BellIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
 
 function BackIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>; }
