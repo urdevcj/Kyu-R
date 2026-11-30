@@ -675,7 +675,7 @@ export default function AnnouncementsPage() {
                   <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]"><RelativeTime value={activeAnnouncement.publishedAt} /> · {activeAnnouncement.audience === 'all' ? 'Everyone' : activeAnnouncement.audience === 'teachers' ? 'Teachers' : 'Students'}</p>
                 </div>
               </div>
-              <div className="mt-3 max-h-36 overflow-y-auto pl-0.5">
+              <div className="mt-3 min-w-0 pl-0.5">
                 <h3 className="break-words text-base font-bold leading-snug">{activeAnnouncement.title}</h3>
                 <AnnouncementRichText html={activeAnnouncement.body} className="mt-1 break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]" />
               </div>
