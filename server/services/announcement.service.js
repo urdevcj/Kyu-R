@@ -146,7 +146,7 @@ export async function removeAnnouncementComment(announcementId, commentId, role,
   if (comment.user_id !== userId && role !== 'Developer') {
     throw new AppError('You cannot delete this comment.', 403);
   }
-  const deleted = await announcementRepository.deleteComment(announcementId, commentId);
+  const deleted = await announcementRepository.deleteComment(announcementId, commentId, userId);
   if (!deleted) throw new AppError('Comment not found.', 404);
   return { deletedCount: 1 };
 }
@@ -174,9 +174,9 @@ function normalizeComment(row, user, reaction = {}, fallbacks) {
     id: row.id,
     announcementId: row.announcement_id,
     parentCommentId: row.parent_comment_id ?? null,
-    heartCount: Number(reaction.heart_count ?? 0),
-    hasHearted: Boolean(reaction.has_hearted),
-    authorHasHearted: Boolean(reaction.author_has_hearted),
+    heartCount: row.deleted_at ? 0 : Number(reaction.heart_count ?? 0),
+    hasHearted: row.deleted_at ? false : Boolean(reaction.has_hearted),
+    authorHasHearted: row.deleted_at ? false : Boolean(reaction.author_has_hearted),
     userId: row.user_id,
     body: row.deleted_at ? null : row.body,
     isDeleted: Boolean(row.deleted_at),
