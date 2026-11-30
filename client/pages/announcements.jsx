@@ -261,6 +261,15 @@ export default function AnnouncementsPage() {
     const key = `${announcementId}:${commentId ?? ''}`;
     if (deepLinkHandledRef.current === key) return;
     deepLinkHandledRef.current = key;
+    if (!commentId) {
+      window.requestAnimationFrame(() => {
+        document.getElementById(`announcement-${announcementId}`)?.scrollIntoView({
+          behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          block: 'center',
+        });
+      });
+      return;
+    }
     toggleComments(announcementId, commentId);
   }, [router.isReady, router.query.announcementId, router.query.commentId, announcements.length]);
 
@@ -535,6 +544,7 @@ export default function AnnouncementsPage() {
 
             return (
               <article
+                id={`announcement-${announcement.id}`}
                 key={announcement.id}
                 style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
                 className="kyu-feed-enter group min-w-0 overflow-hidden rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-[var(--md-sys-elevation-level1)] transition-shadow duration-200 hover:shadow-[var(--md-sys-elevation-level2)]"
