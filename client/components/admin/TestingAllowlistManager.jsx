@@ -222,6 +222,8 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
                 >
                   <Avatar
                     src={user.avatarUrl}
+                    gravatarUrl={user.gravatarUrl}
+                    googlePhotoUrl={user.googlePhotoUrl}
                     name={user.displayName ?? "Unknown"}
                     size="sm"
                   />
