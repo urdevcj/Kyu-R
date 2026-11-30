@@ -85,9 +85,8 @@ export async function deleteUserAccount(targetUserId, actorUserId) {
     throw new AppError('Developer accounts are protected and cannot be deleted.', 409);
   }
 
-  let authUser;
   try {
-    authUser = await firebaseAuth.getUser(userId);
+    await firebaseAuth.getUser(userId);
   } catch (error) {
     if (error.code === 'auth/user-not-found') {
       throw new AppError('The connected Firebase Authentication account was not found. No account data was changed.', 404);
@@ -120,7 +119,11 @@ export async function deleteUserAccount(targetUserId, actorUserId) {
     }
   }
 
-  await disconnectUserSockets(userId, { reason: 'account_deleted' });
+  try {
+    await disconnectUserSockets(userId, { reason: 'account_deleted', message: 'Your account was deleted by an administrator. Please sign in again.' });
+  } catch (error) {
+    console.error('[admin-delete] Account was deleted but one or more sockets could not be disconnected.', { userId, message: error?.message });
+  }
   return { userId, deleted: true };
 }
 
