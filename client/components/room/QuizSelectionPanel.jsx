@@ -32,7 +32,7 @@ function QuizOption({ quiz, isSelected, onSelect }) {
   return (
     <button
       type="button"
-      onClick={() => onSelect(quiz.id)}
+      onClick={() => onToggle(quiz.id)}
       aria-pressed={isSelected}
       className={cn(
         "flex min-h-16 w-full items-start gap-3 rounded-[var(--md-sys-shape-corner-medium)] border p-4 text-left transition-colors",
@@ -59,7 +59,7 @@ function QuizOption({ quiz, isSelected, onSelect }) {
   );
 }
 
-export default function QuizSelectionPanel({ selectedQuizId, onSelect, error, className }) {
+export default function QuizSelectionPanel({ selectedQuizIds = [], onToggle, error, className }) {
   const [search, setSearch] = useState("");
   const [quizzes, setQuizzes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -99,6 +99,7 @@ export default function QuizSelectionPanel({ selectedQuizId, onSelect, error, cl
   }, [quizzes, search]);
 
   const visibleQuizzes = filteredQuizzes.slice(0, visibleCount);
+  const selectedCount = selectedQuizIds.length;
   const hasMore = visibleCount < filteredQuizzes.length || hasMorePages;
 
   const loadMoreQuizzes = useCallback(async () => {
@@ -134,9 +135,14 @@ export default function QuizSelectionPanel({ selectedQuizId, onSelect, error, cl
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-3", className)}>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="room-quiz-search" className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Search published quizzes</label>
-        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Browse quizzes published by the community.</p>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex flex-col gap-1">
+          <label htmlFor="room-quiz-search" className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Search published quizzes</label>
+          <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Choose one or more quizzes published by the community.</p>
+        </div>
+        <span className="inline-flex min-h-7 shrink-0 items-center rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 text-xs font-semibold text-[var(--md-sys-color-on-secondary-container)]" aria-live="polite">
+          {selectedCount} selected
+        </span>
       </div>
 
       <div className="relative flex items-center">
@@ -181,7 +187,7 @@ export default function QuizSelectionPanel({ selectedQuizId, onSelect, error, cl
         ) : (
           <div className="flex flex-col gap-2">
             {visibleQuizzes.map((quiz) => (
-              <QuizOption key={quiz.id} quiz={quiz} isSelected={quiz.id === selectedQuizId} onSelect={onSelect} />
+              <QuizOption key={quiz.id} quiz={quiz} isSelected={selectedQuizIds.includes(quiz.id)} onToggle={onToggle} />
             ))}
           </div>
         )}
