@@ -72,8 +72,10 @@ export default function LibraryPage() {
 
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 max-w-2xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1 text-xs font-semibold text-[var(--md-sys-color-on-primary-container)]">
-              {SPARKLE_ICON}
+            <div className="mb-3 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-[var(--md-sys-color-on-surface-variant)]">
+              <span aria-hidden="true" className="kyu-shape-accent kyu-shape-accent--soft h-7 w-7">
+                {SPARKLE_ICON}
+              </span>
               <span>THE COMMUNITY LIBRARY</span>
             </div>
             <h1 className="md3-headline-large text-[var(--md-sys-color-on-surface)]">
