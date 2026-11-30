@@ -34,6 +34,7 @@ These SQL files are source-controlled only. Merging or deploying the application
 28. `20261129_cleanup_deleted_user_associations.sql` — removes reactions, collaborator access, allowlist entries, and performance records when anonymizing an account; prevents deleted accounts from receiving quiz ownership or new performance records.
 29. `20261129_persist_player_question_order.sql` — stores each participant's actual question order for Normal Mode review and restricts those records to server-side access.
 30. `20261130_remove_single_active_device_sessions.sql` — removes the optional single-device enforcement tables and RPCs. Apply this cleanup migration if `20261129_single_active_device_sessions.sql` was previously applied; it does not affect Firebase authentication or game sessions.
+31. `20261130_add_global_leaderboard.sql` — installs a server-only aggregate query for lifetime rankings from completed game results; only public profiles are listed.
 31. `20261130_remove_saved_quizzes.sql` — drops the saved-quiz collection and removes the saved-quiz cleanup dependency from account anonymization. This permanently deletes existing saved-quiz bookmarks.
 
 ## Superseded migration
