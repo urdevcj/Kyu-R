@@ -23,11 +23,23 @@ html.kyu-global-protection [role="textbox"] {
   user-select: text;
   -webkit-touch-callout: default;
 }
-  .kyu-protected-content--no-select {
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
-  }
+.kyu-protected-content--no-select,
+.kyu-protected-content--no-select * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none;
+}
+
+/* Keep form controls and editable regions usable inside protected content. */
+.kyu-protected-content--no-select input,
+.kyu-protected-content--no-select textarea,
+.kyu-protected-content--no-select select,
+.kyu-protected-content--no-select [contenteditable="true"],
+.kyu-protected-content--no-select [role="textbox"] {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default;
+}
 
   .kyu-protected-content img,
   img.kyu-protected-content {
