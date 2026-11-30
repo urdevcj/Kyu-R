@@ -418,7 +418,7 @@ export default function DateTimePicker({
                 variant="primary"
                 size="md"
                 className="w-full sm:w-fit"
-                disabled={!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(draftTime) || Boolean((minTime && draftTime < minTime) || (maxTime && draftTime > maxTime))}
+                disabled={!/^([01]\d|2[0-3]):[0-5]\d$/.test(draftTime) || Boolean((minTime && draftTime < minTime) || (maxTime && draftTime > maxTime))}
                 onClick={() => { updateTime(draftTime); setTimeOpen(false); }}
               >Apply time</Button>
             </div>
