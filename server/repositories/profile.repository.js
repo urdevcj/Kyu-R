@@ -84,7 +84,12 @@ export async function findSavedQuizzes(userId, limit = 20, offset = 0) {
       languages: tagsByQuiz.get(quiz.id) ?? [],
       questionCount: quiz.questions?.[0]?.count ?? 0,
       playCount: quiz.game_sessions?.[0]?.count ?? 0,
-      owner: quiz.owner ? { displayName: quiz.owner.display_name, avatarUrl: quiz.owner.avatar_url } : null,
+      owner: quiz.owner ? {
+        id: quiz.owner.id,
+        email: quiz.owner.email,
+        display_name: quiz.owner.display_name,
+        avatar_url: quiz.owner.avatar_url,
+      } : null,
       createdAt: quiz.created_at,
       savedAt: row.saved_at,
       isSaved: true,
