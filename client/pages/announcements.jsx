@@ -608,15 +608,6 @@ export default function AnnouncementsPage() {
                 </div>
               </form>
 
-              {commentPages[activeAnnouncement.id]?.hasMore && (
-                <div className="flex justify-center py-3">
-                  <button type="button" onClick={() => loadMoreComments(activeAnnouncement.id)} disabled={Boolean(commentLoading[activeAnnouncement.id])} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] disabled:opacity-50">
-                    {commentLoading[activeAnnouncement.id] ? <LoadingIcon /> : null}
-                    {commentLoading[activeAnnouncement.id] ? 'Loading…' : 'Load more comments'}
-                  </button>
-                </div>
-              )}
-
               <div className="mt-2 space-y-4">
                 {commentLoading[activeAnnouncement.id] && activeComments.length === 0 ? (
                   <div className="space-y-3 py-2"><div className="h-16 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container)]" /><div className="h-16 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container)]" /></div>
