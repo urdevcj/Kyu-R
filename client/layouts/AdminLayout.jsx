@@ -64,7 +64,7 @@ export default function AdminLayout({ children }) {
   }, [router, initialized, loading, user, role]);
   const context = ADMIN_CONTEXT.find(([href]) => href === ROUTES.ADMIN ? router.pathname === href : router.pathname === href || router.pathname.startsWith(href + "/")) ?? ["", "Admin workspace", "Manage Kyu-R platform operations"];
   const displayName = profile?.displayName || "Administrator";
-  const initials = displayName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "A";
+  if (!router.isReady || !initialized || loading || !user || !canAccessAdminRoute(role, router.pathname)) return null;
 
   return (
     <div className="admin-workspace min-h-screen min-w-0 bg-[var(--md-sys-color-background)] text-[var(--md-sys-color-on-background)]">
