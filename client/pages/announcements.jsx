@@ -245,7 +245,7 @@ export default function AnnouncementsPage() {
     if (deletePending || (comment.userId !== currentUser?.uid && highestRole !== 'Developer')) return;
     setDeletePending(comment.id);
     try {
-      await deleteAnnouncementComment(announcementId, comment.id);
+      const deletion = await deleteAnnouncementComment(announcementId, comment.id);
       const removedIds = new Set([comment.id]);
       if (!comment.parentCommentId) {
         (commentsByAnnouncement[announcementId] ?? []).forEach((item) => {
@@ -258,7 +258,7 @@ export default function AnnouncementsPage() {
       }));
       setAnnouncements((current) => current.map((item) => item.id === announcementId ? {
         ...item,
-        commentCount: Math.max(0, Number(item.commentCount ?? 0) - removedIds.size),
+        commentCount: Math.max(0, Number(item.commentCount ?? 0) - Number(deletion?.deletedCount ?? removedIds.size)),
       } : item));
       toast.success('Comment deleted.');
     } catch (requestError) {
