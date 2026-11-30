@@ -65,6 +65,55 @@ async function createGravatarUrl(email) {
   return `https://gravatar.com/avatar/${hash}?d=404`;
 }
 
+const GRAVATAR_REFRESH_INTERVAL_MS = 60 * 1000;
+let gravatarRefreshVersion = Math.floor(Date.now() / GRAVATAR_REFRESH_INTERVAL_MS);
+const gravatarRefreshSubscribers = new Set();
+let gravatarRefreshTimer = null;
+
+function publishGravatarRefresh() {
+  const nextVersion = Math.floor(Date.now() / GRAVATAR_REFRESH_INTERVAL_MS);
+  if (nextVersion === gravatarRefreshVersion) return;
+
+  gravatarRefreshVersion = nextVersion;
+  gravatarRefreshSubscribers.forEach((subscriber) => subscriber(nextVersion));
+}
+
+function useGravatarRefreshVersion() {
+  const [version, setVersion] = useState(gravatarRefreshVersion);
+
+  useEffect(() => {
+    gravatarRefreshSubscribers.add(setVersion);
+
+    if (!gravatarRefreshTimer) {
+      gravatarRefreshTimer = setInterval(publishGravatarRefresh, GRAVATAR_REFRESH_INTERVAL_MS);
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") publishGravatarRefresh();
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      gravatarRefreshSubscribers.delete(setVersion);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+
+      if (gravatarRefreshSubscribers.size === 0 && gravatarRefreshTimer) {
+        clearInterval(gravatarRefreshTimer);
+        gravatarRefreshTimer = null;
+      }
+    };
+  }, []);
+
+  return version;
+}
+
+function appendGravatarRefreshToken(url, version) {
+  if (!url) return null;
+  const separator = url.includes("?") ? "&" : "?";
+  return `${url}${separator}refresh=${version}`;
+}
+
 const Avatar = ({
   email,
   googlePhotoUrl,
@@ -84,6 +133,7 @@ const Avatar = ({
   const fallbackEmail = email || (belongsToCurrentUser ? currentUser?.email : null);
   const fallbackGooglePhoto = googlePhotoUrl || (belongsToCurrentUser ? currentGooglePhotoUrl : null);
   const normalizedEmail = String(fallbackEmail ?? "").trim().toLowerCase();
+  const gravatarRefreshVersion = useGravatarRefreshVersion();
   const [gravatar, setGravatar] = useState({ email: "", url: null });
   const sourceKey = [providedGravatarUrl || "", normalizedEmail, fallbackGooglePhoto || ""].join("|");
   const [failureState, setFailureState] = useState({ key: "", sources: [] });
@@ -116,10 +166,21 @@ const Avatar = ({
   // Avatar rendering deliberately ignores database avatar_url. The database
   // value remains intact; visual fallback is Gravatar, linked Google, initials.
   const imageSources = useMemo(
-    () => [...new Set([gravatarUrl, fallbackGooglePhoto].filter(Boolean))],
-    [gravatarUrl, fallbackGooglePhoto]
+    () => [
+      gravatarUrl
+        ? {
+            key: gravatarUrl,
+            src: appendGravatarRefreshToken(gravatarUrl, gravatarRefreshVersion),
+          }
+        : null,
+      fallbackGooglePhoto
+        ? { key: fallbackGooglePhoto, src: fallbackGooglePhoto }
+        : null,
+    ].filter(Boolean),
+    [gravatarUrl, fallbackGooglePhoto, gravatarRefreshVersion]
   );
-  const imageSrc = imageSources.find((candidate) => !failedSources.includes(candidate));
+  const imageSource = imageSources.find((candidate) => !failedSources.includes(candidate.key));
+  const imageSrc = imageSource?.src;
   const initials = getInitials(name);
   const fallbackColor = getFallbackColor(name);
 
@@ -142,9 +203,9 @@ const Avatar = ({
           referrerPolicy="no-referrer"
           onError={() => setFailureState((previous) => {
             const sources = previous.key === sourceKey ? previous.sources : [];
-            return sources.includes(imageSrc)
+            return sources.includes(imageSource.key)
               ? previous
-              : { key: sourceKey, sources: [...sources, imageSrc] };
+              : { key: sourceKey, sources: [...sources, imageSource.key] };
           })}
           className={cn("h-full w-full object-cover", imgClassName)}
         />

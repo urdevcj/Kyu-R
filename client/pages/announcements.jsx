@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import PageHeader from '../components/layout/PageHeader';
 import Badge from '../components/ui/Badge';
+import Avatar from '../components/ui/Avatar';
 import { AnnouncementRichText } from '../components/announcements/AnnouncementRichText';
 import {
   addAnnouncementComment,
@@ -468,7 +469,14 @@ export default function AnnouncementsPage() {
                         return (
                           <div key={comment.id} className="space-y-2">
                             <div className="flex items-start gap-2.5">
-                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-sm font-semibold text-[var(--md-sys-color-on-secondary-container)]">{author.slice(0, 1).toUpperCase()}</div>
+                              <Avatar
+                                name={author}
+                                userId={comment.userId}
+                                gravatarUrl={comment.author?.gravatarUrl}
+                                googlePhotoUrl={comment.author?.googlePhotoUrl}
+                                size="sm"
+                                className="mt-0.5"
+                              />
                               <div className="min-w-0 flex-1">
                                 <div className="rounded-[var(--md-sys-shape-corner-large)] rounded-tl-md bg-[var(--md-sys-color-surface-container-high)] px-3.5 py-2.5">
                                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -500,7 +508,13 @@ export default function AnnouncementsPage() {
                                   const replyAuthor = reply.author?.displayName || reply.author?.username || 'Kyu-R user';
                                   return (
                                     <div key={reply.id} className="flex items-start gap-2">
-                                      <div className="flex aspect-square w-7 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-xs font-semibold text-[var(--md-sys-color-on-secondary-container)]">{replyAuthor.slice(0, 1).toUpperCase()}</div>
+                                      <Avatar
+                                        name={replyAuthor}
+                                        userId={reply.userId}
+                                        gravatarUrl={reply.author?.gravatarUrl}
+                                        googlePhotoUrl={reply.author?.googlePhotoUrl}
+                                        size="xs"
+                                      />
                                       <div className="min-w-0 flex-1 rounded-xl rounded-tl-sm bg-[var(--md-sys-color-surface-container-low)] px-3 py-2">
                                         <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                                           <span className="text-[0.6875rem] font-extrabold text-[var(--md-sys-color-on-surface)]">{replyAuthor}</span>
