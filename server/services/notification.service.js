@@ -61,9 +61,9 @@ export async function getNotifications(userId, role) {
   return {
     notifications,
     unread: {
-      announcements: notifications.filter((item) => item.type === 'announcement' && !item.readAt).length,
-      replies: notifications.filter((item) => item.type === 'reply' && !item.readAt).length,
-      total: notifications.filter((item) => !item.readAt).length,
+      announcements: unreadRows.filter((item) => item.type === 'announcement').length,
+      replies: unreadRows.filter((item) => item.type === 'reply').length,
+      total: unreadRows.length,
     },
   };
 }
