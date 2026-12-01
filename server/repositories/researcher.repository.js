@@ -11,7 +11,7 @@ export async function listProfiles({ publishedOnly = false } = {}) {
   return data ?? [];
 }
 export async function findBySlug(slug) {
-  const { data, error } = await supabase.from('researcher_profiles').select(`${PUBLIC_FIELDS}, users!inner(id, username, display_name, avatar_url)`).eq('slug', slug).eq('published', true).maybeSingle();
+  const { data, error } = await supabase.from('researcher_profiles').select(`${PUBLIC_FIELDS}, users!inner(id, username, display_name, avatar_url, profile_visibility)`).eq('slug', slug).eq('published', true).maybeSingle();
   if (error) throw error;
   return data ?? null;
 }
