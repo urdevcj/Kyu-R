@@ -171,7 +171,7 @@ export default function AdminResearchersPage() {
 
         <section className="space-y-4 border-t border-[var(--md-sys-color-outline-variant)] pt-5">
           <div><h3 className="text-base font-semibold">02 · Academic background</h3><p className={hintClass}>Keep this general. Never enter student numbers, exact section, class schedule, or private school documents.</p></div>
-          <Field label="Academic strand" hint="Optional. For example, STEM, HUMSS, ABM, or TVL."><Input value={form.academicStrand} onChange={(event) => setField("academicStrand", event.target.value)} placeholder="e.g. STEM" maxLength={80} fullWidth /></Field>
+          <Field label="Track, strand, or pathway" hint="Optional. Enter the wording used by your school. This supports the existing SHS tracks and strands as well as the Strengthened SHS tracks and elective pathways."><Input value={form.academicStrand} onChange={(event) => setField("academicStrand", event.target.value)} placeholder="e.g. Academic · STEM, TVL · ICT, TechPro · Automotive" maxLength={80} fullWidth /></Field>
           <ListEditor label="Research interests" hint="Topics you would like to understand or investigate further." items={form.interests} onChange={(value) => setField("interests", value)} placeholder="e.g. sustainable communities" />
           <ListEditor label="Relevant skills" hint="Only list skills you have practiced. These are not professional qualifications." items={form.expertise} onChange={(value) => setField("expertise", value)} placeholder="e.g. Survey design" />
         </section>
