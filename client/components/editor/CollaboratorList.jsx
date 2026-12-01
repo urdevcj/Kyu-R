@@ -30,7 +30,6 @@ function CollaboratorRow({ collaborator, isOwner, onRemove, removing }) {
     <div className="flex items-center gap-3">
       <Avatar
         src={collaborator.avatarUrl}
-        gravatarUrl={collaborator.gravatarUrl}
         googlePhotoUrl={collaborator.googlePhotoUrl}
         name={collaborator.displayName ?? "Unknown"}
         size="sm"
