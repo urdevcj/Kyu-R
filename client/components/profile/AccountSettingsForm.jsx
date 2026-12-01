@@ -119,7 +119,7 @@ export default function AccountSettingsForm({ user = {}, className }) {
             Profile photo
           </span>
           <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-            Avatar upload coming soon.
+            Your profile photo is provided by your Google Account.
           </span>
         </div>
       </div>
