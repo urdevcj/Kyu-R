@@ -1107,7 +1107,7 @@ function AboutUsContent() {
   ];
 
   return (
-    <article className="w-full">
+    <article className="mx-auto w-full max-w-6xl">
       <section aria-labelledby="about-hero" className="relative isolate overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-8 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-[var(--md-sys-color-primary)] opacity-[0.08] blur-3xl" />
         <div className="max-w-3xl">
@@ -1431,8 +1431,8 @@ export default function AboutInformationPage({ slug }) {
         <meta name="description" content={page.description} />
       </Head>
 
-      <main className="min-h-screen w-full bg-[var(--md-sys-color-surface)] px-3 py-4 text-[var(--md-sys-color-on-surface)] sm:px-5 sm:py-5">
-        <div className="w-full">
+      <main className="min-h-screen w-full bg-[var(--md-sys-color-surface)] px-4 py-6 text-[var(--md-sys-color-on-surface)] sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        <div className="mx-auto w-full max-w-6xl">
           <Link
             href={ROUTES.ABOUT_US}
             className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors duration-200 hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
