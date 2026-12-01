@@ -3874,3 +3874,14 @@
 .kyu-heart-drain-drop { position: absolute; left: 50%; top: calc(50% + 2.35rem); width: .42rem; height: .72rem; border-radius: 70% 30% 65% 35%; background: #ed4956; opacity: 0; transform: translateX(-50%) scale(.5); }
 .kyu-heart-burst--unlike .kyu-heart-drain-drop { animation: kyu-heart-drip 520ms 380ms cubic-bezier(.2,.7,.25,1) both; }
 @keyframes kyu-heart-drip { 0% { opacity: 0; transform: translate(-50%,-.35rem) scale(.45); } 24% { opacity: .9; transform: translate(-50%,0) scale(1); } 100% { opacity: 0; transform: translate(-50%,1.15rem) scale(.68); } }
+
+.kyu-topbar-context { animation: kyu-topbar-context-in 360ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes kyu-topbar-context-in {
+  from { opacity: 0; transform: translate3d(0,5px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-topbar-context { animation: none !important; }
+}
+:root[data-reduced-motion="true"] .kyu-topbar-context { animation: none !important; }
+
