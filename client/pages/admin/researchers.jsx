@@ -120,21 +120,21 @@ export default function AdminResearchersPage() {
       <form onSubmit={submit} className="space-y-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6">
         <div>
           <h2 className="text-lg font-semibold">{editingId ? "Edit researcher profile" : "Add a researcher"}</h2>
-          <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Only directory-specific information is editable here. Name, username, profile photo, and bio are read-only account details.</p>
+          <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Only accounts with the Researcher role can be linked. Name, username, profile photo, and account bio are read-only and remain managed in Profile Settings.</p>
         </div>
 
         {!editingId && (
           <div className="space-y-2">
             <label htmlFor="researcher-account-search" className="block text-sm font-medium">Find existing Kyu-R account <span className="text-[var(--md-sys-color-error)]">*</span></label>
-            <Input id="researcher-account-search" value={accountQuery} onChange={(event) => setAccountQuery(event.target.value)} placeholder="Search by username or display name" fullWidth />
+            <Input id="researcher-account-search" value={accountQuery} onChange={(event) => setAccountQuery(event.target.value)} placeholder="Search by username or display name (Researcher role only)" fullWidth />
             {searchingAccounts && <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Searching accounts…</p>}
             {accountResults.length > 0 && (
               <div className="max-h-56 overflow-y-auto rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
-                {accountResults.filter((account) => !usedUserIds.has(account.id)).map((account) => (
+                {accountResults.filter((account) => account.roles?.includes("Researcher") && !usedUserIds.has(account.id)).map((account) => (
                   <button key={account.id} type="button" onClick={() => { setField("userId", account.id); setField("account", account); setAccountQuery(account.displayName || account.username); setAccountResults([]); }} className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--md-sys-color-primary)]">
                     {account.avatarUrl ? <img src={account.avatarUrl} alt="" className="size-9 rounded-full object-cover"/> : <span className="size-9 rounded-full bg-[var(--md-sys-color-secondary-container)]"/>}
                     <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{account.displayName || account.username}</span><span className="block truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">@{account.username}</span></span>
-                    <span className="text-xs text-[var(--md-sys-color-primary)]">Select</span>
+                    <span className="text-xs text-[var(--md-sys-color-primary)]">Researcher · Select</span>
                   </button>
                 ))}
               </div>
