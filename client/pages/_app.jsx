@@ -45,6 +45,58 @@ export default function App({ Component, pageProps }) {
   const addToast = useUiStore((state) => state.addToast);
 
   useEffect(() => {
+    const root = document.documentElement;
+    const storageKey = "kyu-r:appearance:v1";
+    const systemDark = window.matchMedia?.("(prefers-color-scheme: dark)");
+    const palettes = {
+      default: { light: "#9d1b81", dark: "#f2b8e5" },
+      violet: { light: "#6750a4", dark: "#cfbdff" },
+      blue: { light: "#3565b8", dark: "#adc7ff" },
+      teal: { light: "#006a60", dark: "#80d5c9" },
+      green: { light: "#496b2d", dark: "#aed18f" },
+      orange: { light: "#925000", dark: "#ffb979" },
+    };
+
+    const applySavedAppearance = () => {
+      let preferences = {};
+      try {
+        preferences = JSON.parse(window.localStorage.getItem(storageKey) || "{}") || {};
+      } catch {}
+
+      const colorTheme = Object.prototype.hasOwnProperty.call(palettes, preferences.colorTheme)
+        ? preferences.colorTheme
+        : "default";
+      const dark = preferences.theme === "dark"
+        || (preferences.theme !== "light" && Boolean(systemDark?.matches));
+
+      root.classList.toggle("dark", dark);
+      root.dataset.colorTheme = colorTheme;
+      root.dataset.reducedMotion = preferences.reducedMotion ? "true" : "false";
+
+      const color = palettes[colorTheme][dark ? "dark" : "light"];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="${color}"/><path d="M20 7.5v13M12.4 12.4a11 11 0 1 0 15.2 0" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      const href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+      let icon = document.querySelector('link[rel="icon"]');
+      if (!icon) {
+        icon = document.createElement("link");
+        icon.rel = "icon";
+        document.head.appendChild(icon);
+      }
+      icon.type = "image/svg+xml";
+      icon.href = href;
+    };
+
+    applySavedAppearance();
+    const observer = new MutationObserver(applySavedAppearance);
+    observer.observe(root, { attributes: true, attributeFilter: ["class", "data-color-theme"] });
+    systemDark?.addEventListener?.("change", applySavedAppearance);
+    return () => {
+      observer.disconnect();
+      systemDark?.removeEventListener?.("change", applySavedAppearance);
+    };
+  }, []);
+
+  useEffect(() => {
     const syncActiveRequests = () => setActiveApiRequests(getActiveApiRequestCount());
     const unsubscribe = subscribeToApiRequests(syncActiveRequests);
     syncActiveRequests();
