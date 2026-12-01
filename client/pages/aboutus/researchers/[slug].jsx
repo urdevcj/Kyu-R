@@ -116,7 +116,7 @@ export default function ResearcherProfilePage() {
             </ProfileSection>
           )}
 
-          {expertise.length > 0 && (
+          {skills.length > 0 && (
             <ProfileSection title="Relevant skills">
               <div className="flex flex-wrap gap-2">
                 {skills.map((item) => <span key={item} className="rounded-full border border-[var(--md-sys-color-outline-variant)] px-3 py-1.5 text-sm">{item}</span>)}
