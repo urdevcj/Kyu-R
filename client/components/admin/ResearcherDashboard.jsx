@@ -81,7 +81,7 @@ export default function ResearcherDashboard({ data, loading = false, error = fal
     const root = rootRef.current;
     if (!root || loading || !data) return undefined;
     const elements = [...root.querySelectorAll("[data-kyu-research-reveal]")];
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || document.documentElement.dataset.reducedMotion === "true";
     if (reduced || !("IntersectionObserver" in window)) {
       elements.forEach((element) => element.classList.add("kyu-research-revealed"));
       return undefined;
