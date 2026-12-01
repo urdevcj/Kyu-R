@@ -1,10 +1,12 @@
 import { useEffect, useCallback, useRef } from "react";
+import { useRouter } from "next/router";
 import { useSocket } from "./useSocket";
 import { useRoomStore, useUiStore, useAuthStore } from "../store";
 import { SocketEvents } from "../services/socketEvents";
 import { connectSocket } from "../services/socket.service";
 
 export function useRoom(roomId) {
+  const router = useRouter();
   const { subscribe, send } = useSocket();
   const {
     setRoom,
@@ -80,13 +82,16 @@ export function useRoom(roomId) {
 
       subscribe(SocketEvents.ROOM_ERROR, ({ message }) => {
         toast.error(message);
+        if (!useRoomStore.getState().roomCode) {
+          router.replace("/dashboard");
+        }
       }),
     ];
 
     return () => {
       cleanups.forEach((cleanup) => cleanup());
     };
-  }, [roomId, subscribe, send, setRoom, setPlayers, setIsHost, updateRoomSettings, setHost, user?.uid, addPlayer, removePlayer, markPlayerDisconnected, markPlayerReconnected, toast]);
+  }, [roomId, subscribe, send, setRoom, setPlayers, setIsHost, updateRoomSettings, setHost, user?.uid, addPlayer, removePlayer, markPlayerDisconnected, markPlayerReconnected, toast, router]);
 
   const joinRoom = useCallback(async () => {
     if (!roomId) return false;
