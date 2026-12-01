@@ -37,7 +37,8 @@ function validate(input, creating = false) {
 
   if (creating && !input.slug) throw new AppError('Profile URL is required.', 422);
   if (input.slug !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) throw new AppError('Use a lowercase URL slug with hyphens only.', 422);
-  if (input.academicStrand !== undefined && input.academicStrand !== null && (typeof input.academicStrand !== 'string' || input.academicStrand.length > 80)) throw new AppError('Academic strand must be 80 characters or fewer.', 422);\n  if (input.role !== undefined && (!input.role.trim() || input.role.length > 120)) throw new AppError('Role is required and must be 120 characters or fewer.', 422);
+  if (input.academicStrand !== undefined && input.academicStrand !== null && (typeof input.academicStrand !== 'string' || input.academicStrand.length > 80)) throw new AppError('Academic strand must be 80 characters or fewer.', 422);
+  if (input.role !== undefined && (!input.role.trim() || input.role.length > 120)) throw new AppError('Role is required and must be 120 characters or fewer.', 422);
   if (input.summary !== undefined && (!input.summary.trim() || input.summary.length > 500)) throw new AppError('Short introduction is required and must be 500 characters or fewer.', 422);
   for (const key of ARRAY_FIELDS) {
     const camel = key === 'custom_sections' ? 'customSections' : key;
