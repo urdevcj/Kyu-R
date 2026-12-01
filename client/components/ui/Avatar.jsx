@@ -68,8 +68,10 @@ const Avatar = ({
   const currentGooglePhotoUrl = useAuthStore((state) => state.googlePhotoUrl);
   const belongsToCurrentUser = isCurrentUser || Boolean(userId && currentUser?.uid === userId);
   const fallbackGooglePhoto = googlePhotoUrl || (belongsToCurrentUser ? currentGooglePhotoUrl : null);
-  const [imageFailed, setImageFailed] = useState(false);
-  const imageSrc = !isDeletedAccount && !imageFailed ? fallbackGooglePhoto : null;
+  const [failedPhotoUrl, setFailedPhotoUrl] = useState(null);
+  const imageSrc = !isDeletedAccount && fallbackGooglePhoto && fallbackGooglePhoto !== failedPhotoUrl
+    ? fallbackGooglePhoto
+    : null;
   const initials = getInitials(name);
   const fallbackColor = getFallbackColor(name);
 
@@ -96,7 +98,7 @@ const Avatar = ({
           src={imageSrc}
           alt={name || "User avatar"}
           referrerPolicy="no-referrer"
-          onError={() => setImageFailed(true)}
+          onError={() => setFailedPhotoUrl(fallbackGooglePhoto)}
           className={cn("h-full w-full object-cover", imgClassName)}
         />
       ) : (
