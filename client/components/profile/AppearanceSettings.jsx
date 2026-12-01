@@ -3,13 +3,22 @@ import Selection from "@/components/ui/Selection";
 import Switch from "@/components/ui/Switch";
 
 const STORAGE_KEY = "kyu-r:appearance:v1";
-const DEFAULT_PREFERENCES = { theme: "system", reducedMotion: false };
+const DEFAULT_PREFERENCES = { theme: "system", colorTheme: "default", reducedMotion: false };
+const COLOR_THEMES = [
+  { value: "default", label: "Rose", color: "#9d1b81" },
+  { value: "violet", label: "Violet", color: "#6750a4" },
+  { value: "blue", label: "Ocean", color: "#3565b8" },
+  { value: "teal", label: "Teal", color: "#006a60" },
+  { value: "green", label: "Forest", color: "#496b2d" },
+  { value: "orange", label: "Amber", color: "#925000" },
+];
 
 function readPreferences() {
   try {
     const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "null");
     return {
       theme: ["system", "light", "dark"].includes(stored?.theme) ? stored.theme : "system",
+      colorTheme: COLOR_THEMES.some((item) => item.value === stored?.colorTheme) ? stored.colorTheme : "default",
       reducedMotion: Boolean(stored?.reducedMotion),
     };
   } catch {
@@ -22,6 +31,7 @@ function applyPreferences(preferences) {
   const systemDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
   const dark = preferences.theme === "dark" || (preferences.theme === "system" && systemDark);
   root.classList.toggle("dark", Boolean(dark));
+  root.dataset.colorTheme = COLOR_THEMES.some((item) => item.value === preferences.colorTheme) ? preferences.colorTheme : "default";
   root.dataset.reducedMotion = preferences.reducedMotion ? "true" : "false";
 }
 
@@ -91,6 +101,31 @@ export default function AppearanceSettings() {
               { value: "dark", label: "Dark" },
             ]}
           />
+        </div>
+
+        <div className="space-y-3 p-4 sm:p-5">
+          <div>
+            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Accent color</p>
+            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Choose the color used for buttons, highlights, and selected controls.</p>
+          </div>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {COLOR_THEMES.map((item) => {
+              const selected = preferences.colorTheme === item.value;
+              return (
+                <button
+                  key={item.value}
+                  type="button"
+                  disabled={!ready}
+                  aria-pressed={selected}
+                  onClick={() => updatePreferences({ colorTheme: item.value })}
+                  className={`flex min-h-16 flex-col items-center justify-center gap-2 rounded-xl border px-2 py-2 text-xs font-medium transition-[background-color,border-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-60 ${selected ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] ring-1 ring-[var(--md-sys-color-primary)]" : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]"}`}
+                >
+                  <span className="size-5 rounded-full border border-black/10 shadow-sm" style={{ backgroundColor: item.color }} aria-hidden="true" />
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="p-4 sm:p-5">
