@@ -99,7 +99,6 @@ export default function ProfileHeader({ user, role, highestRole, className, load
               <Avatar
                 src={avatarUrl}
                 email={user?.email}
-                gravatarUrl={user?.gravatarUrl}
                 googlePhotoUrl={user?.googlePhotoUrl}
                 userId={user?.id}
                 name={displayName ?? "Unknown"}
