@@ -887,3 +887,21 @@
 :root[data-reduced-motion="true"] .kyu-announcement-state {
   animation: none !important;
 }
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .kyu-announcement-panel[data-state="closing"] {
+    animation: kyu-announcement-panel-out 220ms cubic-bezier(.4, 0, 1, 1) both;
+  }
+}
+@keyframes kyu-announcement-panel-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 12px, 0) scale(.985); }
+}
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+  .kyu-announcement-panel[data-state="closing"] { animation-name: kyu-announcement-sheet-out; }
+}
+@keyframes kyu-announcement-sheet-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 2rem, 0) scale(.985); }
+}
