@@ -3515,3 +3515,131 @@
 @media (max-width: 600px) {
   .kyu-profile-section { scroll-margin-top: 4.8rem; }
 }
+
+
+/* Discussion: Threadline conversation stream */
+.kyu-discussion-scroll {
+  scrollbar-gutter: stable;
+  background: var(--md-sys-color-surface);
+  scroll-behavior: smooth;
+}
+.kyu-discussion-page {
+  min-height: calc(100dvh - .5rem);
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.kyu-discussion-panel {
+  min-height: calc(100dvh - .5rem);
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.kyu-discussion-header {
+  min-height: 4.25rem;
+  background: var(--md-sys-color-surface);
+}
+.kyu-discussion-context {
+  background: color-mix(in srgb, var(--md-sys-color-surface-container-low) 48%, var(--md-sys-color-surface));
+}
+.kyu-discussion-body {
+  width: 100%;
+  min-width: 0;
+  flex: 1 0 auto;
+  animation: kyu-threadline-content-in 420ms 110ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.kyu-discussion-composer {
+  padding: .15rem 0 1.15rem;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+.kyu-discussion-composer .kyu-comment-composer-field {
+  min-height: 3.15rem;
+  border-radius: 1rem;
+  background: var(--md-sys-color-surface-container-low);
+}
+.kyu-discussion-composer .kyu-comment-composer-field:focus {
+  background: var(--md-sys-color-surface);
+}
+.kyu-comment-list {
+  display: flex;
+  flex-direction: column;
+}
+.kyu-discussion-comment {
+  position: relative;
+  padding: 1.1rem 0 1rem;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 0;
+}
+.kyu-discussion-comment:last-of-type {
+  border-bottom-color: transparent;
+}
+.kyu-discussion-message {
+  padding: .15rem 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.kyu-discussion-message p {
+  overflow-wrap: anywhere;
+}
+.kyu-discussion-comment > div:last-child,
+.kyu-discussion-reply > div:last-child {
+  min-width: 0;
+}
+.kyu-discussion-comment > div:last-child > div:nth-child(2),
+.kyu-discussion-reply > div:last-child > div:nth-child(2) {
+  padding-left: 0;
+}
+.kyu-discussion-thread {
+  margin-top: .65rem;
+  margin-left: 1.1rem;
+  padding-left: .9rem;
+  border-left: 1px solid color-mix(in srgb, var(--md-sys-color-primary) 32%, var(--md-sys-color-outline-variant));
+}
+.kyu-discussion-reply {
+  padding: .7rem 0 .65rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 62%, transparent);
+  border-radius: 0;
+}
+.kyu-discussion-reply:last-child {
+  border-bottom: 0;
+}
+.kyu-discussion-reply .kyu-discussion-message {
+  padding: 0 !important;
+}
+.kyu-discussion-reply .kyu-reply-composer {
+  margin-top: .7rem;
+}
+.kyu-discussion-comment [aria-pressed],
+.kyu-discussion-reply [aria-pressed] {
+  transition: color 180ms ease, background-color 180ms ease, transform 180ms cubic-bezier(.22, 1, .36, 1);
+}
+.kyu-discussion-comment [aria-pressed]:active,
+.kyu-discussion-reply [aria-pressed]:active {
+  transform: scale(.94);
+}
+.kyu-discussion-top-button {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+@keyframes kyu-threadline-content-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (max-width: 640px) {
+  .kyu-discussion-scroll { padding-left: 0; padding-right: 0; }
+  .kyu-discussion-header { padding-left: .8rem; padding-right: .8rem; }
+  .kyu-discussion-context { padding-left: .85rem; padding-right: .85rem; }
+  .kyu-discussion-body { padding-left: .85rem; padding-right: .85rem; }
+  .kyu-discussion-thread { margin-left: .55rem; padding-left: .65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-discussion-scroll { scroll-behavior: auto; }
+  .kyu-discussion-body { animation: none !important; }
+}
+:root[data-reduced-motion="true"] .kyu-discussion-scroll { scroll-behavior: auto; }
+:root[data-reduced-motion="true"] .kyu-discussion-body { animation: none !important; }
