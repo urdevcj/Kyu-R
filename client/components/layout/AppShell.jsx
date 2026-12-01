@@ -63,7 +63,7 @@ export default function AppShell({ children }) {
   }, []);
 
   const handlePointerDown = useCallback((event) => {
-    if (isDesktopNav || event.pointerType !== "touch" || event.isPrimary === false) return;
+    if (isDesktopNav || isNotificationsRoute || event.pointerType !== "touch" || event.isPrimary === false) return;
     const sidebarWidth = sidebarRef.current?.getBoundingClientRect().width ?? 304;
     const startedInsideSidebar = sidebarRef.current?.contains(event.target);
     if (isMobileSidebarOpen ? !startedInsideSidebar : event.clientX > 24) return;
@@ -146,7 +146,7 @@ export default function AppShell({ children }) {
     window.addEventListener("pointermove", handleMove, { passive: false });
     window.addEventListener("pointerup", handleEnd);
     window.addEventListener("pointercancel", handleCancel);
-  }, [isDesktopNav, isMobileSidebarOpen]);
+  }, [isDesktopNav, isMobileSidebarOpen, isNotificationsRoute]);
 
   useEffect(() => {
     const shell = appShellRef.current;
@@ -306,7 +306,7 @@ export default function AppShell({ children }) {
         </div>
       )}
 
-      {!isMobileSidebarOpen && !isDesktopNav && (
+      {!isNotificationsRoute && !isMobileSidebarOpen && !isDesktopNav && (
         <div className="kyu-sidebar-edge-zone md:hidden" aria-hidden="true" />
       )}
       <button
