@@ -146,6 +146,235 @@ function ResearchersDirectory() {
   );
 }
 
+function ContentGuidelinesContent() {
+  const sectionClass = "mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-8";
+  const headingClass = "mt-2 text-xl font-semibold tracking-tight sm:text-2xl";
+  const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
+  const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
+
+  return (
+    <article className="max-w-4xl">
+      <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Publishing standards</p>
+        <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+          These guidelines help people create useful, accurate, accessible, and appropriate learning content on Kyu-R. They apply to quizzes, questions, answer choices, explanations, descriptions, images, researcher profiles, comments, and other material shared through the platform.
+        </p>
+        <p className="mt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">Effective date: December 1, 2026 · Last reviewed: December 1, 2026</p>
+      </div>
+
+      <section aria-labelledby="purpose-audience" className="mt-8">
+        <h2 id="purpose-audience" className="text-xl font-bold tracking-tight sm:text-2xl">1. Start with the learner</h2>
+        <p className={paragraphClass}>
+          Kyu-R is designed for learning, practice, and friendly quiz competition. Content should help people understand a subject, check what they know, or learn from mistakes. Before publishing, consider who will use the material, what they are expected to learn, and whether the content is suitable for that audience.
+        </p>
+        <ul className={listClass}>
+          <li>Choose a clear topic and an appropriate difficulty level.</li>
+          <li>Keep questions relevant to the quiz's stated subject and learning purpose.</li>
+          <li>Use language suitable for the intended age group and level of experience.</li>
+          <li>Explain specialized terms, abbreviations, or unfamiliar context when needed.</li>
+          <li>Avoid adding unrelated material simply to make a quiz longer or more difficult.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="quiz-structure" className={sectionClass}>
+        <h2 id="quiz-structure" className={headingClass}>2. Write clear quiz questions</h2>
+        <p className={paragraphClass}>A good question makes it clear what the learner is being asked to do. Whenever possible:</p>
+        <ul className={listClass}>
+          <li>Ask one main thing at a time and use direct, unambiguous wording.</li>
+          <li>Include enough context to answer without guessing what the creator intended.</li>
+          <li>Check spelling, grammar, units, names, dates, symbols, and numerical values.</li>
+          <li>Use consistent terminology throughout the quiz.</li>
+          <li>Avoid trick wording, unnecessary negatives, hidden assumptions, and confusing double meanings.</li>
+          <li>Do not rely on color alone, visual position, or an unexplained image to communicate essential information.</li>
+        </ul>
+        <p className={paragraphClass}>
+          If a question has more than one reasonable interpretation or more than one defensible answer, revise it or explain the accepted scope. A difficult question should test the intended knowledge, not the learner's ability to decode unclear wording.
+        </p>
+      </section>
+
+      <section aria-labelledby="answer-choices" className={sectionClass}>
+        <h2 id="answer-choices" className={headingClass}>3. Make answer choices fair</h2>
+        <ul className={listClass}>
+          <li>Ensure the marked correct answer is actually correct for the question as written.</li>
+          <li>Make incorrect choices plausible enough to test understanding, but not misleading because of a typo or missing context.</li>
+          <li>Keep choices reasonably parallel in grammar, length, and level of detail.</li>
+          <li>Avoid clues that reveal the answer through wording, formatting, or an obviously longer choice.</li>
+          <li>Do not use “all of the above” or “none of the above” when they make the question ambiguous or weaken what it measures.</li>
+          <li>Check that choices do not overlap unless multiple answers are intentionally allowed.</li>
+        </ul>
+        <p className={paragraphClass}>
+          For numerical questions, verify the calculation and units. For questions about changing facts, include a relevant date or time context so an answer does not become misleading as information changes.
+        </p>
+      </section>
+
+      <section aria-labelledby="explanations-sources" className={sectionClass}>
+        <h2 id="explanations-sources" className={headingClass}>4. Provide useful explanations and sources</h2>
+        <p className={paragraphClass}>
+          When the feature allows it, explain why the answer is correct. An explanation should help a learner understand the concept, not merely repeat the answer or say that it is correct.
+        </p>
+        <ul className={listClass}>
+          <li>Explain the key reasoning, rule, formula, or evidence behind the answer.</li>
+          <li>For calculations, show the important steps and use consistent units.</li>
+          <li>For incorrect choices, clarify a common misconception when doing so would help learning.</li>
+          <li>Use reliable and relevant references, especially for scientific, medical, legal, historical, and other consequential claims.</li>
+          <li>Identify sources clearly enough that a reader can locate and check them. Include the author or organization, title, and link where available.</li>
+          <li>Check that links work and actually support the statement being made.</li>
+        </ul>
+        <p className={paragraphClass}>
+          Do not invent citations, quotations, researchers, studies, statistics, or sources. If a claim is uncertain, disputed, time-sensitive, or based on an interpretation, say so rather than presenting it as settled fact. A source list does not automatically prove that every statement in a quiz is accurate.
+        </p>
+      </section>
+
+      <section aria-labelledby="accuracy-review" className={sectionClass}>
+        <h2 id="accuracy-review" className={headingClass}>5. Check accuracy before publishing</h2>
+        <p className={paragraphClass}>Creators should review their material before making it available to others. Check for:</p>
+        <ul className={listClass}>
+          <li>Correct facts, answer keys, formulas, calculations, and explanations.</li>
+          <li>Outdated information, especially in subjects where guidance, laws, prices, or events change.</li>
+          <li>Missing context, unsupported generalizations, and claims that go beyond the cited evidence.</li>
+          <li>Contradictions between the question, choices, correct answer, and explanation.</li>
+          <li>Typos, broken links, formatting issues, and images that do not load or match the question.</li>
+        </ul>
+        <p className={paragraphClass}>
+          If you discover a mistake after publishing, correct it promptly. If the error could materially affect a learner's understanding or a completed activity, make the correction clear where practical. Do not quietly leave a known misleading answer in circulation.
+        </p>
+      </section>
+
+      <section aria-labelledby="copyright-permissions" className={sectionClass}>
+        <h2 id="copyright-permissions" className={headingClass}>6. Respect copyright and ownership</h2>
+        <p className={paragraphClass}>
+          Publish work you created yourself or material you are legally allowed to use. Copyright may protect writing, illustrations, photographs, music, videos, diagrams, software, and other original creative work. In the Philippines, copyright protection generally arises automatically when an original work is created; a work does not have to display a copyright notice to be protected.
+        </p>
+        <ul className={listClass}>
+          <li>Do not copy entire textbook chapters, paid test banks, articles, answer keys, or other protected material without permission or a valid legal basis.</li>
+          <li>Use your own wording when explaining a concept. Do not simply reproduce a source's expression and present it as your own.</li>
+          <li>Use images, diagrams, and other media that you created, are licensed to use, are in the public domain, or are otherwise lawfully available for your intended use.</li>
+          <li>Follow the conditions of a license, including attribution, non-commercial, share-alike, or modification restrictions where applicable.</li>
+          <li>Give credit when required and identify the original creator or source accurately.</li>
+          <li>Do not remove watermarks, copyright notices, creator names, or license information to disguise where material came from.</li>
+        </ul>
+        <p className={paragraphClass}>
+          Giving credit is good practice, but attribution by itself does not grant permission to use copyrighted material. Educational purpose also does not automatically make every use fair use. Whether a copyright exception applies depends on the circumstances and applicable law. When in doubt, use original or properly licensed material, obtain permission, or leave the material out.
+        </p>
+      </section>
+
+      <section aria-labelledby="privacy-in-content" className={sectionClass}>
+        <h2 id="privacy-in-content" className={headingClass}>7. Protect personal and confidential information</h2>
+        <p className={paragraphClass}>
+          Do not include personal information in a quiz, profile, image, comment, or attachment unless it is genuinely necessary, lawful, and appropriately authorized. Take extra care because Kyu-R may be used by students and people under 18.
+        </p>
+        <ul className={listClass}>
+          <li>Do not publish passwords, verification codes, private email addresses, phone numbers, home addresses, live locations, or private account details.</li>
+          <li>Do not identify a student, research participant, patient, or other private individual in a case study without an appropriate lawful basis and required permission.</li>
+          <li>Remove identifying details from examples, screenshots, documents, and research materials when they are not necessary.</li>
+          <li>Do not upload confidential school records, unpublished research data, private messages, or another person's work without authorization.</li>
+          <li>Do not assume that information shared in a limited-audience room can be republished publicly.</li>
+        </ul>
+        <p className={paragraphClass}>
+          For research-related content, follow the requirements of the relevant school, research supervisor, ethics review process, and applicable privacy rules. Do not use Kyu-R as a repository for identifiable research-participant information unless the project has established that this use is appropriate and authorized.
+        </p>
+      </section>
+
+      <section aria-labelledby="age-appropriateness" className={sectionClass}>
+        <h2 id="age-appropriateness" className={headingClass}>8. Keep content appropriate for its audience</h2>
+        <p className={paragraphClass}>
+          Content should be suitable for a learning environment that may include younger users. Do not use quizzes or descriptions to shock, intimidate, sexualize, exploit, or target learners.
+        </p>
+        <ul className={listClass}>
+          <li>Do not include sexual content involving minors, sexual exploitation, or material intended to groom or solicit a young person.</li>
+          <li>Do not use graphic violence, threats, hateful content, or humiliating examples for entertainment or engagement.</li>
+          <li>When a legitimate lesson requires discussion of sensitive topics, use neutral wording, relevant context, and only the detail needed for the educational purpose.</li>
+          <li>Avoid stereotypes and examples that demean people based on personal characteristics or circumstances.</li>
+          <li>Do not present dangerous instructions as ordinary classroom activities.</li>
+        </ul>
+        <p className={paragraphClass}>
+          If a subject requires mature or sensitive discussion, consider whether Kyu-R is the appropriate place and whether the intended audience can reasonably engage with it safely.
+        </p>
+      </section>
+
+      <section aria-labelledby="accessibility" className={sectionClass}>
+        <h2 id="accessibility" className={headingClass}>9. Make content accessible and readable</h2>
+        <p className={paragraphClass}>Clear content helps more people understand and participate. Where the format allows:</p>
+        <ul className={listClass}>
+          <li>Use descriptive titles, headings, and labels.</li>
+          <li>Write concise sentences and break long explanations into readable paragraphs or steps.</li>
+          <li>Provide meaningful text descriptions for informative images when the feature supports them.</li>
+          <li>Do not communicate essential information through color alone.</li>
+          <li>Use readable formatting and avoid excessive capitalization, decorative symbols, or emoji that make text difficult to follow.</li>
+          <li>For tables, diagrams, and formulas, provide enough surrounding explanation for readers to understand their purpose.</li>
+          <li>Use plain language where possible, while keeping necessary technical terms accurate.</li>
+        </ul>
+        <p className={paragraphClass}>
+          Accessibility depends partly on the tools available in each Kyu-R feature. These recommendations are content-creation guidance, not a claim that every user-created item or every part of the platform conforms to a particular accessibility standard.
+        </p>
+      </section>
+
+      <section aria-labelledby="profiles-comments" className={sectionClass}>
+        <h2 id="profiles-comments" className={headingClass}>10. Profiles, comments, and community content</h2>
+        <p className={paragraphClass}>
+          Public profiles and community contributions should be truthful, relevant, and respectful. Researcher profiles should describe roles, interests, methods, education, affiliations, projects, and contributions accurately.
+        </p>
+        <ul className={listClass}>
+          <li>Do not invent degrees, credentials, publications, awards, institutional affiliations, or research findings.</li>
+          <li>Distinguish completed work from work in progress, proposals, and personal interests.</li>
+          <li>Do not disclose another person's contribution, identity, or affiliation without permission where required.</li>
+          <li>Keep comments and replies relevant to the content and avoid spam, personal attacks, or promotional flooding.</li>
+          <li>Do not use a profile or comment to impersonate a school, organization, researcher, or public authority.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="publishing-checklist" className={sectionClass}>
+        <h2 id="publishing-checklist" className={headingClass}>11. Before you publish</h2>
+        <p className={paragraphClass}>Take a moment to review your content:</p>
+        <ul className={listClass}>
+          <li>Is the title and learning purpose clear?</li>
+          <li>Are the questions, choices, correct answers, and explanations accurate?</li>
+          <li>Have important claims been checked against reliable sources?</li>
+          <li>Do you own or have permission to use every image, quotation, and other included material?</li>
+          <li>Have you removed unnecessary personal or confidential information?</li>
+          <li>Is the language respectful and suitable for the intended learners?</li>
+          <li>Can someone understand the content without relying on unclear formatting or visual clues?</li>
+          <li>Have you checked the content on the device or screen size you can access?</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="review-and-report" className={sectionClass}>
+        <h2 id="review-and-report" className={headingClass}>12. Corrections and reporting</h2>
+        <p className={paragraphClass}>
+          If you find content that appears inaccurate, copied without authorization, unsafe, privacy-invasive, or otherwise inconsistent with these guidelines, use the available reporting feature or contact <a href="mailto:quimsonchrisjoseph707@gmail.com" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>. Include the relevant quiz, profile, comment, or page and explain the concern clearly.
+        </p>
+        <p className={paragraphClass}>
+          Reports may be reviewed in context. Kyu-R may request clarification, restrict content while reviewing a serious concern, or take action under the Terms of Use and Code of Conduct. A report does not guarantee removal, and users must not submit knowingly false reports or retaliate against someone who raises a concern in good faith.
+        </p>
+        <p className={paragraphClass}>
+          Creators are encouraged to correct their own work when they identify an error or receive a substantiated concern. If a piece of content is removed or restricted, do not immediately repost the same material to evade the decision.
+        </p>
+      </section>
+
+      <section aria-labelledby="related-policies" className={sectionClass}>
+        <h2 id="related-policies" className={headingClass}>13. How these guidelines work with other policies</h2>
+        <p className={paragraphClass}>
+          These guidelines explain how to prepare and share content. They work alongside the <Link href={ROUTES.ABOUT_US_PAGES.TERMS_OF_USE} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Terms of Use</Link>, which set the conditions for using Kyu-R, and the <Link href={ROUTES.ABOUT_US_PAGES.CODE_OF_CONDUCT} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Code of Conduct</Link>, which sets expectations for behavior. The <Link href={ROUTES.ABOUT_US_PAGES.PRIVACY_POLICY} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Privacy Policy</Link> explains how personal information is handled.
+        </p>
+      </section>
+
+      <section aria-labelledby="guideline-references" className={sectionClass}>
+        <h2 id="guideline-references" className={headingClass}>14. References and further reading</h2>
+        <p className={paragraphClass}>
+          These recommendations are informed by established guidance on accessibility, online safety, and copyright. They are adapted for Kyu-R's features and are not a certification, legal opinion, or claim of endorsement by the organizations below.
+        </p>
+        <ul className="mt-3 space-y-2 text-sm leading-7">
+          <li><a href="https://www.w3.org/WAI/tips/writing/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">W3C Web Accessibility Initiative: Writing for Web Accessibility</a></li>
+          <li><a href="https://www.w3.org/WAI/fundamentals/accessibility-principles/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">W3C: Accessibility Principles</a></li>
+          <li><a href="https://www.unicef.org/parenting/child-care/online-privacy" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">UNICEF: Online Privacy Checklist for Parents</a></li>
+          <li><a href="https://www.ipophil.gov.ph/help-and-support/copyright/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Intellectual Property Office of the Philippines: Copyright FAQs</a></li>
+          <li><a href="https://www.ipophil.gov.ph/intellectual-property-code-implementing-rules-and-regulations/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">IPOPHL: Intellectual Property Code and Implementing Rules</a></li>
+        </ul>
+      </section>
+    </article>
+  );
+}
+
 function CodeOfConductContent() {
   const sectionClass = "mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-8";
   const headingClass = "mt-2 text-xl font-semibold tracking-tight sm:text-2xl";
@@ -1113,6 +1342,8 @@ export default function AboutInformationPage({ slug }) {
               <TermsOfUseContent />
             ) : slug === "code-of-conduct" ? (
               <CodeOfConductContent />
+            ) : slug === "content-guidelines" ? (
+              <ContentGuidelinesContent />
             ) : (
               <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
                 The {page.title} content will be added here.
