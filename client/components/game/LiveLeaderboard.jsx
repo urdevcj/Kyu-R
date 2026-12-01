@@ -49,7 +49,7 @@ export default function LiveLeaderboard({
     >
       {/* Header */}
       <div className="flex items-center gap-2">
-        <span className="rounded-lg bg-gradient-to-br from-pink-500/10 via-fuchsia-500/10 to-violet-500/10 p-2 text-fuchsia-600 dark:text-fuchsia-300">{TROPHY_ICON}</span>
+        <span className="rounded-lg bg-[var(--md-sys-color-primary-container)] p-2 text-[var(--md-sys-color-primary)]">{TROPHY_ICON}</span>
         <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
           Leaderboard
         </span>
