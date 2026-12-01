@@ -28,8 +28,6 @@ const PAGE_CONTEXT = [
 export default function TopBar({
   onToggleSidebar,
   isMobileSidebarOpen = false,
-  isDesktopNav = false,
-  isSidebarCollapsed = true,
   menuButtonRef,
   unreadCount = 0,
 }) {
@@ -39,9 +37,7 @@ export default function TopBar({
     title: "Kyu-R",
     description: "Learn. Compete. Grow.",
   };
-  const toggleLabel = isDesktopNav
-    ? (isSidebarCollapsed ? "Expand navigation" : "Collapse navigation")
-    : (isMobileSidebarOpen ? "Close navigation" : "Open navigation");
+  const toggleLabel = isMobileSidebarOpen ? "Close navigation" : "Open navigation";
 
   return (
     <header className="safe-top sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]">
@@ -52,7 +48,7 @@ export default function TopBar({
           onClick={onToggleSidebar}
           aria-label={toggleLabel}
           aria-controls="kyu-r-sidebar"
-          aria-expanded={isDesktopNav ? !isSidebarCollapsed : isMobileSidebarOpen}
+          aria-expanded={isMobileSidebarOpen}
           title={toggleLabel}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] active:bg-[var(--color-brand-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] md:hidden"
         >
