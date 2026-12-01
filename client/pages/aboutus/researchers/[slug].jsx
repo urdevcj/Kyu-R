@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
+import { useRouter } from "next/router";
 import Head from "next/head";
 import Link from "next/link";
-import { getPublishedResearchers, getResearcherBySlug } from "../../../data/researchers";
+import { getPublicResearcher } from "../../../services/researcher.service";
 import { ROUTES } from "../../../utils/constants";
 
 function hasItems(value) {
@@ -27,9 +29,29 @@ function ExternalLink({ href, children }) {
   );
 }
 
-export default function ResearcherProfilePage({ slug }) {
-  const researcher = getResearcherBySlug(slug);
-  if (!researcher) return null;
+export default function ResearcherProfilePage() {
+  const router = useRouter();
+  const { slug } = router.query;
+  const [researcher, setResearcher] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    if (!router.isReady || typeof slug !== "string") return;
+    let active = true;
+    setLoading(true);
+    getPublicResearcher(slug)
+      .then((profile) => { if (active) { setResearcher(profile); setNotFound(!profile); } })
+      .catch((error) => { if (active) setNotFound(error?.status === 404); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [router.isReady, slug]);
+
+  if (loading) return <main className="min-h-screen px-4 py-8 text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading researcher profile…</main>;
+  if (!researcher || notFound) return <main className="min-h-screen px-4 py-8"><Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="text-sm text-[var(--md-sys-color-primary)] underline">Back to researchers</Link><h1 className="mt-6 text-xl font-semibold">Researcher profile not found</h1><p className="mt-2 text-sm text-[var(--md-sys-color-on-surface-variant)]">This profile may be unpublished or no longer available.</p></main>;
+
+  const researcherName = researcher.account?.displayName || researcher.account?.username || "Kyu-R Researcher";
+  const researcherImage = researcher.account?.avatarUrl;
 
   const fields = hasItems(researcher.fields) ? researcher.fields : [];
   const interests = hasItems(researcher.interests) ? researcher.interests : [];
@@ -43,7 +65,7 @@ export default function ResearcherProfilePage({ slug }) {
   return (
     <>
       <Head>
-        <title>{researcher.name} | Researchers | Kyu-R</title>
+        <title>{researcherName} | Researchers | Kyu-R</title>
         <meta name="description" content={researcher.summary} />
       </Head>
 
@@ -57,8 +79,8 @@ export default function ResearcherProfilePage({ slug }) {
           </Link>
 
           <header className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-            {researcher.image ? (
-              <img src={researcher.image} alt={researcher.imageAlt || `Portrait of ${researcher.name}`} className="h-24 w-24 shrink-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] object-cover" />
+            {researcherImage ? (
+              <img src={researcherImage} alt={`Profile photo of ${researcherName}`} className="h-24 w-24 shrink-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] object-cover" />
             ) : (
               <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-11 w-11">
@@ -68,7 +90,7 @@ export default function ResearcherProfilePage({ slug }) {
             )}
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--md-sys-color-primary)]">Kyu-R researcher</p>
-              <h1 className="mt-1 break-words text-2xl font-bold tracking-tight sm:text-3xl">{researcher.name}</h1>
+              <h1 className="mt-1 break-words text-2xl font-bold tracking-tight sm:text-3xl">{researcherName}</h1>
               <p className="mt-1 text-sm font-semibold text-[var(--md-sys-color-on-surface-variant)]">{researcher.role}</p>
               {hasItems(fields) && (
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -186,13 +208,3 @@ export default function ResearcherProfilePage({ slug }) {
 
 ResearcherProfilePage.layout = "none";
 
-export async function getStaticPaths() {
-  return {
-    paths: getPublishedResearchers().map((researcher) => ({ params: { slug: researcher.slug } })),
-    fallback: false,
-  };
-}
-
-export async function getStaticProps({ params }) {
-  return { props: { slug: params.slug } };
-}
