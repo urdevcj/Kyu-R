@@ -80,8 +80,8 @@ export default function InsightCard({ insight, className }) {
     <article
       className={cn(
         "kyu-performance-insight-card group relative flex min-w-0 flex-col overflow-hidden rounded-2xl",
-        "border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4", 
-        "transition-colors duration-200 hover:border-[var(--md-sys-color-primary)]/40 sm:p-5", 
+        "border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5", 
+        "transition-[border-color,background-color,transform] duration-200 hover:border-[var(--md-sys-color-primary)]/40", 
         className
       )}
     >
