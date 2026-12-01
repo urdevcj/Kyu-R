@@ -4212,3 +4212,52 @@
 :root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-rules-chevron {
   transition: none !important;
 }
+
+
+/* Profile: center the account identity and give tab changes a calm, layout-safe entrance. */
+.kyu-profile-header-centered {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+}
+.kyu-profile-header-centered > div {
+  width: 100%;
+  align-items: center;
+}
+.kyu-profile-header-centered h1 {
+  max-width: 100%;
+}
+.kyu-profile-tabs [role="tablist"] {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.kyu-profile-tabs [role="tab"] {
+  transition: color 180ms cubic-bezier(.22, 1, .36, 1), background-color 180ms cubic-bezier(.22, 1, .36, 1);
+}
+.kyu-profile-tab-indicator {
+  animation: kyu-profile-tab-indicator-in 240ms cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes kyu-profile-tab-indicator-in {
+  from { opacity: .45; transform: scaleX(.55); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+.kyu-profile-panel {
+  animation: kyu-profile-panel-in 280ms cubic-bezier(.22, 1, .36, 1) both;
+  transform-origin: top center;
+}
+@keyframes kyu-profile-panel-in {
+  from { opacity: 0; transform: translate3d(0, 7px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-profile-tab-indicator,
+  .kyu-profile-panel { animation: none !important; }
+  .kyu-profile-tabs [role="tab"] { transition: none !important; }
+}
+:root[data-reduced-motion="true"] .kyu-profile-tab-indicator,
+:root[data-reduced-motion="true"] .kyu-profile-panel {
+  animation: none !important;
+}
+:root[data-reduced-motion="true"] .kyu-profile-tabs [role="tab"] {
+  transition: none !important;
+}
