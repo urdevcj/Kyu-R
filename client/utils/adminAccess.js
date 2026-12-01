@@ -11,7 +11,7 @@ export const ADMIN_ROUTE_ACCESS = [
   { href: ROUTES.ADMIN_LANGUAGES, minRole: Roles.RESEARCHER },
   { href: ROUTES.ADMIN_SETTINGS, minRole: Roles.DEVELOPER },
   { href: ROUTES.ADMIN_REPORTS, minRole: Roles.RESEARCHER },
-  { href: ROUTES.ADMIN_RESEARCH, minRole: Roles.RESEARCHER },
+  { href: ROUTES.ADMIN_RESEARCH, minRole: Roles.RESEARCHER },\n  { href: ROUTES.ADMIN_RESEARCHERS, minRole: Roles.RESEARCHER },
 ];
 
 export function hasMinimumRole(highestRole, minRole) {
