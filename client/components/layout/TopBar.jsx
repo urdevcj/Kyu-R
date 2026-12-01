@@ -25,6 +25,15 @@ const PAGE_CONTEXT = [
   { matches: (path) => path.startsWith("/solo/"), title: "Solo Practice", description: "Practice at your own pace" },
 ];
 
+const BACK_BUTTON_PATHS = [
+  /^\/library\/[^/]+\/?$/,
+  /^\/create\/[^/]+\/?$/,
+  /^\/announcements\/[^/]+\/discussion\/?$/,
+  /^\/room\/[^/]+\/(?:lobby|results)\/?$/,
+  /^\/review\/[^/]+\/?$/,
+  /^\/solo\/[^/]+\/?$/,
+];
+
 export default function TopBar({
   onToggleSidebar,
   isMobileSidebarOpen = false,
@@ -35,6 +44,7 @@ export default function TopBar({
 }) {
   const router = useRouter();
   const pathname = router.pathname;
+  const showBackButton = BACK_BUTTON_PATHS.some((pattern) => pattern.test(pathname));
   const page = PAGE_CONTEXT.find(({ matches }) => matches(pathname)) ?? {
     title: "Kyu-R",
     description: "Learn. Compete. Grow.",
@@ -59,7 +69,7 @@ export default function TopBar({
           {isMobileSidebarOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
 
-        <SmartBackButton />
+        {showBackButton && <SmartBackButton />}
 
         <div key={pathname} className="min-w-0 flex-1">
           <h1
