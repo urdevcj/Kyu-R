@@ -150,6 +150,8 @@ export default function AnnouncementsPage() {
   const [commentLoading, setCommentLoading] = useState({});
   const [commentSubmitting, setCommentSubmitting] = useState({});
   const [heartPending, setHeartPending] = useState({});
+  const [heartMotion, setHeartMotion] = useState(null);
+  const heartMotionTimer = useRef(null);
   const heartLocks = useRef(new Set());
   const commentLoadLocks = useRef(new Set());
   const commentSubmitLocks = useRef(new Set());
@@ -167,7 +169,10 @@ export default function AnnouncementsPage() {
     }, 270);
   };
 
-  useEffect(() => () => window.clearTimeout(discussionCloseTimer.current), []);
+  useEffect(() => () => {
+    window.clearTimeout(discussionCloseTimer.current);
+    window.clearTimeout(heartMotionTimer.current);
+  }, []);
 
   const openDiscussion = (announcementId, from = 'feed') => {
     const source = document.getElementById(`announcement-${announcementId}`);
@@ -226,6 +231,9 @@ export default function AnnouncementsPage() {
       heartCount: Number(announcement.heartCount ?? 0),
     };
     const optimisticHeart = !previous.hasHearted;
+    window.clearTimeout(heartMotionTimer.current);
+    setHeartMotion({ id, type: optimisticHeart ? 'like' : 'unlike', key: `${id}-${Date.now()}` });
+    heartMotionTimer.current = window.setTimeout(() => setHeartMotion(null), optimisticHeart ? 1050 : 1120);
 
     setAnnouncements((current) => current.map((item) => item.id === id ? {
       ...item,
@@ -620,8 +628,23 @@ export default function AnnouncementsPage() {
                     ? 'kyu-announcement-post'
                     : 'none',
                 }}
-                className="kyu-feed-enter kyu-announcement-card group min-w-0 overflow-clip rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-[var(--md-sys-elevation-level1)] transition-[box-shadow,transform] duration-300 hover:shadow-[var(--md-sys-elevation-level2)]"
+                className="kyu-feed-enter kyu-announcement-card kyu-social-post group relative min-w-0 overflow-clip rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-[var(--md-sys-elevation-level1)] transition-[box-shadow,transform] duration-300 hover:shadow-[var(--md-sys-elevation-level2)]"
               >
+                {heartMotion?.id === announcement.id && (
+                  <div key={heartMotion.key} className={`kyu-heart-burst kyu-heart-burst--${heartMotion.type}`} aria-hidden="true">
+                    <svg viewBox="0 0 100 100" className="kyu-heart-burst-shape" focusable="false">
+                      <defs><clipPath id={`kyu-heart-clip-${heartMotion.key}`}><path d="M50 86 15 52C-2 34 10 8 31 8c9 0 15 5 19 13C54 13 61 8 70 8c21 0 33 26 15 44Z" /></clipPath></defs>
+                      <path className="kyu-heart-burst-outline" d="M50 86 15 52C-2 34 10 8 31 8c9 0 15 5 19 13C54 13 61 8 70 8c21 0 33 26 15 44Z" />
+                      <g clipPath={`url(#kyu-heart-clip-${heartMotion.key})`}>
+                        <rect className="kyu-heart-burst-fill" x="0" y="0" width="100" height="100" />
+                      </g>
+                      <path className="kyu-heart-crack" d="m50 25-7 17 9 7-10 13 8 8" />
+                    </svg>
+                    <i className="kyu-heart-shard kyu-heart-shard--one" />
+                    <i className="kyu-heart-shard kyu-heart-shard--two" />
+                    <i className="kyu-heart-shard kyu-heart-shard--three" />
+                  </div>
+                )}
                 <div className="p-4 sm:p-5">
                   <div className="flex items-start gap-3">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
@@ -646,9 +669,12 @@ export default function AnnouncementsPage() {
                     {announcement.isPinned && <div className="rounded-xl bg-[var(--md-sys-color-tertiary-container)] p-2 text-[var(--md-sys-color-on-tertiary-container)]" title="Pinned announcement"><PinIcon /></div>}
                   </div>
 
-                  <div className="mt-4 pl-0 sm:pl-14">
-                    <h2 className="break-words font-display text-lg font-extrabold leading-snug tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl">{announcement.title}</h2>
-                    <AnnouncementRichText html={announcement.body} className="mt-2 break-words text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]" />
+                  {((announcement.title ?? '').trim() || String(announcement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim()) && (
+                    <div className="kyu-social-post-copy mt-4 min-w-0">
+                      {(announcement.title ?? '').trim() && <h2 className="break-words text-base font-extrabold leading-snug tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-lg">{announcement.title.trim()}</h2>}
+                      {String(announcement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim() && <AnnouncementRichText html={announcement.body} className={`${(announcement.title ?? '').trim() ? 'mt-2' : ''} break-words text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]`} />}
+                    </div>
+                  )}
                     {announcement.expiresAt && (
                       <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--md-sys-color-surface-container)] px-2.5 py-1.5 text-[0.6875rem] font-medium text-[var(--md-sys-color-on-surface-variant)]">
                         <ClockIcon /> Expires {formatDate(announcement.expiresAt)}
@@ -740,10 +766,12 @@ export default function AnnouncementsPage() {
                   <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]"><RelativeTime value={activeAnnouncement.publishedAt} /> · {activeAnnouncement.audience === 'all' ? 'Everyone' : activeAnnouncement.audience === 'teachers' ? 'Teachers' : 'Students'}</p>
                 </div>
               </div>
-              <div className="mt-3 min-w-0 pl-0.5">
-                <h3 className="break-words text-base font-bold leading-snug">{activeAnnouncement.title}</h3>
-                <AnnouncementRichText html={activeAnnouncement.body} className="mt-1 break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]" />
-              </div>
+              {((activeAnnouncement.title ?? '').trim() || String(activeAnnouncement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim()) && (
+                <div className="kyu-social-post-copy mt-3 min-w-0 pl-0.5">
+                  {(activeAnnouncement.title ?? '').trim() && <h3 className="break-words text-base font-bold leading-snug">{activeAnnouncement.title.trim()}</h3>}
+                  {String(activeAnnouncement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim() && <AnnouncementRichText html={activeAnnouncement.body} className={`${(activeAnnouncement.title ?? '').trim() ? 'mt-1' : ''} break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]`} />}
+                </div>
+              )}
             </div>
 
             <div className={isDiscussionPage ? "kyu-discussion-body px-3 py-4 sm:px-4 sm:py-5" : "kyu-discussion-body kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}>
@@ -963,7 +991,7 @@ function AnnouncementIcon() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M4 11V7a2 2 0 0 1 2-2h3l8-3v20l-8-3H6a2 2 0 0 1-2-2v-3" /><path d="M9 19v2a2 2 0 0 0 2 2h1M18 9a3 3 0 0 1 0 6" /></svg>;
 }
 function HeartIcon({ filled }) {
-  return <svg viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`h-[1.1875rem] w-[1.1875rem] transition-transform duration-300 ${filled ? 'scale-110 animate-[kyu-heart-pop_360ms_ease-out]' : 'group-hover/action:scale-110'}`} aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" /></svg>;
+  return <svg viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" className={`kyu-instagram-heart h-[1.25rem] w-[1.25rem] ${filled ? 'is-liked' : ''}`} aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z" /></svg>;
 }
 function HeartMiniIcon() { return <svg viewBox="0 0 16 16" fill="currentColor" className="h-3 w-3" aria-hidden="true"><path d="M8 14s-6-3.7-6-8a3.3 3.3 0 0 1 6-1.9A3.3 3.3 0 0 1 14 6c0 4.3-6 8-6 8Z" /></svg>; }
 function CommentIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-[1.125rem] w-[1.125rem]" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" /></svg>; }
