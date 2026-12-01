@@ -176,7 +176,9 @@ export default function App({ Component, pageProps }) {
   return (
     <InteractionProvider>
       <>
-        <Head>\n          <title>{defaultPageTitle}</title>\n          <meta name="application-name" content="Kyu-R" />\n        </Head>\n        <Layout>
+        <Head titleTemplate="%s | Kyu-R" defaultTitle={defaultPageTitle}>
+          <meta name="application-name" content="Kyu-R" />
+        </Head>\n        <Layout>
           <PageTransition layout={layoutKey} routeKey={router.asPath}>
             <Component {...pageProps} />
           </PageTransition>
