@@ -28,7 +28,7 @@ const VISIBILITY_CONFIG = {
 
 function SettingRow({ label, value, description, badge }) {
   return (
-    <div className="flex items-start justify-between gap-4">
+    <div className="flex items-start justify-between gap-4 py-1">
       <div className="min-w-0">
         <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-on-surface-variant)]">
           {label}
@@ -59,7 +59,7 @@ export default function RoomSettingsPanel({ room, className }) {
     <section
       aria-labelledby="room-settings-title"
       className={cn(
-        "relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-[0_0.5rem_1.625rem_rgb(20_20_40/0.045)] sm:p-5",
+        "relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-[0_0.5rem_1.75rem_rgb(20_20_40/0.045)] transition-shadow duration-300 sm:p-5",
         className
       )}
     >
