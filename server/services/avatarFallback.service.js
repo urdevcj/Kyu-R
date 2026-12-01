@@ -34,7 +34,7 @@ function writeCached(uid, googlePhotoUrl) {
 export async function resolveAvatarFallbacks(users = []) {
   const profiles = [...new Map(
     users
-      .filter((user) => user?.id && typeof user.email === 'string')
+      .filter((user) => user?.id)
       .map((user) => [String(user.id), user])
   ).values()];
   if (!profiles.length) return new Map();
