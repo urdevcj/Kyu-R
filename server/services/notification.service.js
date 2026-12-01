@@ -49,7 +49,6 @@ export async function getNotifications(userId, role) {
           id: actor.id,
           username: actor.username,
           displayName: actor.display_name ?? actor.username,
-          gravatarUrl: fallbacks.get(String(actor.id))?.gravatarUrl ?? null,
           googlePhotoUrl: fallbacks.get(String(actor.id))?.googlePhotoUrl ?? null,
         } : null;
       })() : null,
