@@ -1,6 +1,8 @@
 import Head from "next/head";
 import Link from "next/link";
 import { ROUTES } from "../../utils/constants";
+import { useMemo, useState } from "react";
+import { getPublishedResearchers } from "../../data/researchers";
 
 const PAGE_DETAILS = {
   "about-us": { title: "About Us", description: "What Kyu-R is, what you can do with it, and how learning and quiz sessions come together." },
@@ -11,6 +13,123 @@ const PAGE_DETAILS = {
   "content-guidelines": { title: "Content Guidelines", description: "Guidance for content shared on Kyu-R." },
   licenses: { title: "Licenses", description: "Licenses and acknowledgements." },
 };
+
+function ResearchersDirectory() {
+  const researchers = getPublishedResearchers();
+  const [search, setSearch] = useState("");
+  const [fieldFilter, setFieldFilter] = useState("all");
+
+  const fields = useMemo(() => {
+    return [...new Set(researchers.flatMap((researcher) => researcher.fields || []))].sort((a, b) => a.localeCompare(b));
+  }, [researchers]);
+
+  const filteredResearchers = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase();
+    return researchers.filter((researcher) => {
+      const searchable = [researcher.name, researcher.role, researcher.summary, ...(researcher.fields || [])].join(" ").toLocaleLowerCase();
+      const matchesSearch = !query || searchable.includes(query);
+      const matchesField = fieldFilter === "all" || (researcher.fields || []).includes(fieldFilter);
+      return matchesSearch && matchesField;
+    });
+  }, [researchers, search, fieldFilter]);
+
+  return (
+    <div className="w-full">
+      <p className="max-w-3xl text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+        This directory introduces the people who contribute to Kyu-R's research and related work. Each published profile explains a person's role, areas of work, and contributions. Profile details are shown only when they have been provided.
+      </p>
+
+      {researchers.length > 0 ? (
+        <>
+          <div className="mt-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
+            <label className="block">
+              <span className="sr-only">Search researchers</span>
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search by name, role, or field"
+                className="min-h-11 w-full rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 text-sm text-[var(--md-sys-color-on-surface)] outline-none transition focus:border-[var(--md-sys-color-primary)] focus:ring-2 focus:ring-[var(--md-sys-color-primary)]/20"
+              />
+            </label>
+            <label className="block">
+              <span className="sr-only">Filter by research field</span>
+              <select
+                value={fieldFilter}
+                onChange={(event) => setFieldFilter(event.target.value)}
+                className="min-h-11 w-full rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 text-sm text-[var(--md-sys-color-on-surface)] outline-none transition focus:border-[var(--md-sys-color-primary)] focus:ring-2 focus:ring-[var(--md-sys-color-primary)]/20"
+              >
+                <option value="all">All research fields</option>
+                {fields.map((field) => <option key={field} value={field}>{field}</option>)}
+              </select>
+            </label>
+          </div>
+
+          <div className="mt-5 flex items-center justify-between gap-3">
+            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]" aria-live="polite">
+              {filteredResearchers.length} {filteredResearchers.length === 1 ? "researcher" : "researchers"}
+            </p>
+          </div>
+
+          {filteredResearchers.length > 0 ? (
+            <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {filteredResearchers.map((researcher) => (
+                <li key={researcher.slug}>
+                  <Link
+                    href={`${ROUTES.ABOUT_US_PAGES.RESEARCHERS}/${encodeURIComponent(researcher.slug)}`}
+                    className="group flex h-full min-h-[156px] gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/80 bg-[var(--md-sys-color-surface-container-low)] p-4 transition-[background-color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[var(--md-sys-color-primary)]/50 hover:bg-[var(--md-sys-color-surface-container)] hover:shadow-md active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] motion-reduce:transform-none motion-reduce:transition-none"
+                  >
+                    {researcher.image ? (
+                      <img src={researcher.image} alt={researcher.imageAlt || ""} className="h-14 w-14 shrink-0 rounded-xl object-cover" />
+                    ) : (
+                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-7 w-7"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{researcher.name}</span>
+                      <span className="mt-1 block text-xs font-medium text-[var(--md-sys-color-primary)]">{researcher.role}</span>
+                      <span className="mt-2 line-clamp-3 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{researcher.summary}</span>
+                      {Array.isArray(researcher.fields) && researcher.fields.length > 0 && (
+                        <span className="mt-3 flex flex-wrap gap-1.5">
+                          {researcher.fields.slice(0, 3).map((field) => <span key={field} className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-2 py-1 text-[10px] font-medium text-[var(--md-sys-color-on-secondary-container)]">{field}</span>)}
+                          {researcher.fields.length > 3 && <span className="px-1 py-1 text-[10px] text-[var(--md-sys-color-on-surface-variant)]">+{researcher.fields.length - 3}</span>}
+                        </span>
+                      )}
+                    </span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="mt-1 h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--md-sys-color-primary)] motion-reduce:transition-none" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="mt-4 rounded-2xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-5 py-8 text-center">
+              <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">No matching researchers</p>
+              <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Try another name or choose a different research field.</p>
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="mt-6 rounded-2xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-5 py-10 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-6 w-6" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6m-3-3h6" /></svg>
+          </span>
+          <h2 className="mt-4 text-base font-semibold">Researcher profiles are being prepared</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+            There are no published researcher profiles yet. Once a profile is added and published, it will automatically appear here with a dedicated page.
+          </p>
+        </div>
+      )}
+
+      <div className="mt-9 border-t border-[var(--md-sys-color-outline-variant)] pt-6">
+        <h2 className="text-lg font-semibold">About these profiles</h2>
+        <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">
+          Roles and contributions are described as provided by each researcher or confirmed by the Kyu-R team. A profile does not imply academic credentials, institutional affiliation, or publication unless those details are explicitly listed.
+        </p>
+      </div>
+    </div>
+  );
+}
 
 function AboutUsContent() {
   const sectionClass = "mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-8";
@@ -282,6 +401,8 @@ export default function AboutInformationPage({ slug }) {
           <section aria-label={page.title} className="mt-6 w-full">
             {slug === "about-us" ? (
               <AboutUsContent />
+            ) : slug === "researchers" ? (
+              <ResearchersDirectory />
             ) : (
               <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
                 The {page.title} content will be added here.
