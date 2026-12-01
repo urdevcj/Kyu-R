@@ -93,7 +93,7 @@ async function getRoomState(roomCode) {
   if (!raw) return null;
 
   try {
-    return JSON.parse(raw);
+    return typeof raw === 'string' ? JSON.parse(raw) : raw;
   } catch {
     return null;
   }
