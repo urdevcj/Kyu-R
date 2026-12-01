@@ -131,7 +131,6 @@ function normalizeCollaborator(row, fallbacks) {
     username: row.users?.username ?? null,
     displayName: row.users?.display_name ?? null,
     avatarUrl: row.users?.avatar_url ?? null,
-    gravatarUrl: fallbacks?.get(String(row.users?.id))?.gravatarUrl ?? null,
     googlePhotoUrl: fallbacks?.get(String(row.users?.id))?.googlePhotoUrl ?? null,
   };
 }
