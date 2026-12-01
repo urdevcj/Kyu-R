@@ -1,16 +1,8 @@
-import { createHash } from 'node:crypto';
 import { getAuth } from '../config/firebase.js';
 
 const CACHE_TTL_MS = 15 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 2000;
 const avatarCache = new Map();
-
-function createGravatarUrl(email) {
-  const normalized = String(email ?? '').trim().toLowerCase();
-  if (!normalized || normalized.endsWith('@deleted.invalid')) return null;
-  const hash = createHash('sha256').update(normalized).digest('hex');
-  return `https://gravatar.com/avatar/${hash}?d=404`;
-}
 
 function readCached(uid) {
   const entry = avatarCache.get(uid);
@@ -36,8 +28,8 @@ function writeCached(uid, googlePhotoUrl) {
 }
 
 /**
- * Derives Gravatar and linked-Google image URLs without persisting either
- * value or exposing account email addresses in API responses.
+ * Resolves linked-Google profile-photo URLs without persisting them
+ * or exposing account email addresses in API responses.
  */
 export async function resolveAvatarFallbacks(users = []) {
   const profiles = [...new Map(
@@ -72,7 +64,6 @@ export async function resolveAvatarFallbacks(users = []) {
   return new Map(profiles.map((profile) => {
     const cached = readCached(String(profile.id));
     return [String(profile.id), {
-      gravatarUrl: createGravatarUrl(profile.email),
       googlePhotoUrl: cached?.googlePhotoUrl ?? null,
     }];
   }));
