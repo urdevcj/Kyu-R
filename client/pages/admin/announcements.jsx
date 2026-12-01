@@ -86,16 +86,17 @@ export default function AdminAnnouncementsPage() {
     const root = announcementsRootRef.current;
     if (!root) return undefined;
     const targets = Array.from(root.querySelectorAll('[data-kyu-announcement-reveal]'));
-    if (!targets.length) return undefined;
+    const pendingTargets = targets.filter((target) => !target.classList.contains('kyu-announcement-revealed'));
+    if (!pendingTargets.length) return undefined;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
       || document.documentElement.dataset.reducedMotion === 'true';
     if (reducedMotion || !('IntersectionObserver' in window)) {
-      targets.forEach((target) => target.classList.add('kyu-announcement-revealed'));
+      pendingTargets.forEach((target) => target.classList.add('kyu-announcement-revealed'));
       return undefined;
     }
 
-    targets.forEach((target, index) => {
+    pendingTargets.forEach((target, index) => {
       target.style.setProperty('--kyu-announcement-order', String(Math.min(index, 7)));
       target.classList.add('kyu-announcement-pending');
     });
@@ -107,7 +108,7 @@ export default function AdminAnnouncementsPage() {
         observer.unobserve(entry.target);
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
-    targets.forEach((target) => observer.observe(target));
+    pendingTargets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
   }, [filter, loading, filteredItems.length]);
 
