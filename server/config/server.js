@@ -17,6 +17,7 @@ import adminRoutes       from '../routes/admin.routes.js';
 import reportRoutes      from '../routes/report.routes.js';
 import announcementRoutes from '../routes/announcement.routes.js';
 import notificationRoutes from '../routes/notification.routes.js';
+import researcherRoutes from '../routes/researcher.routes.js';
 
 const app = express();
 
@@ -69,6 +70,7 @@ app.use('/api/admin',       adminRoutes);
 app.use('/api/reports',     reportRoutes);
 app.use('/api/announcements', announcementRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/researchers', researcherRoutes);
 
 app.use(errorHandler);
 
