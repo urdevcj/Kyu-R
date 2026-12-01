@@ -1348,3 +1348,14 @@
 :root[data-reduced-motion="true"] .kyu-performance-motion .kyu-performance-progress-track [role="progressbar"] > div {
   transition-duration: .01ms !important;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .kyu-performance-motion .kyu-performance-trend-line {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
+:root[data-reduced-motion="true"] .kyu-performance-motion .kyu-performance-trend-line {
+  stroke-dasharray: none !important;
+  stroke-dashoffset: 0 !important;
+}
