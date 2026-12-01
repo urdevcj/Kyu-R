@@ -40,7 +40,7 @@ export default function PrivacySettings({ profileVisibility = "public" }) {
         </div>
       </div>
 
-      <div className="kyu-settings-privacy-options space-y-3 p-4 sm:p-5">
+      <div className="kyu-settings-privacy-options space-y-3 p-4 sm:p-5" aria-busy={saving}>
         <p className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Profile visibility</p>
         <div className="kyu-settings-visibility-grid grid grid-cols-2 gap-2" role="group" aria-label="Profile visibility">
           <VisibilityOption
@@ -62,9 +62,9 @@ export default function PrivacySettings({ profileVisibility = "public" }) {
         </div>
         <div className="kyu-settings-privacy-status flex min-h-5 items-center justify-between gap-3">
           {error ? (
-            <p role="alert" className="text-xs text-[var(--md-sys-color-error)]">{error}</p>
+            <p role="alert" aria-live="assertive" className="text-xs text-[var(--md-sys-color-error)]">{error}</p>
           ) : (
-            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Changes are saved to your account.</p>
+            <p role="status" aria-live="polite" className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Changes are saved to your account.</p>
           )}
           {saving && <span className="shrink-0 text-xs font-medium text-[var(--md-sys-color-primary)]">Saving…</span>}
         </div>
