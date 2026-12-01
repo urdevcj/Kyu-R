@@ -113,6 +113,57 @@ function AnimatedNumber({ value }) {
   return <span className="tabular-nums">{displayValue.toLocaleString()}</span>;
 }
 
+
+function AnnouncementExpandableBody({ html, announcementId, className = '' }) {
+  const contentRef = useRef(null);
+  const [expanded, setExpanded] = useState(false);
+  const [contentHeight, setContentHeight] = useState(0);
+  const [canExpand, setCanExpand] = useState(false);
+  const panelId = `announcement-body-${announcementId}`;
+
+  useEffect(() => {
+    const element = contentRef.current;
+    if (!element) return undefined;
+    const measure = () => {
+      const height = element.scrollHeight;
+      setContentHeight(height);
+      setCanExpand(height > 196);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [html]);
+
+  return (
+    <div className={className}>
+      <div
+        id={panelId}
+        className={`kyu-announcement-body-reveal ${expanded ? 'is-expanded' : 'is-collapsed'}`}
+        style={{ maxHeight: canExpand && !expanded ? '196px' : `${contentHeight}px` }}
+        aria-hidden={canExpand && !expanded ? 'true' : undefined}
+      >
+        <div ref={contentRef}>
+          <AnnouncementRichText html={html} className="break-words text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]" />
+        </div>
+      </div>
+      {canExpand && (
+        <button
+          type="button"
+          className="kyu-announcement-expand mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+          aria-expanded={expanded}
+          aria-controls={panelId}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? 'Show less' : 'Read full announcement'}
+          <span className={`kyu-announcement-expand-icon ${expanded ? 'is-expanded' : ''}`} aria-hidden="true">⌄</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 export default function AnnouncementsPage() {
   const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -673,7 +724,7 @@ export default function AnnouncementsPage() {
                   {((announcement.title ?? '').trim() || String(announcement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim()) && (
                     <div className="kyu-social-post-copy mt-4 min-w-0">
                       {(announcement.title ?? '').trim() && <h2 className="break-words text-base font-extrabold leading-snug tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-lg">{announcement.title.trim()}</h2>}
-                      {String(announcement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim() && <AnnouncementRichText html={announcement.body} className={`${(announcement.title ?? '').trim() ? 'mt-2' : ''} break-words text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]`} />}
+                      {String(announcement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim() && <AnnouncementExpandableBody announcementId={announcement.id} html={announcement.body} className={(announcement.title ?? '').trim() ? 'mt-2' : ''} />}
                     </div>
                   )}
                     {announcement.expiresAt && (
