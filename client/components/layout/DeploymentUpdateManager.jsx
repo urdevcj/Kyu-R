@@ -60,6 +60,10 @@ export default function DeploymentUpdateManager() {
     GAME_PHASE.WAITING,
   ].includes(phase);
 
+  useEffect(() => {
+    if (!inRoom && updateAvailable) setDismissed(false);
+  }, [inRoom, updateAvailable]);
+
   if (!updateAvailable || dismissed) return null;
 
   return (
