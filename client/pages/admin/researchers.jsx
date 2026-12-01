@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import PageHeader from "../../components/layout/PageHeader";
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
@@ -105,6 +105,15 @@ export default function AdminResearchersPage() {
   const [form, setForm] = useState(EMPTY);
   const [editingId, setEditingId] = useState(null);
   const [publicationConfirmed, setPublicationConfirmed] = useState(false);
+  const [activeSection, setActiveSection] = useState("introduction");
+  const workspaceRef = useRef(null);
+  const sections = [
+    { id: "introduction", number: "01", label: "Introduction", description: "Identity and focus" },
+    { id: "academic", number: "02", label: "Academic background", description: "Interests and skills" },
+    { id: "contributions", number: "03", label: "Contributions", description: "Projects and methods" },
+    { id: "achievements", number: "04", label: "Achievements", description: "Publications and links" },
+    { id: "visibility", number: "05", label: "Review & visibility", description: "Publication controls" },
+  ];
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -128,11 +137,35 @@ export default function AdminResearchersPage() {
   }, [toast]);
   useEffect(() => { load(); }, [load]);
 
+  useEffect(() => {
+    const root = workspaceRef.current;
+    if (!root) return undefined;
+    const targets = [...root.querySelectorAll("[data-research-profile-section]")];
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || document.documentElement.dataset.reducedMotion === "true";
+    if (reduced || !("IntersectionObserver" in window)) {
+      targets.forEach((target) => target.classList.add("kyu-profile-section-visible"));
+      return undefined;
+    }
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("kyu-profile-section-visible");
+        revealObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -48px 0px" });
+    const activeObserver = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible[0]?.target.id) setActiveSection(visible[0].target.id);
+    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
+    targets.forEach((target) => { revealObserver.observe(target); activeObserver.observe(target); });
+    return () => { revealObserver.disconnect(); activeObserver.disconnect(); };
+  }, [loading, items.length]);
+
   function setField(key, value) { setForm((current) => ({ ...current, [key]: value })); }
   function reset() { setForm(EMPTY); setEditingId(null); setPublicationConfirmed(false); }
   function edit(item) {
     setEditingId(item.id); setForm(fromProfile(item)); setPublicationConfirmed(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    workspaceRef.current?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth", block: "start" });
   }
 
   async function submit(event) {
@@ -170,18 +203,38 @@ export default function AdminResearchersPage() {
   }
 
   return (
-    <div className="admin-page mx-auto w-full max-w-5xl space-y-6">
-      <PageHeader title="My researcher profile" description="A student-focused profile for sharing your research interests, projects, and contributions. Add only information you are comfortable making public." />
-      <form onSubmit={submit} className="space-y-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6">
-        <div><h2 className="text-lg font-semibold">{editingId ? "Edit your researcher profile" : "Create your researcher profile"}</h2><p className={hintClass}>Your profile is linked to your signed-in Kyu-R account. Account name, username, and profile photo are managed separately in Profile Settings.</p></div>
+    <main className="kyu-admin-research-profile mx-auto w-full max-w-6xl" ref={workspaceRef}>
+      <header className="kyu-profile-heading" data-profile-heading>
+        <div><span className="kyu-profile-eyebrow">RESEARCHER WORKSPACE</span><h1>My Researcher Profile</h1><p>Manage the research identity and contributions you choose to share.</p></div>
+        <div className={`kyu-profile-state ${loading ? "is-loading" : items[0]?.published ? "is-published" : items.length ? "is-draft" : "is-empty"}`}><span className="kyu-profile-state-dot" />{loading ? "Loading profile" : items[0]?.published ? "Public profile" : items.length ? "Private draft" : "Not created"}</div>
+      </header>
+      <div className="kyu-profile-workspace">
+        <aside className="kyu-profile-sidebar" aria-label="Profile editor sections">
+          <div className="kyu-profile-sidebar-top"><span className="kyu-profile-sidebar-label">PROFILE SETUP</span><strong>{editingId ? "Edit your profile" : "Create your profile"}</strong><p>Move between sections at any time. Your changes are saved when you submit.</p></div>
+          <nav className="kyu-profile-nav">
+            {sections.map((section) => (
+              <button key={section.id} type="button" className={`kyu-profile-nav-item ${activeSection === section.id ? "is-active" : ""}`} onClick={() => {
+                const target = workspaceRef.current?.querySelector(`#${section.id}`);
+                target?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth", block: "start" });
+                setActiveSection(section.id);
+              }} aria-current={activeSection === section.id ? "location" : undefined}>
+                <span className="kyu-profile-nav-number">{section.number}</span><span className="kyu-profile-nav-copy"><strong>{section.label}</strong><small>{section.description}</small></span><span className="kyu-profile-nav-indicator" />
+              </button>
+            ))}
+          </nav>
+          <div className="kyu-profile-sidebar-note"><span aria-hidden="true">ⓘ</span><p>Only publish details and research materials you have permission to share.</p></div>
+        </aside>
+        <div className="kyu-profile-editor-column">
+          <form onSubmit={submit} className="kyu-profile-form">
+            <div className="kyu-profile-form-intro"><div><span className="kyu-profile-eyebrow">PROFILE DETAILS</span><h2>{editingId ? "Edit your researcher profile" : "Create your researcher profile"}</h2><p>Your profile is linked to your signed-in Kyu-R account. Account name, username, and profile photo are managed separately in Profile Settings.</p></div>{editingId && <span className="kyu-profile-readonly-tag">ACCOUNT LINKED</span>}</div>
 
         {editingId && form.account && <div className="flex items-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3">
           {form.account.avatarUrl ? <img src={form.account.avatarUrl} alt="" className="size-11 rounded-full object-cover" /> : <span className="size-11 rounded-full bg-[var(--md-sys-color-secondary-container)]" />}
           <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">Linked Kyu-R account · read only</p><p className="truncate text-sm font-semibold">{form.account.displayName || form.account.username}</p></div>
         </div>}
 
-        <section className="space-y-4">
-          <div><h3 className="text-base font-semibold">01 · Researcher introduction</h3><p className={hintClass}>Help visitors understand your role and the kind of research you are involved in.</p></div>
+        <section id="introduction" data-research-profile-section className="kyu-profile-section">
+          <div className="kyu-profile-section-heading"><span>01</span><div><h3>Researcher introduction</h3><p>Help visitors understand your role and the kind of research you are involved in.</p></div></div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Full name" hint="Optional. If entered, your full name will be publicly visible on your researcher profile. It is not taken from your Google or Kyu-R account. Only add it if you are comfortable sharing it publicly."><Input value={form.fullName} onChange={(event) => setField("fullName", event.target.value)} placeholder="Your full name" maxLength={120} fullWidth /></Field>
             <Field label="Profile URL" hint="Use a public name or nickname you are comfortable displaying." required><Input value={form.slug} onChange={(event) => setField("slug", event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-"))} placeholder="your-researcher-name" required fullWidth /></Field>
@@ -191,15 +244,15 @@ export default function AdminResearchersPage() {
           <ListEditor label="Research fields" hint="Broad subjects related to your work, such as environmental science, education, or information technology." items={form.fields} onChange={(value) => setField("fields", value)} placeholder="e.g. Environmental Science" />
         </section>
 
-        <section className="space-y-4 border-t border-[var(--md-sys-color-outline-variant)] pt-5">
-          <div><h3 className="text-base font-semibold">02 · Academic background</h3><p className={hintClass}>Keep this general. Never enter student numbers, exact section, class schedule, or private school documents.</p></div>
+        <section id="academic" data-research-profile-section className="kyu-profile-section">
+          <div className="kyu-profile-section-heading"><span>02</span><div><h3>Academic background</h3><p>Keep this general. Never enter student numbers, exact section, class schedule, or private school documents.</p></div></div>
           <Field label="Track, strand, or pathway" hint="Optional. Enter the wording used by your school. This supports the existing SHS tracks and strands as well as the Strengthened SHS tracks and elective pathways."><Input value={form.academicStrand} onChange={(event) => setField("academicStrand", event.target.value)} placeholder="e.g. Academic · STEM, TVL · ICT, TechPro · Automotive" maxLength={80} fullWidth /></Field>
           <ListEditor label="Research interests" hint="Topics you would like to understand or investigate further." items={form.interests} onChange={(value) => setField("interests", value)} placeholder="e.g. sustainable communities" />
           <ListEditor label="Relevant skills" hint="Only list skills you have practiced. These are not professional qualifications." items={form.expertise} onChange={(value) => setField("expertise", value)} placeholder="e.g. Survey design" />
         </section>
 
-        <section className="space-y-4 border-t border-[var(--md-sys-color-outline-variant)] pt-5">
-          <div><h3 className="text-base font-semibold">03 · Research contributions</h3><p className={hintClass}>Describe your own work, not only what the group accomplished. Do not disclose confidential participant information or unpublished raw data.</p></div>
+        <section id="contributions" data-research-profile-section className="kyu-profile-section">
+          <div className="kyu-profile-section-heading"><span>03</span><div><h3>Research contributions</h3><p>Describe your own work, not only what the group accomplished. Do not disclose confidential participant information or unpublished raw data.</p></div></div>
           <ListEditor label="Individual contributions" hint="Examples: reviewed related literature, prepared survey questions, collected approved data, or helped analyze results." items={form.contributions} onChange={(value) => setField("contributions", value)} placeholder="Describe one contribution" multiline />
           <Field label="Research approach" hint="Optional. Explain the general approach without sharing confidential details."><Textarea value={form.methodology} onChange={(event) => setField("methodology", event.target.value)} rows={3} fullWidth /></Field>
           <ObjectListEditor label="Research projects" hint="Only identify projects you are allowed to share. Never upload raw datasets, participant responses, or restricted documents." items={form.projects} onChange={(value) => setField("projects", value)} addLabel="Add project" fields={[
@@ -209,8 +262,8 @@ export default function AdminResearchersPage() {
           ]} />
         </section>
 
-        <section className="space-y-4 border-t border-[var(--md-sys-color-outline-variant)] pt-5">
-          <div><h3 className="text-base font-semibold">04 · Achievements and resources</h3><p className={hintClass}>Everything here is optional. Publications, awards, and external links are not required for a complete profile.</p></div>
+        <section id="achievements" data-research-profile-section className="kyu-profile-section">
+          <div className="kyu-profile-section-heading"><span>04</span><div><h3>Achievements and resources</h3><p>Everything here is optional. Publications, awards, and external links are not required for a complete profile.</p></div></div>
           <ObjectListEditor label="Publications and presentations" hint="A school research presentation may be included. Do not link private school drives or restricted documents." items={form.publications} onChange={(value) => setField("publications", value)} addLabel="Add publication or presentation" fields={[
             { key: "title", label: "Title", placeholder: "Research title or presentation" },
             { key: "citation", label: "Details", placeholder: "Optional event, date, or context" },
@@ -223,8 +276,8 @@ export default function AdminResearchersPage() {
           <Field label="Short biography" hint="Optional. Keep it focused on your research journey, not private family, contact, or location details."><Textarea value={form.biography} onChange={(event) => setField("biography", event.target.value)} rows={3} maxLength={1200} fullWidth /></Field>
         </section>
 
-        <section className="space-y-4 border-t border-[var(--md-sys-color-outline-variant)] pt-5">
-          <div><h3 className="text-base font-semibold">05 · Review and visibility</h3><p className={hintClass}>Drafts are not shown in the public directory. Publishing makes the information in this profile publicly viewable.</p></div>
+        <section id="visibility" data-research-profile-section className="kyu-profile-section">
+          <div className="kyu-profile-section-heading"><span>05</span><div><h3>Review and visibility</h3><p>Drafts are not shown in the public directory. Publishing makes the information in this profile publicly viewable.</p></div></div>
           <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3">
             <p className="text-sm font-semibold">Before publishing</p>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
@@ -242,24 +295,25 @@ export default function AdminResearchersPage() {
           </label>}
         </section>
 
-        <div className="flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 sm:flex-row sm:justify-end">
-          {editingId && <Button type="button" variant="ghost" onClick={reset} disabled={saving}>Cancel</Button>}
-          <Button type="submit" loading={saving} disabled={saving || !asText(form.slug).trim() || !asText(form.role).trim() || !asText(form.summary).trim() || (form.published && !publicationConfirmed)}>{editingId ? "Save changes" : "Create profile"}</Button>
-        </div>
-      </form>
-
-      <section className="space-y-3">
-        <div><h2 className="text-lg font-semibold">Your profile status</h2><p className={hintClass}>You can edit your profile or remove it from the directory at any time.</p></div>
+          <div className="kyu-profile-savebar"><div className="kyu-profile-save-copy"><span className="kyu-profile-save-dot" />{form.published ? "Publishing requires your confirmation" : "Your changes remain private until saved"}</div><div className="kyu-profile-save-actions">
+            {editingId && <Button type="button" variant="ghost" onClick={reset} disabled={saving}>Cancel</Button>}
+            <Button type="submit" loading={saving} disabled={saving || !asText(form.slug).trim() || !asText(form.role).trim() || !asText(form.summary).trim() || (form.published && !publicationConfirmed)}>{editingId ? "Save changes" : "Create profile"}</Button>
+          </div></div>
+          </form>
+          <section className="kyu-profile-status-panel" data-profile-status>
+            <div className="kyu-profile-status-heading"><div><span className="kyu-profile-eyebrow">DIRECTORY STATUS</span><h2>Your profile status</h2><p>Manage the profile currently associated with your account.</p></div></div>
         {loading ? <p role="status" className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading your researcher profile…</p> : items.length ? (
-          <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4">
+          <div className="kyu-profile-status-card">
             <p className="text-sm font-semibold">{items[0].account?.displayName || items[0].account?.username || "Your Kyu-R account"}</p>
             <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">{items[0].role} · /{items[0].slug}</p>
             <p className="mt-1 text-xs">{items[0].published ? "Published in the public directory" : "Saved as a private draft"}</p>
-            <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="secondary" onClick={() => edit(items[0])}>Edit profile</Button><Button size="sm" variant="ghost" onClick={() => remove(items[0])}>Delete researcher profile</Button></div>
+            <div className="kyu-profile-status-actions"><Button size="sm" variant="secondary" onClick={() => edit(items[0])}>Edit profile</Button><Button size="sm" variant="ghost" onClick={() => remove(items[0])}>Delete researcher profile</Button></div>
           </div>
         ) : <div className="rounded-xl border border-dashed border-[var(--md-sys-color-outline-variant)] p-6 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">You have not created your researcher profile yet.</div>}
-      </section>
-    </div>
+          </section>
+        </div>
+      </div>
+    </main>
   );
 }
 AdminResearchersPage.layout = "admin";
