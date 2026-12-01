@@ -509,13 +509,64 @@ function ContentGuidelinesContent() {
 }
 
 function CodeOfConductContent() {
+  const conductRef = useRef(null);
+  const [activeSection, setActiveSection] = useState("conduct-overview");
   const sectionClass = "scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7";
   const headingClass = "text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl";
   const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
   const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
 
+  useEffect(() => {
+    const container = conductRef.current;
+    if (!container) return;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+    const revealTargets = Array.from(container.querySelectorAll("[data-kyu-conduct-reveal]"));
+    let revealObserver;
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.remove("kyu-conduct-reveal-pending");
+          entry.target.classList.add("kyu-conduct-revealed");
+          revealObserver.unobserve(entry.target);
+        });
+      }, { root: null, rootMargin: "0px 0px -7% 0px", threshold: 0.08 });
+      revealTargets.forEach((target) => {
+        target.classList.add("kyu-conduct-reveal-pending");
+        revealObserver.observe(target);
+      });
+    }
+
+    const navTargets = Array.from(container.querySelectorAll('nav[aria-label="Code of Conduct sections"] a[href^="#"]'))
+      .map((link) => document.getElementById(link.getAttribute("href").slice(1)))
+      .filter(Boolean);
+    const initialHash = window.location.hash.slice(1);
+    if (navTargets.some((target) => target.id === initialHash)) setActiveSection(initialHash);
+
+    const sectionObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible.length) setActiveSection(visible[0].target.id);
+    }, { root: null, rootMargin: "-12% 0px -72% 0px", threshold: 0 }) : null;
+    navTargets.forEach((target) => sectionObserver?.observe(target));
+
+    return () => {
+      revealObserver?.disconnect();
+      sectionObserver?.disconnect();
+    };
+  }, []);
+
+  const handleSectionNavigation = (event, id) => {
+    event.preventDefault();
+    const target = document.getElementById(id);
+    if (!target) return;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    window.history.replaceState(null, "", `#${id}`);
+    setActiveSection(id);
+  };
+
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <div ref={conductRef} className="kyu-conduct-motion mx-auto w-full max-w-6xl">
       <div className="grid min-w-0 gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
         <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
           <details className="group rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 lg:hidden">
@@ -540,7 +591,7 @@ function CodeOfConductContent() {
                 ["12. Hosts and moderators", "moderator-expectations"],
                 ["13. Updates and contact", "updates-contact"],
                 ["14. Guiding references", "conduct-foundations"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} className="rounded-lg px-2 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-2 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
             </nav>
           </details>
           <nav aria-label="Code of Conduct sections" className="hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 lg:block">
@@ -562,13 +613,13 @@ function CodeOfConductContent() {
                 ["12. Hosts and moderators", "moderator-expectations"],
                 ["13. Updates and contact", "updates-contact"],
                 ["14. Guiding references", "conduct-foundations"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
             </div>
           </nav>
         </aside>
 
         <div className="min-w-0 space-y-5 sm:space-y-6">
-          <div id="conduct-overview" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
+          <div data-kyu-conduct-reveal id="conduct-overview" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Kyu-R · Community standards</p>
               <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[11px] font-semibold text-[var(--md-sys-color-on-secondary-container)]">Safety and participation</span>
@@ -590,7 +641,7 @@ function CodeOfConductContent() {
               ["Learn fairly", "Respect creators, honest work, and fair competition.", "graduation-cap"],
               ["Speak responsibly", "Share thoughtfully and respect personal boundaries.", "messages-square"],
             ].map(([title, description], index) => (
-              <div key={title} className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
+              <div key={title} data-kyu-conduct-reveal className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--md-sys-color-secondary-container)] text-xs font-bold text-[var(--md-sys-color-on-secondary-container)]">{index + 1}</span>
                 <h3 className="mt-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{title}</h3>
                 <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
@@ -598,13 +649,13 @@ function CodeOfConductContent() {
             ))}
           </section>
 
-          <section aria-label="Important safety guidance" className="rounded-2xl border border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error-container)]/30 p-4 sm:p-5">
+          <section data-kyu-conduct-reveal aria-label="Important safety guidance" className="rounded-2xl border border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error-container)]/30 p-4 sm:p-5">
             <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Need to report something?</p>
             <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Use the reporting feature on the relevant content or contact the Kyu-R operator. If someone is in immediate danger, contact local emergency services or a trusted adult instead of waiting for a platform response.</p>
-            <a href="#reports" className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-[var(--md-sys-color-primary)] underline underline-offset-4">How to report a concern</a>
+            <a href="#reports" onClick={(event) => handleSectionNavigation(event, "reports")} className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-[var(--md-sys-color-primary)] underline underline-offset-4">How to report a concern</a>
           </section>
 
-          <section aria-labelledby="conduct-commitment" className={sectionClass}>
+          <section data-kyu-conduct-reveal aria-labelledby="conduct-commitment" className={sectionClass}>
         <h2 id="conduct-commitment" className="text-xl font-bold tracking-tight sm:text-2xl">1. Our shared commitment</h2>
         <p className={paragraphClass}>
           Treat people with dignity. Be considerate of different backgrounds, abilities, experiences, and levels of knowledge. Disagreement is allowed; intimidation, humiliation, and personal attacks are not. A person's age, disability, appearance, ethnicity, nationality, language, religion, sex, gender identity or expression, or other personal characteristic must never be used as a reason to mistreat them.
@@ -614,7 +665,7 @@ function CodeOfConductContent() {
         </p>
       </section>
 
-      <section aria-labelledby="positive-conduct" className={sectionClass}>
+      <section data-kyu-conduct-reveal aria-labelledby="positive-conduct" className={sectionClass}>
         <h2 id="positive-conduct" className={headingClass}>2. What good participation looks like</h2>
         <ul className={listClass}>
           <li>Use welcoming, respectful language in quiz descriptions, comments, replies, profiles, and multiplayer sessions.</li>
@@ -627,7 +678,7 @@ function CodeOfConductContent() {
         </ul>
       </section>
 
-      <section aria-labelledby="harassment" className={sectionClass}>
+      <section data-kyu-conduct-reveal aria-labelledby="harassment" className={sectionClass}>
         <h2 id="harassment" className={headingClass}>3. Harassment, bullying, and discrimination</h2>
         <p className={paragraphClass}>The following behavior is not allowed, whether it happens once in a serious incident or repeatedly over time:</p>
         <ul className={listClass}>
@@ -641,7 +692,7 @@ function CodeOfConductContent() {
         <p className={paragraphClass}>A claim that something was “just a joke” does not automatically make targeted or harmful conduct acceptable.</p>
       </section>
 
-      <section aria-labelledby="safety-minors" className={sectionClass}>
+      <section data-kyu-conduct-reveal aria-labelledby="safety-minors" className={sectionClass}>
         <h2 id="safety-minors" className={headingClass}>4. Safety of children and young people</h2>
         <p className={paragraphClass}>
           Kyu-R may be used by students, including people under 18. Interactions must remain appropriate for a learning environment. Adults and older users must not use the platform to exploit a younger user, pressure them into private contact, or take advantage of differences in age, authority, or experience.
@@ -658,7 +709,7 @@ function CodeOfConductContent() {
         </p>
       </section>
 
-      <section aria-labelledby="privacy-respect" className={sectionClass}>
+      <section data-kyu-conduct-reveal aria-labelledby="privacy-respect" className={sectionClass}>
         <h2 id="privacy-respect" className={headingClass}>5. Privacy, consent, and personal information</h2>
         <p className={paragraphClass}>Respect what other people choose to share and what they choose to keep private. You must not:</p>
         <ul className={listClass}>
@@ -673,7 +724,7 @@ function CodeOfConductContent() {
         </p>
       </section>
 
-      <section aria-labelledby="content-standards" className={sectionClass}>
+      <section data-kyu-conduct-reveal aria-labelledby="content-standards" className={sectionClass}>
         <h2 id="content-standards" className={headingClass}>6. Content that does not belong on Kyu-R</h2>
         <p className={paragraphClass}>Do not publish, upload, or distribute content that:</p>
         <ul className={listClass}>
@@ -690,7 +741,7 @@ function CodeOfConductContent() {
         </p>
       </section>
 
-      <section aria-labelledby="academic-integrity" className={sectionClass}>
+      <section data-kyu-conduct-reveal aria-labelledby="academic-integrity" className={sectionClass}>
         <h2 id="academic-integrity" className={headingClass}>7. Academic integrity and fair competition</h2>
         <p className={paragraphClass}>
           Kyu-R supports practice and friendly competition. Do not undermine another person's learning or a session's fairness by:
@@ -707,7 +758,7 @@ function CodeOfConductContent() {
         </p>
       </section>
 
-      <section aria-labelledby="multiplayer-conduct" className={sectionClass}>
+      <section data-kyu-conduct-reveal aria-labelledby="multiplayer-conduct" className={sectionClass}>
         <h2 id="multiplayer-conduct" className={headingClass}>8. Multiplayer and room etiquette</h2>
         <ul className={listClass}>
           <li>Hosts should communicate room expectations clearly and avoid using host controls to bully, threaten, or unfairly target participants.</li>
@@ -718,7 +769,7 @@ function CodeOfConductContent() {
         </ul>
       </section>
 
-      <section aria-labelledby="reports" className={sectionClass}>
+      <section data-kyu-conduct-reveal aria-labelledby="reports" className={sectionClass}>
         <h2 id="reports" className={headingClass}>9. Reporting a concern</h2>
         <p className={paragraphClass}>
           If you encounter conduct that may violate this Code, use the reporting feature available on the relevant content or contact the Kyu-R operator at <a href="mailto:quimsonchrisjoseph707@gmail.com" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>. Include enough detail to help identify the content or incident, such as the relevant username, quiz, comment, room, approximate time, and a concise description.
@@ -734,7 +785,7 @@ function CodeOfConductContent() {
         </p>
       </section>
 
-      <section aria-labelledby="moderation-response" className={sectionClass}>
+      <section data-kyu-conduct-reveal aria-labelledby="moderation-response" className={sectionClass}>
         <h2 id="moderation-response" className={headingClass}>10. How concerns may be handled</h2>
         <p className={paragraphClass}>
           Reports may be reviewed by the Kyu-R operator or an authorized moderator. Reviews may consider the available content, context, relevant platform records, prior conduct, and the potential risk to users. Not every report will result in a violation finding, and the operator may need to request clarification.
@@ -756,7 +807,7 @@ function CodeOfConductContent() {
         </p>
       </section>
 
-      <section aria-labelledby="scope" className={sectionClass}>
+      <section data-kyu-conduct-reveal aria-labelledby="scope" className={sectionClass}>
         <h2 id="scope" className={headingClass}>11. Where this Code applies</h2>
         <p className={paragraphClass}>
           This Code applies to activity on Kyu-R, including accounts, profiles, quizzes, collaboration, comments, replies, reactions, reports, notifications, and multiplayer rooms. It also applies to conduct outside Kyu-R when that conduct is directly connected to a Kyu-R activity or community relationship and creates a credible risk to a user or the community.
@@ -766,7 +817,7 @@ function CodeOfConductContent() {
         </p>
       </section>
 
-      <section aria-labelledby="moderator-expectations" className={sectionClass}>
+      <section data-kyu-conduct-reveal aria-labelledby="moderator-expectations" className={sectionClass}>
         <h2 id="moderator-expectations" className={headingClass}>12. Expectations for hosts and moderators</h2>
         <p className={paragraphClass}>
           People given host, researcher, or moderation responsibilities should use those responsibilities fairly and only for their intended purpose. Access or status is not permission to intimidate users, expose private information, retaliate against reporters, or apply rules selectively.
@@ -780,7 +831,7 @@ function CodeOfConductContent() {
         </ul>
       </section>
 
-      <section aria-labelledby="updates-contact" className={sectionClass}>
+      <section data-kyu-conduct-reveal aria-labelledby="updates-contact" className={sectionClass}>
         <h2 id="updates-contact" className={headingClass}>13. Updates and contact</h2>
         <p className={paragraphClass}>
           This Code may be updated as Kyu-R's features and community needs change. The current version and its effective date will be published on this page. Serious concerns, questions, or suggestions about these standards may be sent to the Kyu-R operator.
@@ -792,7 +843,7 @@ function CodeOfConductContent() {
         </div>
       </section>
 
-      <section aria-labelledby="conduct-foundations" className={sectionClass}>
+      <section data-kyu-conduct-reveal aria-labelledby="conduct-foundations" className={sectionClass}>
         <h2 id="conduct-foundations" className={headingClass}>14. Guiding references</h2>
         <p className={paragraphClass}>
           These standards draw on established community-conduct practices and child online-safety guidance. They are adapted for Kyu-R's learning and multiplayer context, rather than copied as a certification or claim of affiliation.
