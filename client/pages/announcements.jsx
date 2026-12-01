@@ -903,7 +903,9 @@ export default function AnnouncementsPage() {
                               <button type="button" onClick={() => handleCommentHeart(activeAnnouncement.id, reply)} disabled={Boolean(commentHeartPending[reply.id])} aria-pressed={Boolean(reply.hasHearted)} className={`inline-flex min-h-7 items-center gap-1 rounded-full px-2 text-xs font-semibold hover:bg-rose-500/10 disabled:opacity-50 ${reply.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}><HeartIcon filled={reply.hasHearted} />{Number(reply.heartCount ?? 0) > 0 ? reply.heartCount : 'Like'}</button>
                               </>)}
                             </div>}
-                            {!activeAnnouncement.commentsDisabled && !reply.isDeleted && isNestedReplyOpen && (
+                            {!activeAnnouncement.commentsDisabled && !reply.isDeleted && (
+                              <div className={`kyu-discussion-disclosure ${isNestedReplyOpen ? 'is-open' : ''}`} aria-hidden={!isNestedReplyOpen} inert={!isNestedReplyOpen}>
+                                <div className="kyu-discussion-disclosure-inner">
                               <form onSubmit={(event) => submitComment(event, activeAnnouncement.id, reply.id)} className="kyu-reply-composer mt-2 flex items-start gap-2">
                                 <Avatar name={currentUser?.displayName || 'You'} size="xs" className="mt-1" />
                                 <div className="min-w-0 flex-1">
@@ -912,6 +914,8 @@ export default function AnnouncementsPage() {
                                   <div className="mt-1 flex justify-end"><button type="submit" disabled={Boolean(replySubmitting[reply.id]) || !(replyDrafts[reply.id] ?? '').trim()} className="inline-flex min-h-9 items-center rounded-full bg-[var(--md-sys-color-primary)] px-3 text-xs font-semibold text-white disabled:opacity-50">{replySubmitting[reply.id] ? 'Sending…' : 'Post reply'}</button></div>
                                 </div>
                               </form>
+                                </div>
+                              </div>
                             )}
                           </div>
                         </div>
@@ -964,7 +968,9 @@ export default function AnnouncementsPage() {
                           </div>
                         )}
 
-                        {!activeAnnouncement.commentsDisabled && !comment.isDeleted && isReplyOpen && (
+                        {!activeAnnouncement.commentsDisabled && !comment.isDeleted && (
+                          <div className={`kyu-discussion-disclosure ${isReplyOpen ? 'is-open' : ''}`} aria-hidden={!isReplyOpen} inert={!isReplyOpen}>
+                            <div className="kyu-discussion-disclosure-inner">
                           <form onSubmit={(event) => submitComment(event, activeAnnouncement.id, comment.id)} className="kyu-reply-composer mt-3 flex items-start gap-2">
                             <Avatar name={currentUser?.displayName || 'You'} size="xs" className="mt-1" />
                             <div className="min-w-0 flex-1">
@@ -973,6 +979,8 @@ export default function AnnouncementsPage() {
                               <div className="mt-1 flex justify-end"><button type="submit" disabled={Boolean(replySubmitting[comment.id]) || !(replyDrafts[comment.id] ?? '').trim()} className="inline-flex min-h-9 items-center rounded-full bg-[var(--md-sys-color-primary)] px-3 text-xs font-semibold text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{replySubmitting[comment.id] ? 'Sending…' : 'Post reply'}</button></div>
                             </div>
                           </form>
+                            </div>
+                          </div>
                         )}
 
                         {threadReplies.length > 0 && (
