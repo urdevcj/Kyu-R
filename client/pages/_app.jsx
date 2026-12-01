@@ -71,6 +71,11 @@ export default function App({ Component, pageProps }) {
       if (root.dataset.reducedMotion !== reducedMotion) root.dataset.reducedMotion = reducedMotion;
 
       const color = palettes[colorTheme][dark ? "dark" : "light"];
+      const resolvedAccent = window.getComputedStyle(root).getPropertyValue("--md-sys-color-primary").trim() || color;
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeColorMeta && themeColorMeta.getAttribute("content") !== resolvedAccent) {
+        themeColorMeta.setAttribute("content", resolvedAccent);
+      }
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="${color}"/><path d="M20 7.5v13M12.4 12.4a11 11 0 1 0 15.2 0" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
       const href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
       let icon = document.querySelector('link[rel="icon"]');
