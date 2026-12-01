@@ -50,7 +50,7 @@ export default function ResearcherProfilePage() {
   if (loading) return <main className="min-h-screen px-4 py-8 text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading researcher profile…</main>;
   if (!researcher || notFound) return <main className="min-h-screen px-4 py-8"><Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="text-sm text-[var(--md-sys-color-primary)] underline">Back to researchers</Link><h1 className="mt-6 text-xl font-semibold">Researcher profile not found</h1><p className="mt-2 text-sm text-[var(--md-sys-color-on-surface-variant)]">This profile may be unpublished or no longer available.</p></main>;
 
-  const researcherName = researcher.account?.displayName || researcher.account?.username || "Kyu-R Researcher";
+  const researcherName = researcher.fullName || researcher.account?.displayName || researcher.account?.username || "Kyu-R Researcher";
   const researcherImage = researcher.account?.avatarUrl;
 
   const fields = hasItems(researcher.fields) ? researcher.fields : [];
