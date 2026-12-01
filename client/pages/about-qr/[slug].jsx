@@ -1137,6 +1137,48 @@ function TermsOfUseContent() {
 }
 
 function PrivacyPolicyContent() {
+  const privacyRef = useRef(null);
+  const [activeSection, setActiveSection] = useState("privacy-overview");
+
+  useEffect(() => {
+    const container = privacyRef.current;
+    if (!container) return;
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+    const revealTargets = Array.from(container.querySelectorAll("[data-kyu-privacy-reveal]"));
+    let revealObserver;
+    if (!reducedMotion && "IntersectionObserver" in window) {
+      revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.remove("kyu-privacy-reveal-pending");
+          entry.target.classList.add("kyu-privacy-revealed");
+          revealObserver.unobserve(entry.target);
+        });
+      }, { root: null, rootMargin: "0px 0px -7% 0px", threshold: 0.08 });
+      revealTargets.forEach((target) => { target.classList.add("kyu-privacy-reveal-pending"); revealObserver.observe(target); });
+    }
+    let activeObserver;
+    const sectionTargets = Array.from(container.querySelectorAll("[data-kyu-privacy-section]"));
+    if ("IntersectionObserver" in window && sectionTargets.length) {
+      activeObserver = new IntersectionObserver((entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting).sort((x, y) => y.intersectionRatio - x.intersectionRatio);
+        if (visible[0]?.target.id) setActiveSection(visible[0].target.id);
+      }, { root: null, rootMargin: "-12% 0px -68% 0px", threshold: [0, 0.1, 0.25, 0.5] });
+      sectionTargets.forEach((target) => activeObserver.observe(target));
+    }
+    return () => { revealObserver?.disconnect(); activeObserver?.disconnect(); };
+  }, []);
+
+  const navigateToSection = (event, id) => {
+    event.preventDefault();
+    const target = document.getElementById(id);
+    if (!target) return;
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+    target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    window.history.replaceState(window.history.state, "", "#" + id);
+    setActiveSection(id);
+  };
+
   const sectionClass = "scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7";
   const headingClass = "mt-2 text-xl font-semibold tracking-tight sm:text-2xl";
   const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
@@ -1144,7 +1186,7 @@ function PrivacyPolicyContent() {
   const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
 
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <div ref={privacyRef} className="kyu-privacy-motion mx-auto w-full max-w-6xl">
       <div className="grid min-w-0 gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
         <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
           <details className="group rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 lg:hidden">
@@ -1168,7 +1210,7 @@ function PrivacyPolicyContent() {
                 ["11. Third-party services", "third-party"],
                 ["12. Policy changes", "changes"],
                 ["13. Legal references", "privacy-law"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} className="rounded-lg px-2 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} aria-current={activeSection === id ? "location" : undefined} onClick={(event) => navigateToSection(event, id)} className={`rounded-lg px-2 py-2 text-sm transition-colors duration-200 hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)] ${activeSection === id ? "bg-[var(--md-sys-color-secondary-container)] font-semibold text-[var(--md-sys-color-primary)]" : "text-[var(--md-sys-color-on-surface-variant)]"}`}>{label}</a>)}
             </nav>
           </details>
           <nav aria-label="Privacy policy sections" className="hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 lg:block">
@@ -1189,13 +1231,13 @@ function PrivacyPolicyContent() {
                 ["11. Third-party services", "third-party"],
                 ["12. Policy changes", "changes"],
                 ["13. Legal references", "privacy-law"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} aria-current={activeSection === id ? "location" : undefined} onClick={(event) => navigateToSection(event, id)} className={`rounded-lg px-3 py-2 text-xs font-medium leading-5 transition-colors duration-200 hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)] ${activeSection === id ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-primary)]" : "text-[var(--md-sys-color-on-surface-variant)]"}`}>{label}</a>)}
             </div>
           </nav>
         </aside>
 
         <div className="min-w-0 space-y-5 sm:space-y-6">
-          <div id="privacy-overview" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
+          <div id="privacy-overview" data-kyu-privacy-section data-kyu-privacy-reveal className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Kyu-R · Privacy notice</p>
           <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[11px] font-semibold text-[var(--md-sys-color-on-secondary-container)]">Policy information</span>
@@ -1210,7 +1252,7 @@ function PrivacyPolicyContent() {
         </div>
       </div>
 
-      <section aria-label="Privacy at a glance" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section data-kyu-privacy-reveal className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
           ["Information", "Account, quiz, activity, and technical details."],
           ["Purpose", "Operate, maintain, and protect Kyu-R."],
@@ -1225,7 +1267,7 @@ function PrivacyPolicyContent() {
         ))}
       </section>
 
-      <section aria-labelledby="privacy-controller" className={sectionClass}>
+      <section data-kyu-privacy-section data-kyu-privacy-reveal aria-labelledby="privacy-controller" className={sectionClass}>
         <h2 id="privacy-controller" className="text-xl font-bold tracking-tight sm:text-2xl">1. Who is responsible for your information?</h2>
         <p className={paragraphClass}>
           Kyu-R is developed by a student research team as part of an academic Practical Research project. The team maintains the platform for the purposes and activities described in the project. However, the fact that this is a school research project does not, by itself, establish that the school operates Kyu-R or is responsible for the platform's data processing. The identity of the Personal Information Controller must be confirmed with the research adviser or appropriate school representative based on who actually determines the purposes and means of processing personal information. This notice should be reviewed and completed with that guidance before collecting personal information from research participants or other users.
@@ -1239,7 +1281,7 @@ function PrivacyPolicyContent() {
         </div>
       </section>
 
-      <section aria-labelledby="information-we-handle" className={sectionClass}>
+      <section data-kyu-privacy-section data-kyu-privacy-reveal aria-labelledby="information-we-handle" className={sectionClass}>
         <h2 id="information-we-handle" className={headingClass}>2. Information Kyu-R handles</h2>
         <p className={paragraphClass}>
           The information involved depends on which features you use. Some information is supplied by you; other information is created when the platform performs an action, such as recording a quiz result or delivering a notification.
@@ -1296,7 +1338,7 @@ function PrivacyPolicyContent() {
         </p>
       </section>
 
-      <section aria-labelledby="purposes" className={sectionClass}>
+      <section data-kyu-privacy-section data-kyu-privacy-reveal aria-labelledby="purposes" className={sectionClass}>
         <h2 id="purposes" className={headingClass}>3. Why we use this information</h2>
         <p className={paragraphClass}>Kyu-R uses information only for purposes connected to providing, maintaining, and protecting the platform, including to:</p>
         <ul className={listClass}>
@@ -1315,7 +1357,7 @@ function PrivacyPolicyContent() {
         </p>
       </section>
 
-      <section aria-labelledby="legal-basis" className={sectionClass}>
+      <section data-kyu-privacy-section data-kyu-privacy-reveal aria-labelledby="legal-basis" className={sectionClass}>
         <h2 id="legal-basis" className={headingClass}>4. Legal basis and privacy principles</h2>
         <p className={paragraphClass}>
           Under the Philippine Data Privacy Act of 2012 (Republic Act No. 10173) and its Implementing Rules and Regulations, personal data must be handled transparently, for legitimate and specified purposes, and proportionately. Depending on the particular activity, processing must rely on an applicable lawful basis under the Act, such as the data subject's consent where required, the performance of a contract or steps requested before entering one, compliance with a legal obligation, or another basis permitted by law. A general acceptance of this policy is not a substitute for consent where separate, specific consent is legally required.
@@ -1325,7 +1367,7 @@ function PrivacyPolicyContent() {
         </p>
       </section>
 
-      <section aria-labelledby="visibility" className={sectionClass}>
+      <section data-kyu-privacy-section data-kyu-privacy-reveal aria-labelledby="visibility" className={sectionClass}>
         <h2 id="visibility" className={headingClass}>5. What other people can see</h2>
         <p className={paragraphClass}>Not every item associated with an account is public. Visibility depends on the feature and its settings.</p>
         <ul className={listClass}>
@@ -1338,7 +1380,7 @@ function PrivacyPolicyContent() {
         <p className={paragraphClass}>Think carefully before publishing a quiz, researcher profile, comment, or other contribution. Other people may copy, quote, or retain information that was made publicly available, even if you later edit or remove the original.</p>
       </section>
 
-      <section aria-labelledby="sharing" className={sectionClass}>
+      <section data-kyu-privacy-section data-kyu-privacy-reveal aria-labelledby="sharing" className={sectionClass}>
         <h2 id="sharing" className={headingClass}>6. When information may be shared</h2>
         <p className={paragraphClass}>Kyu-R does not make account information available to other users simply because they use the platform. Information may be disclosed in the following limited circumstances:</p>
         <ul className={listClass}>
@@ -1350,7 +1392,7 @@ function PrivacyPolicyContent() {
         <p className={paragraphClass}>Kyu-R should not sell personal information or use it for unrelated commercial purposes. If a future feature introduces advertising, marketing, analytics, or a new data recipient, this notice must be updated and any required notice or consent must be obtained before that use begins.</p>
       </section>
 
-      <section aria-labelledby="retention" className={sectionClass}>
+      <section data-kyu-privacy-section data-kyu-privacy-reveal aria-labelledby="retention" className={sectionClass}>
         <h2 id="retention" className={headingClass}>7. How long information is kept</h2>
         <p className={paragraphClass}>
           Kyu-R does not apply one universal retention period to every record. Account information is kept while an account is active and for as long as reasonably necessary for account administration, security, legal obligations, and dispute handling. Quiz content, versions, collaboration records, session results, history, reports, comments, and notifications may remain for as long as their feature requires them or as needed to preserve platform integrity and relevant records.
@@ -1363,7 +1405,7 @@ function PrivacyPolicyContent() {
         </p>
       </section>
 
-      <section aria-labelledby="security" className={sectionClass}>
+      <section data-kyu-privacy-section data-kyu-privacy-reveal aria-labelledby="security" className={sectionClass}>
         <h2 id="security" className={headingClass}>8. How information is protected</h2>
         <p className={paragraphClass}>
           Kyu-R uses measures represented in its current architecture, including authenticated API access, role-based authorization, server-side validation, restricted database access policies, and separation of authentication from ordinary profile records. These controls are intended to reduce unauthorized access, alteration, loss, or disclosure.
@@ -1373,7 +1415,7 @@ function PrivacyPolicyContent() {
         </p>
       </section>
 
-      <section aria-labelledby="your-rights" className={sectionClass}>
+      <section data-kyu-privacy-section data-kyu-privacy-reveal aria-labelledby="your-rights" className={sectionClass}>
         <h2 id="your-rights" className={headingClass}>9. Your rights under Philippine data privacy law</h2>
         <p className={paragraphClass}>Subject to the conditions and exceptions in the Data Privacy Act, you may have the right to:</p>
         <ul className={listClass}>
@@ -1393,7 +1435,7 @@ function PrivacyPolicyContent() {
         </p>
       </section>
 
-      <section aria-labelledby="minors" className={sectionClass}>
+      <section data-kyu-privacy-section data-kyu-privacy-reveal aria-labelledby="minors" className={sectionClass}>
         <h2 id="minors" className={headingClass}>10. Students and users under 18</h2>
         <p className={paragraphClass}>
           Kyu-R may be used in learning settings by students, including people who are under 18. Users should provide only information that is needed for their account and the activity they are completing. Do not place sensitive personal information, private school records, student numbers, home addresses, personal phone numbers, or information about another person in a quiz, public profile, room name, or comment.
@@ -1403,7 +1445,7 @@ function PrivacyPolicyContent() {
         </p>
       </section>
 
-      <section aria-labelledby="third-party" className={sectionClass}>
+      <section data-kyu-privacy-section data-kyu-privacy-reveal aria-labelledby="third-party" className={sectionClass}>
         <h2 id="third-party" className={headingClass}>11. Third-party services and external links</h2>
         <p className={paragraphClass}>
           Kyu-R relies on external service providers for parts of its operation, including Firebase Authentication and Supabase database services. When a linked Google profile photo is displayed, the browser requests the image from the host specified by the Google profile-photo URL. That image host may receive technical request information, such as the IP address and browser details. Each provider handles its own processing under its privacy terms, which Kyu-R does not control.
@@ -1413,14 +1455,14 @@ function PrivacyPolicyContent() {
         </p>
       </section>
 
-      <section aria-labelledby="changes" className={sectionClass}>
+      <section data-kyu-privacy-section data-kyu-privacy-reveal aria-labelledby="changes" className={sectionClass}>
         <h2 id="changes" className={headingClass}>12. Changes to this policy</h2>
         <p className={paragraphClass}>
           This policy may be revised when Kyu-R changes its features, data practices, service providers, or legal obligations. The updated version will be published on this page with a revised effective or review date. If a change materially affects how existing personal data is used, Kyu-R should provide any additional notice or obtain any consent required by law.
         </p>
       </section>
 
-      <section aria-labelledby="privacy-law" className={sectionClass}>
+      <section data-kyu-privacy-section data-kyu-privacy-reveal aria-labelledby="privacy-law" className={sectionClass}>
         <h2 id="privacy-law" className={headingClass}>13. Legal reference</h2>
         <p className={paragraphClass}>
           This notice is informed by the Philippine Data Privacy Act of 2012 (Republic Act No. 10173), its Implementing Rules and Regulations, and guidance published by the National Privacy Commission. It is a platform privacy notice, not legal advice or a certification of compliance. The operator remains responsible for confirming the actual data flows, lawful bases, service-provider arrangements, retention schedule, and operational contact details before publication.
