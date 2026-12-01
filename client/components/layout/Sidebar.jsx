@@ -49,9 +49,9 @@ export default function Sidebar({
           aria-label={label}
           onClick={onNavigate}
           className={cn(
-            "kyu-sidebar-link group relative flex items-center gap-3 min-h-12 rounded-full px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow,gap] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] md:hover:translate-x-0",
+            "kyu-sidebar-link group relative flex min-h-12 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-[color,background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-current before:opacity-0 before:transition-opacity before:duration-200 hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] md:hover:translate-x-0",
             active
-              ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+              ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] before:opacity-100"
               : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
           )}
         >
