@@ -77,7 +77,7 @@ export default function PerformanceDashboard({
       <div
         role="status"
         aria-live="polite"
-        className="flex min-h-64 items-center justify-center rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] py-20"
+        className="kyu-performance-loading flex min-h-64 items-center justify-center rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] py-20"
       >
         <Spinner size="lg" color="neutral" label="Loading performance data..." />
       </div>
@@ -95,7 +95,7 @@ export default function PerformanceDashboard({
 
   if (!hasData) {
     return (
-      <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-8">
+      <div className="kyu-performance-empty rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-8">
         <EmptyState
           icon={CHART_ICON}
           title="Your performance data will appear here"
