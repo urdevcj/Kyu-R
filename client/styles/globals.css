@@ -3528,19 +3528,21 @@
   scroll-behavior: smooth;
 }
 .kyu-discussion-page {
-  min-height: calc(100dvh - .5rem);
+  min-height: calc(100dvh - 2rem);
   gap: 0;
   border: 0;
   border-radius: 0;
   box-shadow: none;
 }
 .kyu-discussion-panel {
-  min-height: calc(100dvh - .5rem);
+  width: min(100%, 68rem);
+  min-height: calc(100dvh - 2rem);
   gap: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  overflow: clip;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 1.5rem;
+  background: var(--md-sys-color-surface);
+  box-shadow: var(--md-sys-elevation-level1);
 }
 .kyu-discussion-header {
   min-height: 4.25rem;
@@ -3554,6 +3556,20 @@
   min-width: 0;
   flex: 1 0 auto;
   animation: kyu-threadline-content-in 420ms 110ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.kyu-discussion-disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 320ms cubic-bezier(.22, 1, .36, 1), opacity 220ms ease;
+}
+.kyu-discussion-disclosure.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.kyu-discussion-disclosure-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 .kyu-discussion-composer {
   padding: .15rem 0 1.15rem;
@@ -3644,9 +3660,11 @@
 @media (prefers-reduced-motion: reduce) {
   .kyu-discussion-scroll { scroll-behavior: auto; }
   .kyu-discussion-body { animation: none !important; }
+  .kyu-discussion-disclosure { transition: none !important; }
 }
 :root[data-reduced-motion="true"] .kyu-discussion-scroll { scroll-behavior: auto; }
 :root[data-reduced-motion="true"] .kyu-discussion-body { animation: none !important; }
+:root[data-reduced-motion="true"] .kyu-discussion-disclosure { transition: none !important; }
 
  
 /* Notifications: Signal Inbox, a compact activity-first notification stream. */
