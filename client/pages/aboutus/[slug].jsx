@@ -1,8 +1,8 @@
 import Head from "next/head";
 import Link from "next/link";
 import { ROUTES } from "../../utils/constants";
-import { useMemo, useState } from "react";
-import { getPublishedResearchers } from "../../data/researchers";
+import { useEffect, useMemo, useState } from "react";
+import { getPublicResearchers } from "../../services/researcher.service";
 
 const PAGE_DETAILS = {
   "about-us": { title: "About Us", description: "What Kyu-R is, what you can do with it, and how learning and quiz sessions come together." },
@@ -15,9 +15,20 @@ const PAGE_DETAILS = {
 };
 
 function ResearchersDirectory() {
-  const researchers = getPublishedResearchers();
+  const [researchers, setResearchers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState("");
   const [fieldFilter, setFieldFilter] = useState("all");
+
+  useEffect(() => {
+    let active = true;
+    getPublicResearchers()
+      .then((profiles) => { if (active) setResearchers(profiles); })
+      .catch(() => { if (active) setLoadError(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const fields = useMemo(() => {
     return [...new Set(researchers.flatMap((researcher) => researcher.fields || []))].sort((a, b) => a.localeCompare(b));
@@ -39,7 +50,7 @@ function ResearchersDirectory() {
         This directory introduces the people who contribute to Kyu-R's research and related work. Each published profile explains a person's role, areas of work, and contributions. Profile details are shown only when they have been provided.
       </p>
 
-      {researchers.length > 0 ? (
+      {loading ? (\n        <div role="status" className="mt-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-6 text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading researcher directory…</div>\n      ) : loadError ? (\n        <div role="alert" className="mt-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-6 text-sm text-[var(--md-sys-color-on-surface-variant)]">The researcher directory could not be loaded. Please try again later.</div>\n      ) : researchers.length > 0 ? (
         <>
           <div className="mt-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
             <label className="block">
