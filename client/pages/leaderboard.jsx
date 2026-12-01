@@ -62,7 +62,7 @@ function PodiumCard({ player, rank }) {
   };
 
   return (
-    <article className={`kyu-leaderboard-podium-card flex min-w-0 items-center gap-3 rounded-2xl border p-3 sm:flex-col sm:gap-2 sm:px-4 sm:py-4 sm:text-center ${styles[rank]}`}>
+    <article className={`kyu-leaderboard-podium-card flex min-w-0 items-center gap-3 rounded-2xl border p-3 sm:flex-col sm:gap-2 sm:px-4 sm:py-4 sm:text-center ${styles[rank]} ${rank === 1 ? "kyu-leaderboard-podium-first" : ""}`}>
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-surface-container)] text-xs font-bold tabular-nums text-[var(--md-sys-color-on-surface)]">
         #{rank}
       </span>
@@ -203,7 +203,7 @@ export default function GlobalLeaderboardPage() {
         <section className="kyu-leaderboard-state flex min-h-64 flex-col items-center justify-center rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-5 text-center">
           <p className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">Leaderboard unavailable</p>
           <p className="mt-2 max-w-md text-sm text-[var(--md-sys-color-on-surface-variant)]">{error}</p>
-          <button type="button" onClick={() => setRetryKey((value) => value + 1)} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">
+          <button type="button" onClick={() => setRetryKey((value) => value + 1)} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">
             Try again
           </button>
         </section>
@@ -267,7 +267,7 @@ export default function GlobalLeaderboardPage() {
                 <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((value) => Math.max(1, value - 1))} className="min-h-11 flex-1 rounded-full border border-[var(--md-sys-color-outline)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none">
                   Previous
                 </button>
-                <button type="button" disabled={page >= leaderboard.totalPages || loading} onClick={() => setPage((value) => Math.min(leaderboard.totalPages, value + 1))} className="min-h-11 flex-1 rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none">
+                <button type="button" disabled={page >= leaderboard.totalPages || loading} onClick={() => setPage((value) => Math.min(leaderboard.totalPages, value + 1))} className="min-h-11 flex-1 rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none">
                   Next
                 </button>
               </div>
@@ -278,13 +278,15 @@ export default function GlobalLeaderboardPage() {
 
       <details className="kyu-leaderboard-rules group rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
         <summary className="kyu-leaderboard-rules-trigger flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)] [&::-webkit-details-marker]:hidden">
-          How rankings are calculated
-          <span className="text-xs text-[var(--md-sys-color-on-surface-variant)] transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+          <span>How rankings are calculated</span>
+          <span className="kyu-leaderboard-rules-chevron text-xs text-[var(--md-sys-color-on-surface-variant)]" aria-hidden="true">⌄</span>
         </summary>
-        <div className="kyu-leaderboard-rules-content border-t border-[var(--md-sys-color-outline-variant)] px-4 py-3">
-          <p className="text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
-            Rankings use total points from completed multiplayer room games. Ties are resolved by wins, accuracy, total correct answers, most recent play, and then a stable user ID order. Only players with public profiles are included.
-          </p>
+        <div className="kyu-leaderboard-rules-panel">
+          <div className="kyu-leaderboard-rules-content border-t border-[var(--md-sys-color-outline-variant)] px-4 py-3">
+            <p className="text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+              Rankings use total points from completed multiplayer room games. Ties are resolved by wins, accuracy, total correct answers, most recent play, and then a stable user ID order. Only players with public profiles are included.
+            </p>
+          </div>
         </div>
       </details>
     </div>
