@@ -1852,3 +1852,73 @@
 :root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-admin a:active {
   transform: none !important;
 }
+
+
+/* Mobile navigation: a floating, directly-manipulated drawer. Desktop stays fixed and expanded. */
+.kyu-app-shell {
+  --kyu-sidebar-progress: 0;
+  --kyu-sidebar-offset: calc(-100% - 8px);
+  --kyu-sidebar-backdrop-opacity: 0;
+  --kyu-content-shift: 0px;
+  --kyu-content-radius: 0px;
+  touch-action: pan-y;
+  overscroll-behavior-x: contain;
+  overflow-x: clip;
+}
+.kyu-sidebar {
+  top: calc(env(safe-area-inset-top) + 8px);
+  bottom: calc(env(safe-area-inset-bottom) + 8px);
+  left: 8px;
+  width: min(19rem, calc(100vw - 1rem));
+  height: auto;
+  border-radius: 24px;
+  overflow: hidden;
+  transform: translate3d(var(--kyu-sidebar-offset, calc(-100% - 8px)), 0, 0);
+  transition: transform 390ms cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.kyu-sidebar-backdrop {
+  opacity: var(--kyu-sidebar-backdrop-opacity, 0);
+  transition: opacity 300ms cubic-bezier(.22, 1, .36, 1);
+}
+.kyu-app-content {
+  transform: translate3d(var(--kyu-content-shift, 0px), 0, 0);
+  border-radius: var(--kyu-content-radius, 0px);
+  transform-origin: left center;
+  transition: transform 390ms cubic-bezier(.22, 1, .36, 1), border-radius 390ms cubic-bezier(.22, 1, .36, 1);
+}
+.kyu-app-shell[data-dragging="true"] .kyu-sidebar,
+.kyu-app-shell[data-dragging="true"] .kyu-sidebar-backdrop,
+.kyu-app-shell[data-dragging="true"] .kyu-app-content {
+  transition: none !important;
+}
+@media (min-width: 48rem) {
+  .kyu-sidebar {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--sidebar-width);
+    height: 100dvh;
+    border-radius: 0;
+    transform: none !important;
+    transition: none;
+    will-change: auto;
+  }
+  .kyu-app-content {
+    transform: none;
+    border-radius: 0;
+    transition: margin 300ms cubic-bezier(.22, 1, .36, 1), width 300ms cubic-bezier(.22, 1, .36, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-sidebar,
+  .kyu-sidebar-backdrop,
+  .kyu-app-content { transition-duration: .01ms !important; }
+}
+:root[data-reduced-motion="true"] .kyu-sidebar,
+:root[data-reduced-motion="true"] .kyu-sidebar-backdrop,
+:root[data-reduced-motion="true"] .kyu-app-content {
+  transition-duration: .01ms !important;
+}
