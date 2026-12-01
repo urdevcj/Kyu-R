@@ -55,7 +55,8 @@ function ObjectListEditor({ label, hint, items, onChange, fields, addLabel }) {
   );
 }
 
-function cleanStrings(items) { return items.map((item) => item.trim()).filter(Boolean); }
+function asText(value) { return typeof value === "string" ? value : ""; }
+function cleanStrings(items) { return (Array.isArray(items) ? items : []).map(asText).map((item) => item.trim()).filter(Boolean); }
 function cleanObjects(items) {
   return items.map((item) => Object.fromEntries(Object.entries(item).map(([key, value]) => [key, String(value || "").trim()])))
     .filter((item) => Object.values(item).some(Boolean));
@@ -63,19 +64,25 @@ function cleanObjects(items) {
 function fromProfile(profile) {
   return {
     ...EMPTY, ...profile, account: profile.account ?? null,
-    fields: profile.fields ?? [], contributions: profile.contributions ?? [],
-    interests: profile.interests ?? [], expertise: profile.expertise ?? [],
-    projects: profile.projects ?? [], publications: profile.publications ?? [], links: profile.links ?? [],
-    academicStrand: profile.academicStrand ?? "",
+    slug: asText(profile.slug), role: asText(profile.role), summary: asText(profile.summary),
+    biography: asText(profile.biography), methodology: asText(profile.methodology),
+    fields: Array.isArray(profile.fields) ? profile.fields : [],
+    contributions: Array.isArray(profile.contributions) ? profile.contributions : [],
+    interests: Array.isArray(profile.interests) ? profile.interests : [],
+    expertise: Array.isArray(profile.expertise) ? profile.expertise : [],
+    projects: Array.isArray(profile.projects) ? profile.projects : [],
+    publications: Array.isArray(profile.publications) ? profile.publications : [],
+    links: Array.isArray(profile.links) ? profile.links : [],
+    academicStrand: asText(profile.academicStrand),
   };
 }
 function toPayload(form) {
   return {
-    slug: form.slug.trim().toLowerCase(), role: form.role.trim(), summary: form.summary.trim(),
-    academicStrand: form.academicStrand.trim() || null,
+    slug: asText(form.slug).trim().toLowerCase(), role: asText(form.role).trim(), summary: asText(form.summary).trim(),
+    academicStrand: asText(form.academicStrand).trim() || null,
     fields: cleanStrings(form.fields), contributions: cleanStrings(form.contributions),
     interests: cleanStrings(form.interests), expertise: cleanStrings(form.expertise),
-    biography: form.biography.trim() || null, methodology: form.methodology.trim() || null,
+    biography: asText(form.biography).trim() || null, methodology: asText(form.methodology).trim() || null,
     projects: cleanObjects(form.projects), publications: cleanObjects(form.publications), links: cleanObjects(form.links),
     featured: false, published: Boolean(form.published),
   };
@@ -222,7 +229,7 @@ export default function AdminResearchersPage() {
 
         <div className="flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 sm:flex-row sm:justify-end">
           {editingId && <Button type="button" variant="ghost" onClick={reset} disabled={saving}>Cancel</Button>}
-          <Button type="submit" loading={saving} disabled={saving || !form.slug.trim() || !form.role.trim() || !form.summary.trim() || (form.published && !publicationConfirmed)}>{editingId ? "Save changes" : "Create profile"}</Button>
+          <Button type="submit" loading={saving} disabled={saving || !asText(form.slug).trim() || !asText(form.role).trim() || !asText(form.summary).trim() || (form.published && !publicationConfirmed)}>{editingId ? "Save changes" : "Create profile"}</Button>
         </div>
       </form>
 
