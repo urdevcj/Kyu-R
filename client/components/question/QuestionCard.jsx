@@ -46,7 +46,7 @@ const VARIANT_CONFIG = {
     index: "text-error dark:text-error",
   },
   active: {
-    container: "border-brand-magenta/40 bg-gradient-to-br from-pink-500/[0.06] via-fuchsia-500/[0.04] to-violet-500/[0.06] shadow-[0_0.25rem_0.875rem_rgb(192_38_211/0.07)] dark:border-fuchsia-400/30 dark:from-pink-400/[0.08] dark:via-fuchsia-400/[0.06] dark:to-violet-400/[0.08]",
+    container: "border-[color-mix(in_srgb,var(--md-sys-color-primary)_40%,transparent)] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--md-sys-color-primary-container)_24%,var(--md-sys-color-surface)),color-mix(in_srgb,var(--md-sys-color-secondary-container)_18%,var(--md-sys-color-surface)),color-mix(in_srgb,var(--md-sys-color-primary-container)_24%,var(--md-sys-color-surface)))] shadow-[0_0.25rem_0.875rem_color-mix(in_srgb,var(--md-sys-color-primary)_8%,transparent)]",
     index: "text-brand dark:text-brand",
   },
 };
@@ -89,8 +89,8 @@ export default function QuestionCard({
       className={cn(
         "w-full rounded-2xl border p-4 text-left transition-all duration-200 sm:p-5",
         config.container,
-        isInteractive && "cursor-pointer hover:-translate-y-[0.0625rem] hover:border-brand-magenta/40 hover:shadow-[0_0.375rem_1.125rem_rgb(192_38_211/0.08)] dark:hover:border-fuchsia-400/30",
-        isInteractive && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-magenta focus-visible:ring-offset-2",
+        isInteractive && "cursor-pointer hover:-translate-y-[0.0625rem] hover:border-[color-mix(in_srgb,var(--md-sys-color-primary)_55%,transparent)] hover:shadow-[0_0.375rem_1.125rem_color-mix(in_srgb,var(--md-sys-color-primary)_10%,transparent)]",
+        isInteractive && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)]",
         className
       )}
     >
