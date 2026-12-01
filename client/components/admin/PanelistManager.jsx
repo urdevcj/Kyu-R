@@ -41,7 +41,6 @@ function PanelistRow({ panelist, onRemove, removing, canManage }) {
     <div className="flex flex-wrap items-center gap-3 py-3.5">
       <Avatar
         src={panelist.avatarUrl}
-        gravatarUrl={panelist.gravatarUrl}
         googlePhotoUrl={panelist.googlePhotoUrl}
         name={panelist.displayName ?? "Unknown"}
         size="sm"
