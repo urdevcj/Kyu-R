@@ -499,7 +499,7 @@ export default function AnnouncementsPage() {
   ];
 
   return (
-    <div className={isDiscussionPage ? "flex min-h-full w-full justify-center px-3 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-9" : "mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8"}>
+    <div className={isDiscussionPage ? "flex min-h-[100dvh] w-full justify-center px-2 py-2 sm:px-3 sm:py-3" : "mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8"}>
       {!isDiscussionPage && !hasAnnouncementDeepLink && <PageHeader
         title="Announcements"
         description="The latest updates from your Kyu-R community."
@@ -652,7 +652,7 @@ export default function AnnouncementsPage() {
         <div
           onClick={(event) => { if (!isDiscussionPage && event.target === event.currentTarget) setExpandedComments(null); }}
           data-state="opening"
-          className={isDiscussionPage ? "mx-auto flex h-[min(82dvh,58rem)] min-h-[32rem] w-full max-w-[88rem] flex-col overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level2)]" : "kyu-modal-overlay fixed inset-0 z-[49] flex items-end justify-center bg-[var(--md-sys-color-scrim)]/40 sm:items-center sm:p-6"}
+          className={isDiscussionPage ? "flex min-h-[calc(100dvh-1rem)] w-full flex-col overflow-hidden bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] sm:min-h-[calc(100dvh-1.5rem)]" : "kyu-modal-overlay fixed inset-0 z-[49] flex items-end justify-center bg-[var(--md-sys-color-scrim)]/40 sm:items-center sm:p-6"}
         >
           <section
             ref={dialogRef}
