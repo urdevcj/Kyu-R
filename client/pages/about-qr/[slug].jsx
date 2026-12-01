@@ -71,7 +71,7 @@ function ResearchersDirectory() {\n  const directoryRef = useRef(null);\n  useAb
   }, [researchers, search, fieldFilter]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <div ref={directoryRef} className="kyu-info-motion-content mx-auto w-full max-w-6xl">
       <div className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">The people behind Kyu-R</p>
         <h2 className="mt-2 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">Meet the research team.</h2>
@@ -1942,6 +1942,8 @@ function LicensesContent() {
 
 export default function AboutInformationPage({ slug }) {
   const page = PAGE_DETAILS[slug];
+  const contentRef = useRef(null);
+  useAboutViewportReveal(contentRef, slug !== "about-us", "section, article, header, [data-kyu-info-reveal]");
 
   if (!page) return null;
 
