@@ -20,14 +20,14 @@ function ProfileHeaderSkeleton({ className }) {
   return (
     <section aria-label="Loading profile" aria-busy="true" className={cn("kyu-profile-header rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
       <span className="sr-only">Loading profile information</span>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-center gap-4 text-center">
         <div className="kyu-profile-skeleton h-20 w-20 shrink-0 rounded-2xl sm:h-24 sm:w-24" />
-        <div className="min-w-0 flex-1 space-y-3">
+        <div className="flex w-full flex-col items-center gap-3">
           <div className="kyu-profile-skeleton h-3 w-20 rounded-full" />
           <div className="kyu-profile-skeleton h-7 w-2/3 max-w-64 rounded-lg" />
           <div className="kyu-profile-skeleton h-3.5 w-36 rounded-full" />
         </div>
-        <div className="kyu-profile-skeleton h-11 w-full rounded-full sm:w-36" />
+        <div className="kyu-profile-skeleton h-11 w-36 rounded-full" />
       </div>
     </section>
   );
@@ -42,21 +42,21 @@ export default function ProfileHeader({ user, role, highestRole, className, load
 
   return (
     <section aria-labelledby="profile-heading" className={cn("kyu-profile-header kyu-profile-header-skeleton rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
-      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+      <div className="flex min-w-0 flex-col items-center gap-4 text-center">
         <div className="shrink-0 rounded-2xl bg-[var(--md-sys-color-surface-container-low)] p-1.5">
           <Avatar src={avatarUrl} email={user?.email} googlePhotoUrl={user?.googlePhotoUrl} userId={user?.id} name={displayName ?? "Unknown"} size="2xl" shape="rounded" className="h-20 w-20 rounded-xl sm:h-24 sm:w-24" />
         </div>
 
-        <div className="min-w-0 flex-1">
-          <div className="mb-2 flex flex-wrap items-center gap-2">
+        <div className="flex w-full min-w-0 flex-col items-center">
+          <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
             <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Account profile</span>
             <Badge variant={roleConfig.variant} style="subtle" size="md">{roleConfig.label}</Badge>
           </div>
           <h1 id="profile-heading" className="break-words text-2xl font-bold leading-tight tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">{displayName ?? "Unknown"}</h1>
           <p className="mt-1 break-all text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">@{username ?? "unknown"}</p>
-          {bio && <p className="mt-3 max-w-2xl whitespace-pre-line break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{bio}</p>}
+          {bio && <p className="mt-3 w-full max-w-2xl whitespace-pre-line break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{bio}</p>}
           {memberSinceLabel && (
-            <p className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+            <p className="mt-3 inline-flex items-center justify-center gap-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
                 <rect x="3" y="4.5" width="14" height="12" rx="2" /><path d="M6.5 2.5v4M13.5 2.5v4M3 8h14" />
               </svg>
@@ -65,8 +65,8 @@ export default function ProfileHeader({ user, role, highestRole, className, load
           )}
         </div>
 
-        <div className="flex w-full shrink-0 sm:w-auto">
-          <Link href="/profile/settings" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 sm:w-auto">
+        <div className="flex w-full justify-center">
+          <Link href="/profile/settings" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-white transition-[opacity,transform] duration-200 hover:opacity-90 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 sm:w-auto">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
               <path d="M11.5 3.5H4.75A1.75 1.75 0 0 0 3 5.25v10A1.75 1.75 0 0 0 4.75 17h10a1.75 1.75 0 0 0 1.75-1.75V8.5" /><path d="m9 11 7.75-7.75a1.06 1.06 0 0 1 1.5 1.5L10.5 12.5 8 13l1-2Z" />
             </svg>
