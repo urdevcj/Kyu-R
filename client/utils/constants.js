@@ -3,6 +3,7 @@ export const APP_TAGLINE = "Learn. Compete. Grow.";
 
 export const ROUTES = {
   HOME: "/",
+  ABOUT_US: "/aboutus",
   LOGIN: "/auth/login",
   REGISTER: "/auth/register",
   DASHBOARD: "/dashboard",
