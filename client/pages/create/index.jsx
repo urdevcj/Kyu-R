@@ -28,8 +28,8 @@ export default function CreateIndexPage() {
   }, [toast]);
 
   return (
-    <div className="mx-auto w-full max-w-[90rem] min-w-0 space-y-6 sm:space-y-7">
-      <header className="flex min-w-0 flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="kyu-create-list-motion mx-auto w-full max-w-[90rem] min-w-0 space-y-6 sm:space-y-7">
+      <header className="kyu-create-list-header flex min-w-0 flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">
             Creator workspace
@@ -61,8 +61,8 @@ export default function CreateIndexPage() {
         </button>
       </header>
 
-      <section aria-label="Your quizzes" aria-busy={loading} className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2">
+      <section aria-label="Your quizzes" aria-busy={loading} className="kyu-create-list-collection space-y-4">
+        <div className="kyu-create-list-heading flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">
               Your collection
