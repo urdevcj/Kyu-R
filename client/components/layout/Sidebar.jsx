@@ -94,21 +94,16 @@ export default function Sidebar({
     >
       <div className={cn(
         "flex h-16 shrink-0 items-center border-b border-[var(--color-border)] px-3",
-        isCollapsed ? "md:justify-center" : "md:justify-between md:px-4"
+        isCollapsed ? "md:justify-center" : "justify-between md:px-4"
       )}>
         <Link
           href={ROUTES.DASHBOARD}
           onClick={onNavigate}
           aria-label="Kyu-R dashboard"
-          className={cn(
-            "flex min-w-0 overflow-hidden whitespace-nowrap font-display text-lg font-bold tracking-tight text-[var(--color-text)] transition-[max-width,opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none hover:text-[var(--color-brand)]",
-            isCollapsed
-              ? "md:max-w-0 md:-translate-x-1 md:opacity-0 md:pointer-events-none"
-              : "md:max-w-[8rem] md:translate-x-0 md:opacity-100"
-          )}
+          title={isDesktopNav && isCollapsed ? "Kyu-R" : undefined}
+          className="inline-flex shrink-0 items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
         >
-          <BrandMark className="size-7" />
-          <span>Kyu-R</span>
+          <BrandMark className="size-10" />
         </Link>
         <button
           type="button"
