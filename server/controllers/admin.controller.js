@@ -146,7 +146,6 @@ export async function getAllowlist(req, res, next) {
         username: entry.users.username,
         display_name: entry.users.display_name,
         avatar_url: entry.users.avatar_url,
-        gravatarUrl: fallbacks.get(String(entry.users.id))?.gravatarUrl ?? null,
         googlePhotoUrl: fallbacks.get(String(entry.users.id))?.googlePhotoUrl ?? null,
       } : null,
     }));
