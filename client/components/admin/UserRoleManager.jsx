@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { searchUsers } from "@/services/user.service";
 import { grantRole, revokeRole } from "@/services/admin.service";
 import { useToast } from "@/hooks/useToast";
@@ -120,31 +120,40 @@ export default function UserRoleManager({ className }) {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [deleting, setDeleting] = useState(false);
-  const [debounceTimer, setDebounceTimer] = useState(null);
+  const searchTimerRef = useRef(null);
+  const searchRequestRef = useRef(0);
+
+  useEffect(() => () => {
+    clearTimeout(searchTimerRef.current);
+    searchRequestRef.current += 1;
+  }, []);
 
   function handleQueryChange(e) {
     const value = e.target.value;
     setQuery(value);
-    clearTimeout(debounceTimer);
+    clearTimeout(searchTimerRef.current);
+    const requestId = ++searchRequestRef.current;
 
     if (!value.trim()) {
       setResults([]);
+      setSearching(false);
       return;
     }
 
-    const timer = setTimeout(async () => {
+    searchTimerRef.current = setTimeout(async () => {
       setSearching(true);
       try {
         const users = await searchUsers(value.trim());
-        setResults(users);
+        if (requestId === searchRequestRef.current) setResults(users);
       } catch {
-        addToast({ variant: "error", message: "Search failed. Please try again." });
+        if (requestId === searchRequestRef.current) {
+          addToast({ variant: "error", message: "Search failed. Please try again." });
+          setResults([]);
+        }
       } finally {
-        setSearching(false);
+        if (requestId === searchRequestRef.current) setSearching(false);
       }
     }, 300);
-
-    setDebounceTimer(timer);
   }
 
   async function handleRevoke(userId, role) {
