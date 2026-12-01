@@ -69,8 +69,8 @@ export default function AdminLayout({ children }) {
   return (
     <div className="admin-workspace min-h-screen min-w-0 bg-[var(--md-sys-color-background)] text-[var(--md-sys-color-on-background)]">
       <header className="safe-top sticky top-0 z-[var(--z-sticky)] border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]/95 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-16 w-full max-w-[120rem] items-start gap-3 px-[clamp(1rem,3vw,2.5rem)] py-3 md:items-center">
-          <Link href={ROUTES.ADMIN} aria-label="Kyu-R administration overview" className="flex shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">
+        <div className="mx-auto grid min-h-16 w-full max-w-[120rem] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-[clamp(1rem,3vw,2.5rem)] py-3 md:flex md:items-center md:gap-3">
+          <Link href={ROUTES.ADMIN} aria-label="Kyu-R administration overview" className="flex min-w-0 shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">
             <AdminMark />
             <span className="hidden min-w-0 sm:block">
               <span className="block font-display text-sm font-bold tracking-tight">Kyu-R</span>
@@ -80,12 +80,12 @@ export default function AdminLayout({ children }) {
 
           <span aria-hidden="true" className="hidden h-8 w-px bg-[var(--md-sys-color-outline-variant)] sm:block" />
 
-          <div key={router.pathname} className="min-w-0 flex-1">
-            <h1 className="whitespace-normal break-words text-base font-semibold leading-tight tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl lg:text-3xl">{context[1]}</h1>
+          <div key={router.pathname} className="col-start-2 row-start-1 min-w-0 text-center md:col-auto md:row-auto md:flex-1 md:text-left">
+            <h1 className="truncate text-base font-semibold leading-tight tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl lg:text-3xl">{context[1]}</h1>
             <p className="mt-1 hidden text-xs text-[var(--md-sys-color-on-surface-variant)] sm:block md:hidden">{context[2]}</p>
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <div className="col-start-3 row-start-1 ml-auto flex min-w-0 shrink-0 items-center justify-self-end gap-2 md:ml-auto">
             <div className="hidden min-w-0 text-right md:block">
               <p className="max-w-40 truncate text-xs font-semibold text-[var(--md-sys-color-on-surface)]">{displayName}</p>
               <p className="text-[0.6875rem] text-[var(--md-sys-color-on-surface-variant)]">{role || "Administrator"}</p>
