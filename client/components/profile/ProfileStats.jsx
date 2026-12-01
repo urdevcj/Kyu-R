@@ -19,27 +19,17 @@ const ICON_PATHS = {
   sessions: <><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3v4M16 3v4M4 10h16" /></>,
 };
 
-function StatCard({ stat, value, icon }) {
+function StatCard({ stat, value }) {
   return (
-    <article className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-colors duration-200 hover:border-[var(--color-brand)]/40 sm:p-5">
-      {icon && (
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
-            {ICON_PATHS[icon]}
-          </svg>
-        </div>
-      )}
-      <p className="mt-5 text-[clamp(1.5rem,3vw,2.25rem)] font-bold tracking-tight tabular-nums text-[var(--color-text)]">
-        {value}
-      </p>
-      <p className="mt-1 text-sm font-semibold text-[var(--color-text)]">
-        {stat.label}
-      </p>
-      {stat.hint && (
-        <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
-          {stat.hint}
-        </p>
-      )}
+    <article className="flex min-w-0 items-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3.5 sm:p-4">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">{ICON_PATHS[stat.icon]}</svg>
+      </span>
+      <div className="min-w-0">
+        <p className="text-xl font-bold tracking-tight tabular-nums text-[var(--md-sys-color-on-surface)] sm:text-2xl">{value}</p>
+        <p className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">{stat.label}</p>
+        <p className="mt-0.5 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">{stat.hint}</p>
+      </div>
     </article>
   );
 }
@@ -47,50 +37,27 @@ function StatCard({ stat, value, icon }) {
 export default function ProfileStats({ stats, columns, className }) {
   const visibleStats = Array.isArray(stats)
     ? stats.filter((stat) => stat?.label != null && stat?.value != null)
-    : STAT_DEFINITIONS
-        .filter((definition) => stats?.[definition.key] != null)
-        .map((definition) => ({
-          ...definition,
-          value: definition.format(stats[definition.key], stats),
-        }));
+    : STAT_DEFINITIONS.filter((definition) => stats?.[definition.key] != null).map((definition) => ({
+        ...definition,
+        value: definition.format(stats[definition.key], stats),
+      }));
 
   if (!visibleStats.length) return null;
-
   const columnClass = columns
-    ? {
-        1: "sm:grid-cols-1",
-        2: "sm:grid-cols-2",
-        3: "sm:grid-cols-3",
-        4: "sm:grid-cols-4",
-        5: "sm:grid-cols-5",
-        6: "sm:grid-cols-6",
-      }[columns] ?? "sm:grid-cols-3"
-    : "sm:grid-cols-3 xl:grid-cols-6";
+    ? { 1: "sm:grid-cols-1", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4", 5: "sm:grid-cols-5", 6: "sm:grid-cols-6" }[columns] ?? "sm:grid-cols-3"
+    : "sm:grid-cols-2 xl:grid-cols-3";
 
   return (
-    <section className={cn("space-y-4", className)}>
+    <section className={cn("space-y-3", className)}>
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
-            Your progress
-          </p>
-          <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-text)]">
-            Learning overview
-          </h2>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">At a glance</p>
+          <h2 className="mt-1 text-lg font-bold text-[var(--md-sys-color-on-surface)]">Learning overview</h2>
         </div>
-        <span className="text-xs font-medium text-[var(--color-text-muted)]">
-          {visibleStats.length} metrics
-        </span>
+        <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{visibleStats.length} metrics</span>
       </div>
-      <div className={cn("grid grid-cols-2 gap-3 sm:gap-4", columnClass)}>
-        {visibleStats.map((stat, index) => (
-          <StatCard
-            key={stat.key ?? `${stat.label}-${index}`}
-            stat={stat}
-            value={stat.value}
-            icon={stat.icon}
-          />
-        ))}
+      <div className={cn("grid grid-cols-1 gap-2.5 sm:gap-3", columnClass)}>
+        {visibleStats.map((stat, index) => <StatCard key={stat.key ?? `${stat.label}-${index}`} stat={stat} value={stat.value} />)}
       </div>
     </section>
   );
