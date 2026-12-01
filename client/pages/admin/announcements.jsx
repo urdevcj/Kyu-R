@@ -242,11 +242,11 @@ export default function AdminAnnouncementsPage() {
         {loading ? (
           <div className="h-32 animate-pulse rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-muted)]" />
         ) : filteredItems.length === 0 ? (
-          <div className="rounded-[var(--md-sys-shape-corner-large)] border border-dashed border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-low)] px-6 py-12 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">No announcements in this view yet.</div>
+          <div className="kyu-admin-announcement-empty rounded-[var(--md-sys-shape-corner-large)] border border-dashed border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-low)] px-6 py-12 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">No announcements in this view yet.</div>
         ) : (
           <div className="space-y-3">
             {filteredItems.map((item, index) => (
-              <article key={item.id} style={{ animationDelay: `${Math.min(index, 7) * 45}ms` }} className="kyu-admin-announcement-item min-w-0 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 shadow-[var(--md-sys-elevation-level1)] transition-shadow hover:shadow-[var(--md-sys-elevation-level2)] sm:p-5">
+              <article key={`${filter}:${item.id}`} style={{ animationDelay: `${Math.min(index, 7) * 42}ms` }} className="kyu-admin-announcement-item min-w-0 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 shadow-[var(--md-sys-elevation-level1)] transition-shadow hover:shadow-[var(--md-sys-elevation-level2)] sm:p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
