@@ -658,14 +658,14 @@ export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
 
   const { data: question, error } = await supabase
     .from('questions')
-    .select('id, text, difficulty, timer_ms, answer_choices ( id, text, position )')
+    .select('id, text, difficulty, answer_choices ( id, text, position )')
     .eq('id', questionId)
     .single();
 
   if (error) throw error;
 
   const startTime = getStartTime();
-  const durationMs = question.timer_ms ?? 30_000;
+  const durationMs = 30_000;
   const updatedPlayer = {
     ...player,
     currentIndex: questionIndex,
