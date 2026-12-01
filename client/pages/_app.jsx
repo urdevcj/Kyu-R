@@ -69,9 +69,10 @@ export default function App({ Component, pageProps }) {
       const dark = preferences.theme === "dark"
         || (preferences.theme !== "light" && Boolean(systemDark?.matches));
 
-      root.classList.toggle("dark", dark);
-      root.dataset.colorTheme = colorTheme;
-      root.dataset.reducedMotion = preferences.reducedMotion ? "true" : "false";
+      if (root.classList.contains("dark") !== dark) root.classList.toggle("dark", dark);
+      if (root.dataset.colorTheme !== colorTheme) root.dataset.colorTheme = colorTheme;
+      const reducedMotion = preferences.reducedMotion ? "true" : "false";
+      if (root.dataset.reducedMotion !== reducedMotion) root.dataset.reducedMotion = reducedMotion;
 
       const color = palettes[colorTheme][dark ? "dark" : "light"];
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="${color}"/><path d="M20 7.5v13M12.4 12.4a11 11 0 1 0 15.2 0" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
