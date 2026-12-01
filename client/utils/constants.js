@@ -39,7 +39,7 @@ export const ROUTES = {
   ADMIN_LANGUAGES: "/admin/languages",
   ADMIN_SETTINGS: "/admin/settings",
   ADMIN_REPORTS: "/admin/reports",
-  ADMIN_RESEARCH: "/admin/research",
+  ADMIN_RESEARCH: "/admin/research",\n  ADMIN_RESEARCHERS: "/admin/researchers",
 };
 
 export const PROFILE_TABS = {
