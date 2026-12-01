@@ -25,7 +25,7 @@ export default function SubjectAccuracyChart({ data = [], className }) {
       </div>
 
       {sorted.length > 0 ? (
-        <ul className="flex flex-col gap-5" aria-label="Subject accuracy results">
+        <ul className="kyu-performance-subject-list flex flex-col gap-5" aria-label="Subject accuracy results">
           {sorted.map((entry, index) => {
             const accuracy = Math.min(100, Math.max(0, Number(entry.accuracy)));
             const questionsAnswered = entry.totalAnswered ?? entry.questionsAnswered;
@@ -33,7 +33,7 @@ export default function SubjectAccuracyChart({ data = [], className }) {
             const subject = entry.subjectName || entry.subject || "Unnamed subject";
 
             return (
-              <li key={entry.subjectId ?? entry.subjectName ?? entry.subject ?? `subject-${index}`} className="min-w-0">
+              <li key={entry.subjectId ?? entry.subjectName ?? entry.subject ?? `subject-${index}`} className="kyu-performance-subject-row min-w-0">
                 <div className="mb-2 flex min-w-0 items-center justify-between gap-3">
                   <span className="min-w-0 truncate text-sm font-medium text-[var(--color-text)]" title={subject}>
                     {subject}
@@ -49,6 +49,7 @@ export default function SubjectAccuracyChart({ data = [], className }) {
                     )}
                   </div>
                 </div>
+                <div className="kyu-performance-progress-track">
                 <ProgressBar
                   value={accuracy}
                   max={100}
@@ -56,6 +57,7 @@ export default function SubjectAccuracyChart({ data = [], className }) {
                   variant="brand"
                   ariaLabel={`${subject}: ${accuracy}% accuracy`}
                 />
+                </div>
               </li>
             );
           })}
