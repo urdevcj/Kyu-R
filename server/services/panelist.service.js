@@ -4,7 +4,9 @@ import { AppError }            from '../middleware/errorHandler.js';
 import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
 export async function getPanelists() {
-  const panelists = await panelistRepository.findAllPanelists();
+  const panelists = (await panelistRepository.findAllPanelists()).filter(
+    (row) => !String(row.users?.email ?? '').toLowerCase().endsWith('@deleted.invalid')
+  );
   const fallbacks = await resolveAvatarFallbacks(panelists.map((row) => row.users).filter(Boolean));
   return panelists.map((row) => ({
     ...row,
