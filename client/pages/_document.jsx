@@ -9,8 +9,8 @@ export default function Document() {
         <meta name="application-name" content="Kyu-R" />
         <meta name="description" content="Learn. Compete. Grow. A real-time multiplayer educational quiz platform for Filipino students." />
 
-        <link rel="icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" href="/logo.svg" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="apple-touch-icon" href="/app_icon.svg" />
 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
