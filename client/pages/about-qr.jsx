@@ -72,16 +72,16 @@ function DirectoryLink({ item }) {
   return (
     <Link
       href={item.href}
-      className="group flex min-h-[76px] items-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface)] p-3 transition-[background-color,border-color,box-shadow] duration-200 hover:border-[var(--md-sys-color-primary)]/45 hover:bg-[var(--md-sys-color-surface-container-low)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] motion-reduce:transition-none"
+      className="kyu-about-link group flex min-h-[76px] items-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface)] p-3 transition-[background-color,border-color,box-shadow] duration-200 hover:border-[var(--md-sys-color-primary)]/45 hover:bg-[var(--md-sys-color-surface-container-low)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] motion-reduce:transition-none"
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
+      <span className="kyu-about-link-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
         <AboutIcon name={item.icon} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{item.label}</span>
         <span className="mt-1 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{item.description}</span>
       </span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--md-sys-color-primary)] motion-reduce:transition-none" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="kyu-about-link-arrow h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--md-sys-color-primary)] motion-reduce:transition-none" aria-hidden="true">
         <path d="m9 18 6-6-6-6" />
       </svg>
     </Link>
@@ -90,8 +90,8 @@ function DirectoryLink({ item }) {
 
 function DirectorySection({ title, description, number, children }) {
   return (
-    <section className="rounded-2xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
-      <div className="mb-4 flex items-start gap-3">
+    <section className="kyu-about-section rounded-2xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+      <div className="kyu-about-section-heading mb-4 flex items-start gap-3">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--md-sys-color-surface-container-high)] text-xs font-semibold tabular-nums text-[var(--md-sys-color-on-surface-variant)]">
           {number}
         </span>
@@ -115,11 +115,11 @@ export default function AboutUsPage() {
         <meta name="description" content="Explore information about Kyu-R, its researchers, policies, and community standards." />
       </Head>
 
-      <main className="min-h-screen w-full bg-[var(--md-sys-color-surface)] px-3 py-4 text-[var(--md-sys-color-on-surface)] sm:px-5 sm:py-6">
+      <main className="kyu-about-motion min-h-screen w-full bg-[var(--md-sys-color-surface)] px-3 py-4 text-[var(--md-sys-color-on-surface)] sm:px-5 sm:py-6">
         <div className="mx-auto w-full max-w-6xl">
           <Link
             href={ROUTES.PROFILE_SETTINGS}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors duration-200 hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] motion-reduce:transition-none"
+            className="kyu-about-back inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors duration-200 hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] motion-reduce:transition-none"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
               <path d="m15 18-6-6 6-6M9 12h11" />
@@ -127,7 +127,7 @@ export default function AboutUsPage() {
             Back to settings
           </Link>
 
-          <header className="mt-6 flex flex-col gap-2 border-b border-[var(--md-sys-color-outline-variant)]/70 pb-5 sm:mt-8 sm:flex-row sm:items-end sm:justify-between">
+          <header className="kyu-about-header mt-6 flex flex-col gap-2 border-b border-[var(--md-sys-color-outline-variant)]/70 pb-5 sm:mt-8 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--md-sys-color-primary)]">Information directory</p>
               <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">About Kyu-R</h1>
@@ -141,10 +141,10 @@ export default function AboutUsPage() {
             </span>
           </header>
 
-          <section aria-labelledby="about-us-featured" className="mt-5">
+          <section aria-labelledby="about-us-featured" className="kyu-about-featured-wrap mt-5">
             <Link
               href={FEATURED_LINK.href}
-              className="group flex flex-col gap-4 rounded-2xl border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)]/35 p-4 transition-[border-color,background-color,box-shadow] duration-200 hover:border-[var(--md-sys-color-primary)]/55 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] sm:flex-row sm:items-center sm:justify-between sm:p-5 motion-reduce:transition-none"
+              className="kyu-about-featured group flex flex-col gap-4 rounded-2xl border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)]/35 p-4 transition-[border-color,background-color,box-shadow] duration-200 hover:border-[var(--md-sys-color-primary)]/55 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] sm:flex-row sm:items-center sm:justify-between sm:p-5 motion-reduce:transition-none"
             >
               <span className="flex min-w-0 items-start gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]">
@@ -156,7 +156,7 @@ export default function AboutUsPage() {
                   <span className="mt-1 block max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{FEATURED_LINK.description}</span>
                 </span>
               </span>
-              <span className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-[filter,transform] duration-200 group-hover:brightness-105 group-hover:translate-x-0.5 sm:self-center motion-reduce:transition-none">
+              <span className="kyu-about-featured-action inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-[filter,transform] duration-200 group-hover:brightness-105 group-hover:translate-x-0.5 sm:self-center motion-reduce:transition-none">
                 Explore About Us
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
                   <path d="M5 12h14m-6-6 6 6-6 6" />
@@ -165,7 +165,7 @@ export default function AboutUsPage() {
             </Link>
           </section>
 
-          <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[0.85fr_1.5fr] lg:items-start">
+          <div className="kyu-about-sections mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[0.85fr_1.5fr] lg:items-start">
             <DirectorySection
               number="01"
               title="People & Research"
