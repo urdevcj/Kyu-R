@@ -62,7 +62,7 @@ function PodiumCard({ player, rank }) {
   };
 
   return (
-    <article className={`flex min-w-0 items-center gap-3 rounded-2xl border p-3 sm:flex-col sm:gap-2 sm:px-4 sm:py-4 sm:text-center ${styles[rank]}`}>
+    <article className={`kyu-leaderboard-podium-card flex min-w-0 items-center gap-3 rounded-2xl border p-3 sm:flex-col sm:gap-2 sm:px-4 sm:py-4 sm:text-center ${styles[rank]}`}>
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-surface-container)] text-xs font-bold tabular-nums text-[var(--md-sys-color-on-surface)]">
         #{rank}
       </span>
@@ -89,7 +89,7 @@ function PodiumCard({ player, rank }) {
 
 function LeaderboardRow({ player }) {
   return (
-    <article className={`grid min-w-0 grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-2 rounded-xl px-3 py-3 transition-colors sm:grid-cols-[3rem_minmax(0,1fr)_minmax(5rem,0.35fr)_minmax(5rem,0.35fr)_minmax(5rem,0.35fr)] sm:gap-4 sm:px-4 ${player.isCurrentUser ? "border border-[var(--md-sys-color-primary)]/40 bg-[var(--md-sys-color-primary-container)]/35" : "border border-transparent bg-[var(--md-sys-color-surface)] hover:bg-[var(--md-sys-color-surface-container-low)]"}`}>
+    <article className={`kyu-leaderboard-row grid min-w-0 grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-2 rounded-xl px-3 py-3 transition-colors sm:grid-cols-[3rem_minmax(0,1fr)_minmax(5rem,0.35fr)_minmax(5rem,0.35fr)_minmax(5rem,0.35fr)] sm:gap-4 sm:px-4 ${player.isCurrentUser ? "border border-[var(--md-sys-color-primary)]/40 bg-[var(--md-sys-color-primary-container)]/35" : "border border-transparent bg-[var(--md-sys-color-surface)] hover:bg-[var(--md-sys-color-surface-container-low)]"}`}>
       <div className="flex justify-center"><RankMark rank={player.rank} /></div>
       <PlayerIdentity player={player} compact />
       <div className="text-right">
@@ -154,8 +154,8 @@ export default function GlobalLeaderboardPage() {
   const remainingEntries = page === 1 ? entries.slice(3) : entries;
 
   return (
-    <div className="mx-auto w-full max-w-[76rem] space-y-6 pb-8 sm:space-y-8">
-      <header className="flex flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="kyu-leaderboard-motion mx-auto w-full max-w-[76rem] space-y-6 pb-8 sm:space-y-8">
+      <header className="kyu-leaderboard-header flex flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">
             <TrophyIcon className="h-4 w-4" />
@@ -178,7 +178,7 @@ export default function GlobalLeaderboardPage() {
       </header>
 
       {leaderboard.myEntry && !myEntryIsVisible && !loading && !error && (
-        <section aria-label="Your leaderboard position" className="flex flex-col gap-3 rounded-2xl border border-[var(--md-sys-color-primary)]/35 bg-[var(--md-sys-color-primary-container)]/30 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <section aria-label="Your leaderboard position" className="kyu-leaderboard-position flex flex-col gap-3 rounded-2xl border border-[var(--md-sys-color-primary)]/35 bg-[var(--md-sys-color-primary-container)]/30 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-10 min-w-10 items-center justify-center rounded-xl bg-[var(--md-sys-color-surface)] px-2 text-sm font-bold tabular-nums text-[var(--md-sys-color-primary)]">
               {formatRank(leaderboard.myEntry.rank)}
@@ -195,12 +195,12 @@ export default function GlobalLeaderboardPage() {
       )}
 
       {loading ? (
-        <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
+        <div className="kyu-leaderboard-state flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
           <Spinner size="xl" color="brand" label="Loading global leaderboard" />
           <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading rankings…</p>
         </div>
       ) : error ? (
-        <section className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-5 text-center">
+        <section className="kyu-leaderboard-state flex min-h-64 flex-col items-center justify-center rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-5 text-center">
           <p className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">Leaderboard unavailable</p>
           <p className="mt-2 max-w-md text-sm text-[var(--md-sys-color-on-surface-variant)]">{error}</p>
           <button type="button" onClick={() => setRetryKey((value) => value + 1)} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">
@@ -208,7 +208,7 @@ export default function GlobalLeaderboardPage() {
           </button>
         </section>
       ) : leaderboard.totalPlayers === 0 ? (
-        <section className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-5 text-center">
+        <section className="kyu-leaderboard-state flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-5 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
             <TrophyIcon className="h-6 w-6" />
           </span>
@@ -218,7 +218,7 @@ export default function GlobalLeaderboardPage() {
       ) : (
         <>
           {podium.length > 0 && (
-            <section aria-labelledby="top-players-heading" className="space-y-3">
+            <section aria-labelledby="top-players-heading" className="kyu-leaderboard-podium space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h2 id="top-players-heading" className="text-base font-bold text-[var(--md-sys-color-on-surface)]">Top players</h2>
@@ -234,7 +234,7 @@ export default function GlobalLeaderboardPage() {
             </section>
           )}
 
-          <section aria-labelledby="all-rankings-heading" className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]">
+          <section aria-labelledby="all-rankings-heading" className="kyu-leaderboard-rankings overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]">
             <div className="flex flex-col gap-1 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-5">
               <div>
                 <h2 id="all-rankings-heading" className="text-base font-bold text-[var(--md-sys-color-on-surface)]">{page === 1 ? "All rankings" : "More players"}</h2>
@@ -251,7 +251,7 @@ export default function GlobalLeaderboardPage() {
               <span className="text-right">Wins</span>
               <span className="text-right">Accuracy</span>
             </div>
-            <div className="space-y-1 p-2 sm:p-3">
+            <div className="kyu-leaderboard-rows space-y-1 p-2 sm:p-3">
               {remainingEntries.length ? remainingEntries.map((player) => (
                 <LeaderboardRow key={player.userId} player={player} />
               )) : (
@@ -261,7 +261,7 @@ export default function GlobalLeaderboardPage() {
           </section>
 
           {leaderboard.totalPages > 1 && (
-            <nav className="flex flex-col gap-3 border-t border-[var(--md-sys-color-outline-variant)] pt-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Leaderboard pagination">
+            <nav className="kyu-leaderboard-pagination flex flex-col gap-3 border-t border-[var(--md-sys-color-outline-variant)] pt-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Leaderboard pagination">
               <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Page {page} of {leaderboard.totalPages}</p>
               <div className="flex gap-2">
                 <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((value) => Math.max(1, value - 1))} className="min-h-11 flex-1 rounded-full border border-[var(--md-sys-color-outline)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none">
@@ -276,12 +276,12 @@ export default function GlobalLeaderboardPage() {
         </>
       )}
 
-      <details className="group rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)] [&::-webkit-details-marker]:hidden">
+      <details className="kyu-leaderboard-rules group rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
+        <summary className="kyu-leaderboard-rules-trigger flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)] [&::-webkit-details-marker]:hidden">
           How rankings are calculated
           <span className="text-xs text-[var(--md-sys-color-on-surface-variant)] transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
         </summary>
-        <div className="border-t border-[var(--md-sys-color-outline-variant)] px-4 py-3">
+        <div className="kyu-leaderboard-rules-content border-t border-[var(--md-sys-color-outline-variant)] px-4 py-3">
           <p className="text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
             Rankings use total points from completed multiplayer room games. Ties are resolved by wins, accuracy, total correct answers, most recent play, and then a stable user ID order. Only players with public profiles are included.
           </p>
