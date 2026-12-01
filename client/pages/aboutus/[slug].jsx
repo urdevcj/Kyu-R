@@ -169,8 +169,11 @@ function PrivacyPolicyContent() {
           The operator of Kyu-R is the personal information controller responsible for deciding why and how personal information is processed through the platform. The operator's legal name and a monitored privacy contact address must be published here before this notice is treated as complete. Kyu-R should not be assumed to be a registered company or school unless that status is separately confirmed.
         </p>
         <div className="mt-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-4">
-          <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Privacy contact</p>
-          <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Publish a monitored email address or other reliable contact channel for privacy questions, access or correction requests, deletion requests, and complaints before launch.</p>
+          <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Personal Information Controller</p>
+          <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Chris Joseph Quimson, independent operator of Kyu-R.</p>
+          <p className="mt-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Privacy contact</p>
+          <a href="mailto:quimsonchrisjoseph707@gmail.com" className="mt-1 inline-flex min-h-10 items-center break-all text-sm font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>
+          <p className="mt-2 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">Use this address for privacy questions and requests relating to access, correction, objection, or deletion of personal data.</p>
         </div>
       </section>
 
