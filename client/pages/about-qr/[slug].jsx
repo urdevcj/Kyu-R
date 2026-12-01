@@ -1689,6 +1689,7 @@ function LicensesContent() {
         ["PostCSS", "MIT", "https://postcss.org/", "https://github.com/postcss/postcss/blob/main/LICENSE"],
         ["Autoprefixer", "MIT", "https://github.com/postcss/autoprefixer", "https://github.com/postcss/autoprefixer/blob/main/LICENSE"],
         ["ESLint", "MIT", "https://eslint.org/", "https://github.com/eslint/eslint/blob/main/LICENSE"],
+        ["eslint-config-next", "MIT", "https://nextjs.org/docs/app/api-reference/config/eslint", "https://github.com/vercel/next.js/blob/canary/license.md"],
         ["Nodemon", "MIT", "https://nodemon.io/", "https://github.com/remy/nodemon/blob/main/LICENSE"],
       ],
     },
