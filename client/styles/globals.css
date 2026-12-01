@@ -1491,3 +1491,141 @@
 :root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-state button:active {
   transform: none !important;
 }
+
+
+/* Profile hub motion: quiet, fluid transitions with restrained hierarchy. */
+@layer components {
+  .kyu-profile-motion .kyu-profile-header {
+    animation: kyu-profile-header-in 450ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-profile-motion .kyu-profile-navigation {
+    animation: kyu-profile-section-in 380ms 70ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-profile-motion .kyu-profile-tab {
+    -webkit-tap-highlight-color: transparent;
+    transition: color 200ms ease, background-color 200ms ease;
+  }
+  .kyu-profile-motion .kyu-profile-tab-indicator {
+    transform-origin: center;
+    animation: kyu-profile-indicator-in 280ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-profile-motion .kyu-profile-panel {
+    animation: kyu-profile-panel-in 260ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-profile-motion .kyu-profile-stats-heading,
+  .kyu-profile-motion .kyu-profile-activity {
+    animation: kyu-profile-section-in 380ms 35ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-profile-motion .kyu-profile-stat-card {
+    animation: kyu-profile-card-in 380ms cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: calc(var(--kyu-profile-index, 0) * 42ms + 45ms);
+    transition: transform 220ms cubic-bezier(.22, 1, .36, 1), border-color 200ms ease, box-shadow 220ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .kyu-profile-motion .kyu-profile-stats-grid > article:nth-child(1) { --kyu-profile-index: 0; }
+  .kyu-profile-motion .kyu-profile-stats-grid > article:nth-child(2) { --kyu-profile-index: 1; }
+  .kyu-profile-motion .kyu-profile-stats-grid > article:nth-child(3) { --kyu-profile-index: 2; }
+  .kyu-profile-motion .kyu-profile-stats-grid > article:nth-child(4) { --kyu-profile-index: 3; }
+  .kyu-profile-motion .kyu-profile-stats-grid > article:nth-child(5) { --kyu-profile-index: 4; }
+  .kyu-profile-motion .kyu-profile-stats-grid > article:nth-child(6) { --kyu-profile-index: 5; }
+  .kyu-profile-motion .kyu-profile-stat-card > span {
+    animation: kyu-profile-icon-in 360ms cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: calc(var(--kyu-profile-index, 0) * 42ms + 95ms);
+  }
+  .kyu-profile-motion .kyu-profile-history-state,
+  .kyu-profile-motion .kyu-profile-history-results {
+    animation: kyu-profile-section-in 320ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-profile-motion .kyu-profile-history-row {
+    animation: kyu-profile-row-in 330ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-profile-motion .kyu-profile-history-row:nth-child(1) { animation-delay: 35ms; }
+  .kyu-profile-motion .kyu-profile-history-row:nth-child(2) { animation-delay: 65ms; }
+  .kyu-profile-motion .kyu-profile-history-row:nth-child(3) { animation-delay: 95ms; }
+  .kyu-profile-motion .kyu-profile-history-row:nth-child(4) { animation-delay: 125ms; }
+  .kyu-profile-motion .kyu-profile-history-row:nth-child(5) { animation-delay: 155ms; }
+  .kyu-profile-motion .kyu-profile-history-row:nth-child(n+6) { animation-delay: 170ms; }
+  .kyu-profile-motion .kyu-profile-header a,
+  .kyu-profile-motion .kyu-profile-history button {
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms cubic-bezier(.22, 1, .36, 1), opacity 180ms ease;
+  }
+  .kyu-profile-motion .kyu-profile-header a:active,
+  .kyu-profile-motion .kyu-profile-history button:active:not(:disabled) {
+    transform: scale(.975);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .kyu-profile-motion .kyu-profile-stat-card:hover {
+    transform: translate3d(0, -2px, 0);
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 28%, var(--md-sys-color-outline-variant));
+    box-shadow: var(--md-sys-elevation-level1);
+  }
+}
+@keyframes kyu-profile-header-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.997); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes kyu-profile-section-in {
+  from { opacity: 0; transform: translate3d(0, 7px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes kyu-profile-card-in {
+  from { opacity: 0; transform: translate3d(0, 9px, 0) scale(.99); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes kyu-profile-row-in {
+  from { opacity: 0; transform: translate3d(0, 5px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes kyu-profile-icon-in {
+  from { opacity: .65; transform: scale(.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes kyu-profile-indicator-in {
+  from { transform: scaleX(.72); opacity: .55; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+@keyframes kyu-profile-panel-in {
+  from { opacity: 0; transform: translate3d(0, 5px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-profile-motion .kyu-profile-header,
+  .kyu-profile-motion .kyu-profile-navigation,
+  .kyu-profile-motion .kyu-profile-tab-indicator,
+  .kyu-profile-motion .kyu-profile-panel,
+  .kyu-profile-motion .kyu-profile-stats-heading,
+  .kyu-profile-motion .kyu-profile-activity,
+  .kyu-profile-motion .kyu-profile-stat-card,
+  .kyu-profile-motion .kyu-profile-stat-card > span,
+  .kyu-profile-motion .kyu-profile-history-state,
+  .kyu-profile-motion .kyu-profile-history-results,
+  .kyu-profile-motion .kyu-profile-history-row {
+    animation: none !important;
+  }
+  .kyu-profile-motion * { transition-duration: .01ms !important; }
+  .kyu-profile-motion .kyu-profile-stat-card:hover,
+  .kyu-profile-motion .kyu-profile-header a:active,
+  .kyu-profile-motion .kyu-profile-history button:active {
+    transform: none !important;
+  }
+}
+:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-header,
+:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-navigation,
+:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-tab-indicator,
+:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-panel,
+:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-stats-heading,
+:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-activity,
+:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-stat-card,
+:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-stat-card > span,
+:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-history-state,
+:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-history-results,
+:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-history-row {
+  animation: none !important;
+}
+:root[data-reduced-motion="true"] .kyu-profile-motion * { transition-duration: .01ms !important; }
+:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-stat-card:hover,
+:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-header a:active,
+:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-history button:active {
+  transform: none !important;
+}
