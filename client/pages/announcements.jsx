@@ -660,7 +660,7 @@ export default function AnnouncementsPage() {
                         {announcement.isPinned && <Badge variant="warning">Pinned</Badge>}
                       </div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                        <RelativeTime value={announcement.publishedAt} />
+                        <RelativeTime value={announcement.createdAt} />
                         <span aria-hidden="true">·</span>
                         <span>{audience}</span>
                         <span aria-hidden="true">·</span>
@@ -764,7 +764,7 @@ export default function AnnouncementsPage() {
                     <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-tertiary-container)] px-2 py-0.5 text-[0.625rem] font-semibold text-[var(--md-sys-color-on-tertiary-container)]"><VerifiedIcon /> Official</span>
                     {activeAnnouncement.isPinned && <Badge variant="warning">Pinned</Badge>}
                   </div>
-                  <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]"><RelativeTime value={activeAnnouncement.publishedAt} /> · {activeAnnouncement.audience === 'all' ? 'Everyone' : activeAnnouncement.audience === 'teachers' ? 'Teachers' : 'Students'}</p>
+                  <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]"><RelativeTime value={activeAnnouncement.createdAt} /> · {activeAnnouncement.audience === 'all' ? 'Everyone' : activeAnnouncement.audience === 'teachers' ? 'Teachers' : 'Students'}</p>
                 </div>
               </div>
               {((activeAnnouncement.title ?? '').trim() || String(activeAnnouncement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim()) && (
