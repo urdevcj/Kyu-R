@@ -128,7 +128,7 @@ export default function AdminResearchersPage() {
             <label htmlFor="researcher-account-search" className="block text-sm font-medium">Find existing Kyu-R account <span className="text-[var(--md-sys-color-error)]">*</span></label>
             <Input id="researcher-account-search" value={accountQuery} onChange={(event) => setAccountQuery(event.target.value)} placeholder="Search by username or display name (Researcher role only)" fullWidth />
             {searchingAccounts && <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Searching accounts…</p>}
-            {accountResults.length > 0 && (
+            {accountResults.some((account) => account.roles?.includes("Researcher") && !usedUserIds.has(account.id)) && (
               <div className="max-h-56 overflow-y-auto rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
                 {accountResults.filter((account) => account.roles?.includes("Researcher") && !usedUserIds.has(account.id)).map((account) => (
                   <button key={account.id} type="button" onClick={() => { setField("userId", account.id); setField("account", account); setAccountQuery(account.displayName || account.username); setAccountResults([]); }} className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--md-sys-color-primary)]">
@@ -138,6 +138,9 @@ export default function AdminResearchersPage() {
                   </button>
                 ))}
               </div>
+            )}
+            {!searchingAccounts && accountQuery.trim().length >= 2 && accountResults.length > 0 && !accountResults.some((account) => account.roles?.includes("Researcher") && !usedUserIds.has(account.id)) && (
+              <p className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm text-[var(--md-sys-color-on-surface-variant)]">No eligible account found. Only accounts with the Researcher role can be linked.</p>
             )}
             {form.account && (
               <div className="flex items-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3">
