@@ -42,13 +42,13 @@ export default function QuizHistoryList({
   const isEmpty = !sessions || sessions.length === 0;
 
   return (
-    <div className={cn("flex flex-col gap-4", className)}>
+    <div className={cn("kyu-profile-history flex flex-col gap-4", className)}>
       <span className="text-sm font-semibold text-[var(--color-text)]">
         Quiz history
       </span>
 
       {loading ? (
-        <div className="flex items-center justify-center py-12">
+        <div className="kyu-profile-history-state flex items-center justify-center py-12">
           <Spinner size="md" color="neutral" label="Loading history..." />
         </div>
       ) : isEmpty ? (
@@ -59,10 +59,10 @@ export default function QuizHistoryList({
           size="md"
         />
       ) : (
-        <div className="flex flex-col gap-2">
-          <ul role="list" className="flex flex-col gap-2">
+        <div className="kyu-profile-history-results flex flex-col gap-2">
+          <ul role="list" className="kyu-profile-history-list flex flex-col gap-2">
             {sessions.map((session) => (
-              <li key={session.id}>
+              <li key={session.id} className="kyu-profile-history-row">
                 <QuizHistoryItem session={session} />
               </li>
             ))}
