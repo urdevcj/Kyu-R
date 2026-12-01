@@ -47,8 +47,8 @@ export default function ResearcherProfilePage() {
     return () => { active = false; };
   }, [router.isReady, slug]);
 
-  if (loading) return <main className="min-h-screen px-4 py-8 text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading researcher profile…</main>;
-  if (!researcher || notFound) return <main className="min-h-screen px-4 py-8"><Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="text-sm text-[var(--md-sys-color-primary)] underline">Back to researchers</Link><h1 className="mt-6 text-xl font-semibold">Researcher profile not found</h1><p className="mt-2 text-sm text-[var(--md-sys-color-on-surface-variant)]">This profile may be unpublished or no longer available.</p></main>;
+  if (loading) return <main className="min-h-screen w-full bg-[var(--md-sys-color-surface)] px-4 py-8 text-sm text-[var(--md-sys-color-on-surface-variant)] sm:px-6 lg:px-8"><div className="mx-auto w-full max-w-4xl">Loading researcher profile…</div></main>;
+  if (!researcher || notFound) return <main className="min-h-screen w-full bg-[var(--md-sys-color-surface)] px-4 py-8 sm:px-6 lg:px-8"><div className="mx-auto w-full max-w-4xl"><Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-10 items-center text-sm font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Back to researchers</Link><h1 className="mt-6 text-xl font-semibold">Researcher profile not found</h1><p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">This profile may be unpublished or no longer available.</p></div></main>;
 
   const researcherName = researcher.fullName || researcher.account?.displayName || researcher.account?.username || "Kyu-R Researcher";
   const researcherImage = researcher.account?.avatarUrl;
@@ -68,8 +68,8 @@ export default function ResearcherProfilePage() {
         <meta name="description" content={researcher.summary} />
       </Head>
 
-      <main className="min-h-screen w-full overflow-x-hidden bg-[var(--md-sys-color-surface)] px-3 py-4 text-[var(--md-sys-color-on-surface)] sm:px-5 sm:py-5">
-        <div className="w-full max-w-4xl">
+      <main className="min-h-screen w-full overflow-x-hidden bg-[var(--md-sys-color-surface)] px-4 py-6 text-[var(--md-sys-color-on-surface)] sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        <div className="mx-auto w-full max-w-4xl">
           <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
               <path d="m15 18-6-6 6-6M9 12h11" />
@@ -77,11 +77,11 @@ export default function ResearcherProfilePage() {
             All researchers
           </Link>
 
-          <header className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+          <header className="mt-5 flex min-w-0 flex-col gap-4 rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:mt-6 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
             {researcherImage ? (
-              <img src={researcherImage} alt={`Profile photo of ${researcherName}`} className="h-24 w-24 shrink-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] object-cover" />
+              <img src={researcherImage} alt={`Profile photo of ${researcherName}`} className="h-20 w-20 shrink-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] object-cover sm:h-24 sm:w-24" />
             ) : (
-              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]" aria-hidden="true">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] sm:h-24 sm:w-24" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-11 w-11">
                   <circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" />
                 </svg>
@@ -100,7 +100,7 @@ export default function ResearcherProfilePage() {
             </div>
           </header>
 
-          <p className="mt-6 max-w-3xl text-base leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-lg">{researcher.summary}</p>
+          <p className="mt-6 max-w-3xl text-base leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:mt-7 sm:text-lg">{researcher.summary}</p>
 
           {researcher.biography && (
             <ProfileSection title="About">
