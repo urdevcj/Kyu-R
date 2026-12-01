@@ -127,7 +127,9 @@ export default function AdminAnnouncementsPage() {
       commentsDisabled: Boolean(item.commentsDisabled),
       expiresAt: toLocalDateTimeInput(item.expiresAt),
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+      || document.documentElement.dataset.reducedMotion === 'true';
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   }
 
   function resetForm() {
