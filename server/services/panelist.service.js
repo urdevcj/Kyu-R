@@ -12,7 +12,6 @@ export async function getPanelists() {
       username: row.users.username,
       display_name: row.users.display_name,
       avatar_url: row.users.avatar_url,
-      gravatarUrl: fallbacks.get(String(row.users.id))?.gravatarUrl ?? null,
       googlePhotoUrl: fallbacks.get(String(row.users.id))?.googlePhotoUrl ?? null,
     } : null,
   }));
