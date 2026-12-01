@@ -7,6 +7,7 @@ import { ROUTES } from "../utils/constants";
 import { canAccessAdminRoute } from "../utils/adminAccess";
 import Avatar from "../components/ui/Avatar";
 import SmartBackButton from "../components/layout/SmartBackButton";
+import BrandMark from "../components/ui/BrandMark";
 
 const ADMIN_CONTEXT = [
   [ROUTES.ADMIN, "Overview", "Your platform at a glance"],
@@ -19,10 +20,6 @@ const ADMIN_CONTEXT = [
   [ROUTES.ADMIN_RESEARCH, "Research", "Explore participant insights"],
   [ROUTES.ADMIN_RESEARCHERS, "My Researcher Profile", "Edit your own public researcher profile"],
 ];
-
-function AdminMark() {
-  return <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-[1.125rem] bg-[var(--md-sys-color-primary-container)] text-lg font-extrabold text-[var(--md-sys-color-on-primary-container)]">K</span>;
-}
 
 export default function AdminLayout({ children }) {
   const router = useRouter();
@@ -73,7 +70,7 @@ export default function AdminLayout({ children }) {
       <header className="safe-top sticky top-0 z-[var(--z-sticky)] border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]/95 backdrop-blur-xl">
         <div className="mx-auto flex min-h-16 w-full max-w-[120rem] items-center gap-3 px-[clamp(1rem,3vw,2.5rem)] py-3 md:gap-3">
           <Link href={ROUTES.ADMIN} aria-label="Kyu-R administration overview" className="flex min-w-0 shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">
-            <AdminMark />
+            <BrandMark className="size-10" />
             <span className="hidden min-w-0 sm:block">
               <span className="block font-display text-sm font-bold tracking-tight">Kyu-R</span>
               <span className="block text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-on-surface-variant)]">Admin workspace</span>
