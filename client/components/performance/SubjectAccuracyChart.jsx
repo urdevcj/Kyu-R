@@ -10,8 +10,8 @@ export default function SubjectAccuracyChart({ data = [], className }) {
     <section
       aria-labelledby="subject-accuracy-title"
       className={cn(
-        "flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--color-border)]",
-        "bg-[var(--color-surface)] p-4 sm:p-5",
+        "kyu-performance-chart-surface flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)]",
+        "bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5",
         className
       )}
     >
