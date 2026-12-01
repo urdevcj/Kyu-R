@@ -30,7 +30,7 @@ export function useRoomNavigationGuard() {
 
     pendingTargetRef.current = destination;
     dialogOpenRef.current = true;
-    const isPlaying = /\\/game(?:[?#]|$)/.test(router.asPath) && phase !== GAME_PHASE.LOBBY;
+    const isPlaying = /\/game(?:[?#]|$)/.test(router.asPath) && phase !== GAME_PHASE.LOBBY;
 
     openModal("confirm", {
       title: isPlaying ? "Leave the ongoing game?" : "Leave this room?",
@@ -60,7 +60,7 @@ export function useRoomNavigationGuard() {
 
   useEffect(() => {
     const handleRouteChangeStart = (url) => {
-      if (bypassRef.current || !isProtectedRoomRoute(router.asPath)) return;
+      if (bypassRef.current || phase === GAME_PHASE.FINISHED || !isProtectedRoomRoute(router.asPath)) return;
       if (!isProtectedRoomRoute(url)) {
         requestNavigation(url);
         throw new Error(NAVIGATION_CANCELLED);
@@ -75,7 +75,7 @@ export function useRoomNavigationGuard() {
     router.events.on("routeChangeError", handleRouteChangeError);
 
     router.beforePopState((state) => {
-      if (bypassRef.current || !isProtectedRoomRoute(router.asPath)) return true;
+      if (bypassRef.current || phase === GAME_PHASE.FINISHED || !isProtectedRoomRoute(router.asPath)) return true;
       const destination = state.as || state.url;
       if (!isProtectedRoomRoute(destination)) {
         requestNavigation(destination);
@@ -89,7 +89,7 @@ export function useRoomNavigationGuard() {
       router.events.off("routeChangeError", handleRouteChangeError);
       router.beforePopState(() => true);
     };
-  }, [isProtectedRoomRoute, requestNavigation, router]);
+  }, [isProtectedRoomRoute, requestNavigation, router, phase]);
 
   useEffect(() => {
     if (modal !== "confirm" && dialogOpenRef.current && !processingRef.current) {
