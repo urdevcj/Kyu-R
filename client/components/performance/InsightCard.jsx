@@ -79,7 +79,7 @@ export default function InsightCard({ insight, className }) {
   return (
     <article
       className={cn(
-        "group relative flex min-w-0 flex-col overflow-hidden rounded-2xl",
+        "kyu-performance-insight-card group relative flex min-w-0 flex-col overflow-hidden rounded-2xl",
         "border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4", 
         "transition-colors duration-200 hover:border-[var(--md-sys-color-primary)]/40 sm:p-5", 
         className
