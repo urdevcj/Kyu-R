@@ -24,14 +24,12 @@ export function useRoomNavigationGuard() {
   }, [roomCode]);
 
   const requestNavigation = useCallback((destination) => {
-    if (!destination || destination === router.asPath) return;
+    if (!destination || destination === router.asPath || phase === GAME_PHASE.FINISHED) return;
     if (dialogOpenRef.current || processingRef.current) return;
 
     pendingTargetRef.current = destination;
     dialogOpenRef.current = true;
-    const isPlaying = phase !== GAME_PHASE.LOBBY &&
-      phase !== GAME_PHASE.FINISHED &&
-      phase !== GAME_PHASE.WAITING;
+    const isPlaying = /\\/game(?:[?#]|$)/.test(router.asPath) && phase !== GAME_PHASE.LOBBY;
 
     openModal("confirm", {
       title: isPlaying ? "Leave the ongoing game?" : "Leave this room?",
@@ -76,7 +74,6 @@ export function useRoomNavigationGuard() {
     router.events.on("routeChangeStart", handleRouteChangeStart);
     router.events.on("routeChangeError", handleRouteChangeError);
 
-    const previousBeforePopState = router.beforePopState;
     router.beforePopState((state) => {
       if (bypassRef.current || !isProtectedRoomRoute(router.asPath)) return true;
       const destination = state.as || state.url;
