@@ -100,23 +100,14 @@ export default function App({ Component, pageProps }) {
       }
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 380"><rect width="380" height="380" rx="80" fill="${resolvedAccent}"/><g fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M190 82 C190 113 225 116 245 139 C266 163 251 196 222 202 C196 207 177 188 184 166 C188 153 202 147 214 153"/><path d="M190 82 C190 113 225 116 245 139 C266 163 251 196 222 202 C196 207 177 188 184 166 C188 153 202 147 214 153" transform="rotate(90 190 190)"/><path d="M190 82 C190 113 225 116 245 139 C266 163 251 196 222 202 C196 207 177 188 184 166 C188 153 202 147 214 153" transform="rotate(180 190 190)"/><path d="M190 82 C190 113 225 116 245 139 C266 163 251 196 222 202 C196 207 177 188 184 166 C188 153 202 147 214 153" transform="rotate(270 190 190)"/></g><g fill="#fff"><circle cx="190" cy="82" r="8"/><circle cx="298" cy="190" r="8"/><circle cx="190" cy="298" r="8"/><circle cx="82" cy="190" r="8"/></g></svg>`;
       const href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
-      const iconLinks = document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]');
-      if (!iconLinks.length) {
-        const icon = document.createElement("link");
+      let icon = document.querySelector('link[rel~="icon"]');
+      if (!icon) {
+        icon = document.createElement("link");
         icon.rel = "icon";
         document.head.appendChild(icon);
-        iconLinks.forEach((link) => {
-          link.type = "image/svg+xml";
-          link.href = href;
-        });
-        icon.type = "image/svg+xml";
-        icon.href = href;
-      } else {
-        iconLinks.forEach((link) => {
-          link.type = "image/svg+xml";
-          link.href = href;
-        });
       }
+      icon.type = "image/svg+xml";
+      if (icon.href !== href) icon.href = href;
     };
 
     applySavedAppearance();
