@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/router";
 import { useRoomStore, useGameStore } from "../store";
 import { GAME_PHASE } from "../utils/constants";
 
@@ -6,6 +7,7 @@ const CHECK_INTERVAL_MS = 60_000;
 const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID || "";
 
 export default function DeploymentUpdateManager() {
+  const router = useRouter();
   const roomCode = useRoomStore((state) => state.roomCode);
   const phase = useGameStore((state) => state.phase);
   const [updateAvailable, setUpdateAvailable] = useState(false);
@@ -50,7 +52,7 @@ export default function DeploymentUpdateManager() {
     };
   }, [checkForUpdate]);
 
-  const inRoom = Boolean(roomCode);
+  const inRoom = Boolean(roomCode) || router.pathname.startsWith("/room/");
   const activeGame = [
     GAME_PHASE.STARTING,
     GAME_PHASE.QUESTION,
