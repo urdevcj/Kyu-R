@@ -41,7 +41,6 @@ function UserResult({ user, isAlreadyCollaborator, onInvite, inviting }) {
     <div className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800">
       <Avatar
         src={user.avatarUrl}
-        gravatarUrl={user.gravatarUrl}
         googlePhotoUrl={user.googlePhotoUrl}
         name={user.displayName ?? "Unknown"}
         size="sm"
