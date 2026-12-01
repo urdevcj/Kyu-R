@@ -3508,3 +3508,10 @@
 }
 :root[data-reduced-motion="true"] .kyu-admin-research-profile *, :root[data-reduced-motion="true"] .kyu-admin-research-profile *::before, :root[data-reduced-motion="true"] .kyu-admin-research-profile *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 :root[data-reduced-motion="true"] .kyu-profile-section[data-research-profile-section] { opacity: 1 !important; transform: none !important; }
+
+@media (max-width: 900px) {
+  .kyu-profile-section { scroll-margin-top: 5.25rem; }
+}
+@media (max-width: 600px) {
+  .kyu-profile-section { scroll-margin-top: 4.8rem; }
+}
