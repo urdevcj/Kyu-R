@@ -880,11 +880,14 @@ function PrivacyPolicyContent() {
         <ul className={listClass}>
           <li>Email address and account identifier used to recognize your account.</li>
           <li>Username and display name, which identify you within Kyu-R.</li>
-          <li>Profile image URL and optional biography or other profile details you choose to add.</li>
+          <li>An optional profile image URL field (\`avatar_url\`) associated with your account, if one is present. The current Profile Settings screen does not provide a profile-photo upload feature.</li>
+          <li>Your email address may be normalized and hashed to generate a Gravatar image URL. The generated URL uses an MD5 hash of the email address rather than placing the plain email address in the image URL.</li>
+          <li>If you use Google sign-in, the Google profile-photo URL (\`photoURL\`) made available through Firebase Authentication may be used to display your profile image.</li>
           <li>Sign-in and email-verification state needed to authenticate your account and protect access.</li>
-          <li>If you choose Google sign-in, authentication information made available through that sign-in provider.</li>
         </ul>
         <p className={paragraphClass}>Kyu-R uses Firebase Authentication for account authentication. Your password is handled by the authentication provider; the Kyu-R user table stores account identity information and does not contain a password field.</p>
+        <p className={paragraphClass}>For the standard avatar component, Kyu-R currently tries an available Gravatar image first, then a linked Google profile photo, and otherwise displays initials. That component does not use the database \`avatar_url\` value as an image source. Some other views, such as the published researcher directory, may display an account image URL supplied in the profile data. The availability and display of an image can therefore depend on the part of Kyu-R you are using.</p>
+        <p className={paragraphClass}>Kyu-R does not currently offer a profile-photo upload control in Profile Settings. The presence of the database field does not mean that users can upload an image through that screen.</p>
 
         <h3 className={subheadingClass}>Quiz and learning information</h3>
         <ul className={listClass}>
@@ -930,7 +933,7 @@ function PrivacyPolicyContent() {
         <p className={paragraphClass}>Kyu-R uses information only for purposes connected to providing, maintaining, and protecting the platform, including to:</p>
         <ul className={listClass}>
           <li>Create and authenticate accounts, verify email addresses, support sign-in, and help users recover account access.</li>
-          <li>Display profiles, usernames, avatars, and other profile information according to the visibility settings and features available in the app.</li>
+          <li>Display profiles, usernames, and profile images. This may involve generating a Gravatar URL from an email-derived hash or using the profile-photo URL supplied by Google for a linked Google account.</li>
           <li>Save, organize, publish, retrieve, and collaborate on quizzes and their questions.</li>
           <li>Run quiz sessions, process submitted answers, calculate scores, show results, and maintain quiz history and performance features.</li>
           <li>Create and manage multiplayer rooms, coordinate player participation, and support reconnect and session recovery.</li>
@@ -973,7 +976,7 @@ function PrivacyPolicyContent() {
         <ul className={listClass}>
           <li><strong className="text-[var(--md-sys-color-on-surface)]">Other users:</strong> where you publish content, participate in a shared room, or contribute to a visible discussion, as described above.</li>
           <li><strong className="text-[var(--md-sys-color-on-surface)]">Authorized administrators and moderators:</strong> where access is needed to operate the service, review reports, address abuse, manage accounts, or investigate technical or security issues. Access should be limited to people with an authorized role and a legitimate need.</li>
-          <li><strong className="text-[var(--md-sys-color-on-surface)]">Service providers:</strong> Kyu-R uses Firebase Authentication for sign-in and Supabase for database services. Providers involved in hosting, delivery, monitoring, or security may process technical information as needed to operate their services. Their own terms and privacy notices also apply to their processing.</li>
+          <li><strong className="text-[var(--md-sys-color-on-surface)]">Service providers:</strong> Kyu-R uses Firebase Authentication for sign-in and Supabase for database services. When a Gravatar image is requested, the browser contacts Gravatar's image service using the generated email hash; Gravatar may receive the request's technical information, such as IP address and browser details. If a Google profile-photo URL is used, the browser requests the image from the host specified by that URL, which may be a Google image host. These providers may process request information under their own privacy terms. Providers involved in hosting, delivery, monitoring, or security may also process technical information as needed to operate their services.</li>
           <li><strong className="text-[var(--md-sys-color-on-surface)]">Legal and safety purposes:</strong> information may be disclosed where required by law, valid legal process, or where reasonably necessary to protect users, the public, or the platform, subject to applicable law.</li>
         </ul>
         <p className={paragraphClass}>Kyu-R should not sell personal information or use it for unrelated commercial purposes. If a future feature introduces advertising, marketing, analytics, or a new data recipient, this notice must be updated and any required notice or consent must be obtained before that use begins.</p>
@@ -1035,7 +1038,7 @@ function PrivacyPolicyContent() {
       <section aria-labelledby="third-party" className={sectionClass}>
         <h2 id="third-party" className={headingClass}>11. Third-party services and external links</h2>
         <p className={paragraphClass}>
-          Kyu-R relies on external service providers for parts of its operation, including Firebase Authentication and Supabase database services. When you use a sign-in option or interact with infrastructure provided by another company, that provider may process information under its own privacy terms. Kyu-R does not control the independent privacy practices of those providers.
+          Kyu-R relies on external service providers for parts of its operation, including Firebase Authentication and Supabase database services. Profile-image delivery may also involve Gravatar and the image host associated with a Google profile-photo URL. To create a Gravatar image URL, Kyu-R's avatar code hashes the account email address using MD5 and requests the corresponding image; the plain email address is not placed in that image URL. MD5 hashing does not make the value anonymous or impossible to guess, particularly where someone already knows or can infer the email address. When the browser loads an external image, the image provider may receive technical request information, such as the IP address and browser details. Each provider handles its own processing under its privacy terms, which Kyu-R does not control.
         </p>
         <p className={paragraphClass}>
           Pages on Kyu-R may link to external websites. An external site has its own operator, security practices, and privacy policy. Review those terms before submitting information to it.
