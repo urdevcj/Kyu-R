@@ -537,9 +537,11 @@ function CodeOfConductContent() {
       });
     }
 
-    const navTargets = Array.from(container.querySelectorAll('nav[aria-label="Code of Conduct sections"] a[href^="#"]'))
-      .map((link) => document.getElementById(link.getAttribute("href").slice(1)))
-      .filter(Boolean);
+    const navTargets = Array.from(new Set(
+      Array.from(container.querySelectorAll('nav[aria-label="Code of Conduct sections"] a[href^="#"]'))
+        .map((link) => document.getElementById(link.getAttribute("href").slice(1)))
+        .filter(Boolean)
+    ));
     const initialHash = window.location.hash.slice(1);
     if (navTargets.some((target) => target.id === initialHash)) setActiveSection(initialHash);
 
