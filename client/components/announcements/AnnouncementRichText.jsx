@@ -60,7 +60,7 @@ export function AnnouncementRichText({ html, className = '' }) {
   useEffect(() => {
     if (contentRef.current) contentRef.current.innerHTML = sanitizeAnnouncementHtml(html);
   }, [html]);
-  return <div ref={contentRef} className={`announcement-rich-text whitespace-pre-wrap [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mb-1 [&_h3]:mt-2 [&_h3]:font-bold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--md-sys-color-primary)] [&_blockquote]:pl-3 [&_blockquote]:italic [&_a]:text-fuchsia-700 dark:[&_a]:text-fuchsia-300 [&_a]:underline ${className}`} />;
+  return <div ref={contentRef} className={`announcement-rich-text whitespace-pre-wrap [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mb-1 [&_h3]:mt-2 [&_h3]:font-bold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--md-sys-color-primary)] [&_blockquote]:pl-3 [&_blockquote]:italic [&_a]:text-[var(--md-sys-color-primary)] [&_a]:underline ${className}`} />;
 }
 
 const TOOLS = [
