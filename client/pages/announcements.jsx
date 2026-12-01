@@ -705,7 +705,7 @@ export default function AnnouncementsPage() {
                     <div className="min-w-0 flex-1 pt-0.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)]">Kyu-R Team</span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-1 text-xs font-medium text-[var(--md-sys-color-on-tertiary-container)]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-primary-container)] px-2.5 py-1 text-xs font-semibold text-[var(--md-sys-color-on-primary-container)]">
                           <VerifiedIcon /> Official
                         </span>
                         {announcement.isPinned && <Badge variant="warning">Pinned</Badge>}
@@ -811,7 +811,7 @@ export default function AnnouncementsPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-bold">Kyu-R Team</span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-tertiary-container)] px-2 py-0.5 text-[0.625rem] font-semibold text-[var(--md-sys-color-on-tertiary-container)]"><VerifiedIcon /> Official</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-primary-container)] px-2 py-0.5 text-[0.625rem] font-semibold text-[var(--md-sys-color-on-primary-container)]"><VerifiedIcon /> Official</span>
                     {activeAnnouncement.isPinned && <Badge variant="warning">Pinned</Badge>}
                   </div>
                   <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]"><RelativeTime value={activeAnnouncement.createdAt} /> · {activeAnnouncement.audience === 'all' ? 'Everyone' : activeAnnouncement.audience === 'teachers' ? 'Teachers' : 'Students'}</p>
