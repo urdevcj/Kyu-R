@@ -88,46 +88,6 @@ async function getPublicRooms(userId, { subjectId } = {}) {
   return results;
 }
 
-async function getPublicWaitingRooms(subjectId) {
-  const pageSize = 100;
-  const rows = [];
-  let offset = 0;
-
-  while (true) {
-    const { data, error } = await supabase
-      .from('game_sessions')
-      .select(`
-        room_code,
-        quizzes ( title, subject_id ),
-        game_session_questions (
-          questions (
-            quizzes ( title, subject_id )
-          )
-        )
-      `)
-      .eq('status', 'waiting')
-      .eq('is_public', true)
-      .order('created_at', { ascending: true })
-      .order('id', { ascending: true })
-      .range(offset, offset + pageSize - 1);
-
-    if (error) throw error;
-    const page = data ?? [];
-    rows.push(...page);
-    if (page.length < pageSize) break;
-    offset += pageSize;
-  }
-
-  if (!Number.isSafeInteger(subjectId) || subjectId <= 0) return rows;
-
-  return rows.filter((row) => {
-    if (row.quizzes?.subject_id === subjectId) return true;
-    return (row.game_session_questions ?? []).some(
-      (item) => item.questions?.quizzes?.subject_id === subjectId
-    );
-  });
-}
-
 async function getRoomState(roomCode) {
   const raw = await redis.get(`room:${roomCode}`);
   if (!raw) return null;
@@ -137,10 +97,6 @@ async function getRoomState(roomCode) {
   } catch {
     return null;
   }
-}
-
-function isRoomFull(state) {
-  return Object.keys(state.players ?? {}).length >= state.playerLimit;
 }
 
 function isPlayerInRoom(state, userId) {
