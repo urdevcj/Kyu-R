@@ -5,6 +5,7 @@ const BLOCKED_BACK_PATHS = [
 ];
 
 let routeStack = [];
+let routeCursor = -1;
 let pendingMode = "push";
 let pendingTraversal = false;
 let currentRoute = null;
@@ -13,6 +14,7 @@ const cleanPath = (value) => String(value || "").split("#")[0];
 
 export function startNavigationHistory(router) {
   routeStack = router.asPath ? [cleanPath(router.asPath)] : [];
+  routeCursor = routeStack.length ? 0 : -1;
   currentRoute = routeStack[0] ?? null;
   pendingMode = "push";
   pendingTraversal = false;
@@ -21,10 +23,12 @@ export function startNavigationHistory(router) {
   const originalReplace = router.replace;
 
   const wrappedPush = function (...args) {
+    pendingTraversal = false;
     pendingMode = "push";
     return originalPush.apply(router, args);
   };
   const wrappedReplace = function (...args) {
+    pendingTraversal = false;
     pendingMode = "replace";
     return originalReplace.apply(router, args);
   };
@@ -46,17 +50,31 @@ export function startNavigationHistory(router) {
     if (!nextRoute) return;
 
     if (pendingMode === "traverse") {
-      const previousIndex = routeStack.lastIndexOf(nextRoute);
-      routeStack = previousIndex >= 0
-        ? routeStack.slice(0, previousIndex + 1)
-        : [nextRoute];
+      const matchingIndices = routeStack
+        .map((route, index) => route === nextRoute ? index : -1)
+        .filter((index) => index >= 0);
+      if (matchingIndices.length) {
+        routeCursor = matchingIndices.reduce((closest, index) =>
+          Math.abs(index - routeCursor) < Math.abs(closest - routeCursor) ? index : closest
+        , matchingIndices[0]);
+      } else {
+        routeStack = [nextRoute];
+        routeCursor = 0;
+      }
     } else if (pendingMode === "replace") {
-      if (routeStack.length) routeStack[routeStack.length - 1] = nextRoute;
-      else routeStack = [nextRoute];
+      if (routeCursor >= 0) routeStack[routeCursor] = nextRoute;
+      else {
+        routeStack = [nextRoute];
+        routeCursor = 0;
+      }
     } else if (currentRoute !== nextRoute) {
+      routeStack = routeStack.slice(0, routeCursor + 1);
       routeStack.push(nextRoute);
+      routeCursor = routeStack.length - 1;
       if (routeStack.length > MAX_TRACKED_ROUTES) {
-        routeStack = routeStack.slice(-MAX_TRACKED_ROUTES);
+        const excess = routeStack.length - MAX_TRACKED_ROUTES;
+        routeStack = routeStack.slice(excess);
+        routeCursor = Math.max(0, routeCursor - excess);
       }
     }
 
@@ -88,7 +106,7 @@ export function startNavigationHistory(router) {
 
 export function getPreviousInAppRoute(currentPath) {
   const current = cleanPath(currentPath);
-  const currentIndex = routeStack.lastIndexOf(current);
+  const currentIndex = routeStack[routeCursor] === current ? routeCursor : routeStack.lastIndexOf(current);
   if (currentIndex <= 0) return null;
 
   for (let index = currentIndex - 1; index >= 0; index -= 1) {
