@@ -10,6 +10,7 @@ import { useAdminStore, useAuthStore, useUiStore } from "../store";
 import ToastContainer from "../components/ui/Toast";
 import { InteractionProvider } from "../components/ui/InteractionProvider";
 import GlobalLoadingOverlay from "../components/layout/GlobalLoadingOverlay";
+import DeploymentUpdateManager from "../components/layout/DeploymentUpdateManager";
 import ConfirmModal from "../components/modals/ConfirmModal";
 import MainLayout from "../layouts/MainLayout";
 import AuthLayout from "../layouts/AuthLayout";
@@ -155,6 +156,7 @@ export default function App({ Component, pageProps }) {
         </Layout>
         <ToastContainer toasts={toasts} onDismiss={removeToast} />
         <ConfirmModal />
+        <DeploymentUpdateManager />
         <GlobalLoadingOverlay message={initialAppLoading && !isProfileRootRoute ? "Loading page…" : undefined} />
       </>
     </InteractionProvider>
