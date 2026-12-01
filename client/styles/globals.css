@@ -765,3 +765,62 @@
   animation: none !important;
   background-image: none;
 }
+
+
+/* Announcement-to-discussion shared-element motion and admin workspace motion. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(kyu-announcement-post) {
+    animation-duration: 560ms;
+    animation-timing-function: cubic-bezier(.2, .9, .2, 1);
+  }
+  ::view-transition-image-pair(kyu-announcement-post) { isolation: isolate; }
+  ::view-transition-old(kyu-announcement-post) {
+    animation: kyu-announcement-post-old 180ms ease-out both;
+  }
+  ::view-transition-new(kyu-announcement-post) {
+    animation: kyu-announcement-post-new 420ms cubic-bezier(.2, .9, .2, 1) both;
+  }
+  .kyu-admin-announcement-form,
+  .kyu-admin-announcement-list {
+    animation: kyu-admin-announcement-enter 420ms cubic-bezier(.2, .9, .2, 1) both;
+  }
+  .kyu-admin-announcement-list { animation-delay: 55ms; }
+  .kyu-admin-announcement-item {
+    animation: kyu-admin-announcement-enter 360ms cubic-bezier(.2, .9, .2, 1) both;
+  }
+  .kyu-admin-announcement-filters button {
+    transition: color 220ms cubic-bezier(.2, .9, .2, 1), background-color 220ms cubic-bezier(.2, .9, .2, 1), transform 160ms cubic-bezier(.2, .9, .2, 1);
+  }
+  .kyu-admin-announcement-filters button:active { transform: scale(.96); }
+}
+@keyframes kyu-announcement-post-old { to { opacity: .72; } }
+@keyframes kyu-announcement-post-new { from { opacity: .72; } to { opacity: 1; } }
+@keyframes kyu-admin-announcement-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .kyu-admin-announcement-item {
+    transition: transform 260ms cubic-bezier(.2, .9, .2, 1), box-shadow 260ms cubic-bezier(.2, .9, .2, 1);
+  }
+  .kyu-admin-announcement-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--md-sys-elevation-level2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-admin-announcement-form,
+  .kyu-admin-announcement-list,
+  .kyu-admin-announcement-item,
+  .kyu-admin-announcement-filters button {
+    animation: none !important;
+    transition-duration: .01ms !important;
+  }
+}
+:root[data-reduced-motion="true"] .kyu-admin-announcement-form,
+:root[data-reduced-motion="true"] .kyu-admin-announcement-list,
+:root[data-reduced-motion="true"] .kyu-admin-announcement-item,
+:root[data-reduced-motion="true"] .kyu-admin-announcement-filters button {
+  animation: none !important;
+  transition-duration: .01ms !important;
+}
