@@ -135,11 +135,11 @@ export function getSmartFallback(pathname) {
   if (/^\/room\/(?:create|[^/]+\/(?:lobby|results))\/?$/.test(path)) return "/dashboard";
   if (/^\/profile\/(?:settings|history|saved)\/?$/.test(path)) return "/profile";
   if (/^\/announcements\/[^/]+\/discussion\/?$/.test(path)) return "/announcements";
-  if (/^\/aboutus\/(?:researchers\/[^/]+|[^/]+)\/?$/.test(path)) return "/aboutus";
+  if (/^\/about-qr\/(?:researchers\/[^/]+|[^/]+)\/?$/.test(path)) return "/about-qr";
   if (path === "/auth/forgot-password") return "/auth/login";
   if (["/library", "/create", "/profile", "/announcements", "/notifications", "/performance", "/leaderboard"].includes(path)) {
     return "/dashboard";
   }
-  if (path === "/aboutus") return "/";
+  if (path === "/about-qr") return "/";
   return "/dashboard";
 }
