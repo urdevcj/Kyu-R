@@ -39,9 +39,9 @@ function getRouteTitle(pathname) {
     "/auth/forgot-password": "Forgot Password",
   };
   if (knownTitles[route]) return knownTitles[route];
-  const segments = route.split("/").filter(Boolean).filter((segment) => !/^\\[[^\\]]+\\]$/.test(segment));
+  const segments = route.split("/").filter(Boolean).filter((segment) => !/^\[[^\]]+\]$/.test(segment));
   const lastSegment = segments[segments.length - 1] || "Home";
-  return lastSegment.replace(/[-_]+/g, " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+  return lastSegment.replace(/[-_]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 export default function App({ Component, pageProps }) {
