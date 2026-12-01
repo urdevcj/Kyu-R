@@ -66,7 +66,7 @@ export function startNavigationHistory(router) {
         routeStack = [nextRoute];
         routeCursor = 0;
       }
-    } else if (pendingMode === "replace" || (pendingMode === "pending" && window.history.length <= pendingHistoryLength)) {
+    } else if (pendingMode === "pending" && window.history.length <= pendingHistoryLength) {
       if (routeCursor >= 0) routeStack[routeCursor] = nextRoute;
       else {
         routeStack = [nextRoute];
@@ -105,7 +105,6 @@ export function startNavigationHistory(router) {
     router.events.off("routeChangeStart", handleRouteStart);
     router.events.off("routeChangeComplete", handleRouteComplete);
     router.events.off("routeChangeError", handleRouteError);
-
   };
 }
 
