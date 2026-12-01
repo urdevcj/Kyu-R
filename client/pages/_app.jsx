@@ -159,7 +159,7 @@ export default function App({ Component, pageProps }) {
     if (isAdmin && !settingsLoaded) fetchSettings();
   }, [isAdmin, settingsLoaded, fetchSettings]);
 
-  const isProfileRootRoute = /^\\/profile\\/?$/.test(router.pathname);
+  const isProfileRootRoute = /^\/profile\/?$/.test(router.pathname);
   const layoutKey = Component.layout ?? "main";
   const Layout = LAYOUT_MAP[layoutKey] ?? LAYOUT_MAP.main;
 
