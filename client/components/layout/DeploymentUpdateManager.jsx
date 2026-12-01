@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
-import { useRoomStore, useGameStore } from "../store";
-import { GAME_PHASE } from "../utils/constants";
+import { useRoomStore, useGameStore } from "../../store";
+import { GAME_PHASE } from "../../utils/constants";
 
 const CHECK_INTERVAL_MS = 60_000;
 const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID || "";
