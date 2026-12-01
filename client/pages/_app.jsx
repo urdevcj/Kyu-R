@@ -19,6 +19,7 @@ import AdminLayout from "../layouts/AdminLayout";
 import PageTransition from "../components/layout/PageTransition";
 import { connectSocket, disconnectSocket } from "../services/socket.service";
 import { useRoomNavigationGuard } from "../hooks/useRoomNavigationGuard";
+import { startNavigationHistory } from "../utils/navigationHistory";
 
 const PassthroughLayout = ({ children }) => <>{children}</>;
 
@@ -31,6 +32,8 @@ export default function App({ Component, pageProps }) {
   const [initialRouteReady, setInitialRouteReady] = useState(false);
   useAuth();
   useRoomNavigationGuard();
+
+  useEffect(() => startNavigationHistory(router), [router]);
   const isAdmin = useAuthStore((state) => state.isAdmin());
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated());
   const authInitialized = useAuthStore((state) => state.initialized);
