@@ -73,7 +73,7 @@ export default function ImprovementTrendChart({ data, className }) {
     <section
       aria-labelledby="accuracy-trend-title"
       className={cn(
-        "flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--color-border)]",
+        "kyu-performance-trend-chart flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--color-border)]",
         "bg-[var(--color-surface)] p-4 sm:p-5",
         className
       )}
@@ -134,12 +134,13 @@ export default function ImprovementTrendChart({ data, className }) {
             </g>
           ))}
 
-          {areaPath && <path d={areaPath} className="fill-[var(--color-brand)]/10" />}
+          {areaPath && <path d={areaPath} className="kyu-performance-trend-area fill-[var(--color-brand)]/10" />}
           {linePath && (
             <path
               d={linePath}
               fill="none"
-              className="stroke-[var(--color-brand)]"
+              className="kyu-performance-trend-line stroke-[var(--color-brand)]"
+              pathLength="1"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -148,8 +149,8 @@ export default function ImprovementTrendChart({ data, className }) {
 
           {points.map(({ x, y, accuracy, entry }, index) => (
             <g key={entry.id ?? `${entry.date ?? "point"}-${index}`}>
-              <circle cx={x} cy={y} r="6" className="fill-[var(--color-brand)]/15" />
-              <circle cx={x} cy={y} r="3" className="fill-[var(--color-brand)] stroke-[var(--color-surface)]" strokeWidth="1.5" />
+              <circle cx={x} cy={y} r="6" className="kyu-performance-trend-point-halo fill-[var(--color-brand)]/15" />
+              <circle cx={x} cy={y} r="3" className="kyu-performance-trend-point fill-[var(--color-brand)] stroke-[var(--color-surface)]" strokeWidth="1.5" />
               {(index === 0 || index === points.length - 1) && (
                 <text
                   x={x}
