@@ -209,7 +209,7 @@ function SettingsIcon({ className }) {
       viewBox="60 60 260 260"
       fill="none"
       stroke="currentColor"
-      strokeWidth={11}
+      strokeWidth={22}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
