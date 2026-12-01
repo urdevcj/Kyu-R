@@ -20,6 +20,8 @@ const useAuthStore = create((set, get) => ({
     set({ roles, highestRole });
   },
 
+  setGooglePhotoUrl: (googlePhotoUrl) => set({ googlePhotoUrl: googlePhotoUrl ?? null }),
+
   setToken: (token) => set({ token }),
 
   setLoading: (loading) => set({ loading }),
