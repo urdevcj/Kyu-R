@@ -27,8 +27,8 @@ export default function PrivacySettings({ profileVisibility = "public" }) {
   }
 
   return (
-    <section className="overflow-hidden rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
-      <div className="border-b border-[var(--md-sys-color-outline-variant)] px-4 py-4 sm:px-5">
+    <section className="kyu-settings-privacy overflow-hidden rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
+      <div className="kyu-settings-privacy-heading border-b border-[var(--md-sys-color-outline-variant)] px-4 py-4 sm:px-5">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
             <PrivacyIcon />
@@ -40,9 +40,9 @@ export default function PrivacySettings({ profileVisibility = "public" }) {
         </div>
       </div>
 
-      <div className="space-y-3 p-4 sm:p-5">
+      <div className="kyu-settings-privacy-options space-y-3 p-4 sm:p-5">
         <p className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Profile visibility</p>
-        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Profile visibility">
+        <div className="kyu-settings-visibility-grid grid grid-cols-2 gap-2" role="group" aria-label="Profile visibility">
           <VisibilityOption
             selected={visibility === "public"}
             disabled={saving}
@@ -60,7 +60,7 @@ export default function PrivacySettings({ profileVisibility = "public" }) {
             icon={<LockIcon />}
           />
         </div>
-        <div className="flex min-h-5 items-center justify-between gap-3">
+        <div className="kyu-settings-privacy-status flex min-h-5 items-center justify-between gap-3">
           {error ? (
             <p role="alert" className="text-xs text-[var(--md-sys-color-error)]">{error}</p>
           ) : (
@@ -80,9 +80,9 @@ function VisibilityOption({ selected, disabled, onClick, title, description, ico
       onClick={onClick}
       disabled={disabled}
       aria-pressed={selected}
-      className={selected
+      className={`kyu-settings-visibility-option ${selected
         ? "flex min-h-20 min-w-0 items-center gap-2.5 rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-secondary-container)] px-3 py-3 text-left text-[var(--md-sys-color-on-secondary-container)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] disabled:cursor-wait disabled:opacity-60"
-        : "flex min-h-20 min-w-0 items-center gap-2.5 rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-3 text-left text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] disabled:cursor-wait disabled:opacity-60"}
+        : "flex min-h-20 min-w-0 items-center gap-2.5 rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-3 text-left text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] disabled:cursor-wait disabled:opacity-60"}`}
     >
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]">
         {icon}
@@ -90,7 +90,7 @@ function VisibilityOption({ selected, disabled, onClick, title, description, ico
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5 text-sm font-semibold">
           {title}
-          {selected && <CheckIcon />}
+          {selected && <span className="kyu-settings-visibility-check"><CheckIcon /></span>}
         </span>
         <span className="mt-0.5 block text-xs leading-4 text-[var(--md-sys-color-on-surface-variant)]">{description}</span>
       </span>
