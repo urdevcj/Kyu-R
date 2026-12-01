@@ -146,6 +146,250 @@ function ResearchersDirectory() {
   );
 }
 
+function TermsOfUseContent() {
+  const sectionClass = "mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-8";
+  const headingClass = "mt-2 text-xl font-semibold tracking-tight sm:text-2xl";
+  const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
+  const subheadingClass = "mt-6 text-base font-semibold text-[var(--md-sys-color-on-surface)] sm:text-lg";
+  const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
+
+  return (
+    <article className="max-w-4xl">
+      <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Terms of service</p>
+        <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+          These Terms of Use explain the conditions for accessing and using Kyu-R. They apply to account holders, quiz creators, collaborators, and people who participate in quiz rooms or use publicly available parts of the platform. Please read them together with the Privacy Policy, Code of Conduct, and Content Guidelines.
+        </p>
+        <p className="mt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">Effective date: December 1, 2026 · Last reviewed: December 1, 2026</p>
+      </div>
+
+      <section aria-labelledby="terms-operator" className="mt-8">
+        <h2 id="terms-operator" className="text-xl font-bold tracking-tight sm:text-2xl">1. About Kyu-R and the operator</h2>
+        <p className={paragraphClass}>
+          Kyu-R is an interactive learning and quiz platform operated independently by Chris Joseph Quimson. It provides features for creating, organizing, sharing, and answering quizzes, viewing quiz results, and participating in multiplayer quiz sessions. Some community and researcher-profile features may also be available.
+        </p>
+        <p className={paragraphClass}>
+          Kyu-R is not represented by these Terms as a school, university, government agency, accreditation body, or official examination provider. Unless a separate written agreement says otherwise, using Kyu-R does not create an employment, agency, partnership, or formal educational relationship with its operator.
+        </p>
+      </section>
+
+      <section aria-labelledby="acceptance" className={sectionClass}>
+        <h2 id="acceptance" className={headingClass}>2. Agreement to these Terms</h2>
+        <p className={paragraphClass}>
+          By accessing or using Kyu-R, you agree to follow these Terms and the related platform policies that apply to your activity. If you do not agree, do not create an account or continue using the features covered by these Terms. If you use Kyu-R on behalf of a school, organization, or another person, you must have authority to do so and remain responsible for complying with applicable rules.
+        </p>
+        <p className={paragraphClass}>
+          If you are not legally able to enter into an agreement on your own, you should use Kyu-R only with the involvement and permission of a parent, legal guardian, or other responsible adult where required by applicable law. Schools and educators should ensure they have the necessary authority and permissions before directing students to provide personal information or publish work through the platform.
+        </p>
+        <p className={paragraphClass}>
+          These Terms should be read alongside the <Link href={ROUTES.ABOUT_US_PAGES.PRIVACY_POLICY} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Privacy Policy</Link>, <Link href={ROUTES.ABOUT_US_PAGES.CODE_OF_CONDUCT} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Code of Conduct</Link>, and <Link href={ROUTES.ABOUT_US_PAGES.CONTENT_GUIDELINES} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Content Guidelines</Link>. If a feature has additional rules displayed within it, those rules also apply to that feature.
+        </p>
+      </section>
+
+      <section aria-labelledby="accounts" className={sectionClass}>
+        <h2 id="accounts" className={headingClass}>3. Accounts and account security</h2>
+        <p className={paragraphClass}>Some Kyu-R features require an account. When creating or maintaining one, you agree to:</p>
+        <ul className={listClass}>
+          <li>Provide information that is accurate to the best of your knowledge and update it when it materially changes.</li>
+          <li>Use a username and profile information that do not impersonate another person or mislead other users.</li>
+          <li>Keep your sign-in credentials, verification links, and authentication codes confidential.</li>
+          <li>Take reasonable steps to prevent unauthorized use of your account and notify the operator if you believe it has been compromised.</li>
+          <li>Use your own account and not sell, rent, transfer, or share access in a way that compromises security or misrepresents who is using it.</li>
+        </ul>
+        <p className={paragraphClass}>
+          You are responsible for activity carried out through your account to the extent permitted by law, except where that activity results from circumstances for which you are not legally responsible. The operator may take reasonable steps to secure an account, verify ownership, or restrict access when there is a credible security concern.
+        </p>
+      </section>
+
+      <section aria-labelledby="platform-use" className={sectionClass}>
+        <h2 id="platform-use" className={headingClass}>4. Acceptable use</h2>
+        <p className={paragraphClass}>You may use Kyu-R for lawful learning, teaching, quiz creation, collaboration, and friendly competition. You must not use the platform to:</p>
+        <ul className={listClass}>
+          <li>Harass, threaten, bully, stalk, humiliate, discriminate against, or target another person.</li>
+          <li>Publish content that is unlawful, defamatory, threatening, exploitative, sexually explicit involving minors, or otherwise prohibited by applicable law.</li>
+          <li>Impersonate another person, misrepresent your identity or qualifications, or falsely claim that Kyu-R endorses your content.</li>
+          <li>Cheat, manipulate scores or rankings, exploit a bug, interfere with a quiz session, or intentionally disrupt another person's participation.</li>
+          <li>Attempt unauthorized access to accounts, rooms, APIs, databases, or administrative features.</li>
+          <li>Use bots, scripts, automated requests, scraping, or other methods to overload, probe, extract, or interfere with the service without the operator's permission.</li>
+          <li>Upload malware, malicious links, deceptive content, or material intended to compromise another user's device or account.</li>
+          <li>Use content or personal information in a way that violates another person's privacy, publicity, intellectual property, or other legal rights.</li>
+          <li>Use Kyu-R to conduct unlawful activities or encourage others to do so.</li>
+        </ul>
+        <p className={paragraphClass}>The examples above are not exhaustive. The operator may act against conduct that creates a credible risk to users, the platform, or the rights of others, while considering the context and applicable law.</p>
+      </section>
+
+      <section aria-labelledby="quiz-content" className={sectionClass}>
+        <h2 id="quiz-content" className={headingClass}>5. Quizzes, answers, and educational content</h2>
+        <p className={paragraphClass}>
+          Quiz creators are responsible for the questions, answer choices, explanations, descriptions, images, and other material they submit. Make reasonable efforts to ensure that your content is accurate, understandable, relevant to its subject, and appropriate for its intended audience.
+        </p>
+        <ul className={listClass}>
+          <li>Do not knowingly publish false or misleading answer keys, fabricated sources, or explanations presented as verified facts.</li>
+          <li>Do not copy or upload textbooks, articles, illustrations, photographs, test banks, or other protected material unless you own the rights or have permission or another lawful basis to use it.</li>
+          <li>Do not include private, confidential, or sensitive information about yourself or another person in quiz content.</li>
+          <li>Respect collaboration permissions and do not claim another person's work as your own.</li>
+          <li>Review your quiz before publishing and correct material when you discover a meaningful error.</li>
+        </ul>
+        <p className={paragraphClass}>
+          Kyu-R provides tools for creating and answering quizzes; it does not guarantee that every user-created question, answer, explanation, score, or ranking is accurate or suitable for a particular educational purpose. A quiz result is not a formal grade, professional qualification, or official assessment unless an authorized institution separately establishes that status.
+        </p>
+        <p className={paragraphClass}>
+          Users should apply their own judgment and consult appropriate learning materials, educators, or qualified professionals when accuracy is important. Kyu-R does not promise that using the platform will produce a particular academic result or level of mastery.
+        </p>
+      </section>
+
+      <section aria-labelledby="user-content-rights" className={sectionClass}>
+        <h2 id="user-content-rights" className={headingClass}>6. Your content and the permission you give Kyu-R</h2>
+        <p className={paragraphClass}>
+          You retain ownership of content you create, to the extent that you own the rights to it. Uploading or publishing content does not automatically transfer its copyright or other intellectual property rights to Kyu-R.
+        </p>
+        <p className={paragraphClass}>
+          When you submit content, you give the Kyu-R operator a non-exclusive, worldwide, royalty-free permission to host, store, reproduce, format, display, and transmit that content only as reasonably necessary to operate, maintain, secure, and provide the features you choose to use. This includes displaying a published quiz to people you share it with, presenting questions during a game, and preserving the records needed for collaboration or quiz history.
+        </p>
+        <p className={paragraphClass}>
+          This permission lasts while the content is available through the service and for a reasonable period afterward where copies remain in backups, logs, or records that cannot immediately be removed, or where retention is necessary for security, legal compliance, dispute resolution, or platform integrity. It does not give Kyu-R the right to sell your content as a separate product or claim authorship of it.
+        </p>
+        <p className={paragraphClass}>
+          You confirm that you have the rights, permissions, and authority needed to submit the content and grant this limited permission. If content includes another person's work, likeness, personal information, or contribution, you must have a lawful basis to include it.
+        </p>
+      </section>
+
+      <section aria-labelledby="platform-ip" className={sectionClass}>
+        <h2 id="platform-ip" className={headingClass}>7. Kyu-R's intellectual property</h2>
+        <p className={paragraphClass}>
+          The Kyu-R name, branding, original interface elements, software, design, and other materials created for the platform are owned by or used with permission by their respective rights holders. They are protected by applicable intellectual property laws. These Terms do not grant you ownership of the platform or permission to copy, redistribute, reverse engineer, or commercially exploit its protected components except where applicable law or a separate license permits it.
+        </p>
+        <p className={paragraphClass}>
+          You may use Kyu-R through the features made available to you. Do not remove ownership notices, misuse the Kyu-R name or branding, or suggest that your independent work is officially endorsed by Kyu-R without written permission.
+        </p>
+        <p className={paragraphClass}>
+          Third-party names, logos, libraries, and materials remain the property of their respective owners and may be governed by separate licenses. See the <Link href={ROUTES.ABOUT_US_PAGES.LICENSES} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Licenses</Link> page for applicable acknowledgements.
+        </p>
+      </section>
+
+      <section aria-labelledby="multiplayer" className={sectionClass}>
+        <h2 id="multiplayer" className={headingClass}>8. Multiplayer rooms and shared sessions</h2>
+        <p className={paragraphClass}>
+          Multiplayer features allow users to host or join quiz sessions. Room hosts are responsible for sharing room access only with intended participants and choosing appropriate settings. Participants must follow the host's reasonable session instructions and the platform's community rules.
+        </p>
+        <ul className={listClass}>
+          <li>Do not share private room codes publicly if the host intended the room to remain private.</li>
+          <li>Do not disrupt a session, exploit timing or reconnection behavior, impersonate another participant, or interfere with game results.</li>
+          <li>Understand that network interruptions, device limitations, browser behavior, or service outages may affect participation and session continuity.</li>
+          <li>Do not assume that a room, invitation, or game result will remain available indefinitely.</li>
+        </ul>
+        <p className={paragraphClass}>
+          Kyu-R may use room and participation information to coordinate sessions, support reconnection, calculate results, and investigate abuse. The platform cannot guarantee uninterrupted multiplayer access or that every session will complete exactly as expected.
+        </p>
+      </section>
+
+      <section aria-labelledby="moderation" className={sectionClass}>
+        <h2 id="moderation" className={headingClass}>9. Reports, moderation, and enforcement</h2>
+        <p className={paragraphClass}>
+          Kyu-R provides reporting and administrative tools to help address content or conduct concerns. Submitting a report does not guarantee that the reported material will be removed or that a particular action will be taken. Reports may be reviewed in context and may require additional information.
+        </p>
+        <p className={paragraphClass}>Where reasonably necessary and proportionate, the operator may:</p>
+        <ul className={listClass}>
+          <li>Review content or activity reported as potentially violating these Terms or platform policies.</li>
+          <li>Remove, hide, restrict, or unpublish content that violates applicable rules or creates a credible risk.</li>
+          <li>Restrict a feature, room, or account while investigating a serious security or safety concern.</li>
+          <li>Suspend or terminate access for repeated, serious, or unlawful violations.</li>
+          <li>Preserve relevant records or disclose information when required or permitted by law.</li>
+        </ul>
+        <p className={paragraphClass}>
+          Enforcement decisions should consider the seriousness of the conduct, available evidence, impact on others, prior violations, and applicable law. Where appropriate and safe to do so, the operator may provide notice and an opportunity to explain or appeal a decision. Nothing in this section prevents urgent action needed to protect users, the service, or legal rights.
+        </p>
+      </section>
+
+      <section aria-labelledby="availability" className={sectionClass}>
+        <h2 id="availability" className={headingClass}>10. Service availability and changes</h2>
+        <p className={paragraphClass}>
+          Kyu-R is provided as an evolving online service. Features may be added, changed, paused, or discontinued to maintain the platform, address security issues, improve usability, or respond to operational and legal requirements. The operator may perform maintenance or deploy updates that temporarily affect access.
+        </p>
+        <p className={paragraphClass}>
+          The operator will make reasonable efforts to keep the service useful and reliable, but does not guarantee that Kyu-R will always be available, error-free, compatible with every device, or free from interruptions, data loss, or security incidents. Users should keep their own copies of important original work where appropriate.
+        </p>
+      </section>
+
+      <section aria-labelledby="account-closure" className={sectionClass}>
+        <h2 id="account-closure" className={headingClass}>11. Suspension, termination, and account closure</h2>
+        <p className={paragraphClass}>
+          You may stop using Kyu-R at any time. If account deletion or closure is available through the platform, follow the provided process; otherwise, contact the operator using the privacy contact in the Privacy Policy.
+        </p>
+        <p className={paragraphClass}>
+          The operator may suspend or terminate access where there is a serious or repeated breach of these Terms, a security risk, unlawful activity, or another legitimate operational reason. Where reasonably practicable, notice and an explanation will be provided, except where doing so would compromise an investigation, security, another person's rights, or a legal obligation.
+        </p>
+        <p className={paragraphClass}>
+          Closing an account does not necessarily erase every record immediately. Some quiz content, collaboration history, results, moderation records, or technical records may remain where necessary for other users' work, platform integrity, security, dispute handling, or legal obligations. Personal information will be handled according to the Privacy Policy and applicable law. Where the platform anonymizes an account, some content or records may remain without the former public account identity.
+        </p>
+      </section>
+
+      <section aria-labelledby="disclaimers" className={sectionClass}>
+        <h2 id="disclaimers" className={headingClass}>12. Disclaimers and responsibility</h2>
+        <p className={paragraphClass}>
+          To the extent permitted by law, Kyu-R is provided on an “as available” basis. The operator does not warrant that user-created content is complete, accurate, current, suitable for every learner, or free from third-party rights issues. The operator is not responsible for independent statements or actions of users merely because those users have accounts on the platform.
+        </p>
+        <p className={paragraphClass}>
+          You are responsible for reviewing content before relying on it, maintaining appropriate copies of important work, protecting your account, and ensuring that your use of Kyu-R complies with applicable laws and institutional rules.
+        </p>
+        <p className={paragraphClass}>
+          Nothing in these Terms excludes, restricts, or waives a right, remedy, duty, or liability that cannot lawfully be excluded or restricted under Philippine law. If a disclaimer or limitation is not enforceable in a particular circumstance, it applies only to the extent legally permitted.
+        </p>
+      </section>
+
+      <section aria-labelledby="liability" className={sectionClass}>
+        <h2 id="liability" className={headingClass}>13. Limitation of liability</h2>
+        <p className={paragraphClass}>
+          To the extent permitted by applicable law, the operator will not be liable for indirect, incidental, special, or consequential loss arising from use of, or inability to use, Kyu-R, including loss resulting from a third-party network or service, user-generated content, or an interruption beyond the operator's reasonable control.
+        </p>
+        <p className={paragraphClass}>
+          This section does not exclude liability for fraud, willful misconduct, gross negligence, obligations that cannot legally be limited, or any other liability that applicable law does not allow the operator to exclude. Nothing here removes rights that users may have under mandatory consumer, privacy, or other protective laws.
+        </p>
+      </section>
+
+      <section aria-labelledby="third-party-services" className={sectionClass}>
+        <h2 id="third-party-services" className={headingClass}>14. Third-party services and links</h2>
+        <p className={paragraphClass}>
+          Kyu-R depends on third-party infrastructure and may link to external websites or services. Those services are operated independently and may have their own terms, privacy notices, availability, and security practices. The operator does not control external services and is not responsible for their independent content or practices, subject to rights and responsibilities that cannot be excluded by law.
+        </p>
+        <p className={paragraphClass}>Your use of a third-party service may also be governed by the terms you have with that provider.</p>
+      </section>
+
+      <section aria-labelledby="changes-to-terms" className={sectionClass}>
+        <h2 id="changes-to-terms" className={headingClass}>15. Changes to these Terms</h2>
+        <p className={paragraphClass}>
+          These Terms may be updated when Kyu-R's features, operational needs, or legal requirements change. The current version will be published on this page with its effective date. If a change materially affects users' rights or obligations, the operator should provide reasonable notice and, where required, obtain renewed agreement before the change applies.
+        </p>
+        <p className={paragraphClass}>Continuing to use Kyu-R after an updated version takes effect may indicate acceptance only where that method of acceptance is valid under applicable law. If you do not agree to a material change, stop using the affected service and contact the operator if you need assistance with your account or content.</p>
+      </section>
+
+      <section aria-labelledby="law-and-contact" className={sectionClass}>
+        <h2 id="law-and-contact" className={headingClass}>16. Governing law and contact</h2>
+        <p className={paragraphClass}>
+          These Terms are generally governed by the laws of the Republic of the Philippines, without removing any mandatory legal protections that apply to a user in their circumstances. Disputes should first be raised with the operator in good faith where practical. This does not prevent a user from seeking assistance from a competent authority or exercising a legal right or remedy.
+        </p>
+        <div className="mt-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-4">
+          <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Kyu-R operator</p>
+          <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Chris Joseph Quimson</p>
+          <p className="mt-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Contact</p>
+          <a href="mailto:quimsonchrisjoseph707@gmail.com" className="mt-1 inline-flex min-h-10 items-center break-all text-sm font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>
+        </div>
+      </section>
+
+      <section aria-labelledby="legal-references" className={sectionClass}>
+        <h2 id="legal-references" className={headingClass}>17. Legal references</h2>
+        <p className={paragraphClass}>
+          These Terms are intended to be read consistently with applicable Philippine law, including rules on intellectual property and electronic transactions. They are a platform agreement, not legal advice or a guarantee that every provision will be enforceable in every circumstance. The operator should obtain qualified legal review before relying on these Terms as a final legal contract.
+        </p>
+        <ul className="mt-3 space-y-2 text-sm leading-7">
+          <li><a href="https://ldr.senate.gov.ph/legislative%2Bissuances/Republic%20Act%20No.%208293" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Republic Act No. 8293 – Intellectual Property Code of the Philippines</a></li>
+          <li><a href="https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/3888" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Republic Act No. 8792 – Electronic Commerce Act of 2000</a></li>
+        </ul>
+      </section>
+    </article>
+  );
+}
+
 function PrivacyPolicyContent() {
   const sectionClass = "mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-8";
   const headingClass = "mt-2 text-xl font-semibold tracking-tight sm:text-2xl";
@@ -645,6 +889,8 @@ export default function AboutInformationPage({ slug }) {
               <ResearchersDirectory />
             ) : slug === "privacy-policy" ? (
               <PrivacyPolicyContent />
+            ) : slug === "terms-of-use" ? (
+              <TermsOfUseContent />
             ) : (
               <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
                 The {page.title} content will be added here.
