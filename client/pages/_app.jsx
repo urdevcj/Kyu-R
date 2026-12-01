@@ -176,6 +176,7 @@ export default function App({ Component, pageProps }) {
 
   const isProfileRootRoute = /^\/profile\/?$/.test(router.pathname);
   const layoutKey = Component.layout ?? "main";
+  const transitionRouteKey = `${router.pathname}:${router.asPath.split(/[?#]/)[0]}`;
   const Layout = LAYOUT_MAP[layoutKey] ?? LAYOUT_MAP.main;
 
   return (
@@ -185,7 +186,7 @@ export default function App({ Component, pageProps }) {
           <meta name="application-name" content="Kyu-R" />
         </Head>
         <Layout>
-          <PageTransition layout={layoutKey} routeKey={router.asPath}>
+          <PageTransition layout={layoutKey} routeKey={transitionRouteKey}>
             <Component {...pageProps} />
           </PageTransition>
         </Layout>
