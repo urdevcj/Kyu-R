@@ -516,7 +516,7 @@ export default function AnnouncementsPage() {
         }
       />}
 
-      {!isDiscussionPage && <div className="flex min-w-0 items-center gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-4 sm:px-5">
+      {!isDiscussionPage && !hasAnnouncementDeepLink && <div className="flex min-w-0 items-center gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-4 sm:px-5">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
           <AnnouncementIcon />
         </div>
