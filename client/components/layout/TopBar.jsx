@@ -2,7 +2,6 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { ROUTES } from "../../utils/constants";
 import { cn } from "../../utils/cn";
-import SmartBackButton from "./SmartBackButton";
 
 const PAGE_CONTEXT = [
   { matches: (path) => path === ROUTES.DASHBOARD, title: "Dashboard", description: "Your learning overview" },
@@ -25,14 +24,6 @@ const PAGE_CONTEXT = [
   { matches: (path) => path.startsWith("/solo/"), title: "Solo Practice", description: "Practice at your own pace" },
 ];
 
-const BACK_BUTTON_PATHS = [
-  /^\/library\/[^/]+\/?$/,
-  /^\/create\/[^/]+\/?$/,
-  /^\/announcements\/[^/]+\/discussion\/?$/,
-  /^\/room\/[^/]+\/(?:lobby|results)\/?$/,
-  /^\/review\/[^/]+\/?$/,
-  /^\/solo\/[^/]+\/?$/,
-];
 
 export default function TopBar({
   onToggleSidebar,
@@ -44,7 +35,6 @@ export default function TopBar({
 }) {
   const router = useRouter();
   const pathname = router.pathname;
-  const showBackButton = BACK_BUTTON_PATHS.some((pattern) => pattern.test(pathname));
   const page = PAGE_CONTEXT.find(({ matches }) => matches(pathname)) ?? {
     title: "Kyu-R",
     description: "Learn. Compete. Grow.",
@@ -69,7 +59,6 @@ export default function TopBar({
           {isMobileSidebarOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
 
-        {showBackButton && <SmartBackButton />}
 
         <div key={pathname} className="min-w-0 flex-1">
           <h1
