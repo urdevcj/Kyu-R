@@ -151,22 +151,111 @@ function ResearchersDirectory() {
 }
 
 function ContentGuidelinesContent() {
-  const sectionClass = "mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-8";
-  const headingClass = "mt-2 text-xl font-semibold tracking-tight sm:text-2xl";
+  const sectionClass = "scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7";
+  const headingClass = "text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl";
   const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
   const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
 
   return (
-    <article className="max-w-4xl">
-      <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Publishing standards</p>
-        <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
-          These guidelines help people create useful, accurate, accessible, and appropriate learning content on Kyu-R. They apply to quizzes, questions, answer choices, explanations, descriptions, images, researcher profiles, comments, and other material shared through the platform.
-        </p>
-        <p className="mt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">Effective date: December 1, 2026 · Last reviewed: December 1, 2026</p>
-      </div>
+    <div className="mx-auto w-full max-w-6xl">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+        <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+          <details className="group rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 lg:hidden">
+            <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)] [&::-webkit-details-marker]:hidden">
+              Publishing guide
+              <span className="text-[var(--md-sys-color-primary)] transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+            </summary>
+            <nav aria-label="Content Guidelines sections" className="mt-3 grid gap-1 border-t border-[var(--md-sys-color-outline-variant)] pt-3">
+              {[
+                ["Overview", "content-overview"],
+                ["Publishing workflow", "publishing-workflow"],
+                ["1. Start with the learner", "purpose-audience"],
+                ["2. Clear quiz questions", "quiz-structure"],
+                ["3. Fair answer choices", "answer-choices"],
+                ["4. Explanations and sources", "explanations-sources"],
+                ["5. Accuracy review", "accuracy-review"],
+                ["6. Copyright and ownership", "copyright-permissions"],
+                ["7. Privacy and information", "privacy-in-content"],
+                ["8. Audience suitability", "age-appropriateness"],
+                ["9. Accessibility", "accessibility"],
+                ["10. Profiles and comments", "profiles-comments"],
+                ["11. Publishing checklist", "publishing-checklist"],
+                ["12. Corrections and reporting", "review-and-report"],
+                ["13. Related policies", "related-policies"],
+                ["14. References", "guideline-references"],
+              ].map(([label, id]) => <a key={id} href={`#${id}`} className="rounded-lg px-2 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+            </nav>
+          </details>
+          <nav aria-label="Content Guidelines sections" className="hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 lg:block">
+            <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-on-surface-variant)]">Publishing guide</p>
+            <div className="grid gap-1">
+              {[
+                ["Overview", "content-overview"],
+                ["Publishing workflow", "publishing-workflow"],
+                ["1. Start with the learner", "purpose-audience"],
+                ["2. Clear quiz questions", "quiz-structure"],
+                ["3. Fair answer choices", "answer-choices"],
+                ["4. Explanations and sources", "explanations-sources"],
+                ["5. Accuracy review", "accuracy-review"],
+                ["6. Copyright and ownership", "copyright-permissions"],
+                ["7. Privacy and information", "privacy-in-content"],
+                ["8. Audience suitability", "age-appropriateness"],
+                ["9. Accessibility", "accessibility"],
+                ["10. Profiles and comments", "profiles-comments"],
+                ["11. Publishing checklist", "publishing-checklist"],
+                ["12. Corrections and reporting", "review-and-report"],
+                ["13. Related policies", "related-policies"],
+                ["14. References", "guideline-references"],
+              ].map(([label, id]) => <a key={id} href={`#${id}`} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+            </div>
+          </nav>
+        </aside>
 
-      <section aria-labelledby="purpose-audience" className="mt-8">
+        <main className="min-w-0 space-y-5 sm:space-y-6">
+          <header id="content-overview" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Kyu-R · Creator resources</p>
+              <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[11px] font-semibold text-[var(--md-sys-color-on-secondary-container)]">Content quality</span>
+            </div>
+            <h2 className="mt-3 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">Create content learners can trust.</h2>
+            <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+              These guidelines help people create useful, accurate, accessible, and appropriate learning content on Kyu-R. They apply to quizzes, questions, answer choices, explanations, descriptions, images, researcher profiles, comments, and other material shared through the platform.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+              <span><strong className="text-[var(--md-sys-color-on-surface)]">Effective:</strong> December 1, 2026</span>
+              <span><strong className="text-[var(--md-sys-color-on-surface)]">Last reviewed:</strong> December 1, 2026</span>
+            </div>
+          </header>
+
+          <section id="publishing-workflow" aria-labelledby="workflow-heading" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-5 sm:p-6">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">A practical process</p>
+                <h2 id="workflow-heading" className="mt-1 text-lg font-bold text-[var(--md-sys-color-on-surface)]">From idea to publish</h2>
+              </div>
+              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">A quick creator workflow</p>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                ["01", "Plan", "Define the topic, audience, and learning objective."],
+                ["02", "Create", "Write clear questions and useful explanations."],
+                ["03", "Verify", "Check accuracy, sources, permissions, and privacy."],
+                ["04", "Publish", "Review readability, accessibility, and suitability."],
+              ].map(([number, title, description]) => (
+                <div key={number} className="rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-4">
+                  <span className="text-xs font-bold tabular-nums text-[var(--md-sys-color-primary)]">{number}</span>
+                  <h3 className="mt-2 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{title}</h3>
+                  <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <div className="flex items-center gap-3 pt-2">
+            <span className="h-7 w-1 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
+            <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">Learning quality</p><p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Build useful questions and explanations</p></div>
+          </div>
+          <section aria-labelledby="purpose-audience" className={sectionClass}>
         <h2 id="purpose-audience" className="text-xl font-bold tracking-tight sm:text-2xl">1. Start with the learner</h2>
         <p className={paragraphClass}>
           Kyu-R is designed for learning, practice, and friendly quiz competition. Content should help people understand a subject, check what they know, or learn from mistakes. Before publishing, consider who will use the material, what they are expected to learn, and whether the content is suitable for that audience.
@@ -244,6 +333,10 @@ function ContentGuidelinesContent() {
         </p>
       </section>
 
+      <div className="flex items-center gap-3 pt-2">
+        <span className="h-7 w-1 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
+        <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">Accuracy and ownership</p><p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Verify claims and respect original work</p></div>
+      </div>
       <section aria-labelledby="copyright-permissions" className={sectionClass}>
         <h2 id="copyright-permissions" className={headingClass}>6. Respect copyright and ownership</h2>
         <p className={paragraphClass}>
@@ -279,6 +372,10 @@ function ContentGuidelinesContent() {
         </p>
       </section>
 
+      <div className="flex items-center gap-3 pt-2">
+        <span className="h-7 w-1 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
+        <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">Safe and accessible content</p><p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Consider audience, privacy, and inclusive access</p></div>
+      </div>
       <section aria-labelledby="age-appropriateness" className={sectionClass}>
         <h2 id="age-appropriateness" className={headingClass}>8. Keep content appropriate for its audience</h2>
         <p className={paragraphClass}>
@@ -327,18 +424,22 @@ function ContentGuidelinesContent() {
         </ul>
       </section>
 
+      <div className="flex items-center gap-3 pt-2">
+        <span className="h-7 w-1 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
+        <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">Publishing and accountability</p><p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Review, correct, and share responsibly</p></div>
+      </div>
       <section aria-labelledby="publishing-checklist" className={sectionClass}>
         <h2 id="publishing-checklist" className={headingClass}>11. Before you publish</h2>
         <p className={paragraphClass}>Take a moment to review your content:</p>
-        <ul className={listClass}>
-          <li>Is the title and learning purpose clear?</li>
-          <li>Are the questions, choices, correct answers, and explanations accurate?</li>
-          <li>Have important claims been checked against reliable sources?</li>
-          <li>Do you own or have permission to use every image, quotation, and other included material?</li>
-          <li>Have you removed unnecessary personal or confidential information?</li>
-          <li>Is the language respectful and suitable for the intended learners?</li>
-          <li>Can someone understand the content without relying on unclear formatting or visual clues?</li>
-          <li>Have you checked the content on the device or screen size you can access?</li>
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Is the title and learning purpose clear?</li>
+          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Are the questions, choices, correct answers, and explanations accurate?</li>
+          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Have important claims been checked against reliable sources?</li>
+          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Do you own or have permission to use every image, quotation, and other included material?</li>
+          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Have you removed unnecessary personal or confidential information?</li>
+          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Is the language respectful and suitable for the intended learners?</li>
+          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Can someone understand the content without relying on unclear formatting or visual clues?</li>
+          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Have you checked the content on the device or screen size you can access?</li>
         </ul>
       </section>
 
@@ -375,7 +476,9 @@ function ContentGuidelinesContent() {
           <li><a href="https://www.ipophil.gov.ph/intellectual-property-code-implementing-rules-and-regulations/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">IPOPHL: Intellectual Property Code and Implementing Rules</a></li>
         </ul>
       </section>
-    </article>
+        </main>
+      </div>
+    </div>
   );
 }
 
