@@ -63,8 +63,8 @@ export default function DashboardPage() {
   }, []);
 
   return (
-    <div className="mx-auto w-full max-w-[96rem] space-y-8 pb-6 sm:space-y-9">
-      <section aria-labelledby="dashboard-welcome-title" className="flex flex-col gap-2 border-b border-[var(--md-sys-color-outline-variant)] pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="dashboard-motion mx-auto w-full max-w-[96rem] space-y-8 pb-6 sm:space-y-9">
+      <section aria-labelledby="dashboard-welcome-title" className="dashboard-motion-item flex flex-col gap-2 border-b border-[var(--md-sys-color-outline-variant)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Your workspace</p>
           <h2 id="dashboard-welcome-title" className="break-words text-2xl font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
@@ -81,7 +81,7 @@ export default function DashboardPage() {
       </section>
 
       {checked && !allowed && (
-        <div role="status" className="flex items-start gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-tertiary-container)] px-4 py-4 sm:px-5">
+        <div role="status" className="dashboard-motion-notice flex items-start gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-tertiary-container)] px-4 py-4 sm:px-5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-on-tertiary-container)]/10 text-[var(--md-sys-color-on-tertiary-container)]">
             <Icon><path d="M12 9v4m0 3h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></Icon>
           </span>
@@ -92,7 +92,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <section aria-labelledby="dashboard-play-heading">
+      <section aria-labelledby="dashboard-play-heading" className="dashboard-motion-item">
         <div className="mb-4 flex flex-col gap-1">
           <h2 id="dashboard-play-heading" className="text-lg font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl">Play together</h2>
           <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Join an existing room or set one up for your group.</p>
@@ -139,7 +139,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <section aria-labelledby="dashboard-shortcuts-heading">
+      <section aria-labelledby="dashboard-shortcuts-heading" className="dashboard-motion-item">
         <SectionHeading
           title="Quick access"
           description="Your everyday tools, ready when you need them."
@@ -167,7 +167,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <section aria-labelledby="dashboard-quizzes-heading" className="min-w-0">
+      <section aria-labelledby="dashboard-quizzes-heading" className="dashboard-motion-item min-w-0">
         <SectionHeading
           title="Explore quizzes"
           description="Discover a topic to try or revisit something you already know."
@@ -187,9 +187,85 @@ export default function DashboardPage() {
           loading={loading}
           emptyVariant="default"
           emptyMessage="There aren't any published quizzes to show yet. Visit the library again later, or create a quiz of your own."
-          className="gap-4"
+          className="dashboard-quiz-grid gap-4"
         />
       </section>
+      <style jsx global>{`
+        @keyframes dashboard-soft-enter {
+          from { opacity: 0; transform: translate3d(0, 14px, 0); }
+          to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+
+        .dashboard-motion-item,
+        .dashboard-motion-notice {
+          animation: dashboard-soft-enter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .dashboard-motion > .dashboard-motion-item:nth-of-type(1) { animation-delay: 0ms; }
+        .dashboard-motion > .dashboard-motion-item:nth-of-type(2) { animation-delay: 65ms; }
+        .dashboard-motion > .dashboard-motion-item:nth-of-type(3) { animation-delay: 125ms; }
+        .dashboard-motion > .dashboard-motion-item:nth-of-type(4) { animation-delay: 185ms; }
+        .dashboard-motion-notice { animation-delay: 35ms; }
+
+        .dashboard-quiz-grid > li {
+          animation: dashboard-soft-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .dashboard-quiz-grid > li:nth-child(1) { animation-delay: 190ms; }
+        .dashboard-quiz-grid > li:nth-child(2) { animation-delay: 235ms; }
+        .dashboard-quiz-grid > li:nth-child(3) { animation-delay: 280ms; }
+        .dashboard-quiz-grid > li:nth-child(4) { animation-delay: 325ms; }
+        .dashboard-quiz-grid > li:nth-child(n + 5) { animation-delay: 350ms; }
+
+        .dashboard-quiz-grid article {
+          transition:
+            transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 220ms ease,
+            background-color 220ms ease;
+        }
+
+        .dashboard-motion a,
+        .dashboard-motion button {
+          -webkit-tap-highlight-color: transparent;
+          transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+          .dashboard-quiz-grid article:hover {
+            transform: translate3d(0, -3px, 0);
+            box-shadow: var(--md-sys-elevation-level2);
+          }
+        }
+
+        .dashboard-motion a:active,
+        .dashboard-motion button:active,
+        .dashboard-quiz-grid article:active {
+          transform: scale(0.985);
+          transition-duration: 110ms;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .dashboard-motion-item,
+          .dashboard-motion-notice,
+          .dashboard-quiz-grid > li {
+            animation: none !important;
+            opacity: 1;
+            transform: none;
+          }
+
+          .dashboard-quiz-grid article,
+          .dashboard-motion a,
+          .dashboard-motion button {
+            transition: none !important;
+          }
+
+          .dashboard-motion a:active,
+          .dashboard-motion button:active,
+          .dashboard-quiz-grid article:active {
+            transform: none;
+          }
+        }
+      `}</style>
     </div>
   );
 }
