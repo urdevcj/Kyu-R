@@ -6,8 +6,11 @@ const BLOCKED_BACK_PATHS = [
 
 let routeStack = [];
 let routeCursor = -1;
-let pendingMode = "push";
+let pendingMode = "idle";
 let pendingTraversal = false;
+let pendingHistoryLength = 0;
+let popStateRouteStarted = false;
+let popStateToken = 0;
 let currentRoute = null;
 
 const cleanPath = (value) => String(value || "").split("#")[0];
@@ -16,33 +19,35 @@ export function startNavigationHistory(router) {
   routeStack = router.asPath ? [cleanPath(router.asPath)] : [];
   routeCursor = routeStack.length ? 0 : -1;
   currentRoute = routeStack[0] ?? null;
-  pendingMode = "push";
+  pendingMode = "idle";
   pendingTraversal = false;
-
-  const originalPush = router.push;
-  const originalReplace = router.replace;
-
-  const wrappedPush = function (...args) {
-    pendingTraversal = false;
-    pendingMode = "push";
-    return originalPush.apply(router, args);
-  };
-  const wrappedReplace = function (...args) {
-    pendingTraversal = false;
-    pendingMode = "replace";
-    return originalReplace.apply(router, args);
-  };
-
-  router.push = wrappedPush;
-  router.replace = wrappedReplace;
+  pendingHistoryLength = window.history.length;
+  popStateRouteStarted = false;
+  popStateToken = 0;
 
   const handlePopState = () => {
     pendingTraversal = true;
+    popStateRouteStarted = false;
     pendingMode = "traverse";
+    const token = ++popStateToken;
+
+    window.setTimeout(() => {
+      if (token === popStateToken && pendingTraversal && !popStateRouteStarted) {
+        pendingTraversal = false;
+        pendingMode = "idle";
+      }
+    }, 0);
   };
 
   const handleRouteStart = () => {
-    if (pendingTraversal) pendingMode = "traverse";
+    if (pendingTraversal) {
+      pendingMode = "traverse";
+      popStateRouteStarted = true;
+      return;
+    }
+
+    pendingHistoryLength = window.history.length;
+    pendingMode = "pending";
   };
 
   const handleRouteComplete = (url) => {
@@ -61,7 +66,7 @@ export function startNavigationHistory(router) {
         routeStack = [nextRoute];
         routeCursor = 0;
       }
-    } else if (pendingMode === "replace") {
+    } else if (pendingMode === "replace" || (pendingMode === "pending" && window.history.length <= pendingHistoryLength)) {
       if (routeCursor >= 0) routeStack[routeCursor] = nextRoute;
       else {
         routeStack = [nextRoute];
@@ -79,13 +84,15 @@ export function startNavigationHistory(router) {
     }
 
     currentRoute = nextRoute;
-    pendingMode = "push";
+    pendingMode = "idle";
     pendingTraversal = false;
+    popStateRouteStarted = false;
   };
 
   const handleRouteError = () => {
-    pendingMode = "push";
+    pendingMode = "idle";
     pendingTraversal = false;
+    popStateRouteStarted = false;
   };
 
   window.addEventListener("popstate", handlePopState, true);
@@ -99,8 +106,6 @@ export function startNavigationHistory(router) {
     router.events.off("routeChangeComplete", handleRouteComplete);
     router.events.off("routeChangeError", handleRouteError);
 
-    if (router.push === wrappedPush) router.push = originalPush;
-    if (router.replace === wrappedReplace) router.replace = originalReplace;
   };
 }
 
