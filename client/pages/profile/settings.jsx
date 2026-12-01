@@ -20,25 +20,31 @@ function AccountSettingsSkeleton() {
       <span className="sr-only">Loading account settings</span>
       <div className="space-y-2">
         <div className="kyu-profile-skeleton h-6 w-40 rounded-md" />
-        <div className="kyu-profile-skeleton h-3.5 w-64 max-w-full rounded-full" />
+        <div className="kyu-profile-skeleton h-5 w-64 max-w-full rounded-full" />
       </div>
       <div className="flex items-center gap-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3">
-        <div className="kyu-profile-skeleton h-14 w-14 rounded-full" />
-        <div className="space-y-2">
-          <div className="kyu-profile-skeleton h-3.5 w-28 rounded-full" />
-          <div className="kyu-profile-skeleton h-3 w-40 max-w-full rounded-full" />
+        <div className="kyu-profile-skeleton h-12 w-12 rounded-full" />
+        <div className="space-y-1">
+          <div className="kyu-profile-skeleton h-5 w-28 rounded-full" />
+          <div className="kyu-profile-skeleton h-4 w-40 max-w-full rounded-full" />
         </div>
       </div>
       <div className="space-y-4">
-        {[0, 1, 2].map((item) => (
-          <div key={item} className="space-y-2">
-            <div className="kyu-profile-skeleton h-3.5 w-24 rounded-full" />
-            <div className="kyu-profile-skeleton h-12 w-full rounded-xl" />
+        {[0, 1].map((item) => (
+          <div key={item} className="flex flex-col gap-1.5">
+            <div className="kyu-profile-skeleton h-5 w-24 rounded-full" />
+            <div className="kyu-profile-skeleton h-11 w-full rounded-xl" />
+            <div className="kyu-profile-skeleton h-4 w-56 max-w-full rounded-full" />
           </div>
         ))}
+        <div className="flex flex-col gap-1.5">
+          <div className="kyu-profile-skeleton h-5 w-24 rounded-full" />
+          <div className="kyu-profile-skeleton min-h-[5.875rem] w-full rounded-xl" />
+          <div className="kyu-profile-skeleton h-4 w-64 max-w-full rounded-full" />
+        </div>
       </div>
       <div className="flex justify-end">
-        <div className="kyu-profile-skeleton h-9 w-28 rounded-full" />
+        <div className="kyu-profile-skeleton h-11 w-28 rounded-full" />
       </div>
     </section>
   );
@@ -51,12 +57,12 @@ function PrivacySettingsSkeleton() {
       <div className="flex items-center gap-3">
         <div className="kyu-profile-skeleton h-10 w-10 rounded-full" />
         <div className="flex-1 space-y-2">
-          <div className="kyu-profile-skeleton h-4 w-20 rounded-full" />
-          <div className="kyu-profile-skeleton h-3.5 w-56 max-w-full rounded-full" />
+          <div className="kyu-profile-skeleton h-5 w-20 rounded-full" />
+          <div className="kyu-profile-skeleton h-5 w-56 max-w-full rounded-full" />
         </div>
       </div>
       <div className="mt-5 space-y-3">
-        <div className="kyu-profile-skeleton h-3.5 w-32 rounded-full" />
+        <div className="kyu-profile-skeleton h-5 w-32 rounded-full" />
         <div className="grid grid-cols-2 gap-2">
           <div className="kyu-profile-skeleton h-20 rounded-xl" />
           <div className="kyu-profile-skeleton h-20 rounded-xl" />
