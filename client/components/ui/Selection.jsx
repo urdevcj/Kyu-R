@@ -273,10 +273,10 @@ export default function Selection({
         )}
       </div>
 
-      {open && panelHeight > 0 && (
+      {open && (
         <div
           aria-hidden="true"
-          className="w-full shrink-0"
+          className="kyu-selection-space w-full shrink-0"
           style={{ height: panelHeight + 8 }}
         />
       )}
