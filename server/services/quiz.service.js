@@ -32,7 +32,6 @@ async function attachQuizOwners(quizzes) {
         displayName: isDeletedAccount ? 'Deleted Account' : user.display_name || user.username || 'Quiz creator',
         isDeletedAccount,
         avatarUrl: isDeletedAccount ? null : user.avatar_url ?? null,
-        gravatarUrl: avatarFallback?.gravatarUrl ?? null,
         googlePhotoUrl: avatarFallback?.googlePhotoUrl ?? null,
       },
     };
