@@ -104,7 +104,6 @@ export async function getPanelistList() {
     username: entry.users?.username ?? null,
     displayName: entry.users?.display_name ?? null,
     avatarUrl: entry.users?.avatar_url ?? null,
-    gravatarUrl: entry.users?.gravatarUrl ?? null,
     googlePhotoUrl: entry.users?.googlePhotoUrl ?? null,
     addedAt: entry.granted_at,
   }));
@@ -118,7 +117,6 @@ export async function getTestingAllowlist() {
     username: entry.users?.username ?? null,
     displayName: entry.users?.display_name ?? null,
     avatarUrl: entry.users?.avatar_url ?? null,
-    gravatarUrl: entry.users?.gravatarUrl ?? null,
     googlePhotoUrl: entry.users?.googlePhotoUrl ?? null,
     addedAt: entry.granted_at,
   }));
