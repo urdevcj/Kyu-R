@@ -17,7 +17,7 @@ export default function PlayerList({
     <section
       aria-label="Room players"
       className={cn(
-        "flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 shadow-[0_0.1875rem_0.75rem_rgb(20_20_40/0.035)] sm:p-5",
+        "flex min-w-0 flex-col gap-4 rounded-[1.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-4 shadow-sm transition-shadow duration-300 sm:p-5",
         className
       )}
     >
@@ -43,7 +43,7 @@ export default function PlayerList({
           >
             <div
               className={cn(
-                "h-full rounded-full transition-[width] duration-300",
+                "h-full rounded-full transition-[width] duration-500 ease-[cubic-bezier(0.2,0,0,1)]",
                 capacity >= 100 ? "bg-amber-500" : "bg-[var(--color-brand)]"
               )}
               style={{ width: `${capacity}%` }}
@@ -60,7 +60,7 @@ export default function PlayerList({
           <Spinner size="sm" color="neutral" label="Loading players..." />
         </div>
       ) : playerCount === 0 ? (
-        <div className="rounded-xl border border-dashed border-[var(--color-border)] px-4 py-8 text-center">
+        <div className="rounded-2xl border border-dashed border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-9 text-center">
           <p className="text-sm font-medium text-[var(--color-text)]">Waiting for the first player</p>
           <p className="mt-1 text-xs text-[var(--color-text-muted)]">Share the room code to invite others.</p>
         </div>
