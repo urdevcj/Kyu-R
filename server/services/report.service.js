@@ -92,7 +92,6 @@ function normalizeReport(report, fallbacks) {
       username: report.reporter.username,
       displayName: report.reporter.display_name,
       avatarUrl: report.reporter.avatar_url,
-      gravatarUrl: fallbacks?.get(String(report.reporter.id))?.gravatarUrl ?? null,
       googlePhotoUrl: fallbacks?.get(String(report.reporter.id))?.googlePhotoUrl ?? null,
     } : null,
     quiz: report.quiz ? { id: report.quiz.id, title: report.quiz.title } : null,
