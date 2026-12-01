@@ -55,8 +55,8 @@ export default function LobbyPage() {
 
   if (!roomCode) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center px-4">
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-8 py-7 text-center shadow-[var(--shadow-card)]">
+      <main className="flex min-h-[70vh] items-center justify-center px-4 py-10">
+        <div className="flex animate-fade-in flex-col items-center gap-4 rounded-[2rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-8 py-8 text-center shadow-[var(--shadow-card)]">
           <Spinner size="lg" />
           <div>
             <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Connecting to your room</p>
@@ -70,20 +70,20 @@ export default function LobbyPage() {
   const playerCount = players?.length ?? 0;
 
   return (
-    <main className="mx-auto w-full max-w-[80rem] space-y-6 px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
-      <section className="relative isolate overflow-hidden rounded-[2rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-sm">
-        <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-fuchsia-500/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-64 w-64 rounded-full bg-violet-500/10 blur-3xl" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" aria-hidden="true" />\n        <div className="grid min-w-0 gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(17.5rem,0.8fr)] lg:items-center lg:gap-10 lg:p-9">
+    <main className="mx-auto w-full max-w-[80rem] space-y-5 px-4 py-5 motion-safe:animate-fade-in sm:space-y-7 sm:px-6 sm:py-8 lg:px-8">
+      <section className="group relative isolate overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-[0_0.75rem_2.5rem_rgb(20_20_40/0.055)] transition-shadow duration-500 hover:shadow-[0_1rem_3rem_rgb(20_20_40/0.09)] sm:rounded-[2rem]">
+        <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-fuchsia-500/10 blur-3xl motion-safe:animate-pulse-soft" />
+        <div className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-64 w-64 rounded-full bg-violet-500/10 blur-3xl motion-safe:animate-pulse-soft" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" aria-hidden="true" />\n        <div className="relative grid min-w-0 gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(17.5rem,0.8fr)] lg:items-center lg:gap-10 lg:p-9">
           <div className="min-w-0">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--md-sys-color-tertiary)]/20 bg-[var(--md-sys-color-tertiary-container)] px-3.5 py-2 text-xs font-semibold text-[var(--md-sys-color-on-tertiary-container)]">
+              <span className="h-2 w-2 rounded-full bg-[var(--md-sys-color-tertiary)] motion-safe:animate-pulse" />
               LIVE ROOM · WAITING LOBBY
             </div>
             <p className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">
               {isHost ? "You're hosting this session" : "You're in the lobby"}
             </p>
-            <h1 className="mt-1 break-words font-display text-3xl font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-4xl">
+            <h1 className="mt-1 break-words font-display text-[clamp(2rem,5vw,3.25rem)] font-extrabold leading-[1.08] tracking-tight text-[var(--md-sys-color-on-surface)]">
               Waiting for players
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
@@ -91,8 +91,8 @@ export default function LobbyPage() {
                 ? "Share your room code with everyone you want to play with. You can start the game when you're ready."
                 : "You're all set. Share the room code with friends and get ready for the game."}
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-3.5 py-2.5">
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <div className="inline-flex min-w-0 items-center gap-2.5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] px-3.5 py-3 transition-colors duration-300 hover:bg-[var(--md-sys-color-surface-container-high)]">
                 <LobbyIcon className="h-8 w-8 rounded-lg bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]">
                   <path d="M10 2.5 3 6v8l7 3.5 7-3.5V6l-7-3.5Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
                   <path d="m3.5 6.2 6.5 3.3 6.5-3.3M10 9.5v8" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
@@ -115,7 +115,7 @@ export default function LobbyPage() {
             </div>
           </div>
 
-          <div className="min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]/95 p-5 text-center shadow-[0_0.625rem_1.875rem_rgb(20_20_40/0.06)] backdrop-blur-sm sm:p-6">
+          <div className="min-w-0 rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)]/90 p-5 text-center shadow-[0_0.75rem_2rem_rgb(20_20_40/0.07)] backdrop-blur-xl transition-transform duration-500 motion-safe:hover:-translate-y-1 sm:p-6">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--md-sys-color-on-surface-variant)]">
               Invite players with this code
             </p>
@@ -133,7 +133,7 @@ export default function LobbyPage() {
 
       <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(18.75rem,0.75fr)] lg:gap-6">
         <div className="min-w-0 space-y-5">
-          <section className="rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-sm sm:p-6">
+          <section className="rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-[0_0.5rem_1.75rem_rgb(20_20_40/0.045)] transition-shadow duration-300 hover:shadow-[0_0.75rem_2rem_rgb(20_20_40/0.07)] sm:p-6">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Room activity</p>
@@ -153,7 +153,7 @@ export default function LobbyPage() {
           </section>
 
           {isHost && (
-            <section className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-[var(--shadow-card)] sm:p-5">
+            <section className="rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-[0_0.5rem_1.75rem_rgb(20_20_40/0.045)] transition-shadow duration-300 sm:p-5">
               <div className="mb-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Host controls</p>
                 <h2 className="mt-1 font-display text-lg font-bold text-[var(--md-sys-color-on-surface)]">Game mode</h2>
@@ -179,7 +179,7 @@ export default function LobbyPage() {
             }}
           />
 
-          <section className="relative overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 shadow-sm sm:p-6">
+          <section className="relative overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 shadow-[0_0.5rem_1.75rem_rgb(20_20_40/0.045)] transition-shadow duration-300 sm:p-6">
             <div className="mb-4">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Ready when you are</p>
               <h2 className="mt-1 font-display text-lg font-bold text-[var(--md-sys-color-on-surface)]">
@@ -199,7 +199,7 @@ export default function LobbyPage() {
                 className="w-full justify-center"
               />
             ) : (
-              <div className="flex items-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3">
+              <div className="flex items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-3.5">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                   <svg viewBox="0 0 20 20" fill="none" className="h-5 w-5" aria-hidden="true">
                     <path d="m5 10 3.2 3.2L15.5 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
