@@ -195,7 +195,6 @@ function normalizeComment(row, user, reaction = {}, fallbacks) {
       username: user?.username ?? 'user',
       displayName: user?.display_name ?? user?.username ?? 'Kyu-R user',
       avatarUrl: user?.avatar_url ?? null,
-      gravatarUrl: fallbacks?.get(String(user?.id))?.gravatarUrl ?? null,
       googlePhotoUrl: fallbacks?.get(String(user?.id))?.googlePhotoUrl ?? null,
     },
   };
