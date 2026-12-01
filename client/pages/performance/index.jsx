@@ -4,6 +4,7 @@ import { usePerformance } from "../../hooks/usePerformance";
 
 export default function PerformancePage() {
   const {
+    summary,
     subjectAccuracy,
     trend,
     weakTopics,
@@ -19,6 +20,7 @@ export default function PerformancePage() {
   }, [fetchAll, fetchTrend]);
 
   const dashboardData = {
+    summary,
     insights,
     subjectAccuracy,
     trend,
@@ -26,24 +28,26 @@ export default function PerformancePage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[90rem] space-y-7 pb-4 sm:space-y-8">
-      <header className="relative overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-6 sm:px-7 sm:py-8 lg:px-9">
-        <div className="relative max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-on-surface-variant)]">
-            Your learning, at a glance
+    <main className="mx-auto w-full max-w-[90rem] space-y-6 pb-6 sm:space-y-8">
+      <header className="flex flex-col gap-2 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:pb-6">
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--md-sys-color-primary)]">
+            Learning analytics
           </p>
-          <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl lg:text-4xl">
-            Performance overview
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
+            Performance
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
-            Understand how you are doing across subjects, follow your accuracy over time,
-            and find subjects that may need another look.
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+            A clear view of your results, progress, and the subjects worth revisiting.
           </p>
         </div>
+        <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+          Based on your recorded quiz answers
+        </p>
       </header>
 
       <PerformanceDashboard data={dashboardData} loading={loading} />
-    </div>
+    </main>
   );
 }
 
