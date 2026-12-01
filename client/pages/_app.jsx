@@ -18,21 +18,16 @@ import AdminLayout from "../layouts/AdminLayout";
 import PageTransition from "../components/layout/PageTransition";
 import { connectSocket, disconnectSocket } from "../services/socket.service";
 import { useRoomNavigationGuard } from "../hooks/useRoomNavigationGuard";
-import {
-  getActiveApiRequestCount,
-  subscribeToApiRequests,
-} from "../services/apiRequestTracker";
 
 const PassthroughLayout = ({ children }) => <>{children}</>;
 
 const LAYOUT_MAP = { main: MainLayout, auth: AuthLayout, game: GameLayout, admin: AdminLayout, none: PassthroughLayout };
-const PAGE_READY_QUIET_MS = 500;
+const INITIAL_READY_QUIET_MS = 250;
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
-  const [routeLoading, setRouteLoading] = useState(true);
-  const [routeReady, setRouteReady] = useState(false);
-  const [activeApiRequests, setActiveApiRequests] = useState(() => getActiveApiRequestCount());
+  const [initialAppLoading, setInitialAppLoading] = useState(true);
+  const [initialRouteReady, setInitialRouteReady] = useState(false);
   useAuth();
   useRoomNavigationGuard();
   const isAdmin = useAuthStore((state) => state.isAdmin());
@@ -98,41 +93,28 @@ export default function App({ Component, pageProps }) {
   }, []);
 
   useEffect(() => {
-    const syncActiveRequests = () => setActiveApiRequests(getActiveApiRequestCount());
-    const unsubscribe = subscribeToApiRequests(syncActiveRequests);
-    syncActiveRequests();
-    return unsubscribe;
-  }, []);
+    const markInitialRouteReady = () => setInitialRouteReady(true);
 
-  useEffect(() => {
-    const handleStart = () => {
-      setRouteLoading(true);
-      setRouteReady(false);
-    };
-    const handleDone = () => setRouteReady(true);
+    router.events.on("routeChangeComplete", markInitialRouteReady);
+    router.events.on("routeChangeError", markInitialRouteReady);
 
-    router.events.on("routeChangeStart", handleStart);
-    router.events.on("routeChangeComplete", handleDone);
-    router.events.on("routeChangeError", handleDone);
-
-    if (router.isReady) setRouteReady(true);
+    if (router.isReady) markInitialRouteReady();
 
     return () => {
-      router.events.off("routeChangeStart", handleStart);
-      router.events.off("routeChangeComplete", handleDone);
-      router.events.off("routeChangeError", handleDone);
+      router.events.off("routeChangeComplete", markInitialRouteReady);
+      router.events.off("routeChangeError", markInitialRouteReady);
     };
   }, [router]);
 
   useEffect(() => {
-    if (!routeLoading || !routeReady || !authInitialized || activeApiRequests > 0) return undefined;
+    if (!initialAppLoading || !initialRouteReady || !authInitialized) return undefined;
 
     const timeout = window.setTimeout(() => {
-      if (getActiveApiRequestCount() === 0) setRouteLoading(false);
-    }, PAGE_READY_QUIET_MS);
+      setInitialAppLoading(false);
+    }, INITIAL_READY_QUIET_MS);
 
     return () => window.clearTimeout(timeout);
-  }, [routeLoading, routeReady, authInitialized, activeApiRequests]);
+  }, [initialAppLoading, initialRouteReady, authInitialized]);
 
   useEffect(() => {
     const handleAccountTermination = (event) => {
@@ -173,7 +155,7 @@ export default function App({ Component, pageProps }) {
         </Layout>
         <ToastContainer toasts={toasts} onDismiss={removeToast} />
         <ConfirmModal />
-        <GlobalLoadingOverlay message={routeLoading && !isProfileRootRoute ? "Loading page…" : undefined} />
+        <GlobalLoadingOverlay message={initialAppLoading && !isProfileRootRoute ? "Loading page…" : undefined} />
       </>
     </InteractionProvider>
   );
