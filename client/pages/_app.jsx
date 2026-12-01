@@ -35,7 +35,7 @@ function getRouteTitle(pathname) {
     "/library": "Library", "/create": "Create Quiz", "/profile": "Profile",
     "/profile/settings": "Settings", "/profile/history": "History", "/profile/saved": "Saved Items",
     "/leaderboard": "Leaderboard", "/performance": "Performance", "/admin": "Admin",
-    "/about-qr": "About Us", "/auth/login": "Sign In", "/auth/register": "Create Account",
+    "/about-qr": "About Kyu-R", "/auth/login": "Sign In", "/auth/register": "Create Account",
     "/auth/forgot-password": "Forgot Password",
   };
   if (knownTitles[route]) return knownTitles[route];
