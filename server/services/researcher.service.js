@@ -14,7 +14,7 @@ function normalize(row) {
     affiliations: row.affiliations ?? [], awards: row.awards ?? [], links: row.links ?? [],
     customSections: row.custom_sections ?? [], featured: Boolean(row.featured), sortOrder: row.sort_order,
     published: Boolean(row.published), createdAt: row.created_at, updatedAt: row.updated_at,
-    account: account ? { id: account.id, username: account.username, displayName: account.display_name, avatarUrl: account.avatar_url } : undefined,
+    account: account ? { id: account.id, username: account.username, displayName: account.display_name, avatarUrl: account.avatar_url, profileVisibility: account.profile_visibility ?? "public" } : undefined,
   };
 }
 function toDb(input, actorId, creating = false) {
@@ -46,7 +46,7 @@ export async function listAdminProfiles() {
   return (await repository.listProfiles()).map(normalize);
 }
 export async function listPublicProfiles() {
-  return (await repository.listProfiles({publishedOnly:true})).map(normalize);
+  return (await repository.listProfiles({publishedOnly:true})).filter((row) => (row.users?.profile_visibility ?? "public") === "public").map(normalize);
 }
 export async function getPublicProfile(slug) {
   const row = await repository.findBySlug(slug);
