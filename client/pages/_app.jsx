@@ -17,6 +17,7 @@ import GameLayout from "../layouts/GameLayout";
 import AdminLayout from "../layouts/AdminLayout";
 import PageTransition from "../components/layout/PageTransition";
 import { connectSocket, disconnectSocket } from "../services/socket.service";
+import { useRoomNavigationGuard } from "../hooks/useRoomNavigationGuard";
 
 const PassthroughLayout = ({ children }) => <>{children}</>;
 
@@ -25,6 +26,7 @@ const LAYOUT_MAP = { main: MainLayout, auth: AuthLayout, game: GameLayout, admin
 export default function App({ Component, pageProps }) {
   const router = useRouter();
   useAuth();
+  useRoomNavigationGuard();
   const isAdmin = useAuthStore((state) => state.isAdmin());
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated());
   const settingsLoaded = useAdminStore((state) => state.settingsLoaded);
