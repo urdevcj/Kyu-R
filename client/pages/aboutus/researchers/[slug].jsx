@@ -55,12 +55,11 @@ export default function ResearcherProfilePage() {
 
   const fields = hasItems(researcher.fields) ? researcher.fields : [];
   const interests = hasItems(researcher.interests) ? researcher.interests : [];
-  const expertise = hasItems(researcher.expertise) ? researcher.expertise : [];
+  const skills = hasItems(researcher.expertise) ? researcher.expertise : [];
   const contributions = hasItems(researcher.contributions) ? researcher.contributions : [];
   const publications = hasItems(researcher.publications) ? researcher.publications : [];
   const projects = hasItems(researcher.projects) ? researcher.projects : [];
   const links = hasItems(researcher.links) ? researcher.links : [];
-  const customSections = hasItems(researcher.customSections) ? researcher.customSections : [];
 
   return (
     <>
@@ -92,6 +91,7 @@ export default function ResearcherProfilePage() {
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--md-sys-color-primary)]">Kyu-R researcher</p>
               <h1 className="mt-1 break-words text-2xl font-bold tracking-tight sm:text-3xl">{researcherName}</h1>
               <p className="mt-1 text-sm font-semibold text-[var(--md-sys-color-on-surface-variant)]">{researcher.role}</p>
+              {researcher.academicStrand && <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Academic strand: {researcher.academicStrand}</p>}
               {hasItems(fields) && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {fields.map((field) => <span key={field} className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">{field}</span>)}
@@ -117,9 +117,9 @@ export default function ResearcherProfilePage() {
           )}
 
           {expertise.length > 0 && (
-            <ProfileSection title="Areas of expertise">
+            <ProfileSection title="Relevant skills">
               <div className="flex flex-wrap gap-2">
-                {expertise.map((item) => <span key={item} className="rounded-full border border-[var(--md-sys-color-outline-variant)] px-3 py-1.5 text-sm">{item}</span>)}
+                {skills.map((item) => <span key={item} className="rounded-full border border-[var(--md-sys-color-outline-variant)] px-3 py-1.5 text-sm">{item}</span>)}
               </div>
             </ProfileSection>
           )}
@@ -150,14 +150,7 @@ export default function ResearcherProfilePage() {
             </ProfileSection>
           )}
 
-          {(hasItems(researcher.education) || hasItems(researcher.affiliations)) && (
-            <ProfileSection title="Background">
-              {hasItems(researcher.education) && <div><h3 className="font-semibold text-[var(--md-sys-color-on-surface)]">Education</h3><ul className="list-disc pl-5">{researcher.education.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
-              {hasItems(researcher.affiliations) && <div><h3 className="font-semibold text-[var(--md-sys-color-on-surface)]">Affiliations</h3><ul className="list-disc pl-5">{researcher.affiliations.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
-            </ProfileSection>
-          )}
-
-          {publications.length > 0 && (
+ && (
             <ProfileSection title="Publications">
               {publications.map((publication, index) => (
                 <div key={publication.title || index}>
@@ -169,13 +162,7 @@ export default function ResearcherProfilePage() {
             </ProfileSection>
           )}
 
-          {hasItems(researcher.awards) && (
-            <ProfileSection title="Awards and recognition">
-              <ul className="list-disc space-y-2 pl-5">{researcher.awards.map((item, index) => <li key={index}>{item}</li>)}</ul>
-            </ProfileSection>
-          )}
-
-          {links.length > 0 && (
+ && (
             <ProfileSection title="Links">
               <ul className="flex flex-wrap gap-x-5 gap-y-2">
                 {links.map((link, index) => (
@@ -185,17 +172,7 @@ export default function ResearcherProfilePage() {
             </ProfileSection>
           )}
 
-          {customSections.map((section, index) => (
-            section && section.title && section.content ? (
-              <ProfileSection key={section.id || index} title={section.title}>
-                {Array.isArray(section.content)
-                  ? section.content.map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)
-                  : <p>{section.content}</p>}
-              </ProfileSection>
-            ) : null
-          ))}
-
-          {researcher.updatedAt && (
+ && (
             <p className="mt-9 border-t border-[var(--md-sys-color-outline-variant)] pt-4 text-xs text-[var(--md-sys-color-on-surface-variant)]">
               Profile updated: <time dateTime={researcher.updatedAt}>{researcher.updatedAt}</time>
             </p>
