@@ -53,6 +53,7 @@ export default function DeploymentUpdateManager() {
   }, [checkForUpdate]);
 
   const inRoom = Boolean(roomCode) || router.pathname.startsWith("/room/");
+  const inLobby = phase === GAME_PHASE.LOBBY || router.pathname.endsWith("/lobby");
   const activeGame = [
     GAME_PHASE.STARTING,
     GAME_PHASE.QUESTION,
@@ -84,9 +85,11 @@ export default function DeploymentUpdateManager() {
           <p className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">A new Kyu-R version is available</p>
           <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
             {inRoom
-              ? activeGame
-                ? "You're in a multiplayer session. Finish the game and leave the room before updating to avoid interrupting play."
-                : "You're currently in a room. Leave the room before updating so your session is not interrupted."
+              ? inLobby
+                ? "A new version is available. Finish or leave your current room before updating so you don't lose your place in the lobby."
+                : activeGame
+                  ? "You're in a multiplayer game. Finish the game and leave the room before updating to avoid interrupting play."
+                  : "You're currently in a room. Leave the room before updating so your session is not interrupted."
               : "Update now to load the latest version. Your account and saved preferences will remain available."}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
