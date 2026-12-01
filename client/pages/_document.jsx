@@ -5,7 +5,7 @@ export default function Document() {
     <Html lang="en">
       <Head>
         <meta charSet="utf-8" />
-        <meta name="theme-color" content="#6172f3" />
+        <meta name="theme-color" content="#9d1b81" />
         <meta name="application-name" content="Kyu-R" />
         <meta name="description" content="Learn. Compete. Grow. A real-time multiplayer educational quiz platform for Filipino students." />
 
