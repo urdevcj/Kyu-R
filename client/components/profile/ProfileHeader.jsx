@@ -21,7 +21,51 @@ function formatMemberSince(value) {
   }).format(date);
 }
 
-export default function ProfileHeader({ user, role, highestRole, className }) {
+function ProfileHeaderSkeleton({ className }) {
+  return (
+    <section
+      aria-label="Loading profile"
+      aria-busy="true"
+      className={cn(
+        "relative isolate overflow-hidden rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]",
+        className
+      )}
+    >
+      <span className="sr-only">Loading profile information</span>
+      <div className="flex flex-col gap-5 p-4 sm:p-6 lg:p-8">
+        <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
+          <div className="flex shrink-0 items-center">
+            <div className="rounded-[1.65rem] bg-[var(--md-sys-color-surface)] p-1.5 ring-1 ring-[var(--md-sys-color-outline-variant)]">
+              <div className="kyu-profile-skeleton h-20 w-20 rounded-[1.2rem] sm:h-24 sm:w-24" />
+            </div>
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <div className="min-w-0 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="kyu-profile-skeleton h-3 w-16 rounded-full" />
+                <div className="kyu-profile-skeleton h-6 w-20 rounded-full" />
+              </div>
+              <div className="kyu-profile-skeleton h-9 w-2/3 max-w-72 rounded-lg" />
+              <div className="kyu-profile-skeleton h-4 w-32 rounded-full" />
+            </div>
+            <div className="space-y-2">
+              <div className="kyu-profile-skeleton h-3.5 w-full max-w-xl rounded-full" />
+              <div className="kyu-profile-skeleton h-3.5 w-3/4 max-w-md rounded-full" />
+            </div>
+            <div className="kyu-profile-skeleton h-3.5 w-40 rounded-full" />
+          </div>
+          <div className="flex w-full shrink-0 sm:w-auto sm:self-start">
+            <div className="kyu-profile-skeleton h-11 w-full rounded-full sm:w-36" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function ProfileHeader({ user, role, highestRole, className, loading = false }) {
+  if (loading) return <ProfileHeaderSkeleton className={className} />;
+
   const {
     displayName,
     username,
