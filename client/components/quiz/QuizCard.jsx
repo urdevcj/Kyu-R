@@ -100,7 +100,6 @@ export default function QuizCard({ quiz, className }) {
             <Avatar
               src={owner?.avatarUrl}
               isDeletedAccount={owner?.isDeletedAccount}
-              gravatarUrl={owner?.gravatarUrl}
               googlePhotoUrl={owner?.googlePhotoUrl}
               name={creatorName}
               size="sm"
