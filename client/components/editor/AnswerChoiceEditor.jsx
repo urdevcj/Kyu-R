@@ -110,7 +110,7 @@ export default function AnswerChoiceEditor({
         </span>
       </div>
 
-      <div role="group" aria-label="Answer choices" className="flex min-w-0 flex-col gap-2.5">
+      <div role="group" aria-label="Answer choices" className="kyu-answer-choice-list flex min-w-0 flex-col gap-2.5">
         {choices.map((choice, index) => {
           const label = LABELS[index] ?? `Choice ${index + 1}`;
           const labelColor = LABEL_COLORS[label] ?? LABEL_COLORS.A;
@@ -126,7 +126,7 @@ export default function AnswerChoiceEditor({
             <div
               key={choice.id}
               className={cn(
-                "flex min-w-0 items-start gap-2 rounded-2xl border p-2.5 shadow-sm transition-all duration-200 sm:items-center",
+                "kyu-answer-choice-row flex min-w-0 items-start gap-2 rounded-2xl border p-2.5 shadow-sm transition-[border-color,background-color,box-shadow,transform] duration-200 sm:items-center",
                 choice.isCorrect
                   ? "border-correct/50 bg-correct/5 dark:border-correct/40 dark:bg-correct/5"
                   : inputError
