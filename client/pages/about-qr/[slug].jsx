@@ -1640,18 +1640,19 @@ function AboutUsContent() {
 }
 
 function LicensesContent() {
-  const sectionClass = "mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-8";
-  const headingClass = "mt-2 text-xl font-semibold tracking-tight sm:text-2xl";
-  const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
-  const listClass = "mt-4 divide-y divide-[var(--md-sys-color-outline-variant)] rounded-2xl border border-[var(--md-sys-color-outline-variant)]";
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("all");
 
   const groups = [
     {
-      title: "Frontend",
-      description: "Libraries used by the Kyu-R web interface and its styling or state-management features.",
+      id: "frontend-runtime",
+      title: "Frontend dependencies",
+      subtitle: "Packages used by the browser-facing application",
+      kind: "Runtime",
       items: [
         ["Next.js", "MIT", "https://nextjs.org/", "https://github.com/vercel/next.js/blob/canary/license.md"],
-        ["React and React DOM", "MIT", "https://react.dev/", "https://github.com/facebook/react/blob/main/LICENSE"],
+        ["React", "MIT", "https://react.dev/", "https://github.com/facebook/react/blob/main/LICENSE"],
+        ["React DOM", "MIT", "https://react.dev/", "https://github.com/facebook/react/blob/main/LICENSE"],
         ["Firebase JavaScript SDK", "Apache-2.0", "https://firebase.google.com/", "https://github.com/firebase/firebase-js-sdk/blob/main/LICENSE"],
         ["Supabase JavaScript client", "MIT", "https://supabase.com/docs/reference/javascript/introduction", "https://github.com/supabase/supabase-js/blob/master/LICENSE"],
         ["Socket.IO Client", "MIT", "https://socket.io/", "https://github.com/socketio/socket.io/blob/main/LICENSE"],
@@ -1661,8 +1662,10 @@ function LicensesContent() {
       ],
     },
     {
-      title: "Backend",
-      description: "Libraries used by Kyu-R's API, data access, validation, security headers, and real-time services.",
+      id: "backend-runtime",
+      title: "Backend dependencies",
+      subtitle: "Packages used by the API, data, security, and real-time services",
+      kind: "Runtime",
       items: [
         ["Express", "MIT", "https://expressjs.com/", "https://github.com/expressjs/express/blob/master/LICENSE"],
         ["Firebase Admin SDK", "Apache-2.0", "https://firebase.google.com/docs/admin/setup", "https://github.com/firebase/firebase-admin-node/blob/master/LICENSE"],
@@ -1677,8 +1680,10 @@ function LicensesContent() {
       ],
     },
     {
+      id: "development-tools",
       title: "Development and build tools",
-      description: "Tools used during development and when preparing the application for deployment. They are not necessarily part of the features users interact with.",
+      subtitle: "Tools used to develop, lint, style, and prepare the application",
+      kind: "Development",
       items: [
         ["Tailwind CSS", "MIT", "https://tailwindcss.com/", "https://github.com/tailwindlabs/tailwindcss/blob/master/LICENSE"],
         ["PostCSS", "MIT", "https://postcss.org/", "https://github.com/postcss/postcss/blob/main/LICENSE"],
@@ -1689,78 +1694,195 @@ function LicensesContent() {
     },
   ];
 
+  const visibleGroups = groups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(([name, license]) => {
+        const matchesSearch = (name + " " + license + " " + group.title).toLowerCase().includes(search.trim().toLowerCase());
+        const matchesCategory = category === "all" || group.kind.toLowerCase() === category;
+        return matchesSearch && matchesCategory;
+      }),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  const packageCount = groups.reduce((total, group) => total + group.items.length, 0);
+  const licenseCount = new Set(groups.flatMap((group) => group.items.map((item) => item[1]))).size;
+  const licenseDescriptions = [
+    ["MIT", "A permissive license that generally allows reuse, modification, and distribution when its notice and conditions are retained.", "https://spdx.org/licenses/MIT.html"],
+    ["Apache-2.0", "A permissive license that includes express patent-related provisions and requires compliance with its notice and attribution conditions.", "https://spdx.org/licenses/Apache-2.0.html"],
+    ["BSD-2-Clause", "A permissive two-clause license that requires preservation of its copyright and disclaimer notices.", "https://spdx.org/licenses/BSD-2-Clause.html"],
+  ];
+
   return (
-    <article className="max-w-4xl">
-      <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Open-source acknowledgements</p>
-        <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
-          Kyu-R is built with the help of open-source projects. We appreciate the developers and communities who maintain these tools and make them available under their respective licenses.
-        </p>
-        <p className="mt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">Effective date: December 1, 2026 · Last reviewed: December 1, 2026</p>
-      </div>
-
-      <section aria-labelledby="license-scope" className="mt-8">
-        <h2 id="license-scope" className="text-xl font-bold tracking-tight sm:text-2xl">What this page covers</h2>
-        <p className={paragraphClass}>
-          The lists below identify selected direct dependencies declared by Kyu-R's frontend and backend projects, together with the license identifiers published by those projects. They are a practical overview of the main technologies, not a complete inventory of every direct and transitive package that may be installed in a particular build.
-        </p>
-        <p className={paragraphClass}>
-          Package versions can change as dependencies are updated. The frontend manifest declares version ranges, while the backend also has a lockfile that records resolved package versions. For the exact terms that apply to a package, read the license text distributed with that package or linked from its official project.
-        </p>
+    <div className="w-full space-y-8">
+      <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]">
+        <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Software credits · Transparency</p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Built with the help of others.</h2>
+            <p className="mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+              Kyu-R uses open-source software and draws on published research and technical resources. This directory recognizes those contributions and points to the terms that govern third-party software.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:min-w-[15rem]">
+            <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3">
+              <p className="text-2xl font-bold tabular-nums">{packageCount}</p>
+              <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Manifest entries</p>
+            </div>
+            <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3">
+              <p className="text-2xl font-bold tabular-nums">{licenseCount}</p>
+              <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">License identifiers</p>
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--md-sys-color-outline-variant)] px-5 py-3 text-xs text-[var(--md-sys-color-on-surface-variant)] sm:px-7">
+          <span>Frontend and backend manifests</span>
+          <span>·</span>
+          <span>Last reviewed: December 1, 2026</span>
+        </div>
       </section>
 
-      {groups.map((group, groupIndex) => (
-        <section key={group.title} aria-labelledby={"license-group-" + groupIndex} className={sectionClass}>
-          <h2 id={"license-group-" + groupIndex} className={headingClass}>{groupIndex + 1}. {group.title}</h2>
-          <p className={paragraphClass}>{group.description}</p>
-          <ul className={listClass}>
-            {group.items.map(([name, license, homepage, licenseUrl]) => (
-              <li key={group.title + "-" + name} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{name}</p>
-                  <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">{license}</p>
-                </div>
-                <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium">
-                  <a href={homepage} target="_blank" rel="noopener noreferrer" className="text-[var(--md-sys-color-primary)] underline underline-offset-4 hover:opacity-80">Project</a>
-                  <a href={licenseUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--md-sys-color-primary)] underline underline-offset-4 hover:opacity-80">License text</a>
-                </div>
-              </li>
+      <section aria-labelledby="software-directory">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">01 / Software inventory</p>
+            <h2 id="software-directory" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">Third-party packages</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+              Direct dependencies declared in the current frontend and backend package manifests. Select a project or its license text to review the source terms.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 sm:p-4">
+          <label htmlFor="license-search" className="mb-2 block text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">Find a package or license</label>
+          <div className="relative">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)]" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" /><path d="m16 16 4 4" />
+            </svg>
+            <input id="license-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search packages, e.g. React or MIT" className="min-h-11 w-full rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] py-2 pl-10 pr-3 text-sm text-[var(--md-sys-color-on-surface)] outline-none transition focus:border-[var(--md-sys-color-primary)] focus:ring-2 focus:ring-[var(--md-sys-color-primary)]/20" />
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2" aria-label="Filter package type">
+            {[
+              ["all", "All packages"],
+              ["runtime", "Runtime"],
+              ["development", "Development"],
+            ].map(([value, label]) => (
+              <button key={value} type="button" onClick={() => setCategory(value)} aria-pressed={category === value} className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] ${category === value ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]" : "border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)]"}`}>
+                {label}
+              </button>
             ))}
-          </ul>
-        </section>
-      ))}
+          </div>
+        </div>
 
-      <section aria-labelledby="license-types" className={sectionClass}>
-        <h2 id="license-types" className={headingClass}>4. Understanding the license identifiers</h2>
-        <p className={paragraphClass}>
-          MIT, Apache-2.0, and BSD-2-Clause are permissive open-source license families, but their conditions are not identical. Depending on the license and how a component is distributed, conditions may include retaining copyright and license notices, reproducing required notices, or providing required attribution. The identifier is a pointer to the license, not a replacement for reading its terms.
-        </p>
-        <p className={paragraphClass}>
-          This page does not grant permission to use third-party software beyond the permissions in each project's own license. If a project changes its license or includes additional notices for bundled components, those package-specific terms take precedence.
+        <div className="mt-5 space-y-5">
+          {visibleGroups.length ? visibleGroups.map((group) => (
+            <section key={group.id} aria-labelledby={group.id} className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]">
+              <div className="flex flex-col gap-1 bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div>
+                  <h3 id={group.id} className="text-sm font-bold">{group.title}</h3>
+                  <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">{group.subtitle}</p>
+                </div>
+                <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{group.items.length} listed</span>
+              </div>
+              <ul className="divide-y divide-[var(--md-sys-color-outline-variant)]">
+                {group.items.map(([name, license, homepage, licenseUrl]) => (
+                  <li key={group.id + name} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold">{name}</p>
+                      <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">{license}</p>
+                    </div>
+                    <div className="flex shrink-0 flex-wrap gap-2">
+                      <a href={homepage} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center rounded-lg border border-[var(--md-sys-color-outline-variant)] px-3 text-xs font-semibold text-[var(--md-sys-color-on-surface)] transition hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">Project</a>
+                      <a href={licenseUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center rounded-lg px-3 text-xs font-semibold text-[var(--md-sys-color-primary)] transition hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">License text ↗</a>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )) : (
+            <div className="rounded-2xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-4 py-10 text-center">
+              <p className="text-sm font-semibold">No matching packages</p>
+              <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Try another search term or change the package filter.</p>
+              <button type="button" onClick={() => { setSearch(""); setCategory("all"); }} className="mt-3 rounded-lg px-3 py-2 text-xs font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container)]">Clear filters</button>
+            </div>
+          )}
+        </div>
+        <p className="mt-4 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+          This is a direct-dependency summary, not a complete software bill of materials. It does not enumerate every transitive package, optional dependency, bundled asset, or service-side component. Confirm the license shipped with the exact package version before redistribution or compliance decisions.
         </p>
       </section>
 
-      <section aria-labelledby="assets-and-brand" className={sectionClass}>
-        <h2 id="assets-and-brand" className={headingClass}>5. Fonts, icons, images, and other assets</h2>
-        <p className={paragraphClass}>
-          Software package licenses do not automatically describe the terms for every font, icon, photograph, illustration, sound, or other asset that may appear in Kyu-R. Individual assets can have separate authors, copyright holders, and usage conditions. Where an asset requires attribution or a separate license notice, that notice should be provided with the asset or in the relevant project materials.
-        </p>
-        <p className={paragraphClass}>
-          Kyu-R's name, logo, original interface content, and other original materials are not made open source merely because the platform uses open-source software. Do not assume that third-party software licenses grant permission to copy Kyu-R branding or original content.
-        </p>
+      <section aria-labelledby="license-reference">
+        <div className="border-b border-[var(--md-sys-color-outline-variant)] pb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">02 / License reference</p>
+          <h2 id="license-reference" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">License identifiers used</h2>
+          <p className="mt-2 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">A short orientation to the license identifiers in the inventory. These summaries are not substitutes for the full license terms.</p>
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          {licenseDescriptions.map(([name, description, url]) => (
+            <article key={name} className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold">{name}</h3>
+                <span className="rounded-md bg-[var(--md-sys-color-surface-container)] px-2 py-1 text-[10px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">SPDX</span>
+              </div>
+              <p className="mt-3 text-xs leading-6 text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
+              <a href={url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-8 items-center text-xs font-semibold text-[var(--md-sys-color-primary)] underline underline-offset-4">Read full license ↗</a>
+            </article>
+          ))}
+        </div>
       </section>
 
-      <section aria-labelledby="license-notices" className={sectionClass}>
-        <h2 id="license-notices" className={headingClass}>6. Completeness and corrections</h2>
-        <p className={paragraphClass}>
-          This acknowledgement page is maintained as a readable summary. It may not list every nested dependency, optional package, build-time tool, or component bundled by a third-party service. The dependency tree can also change between releases. For redistribution, audits, or other uses that require a complete notice set, consult the exact release's package metadata and include all license and copyright notices required by the applicable licenses.
-        </p>
-        <p className={paragraphClass}>
-          If you believe an acknowledgement is missing or incorrect, contact the Kyu-R project team at{" "}
-          <a href="mailto:quimsonchrisjoseph707@gmail.com" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4 hover:opacity-80">quimsonchrisjoseph707@gmail.com</a>.
-        </p>
+      <section aria-labelledby="inspirations">
+        <div className="border-b border-[var(--md-sys-color-outline-variant)] pb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">03 / Research and influences</p>
+          <h2 id="inspirations" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">Inspirations & acknowledgements</h2>
+          <p className="mt-2 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Ideas and research that informed the project's learning direction. These references are not software dependencies, endorsements, or claims of collaboration.</p>
+        </div>
+        <article className="mt-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-[var(--md-sys-color-primary)]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--md-sys-color-primary)]">Learning research</span>
+            <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Published review · 2021</span>
+          </div>
+          <h3 className="mt-3 text-base font-bold">Practicing Retrieval Facilitates Learning</h3>
+          <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Kathleen B. McDermott · Annual Review of Psychology, 72, 609–633</p>
+          <p className="mt-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+            This review discusses retrieval practice and the benefits of attempting to recall learned information. It is part of the documented research foundation behind Kyu-R's emphasis on quizzes and active practice. The publication does not evaluate Kyu-R or establish that Kyu-R itself produces a particular learning outcome.
+          </p>
+          <a href="https://doi.org/10.1146/annurev-psych-010419-051019" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-9 items-center rounded-lg border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-3 text-xs font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container)]">View publication ↗</a>
+        </article>
+        <div className="mt-3 rounded-xl border border-dashed border-[var(--md-sys-color-outline-variant)] p-4">
+          <p className="text-sm font-semibold">More project inspirations</p>
+          <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">Additional design, technical, and creative inspirations can be credited here when their specific influence and original source have been confirmed. No unverified inspiration or implied endorsement is listed.</p>
+        </div>
       </section>
-    </article>
+
+      <section aria-labelledby="ownership">
+        <div className="border-b border-[var(--md-sys-color-outline-variant)] pb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">04 / Project ownership</p>
+          <h2 id="ownership" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">Kyu-R original materials</h2>
+        </div>
+        <div className="mt-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4 sm:p-5">
+          <p className="text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">
+            Kyu-R's original name, branding, logo, interface content, and project-specific materials are separate from the third-party software listed above. Their presence alongside open-source dependencies does not place Kyu-R itself under those dependencies' licenses or grant permission to reuse Kyu-R materials.
+          </p>
+          <p className="mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">
+            This page does not declare the Kyu-R project or its source code to be open source. Check for an explicit project license and obtain permission where needed before reusing original Kyu-R materials.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="asset-notices">
+        <div className="border-b border-[var(--md-sys-color-outline-variant)] pb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">05 / Notices and corrections</p>
+          <h2 id="asset-notices" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">Assets, accuracy, and updates</h2>
+        </div>
+        <div className="mt-4 space-y-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">
+          <p>Fonts, icons, illustrations, photographs, sounds, and other assets may have separate creators and usage terms. A software package's license does not automatically cover every asset displayed by the application. Applicable notices should accompany the relevant asset or release materials.</p>
+          <p>Dependency versions and license terms can change. This page is a readable acknowledgement, not legal advice or a substitute for reviewing the exact package metadata, license files, and required notices for a particular release.</p>
+          <p>If an acknowledgement is missing or incorrect, contact the Kyu-R project team at <a href="mailto:quimsonchrisjoseph707@gmail.com" className="font-semibold text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>.</p>
+        </div>
+      </section>
+    </div>
   );
 }
 
