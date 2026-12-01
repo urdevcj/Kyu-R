@@ -72,8 +72,8 @@ export default function LobbyPage() {
   return (
     <main className="mx-auto w-full max-w-[80rem] space-y-5 px-4 py-5 motion-safe:animate-fade-in sm:space-y-7 sm:px-6 sm:py-8 lg:px-8">
       <section className="group relative isolate overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-[0_0.75rem_2.5rem_rgb(20_20_40/0.055)] transition-shadow duration-500 hover:shadow-[0_1rem_3rem_rgb(20_20_40/0.09)] sm:rounded-[2rem]">
-        <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-fuchsia-500/10 blur-3xl motion-safe:animate-pulse-soft" />
-        <div className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-64 w-64 rounded-full bg-violet-500/10 blur-3xl motion-safe:animate-pulse-soft" />
+        <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full blur-3xl motion-safe:animate-pulse-soft" style={{ backgroundColor: "color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent)" }} />
+        <div className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-64 w-64 rounded-full blur-3xl motion-safe:animate-pulse-soft" style={{ backgroundColor: "color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent)" }} />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" aria-hidden="true" />        <div className="relative grid min-w-0 gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(17.5rem,0.8fr)] lg:items-center lg:gap-10 lg:p-9">
           <div className="min-w-0">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--md-sys-color-tertiary)]/20 bg-[var(--md-sys-color-tertiary-container)] px-3.5 py-2 text-xs font-semibold text-[var(--md-sys-color-on-tertiary-container)]">
@@ -103,7 +103,7 @@ export default function LobbyPage() {
                 </span>
               </div>
               <div className="inline-flex items-center gap-2 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-3.5 py-2.5">
-                <LobbyIcon className="h-8 w-8 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                <LobbyIcon className="h-8 w-8 rounded-lg bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]">
                   <path d="M10 2.5v15M2.5 10h15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                   <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.3" />
                 </LobbyIcon>
