@@ -1,238 +1,180 @@
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/utils/cn";
-import { formatScore, formatCount, formatRelativeTime } from "@/utils/formatters";
-import Spinner from "@/components/ui/Spinner";
+import { formatCount, formatRelativeTime } from "@/utils/formatters";
 import EmptyState from "@/components/ui/EmptyState";
-import ProgressBar from "@/components/ui/ProgressBar";
 
 const RESEARCH_ICON = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.5}
-    className="h-10 w-10"
-    aria-hidden="true"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5m.75-9 3-3 2.148 2.148A12.061 12.061 0 0 1 16.5 7.605"
-    />
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-10 w-10" aria-hidden="true">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5m.75-9 3-3 2.148 2.148A12.061 12.061 0 0 1 16.5 7.605" />
   </svg>
 );
 
-function StatCard({ label, value, sub, className }) {
+const number = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
+const accuracyTone = (value) => value >= 80 ? "is-strong" : value >= 50 ? "is-mid" : "is-low";
+
+function Metric({ label, value, detail, index }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-1 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4",
-        className
-      )}
-    >
-      <span className="text-xs font-medium tracking-wide text-[var(--md-sys-color-on-surface-variant)]">
-        {label}
-      </span>
-      <span className="text-2xl font-semibold tracking-tight tabular-nums text-[var(--md-sys-color-on-surface)]">
-        {value}
-      </span>
-      {sub && (
-        <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{sub}</span>
-      )}
+    <div className="kyu-research-metric" data-kyu-research-reveal style={{ "--research-order": index }}>
+      <span className="kyu-research-metric-label">{label}</span>
+      <strong className="kyu-research-metric-value">{value}</strong>
+      {detail && <span className="kyu-research-metric-detail">{detail}</span>}
     </div>
   );
 }
 
-function SubjectBreakdownRow({ entry }) {
+function LoadingState() {
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium text-[var(--md-sys-color-on-surface)] truncate">
-          {entry.subject}
-        </span>
-        <div className="flex shrink-0 items-center gap-3">
-          <span className="text-xs tabular-nums text-[var(--md-sys-color-on-surface-variant)]">
-            {formatCount(entry.participants, "participant")}
-          </span>
-          <span
-            className={cn(
-              "text-xs font-bold tabular-nums",
-              entry.averageAccuracy >= 80
-                ? "text-correct dark:text-correct/90"
-                : entry.averageAccuracy >= 50
-                ? "text-neutral-900 dark:text-neutral-50"
-                : "text-error dark:text-error/90"
-            )}
-          >
-            {entry.averageAccuracy}%
-          </span>
-        </div>
+    <div className="kyu-research-loading" aria-label="Loading research overview" aria-busy="true">
+      <div className="kyu-research-metrics">
+        {Array.from({ length: 4 }, (_, index) => <div className="kyu-research-skeleton-metric" key={index}><i /><b /><i /></div>)}
       </div>
-      <ProgressBar
-        value={entry.averageAccuracy}
-        max={100}
-        size="sm"
-        color={
-          entry.averageAccuracy >= 80
-            ? "correct"
-            : entry.averageAccuracy >= 50
-            ? "brand"
-            : "error"
-        }
-        aria-label={`${entry.subject}: ${entry.averageAccuracy}% average accuracy`}
-      />
-    </div>
-  );
-}
-
-function RecentSessionRow({ session }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] py-3 last:border-b-0">
-      <div className="flex flex-col gap-0.5 min-w-0">
-        <span className="truncate text-sm font-medium text-[var(--md-sys-color-on-surface)]">
-          {session.quizTitle ?? "Unknown quiz"}
-        </span>
-        <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-          {formatRelativeTime(session.playedAt)}
-        </span>
-      </div>
-
-      <div className="flex shrink-0 items-center gap-4 text-right">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-medium tabular-nums text-[var(--md-sys-color-on-surface)]">
-            {formatCount(session.participantCount, "player")}
-          </span>
-          <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-            players
-          </span>
-        </div>
-        <div className="flex flex-col gap-0.5">
-          <span
-            className={cn(
-              "text-xs font-bold tabular-nums",
-              session.averageAccuracy >= 80
-                ? "text-correct dark:text-correct/90"
-                : session.averageAccuracy >= 50
-                ? "text-neutral-900 dark:text-neutral-50"
-                : "text-error dark:text-error/90"
-            )}
-          >
-            {session.averageAccuracy}%
-          </span>
-          <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-            avg. accuracy
-          </span>
-        </div>
+      <div className="kyu-research-loading-grid">
+        <div className="kyu-research-skeleton-panel"><b /><i /><i /><i /><i /></div>
+        <div className="kyu-research-skeleton-panel"><b /><i /><i /><i /></div>
       </div>
     </div>
   );
 }
 
-export default function ResearcherDashboard({
-  data,
-  loading = false,
-  className,
-}) {
-  if (loading) {
+function SubjectRow({ entry, index }) {
+  const accuracy = Math.min(100, Math.max(0, number(entry.averageAccuracy)));
+  return (
+    <div className="kyu-research-subject-row" data-kyu-research-reveal style={{ "--research-order": Math.min(index, 8) }}>
+      <div className="kyu-research-subject-top">
+        <span className="kyu-research-subject-name">{entry.subject || "Unknown subject"}</span>
+        <div className="kyu-research-subject-values">
+          <span className="kyu-research-subject-participants">{formatCount(number(entry.participants), "participant")}</span>
+          <strong className={cn("kyu-research-accuracy", accuracyTone(accuracy))}>{accuracy}%</strong>
+        </div>
+      </div>
+      <div className="kyu-research-bar-track" role="img" aria-label={`${entry.subject || "Subject"} average accuracy: ${accuracy}%`}>
+        <span className={cn("kyu-research-bar-fill", accuracyTone(accuracy))} style={{ "--research-progress": `${accuracy}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function SessionRecord({ session, index }) {
+  const accuracy = Math.min(100, Math.max(0, number(session.averageAccuracy)));
+  return (
+    <article className="kyu-research-session" data-kyu-research-reveal style={{ "--research-order": Math.min(index, 8) }}>
+      <div className="kyu-research-session-main">
+        <strong>{session.quizTitle || "Unknown quiz"}</strong>
+        <span>{formatRelativeTime(session.playedAt)}</span>
+      </div>
+      <div className="kyu-research-session-stat">
+        <strong>{formatCount(number(session.participantCount), "participant")}</strong>
+        <span>Participants</span>
+      </div>
+      <div className="kyu-research-session-stat kyu-research-session-accuracy">
+        <strong className={accuracyTone(accuracy)}>{accuracy}%</strong>
+        <span>Accuracy</span>
+      </div>
+    </article>
+  );
+}
+
+export default function ResearcherDashboard({ data, loading = false, error = false, className }) {
+  const rootRef = useRef(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || loading || !data) return undefined;
+    const elements = [...root.querySelectorAll("[data-kyu-research-reveal]")];
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+    if (reduced || !("IntersectionObserver" in window)) {
+      elements.forEach((element) => element.classList.add("kyu-research-revealed"));
+      return undefined;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("kyu-research-revealed");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
+    elements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [data, loading, refreshKey]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || loading || !data) return;
+    setRefreshKey((key) => key + 1);
+  }, [data, loading]);
+
+  const subjects = useMemo(() => [...(data?.subjectBreakdown ?? [])].sort((a, b) => number(b.participants) - number(a.participants)), [data]);
+  const sessions = data?.recentSessions ?? [];
+  const hasData = number(data?.totalParticipants) > 0 || number(data?.totalSessions) > 0 || number(data?.totalQuestionsAnswered) > 0 || subjects.length > 0 || sessions.length > 0;
+
+  if (loading) return <LoadingState />;
+  if (error) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner size="lg" color="neutral" label="Loading research data..." />
+      <div className="kyu-research-empty">
+        <div className="kyu-research-empty-mark"><span>!</span></div>
+        <h2>Research data unavailable</h2>
+        <p>The overview could not be loaded. Refresh the page to try again.</p>
       </div>
     );
   }
-
-  if (!data) {
-    return (
-      <EmptyState
-        icon={RESEARCH_ICON}
-        title="No research data yet"
-        description="Data will appear here once participants begin playing quizzes."
-        size="md"
-      />
-    );
+  if (!data || !hasData) {
+    return <EmptyState icon={RESEARCH_ICON} title="No research data yet" description="Aggregated results will appear here once participants begin completing quizzes." size="md" />;
   }
 
-  const {
-    totalParticipants,
-    totalSessions,
-    averageAccuracy,
-    totalQuestionsAnswered,
-    subjectBreakdown,
-    recentSessions,
-    dataAsOf,
-  } = data;
-
   return (
-    <div className={cn("flex flex-col gap-7", className)}>
-      {/* Overview stats */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard
-          label="Participants"
-          value={formatCount(totalParticipants, "student")}
-        />
-        <StatCard
-          label="Sessions"
-          value={formatCount(totalSessions, "session")}
-        />
-        <StatCard
-          label="Avg. accuracy"
-          value={`${averageAccuracy ?? 0}%`}
-        />
-        <StatCard
-          label="Questions answered"
-          value={formatCount(totalQuestionsAnswered, "question")}
-        />
+    <div ref={rootRef} className={cn("kyu-admin-research-dashboard", className)}>
+      <section className="kyu-research-metrics" aria-label="Research metrics">
+        <Metric label="Participants" value={formatCount(number(data.totalParticipants), "participant")} detail="Unique participants" index={0} />
+        <Metric label="Completed sessions" value={formatCount(number(data.totalSessions), "session")} detail="All-time total" index={1} />
+        <Metric label="Average accuracy" value={`${number(data.averageAccuracy)}%`} detail="Weighted across answers" index={2} />
+        <Metric label="Questions answered" value={formatCount(number(data.totalQuestionsAnswered), "question")} detail="Recorded responses" index={3} />
+      </section>
+
+      <div className="kyu-research-analysis-grid">
+        <section className="kyu-research-panel kyu-research-subject-panel" aria-labelledby="research-subject-heading">
+          <header className="kyu-research-panel-heading" data-kyu-research-reveal>
+            <div>
+              <span className="kyu-research-kicker">SUBJECT ANALYSIS</span>
+              <h2 id="research-subject-heading">Accuracy by subject</h2>
+              <p>Compare average performance across subjects.</p>
+            </div>
+            <span className="kyu-research-panel-count">{subjects.length} {subjects.length === 1 ? "subject" : "subjects"}</span>
+          </header>
+          {subjects.length ? (
+            <div className="kyu-research-subject-list">
+              {subjects.map((entry, index) => <SubjectRow key={entry.subject || index} entry={entry} index={index} />)}
+            </div>
+          ) : <p className="kyu-research-inline-empty">Subject-level results will appear when performance records are available.</p>}
+          <p className="kyu-research-panel-note">Ranked by participant coverage. Accuracy is calculated from correct answers divided by answered questions.</p>
+        </section>
+
+        <section className="kyu-research-panel kyu-research-sessions-panel" aria-labelledby="research-sessions-heading">
+          <header className="kyu-research-panel-heading" data-kyu-research-reveal>
+            <div>
+              <span className="kyu-research-kicker">SESSION ACTIVITY</span>
+              <h2 id="research-sessions-heading">Recent completed sessions</h2>
+              <p>A snapshot of the latest completed quiz sessions.</p>
+            </div>
+            <span className="kyu-research-panel-count">{sessions.length} / 10</span>
+          </header>
+          {sessions.length ? (
+            <div className="kyu-research-session-list">
+              <div className="kyu-research-session-columns" aria-hidden="true"><span>QUIZ / DATE</span><span>PARTICIPANTS</span><span>ACCURACY</span></div>
+              {sessions.map((session, index) => <SessionRecord key={session.id} session={session} index={index} />)}
+            </div>
+          ) : <p className="kyu-research-inline-empty">No completed sessions are available yet.</p>}
+          <p className="kyu-research-panel-note">Showing up to the 10 most recently completed sessions.</p>
+        </section>
       </div>
 
-      {/* Subject breakdown */}
-      {subjectBreakdown?.length > 0 && (
-        <div
-          className={cn(
-            "flex flex-col gap-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5"
-          )}
-        >
-          <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
-              Accuracy by subject
-            </span>
-            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-              Average accuracy across all participants per subject.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-4">
-            {[...subjectBreakdown]
-              .sort((a, b) => b.participants - a.participants)
-              .map((entry) => (
-                <SubjectBreakdownRow key={entry.subject} entry={entry} />
-              ))}
-          </div>
-        </div>
-      )}
-
-      {/* Recent sessions */}
-      {recentSessions?.length > 0 && (
-        <div
-          className={cn(
-            "flex flex-col gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5"
-          )}
-        >
-          <span className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
-            Recent sessions
-          </span>
-
-          <div className="flex flex-col">
-            {recentSessions.map((session) => (
-              <RecentSessionRow key={session.id} session={session} />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Data freshness */}
-      {dataAsOf && (
-        <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] text-right">
-          Data as of {formatRelativeTime(dataAsOf)}
-        </p>
+      {data.dataAsOf && (
+        <footer className="kyu-research-footer" data-kyu-research-reveal>
+          <span className="kyu-research-footer-dot" />
+          <span>Snapshot generated {formatRelativeTime(data.dataAsOf)}</span>
+          <span className="kyu-research-footer-separator">·</span>
+          <span>Aggregated data only</span>
+        </footer>
       )}
     </div>
   );
