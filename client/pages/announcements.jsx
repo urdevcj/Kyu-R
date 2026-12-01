@@ -741,7 +741,7 @@ export default function AnnouncementsPage() {
 
                       return (
                         <div id={`announcement-comment-${reply.id}`} key={reply.id} className={`flex min-w-0 items-start gap-2.5 rounded-2xl transition-[background-color,box-shadow] duration-300 ${highlightedCommentId === reply.id ? "bg-[var(--md-sys-color-primary-container)]/45 ring-2 ring-[var(--md-sys-color-primary)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]" : ""}`}>
-                          {!reply.isDeleted && <Avatar name={replyAuthor} userId={reply.userId} gravatarUrl={reply.author?.gravatarUrl} googlePhotoUrl={reply.author?.googlePhotoUrl} size="xs" className="mt-1" />}
+                          {!reply.isDeleted && <Avatar name={replyAuthor} userId={reply.userId} googlePhotoUrl={reply.author?.googlePhotoUrl} size="xs" className="mt-1" />}
                           <div className="min-w-0 flex-1">
                             <div className={`rounded-[1.1rem] rounded-tl-md px-3 py-2.5 ${reply.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container)]'}`}>
                               {reply.isDeleted ? (
@@ -796,7 +796,7 @@ export default function AnnouncementsPage() {
                   const threadReplies = renderReplies(comment.id);
                   return (
                     <article id={`announcement-comment-${comment.id}`} key={comment.id} className={`kyu-comment-item-enter flex items-start gap-2.5 rounded-2xl transition-[background-color,box-shadow] duration-300 ${highlightedCommentId === comment.id ? "bg-[var(--md-sys-color-primary-container)]/45 ring-2 ring-[var(--md-sys-color-primary)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]" : ""}`}>
-                      {!comment.isDeleted && <Avatar name={author} userId={comment.userId} gravatarUrl={comment.author?.gravatarUrl} googlePhotoUrl={comment.author?.googlePhotoUrl} size="sm" className="mt-1" />}
+                      {!comment.isDeleted && <Avatar name={author} userId={comment.userId} googlePhotoUrl={comment.author?.googlePhotoUrl} size="sm" className="mt-1" />}
                       <div className="min-w-0 flex-1">
                         <div className={`rounded-[1.15rem] rounded-tl-md px-3.5 py-3 ${comment.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container-high)]'}`}>
                           {comment.isDeleted ? (
