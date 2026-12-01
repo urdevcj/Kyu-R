@@ -4,7 +4,7 @@ const PROFILE_FIELDS = 'id, user_id, slug, role, summary, fields, contributions,
 const PUBLIC_FIELDS = PROFILE_FIELDS;
 
 export async function listProfiles({ publishedOnly = false } = {}) {
-  let query = supabase.from('researcher_profiles').select(`${PROFILE_FIELDS}, users!inner(id, username, display_name, avatar_url)`);
+  let query = supabase.from('researcher_profiles').select(`${PROFILE_FIELDS}, users!inner(id, username, display_name, avatar_url, profile_visibility)`);
   if (publishedOnly) query = query.eq('published', true);
   const { data, error } = await query.order('featured', { ascending: false }).order('sort_order').order('created_at');
   if (error) throw error;
