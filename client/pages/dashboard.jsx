@@ -25,16 +25,16 @@ function QuickAction({ href, title, description, icon, tone = "primary" }) {
   return (
     <Link
       href={href}
-      className="group flex min-h-28 min-w-0 items-start gap-4 rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 transition-[background-color,border-color,transform] duration-[var(--md-sys-motion-duration-short4)] hover:-translate-y-0.5 hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:p-5"
+      className="group grid h-full min-h-28 min-w-0 grid-cols-[2.75rem_minmax(0,1fr)_1rem] items-center gap-3 rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 transition-[background-color,border-color,transform,box-shadow] duration-[var(--md-sys-motion-duration-short4)] hover:-translate-y-0.5 hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container)] hover:shadow-[var(--md-sys-elevation-level1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:gap-4 sm:p-5"
     >
       <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${tones[tone]}`}>
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{title}</span>
-        <span className="mt-1 block text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)] sm:text-sm">{description}</span>
+        <span className="block break-words text-sm font-semibold leading-5 text-[var(--md-sys-color-on-surface)]">{title}</span>
+        <span className="mt-1 block line-clamp-2 text-xs leading-[1.35rem] text-[var(--md-sys-color-on-surface-variant)] sm:text-sm">{description}</span>
       </span>
-      <Icon className="mt-1 h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--md-sys-color-primary)]">
+      <Icon className="h-4 w-4 self-center text-[var(--md-sys-color-on-surface-variant)] transition-[transform,color] duration-[var(--md-sys-motion-duration-short4)] group-hover:translate-x-0.5 group-hover:text-[var(--md-sys-color-primary)]">
         <path d="M5 12h14m-6-6 6 6-6 6" />
       </Icon>
     </Link>
@@ -146,7 +146,7 @@ export default function DashboardPage() {
           description="The things you come here to do, one tap away."
         />
         <h2 id="dashboard-actions-heading" className="sr-only">Your shortcuts</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <QuickAction
             href={ROUTES.CREATE}
             title="Create a quiz"
