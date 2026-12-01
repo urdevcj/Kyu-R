@@ -905,7 +905,7 @@ export default function AnnouncementsPage() {
                               </>)}
                             </div>}
                             {!activeAnnouncement.commentsDisabled && !reply.isDeleted && (
-                              <div className={`kyu-discussion-disclosure ${isNestedReplyOpen ? 'is-open' : ''}`} aria-hidden={!isNestedReplyOpen} inert={!isNestedReplyOpen}>
+                              <div className={`kyu-discussion-disclosure ${isNestedReplyOpen ? 'is-open' : ''}`} aria-hidden={!isNestedReplyOpen} inert={!isNestedReplyOpen ? '' : undefined}>
                                 <div className="kyu-discussion-disclosure-inner">
                               <form onSubmit={(event) => submitComment(event, activeAnnouncement.id, reply.id)} className="kyu-reply-composer mt-2 flex items-start gap-2">
                                 <Avatar name={currentUser?.displayName || 'You'} size="xs" className="mt-1" />
@@ -970,7 +970,7 @@ export default function AnnouncementsPage() {
                         )}
 
                         {!activeAnnouncement.commentsDisabled && !comment.isDeleted && (
-                          <div className={`kyu-discussion-disclosure ${isReplyOpen ? 'is-open' : ''}`} aria-hidden={!isReplyOpen} inert={!isReplyOpen}>
+                          <div className={`kyu-discussion-disclosure ${isReplyOpen ? 'is-open' : ''}`} aria-hidden={!isReplyOpen} inert={!isReplyOpen ? '' : undefined}>
                             <div className="kyu-discussion-disclosure-inner">
                           <form onSubmit={(event) => submitComment(event, activeAnnouncement.id, comment.id)} className="kyu-reply-composer mt-3 flex items-start gap-2">
                             <Avatar name={currentUser?.displayName || 'You'} size="xs" className="mt-1" />
