@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "../store";
 import QuizGrid from "../components/quiz/QuizGrid";
@@ -27,10 +27,11 @@ function SectionHeading({ title, description, action }) {
   );
 }
 
-function Shortcut({ href, title, description, icon }) {
+function Shortcut({ href, title, description, icon, tabIndex }) {
   return (
     <Link
       href={href}
+      tabIndex={tabIndex}
       className="group flex min-h-[5.5rem] min-w-0 items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3.5 transition-[background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] sm:p-4"
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
@@ -48,6 +49,7 @@ function Shortcut({ href, title, description, icon }) {
 }
 
 export default function DashboardPage() {
+  const [quickAccessOpen, setQuickAccessOpen] = useState(true);
   const { openModal } = useModal();
   const { quizzes, loading, fetchQuizzes } = useQuizLibrary();
   const { allowed, checked } = useScheduledAccess();
@@ -140,30 +142,54 @@ export default function DashboardPage() {
       </section>
 
       <section aria-labelledby="dashboard-shortcuts-heading" className="dashboard-motion-item">
-        <SectionHeading
-          title="Quick access"
-          description="Your everyday tools, ready when you need them."
-        />
-        <h2 id="dashboard-shortcuts-heading" className="sr-only">Quick access</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <Shortcut
-            href={ROUTES.CREATE}
-            title="Create a quiz"
-            description="Build a quiz of your own to share and play."
-            icon={<Icon><path d="M12 5v14M5 12h14" /><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /></Icon>}
-          />
-          <Shortcut
-            href={ROUTES.LIBRARY}
-            title="Quiz library"
-            description="Browse published quizzes by topic and interest."
-            icon={<Icon><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5v-11Z" /><path d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8M8 10h5" /></Icon>}
-          />
-          <Shortcut
-            href={ROUTES.PERFORMANCE}
-            title="Your performance"
-            description="Review your previous sessions and progress."
-            icon={<Icon><path d="M4 19V5M4 19h16" /><path d="m7 14 3-3 3 2 5-6" /></Icon>}
-          />
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h2 id="dashboard-shortcuts-heading" className="text-lg font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl">Quick access</h2>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">Your everyday tools, ready when you need them.</p>
+          </div>
+          <button
+            type="button"
+            aria-expanded={quickAccessOpen}
+            aria-controls="dashboard-shortcuts-content"
+            onClick={() => setQuickAccessOpen((open) => !open)}
+            className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+          >
+            <span>{quickAccessOpen ? "Collapse" : "Expand"}</span>
+            <Icon className={`h-4 w-4 transition-transform duration-300 ${quickAccessOpen ? "rotate-180" : ""}`}>
+              <path d="m6 9 6 6 6-6" />
+            </Icon>
+          </button>
+        </div>
+        <div
+          id="dashboard-shortcuts-content"
+          className={`dashboard-expand-grid ${quickAccessOpen ? "is-open" : ""}`}
+          aria-hidden={!quickAccessOpen}
+        >
+          <div className="dashboard-expand-inner">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <Shortcut
+                href={ROUTES.CREATE}
+                title="Create a quiz"
+                description="Build a quiz of your own to share and play."
+                icon={<Icon><path d="M12 5v14M5 12h14" /><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /></Icon>}
+                tabIndex={quickAccessOpen ? undefined : -1}
+              />
+              <Shortcut
+                href={ROUTES.LIBRARY}
+                title="Quiz library"
+                description="Browse published quizzes by topic and interest."
+                icon={<Icon><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5v-11Z" /><path d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8M8 10h5" /></Icon>}
+                tabIndex={quickAccessOpen ? undefined : -1}
+              />
+              <Shortcut
+                href={ROUTES.PERFORMANCE}
+                title="Your performance"
+                description="Review your previous sessions and progress."
+                icon={<Icon><path d="M4 19V5M4 19h16" /><path d="m7 14 3-3 3 2 5-6" /></Icon>}
+                tabIndex={quickAccessOpen ? undefined : -1}
+              />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -192,29 +218,56 @@ export default function DashboardPage() {
       </section>
       <style jsx global>{`
         @keyframes dashboard-soft-enter {
-          from { opacity: 0; transform: translate3d(0, 14px, 0); }
-          to { opacity: 1; transform: translate3d(0, 0, 0); }
+          from { opacity: 0; transform: translate3d(0, 9px, 0); }
+          to { opacity: 1; transform: none; }
         }
 
         .dashboard-motion-item,
         .dashboard-motion-notice {
-          animation: dashboard-soft-enter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: dashboard-soft-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .dashboard-motion > .dashboard-motion-item:nth-of-type(1) { animation-delay: 0ms; }
-        .dashboard-motion > .dashboard-motion-item:nth-of-type(2) { animation-delay: 65ms; }
-        .dashboard-motion > .dashboard-motion-item:nth-of-type(3) { animation-delay: 125ms; }
-        .dashboard-motion > .dashboard-motion-item:nth-of-type(4) { animation-delay: 185ms; }
+        .dashboard-motion > .dashboard-motion-item:nth-of-type(2) { animation-delay: 45ms; }
+        .dashboard-motion > .dashboard-motion-item:nth-of-type(3) { animation-delay: 90ms; }
+        .dashboard-motion > .dashboard-motion-item:nth-of-type(4) { animation-delay: 135ms; }
         .dashboard-motion-notice { animation-delay: 35ms; }
 
         .dashboard-quiz-grid > li {
-          animation: dashboard-soft-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: dashboard-soft-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        .dashboard-quiz-grid > li:nth-child(1) { animation-delay: 190ms; }
-        .dashboard-quiz-grid > li:nth-child(2) { animation-delay: 235ms; }
-        .dashboard-quiz-grid > li:nth-child(3) { animation-delay: 280ms; }
-        .dashboard-quiz-grid > li:nth-child(4) { animation-delay: 325ms; }
-        .dashboard-quiz-grid > li:nth-child(n + 5) { animation-delay: 350ms; }
+        .dashboard-quiz-grid > li:nth-child(1) { animation-delay: 120ms; }
+        .dashboard-quiz-grid > li:nth-child(2) { animation-delay: 150ms; }
+        .dashboard-quiz-grid > li:nth-child(3) { animation-delay: 180ms; }
+        .dashboard-quiz-grid > li:nth-child(4) { animation-delay: 210ms; }
+        .dashboard-quiz-grid > li:nth-child(n + 5) { animation-delay: 225ms; }
+
+        .dashboard-expand-grid {
+          display: grid;
+          grid-template-rows: 0fr;
+          opacity: 0;
+          transition:
+            grid-template-rows 380ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 220ms ease;
+          pointer-events: none;
+        }
+
+        .dashboard-expand-grid.is-open {
+          grid-template-rows: 1fr;
+          opacity: 1;
+          pointer-events: auto;
+        }
+
+        .dashboard-expand-inner {
+          min-height: 0;
+          overflow: hidden;
+          transform: translate3d(0, -5px, 0);
+          transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .dashboard-expand-grid.is-open .dashboard-expand-inner {
+          transform: none;
+        }
 
         .dashboard-play-card {
           transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -265,6 +318,8 @@ export default function DashboardPage() {
 
           .dashboard-quiz-grid article,
           .dashboard-play-card,
+          .dashboard-expand-grid,
+          .dashboard-expand-inner,
           .dashboard-motion a,
           .dashboard-motion button {
             transition: none !important;
