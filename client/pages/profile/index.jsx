@@ -39,20 +39,20 @@ function ProfilePageContent() {
   const performanceData = { summary, subjectAccuracy, trend, weakTopics, insights };
 
   return (
-    <div className="kyu-profile-motion mx-auto flex w-full max-w-6xl flex-col gap-6 pb-8 sm:gap-8">
+    <div className="kyu-profile-motion mx-auto flex w-full max-w-5xl flex-col gap-6 pb-8 sm:gap-8">
       <ProfileHeader user={profile ?? {}} role={roles?.[0]} highestRole={highestRole} loading={profileHeaderLoading} />
 
       <div className="kyu-profile-navigation flex min-w-0 flex-col gap-4">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Account workspace</p>
             <h2 className="mt-1 text-lg font-bold text-[var(--md-sys-color-on-surface)]">Your profile</h2>
           </div>
-          <span className="hidden text-xs text-[var(--md-sys-color-on-surface-variant)] sm:block">Personal learning space</span>
+          <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Personal learning space</span>
         </div>
 
         <div className="kyu-profile-tabs border-b border-[var(--md-sys-color-outline-variant)]">
-          <div role="tablist" aria-label="Profile sections" className="scrollbar-hide flex gap-1 overflow-x-auto">
+          <div role="tablist" aria-label="Profile sections" className="scrollbar-hide flex justify-center gap-1 overflow-x-auto">
             {PROFILE_TAB_ITEMS.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -78,7 +78,7 @@ function ProfilePageContent() {
         </div>
       </div>
 
-      <section role="tabpanel" id={`profile-panel-${activeTab}`} aria-labelledby={`profile-tab-${activeTab}`} className="kyu-profile-panel min-w-0">
+      <section role="tabpanel" id={`profile-panel-${activeTab}`} aria-labelledby={`profile-tab-${activeTab}`} className="kyu-profile-panel min-w-0" key={activeTab}>
         {activeTab === PROFILE_TABS.OVERVIEW && (
           <div className="kyu-profile-overview space-y-7 sm:space-y-9">
             <ProfileStats stats={profile?.stats ?? profile} />
