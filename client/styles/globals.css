@@ -1629,3 +1629,226 @@
 :root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-history button:active {
   transform: none !important;
 }
+
+
+/* Settings motion: calm, tactile feedback with a short, progressive page entrance. */
+@layer components {
+  .kyu-settings-motion .kyu-settings-header {
+    animation: kyu-settings-enter 440ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-settings-motion > .kyu-settings-account,
+  .kyu-settings-motion > .kyu-settings-account-state,
+  .kyu-settings-motion > .kyu-settings-appearance,
+  .kyu-settings-motion > .kyu-settings-privacy,
+  .kyu-settings-motion > .kyu-settings-admin,
+  .kyu-settings-motion > .kyu-settings-about,
+  .kyu-settings-motion > .kyu-settings-signout {
+    animation: kyu-settings-enter 400ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-settings-motion > .kyu-settings-account,
+  .kyu-settings-motion > .kyu-settings-account-state { animation-delay: 45ms; }
+  .kyu-settings-motion > .kyu-settings-appearance { animation-delay: 90ms; }
+  .kyu-settings-motion > .kyu-settings-privacy { animation-delay: 130ms; }
+  .kyu-settings-motion > .kyu-settings-admin,
+  .kyu-settings-motion > .kyu-settings-about { animation-delay: 170ms; }
+  .kyu-settings-motion > .kyu-settings-signout { animation-delay: 205ms; }
+
+  .kyu-settings-motion .kyu-settings-account-heading,
+  .kyu-settings-motion .kyu-settings-avatar,
+  .kyu-settings-motion .kyu-settings-fields,
+  .kyu-settings-motion .kyu-settings-actions,
+  .kyu-settings-motion .kyu-settings-appearance-heading,
+  .kyu-settings-motion .kyu-settings-privacy-heading {
+    animation: kyu-settings-content-in 360ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-settings-motion .kyu-settings-avatar { animation-delay: 55ms; }
+  .kyu-settings-motion .kyu-settings-fields { animation-delay: 85ms; }
+  .kyu-settings-motion .kyu-settings-actions { animation-delay: 120ms; }
+  .kyu-settings-motion .kyu-settings-theme-row,
+  .kyu-settings-motion .kyu-settings-accent-row,
+  .kyu-settings-motion .kyu-settings-motion-row,
+  .kyu-settings-motion .kyu-settings-privacy-options,
+  .kyu-settings-motion .kyu-settings-appearance-note {
+    animation: kyu-settings-content-in 340ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-settings-motion .kyu-settings-theme-row { animation-delay: 35ms; }
+  .kyu-settings-motion .kyu-settings-accent-row { animation-delay: 65ms; }
+  .kyu-settings-motion .kyu-settings-motion-row { animation-delay: 95ms; }
+  .kyu-settings-motion .kyu-settings-privacy-options { animation-delay: 45ms; }
+
+  .kyu-settings-motion .kyu-settings-account input,
+  .kyu-settings-motion .kyu-settings-account textarea {
+    transition: border-color 190ms ease, box-shadow 190ms ease, background-color 190ms ease;
+  }
+  .kyu-settings-motion .kyu-settings-account input:focus,
+  .kyu-settings-motion .kyu-settings-account textarea:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent);
+  }
+  .kyu-settings-motion .kyu-settings-avatar > :first-child {
+    transition: transform 220ms cubic-bezier(.22, 1, .36, 1), box-shadow 220ms ease;
+  }
+  .kyu-settings-motion .kyu-settings-form-error {
+    animation: kyu-settings-status-in 240ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-settings-motion .kyu-settings-actions button,
+  .kyu-settings-motion .kyu-settings-signout button {
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms cubic-bezier(.22, 1, .36, 1), box-shadow 180ms ease, opacity 180ms ease;
+  }
+  .kyu-settings-motion .kyu-settings-actions button:active:not(:disabled),
+  .kyu-settings-motion .kyu-settings-signout button:active:not(:disabled) {
+    transform: scale(.975);
+  }
+
+  .kyu-settings-motion .kyu-settings-accent-option {
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 200ms cubic-bezier(.22, 1, .36, 1), border-color 200ms ease, background-color 200ms ease, box-shadow 220ms ease;
+  }
+  .kyu-settings-motion .kyu-settings-accent-option:active:not(:disabled) {
+    transform: scale(.975);
+  }
+  .kyu-settings-motion .kyu-settings-accent-option[aria-pressed="true"] {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
+  }
+  .kyu-settings-motion .kyu-settings-accent-swatch {
+    transition: transform 220ms cubic-bezier(.22, 1, .36, 1), box-shadow 220ms ease;
+  }
+  .kyu-settings-motion .kyu-settings-accent-option[aria-pressed="true"] .kyu-settings-accent-swatch {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 3px var(--md-sys-color-surface), 0 0 0 5px var(--md-sys-color-primary);
+  }
+  .kyu-settings-motion .kyu-settings-appearance select,
+  .kyu-settings-motion .kyu-settings-appearance button,
+  .kyu-settings-motion .kyu-settings-privacy button {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .kyu-settings-motion .kyu-settings-visibility-option {
+    transition: transform 190ms cubic-bezier(.22, 1, .36, 1), border-color 190ms ease, background-color 190ms ease, box-shadow 190ms ease;
+  }
+  .kyu-settings-motion .kyu-settings-visibility-option:active:not(:disabled) {
+    transform: scale(.985);
+  }
+  .kyu-settings-motion .kyu-settings-visibility-option[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
+  }
+  .kyu-settings-motion .kyu-settings-visibility-check {
+    display: inline-flex;
+    animation: kyu-settings-check-in 220ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-settings-motion .kyu-settings-privacy-status [role="alert"] {
+    animation: kyu-settings-status-in 220ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-settings-motion .kyu-settings-about a,
+  .kyu-settings-motion .kyu-settings-admin a {
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 190ms ease;
+  }
+  .kyu-settings-motion .kyu-settings-about a > span:last-child,
+  .kyu-settings-motion .kyu-settings-admin a > span:last-child {
+    transition: transform 200ms cubic-bezier(.22, 1, .36, 1), color 180ms ease;
+  }
+  .kyu-settings-motion .kyu-settings-about a:active,
+  .kyu-settings-motion .kyu-settings-admin a:active {
+    transform: scale(.992);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .kyu-settings-motion .kyu-settings-avatar:hover > :first-child {
+    transform: scale(1.035);
+    box-shadow: var(--md-sys-elevation-level1);
+  }
+  .kyu-settings-motion .kyu-settings-accent-option:hover:not(:disabled),
+  .kyu-settings-motion .kyu-settings-visibility-option:hover:not(:disabled) {
+    transform: translate3d(0, -1px, 0);
+  }
+}
+@keyframes kyu-settings-enter {
+  from { opacity: 0; transform: translate3d(0, 9px, 0) scale(.997); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes kyu-settings-content-in {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes kyu-settings-status-in {
+  from { opacity: 0; transform: translate3d(0, 3px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes kyu-settings-check-in {
+  from { opacity: 0; transform: scale(.72); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-settings-motion .kyu-settings-header,
+  .kyu-settings-motion > .kyu-settings-account,
+  .kyu-settings-motion > .kyu-settings-account-state,
+  .kyu-settings-motion > .kyu-settings-appearance,
+  .kyu-settings-motion > .kyu-settings-privacy,
+  .kyu-settings-motion > .kyu-settings-admin,
+  .kyu-settings-motion > .kyu-settings-about,
+  .kyu-settings-motion > .kyu-settings-signout,
+  .kyu-settings-motion .kyu-settings-account-heading,
+  .kyu-settings-motion .kyu-settings-avatar,
+  .kyu-settings-motion .kyu-settings-fields,
+  .kyu-settings-motion .kyu-settings-actions,
+  .kyu-settings-motion .kyu-settings-appearance-heading,
+  .kyu-settings-motion .kyu-settings-privacy-heading,
+  .kyu-settings-motion .kyu-settings-theme-row,
+  .kyu-settings-motion .kyu-settings-accent-row,
+  .kyu-settings-motion .kyu-settings-motion-row,
+  .kyu-settings-motion .kyu-settings-privacy-options,
+  .kyu-settings-motion .kyu-settings-appearance-note,
+  .kyu-settings-motion .kyu-settings-form-error,
+  .kyu-settings-motion .kyu-settings-visibility-check,
+  .kyu-settings-motion .kyu-settings-privacy-status [role="alert"] {
+    animation: none !important;
+  }
+  .kyu-settings-motion * { transition-duration: .01ms !important; }
+  .kyu-settings-motion .kyu-settings-avatar:hover > :first-child,
+  .kyu-settings-motion .kyu-settings-accent-option:hover,
+  .kyu-settings-motion .kyu-settings-accent-option:active,
+  .kyu-settings-motion .kyu-settings-visibility-option:hover,
+  .kyu-settings-motion .kyu-settings-visibility-option:active,
+  .kyu-settings-motion .kyu-settings-actions button:active,
+  .kyu-settings-motion .kyu-settings-signout button:active,
+  .kyu-settings-motion .kyu-settings-about a:active,
+  .kyu-settings-motion .kyu-settings-admin a:active {
+    transform: none !important;
+  }
+}
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-header,
+:root[data-reduced-motion="true"] .kyu-settings-motion > .kyu-settings-account,
+:root[data-reduced-motion="true"] .kyu-settings-motion > .kyu-settings-account-state,
+:root[data-reduced-motion="true"] .kyu-settings-motion > .kyu-settings-appearance,
+:root[data-reduced-motion="true"] .kyu-settings-motion > .kyu-settings-privacy,
+:root[data-reduced-motion="true"] .kyu-settings-motion > .kyu-settings-admin,
+:root[data-reduced-motion="true"] .kyu-settings-motion > .kyu-settings-about,
+:root[data-reduced-motion="true"] .kyu-settings-motion > .kyu-settings-signout,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-account-heading,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-avatar,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-fields,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-actions,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-appearance-heading,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-privacy-heading,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-theme-row,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-accent-row,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-motion-row,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-privacy-options,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-appearance-note,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-form-error,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-visibility-check,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-privacy-status [role="alert"] {
+  animation: none !important;
+}
+:root[data-reduced-motion="true"] .kyu-settings-motion * { transition-duration: .01ms !important; }
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-avatar:hover > :first-child,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-accent-option:hover,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-accent-option:active,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-visibility-option:hover,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-visibility-option:active,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-actions button:active,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-signout button:active,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-about a:active,
+:root[data-reduced-motion="true"] .kyu-settings-motion .kyu-settings-admin a:active {
+  transform: none !important;
+}
