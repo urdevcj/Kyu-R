@@ -5,7 +5,7 @@ export const ROUTES = {
   HOME: "/",
   ABOUT_US: "/aboutus",
   ABOUT_US_PAGES: {
-    ABOUT: "/aboutus/about-us",
+    ABOUT: "/aboutus/about-qr",
     RESEARCHERS: "/aboutus/researchers",
     PRIVACY_POLICY: "/aboutus/privacy-policy",
     TERMS_OF_USE: "/aboutus/terms-of-use",
