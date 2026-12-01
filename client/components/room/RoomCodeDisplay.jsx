@@ -59,18 +59,18 @@ export default function RoomCodeDisplay({ code, size = "default", className }) {
         onClick={handleCopy}
         aria-label={copied ? "Copied!" : `Copy room code ${code}`}
         className={cn(
-          "group flex items-center gap-3 rounded-2xl border-2 shadow-[0_0.1875rem_0.75rem_rgb(20_20_40/0.045)] transition-all duration-200",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-magenta focus-visible:ring-offset-2",
+          "group flex min-h-14 items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-high)] px-5 py-3 shadow-sm transition-[background-color,border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:border-[var(--md-sys-color-primary)] hover:shadow-md active:translate-y-0",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)]",
           size === "default" && "px-6 py-3",
           size === "compact" && "px-4 py-2",
           copied
             ? "border-correct/40 bg-correct/5 dark:border-correct/30 dark:bg-correct/10"
-            : "border-neutral-200 bg-white hover:-translate-y-[0.0625rem] hover:border-brand/40 hover:bg-brand/5 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:border-brand/30 dark:hover:bg-brand/10"
+            : "border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-high)] hover:border-[var(--md-sys-color-primary)]"
         )}
       >
         <span
           className={cn(
-            "font-mono font-bold tracking-[0.2em] tabular-nums",
+            "font-mono text-[clamp(1.65rem,6vw,2.1rem)] font-bold tracking-[0.2em] tabular-nums text-[var(--md-sys-color-on-surface)]",
             size === "default" && "text-3xl",
             size === "compact" && "text-xl",
             copied
