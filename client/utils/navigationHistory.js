@@ -109,15 +109,13 @@ export function getPreviousInAppRoute(currentPath) {
   const currentIndex = routeStack[routeCursor] === current ? routeCursor : routeStack.lastIndexOf(current);
   if (currentIndex <= 0) return null;
 
-  for (let index = currentIndex - 1; index >= 0; index -= 1) {
-    const candidate = routeStack[index];
-    const pathname = candidate.split("?")[0];
-    if (candidate !== current && !BLOCKED_BACK_PATHS.some((pattern) => pattern.test(pathname))) {
-      return candidate;
-    }
+  const candidate = routeStack[currentIndex - 1];
+  const pathname = candidate?.split("?")[0] ?? "";
+  if (!candidate || candidate === current || BLOCKED_BACK_PATHS.some((pattern) => pattern.test(pathname))) {
+    return null;
   }
 
-  return null;
+  return candidate;
 }
 
 export function getSmartFallback(pathname) {
