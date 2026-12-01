@@ -18,7 +18,7 @@ function formatMemberSince(value) {
 
 function ProfileHeaderSkeleton({ className }) {
   return (
-    <section aria-label="Loading profile" aria-busy="true" className={cn("rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
+    <section aria-label="Loading profile" aria-busy="true" className={cn("kyu-profile-header rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
       <span className="sr-only">Loading profile information</span>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="kyu-profile-skeleton h-20 w-20 shrink-0 rounded-2xl sm:h-24 sm:w-24" />
