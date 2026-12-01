@@ -512,6 +512,12 @@ export default function AnnouncementsPage() {
     };
   }, [expandedComments, isDiscussionPage]);
 
+  const handleComposerKeyDown = (event) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    event.currentTarget.form?.requestSubmit();
+  };
+
   const submitComment = async (event, announcementId, parentCommentId = null) => {
     event.preventDefault();
     const draftKey = parentCommentId || announcementId;
@@ -610,7 +616,7 @@ export default function AnnouncementsPage() {
     <div
       ref={isDiscussionPage ? discussionScrollRef : null}
       onScroll={isDiscussionPage ? (event) => setShowDiscussionScrollTop(event.currentTarget.scrollTop > 360) : undefined}
-      className={isDiscussionPage ? "kyu-discussion-scroll block h-[100dvh] w-full overflow-y-auto overscroll-y-contain px-1 py-1 sm:px-2" : "mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8"}
+      className={isDiscussionPage ? "kyu-discussion-scroll block h-[100dvh] w-full overflow-y-auto overscroll-y-contain px-3 py-3 sm:px-6 sm:py-4" : "mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8"}
     >
       {!isDiscussionPage && !hasAnnouncementDeepLink && <PageHeader
         title="Announcements"
@@ -795,7 +801,7 @@ export default function AnnouncementsPage() {
             {...(!isDiscussionPage ? { role: "dialog", "aria-modal": true } : {})}
             aria-labelledby="announcement-comments-title"
             data-state={isDiscussionPage ? undefined : discussionClosing ? "closing" : "opening"}
-            className={isDiscussionPage ? "kyu-discussion-panel relative flex w-full flex-col" : "kyu-modal-panel kyu-announcement-panel relative flex h-[min(92dvh,56rem)] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)] sm:h-[min(88dvh,56rem)] sm:rounded-[var(--md-sys-shape-corner-extra-large)]"}
+            className={isDiscussionPage ? "kyu-discussion-panel relative mx-auto flex w-full flex-col" : "kyu-modal-panel kyu-announcement-panel relative flex h-[min(92dvh,56rem)] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)] sm:h-[min(88dvh,56rem)] sm:rounded-[var(--md-sys-shape-corner-extra-large)]"}
           >
             <header className="kyu-discussion-header flex shrink-0 items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-3 py-3 sm:px-4">
               <div className="min-w-0">
@@ -836,10 +842,10 @@ export default function AnnouncementsPage() {
                 <Avatar name={currentUser?.displayName || currentUser?.email || 'You'} size="sm" className="mt-1" />
                 <div className="min-w-0 flex-1">
                   <label htmlFor={`comment-${activeAnnouncement.id}`} className="sr-only">Write a comment</label>
-                  <textarea id={`comment-${activeAnnouncement.id}`} value={commentDrafts[activeAnnouncement.id] ?? ''} onChange={(event) => setCommentDrafts((current) => ({ ...current, [activeAnnouncement.id]: event.target.value }))} onKeyDown={(event) => { if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || !window.matchMedia('(min-width: 768px)').matches) return; event.preventDefault(); event.currentTarget.form?.requestSubmit(); }} maxLength={2000} rows={2} placeholder="Add to the discussion…" className="kyu-comment-composer-field w-full resize-y rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 text-sm leading-6 outline-none transition-[border-color,box-shadow,min-height] duration-300 placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
+                  <textarea id={`comment-${activeAnnouncement.id}`} value={commentDrafts[activeAnnouncement.id] ?? ''} onChange={(event) => setCommentDrafts((current) => ({ ...current, [activeAnnouncement.id]: event.target.value }))} onKeyDown={handleComposerKeyDown} maxLength={2000} rows={2} placeholder="Add to the discussion…" className="kyu-comment-composer-field w-full resize-y rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 text-sm leading-6 outline-none transition-[border-color,box-shadow,min-height] duration-300 placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
                   <div className="mt-2 flex items-center justify-between gap-3">
                     <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{(commentDrafts[activeAnnouncement.id] ?? '').length}/2,000</span>
-                    <button type="submit" disabled={Boolean(commentSubmitting[activeAnnouncement.id]) || !(commentDrafts[activeAnnouncement.id] ?? '').trim()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-transform hover:brightness-95 active:scale-[.98] disabled:opacity-50">{commentSubmitting[activeAnnouncement.id] ? 'Posting…' : 'Post comment'} <SendIcon /></button>
+                    <button type="submit" disabled={Boolean(commentSubmitting[activeAnnouncement.id]) || !(commentDrafts[activeAnnouncement.id] ?? '').trim()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-white transition-transform hover:brightness-95 active:scale-[.98] disabled:opacity-50">{commentSubmitting[activeAnnouncement.id] ? 'Posting…' : 'Post comment'} <SendIcon /></button>
                   </div>
                 </div>
               </form>
@@ -902,8 +908,8 @@ export default function AnnouncementsPage() {
                                 <Avatar name={currentUser?.displayName || 'You'} size="xs" className="mt-1" />
                                 <div className="min-w-0 flex-1">
                                   <label htmlFor={`reply-${reply.id}`} className="sr-only">Reply to {replyAuthor}</label>
-                                  <textarea id={`reply-${reply.id}`} value={replyDrafts[reply.id] ?? ''} onChange={(event) => setReplyDrafts((current) => ({ ...current, [reply.id]: event.target.value }))} maxLength={2000} rows={2} placeholder={`Reply to ${replyAuthor}…`} className="w-full resize-y rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 text-sm outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
-                                  <div className="mt-1 flex justify-end"><button type="submit" disabled={Boolean(replySubmitting[reply.id]) || !(replyDrafts[reply.id] ?? '').trim()} className="inline-flex min-h-9 items-center rounded-full bg-[var(--md-sys-color-primary)] px-3 text-xs font-semibold text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{replySubmitting[reply.id] ? 'Sending…' : 'Post reply'}</button></div>
+                                  <textarea id={`reply-${reply.id}`} value={replyDrafts[reply.id] ?? ''} onChange={(event) => setReplyDrafts((current) => ({ ...current, [reply.id]: event.target.value }))} onKeyDown={handleComposerKeyDown} maxLength={2000} rows={2} placeholder={`Reply to ${replyAuthor}…`} className="w-full resize-y rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 text-sm outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
+                                  <div className="mt-1 flex justify-end"><button type="submit" disabled={Boolean(replySubmitting[reply.id]) || !(replyDrafts[reply.id] ?? '').trim()} className="inline-flex min-h-9 items-center rounded-full bg-[var(--md-sys-color-primary)] px-3 text-xs font-semibold text-white disabled:opacity-50">{replySubmitting[reply.id] ? 'Sending…' : 'Post reply'}</button></div>
                                 </div>
                               </form>
                             )}
@@ -963,7 +969,7 @@ export default function AnnouncementsPage() {
                             <Avatar name={currentUser?.displayName || 'You'} size="xs" className="mt-1" />
                             <div className="min-w-0 flex-1">
                               <label htmlFor={`reply-${comment.id}`} className="sr-only">Write a reply</label>
-                              <textarea id={`reply-${comment.id}`} value={replyDrafts[comment.id] ?? ''} onChange={(event) => setReplyDrafts((current) => ({ ...current, [comment.id]: event.target.value }))} maxLength={2000} rows={2} placeholder={`Reply to ${author}…`} className="w-full resize-y rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 text-sm outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
+                              <textarea id={`reply-${comment.id}`} value={replyDrafts[comment.id] ?? ''} onChange={(event) => setReplyDrafts((current) => ({ ...current, [comment.id]: event.target.value }))} onKeyDown={handleComposerKeyDown} maxLength={2000} rows={2} placeholder={`Reply to ${author}…`} className="w-full resize-y rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 text-sm outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
                               <div className="mt-1 flex justify-end"><button type="submit" disabled={Boolean(replySubmitting[comment.id]) || !(replyDrafts[comment.id] ?? '').trim()} className="inline-flex min-h-9 items-center rounded-full bg-[var(--md-sys-color-primary)] px-3 text-xs font-semibold text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{replySubmitting[comment.id] ? 'Sending…' : 'Post reply'}</button></div>
                             </div>
                           </form>
@@ -1002,7 +1008,7 @@ export default function AnnouncementsPage() {
               <textarea id="report-comment-details" value={reportDetails} onChange={(event) => setReportDetails(event.target.value)} maxLength={350} rows={3} placeholder="Add context for the moderator…" className="mt-1.5 w-full resize-y rounded-xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 py-2.5 text-sm outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
               <div className="mt-4 flex justify-end gap-2">
                 <button type="button" onClick={() => setReportTarget(null)} disabled={reportSubmitting} className="min-h-10 rounded-full px-4 text-sm font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)]/[0.08] disabled:opacity-50">Cancel</button>
-                <button type="button" onClick={submitCommentReport} disabled={!reportReason || reportSubmitting} className="min-h-10 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{reportSubmitting ? 'Submitting…' : 'Submit report'}</button>
+                <button type="button" onClick={submitCommentReport} disabled={!reportReason || reportSubmitting} className="min-h-10 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-white disabled:opacity-50">{reportSubmitting ? 'Submitting…' : 'Submit report'}</button>
               </div>
             </Modal>
           </section>
