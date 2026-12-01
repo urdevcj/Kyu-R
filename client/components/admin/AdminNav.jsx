@@ -13,7 +13,7 @@ const NAV_ITEMS = [
   { label: "Languages", href: ROUTES.ADMIN_LANGUAGES, icon: "globe" },
   { label: "Settings", href: ROUTES.ADMIN_SETTINGS, icon: "settings" },
   { label: "Reports", href: ROUTES.ADMIN_REPORTS, icon: "flag" },
-  { label: "Research", href: ROUTES.ADMIN_RESEARCH, icon: "chart" },
+  { label: "Research", href: ROUTES.ADMIN_RESEARCH, icon: "chart" },\n  { label: "Researchers", href: ROUTES.ADMIN_RESEARCHERS, icon: "users" },
 ];
 const ICON_PATHS = {
   grid: <><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></>,
