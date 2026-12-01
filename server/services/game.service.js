@@ -840,7 +840,6 @@ export async function startQuestion(roomCode, questionIndex, io) {
       id,
       text,
       difficulty,
-      timer_ms,
       answer_choices ( id, text, position )
     `)
     .eq('id', questionId)
@@ -849,7 +848,7 @@ export async function startQuestion(roomCode, questionIndex, io) {
   if (error) throw error;
 
   const startTime    = getStartTime();
-  const durationMs   = question.timer_ms ?? 30_000;
+  const durationMs   = 30_000;
 
   const activation = await roomService.setActiveQuestion(roomCode, {
     currentIndex: questionIndex,
