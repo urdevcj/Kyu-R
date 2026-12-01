@@ -119,6 +119,8 @@ export default function AnnouncementsPage() {
   const [error, setError] = useState('');
   const [expandedComments, setExpandedComments] = useState(null);
   const [highlightedCommentId, setHighlightedCommentId] = useState(null);
+  const [showDiscussionScrollTop, setShowDiscussionScrollTop] = useState(false);
+  const discussionScrollRef = useRef(null);
   const router = useRouter();
   const discussionRouteId = router.query.announcementId ? String(router.query.announcementId) : null;
   const isDiscussionPage = router.pathname === '/announcements/[announcementId]/discussion' && Boolean(discussionRouteId);
@@ -499,7 +501,11 @@ export default function AnnouncementsPage() {
   ];
 
   return (
-    <div className={isDiscussionPage ? "flex min-h-[100dvh] w-full justify-center px-2 py-2 sm:px-3 sm:py-3" : "mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8"}>
+    <div
+      ref={isDiscussionPage ? discussionScrollRef : null}
+      onScroll={isDiscussionPage ? (event) => setShowDiscussionScrollTop(event.currentTarget.scrollTop > 360) : undefined}
+      className={isDiscussionPage ? "block h-[100dvh] w-full overflow-y-auto overscroll-y-contain px-2 py-2 sm:px-3" : "mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8"}
+    >
       {!isDiscussionPage && !hasAnnouncementDeepLink && <PageHeader
         title="Announcements"
         description="The latest updates from your Kyu-R community."
@@ -652,14 +658,14 @@ export default function AnnouncementsPage() {
         <div
           onClick={(event) => { if (!isDiscussionPage && event.target === event.currentTarget) setExpandedComments(null); }}
           data-state="opening"
-          className={isDiscussionPage ? "flex min-h-[calc(100dvh-1rem)] w-full flex-col overflow-hidden bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] sm:min-h-[calc(100dvh-1.5rem)]" : "kyu-modal-overlay fixed inset-0 z-[49] flex items-end justify-center bg-[var(--md-sys-color-scrim)]/40 sm:items-center sm:p-6"}
+          className={isDiscussionPage ? "flex min-h-[calc(100dvh-1rem)] w-full flex-col bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]" : "kyu-modal-overlay fixed inset-0 z-[49] flex items-end justify-center bg-[var(--md-sys-color-scrim)]/40 sm:items-center sm:p-6"}
         >
           <section
             ref={dialogRef}
             {...(!isDiscussionPage ? { role: "dialog", "aria-modal": true } : {})}
             aria-labelledby="announcement-comments-title"
             data-state={isDiscussionPage ? undefined : "opening"}
-            className={isDiscussionPage ? "relative flex min-h-0 w-full flex-1 flex-col overflow-hidden" : "kyu-modal-panel relative flex h-[min(92dvh,56rem)] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)] sm:h-[min(88dvh,56rem)] sm:rounded-[var(--md-sys-shape-corner-extra-large)]"}
+            className={isDiscussionPage ? "relative flex w-full flex-col" : "kyu-modal-panel relative flex h-[min(92dvh,56rem)] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)] sm:h-[min(88dvh,56rem)] sm:rounded-[var(--md-sys-shape-corner-extra-large)]"}
           >
             <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-4 sm:px-6 lg:px-8">
               <div className="min-w-0">
@@ -669,7 +675,7 @@ export default function AnnouncementsPage() {
               {isDiscussionPage ? <button type="button" onClick={() => router.push(discussionReturnPath)} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><BackIcon /> Back to announcements</button> : <button data-dialog-close type="button" onClick={() => { setExpandedComments(null); setReportTarget(null); }} aria-label="Close comments" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><CloseIcon /></button>}
             </header>
 
-            <div className="kyu-scroll-container max-h-[30dvh] shrink-0 overflow-y-auto overscroll-contain border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-4 sm:px-6 lg:max-h-[34dvh]">
+            <div className="border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-4 sm:px-5">
               <div className="flex items-center gap-2.5">
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><AnnouncementIcon /></div>
                 <div className="min-w-0 flex-1">
@@ -687,7 +693,7 @@ export default function AnnouncementsPage() {
               </div>
             </div>
 
-            <div className={isDiscussionPage ? "kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 lg:px-8 lg:py-7" : "kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}>
+            <div className={isDiscussionPage ? "px-3 py-4 sm:px-5 sm:py-5" : "kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}>
               {activeAnnouncement.commentsDisabled ? (
                 <div className="flex items-start gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3">
                   <CommentIcon />
@@ -870,12 +876,27 @@ export default function AnnouncementsPage() {
           </section>
         </div>
       )}
+      {isDiscussionPage && showDiscussionScrollTop && (
+        <button
+          type="button"
+          onClick={() => discussionScrollRef.current?.scrollTo({
+            top: 0,
+            behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          })}
+          aria-label="Scroll to top"
+          title="Back to top"
+          className="fixed bottom-5 left-1/2 z-[60] flex size-11 -translate-x-1/2 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-primary)] shadow-[var(--md-sys-elevation-level3)] transition-[opacity,transform,background-color] duration-200 hover:bg-[var(--md-sys-color-secondary-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+        >
+          <UpIcon />
+        </button>
+      )}
     </div>
   );
 }
 
 AnnouncementsPage.layout = 'main';
 
+function UpIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>; }
 function BackIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12" /></svg>; }
 function CloseIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="size-5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>; }
 function MoreIcon() { return <svg viewBox="0 0 24 24" fill="currentColor" className="size-5" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>; }
