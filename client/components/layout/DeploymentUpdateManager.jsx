@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRoomStore, useGameStore } from "../store";
 import { GAME_PHASE } from "../utils/constants";
 
@@ -10,11 +10,11 @@ export default function DeploymentUpdateManager() {
   const phase = useGameStore((state) => state.phase);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [dismissed, setDismissed] = useState(false);
-  const [checking, setChecking] = useState(false);
+  const checkingRef = useRef(false);
 
   const checkForUpdate = useCallback(async () => {
-    if (!BUILD_ID || checking || typeof document === "undefined" || document.visibilityState !== "visible") return;
-    setChecking(true);
+    if (!BUILD_ID || checkingRef.current || typeof document === "undefined" || document.visibilityState !== "visible") return;
+    checkingRef.current = true;
     try {
       const response = await fetch("/api/deployment-version", {
         method: "GET",
@@ -30,9 +30,9 @@ export default function DeploymentUpdateManager() {
     } catch {
       // A failed version check must never interrupt a session or trigger a reload.
     } finally {
-      setChecking(false);
+      checkingRef.current = false;
     }
-  }, [checking]);
+  }, []);
 
   useEffect(() => {
     if (!BUILD_ID) return undefined;
