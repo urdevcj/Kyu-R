@@ -30,11 +30,11 @@ async function getAuthHeader(token) {
   throw new Error("You must be signed in to perform this action. Please sign in again.");
 }
 
-async function request(method, path, body, token) {
+async function request(method, path, body, token, publicRequest = false) {
   const finishTracking = beginApiRequest();
   try {
     const BASE_URL = getBaseUrl();
-    const authHeader = await getAuthHeader(token);
+    const authHeader = publicRequest ? {} : await getAuthHeader(token);
     const options = {
       method,
       headers: {
@@ -82,6 +82,7 @@ async function request(method, path, body, token) {
 
 const api = {
   get: (path, token) => request("GET", path, undefined, token),
+  getPublic: (path) => request("GET", path, undefined, undefined, true),
   post: (path, body, token) => request("POST", path, body, token),
   put: (path, body, token) => request("PUT", path, body, token),
   patch: (path, body, token) => request("PATCH", path, body, token),
