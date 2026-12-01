@@ -28,7 +28,8 @@ const ICON_PATHS = {
 };
 
 function NavIcon({ name }) {
-  return <svg viewBox="0 0 24 24" className="size-[1.125rem] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON_PATHS[name]}</svg>;
+  const strokeWidth = name === "settings" ? 2 : 1.7;
+  return <svg viewBox="0 0 24 24" className="size-[1.125rem] shrink-0" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON_PATHS[name]}</svg>;
 }
 
 export default function AdminNav({ className }) {
