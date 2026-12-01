@@ -43,7 +43,6 @@ export default function AppShell({ children }) {
   const hasAnnouncementDeepLink = router.pathname === "/announcements" && Boolean(router.query.announcementId);
   const isAnnouncementDiscussionRoute = router.pathname === "/announcements/[announcementId]/discussion" && Boolean(router.query.announcementId);
   const isGameRoute = router.pathname === "/room/[roomId]/game";
-  const isSidebarCollapsed = false;
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isDesktopNav, setIsDesktopNav] = useState(false);
   const [isRouteChanging, setIsRouteChanging] = useState(false);
@@ -331,9 +330,7 @@ export default function AppShell({ children }) {
         inert={isMobileSidebarOpen && !isDesktopNav ? "" : undefined}
         className={cn(
           "kyu-app-content min-h-screen min-w-0 w-full transition-[margin,width] motion-reduce:transition-none",
-          isNotificationsRoute ? "w-full" : (isSidebarCollapsed
-            ? "md:ml-[4.75rem] md:w-[calc(100%-4.75rem)]"
-            : "md:ml-[var(--sidebar-width)] md:w-[calc(100%-var(--sidebar-width))]")
+          isNotificationsRoute ? "w-full" : "md:ml-[var(--sidebar-width)] md:w-[calc(100%-var(--sidebar-width))]"
         )}
       >
         {!isNotificationsRoute && !hasAnnouncementDeepLink && <TopBar
