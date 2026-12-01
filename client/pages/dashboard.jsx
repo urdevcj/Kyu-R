@@ -98,7 +98,7 @@ export default function DashboardPage() {
           <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Join an existing room or set one up for your group.</p>
         </div>
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-          <article className="flex min-w-0 flex-col justify-between gap-5 rounded-2xl border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] p-5 sm:flex-row sm:items-center sm:p-6">
+          <article className="dashboard-play-card flex min-w-0 flex-col justify-between gap-5 rounded-2xl border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] p-5 sm:flex-row sm:items-center sm:p-6">
             <div className="flex min-w-0 items-start gap-4">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]">
                 <Icon className="h-6 w-6"><path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none" /></Icon>
@@ -118,7 +118,7 @@ export default function DashboardPage() {
             </button>
           </article>
 
-          <article className="flex min-w-0 flex-col justify-between gap-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:flex-row sm:items-center sm:p-6">
+          <article className="dashboard-play-card flex min-w-0 flex-col justify-between gap-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:flex-row sm:items-center sm:p-6">
             <div className="flex min-w-0 items-start gap-4">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
                 <Icon className="h-6 w-6"><path d="M12 5v14M5 12h14" /></Icon>
@@ -216,6 +216,10 @@ export default function DashboardPage() {
         .dashboard-quiz-grid > li:nth-child(4) { animation-delay: 325ms; }
         .dashboard-quiz-grid > li:nth-child(n + 5) { animation-delay: 350ms; }
 
+        .dashboard-play-card {
+          transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
         .dashboard-quiz-grid article {
           transition:
             transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -231,6 +235,11 @@ export default function DashboardPage() {
         }
 
         @media (hover: hover) and (pointer: fine) {
+          .dashboard-play-card:hover {
+            transform: translate3d(0, -2px, 0);
+            box-shadow: var(--md-sys-elevation-level1);
+          }
+
           .dashboard-quiz-grid article:hover {
             transform: translate3d(0, -3px, 0);
             box-shadow: var(--md-sys-elevation-level2);
@@ -239,6 +248,7 @@ export default function DashboardPage() {
 
         .dashboard-motion a:active,
         .dashboard-motion button:active,
+        .dashboard-play-card:active,
         .dashboard-quiz-grid article:active {
           transform: scale(0.985);
           transition-duration: 110ms;
@@ -254,6 +264,7 @@ export default function DashboardPage() {
           }
 
           .dashboard-quiz-grid article,
+          .dashboard-play-card,
           .dashboard-motion a,
           .dashboard-motion button {
             transition: none !important;
@@ -261,6 +272,7 @@ export default function DashboardPage() {
 
           .dashboard-motion a:active,
           .dashboard-motion button:active,
+          .dashboard-play-card:active,
           .dashboard-quiz-grid article:active {
             transform: none;
           }
