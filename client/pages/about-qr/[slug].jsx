@@ -4,6 +4,32 @@ import { ROUTES } from "../../utils/constants";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getPublicResearchers } from "../../services/researcher.service";
 
+
+function useAboutViewportReveal(containerRef, enabled = true, selector = "section, article, header, [data-kyu-info-reveal]") {
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!enabled || !container) return;
+    const targets = Array.from(container.querySelectorAll(selector));
+    if (!targets.length) return;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+    if (reduceMotion || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.remove("kyu-info-reveal-pending");
+        entry.target.classList.add("kyu-info-revealed");
+        observer.unobserve(entry.target);
+      });
+    }, { root: null, rootMargin: "0px 0px -7% 0px", threshold: 0.08 });
+    targets.forEach((target) => {
+      if (target.closest("nav")) return;
+      target.classList.add("kyu-info-reveal-pending");
+      observer.observe(target);
+    });
+    return () => observer.disconnect();
+  }, [containerRef, enabled, selector]);
+}
+
 const PAGE_DETAILS = {
   "about-us": { title: "About Us", description: "What Kyu-R is, what you can do with it, and how learning and quiz sessions come together." },
   researchers: { title: "Researchers", description: "Research and the people behind Kyu-R." },
@@ -14,7 +40,7 @@ const PAGE_DETAILS = {
   licenses: { title: "Licenses", description: "Licenses and acknowledgements." },
 };
 
-function ResearchersDirectory() {
+function ResearchersDirectory() {\n  const directoryRef = useRef(null);\n  useAboutViewportReveal(directoryRef, true, ":scope > div, :scope > p, :scope > ul > li, :scope > ul, :scope > section");
   const [researchers, setResearchers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -1943,7 +1969,7 @@ export default function AboutInformationPage({ slug }) {
             <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{page.title}</h1>
           </header>
 
-          <section aria-label={page.title} className="mt-6 w-full">
+          <section ref={contentRef} aria-label={page.title} className={`kyu-info-motion-content mt-6 w-full ${slug === "about-us" ? "" : "kyu-info-document-motion"}`}>
             {slug === "about-us" ? (
               <AboutUsContent />
             ) : slug === "researchers" ? (
