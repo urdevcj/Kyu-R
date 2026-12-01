@@ -147,8 +147,8 @@ export default function SoloPage() {
   const timeLimit = Number(currentQuestion.timer ?? QUESTION_TIMER.DEFAULT);
 
   return (
-    <div className="game-screen relative flex min-h-screen flex-col bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]">
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]/95 px-4 py-3 backdrop-blur-xl sm:px-6">
+    <div className="game-screen focus-arena relative flex min-h-screen flex-col bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]">
+      <header className="solo-hud sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]/95 px-4 py-3 backdrop-blur-xl sm:px-6">
         <div className="min-w-0"><p className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">Solo practice</p><span className="block max-w-[42vw] truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)] sm:max-w-none">{quiz.title || "Solo Mode"}</span></div>
         <GameTimer
           key={`${currentQuestion.id ?? index}-${questionStartTime}`}
@@ -160,18 +160,18 @@ export default function SoloPage() {
         <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-2 text-xs font-bold tabular-nums text-[var(--md-sys-color-on-secondary-container)]">{index + 1} of {questions.length}</span>
       </header>
 
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10">
-        <QuestionDisplay question={currentQuestion} currentIndex={index} total={questions.length} />
-        <AnswerGrid
+      <main className="solo-arena mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10">
+        <section key={`${currentQuestion.id ?? index}-${index}`} className="solo-question-stage question-enter"><div className="solo-stage-label"><span>QUESTION {String(index + 1).padStart(2, "0")}</span><span>{Math.round(((index + 1) / questions.length) * 100)}% COMPLETE</span></div><QuestionDisplay question={currentQuestion} currentIndex={index} total={questions.length} className="solo-question-display" /></section>
+        <div key={`answers-${currentQuestion.id ?? index}-${index}`} className="solo-answer-stage question-enter"><div className="solo-answer-heading"><h3>Choose your answer</h3><span>SELECT ONE OPTION</span></div><AnswerGrid
           choices={choices}
           selectedChoiceId={selected}
           correctChoiceId={correctChoice?.id ?? null}
           revealed={submitted}
           disabled={submitted}
           onSelect={handleSelect}
-        />
+        /></div>
         {submitted && (
-          <button type="button" onClick={handleNext} className="min-h-14 w-full rounded-full bg-[var(--md-sys-color-primary)] px-6 py-4 font-semibold text-[var(--md-sys-color-on-primary)] shadow-sm transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 touch-target sm:ml-auto sm:w-auto sm:min-w-56">
+          <button type="button" onClick={handleNext} className="solo-next-action min-h-14 w-full rounded-full bg-[var(--md-sys-color-primary)] px-6 py-4 font-semibold text-[var(--md-sys-color-on-primary)] shadow-sm transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 touch-target sm:ml-auto sm:w-auto sm:min-w-56">
             {index + 1 >= questions.length ? "Finish" : "Next Question"}
           </button>
         )}
