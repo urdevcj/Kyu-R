@@ -50,20 +50,20 @@ export default function TopBar({
           aria-controls="kyu-r-sidebar"
           aria-expanded={isMobileSidebarOpen}
           title={toggleLabel}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] active:bg-[var(--color-brand-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] md:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-transparent text-[var(--color-text-muted)] transition-[color,background-color,border-color,transform] duration-200 hover:border-[var(--color-border)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] active:scale-[0.96] active:bg-[var(--color-brand-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] md:hidden"
         >
           {isMobileSidebarOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
 
 
-        <div key={pathname} className="min-w-0 flex-1">
+        <div key={pathname} className="kyu-topbar-context min-w-0 flex-1">
           <h1
             title={page.title}
-            className="break-words font-display text-sm font-semibold leading-tight tracking-tight text-[var(--color-text)] sm:text-base md:text-2xl lg:text-3xl"
+            className="break-words font-display text-[0.9rem] font-bold leading-tight tracking-[-0.025em] text-[var(--color-text)] sm:text-base md:text-xl"
           >
             {page.title}
           </h1>
-          <p className="mt-0.5 hidden truncate text-xs text-[var(--color-text-muted)] sm:block md:hidden">
+          <p className="mt-1 truncate text-[0.68rem] leading-tight text-[var(--color-text-muted)] sm:text-xs">
             {page.description}
           </p>
         </div>
@@ -94,7 +94,7 @@ function TopBarLink({ href, label, active, children, className, unreadCount = 0 
       title={label === "Notifications" && unreadCount > 0 ? `${label} (${unreadCount > 99 ? "99+" : unreadCount} unread)` : label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]",
+        "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-[color,background-color,transform] duration-200 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]",
         className,
         active
           ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
