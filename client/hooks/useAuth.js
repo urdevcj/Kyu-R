@@ -5,6 +5,10 @@ import { useAuthStore } from "../store";
 import { getMyRoles, getMyProfile } from "../services/user.service";
 import { completePendingRegistration } from "../services/auth.service";
 
+const GOOGLE_PHOTO_REFRESH_COOLDOWN_MS = 5 * 60 * 1000;
+
+
+
 export function useAuth() {
   const {
     user,
@@ -18,6 +22,47 @@ export function useAuth() {
     hasRole,
     isAdmin,
   } = useAuthStore();
+
+  useEffect(() => {
+    let lastGooglePhotoRefreshAt = 0;
+    let refreshInFlight = false;
+
+    const refreshGooglePhoto = async () => {
+      const firebaseUser = auth.currentUser;
+      if (!firebaseUser || refreshInFlight) return;
+      if (Date.now() - lastGooglePhotoRefreshAt < GOOGLE_PHOTO_REFRESH_COOLDOWN_MS) return;
+      if (!firebaseUser.providerData?.some((provider) => provider.providerId === "google.com")) return;
+
+      lastGooglePhotoRefreshAt = Date.now();
+      refreshInFlight = true;
+
+      try {
+        await firebaseUser.reload();
+        if (auth.currentUser?.uid !== firebaseUser.uid) return;
+
+        const googleProvider = firebaseUser.providerData?.find(
+          (provider) => provider.providerId === "google.com"
+        );
+        useAuthStore.getState().setGooglePhotoUrl(googleProvider?.photoURL ?? null);
+      } catch (error) {
+        console.warn("[auth] Could not refresh the Google profile photo:", error?.message ?? error);
+      } finally {
+        refreshInFlight = false;
+      }
+    };
+
+    const handleFocus = () => {
+      if (document.visibilityState === "visible") refreshGooglePhoto();
+    };
+
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleFocus);
+
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleFocus);
+    };
+  }, []);
 
   useEffect(() => {
     let generation = 0;
