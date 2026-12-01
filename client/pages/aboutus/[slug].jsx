@@ -146,6 +146,228 @@ function ResearchersDirectory() {
   );
 }
 
+function PrivacyPolicyContent() {
+  const sectionClass = "mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-8";
+  const headingClass = "mt-2 text-xl font-semibold tracking-tight sm:text-2xl";
+  const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
+  const subheadingClass = "mt-6 text-base font-semibold text-[var(--md-sys-color-on-surface)] sm:text-lg";
+  const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
+
+  return (
+    <article className="max-w-4xl">
+      <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Privacy notice</p>
+        <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+          This policy explains how Kyu-R handles information when you create an account, manage a profile, create or play quizzes, join multiplayer rooms, or use community features. It is written for the features currently represented in the Kyu-R application and database. It is not a promise that information is never processed by the third-party services needed to operate the platform.
+        </p>
+        <p className="mt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">Effective date: December 1, 2026 · Last reviewed: December 1, 2026</p>
+      </div>
+
+      <section aria-labelledby="privacy-controller" className="mt-8">
+        <h2 id="privacy-controller" className="text-xl font-bold tracking-tight sm:text-2xl">1. Who is responsible for your information?</h2>
+        <p className={paragraphClass}>
+          The operator of Kyu-R is the personal information controller responsible for deciding why and how personal information is processed through the platform. The operator's legal name and a monitored privacy contact address must be published here before this notice is treated as complete. Kyu-R should not be assumed to be a registered company or school unless that status is separately confirmed.
+        </p>
+        <div className="mt-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-4">
+          <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Privacy contact</p>
+          <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Publish a monitored email address or other reliable contact channel for privacy questions, access or correction requests, deletion requests, and complaints before launch.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="information-we-handle" className={sectionClass}>
+        <h2 id="information-we-handle" className={headingClass}>2. Information Kyu-R handles</h2>
+        <p className={paragraphClass}>
+          The information involved depends on which features you use. Some information is supplied by you; other information is created when the platform performs an action, such as recording a quiz result or delivering a notification.
+        </p>
+
+        <h3 className={subheadingClass}>Account and sign-in information</h3>
+        <ul className={listClass}>
+          <li>Email address and account identifier used to recognize your account.</li>
+          <li>Username and display name, which identify you within Kyu-R.</li>
+          <li>Profile image URL and optional biography or other profile details you choose to add.</li>
+          <li>Sign-in and email-verification state needed to authenticate your account and protect access.</li>
+          <li>If you choose Google sign-in, authentication information made available through that sign-in provider.</li>
+        </ul>
+        <p className={paragraphClass}>Kyu-R uses Firebase Authentication for account authentication. Your password is handled by the authentication provider; the Kyu-R user table stores account identity information and does not contain a password field.</p>
+
+        <h3 className={subheadingClass}>Quiz and learning information</h3>
+        <ul className={listClass}>
+          <li>Quizzes you create, including titles, descriptions, subject, difficulty, publication status, questions, answer choices, and explanations.</li>
+          <li>Quiz versions and collaboration records, including which account created, saved, or collaborated on quiz material.</li>
+          <li>Answers submitted during quiz sessions and information needed to evaluate those answers.</li>
+          <li>Results such as scores, correct and incorrect answer counts, finishing rank, completion time, and quiz history.</li>
+          <li>Performance and activity records used to display your progress and previous quiz activity.</li>
+        </ul>
+
+        <h3 className={subheadingClass}>Multiplayer and room information</h3>
+        <ul className={listClass}>
+          <li>Room code, host account, selected quiz, game mode, room visibility, player limit, and session status.</li>
+          <li>Player participation and session state, including information needed to manage joining, answering, disconnecting, reconnecting, and finishing a session.</li>
+          <li>Player names and game results that may be shown to other participants in the same room or session.</li>
+        </ul>
+
+        <h3 className={subheadingClass}>Community, moderation, and notification information</h3>
+        <ul className={listClass}>
+          <li>Reports you submit, the reported quiz, question, or comment, your selected reason, and the report's review status.</li>
+          <li>Announcement comments and replies, reactions, and the account associated with each contribution.</li>
+          <li>In-app notifications, including their message, related announcement or reply, creation time, and read status.</li>
+        </ul>
+
+        <h3 className={subheadingClass}>Researcher profile information</h3>
+        <p className={paragraphClass}>
+          Accounts with the Researcher role may create a separate researcher profile. Depending on what the researcher chooses to provide, this can include a profile URL, role, short introduction, academic track, strand or pathway, research fields, interests, expertise, methodology, contributions, projects, publications, education, affiliations, awards, links, and custom sections. Published researcher profiles can be publicly accessible. Do not include private contact details, student numbers, home addresses, or other sensitive information in a public profile.
+        </p>
+
+        <h3 className={subheadingClass}>Device, browser, and technical information</h3>
+        <p className={paragraphClass}>
+          When your browser or device connects to Kyu-R and its service providers, technical information may be generated or processed to deliver the service, maintain connections, diagnose errors, prevent abuse, and protect platform security. Depending on the request and provider, this may include an IP address, request time, browser or device details, connection information, and diagnostic or server logs. These details can also be recorded by the infrastructure providers that host or secure the website, API, authentication, and database. Kyu-R should not use this wording to imply that every listed field is stored in its own application database.
+        </p>
+
+        <h3 className={subheadingClass}>Information stored in your browser</h3>
+        <p className={paragraphClass}>
+          The web app uses browser local storage for selected appearance preferences, such as theme and reduced-motion settings. During email registration, it temporarily stores the email address, display name, and username needed to complete account setup after email verification; the app removes that pending-registration entry when setup is completed or certain registration errors occur. Browser storage is different from the account records stored on Kyu-R's servers. Clearing browser storage may reset local preferences or interrupt an unfinished registration.
+        </p>
+      </section>
+
+      <section aria-labelledby="purposes" className={sectionClass}>
+        <h2 id="purposes" className={headingClass}>3. Why we use this information</h2>
+        <p className={paragraphClass}>Kyu-R uses information only for purposes connected to providing, maintaining, and protecting the platform, including to:</p>
+        <ul className={listClass}>
+          <li>Create and authenticate accounts, verify email addresses, support sign-in, and help users recover account access.</li>
+          <li>Display profiles, usernames, avatars, and other profile information according to the visibility settings and features available in the app.</li>
+          <li>Save, organize, publish, retrieve, and collaborate on quizzes and their questions.</li>
+          <li>Run quiz sessions, process submitted answers, calculate scores, show results, and maintain quiz history and performance features.</li>
+          <li>Create and manage multiplayer rooms, coordinate player participation, and support reconnect and session recovery.</li>
+          <li>Deliver in-app announcements and notifications, and support comments, replies, and reactions.</li>
+          <li>Receive and review reports, enforce platform rules, investigate misuse, and protect users and the service.</li>
+          <li>Maintain service reliability, troubleshoot errors, prevent unauthorized access, and investigate security incidents.</li>
+          <li>Meet applicable legal obligations and establish, exercise, or defend legal claims when necessary.</li>
+        </ul>
+        <p className={paragraphClass}>
+          Kyu-R does not need your account password in its profile database to provide these features. Do not send passwords, verification codes, or private authentication links to another user or through a quiz, profile, or comment.
+        </p>
+      </section>
+
+      <section aria-labelledby="legal-basis" className={sectionClass}>
+        <h2 id="legal-basis" className={headingClass}>4. Legal basis and privacy principles</h2>
+        <p className={paragraphClass}>
+          Under the Philippine Data Privacy Act of 2012 (Republic Act No. 10173) and its Implementing Rules and Regulations, personal data must be handled transparently, for legitimate and specified purposes, and proportionately. Depending on the particular activity, processing must rely on an applicable lawful basis under the Act, such as the data subject's consent where required, the performance of a contract or steps requested before entering one, compliance with a legal obligation, or another basis permitted by law. A general acceptance of this policy is not a substitute for consent where separate, specific consent is legally required.
+        </p>
+        <p className={paragraphClass}>
+          We aim to collect only information relevant to the feature being used, keep information reasonably accurate, restrict access according to role and purpose, and avoid retaining identifiable information longer than necessary. If a new feature changes the type of information collected or how it is used, this notice should be reviewed and updated before that processing begins.
+        </p>
+      </section>
+
+      <section aria-labelledby="visibility" className={sectionClass}>
+        <h2 id="visibility" className={headingClass}>5. What other people can see</h2>
+        <p className={paragraphClass}>Not every item associated with an account is public. Visibility depends on the feature and its settings.</p>
+        <ul className={listClass}>
+          <li><strong className="text-[var(--md-sys-color-on-surface)]">Public or shared content:</strong> published quizzes and published researcher profiles may be available to other users or visitors, according to the relevant feature's visibility rules.</li>
+          <li><strong className="text-[var(--md-sys-color-on-surface)]">Your account identity:</strong> your display name, username, and profile image may appear in profiles, quiz experiences, rooms, leaderboards, or other areas where users need to identify one another.</li>
+          <li><strong className="text-[var(--md-sys-color-on-surface)]">Multiplayer sessions:</strong> people in the same room may see participant identities, participation state, and session results needed for the shared game.</li>
+          <li><strong className="text-[var(--md-sys-color-on-surface)]">Community contributions:</strong> announcement comments, replies, and reactions are associated with your account and may be visible to people who can view that announcement.</li>
+          <li><strong className="text-[var(--md-sys-color-on-surface)]">Private account records:</strong> your email address, authentication credentials, and account-management records are not intended to be displayed as public profile fields.</li>
+        </ul>
+        <p className={paragraphClass}>Think carefully before publishing a quiz, researcher profile, comment, or other contribution. Other people may copy, quote, or retain information that was made publicly available, even if you later edit or remove the original.</p>
+      </section>
+
+      <section aria-labelledby="sharing" className={sectionClass}>
+        <h2 id="sharing" className={headingClass}>6. When information may be shared</h2>
+        <p className={paragraphClass}>Kyu-R does not make account information available to other users simply because they use the platform. Information may be disclosed in the following limited circumstances:</p>
+        <ul className={listClass}>
+          <li><strong className="text-[var(--md-sys-color-on-surface)]">Other users:</strong> where you publish content, participate in a shared room, or contribute to a visible discussion, as described above.</li>
+          <li><strong className="text-[var(--md-sys-color-on-surface)]">Authorized administrators and moderators:</strong> where access is needed to operate the service, review reports, address abuse, manage accounts, or investigate technical or security issues. Access should be limited to people with an authorized role and a legitimate need.</li>
+          <li><strong className="text-[var(--md-sys-color-on-surface)]">Service providers:</strong> Kyu-R uses Firebase Authentication for sign-in and Supabase for database services. Providers involved in hosting, delivery, monitoring, or security may process technical information as needed to operate their services. Their own terms and privacy notices also apply to their processing.</li>
+          <li><strong className="text-[var(--md-sys-color-on-surface)]">Legal and safety purposes:</strong> information may be disclosed where required by law, valid legal process, or where reasonably necessary to protect users, the public, or the platform, subject to applicable law.</li>
+        </ul>
+        <p className={paragraphClass}>Kyu-R should not sell personal information or use it for unrelated commercial purposes. If a future feature introduces advertising, marketing, analytics, or a new data recipient, this notice must be updated and any required notice or consent must be obtained before that use begins.</p>
+      </section>
+
+      <section aria-labelledby="retention" className={sectionClass}>
+        <h2 id="retention" className={headingClass}>7. How long information is kept</h2>
+        <p className={paragraphClass}>
+          Kyu-R does not apply one universal retention period to every record. Account information is kept while an account is active and for as long as reasonably necessary for account administration, security, legal obligations, and dispute handling. Quiz content, versions, collaboration records, session results, history, reports, comments, and notifications may remain for as long as their feature requires them or as needed to preserve platform integrity and relevant records.
+        </p>
+        <p className={paragraphClass}>
+          Some records may be retained after an account is closed or anonymized. For example, the database includes an account-anonymization process that replaces certain public identity fields with a generic deleted-account identity and removes some account-linked records. It may preserve quiz content, ownership transfers, or historical records needed by the platform. Therefore, account closure should not be described as an immediate erasure of every item ever associated with the account.
+        </p>
+        <p className={paragraphClass}>
+          Technical logs held by infrastructure providers may follow their own retention schedules. Information should be securely deleted, anonymized, or otherwise disposed of when it is no longer needed, subject to lawful retention requirements and the practical operation of the service. Kyu-R should publish more specific retention periods once they have been formally set and verified for each data category.
+        </p>
+      </section>
+
+      <section aria-labelledby="security" className={sectionClass}>
+        <h2 id="security" className={headingClass}>8. How information is protected</h2>
+        <p className={paragraphClass}>
+          Kyu-R uses measures represented in its current architecture, including authenticated API access, role-based authorization, server-side validation, restricted database access policies, and separation of authentication from ordinary profile records. These controls are intended to reduce unauthorized access, alteration, loss, or disclosure.
+        </p>
+        <p className={paragraphClass}>
+          No website, database, network, or storage method can be guaranteed completely secure. Users should keep their sign-in methods private, use a unique password with their authentication provider, sign out on shared devices, and report suspected account misuse. If a personal data breach occurs, the responsible operator must assess and handle it in accordance with applicable legal requirements, including any required notifications.
+        </p>
+      </section>
+
+      <section aria-labelledby="your-rights" className={sectionClass}>
+        <h2 id="your-rights" className={headingClass}>9. Your rights under Philippine data privacy law</h2>
+        <p className={paragraphClass}>Subject to the conditions and exceptions in the Data Privacy Act, you may have the right to:</p>
+        <ul className={listClass}>
+          <li>Be informed about whether your personal data is being processed and how it is used.</li>
+          <li>Request access to personal data held about you and information about its processing.</li>
+          <li>Request correction of inaccurate or incomplete personal data.</li>
+          <li>Object to processing in circumstances provided by law, including certain processing based on consent or legitimate interests.</li>
+          <li>Request erasure or blocking where the legal requirements are met and no applicable exception requires continued retention.</li>
+          <li>Request data portability where the right applies.</li>
+          <li>Claim damages or lodge a complaint with the National Privacy Commission where the legal requirements are met.</li>
+        </ul>
+        <p className={paragraphClass}>
+          To exercise a right, contact Kyu-R through the privacy contact channel published at the top of this policy. Include enough information for the operator to verify and understand your request, but do not send your password or verification code. The operator may need to ask for reasonable proof of account ownership before disclosing or changing account information. Requests will be handled within the periods and subject to the conditions required by applicable law.
+        </p>
+        <p className={paragraphClass}>
+          You may also consult the <a href="https://privacy.gov.ph/data-subject-rights/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">National Privacy Commission's explanation of data subject rights</a> or contact the National Privacy Commission through its official website.
+        </p>
+      </section>
+
+      <section aria-labelledby="minors" className={sectionClass}>
+        <h2 id="minors" className={headingClass}>10. Students and users under 18</h2>
+        <p className={paragraphClass}>
+          Kyu-R may be used in learning settings by students, including people who are under 18. Users should provide only information that is needed for their account and the activity they are completing. Do not place sensitive personal information, private school records, student numbers, home addresses, personal phone numbers, or information about another person in a quiz, public profile, room name, or comment.
+        </p>
+        <p className={paragraphClass}>
+          Where a user's age or the nature of a processing activity means that parental or guardian involvement or consent is required by applicable law, the operator must put an appropriate process in place. A school, teacher, or other organizer should not assume that using Kyu-R automatically gives it permission to submit students' personal information or to publish their work or identities.
+        </p>
+      </section>
+
+      <section aria-labelledby="third-party" className={sectionClass}>
+        <h2 id="third-party" className={headingClass}>11. Third-party services and external links</h2>
+        <p className={paragraphClass}>
+          Kyu-R relies on external service providers for parts of its operation, including Firebase Authentication and Supabase database services. When you use a sign-in option or interact with infrastructure provided by another company, that provider may process information under its own privacy terms. Kyu-R does not control the independent privacy practices of those providers.
+        </p>
+        <p className={paragraphClass}>
+          Pages on Kyu-R may link to external websites. An external site has its own operator, security practices, and privacy policy. Review those terms before submitting information to it.
+        </p>
+      </section>
+
+      <section aria-labelledby="changes" className={sectionClass}>
+        <h2 id="changes" className={headingClass}>12. Changes to this policy</h2>
+        <p className={paragraphClass}>
+          This policy may be revised when Kyu-R changes its features, data practices, service providers, or legal obligations. The updated version will be published on this page with a revised effective or review date. If a change materially affects how existing personal data is used, Kyu-R should provide any additional notice or obtain any consent required by law.
+        </p>
+      </section>
+
+      <section aria-labelledby="privacy-law" className={sectionClass}>
+        <h2 id="privacy-law" className={headingClass}>13. Legal reference</h2>
+        <p className={paragraphClass}>
+          This notice is informed by the Philippine Data Privacy Act of 2012 (Republic Act No. 10173), its Implementing Rules and Regulations, and guidance published by the National Privacy Commission. It is a platform privacy notice, not legal advice or a certification of compliance. The operator remains responsible for confirming the actual data flows, lawful bases, service-provider arrangements, retention schedule, and operational contact details before publication.
+        </p>
+        <ul className="mt-3 space-y-2 text-sm leading-7">
+          <li><a href="https://privacy.gov.ph/Data-Privacy-Act/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Republic Act No. 10173 – Data Privacy Act of 2012</a></li>
+          <li><a href="https://privacy.gov.ph/implementing-rules-regulations-data-privacy-act-2012/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Implementing Rules and Regulations</a></li>
+          <li><a href="https://privacy.gov.ph/data-subject-rights/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">National Privacy Commission – Data Subject Rights</a></li>
+        </ul>
+      </section>
+    </article>
+  );
+}
+
 function AboutUsContent() {
   const sectionClass = "mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-8";
   const headingClass = "mt-2 text-xl font-semibold tracking-tight sm:text-2xl";
@@ -418,6 +640,8 @@ export default function AboutInformationPage({ slug }) {
               <AboutUsContent />
             ) : slug === "researchers" ? (
               <ResearchersDirectory />
+            ) : slug === "privacy-policy" ? (
+              <PrivacyPolicyContent />
             ) : (
               <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
                 The {page.title} content will be added here.
