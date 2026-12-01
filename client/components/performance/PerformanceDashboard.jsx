@@ -23,22 +23,40 @@ const CHART_ICON = (
   </svg>
 );
 
-function OverviewMetric({ label, value, detail }) {
+function MetricCard({ label, value, detail, accent = false }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
-      <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{label}</p>
-      <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] tabular-nums">{value}</p>
-      <p className="mt-1 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">{detail}</p>
-    </div>
+    <article className="min-w-0 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+      <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+        {label}
+      </p>
+      <p className={cn(
+        "mt-2 text-2xl font-bold tracking-tight tabular-nums sm:text-3xl",
+        accent ? "text-[var(--md-sys-color-primary)]" : "text-[var(--md-sys-color-on-surface)]"
+      )}>
+        {value}
+      </p>
+      <p className="mt-1 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+        {detail}
+      </p>
+    </article>
   );
 }
 
 function SectionHeading({ id, eyebrow, title, description }) {
   return (
     <div className="mb-4">
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-on-surface-variant)]">{eyebrow}</p>
-      <h2 id={id} className="mt-1 text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl">{title}</h2>
-      <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
+      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--md-sys-color-primary)]">
+        {eyebrow}
+      </p>
+      <h2
+        id={id}
+        className="mt-1 text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl"
+      >
+        {title}
+      </h2>
+      <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+        {description}
+      </p>
     </div>
   );
 }
@@ -48,6 +66,7 @@ export default function PerformanceDashboard({
   loading = false,
   className,
 }) {
+  const summary = data?.summary ?? null;
   const insights = data?.insights ?? [];
   const subjectAccuracy = data?.subjectAccuracy ?? [];
   const trend = data?.trend ?? [];
@@ -55,58 +74,83 @@ export default function PerformanceDashboard({
 
   if (loading) {
     return (
-      <div role="status" aria-live="polite" className="flex min-h-64 items-center justify-center rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] py-20">
+      <div
+        role="status"
+        aria-live="polite"
+        className="flex min-h-64 items-center justify-center rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] py-20"
+      >
         <Spinner size="lg" color="neutral" label="Loading performance data..." />
       </div>
     );
   }
 
+  const totalAnswered = Number(summary?.totalAnswered) || 0;
+  const totalCorrect = Number(summary?.totalCorrect) || 0;
   const hasData =
-    insights.length > 0 ||
+    totalAnswered > 0 ||
     subjectAccuracy.length > 0 ||
     trend.length > 0 ||
-    weakTopics.length > 0;
+    weakTopics.length > 0 ||
+    insights.length > 0;
 
   if (!hasData) {
     return (
-      <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-8">
+      <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-8">
         <EmptyState
           icon={CHART_ICON}
-          title="Your learning story starts here"
-          description="Complete a few quiz sessions to build your performance overview. Your subject accuracy, progress trend, and topics to review will appear here when data is available."
+          title="Your performance data will appear here"
+          description="Complete quiz sessions to start building your learning record. Your accuracy, subject breakdown, progress trend, and review priorities will appear as results are recorded."
           size="md"
         />
       </div>
     );
   }
 
+  const accuracyValue = summary?.accuracy != null
+    ? `${Number(summary.accuracy).toFixed(Number(summary.accuracy) % 1 === 0 ? 0 : 1)}%`
+    : "—";
+
   return (
-    <div className={cn("flex flex-col gap-9", className)}>
-      <section aria-labelledby="performance-snapshot-heading">
-        <div className="mb-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-on-surface-variant)]">At a glance</p>
-          <h2 id="performance-snapshot-heading" className="mt-1 text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl">
-            Your learning snapshot
-          </h2>
-          <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">
-            A quick count of the areas currently represented in your performance data.
+    <div className={cn("flex min-w-0 flex-col gap-8 sm:gap-10", className)}>
+      <section aria-labelledby="performance-metrics-heading">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--md-sys-color-primary)]">
+              Snapshot
+            </p>
+            <h2
+              id="performance-metrics-heading"
+              className="mt-1 text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl"
+            >
+              Your results so far
+            </h2>
+          </div>
+          <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+            All recorded answers
           </p>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <OverviewMetric
+
+        <div className="grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-4">
+          <MetricCard
+            label="Overall accuracy"
+            value={accuracyValue}
+            detail="Correct answers as a share of all answers"
+            accent
+          />
+          <MetricCard
+            label="Questions answered"
+            value={totalAnswered.toLocaleString()}
+            detail="Across your recorded subjects"
+          />
+          <MetricCard
+            label="Correct answers"
+            value={totalCorrect.toLocaleString()}
+            detail="Answers recorded as correct"
+          />
+          <MetricCard
             label="Subjects tracked"
-            value={subjectAccuracy.length}
-            detail="Subjects with recorded accuracy"
-          />
-          <OverviewMetric
-            label="Weeks tracked"
-            value={trend.length}
-            detail="Weekly accuracy records"
-          />
-          <OverviewMetric
-            label="Subjects to review"
-            value={weakTopics.length}
-            detail="Lowest-scoring subjects with enough answers"
+            value={subjectAccuracy.length.toLocaleString()}
+            detail="Subjects with performance records"
           />
         </div>
       </section>
@@ -115,27 +159,30 @@ export default function PerformanceDashboard({
         <section aria-labelledby="performance-insights-heading">
           <SectionHeading
             id="performance-insights-heading"
-            eyebrow="Personalized feedback"
-            title="Your insights"
-            description="Highlights from the performance data available for your account."
+            eyebrow="Highlights"
+            title="Learning insights"
+            description="Observations based on your recorded subject results."
           />
           <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {insights.map((insight, index) => (
-              <InsightCard key={insight.id ?? `${insight.type ?? "insight"}-${index}`} insight={insight} />
+              <InsightCard
+                key={insight.id ?? `${insight.type ?? "insight"}-${index}`}
+                insight={insight}
+              />
             ))}
           </div>
         </section>
       )}
 
       {(subjectAccuracy.length > 0 || trend.length > 0) && (
-        <section aria-labelledby="performance-breakdown-heading">
+        <section aria-labelledby="performance-analysis-heading">
           <SectionHeading
-            id="performance-breakdown-heading"
-            eyebrow="Explore your results"
-            title="Performance breakdown"
-            description="Compare how you're doing across subjects and see how your recorded accuracy changes over time."
+            id="performance-analysis-heading"
+            eyebrow="Analysis"
+            title="Explore your performance"
+            description="Compare accuracy across subjects and follow how your results change from week to week."
           />
-          <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2 xl:gap-5">
+          <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-2 xl:gap-5">
             {subjectAccuracy.length > 0 && (
               <SubjectAccuracyChart data={subjectAccuracy} />
             )}
@@ -150,9 +197,9 @@ export default function PerformanceDashboard({
         <section aria-labelledby="performance-review-heading">
           <SectionHeading
             id="performance-review-heading"
-            eyebrow="Next steps"
+            eyebrow="Practice priorities"
             title="Subjects to review"
-            description="Use your lowest-scoring subjects as a starting point for your next practice session."
+            description="Start with the subjects where your recorded accuracy is lowest. These are useful practice signals, not permanent labels."
           />
           <WeakTopicsPanel topics={weakTopics} />
         </section>
