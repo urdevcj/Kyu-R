@@ -15,9 +15,9 @@ const PREVIEW_ICON = (
 );
 
 const PUBLISH_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-    <path d="M10 2a.75.75 0 0 1 .75.75v5.59l1.95-2.1a.75.75 0 1 1 1.1 1.02l-3.25 3.5a.75.75 0 0 1-1.1 0L6.2 7.26a.75.75 0 1 1 1.1-1.02l1.95 2.1V2.75A.75.75 0 0 1 10 2z" />
-    <path d="M5.273 4.5a1.25 1.25 0 0 0-1.205.918l-1.523 5.52a2.25 2.25 0 0 0-.044.502v3.01c0 1.243 1.007 2.25 2.25 2.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-3.01a2.25 2.25 0 0 0-.044-.502l-1.523-5.52A1.25 1.25 0 0 0 14.727 4.5H5.273z" />
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+    <path d="M10 11V2.75M6.9 5.85 10 2.75l3.1 3.1" />
+    <path d="M4.25 9.75v5A1.75 1.75 0 0 0 6 16.5h8a1.75 1.75 0 0 0 1.75-1.75v-5M7 12.25h6" />
   </svg>
 );
 
@@ -47,8 +47,7 @@ export default function EditorToolbar({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/80 bg-white/95 px-3 py-3 shadow-sm backdrop-blur sm:px-5 dark:border-neutral-800",
-        "dark:bg-neutral-950/95",
+        "flex flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-5",
         className
       )}
     >
