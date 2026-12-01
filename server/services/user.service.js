@@ -21,7 +21,6 @@ function normalizeUser(user, fallbacks = {}) {
     username: user.username,
     displayName: user.display_name,
     avatarUrl: user.avatar_url,
-    gravatarUrl: fallbacks.gravatarUrl ?? null,
     googlePhotoUrl: fallbacks.googlePhotoUrl ?? null,
     bio: user.bio,
     profileVisibility: user.profile_visibility ?? 'public',
@@ -85,7 +84,6 @@ export async function getUserPublicProfile(userId) {
     username:    user.username,
     displayName: user.display_name,
     avatarUrl:   user.avatar_url,
-    gravatarUrl: fallback?.gravatarUrl ?? null,
     googlePhotoUrl: fallback?.googlePhotoUrl ?? null,
     bio:         user.bio,
     createdAt:   user.created_at,
@@ -100,7 +98,6 @@ export async function searchUsers(query) {
     username: user.username,
     displayName: user.display_name,
     avatarUrl: user.avatar_url,
-    gravatarUrl: fallbacks.get(String(user.id))?.gravatarUrl ?? null,
     googlePhotoUrl: fallbacks.get(String(user.id))?.googlePhotoUrl ?? null,
     roles: await roleRepository.findRoleNamesByUserId(user.id),
   })));
