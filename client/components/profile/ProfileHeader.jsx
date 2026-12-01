@@ -41,7 +41,7 @@ export default function ProfileHeader({ user, role, highestRole, className, load
   const roleConfig = ROLE_CONFIG[resolvedRole] ?? ROLE_CONFIG.Student;
 
   return (
-    <section aria-labelledby="profile-heading" className={cn("rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
+    <section aria-labelledby="profile-heading" className={cn("kyu-profile-header kyu-profile-header-skeleton rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
       <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
         <div className="shrink-0 rounded-2xl bg-[var(--md-sys-color-surface-container-low)] p-1.5">
           <Avatar src={avatarUrl} email={user?.email} googlePhotoUrl={user?.googlePhotoUrl} userId={user?.id} name={displayName ?? "Unknown"} size="2xl" shape="rounded" className="h-20 w-20 rounded-xl sm:h-24 sm:w-24" />
