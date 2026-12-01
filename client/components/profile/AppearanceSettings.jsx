@@ -68,8 +68,8 @@ export default function AppearanceSettings() {
   }
 
   return (
-    <section className="overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-[var(--md-sys-elevation-level1)]">
-      <div className="border-b border-[var(--md-sys-color-outline-variant)] p-4 sm:p-5">
+    <section className="kyu-settings-appearance overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-[var(--md-sys-elevation-level1)]">
+      <div className="kyu-settings-appearance-heading border-b border-[var(--md-sys-color-outline-variant)] p-4 sm:p-5">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]">
             <AppearanceIcon />
@@ -81,8 +81,8 @@ export default function AppearanceSettings() {
         </div>
       </div>
 
-      <div className="divide-y divide-[var(--md-sys-color-outline-variant)]">
-        <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div className="kyu-settings-appearance-options divide-y divide-[var(--md-sys-color-outline-variant)]">
+        <div className="kyu-settings-theme-row flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="min-w-0">
             <label htmlFor="kyur-theme" className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Color theme</label>
             <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Choose light, dark, or follow your device setting.</p>
@@ -103,12 +103,12 @@ export default function AppearanceSettings() {
           />
         </div>
 
-        <div className="space-y-3 p-4 sm:p-5">
+        <div className="kyu-settings-accent-row space-y-3 p-4 sm:p-5">
           <div>
             <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Accent color</p>
             <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Choose the color used for buttons, highlights, and selected controls.</p>
           </div>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          <div className="kyu-settings-accent-grid grid grid-cols-3 gap-2 sm:grid-cols-6">
             {COLOR_THEMES.map((item) => {
               const selected = preferences.colorTheme === item.value;
               return (
@@ -118,9 +118,9 @@ export default function AppearanceSettings() {
                   disabled={!ready}
                   aria-pressed={selected}
                   onClick={() => updatePreferences({ colorTheme: item.value })}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-2 rounded-xl border px-2 py-2 text-xs font-medium transition-[background-color,border-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-60 ${selected ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] ring-1 ring-[var(--md-sys-color-primary)]" : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]"}`}
+                  className={`kyu-settings-accent-option flex min-h-16 flex-col items-center justify-center gap-2 rounded-xl border px-2 py-2 text-xs font-medium transition-[background-color,border-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-60 ${selected ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] ring-1 ring-[var(--md-sys-color-primary)]" : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]"}`}
                 >
-                  <span className="size-5 rounded-full border border-black/10 shadow-sm" style={{ backgroundColor: item.color }} aria-hidden="true" />
+                  <span className="kyu-settings-accent-swatch size-5 rounded-full border border-black/10 shadow-sm" style={{ backgroundColor: item.color }} aria-hidden="true" />
                   {item.label}
                 </button>
               );
@@ -128,7 +128,7 @@ export default function AppearanceSettings() {
           </div>
         </div>
 
-        <div className="p-4 sm:p-5">
+        <div className="kyu-settings-motion-row p-4 sm:p-5">
           <Switch
             checked={preferences.reducedMotion}
             onChange={(event) => updatePreferences({ reducedMotion: event.target.checked })}
@@ -139,7 +139,7 @@ export default function AppearanceSettings() {
           />
         </div>
       </div>
-      <p className="px-4 pb-4 text-xs text-[var(--md-sys-color-on-surface-variant)] sm:px-5">These preferences are saved in this browser and do not change your account on other devices.</p>
+      <p className="kyu-settings-appearance-note px-4 pb-4 text-xs text-[var(--md-sys-color-on-surface-variant)] sm:px-5">These preferences are saved in this browser and do not change your account on other devices.</p>
     </section>
   );
 }
