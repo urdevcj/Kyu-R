@@ -13,7 +13,8 @@ const ADMIN_SHORTCUTS = [
   { label: "Languages", description: "Manage supported quiz languages.", href: ROUTES.ADMIN_LANGUAGES, symbol: "L" },
   { label: "Platform settings", description: "Configure room caps and access controls.", href: ROUTES.ADMIN_SETTINGS, symbol: "P" },
   { label: "Reports", description: "Review community-submitted reports.", href: ROUTES.ADMIN_REPORTS, symbol: "R" },
-  { label: "Research", description: "Explore aggregated participant performance.", href: ROUTES.ADMIN_RESEARCH, symbol: "D" },\n  { label: "Researchers", description: "Create and manage public researcher profiles.", href: ROUTES.ADMIN_RESEARCHERS, symbol: "R" },
+  { label: "Research", description: "Explore aggregated participant performance.", href: ROUTES.ADMIN_RESEARCH, symbol: "D" },
+  { label: "Researchers", description: "Create and manage public researcher profiles.", href: ROUTES.ADMIN_RESEARCHERS, symbol: "R" },
 ];
 
 export default function AdminOverviewPage() {
