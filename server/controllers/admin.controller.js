@@ -138,7 +138,9 @@ export async function revokePanelist(req, res, next) {
 
 export async function getAllowlist(req, res, next) {
   try {
-    const allowlist = await testingAllowlistRep.findAllowlistEntries();
+    const allowlist = (await testingAllowlistRep.findAllowlistEntries()).filter(
+      (entry) => !String(entry.users?.email ?? '').toLowerCase().endsWith('@deleted.invalid')
+    );
     const fallbacks = await resolveAvatarFallbacks(allowlist.map((entry) => entry.users).filter(Boolean));
     const enrichedAllowlist = allowlist.map((entry) => ({
       ...entry,
