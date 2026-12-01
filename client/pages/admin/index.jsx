@@ -1,6 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import PageHeader from "../../components/layout/PageHeader";
 import { useAdminSettings } from "../../hooks/useAdminSettings";
 import { useAuthStore } from "../../store";
 import { ROUTES } from "../../utils/constants";
@@ -17,7 +16,14 @@ const ADMIN_SHORTCUTS = [
   { label: "Researchers", description: "Create and manage public researcher profiles.", href: ROUTES.ADMIN_RESEARCHERS, symbol: "R" },
 ];
 
+const ADMIN_GROUPS = [
+  { id: "operations", title: "Operations", description: "People, communication, and community activity.", items: ["Announcements", "Users", "Reports"] },
+  { id: "configuration", title: "Platform configuration", description: "Manage the structure and behavior of Kyu-R.", items: ["Subjects", "Languages", "Platform settings"] },
+  { id: "research", title: "Research", description: "Research tools and public researcher information.", items: ["Research", "Researchers"] },
+];
+
 export default function AdminOverviewPage() {
+  const motionRef = useRef(null);
   const { platformSettings, roomCaps, finalDefenseEnabled, fetchSettings } = useAdminSettings();
   const { highestRole, profile } = useAuthStore();
 
@@ -31,62 +37,142 @@ export default function AdminOverviewPage() {
   });
 
   const summaries = [
-    { label: "Your role", value: highestRole ?? "—", note: "Current access level" },
-    { label: "Final Defense Mode", value: finalDefenseEnabled ? "Enabled" : "Disabled", note: "Platform feature status", positive: finalDefenseEnabled },
-    { label: "Student room cap", value: roomCaps?.studentCap != null ? String(roomCaps.studentCap) : "—", note: "Maximum active rooms" },
-    { label: "Teacher room cap", value: roomCaps?.teacherCap != null ? String(roomCaps.teacherCap) : "—", note: "Maximum active rooms" },
+    { label: "Your role", value: highestRole ?? "—", note: "Current access level", symbol: "ID" },
+    { label: "Final Defense Mode", value: finalDefenseEnabled ? "Enabled" : "Disabled", note: "Platform feature status", symbol: "FD", status: finalDefenseEnabled ? "active" : "inactive" },
+    { label: "Student room cap", value: roomCaps?.studentCap != null ? String(roomCaps.studentCap) : "—", note: "Maximum active rooms", symbol: "ST" },
+    { label: "Teacher room cap", value: roomCaps?.teacherCap != null ? String(roomCaps.teacherCap) : "—", symbol: "TC", note: "Maximum active rooms" },
   ];
 
+  useEffect(() => {
+    const root = motionRef.current;
+    if (!root) return undefined;
+
+    const targets = Array.from(root.querySelectorAll("[data-kyu-admin-reveal]"));
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      || document.documentElement.dataset.reducedMotion === "true";
+
+    if (reducedMotion) return undefined;
+
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach((target) => target.classList.add("kyu-admin-revealed"));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.remove("kyu-admin-reveal-pending");
+        entry.target.classList.add("kyu-admin-revealed");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
+
+    targets.forEach((target) => {
+      target.classList.add("kyu-admin-reveal-pending");
+      observer.observe(target);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const groupedShortcuts = ADMIN_GROUPS.map((group) => ({
+    ...group,
+    items: group.items
+      .map((label) => visibleShortcuts.find((item) => item.label === label))
+      .filter(Boolean),
+  })).filter((group) => group.items.length > 0);
+
   return (
-    <div className="admin-page space-y-8 sm:space-y-10">
-      <header className="border-b border-[var(--md-sys-color-outline-variant)] pb-6 sm:pb-7">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Administration</p>
-        <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
-          Welcome back{profile?.displayName ? `, ${profile.displayName}` : ""}.
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
-          Manage platform operations, review configuration, and access administrative tools.
-        </p>
+    <div ref={motionRef} className="admin-page kyu-admin-overview space-y-8 sm:space-y-9">
+      <header className="kyu-admin-heading" data-kyu-admin-reveal>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="kyu-admin-eyebrow">ADMINISTRATION</span>
+          <span className="kyu-admin-context">Control center</span>
+        </div>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
+              Welcome back{profile?.displayName ? `, ${profile.displayName}` : ""}.
+            </h1>
+            <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+              Your overview of platform settings and administrative tools.
+            </p>
+          </div>
+          <div className="kyu-admin-role-chip" aria-label={`Current role: ${highestRole ?? "Not available"}`}>
+            <span className="kyu-admin-role-dot" aria-hidden="true" />
+            {highestRole ?? "Role unavailable"}
+          </div>
+        </div>
       </header>
 
-      <section aria-labelledby="admin-snapshot-heading" className="space-y-4">
-        <PageHeader title="Platform snapshot" description="A quick look at the current administrative configuration." className="mb-0" />
+      <section aria-labelledby="admin-snapshot-heading" className="space-y-3.5">
+        <div className="kyu-admin-section-heading" data-kyu-admin-reveal>
+          <div>
+            <p className="kyu-admin-section-kicker">AT A GLANCE</p>
+            <h2 id="admin-snapshot-heading" className="mt-1 text-base font-bold text-[var(--md-sys-color-on-surface)]">Platform snapshot</h2>
+          </div>
+          <span className="kyu-admin-section-meta">Current configuration</span>
+        </div>
+
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {summaries.map((item) => (
-            <article key={item.label} className="min-w-0 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
-              <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{item.label}</p>
-              <p className="mt-2 break-words font-display text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">{item.value}</p>
-              <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">{item.note}</p>
-              {item.positive !== undefined && (
-                <span className={`mt-3 inline-flex items-center gap-2 text-xs font-semibold ${item.positive ? "text-emerald-700 dark:text-emerald-400" : "text-[var(--md-sys-color-on-surface-variant)]"}`}>
-                  <span aria-hidden="true" className={`h-2 w-2 rounded-full ${item.positive ? "bg-emerald-500" : "bg-[var(--md-sys-color-outline)]"}`} />
-                  {item.positive ? "Active" : "Inactive"}
-                </span>
-              )}
+          {summaries.map((item, index) => (
+            <article key={item.label} className="kyu-admin-metric" data-kyu-admin-reveal style={{ "--kyu-admin-order": index }}>
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">{item.label}</p>
+                <span className="kyu-admin-metric-symbol" aria-hidden="true">{item.symbol}</span>
+              </div>
+              <p className="mt-3 break-words font-display text-2xl font-bold leading-tight tracking-tight text-[var(--md-sys-color-on-surface)]">{item.value}</p>
+              <div className="mt-2 flex min-h-5 items-center gap-2">
+                {item.status && <span className={`kyu-admin-status-dot ${item.status === "active" ? "is-active" : "is-inactive"}`} aria-hidden="true" />}
+                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{item.note}</p>
+              </div>
             </article>
           ))}
         </div>
-        {!platformSettings && <p role="status" className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Loading platform configuration…</p>}
+        {!platformSettings && (
+          <p role="status" className="flex items-center gap-2 px-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+            <span className="kyu-admin-loading-dot" aria-hidden="true" />
+            Loading platform configuration…
+          </p>
+        )}
       </section>
 
-      <section className="space-y-4">
-        <PageHeader title="Management areas" description="Open a section to manage that part of the platform." className="mb-0" />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {visibleShortcuts.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="group flex min-w-0 items-start gap-4 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 transition-colors hover:bg-[var(--md-sys-color-surface-container-low)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 sm:p-5"
-            >
-              <span aria-hidden="true" className="kyu-shape-accent h-10 w-10 shrink-0 text-sm font-bold">
-                {item.symbol}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{item.label}</span>
-                <span className="mt-1 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{item.description}</span>
-              </span>
-              <span aria-hidden="true" className="mt-0.5 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-0.5">→</span>
-            </Link>
+      <section aria-labelledby="admin-management-heading" className="space-y-5">
+        <div className="kyu-admin-section-heading" data-kyu-admin-reveal>
+          <div>
+            <p className="kyu-admin-section-kicker">WORKSPACE</p>
+            <h2 id="admin-management-heading" className="mt-1 text-base font-bold text-[var(--md-sys-color-on-surface)]">Management areas</h2>
+            <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Choose a workspace to continue managing Kyu-R.</p>
+          </div>
+          <span className="kyu-admin-tool-count">{visibleShortcuts.length} {visibleShortcuts.length === 1 ? "tool" : "tools"} available</span>
+        </div>
+
+        <div className="space-y-6">
+          {groupedShortcuts.map((group) => (
+            <section key={group.id} aria-labelledby={`admin-group-${group.id}`} className="kyu-admin-group" data-kyu-admin-reveal>
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <h3 id={`admin-group-${group.id}`} className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">{group.title}</h3>
+                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{group.description}</p>
+              </div>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                {group.items.map((item, index) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="kyu-admin-tool-card group"
+                    data-kyu-admin-reveal
+                    style={{ "--kyu-admin-order": index }}
+                  >
+                    <span aria-hidden="true" className="kyu-admin-tool-symbol">{item.symbol}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{item.label}</span>
+                      <span className="mt-1 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{item.description}</span>
+                    </span>
+                    <span aria-hidden="true" className="kyu-admin-tool-arrow">↗</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       </section>
