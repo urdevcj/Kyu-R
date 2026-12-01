@@ -110,10 +110,15 @@ export default function AdminResearchersPage() {
     setLoading(true);
     try {
       const profiles = await getResearcherProfiles();
-      setItems(profiles);
-      if (profiles.length) {
-        setEditingId(profiles[0].id);
-        setForm(fromProfile(profiles[0]));
+      const ownProfiles = Array.isArray(profiles) ? profiles : [];
+      setItems(ownProfiles);
+      if (ownProfiles.length) {
+        setEditingId(ownProfiles[0].id);
+        setForm(fromProfile(ownProfiles[0]));
+      } else {
+        setEditingId(null);
+        setForm(EMPTY);
+        setPublicationConfirmed(false);
       }
     } catch (error) {
       toast.error(error?.message || "Could not load your researcher profile.");
