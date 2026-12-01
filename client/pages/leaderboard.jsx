@@ -22,7 +22,6 @@ function PlayerIdentity({ player, size = "md" }) {
       <Avatar
         userId={player.userId}
         name={player.displayName || player.username || "Player"}
-        gravatarUrl={player.gravatarUrl}
         googlePhotoUrl={player.googlePhotoUrl}
         size={size}
       />
@@ -55,7 +54,6 @@ function PodiumCard({ player, rank }) {
       <Avatar
         userId={player.userId}
         name={player.displayName || player.username || "Player"}
-        gravatarUrl={player.gravatarUrl}
         googlePhotoUrl={player.googlePhotoUrl}
         size={isFirst ? "2xl" : "xl"}
         className="ring-4 ring-[var(--md-sys-color-surface)]"
