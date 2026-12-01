@@ -422,27 +422,38 @@ export default function QuizEditorPage() {
   const canEdit = status !== "published";
 
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 space-y-5 pb-6">
-      <div className="flex min-w-0 flex-col gap-3 border-b border-neutral-200 pb-5 dark:border-neutral-800 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <Link
-            href="/create"
-            className="mb-3 inline-flex min-h-9 items-center gap-2 rounded-lg pr-2 text-sm font-medium text-neutral-500 transition-colors hover:text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] dark:text-neutral-400 dark:hover:text-[var(--md-sys-color-primary)]"
-          >
-            <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-              <path fillRule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.56l3.22 3.22a.75.75 0 1 1-1.06 1.06l-4.5-4.5a.75.75 0 0 1 0-1.06l4.5-4.5a.75.75 0 1 1 1.06 1.06l-3.22 3.22h10.69A.75.75 0 0 1 17 10Z" clipRule="evenodd" />
-            </svg>
-            My quizzes
-          </Link>
-          <p className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-[var(--md-sys-color-primary)]">QUIZ BUILDER</p>
-          <h1 className="mt-1 break-words font-display text-2xl font-bold tracking-tight text-neutral-950 dark:text-neutral-50 sm:text-3xl">
-            {quiz?.title || (isNew ? "Create a quiz" : "Edit quiz")}
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-            Set up your quiz, organize its questions, and prepare it for learners.
-          </p>
+    <div className="mx-auto w-full max-w-[96rem] min-w-0 space-y-5 pb-8">
+      <header className="flex min-w-0 flex-col gap-3 border-b border-[var(--md-sys-color-outline-variant)] pb-5">
+        <Link
+          href="/create"
+          className="inline-flex min-h-9 w-fit items-center gap-2 rounded-lg pr-2 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+        >
+          <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
+            <path fillRule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.56l3.22 3.22a.75.75 0 1 1-1.06 1.06l-4.5-4.5a.75.75 0 0 1 0-1.06l4.5-4.5a.75.75 0 1 1 1.06 1.06l-3.22 3.22h10.69A.75.75 0 0 1 17 10Z" clipRule="evenodd" />
+          </svg>
+          My quizzes
+        </Link>
+
+        <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">
+              QUIZ BUILDER
+            </p>
+            <h1 className="mt-1 break-words text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
+              {quiz?.title || (isNew ? "Create a quiz" : "Edit quiz")}
+            </h1>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+              Build your quiz details, organize questions, and review publishing readiness.
+            </p>
+          </div>
+          {quiz?.id && (
+            <div className="flex shrink-0 items-center gap-2 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+              <span className="h-2 w-2 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
+              {questions.length} {questions.length === 1 ? "question" : "questions"}
+            </div>
+          )}
         </div>
-      </div>
+      </header>
 
       <section aria-label="Quiz editor workspace" className="min-w-0 space-y-4">
         <EditorToolbar
@@ -454,15 +465,19 @@ export default function QuizEditorPage() {
           onPublish={handlePublish}
           onUnpublish={handleUnpublish}
           disabled={publishLoading || savingMeta || savingQuestion || !quiz}
+          className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-none dark:bg-[var(--md-sys-color-surface-container-low)]"
         />
 
-        <div className="grid min-w-0 grid-cols-1 items-start gap-4 sm:gap-5 2xl:gap-6">
+        <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(17rem,22rem)_minmax(0,1fr)] 2xl:gap-5">
           <aside aria-label="Quiz setup and question navigation" className="min-w-0 space-y-4">
-            <section className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm sm:p-4 lg:p-5 dark:border-neutral-800 dark:bg-neutral-900">
+            <section className="min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 sm:p-4 lg:p-5">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-neutral-400">SETUP</p>
-                  <h2 className="mt-1 text-base font-semibold text-neutral-900 dark:text-neutral-50">Quiz details</h2>
+                  <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">SETUP</p>
+                  <h2 className="mt-1 text-base font-semibold text-[var(--md-sys-color-on-surface)]">Quiz details</h2>
+                  <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+                    Define how learners will find your quiz.
+                  </p>
                 </div>
               </div>
               <QuizMetaForm
@@ -473,14 +488,14 @@ export default function QuizEditorPage() {
                 onChange={(next) => { setMeta(next); setMetaErrors({}); setSaveState("idle"); }}
                 disabled={savingMeta || !canEdit}
               />
-              <div className="mt-5 flex justify-end border-t border-neutral-100 pt-4 dark:border-neutral-800">
+              <div className="mt-5 flex justify-end border-t border-[var(--md-sys-color-outline-variant)] pt-4">
                 <Button onClick={handleSaveMeta} loading={savingMeta} disabled={savingMeta || !canEdit}>
                   {isNew ? "Create quiz" : "Save details"}
                 </Button>
               </div>
             </section>
 
-            <section className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
+            <section className="min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 sm:p-4">
               <QuestionList
                 questions={questions}
                 activeIndex={selectedIndex}
@@ -510,13 +525,23 @@ export default function QuizEditorPage() {
             )}
           </aside>
 
-          <main aria-label="Question editing area" className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm sm:p-4 lg:p-6 dark:border-neutral-800 dark:bg-neutral-900">
+          <main
+            aria-label="Question editing area"
+            className="min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 sm:p-5 lg:p-6"
+          >
             {activeQuestion ? (
               <>
-                <div className="mb-5 flex min-w-0 flex-col gap-3 border-b border-neutral-100 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
+                <div className="mb-5 flex min-w-0 flex-col gap-3 border-b border-[var(--md-sys-color-outline-variant)] pb-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
-                    <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-neutral-400">QUESTION EDITOR</p>
-                    <h2 className="mt-1 text-lg font-semibold text-neutral-900 dark:text-neutral-50">Question {selectedIndex + 1}</h2>
+                    <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">
+                      QUESTION EDITOR
+                    </p>
+                    <h2 className="mt-1 text-lg font-semibold text-[var(--md-sys-color-on-surface)]">
+                      Question {selectedIndex + 1}
+                    </h2>
+                    <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                      Edit the prompt, answer choices, and explanation.
+                    </p>
                   </div>
                   <Button onClick={handleSaveQuestion} loading={savingQuestion} disabled={savingQuestion || !canEdit}>
                     Save question
@@ -531,15 +556,20 @@ export default function QuizEditorPage() {
                 />
               </>
             ) : (
-              <div className="flex min-h-[17.5rem] flex-col items-center justify-center gap-2 px-2 py-10 text-center sm:min-h-[26.25rem]">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]" aria-hidden="true">
+              <div className="flex min-h-[17.5rem] flex-col items-center justify-center gap-2 px-2 py-10 text-center sm:min-h-[32rem]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-6 w-6">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M8 7h8M8 12h8M8 17h5M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
                   </svg>
                 </span>
-                <h2 className="mt-2 text-base font-semibold text-neutral-900 dark:text-neutral-50">Your editing space is ready</h2>
-                <p className="max-w-sm text-sm leading-6 text-neutral-500 dark:text-neutral-400">Save your quiz details, then add or select a question to begin editing it here.</p>
-                {!quiz?.id && <p className="text-xs text-neutral-400">Create the quiz before adding questions.</p>}
+                <h2 className="mt-2 text-base font-semibold text-[var(--md-sys-color-on-surface)]">
+                  {quiz?.id ? "Choose a question to edit" : "Your editing space is ready"}
+                </h2>
+                <p className="max-w-sm text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+                  {quiz?.id
+                    ? "Select a question from the navigator or add a new one to open it here."
+                    : "Save your quiz details first. You can then add questions and edit them in this workspace."}
+                </p>
               </div>
             )}
           </main>
