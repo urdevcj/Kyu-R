@@ -18,18 +18,26 @@ import AdminLayout from "../layouts/AdminLayout";
 import PageTransition from "../components/layout/PageTransition";
 import { connectSocket, disconnectSocket } from "../services/socket.service";
 import { useRoomNavigationGuard } from "../hooks/useRoomNavigationGuard";
+import {
+  getActiveApiRequestCount,
+  subscribeToApiRequests,
+} from "../services/apiRequestTracker";
 
 const PassthroughLayout = ({ children }) => <>{children}</>;
 
 const LAYOUT_MAP = { main: MainLayout, auth: AuthLayout, game: GameLayout, admin: AdminLayout, none: PassthroughLayout };
+const PAGE_READY_QUIET_MS = 500;
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
-  const [routeLoading, setRouteLoading] = useState(false);
+  const [routeLoading, setRouteLoading] = useState(true);
+  const [routeReady, setRouteReady] = useState(false);
+  const [activeApiRequests, setActiveApiRequests] = useState(() => getActiveApiRequestCount());
   useAuth();
   useRoomNavigationGuard();
   const isAdmin = useAuthStore((state) => state.isAdmin());
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated());
+  const authInitialized = useAuthStore((state) => state.initialized);
   const settingsLoaded = useAdminStore((state) => state.settingsLoaded);
   const toasts = useUiStore((state) => state.toasts);
   const removeToast = useUiStore((state) => state.removeToast);
@@ -37,29 +45,41 @@ export default function App({ Component, pageProps }) {
   const addToast = useUiStore((state) => state.addToast);
 
   useEffect(() => {
-    const requiresFullScreenLoading = (url) => {
-      const pathname = String(url ?? "").split(/[?#]/, 1)[0].replace(/\/$/, "") || "/";
-      return (
-        /^\/profile(?:\/|$)/.test(pathname) ||
-        /^\/library\/[^/]+$/.test(pathname) ||
-        /^\/room\/[^/]+\/(?:lobby|game|results)$/.test(pathname)
-      );
-    };
+    const syncActiveRequests = () => setActiveApiRequests(getActiveApiRequestCount());
+    const unsubscribe = subscribeToApiRequests(syncActiveRequests);
+    syncActiveRequests();
+    return unsubscribe;
+  }, []);
 
-    const handleStart = (url) => {
-      setRouteLoading(requiresFullScreenLoading(url));
+  useEffect(() => {
+    const handleStart = () => {
+      setRouteLoading(true);
+      setRouteReady(false);
     };
-    const handleDone = () => setRouteLoading(false);
+    const handleDone = () => setRouteReady(true);
 
     router.events.on("routeChangeStart", handleStart);
     router.events.on("routeChangeComplete", handleDone);
     router.events.on("routeChangeError", handleDone);
+
+    if (router.isReady) setRouteReady(true);
+
     return () => {
       router.events.off("routeChangeStart", handleStart);
       router.events.off("routeChangeComplete", handleDone);
       router.events.off("routeChangeError", handleDone);
     };
   }, [router]);
+
+  useEffect(() => {
+    if (!routeLoading || !routeReady || !authInitialized || activeApiRequests > 0) return undefined;
+
+    const timeout = window.setTimeout(() => {
+      if (getActiveApiRequestCount() === 0) setRouteLoading(false);
+    }, PAGE_READY_QUIET_MS);
+
+    return () => window.clearTimeout(timeout);
+  }, [routeLoading, routeReady, authInitialized, activeApiRequests]);
 
   useEffect(() => {
     const handleAccountTermination = (event) => {
@@ -89,20 +109,18 @@ export default function App({ Component, pageProps }) {
   const layoutKey = Component.layout ?? "main";
   const Layout = LAYOUT_MAP[layoutKey] ?? LAYOUT_MAP.main;
 
-  if (routeLoading) {
-    return <GlobalLoadingOverlay message="Loading page…" />;
-  }
-
-  return <InteractionProvider>
-    <>
-    <Layout>
-      <PageTransition layout={layoutKey} routeKey={router.asPath}>
-        <Component {...pageProps} />
-      </PageTransition>
-    </Layout>
-    <ToastContainer toasts={toasts} onDismiss={removeToast} />
-    <ConfirmModal />
-    <GlobalLoadingOverlay />
-    </>
-  </InteractionProvider>;
+  return (
+    <InteractionProvider>
+      <>
+        <Layout>
+          <PageTransition layout={layoutKey} routeKey={router.asPath}>
+            <Component {...pageProps} />
+          </PageTransition>
+        </Layout>
+        <ToastContainer toasts={toasts} onDismiss={removeToast} />
+        <ConfirmModal />
+        <GlobalLoadingOverlay message={routeLoading ? "Loading page…" : undefined} />
+      </>
+    </InteractionProvider>
+  );
 }
