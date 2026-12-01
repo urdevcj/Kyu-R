@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { cn } from "@/utils/cn";
 import { formatCount, formatRelativeTime } from "@/utils/formatters";
 import EmptyState from "@/components/ui/EmptyState";
@@ -76,7 +76,6 @@ function SessionRecord({ session, index }) {
 
 export default function ResearcherDashboard({ data, loading = false, error = false, className }) {
   const rootRef = useRef(null);
-  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -96,12 +95,6 @@ export default function ResearcherDashboard({ data, loading = false, error = fal
     }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
     elements.forEach((element) => observer.observe(element));
     return () => observer.disconnect();
-  }, [data, loading, refreshKey]);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root || loading || !data) return;
-    setRefreshKey((key) => key + 1);
   }, [data, loading]);
 
   const subjects = useMemo(() => [...(data?.subjectBreakdown ?? [])].sort((a, b) => number(b.participants) - number(a.participants)), [data]);
