@@ -2189,3 +2189,51 @@
 :root[data-reduced-motion="true"] .kyu-info-motion-content .kyu-info-reveal-pending,
 :root[data-reduced-motion="true"] .kyu-info-motion-content .kyu-info-revealed { opacity: 1; transform: none; animation: none !important; will-change: auto; }
 :root[data-reduced-motion="true"] .kyu-info-motion-content * { transition-duration: .01ms !important; }
+
+
+/* Privacy Policy: one-time viewport reveals and focused section navigation. */
+.kyu-privacy-motion [data-kyu-privacy-reveal].kyu-privacy-reveal-pending {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(.998);
+  will-change: opacity, transform;
+}
+.kyu-privacy-motion [data-kyu-privacy-reveal].kyu-privacy-revealed {
+  animation: kyu-privacy-viewport-in 440ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.kyu-privacy-motion [data-kyu-privacy-reveal].kyu-privacy-revealed:nth-child(2) { animation-delay: 45ms; }
+.kyu-privacy-motion [data-kyu-privacy-reveal].kyu-privacy-revealed:nth-child(3) { animation-delay: 90ms; }
+.kyu-privacy-motion [data-kyu-privacy-reveal].kyu-privacy-revealed:nth-child(4) { animation-delay: 135ms; }
+.kyu-privacy-motion [data-kyu-privacy-reveal].kyu-privacy-revealed:nth-child(5) { animation-delay: 180ms; }
+.kyu-privacy-motion aside nav a {
+  -webkit-tap-highlight-color: transparent;
+  transition: color 190ms ease, background-color 190ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1);
+}
+.kyu-privacy-motion aside nav a:active { transform: scale(.985); }
+.kyu-privacy-motion aside nav a:focus-visible { outline-offset: 3px; }
+.kyu-privacy-motion [data-kyu-privacy-reveal] {
+  scroll-margin-top: 6rem;
+}
+@keyframes kyu-privacy-viewport-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.998); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-privacy-motion [data-kyu-privacy-reveal].kyu-privacy-reveal-pending,
+  .kyu-privacy-motion [data-kyu-privacy-reveal].kyu-privacy-revealed {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+    will-change: auto;
+  }
+  .kyu-privacy-motion aside nav a { transition-duration: .01ms !important; }
+  .kyu-privacy-motion aside nav a:active { transform: none; }
+}
+:root[data-reduced-motion="true"] .kyu-privacy-motion [data-kyu-privacy-reveal].kyu-privacy-reveal-pending,
+:root[data-reduced-motion="true"] .kyu-privacy-motion [data-kyu-privacy-reveal].kyu-privacy-revealed {
+  opacity: 1;
+  transform: none;
+  animation: none !important;
+  will-change: auto;
+}
+:root[data-reduced-motion="true"] .kyu-privacy-motion aside nav a { transition-duration: .01ms !important; }
+:root[data-reduced-motion="true"] .kyu-privacy-motion aside nav a:active { transform: none; }
