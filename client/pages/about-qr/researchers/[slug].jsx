@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
 import Link from "next/link";
@@ -47,7 +47,25 @@ export default function ResearcherProfilePage() {
     return () => { active = false; };
   }, [router.isReady, slug]);
 
-  if (loading) return <main className="min-h-screen w-full bg-[var(--md-sys-color-surface)] px-4 py-8 text-sm text-[var(--md-sys-color-on-surface-variant)] sm:px-6 lg:px-8"><div className="mx-auto w-full max-w-4xl">Loading researcher profile…</div></main>;
+
+  useEffect(() => {
+    const container = profileContentRef.current;
+    if (!researcher || !container) return;
+    const targets = Array.from(container.querySelectorAll(":scope > header, :scope > p, :scope > section"));
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+    if (reduceMotion || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.remove("kyu-info-reveal-pending");
+        entry.target.classList.add("kyu-info-revealed");
+        observer.unobserve(entry.target);
+      });
+    }, { root: null, rootMargin: "0px 0px -7% 0px", threshold: 0.08 });
+    targets.forEach((target) => { target.classList.add("kyu-info-reveal-pending"); observer.observe(target); });
+    return () => observer.disconnect();
+  }, [researcher]);
+\n  if (loading) return <main className="min-h-screen w-full bg-[var(--md-sys-color-surface)] px-4 py-8 text-sm text-[var(--md-sys-color-on-surface-variant)] sm:px-6 lg:px-8"><div className="mx-auto w-full max-w-4xl">Loading researcher profile…</div></main>;
   if (!researcher || notFound) return <main className="min-h-screen w-full bg-[var(--md-sys-color-surface)] px-4 py-8 sm:px-6 lg:px-8"><div className="mx-auto w-full max-w-4xl"><Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-10 items-center text-sm font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Back to researchers</Link><h1 className="mt-6 text-xl font-semibold">Researcher profile not found</h1><p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">This profile may be unpublished or no longer available.</p></div></main>;
 
   const researcherName = researcher.fullName || researcher.account?.displayName || researcher.account?.username || "Kyu-R Researcher";
