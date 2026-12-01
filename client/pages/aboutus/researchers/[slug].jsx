@@ -64,7 +64,7 @@ export default function ResearcherProfilePage() {
   return (
     <>
       <Head>
-        <title>{researcherName} | Researchers | Kyu-R</title>
+        <title>{researcherName} | Researchers</title>
         <meta name="description" content={researcher.summary} />
       </Head>
 
