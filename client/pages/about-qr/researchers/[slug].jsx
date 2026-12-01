@@ -31,7 +31,7 @@ function ExternalLink({ href, children }) {
 
 export default function ResearcherProfilePage() {
   const router = useRouter();
-  const { slug } = router.query;
+  const { slug } = router.query;\n  const profileContentRef = useRef(null);
   const [researcher, setResearcher] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
