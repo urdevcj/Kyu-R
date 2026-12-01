@@ -1,6 +1,6 @@
 import supabase from '../config/supabase.js';
 
-const PROFILE_FIELDS = 'id, user_id, slug, role, summary, academic_strand, full_name, full_name_public, fields, contributions, biography, interests, expertise, methodology, projects, publications, education, affiliations, awards, links, custom_sections, featured, sort_order, published, created_at, updated_at';
+const PROFILE_FIELDS = 'id, user_id, slug, role, summary, academic_strand, full_name, fields, contributions, biography, interests, expertise, methodology, projects, publications, education, affiliations, awards, links, custom_sections, featured, sort_order, published, created_at, updated_at';
 const PUBLIC_FIELDS = PROFILE_FIELDS;
 
 export async function listProfiles({ publishedOnly = false } = {}) {
