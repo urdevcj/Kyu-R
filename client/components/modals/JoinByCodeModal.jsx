@@ -104,7 +104,7 @@ export default function JoinByCodeModal() {
               error
                 ? "border-error focus:border-error focus:ring-2 focus:ring-error/20"
                 : isReady
-                ? "border-fuchsia-400 bg-gradient-to-r from-pink-50/50 via-fuchsia-50/40 to-violet-50/50 focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/20 dark:from-pink-950/10 dark:via-fuchsia-950/10 dark:to-violet-950/10"
+                ? "border-[var(--md-sys-color-primary)] bg-[color-mix(in_srgb,var(--md-sys-color-primary-container)_24%,var(--md-sys-color-surface))] focus:border-[var(--md-sys-color-primary)] focus:ring-2 focus:ring-[var(--md-sys-color-primary)]/20"
                 : "border-neutral-200 focus:border-brand focus:ring-2 focus:ring-brand/20 dark:border-neutral-700"
             )}
           />
