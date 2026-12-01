@@ -15,7 +15,6 @@ export default function PlayerResultRow({
   const {
     displayName,
     avatarUrl,
-    gravatarUrl,
     googlePhotoUrl,
     score,
     correctCount,
@@ -54,7 +53,6 @@ export default function PlayerResultRow({
         {/* Avatar */}
         <Avatar
           src={avatarUrl}
-          gravatarUrl={gravatarUrl}
           googlePhotoUrl={googlePhotoUrl}
           name={displayName ?? "Unknown"}
           size="sm"
