@@ -1162,7 +1162,8 @@ function PrivacyPolicyContent() {
     if ("IntersectionObserver" in window && sectionTargets.length) {
       activeObserver = new IntersectionObserver((entries) => {
         const visible = entries.filter((entry) => entry.isIntersecting).sort((x, y) => y.intersectionRatio - x.intersectionRatio);
-        if (visible[0]?.target.id) setActiveSection(visible[0].target.id);
+        const currentId = visible[0]?.target.id || visible[0]?.target.getAttribute("aria-labelledby");
+        if (currentId) setActiveSection(currentId);
       }, { root: null, rootMargin: "-12% 0px -68% 0px", threshold: [0, 0.1, 0.25, 0.5] });
       sectionTargets.forEach((target) => activeObserver.observe(target));
     }
