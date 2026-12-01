@@ -91,9 +91,9 @@ export default function AccountSettingsForm({ user = {}, className }) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className={cn("flex flex-col gap-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6", className)}
+      className={cn("kyu-settings-account flex flex-col gap-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6", className)}
     >
-      <div className="flex flex-col gap-1">
+      <div className="kyu-settings-account-heading flex flex-col gap-1">
         <h2 className="text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
           Profile settings
         </h2>
@@ -103,11 +103,11 @@ export default function AccountSettingsForm({ user = {}, className }) {
       </div>
 
       {formError && (
-        <ErrorMessage variant="banner" message={formError} />
+        <div className="kyu-settings-form-error"><ErrorMessage variant="banner" message={formError} /></div>
       )}
 
       {/* Avatar preview — display only, upload not yet implemented */}
-      <div className="flex items-center gap-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-3">
+      <div className="kyu-settings-avatar flex items-center gap-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-3">
         <Avatar
           src={savedUser.avatarUrl}
           name={fields.displayName || savedUser.displayName || "?"}
@@ -126,7 +126,7 @@ export default function AccountSettingsForm({ user = {}, className }) {
 
       <Divider decorative />
 
-      <div className="flex flex-col gap-4">
+      <div className="kyu-settings-fields flex flex-col gap-4">
         <Input
           id="settings-displayName"
           label="Display name"
@@ -170,7 +170,7 @@ export default function AccountSettingsForm({ user = {}, className }) {
         />
       </div>
 
-      <div className="flex items-center justify-end gap-3">
+      <div className="kyu-settings-actions flex items-center justify-end gap-3">
         {isDirty && (
           <Button
             type="button"
