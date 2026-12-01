@@ -551,7 +551,7 @@ export default function AnnouncementsPage() {
     <div
       ref={isDiscussionPage ? discussionScrollRef : null}
       onScroll={isDiscussionPage ? (event) => setShowDiscussionScrollTop(event.currentTarget.scrollTop > 360) : undefined}
-      className={isDiscussionPage ? "block h-[100dvh] w-full overflow-y-auto overscroll-y-contain px-2 py-2 sm:px-3" : "mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8"}
+      className={isDiscussionPage ? "kyu-discussion-scroll block h-[100dvh] w-full overflow-y-auto overscroll-y-contain px-1 py-1 sm:px-2" : "mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8"}
     >
       {!isDiscussionPage && !hasAnnouncementDeepLink && <PageHeader
         title="Announcements"
@@ -710,7 +710,7 @@ export default function AnnouncementsPage() {
         <div
           onClick={(event) => { if (!isDiscussionPage && event.target === event.currentTarget) closeDiscussion(); }}
           data-state={discussionClosing ? "closing" : "opening"}
-          className={isDiscussionPage ? "kyu-discussion-page flex min-h-[calc(100dvh-1rem)] w-full flex-col bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]" : "kyu-modal-overlay kyu-announcement-overlay fixed inset-0 z-[49] flex items-end justify-center bg-[var(--md-sys-color-scrim)]/40 sm:items-center sm:p-6"}
+          className={isDiscussionPage ? "kyu-discussion-page flex min-h-[calc(100dvh-0.5rem)] w-full flex-col bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]" : "kyu-modal-overlay kyu-announcement-overlay fixed inset-0 z-[49] flex items-end justify-center bg-[var(--md-sys-color-scrim)]/40 sm:items-center sm:p-6"}
         >
           <section
             ref={dialogRef}
@@ -720,7 +720,7 @@ export default function AnnouncementsPage() {
             data-state={isDiscussionPage ? undefined : discussionClosing ? "closing" : "opening"}
             className={isDiscussionPage ? "kyu-discussion-panel relative flex w-full flex-col" : "kyu-modal-panel kyu-announcement-panel relative flex h-[min(92dvh,56rem)] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)] sm:h-[min(88dvh,56rem)] sm:rounded-[var(--md-sys-shape-corner-extra-large)]"}
           >
-            <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-4 sm:px-6 lg:px-8">
+            <header className="kyu-discussion-header flex shrink-0 items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-3 py-3 sm:px-4">
               <div className="min-w-0">
                 <h2 id="announcement-comments-title" className="text-lg font-bold tracking-tight">Discussion</h2>
                 <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{Number(activeAnnouncement.commentCount ?? 0).toLocaleString()} comments</p>
@@ -728,7 +728,7 @@ export default function AnnouncementsPage() {
               {isDiscussionPage ? <button type="button" onClick={returnFromDiscussion} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><BackIcon /> Back to announcements</button> : <button data-dialog-close type="button" onClick={() => { closeDiscussion(); setReportTarget(null); }} aria-label="Close comments" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><CloseIcon /></button>}
             </header>
 
-            <div className="kyu-discussion-post-summary border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-4 sm:px-5">
+            <div className="kyu-discussion-post-summary kyu-discussion-context border-b border-[var(--md-sys-color-outline-variant)] px-3 py-4 sm:px-4 sm:py-5">
               <div className="flex items-center gap-2.5">
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><AnnouncementIcon /></div>
                 <div className="min-w-0 flex-1">
@@ -746,7 +746,7 @@ export default function AnnouncementsPage() {
               </div>
             </div>
 
-            <div className={isDiscussionPage ? "kyu-discussion-body px-3 py-4 sm:px-5 sm:py-5" : "kyu-discussion-body kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}>
+            <div className={isDiscussionPage ? "kyu-discussion-body px-3 py-4 sm:px-4 sm:py-5" : "kyu-discussion-body kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}>
               {activeAnnouncement.commentsDisabled ? (
                 <div className="flex items-start gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3">
                   <CommentIcon />
@@ -766,7 +766,7 @@ export default function AnnouncementsPage() {
               </form>
               )}
 
-              <div className="kyu-comment-list mt-2 space-y-4">
+              <div className="kyu-comment-list mt-2 space-y-0">
                 {commentLoading[activeAnnouncement.id] && activeComments.length === 0 ? (
                   <div className="space-y-3 py-2"><div className="h-16 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container)]" /><div className="h-16 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container)]" /></div>
                 ) : activeComments.filter((comment) => !comment.parentCommentId).length === 0 ? (
@@ -793,10 +793,10 @@ export default function AnnouncementsPage() {
                       const isNestedReplyOpen = Boolean(replyOpen[reply.id]);
 
                       return (
-                        <div id={`announcement-comment-${reply.id}`} key={reply.id} style={{ animationDelay: `${Math.min(replyIndex, 7) * 34}ms` }} className={`kyu-comment-item-enter flex min-w-0 items-start gap-2.5 rounded-2xl transition-[background-color,box-shadow] duration-300 ${highlightedCommentId === reply.id ? "bg-[var(--md-sys-color-primary-container)]/45 ring-2 ring-[var(--md-sys-color-primary)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]" : ""}`}>
+                        <div id={`announcement-comment-${reply.id}`} key={reply.id} style={{ animationDelay: `${Math.min(replyIndex, 7) * 34}ms` }} className={`kyu-comment-item-enter kyu-discussion-reply flex min-w-0 items-start gap-2.5 transition-[background-color,box-shadow] duration-300 ${highlightedCommentId === reply.id ? "bg-[var(--md-sys-color-primary-container)]/45 ring-2 ring-[var(--md-sys-color-primary)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]" : ""}`}>
                           {!reply.isDeleted && <Avatar name={replyAuthor} userId={reply.userId} googlePhotoUrl={reply.author?.googlePhotoUrl} size="xs" className="mt-1" />}
                           <div className="min-w-0 flex-1">
-                            <div className={`rounded-[1.1rem] rounded-tl-md px-3 py-2.5 ${reply.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container)]'}`}>
+                            <div className={`kyu-discussion-message rounded-[1.1rem] rounded-tl-md px-3 py-2.5 ${reply.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container)]'}`}>
                               {reply.isDeleted ? (
                                 <p className="text-sm italic text-[var(--md-sys-color-on-surface-variant)]">This comment was deleted</p>
                               ) : (
@@ -848,10 +848,10 @@ export default function AnnouncementsPage() {
                   };
                   const threadReplies = renderReplies(comment.id);
                   return (
-                    <article id={`announcement-comment-${comment.id}`} key={comment.id} style={{ animationDelay: `${Math.min(commentIndex, 7) * 42}ms` }} className={`kyu-comment-item-enter flex items-start gap-2.5 rounded-2xl transition-[background-color,box-shadow] duration-300 ${highlightedCommentId === comment.id ? "bg-[var(--md-sys-color-primary-container)]/45 ring-2 ring-[var(--md-sys-color-primary)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]" : ""}`}>
+                    <article id={`announcement-comment-${comment.id}`} key={comment.id} style={{ animationDelay: `${Math.min(commentIndex, 7) * 42}ms` }} className={`kyu-comment-item-enter kyu-discussion-comment flex items-start gap-2.5 transition-[background-color,box-shadow] duration-300 ${highlightedCommentId === comment.id ? "bg-[var(--md-sys-color-primary-container)]/45 ring-2 ring-[var(--md-sys-color-primary)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]" : ""}`}>
                       {!comment.isDeleted && <Avatar name={author} userId={comment.userId} googlePhotoUrl={comment.author?.googlePhotoUrl} size="sm" className="mt-1" />}
                       <div className="min-w-0 flex-1">
-                        <div className={`rounded-[1.15rem] rounded-tl-md px-3.5 py-3 ${comment.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container-high)]'}`}>
+                        <div className={`kyu-discussion-message rounded-[1.15rem] rounded-tl-md px-3.5 py-3 ${comment.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container-high)]'}`}>
                           {comment.isDeleted ? (
                             <p className="text-sm italic text-[var(--md-sys-color-on-surface-variant)]">This comment was deleted</p>
                           ) : (
@@ -891,7 +891,7 @@ export default function AnnouncementsPage() {
                         )}
 
                         {threadReplies.length > 0 && (
-                          <div className="mt-3 ml-3 min-w-0 space-y-3 border-l-2 border-[var(--md-sys-color-outline-variant)] pl-3 sm:ml-4 sm:pl-4">
+                          <div className="kyu-discussion-thread mt-3 ml-3 min-w-0 space-y-0 border-l-2 border-[var(--md-sys-color-outline-variant)] pl-3 sm:ml-4 sm:pl-4">
                             {threadReplies}
                           </div>
                         )}
