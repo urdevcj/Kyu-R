@@ -1861,11 +1861,11 @@
   --kyu-sidebar-backdrop-opacity: 0;
   --kyu-content-shift: 0px;
   --kyu-content-radius: 0px;
-  touch-action: pan-y;
   overscroll-behavior-x: contain;
   overflow-x: clip;
 }
 .kyu-sidebar {
+  touch-action: pan-y;
   top: calc(env(safe-area-inset-top) + 8px);
   bottom: calc(env(safe-area-inset-bottom) + 8px);
   left: 8px;
@@ -1921,4 +1921,18 @@
 :root[data-reduced-motion="true"] .kyu-sidebar-backdrop,
 :root[data-reduced-motion="true"] .kyu-app-content {
   transition-duration: .01ms !important;
+}
+
+.kyu-sidebar-edge-zone {
+  position: fixed;
+  z-index: var(--z-overlay);
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 24px;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 48rem) {
+  .kyu-sidebar-edge-zone { display: none; }
 }
