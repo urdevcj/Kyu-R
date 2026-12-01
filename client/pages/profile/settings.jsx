@@ -4,7 +4,6 @@ import PageHeader from "../../components/layout/PageHeader";
 import AccountSettingsForm from "../../components/profile/AccountSettingsForm";
 import AppearanceSettings from "../../components/profile/AppearanceSettings";
 import PrivacySettings from "../../components/profile/PrivacySettings";
-import Spinner from "../../components/ui/Spinner";
 import Button from "../../components/ui/Button";
 import { useProfile } from "../../hooks/useProfile";
 import Link from "next/link";
@@ -13,6 +12,59 @@ import { logout } from "../../services/auth.service";
 import { ROUTES } from "../../utils/constants";
 
 const MIN_LOGOUT_LOADING_MS = 1900;
+
+
+function AccountSettingsSkeleton() {
+  return (
+    <section aria-label="Loading profile settings" aria-busy="true" className="flex flex-col gap-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6">
+      <span className="sr-only">Loading account settings</span>
+      <div className="space-y-2">
+        <div className="kyu-profile-skeleton h-6 w-40 rounded-md" />
+        <div className="kyu-profile-skeleton h-3.5 w-64 max-w-full rounded-full" />
+      </div>
+      <div className="flex items-center gap-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3">
+        <div className="kyu-profile-skeleton h-14 w-14 rounded-full" />
+        <div className="space-y-2">
+          <div className="kyu-profile-skeleton h-3.5 w-28 rounded-full" />
+          <div className="kyu-profile-skeleton h-3 w-40 max-w-full rounded-full" />
+        </div>
+      </div>
+      <div className="space-y-4">
+        {[0, 1, 2].map((item) => (
+          <div key={item} className="space-y-2">
+            <div className="kyu-profile-skeleton h-3.5 w-24 rounded-full" />
+            <div className="kyu-profile-skeleton h-12 w-full rounded-xl" />
+          </div>
+        ))}
+      </div>
+      <div className="flex justify-end">
+        <div className="kyu-profile-skeleton h-9 w-28 rounded-full" />
+      </div>
+    </section>
+  );
+}
+
+function PrivacySettingsSkeleton() {
+  return (
+    <section aria-label="Loading privacy settings" aria-busy="true" className="overflow-hidden rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5">
+      <span className="sr-only">Loading privacy settings</span>
+      <div className="flex items-center gap-3">
+        <div className="kyu-profile-skeleton h-10 w-10 rounded-full" />
+        <div className="flex-1 space-y-2">
+          <div className="kyu-profile-skeleton h-4 w-20 rounded-full" />
+          <div className="kyu-profile-skeleton h-3.5 w-56 max-w-full rounded-full" />
+        </div>
+      </div>
+      <div className="mt-5 space-y-3">
+        <div className="kyu-profile-skeleton h-3.5 w-32 rounded-full" />
+        <div className="grid grid-cols-2 gap-2">
+          <div className="kyu-profile-skeleton h-20 rounded-xl" />
+          <div className="kyu-profile-skeleton h-20 rounded-xl" />
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -23,9 +75,10 @@ export default function SettingsPage() {
   const clearGlobalLoading = useUiStore((state) => state.clearGlobalLoading);
   const toast = useUiStore((state) => state.toast);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [profileRequestSettled, setProfileRequestSettled] = useState(false);
 
   useEffect(() => {
-    fetchProfile();
+    fetchProfile().finally(() => setProfileRequestSettled(true));
   }, [fetchProfile]);
 
   async function handleLogout() {
@@ -51,16 +104,20 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6 pb-8">
       <PageHeader title="Account Settings" description="Update your display name and preferences." />
-      {loading && !profile ? (
-        <div className="flex justify-center py-12"><Spinner size="md" color="neutral" label="Loading account settings..." /></div>
-      ) : profile ? (
+      {profile ? (
         <AccountSettingsForm user={profile} />
+      ) : !profileRequestSettled || loading ? (
+        <AccountSettingsSkeleton />
       ) : (
-        <p className="text-sm text-neutral-500">Your account profile could not be loaded. Refresh the page and try again.</p>
+        <p role="alert" className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4 text-sm text-[var(--md-sys-color-on-surface-variant)]">Your account profile could not be loaded. Refresh the page and try again.</p>
       )}
 
       <AppearanceSettings />
-      {profile && <PrivacySettings profileVisibility={profile.profileVisibility} />}
+      {profile ? (
+        <PrivacySettings profileVisibility={profile.profileVisibility} />
+      ) : !profileRequestSettled || loading ? (
+        <PrivacySettingsSkeleton />
+      ) : null}
 
       {isAdmin?.() && (
         <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-sm xl:hidden">
