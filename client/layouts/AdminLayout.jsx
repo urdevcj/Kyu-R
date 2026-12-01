@@ -6,6 +6,7 @@ import { useAuthStore } from "../store";
 import { ROUTES } from "../utils/constants";
 import { canAccessAdminRoute } from "../utils/adminAccess";
 import Avatar from "../components/ui/Avatar";
+import SmartBackButton from "../components/layout/SmartBackButton";
 
 const ADMIN_CONTEXT = [
   [ROUTES.ADMIN, "Overview", "Your platform at a glance"],
@@ -80,6 +81,8 @@ export default function AdminLayout({ children }) {
           </Link>
 
           <span aria-hidden="true" className="hidden h-8 w-px bg-[var(--md-sys-color-outline-variant)] sm:block" />
+
+          <SmartBackButton />
 
           <div key={router.pathname} className="min-w-0 flex-1 self-center text-left md:flex-none md:flex-1">
             <h1 className="truncate text-base font-semibold leading-tight tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl lg:text-3xl">{context[1]}</h1>
