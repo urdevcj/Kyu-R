@@ -145,7 +145,7 @@ export default function SettingsPage() {
 
       <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
         <Link
-          href="/aboutus"
+          href={ROUTES.ABOUT_US}
           className="group flex min-h-16 items-center gap-3 p-4 transition-colors hover:bg-[var(--md-sys-color-surface-container)] sm:p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--md-sys-color-primary)]"
         >
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
