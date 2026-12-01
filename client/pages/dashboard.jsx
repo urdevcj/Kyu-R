@@ -9,42 +9,41 @@ import { ROUTES } from "../utils/constants";
 
 function Icon({ children, className = "h-5 w-5" }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
       {children}
     </svg>
   );
 }
 
-function QuickAction({ href, title, description, icon }) {
-  return (
-    <Link
-      href={href}
-      className="group grid h-full min-h-28 min-w-0 grid-cols-[2.75rem_minmax(0,1fr)_1rem] items-center gap-3 rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 transition-[background-color,border-color,transform,box-shadow] duration-[var(--md-sys-motion-duration-short4)] hover:-translate-y-0.5 hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container)] hover:shadow-[var(--md-sys-elevation-level1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:gap-4 sm:p-5"
-    >
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
-        {icon}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block break-words text-sm font-semibold leading-5 text-[var(--md-sys-color-on-surface)]">{title}</span>
-        <span className="mt-1 block line-clamp-2 text-xs leading-[1.35rem] text-[var(--md-sys-color-on-surface-variant)] sm:text-sm">{description}</span>
-      </span>
-      <Icon className="h-4 w-4 self-center text-[var(--md-sys-color-on-surface-variant)] transition-[transform,color] duration-[var(--md-sys-motion-duration-short4)] group-hover:translate-x-0.5 group-hover:text-[var(--md-sys-color-primary)]">
-        <path d="M5 12h14m-6-6 6 6-6 6" />
-      </Icon>
-    </Link>
-  );
-}
-
-function SectionHeading({ eyebrow, title, description, action }) {
+function SectionHeading({ title, description, action }) {
   return (
     <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow && <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">{eyebrow}</p>}
-        <h2 className="md3-headline-small text-[var(--md-sys-color-on-surface)]">{title}</h2>
+        <h2 className="text-lg font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl">{title}</h2>
         {description && <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">{description}</p>}
       </div>
       {action}
     </div>
+  );
+}
+
+function Shortcut({ href, title, description, icon }) {
+  return (
+    <Link
+      href={href}
+      className="group flex min-h-[5.5rem] min-w-0 items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3.5 transition-[background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] sm:p-4"
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{title}</span>
+        <span className="mt-0.5 block text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">{description}</span>
+      </span>
+      <Icon className="h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--md-sys-color-primary)]">
+        <path d="M5 12h14m-6-6 6 6-6 6" />
+      </Icon>
+    </Link>
   );
 }
 
@@ -64,65 +63,25 @@ export default function DashboardPage() {
   }, []);
 
   return (
-    <div className="mx-auto w-full max-w-[96rem] space-y-8 pb-6 sm:space-y-10">
-      <section aria-labelledby="dashboard-hero-title" className="relative isolate overflow-clip rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)]">
-        <div className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full bg-[var(--md-sys-color-primary)]/[0.09] blur-3xl sm:-right-8 sm:h-96 sm:w-96" />
-        <div className="pointer-events-none absolute bottom-[-7rem] right-[22%] -z-10 h-56 w-56 rounded-full bg-[var(--md-sys-color-tertiary)]/[0.08] blur-3xl" />
-        <div className="grid min-w-0 grid-cols-1 items-center gap-6 px-5 py-6 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10 lg:px-12 lg:py-9">
-          <div className="min-w-0 max-w-3xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]/80 px-3 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-              <span className="h-2 w-2 rounded-full bg-[var(--md-sys-color-primary)]" />
-              Your learning space
-            </div>
-            <p className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">
-              Welcome back,{" "}
-              {displayNameLoading ? (
-                <span
-                  aria-label="Loading display name"
-                  aria-busy="true"
-                  className="kyu-profile-skeleton inline-block h-[0.9em] w-28 translate-y-[0.08em] rounded-md align-baseline"
-                />
-              ) : (
-                displayName
-              )}
-              !
-            </p>
-            <h1 id="dashboard-hero-title" className="mt-2 max-w-3xl break-words font-display text-3xl font-semibold leading-[1.12] tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-4xl sm:leading-[1.1] lg:text-[clamp(2.75rem,4vw,3.75rem)] lg:leading-[1.1]">
-              Make today a little more{" "}
-              <span className="kyu-hero-word-rotator text-[var(--md-sys-color-primary)]">
-                <span className="sr-only">meaningful.</span>
-                {["meaningful", "creative", "curious", "confident", "inspiring"].map((word, index) => (
-                  <span key={word} style={{ "--kyu-word-index": index }} aria-hidden="true">{word}.</span>
-                ))}
-              </span>
-            </h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base sm:leading-7">
-              Learn something new, challenge your knowledge, or bring people together for a game.
-            </p>
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <button
-                type="button"
-                onClick={() => openModal("quickJoin")}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-6 py-3 text-sm font-semibold text-[var(--md-sys-color-on-primary)] shadow-[var(--md-sys-elevation-level1)] transition-[box-shadow,background-color] hover:bg-[var(--md-sys-color-primary)]/90 hover:shadow-[var(--md-sys-elevation-level2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
-              >
-                <Icon><path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none" /></Icon>
-                Join a game
-              </button>
-              <Link
-                href={ROUTES.ROOM_CREATE}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)]/70 px-6 py-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container-high)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
-              >
-                <Icon><path d="M12 5v14M5 12h14" /></Icon>
-                Host a game
-              </Link>
-            </div>
-          </div>
-
+    <div className="mx-auto w-full max-w-[96rem] space-y-8 pb-6 sm:space-y-9">
+      <section aria-labelledby="dashboard-welcome-title" className="flex flex-col gap-2 border-b border-[var(--md-sys-color-outline-variant)] pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Your workspace</p>
+          <h2 id="dashboard-welcome-title" className="break-words text-2xl font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
+            {displayNameLoading ? (
+              <span aria-label="Loading display name" aria-busy="true" className="kyu-profile-skeleton inline-block h-[1em] w-36 translate-y-[0.08em] rounded-md align-baseline" />
+            ) : (
+              <>Welcome back, {displayName}.</>
+            )}
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+            Jump into a game, create something to share, or explore quizzes to keep learning.
+          </p>
         </div>
       </section>
 
       {checked && !allowed && (
-        <div role="status" className="flex items-start gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-tertiary-container)] px-4 py-4 sm:px-5">
+        <div role="status" className="flex items-start gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-tertiary-container)] px-4 py-4 sm:px-5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-on-tertiary-container)]/10 text-[var(--md-sys-color-on-tertiary-container)]">
             <Icon><path d="M12 9v4m0 3h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></Icon>
           </span>
@@ -133,40 +92,85 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <section aria-labelledby="dashboard-actions-heading">
+      <section aria-labelledby="dashboard-play-heading">
+        <div className="mb-4 flex flex-col gap-1">
+          <h2 id="dashboard-play-heading" className="text-lg font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl">Play together</h2>
+          <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Join an existing room or set one up for your group.</p>
+        </div>
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <article className="flex min-w-0 flex-col justify-between gap-5 rounded-2xl border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] p-5 sm:flex-row sm:items-center sm:p-6">
+            <div className="flex min-w-0 items-start gap-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]">
+                <Icon className="h-6 w-6"><path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none" /></Icon>
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-base font-semibold text-[var(--md-sys-color-on-primary-container)]">Join a game</h3>
+                <p className="mt-1 max-w-sm text-sm leading-relaxed text-[var(--md-sys-color-on-primary-container)]/80">Enter a room code or browse public rooms that are ready to play.</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => openModal("quickJoin")}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] shadow-sm transition-[transform,box-shadow,background-color] duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-primary-container)]"
+            >
+              Join a room
+              <Icon className="h-4 w-4"><path d="M5 12h14m-6-6 6 6-6 6" /></Icon>
+            </button>
+          </article>
+
+          <article className="flex min-w-0 flex-col justify-between gap-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:flex-row sm:items-center sm:p-6">
+            <div className="flex min-w-0 items-start gap-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
+                <Icon className="h-6 w-6"><path d="M12 5v14M5 12h14" /></Icon>
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">Host a game</h3>
+                <p className="mt-1 max-w-sm text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">Choose a quiz and create a room for friends or classmates.</p>
+              </div>
+            </div>
+            <Link
+              href={ROUTES.ROOM_CREATE}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container-high)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface-container-low)]"
+            >
+              Create a room
+              <Icon className="h-4 w-4"><path d="M5 12h14m-6-6 6 6-6 6" /></Icon>
+            </Link>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="dashboard-shortcuts-heading">
         <SectionHeading
-          eyebrow="Make a move"
-          title="Your shortcuts"
-          description="The things you come here to do, one tap away."
+          title="Quick access"
+          description="Your everyday tools, ready when you need them."
         />
-        <h2 id="dashboard-actions-heading" className="sr-only">Your shortcuts</h2>
-        <div className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <QuickAction
+        <h2 id="dashboard-shortcuts-heading" className="sr-only">Quick access</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <Shortcut
             href={ROUTES.CREATE}
             title="Create a quiz"
-            description="Turn what you know into a quiz others can play."
+            description="Build a quiz of your own to share and play."
             icon={<Icon><path d="M12 5v14M5 12h14" /><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /></Icon>}
           />
-          <QuickAction
+          <Shortcut
             href={ROUTES.LIBRARY}
-            title="Explore the library"
-            description="Find a quiz that matches your interests."
+            title="Quiz library"
+            description="Browse published quizzes by topic and interest."
             icon={<Icon><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5v-11Z" /><path d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8M8 10h5" /></Icon>}
           />
-          <QuickAction
+          <Shortcut
             href={ROUTES.PERFORMANCE}
-            title="Check your performance"
-            description="Look back at your sessions and progress."
+            title="Your performance"
+            description="Review your previous sessions and progress."
             icon={<Icon><path d="M4 19V5M4 19h16" /><path d="m7 14 3-3 3 2 5-6" /></Icon>}
           />
         </div>
       </section>
 
-      <section aria-labelledby="recent-quizzes-heading">
+      <section aria-labelledby="dashboard-quizzes-heading" className="min-w-0">
         <SectionHeading
-          eyebrow="A place to start"
           title="Explore quizzes"
-          description="Discover something new or find a topic worth revisiting."
+          description="Discover a topic to try or revisit something you already know."
           action={
             <Link
               href={ROUTES.LIBRARY}
@@ -177,7 +181,7 @@ export default function DashboardPage() {
             </Link>
           }
         />
-        <h2 id="recent-quizzes-heading" className="sr-only">Explore quizzes</h2>
+        <h2 id="dashboard-quizzes-heading" className="sr-only">Explore quizzes</h2>
         <QuizGrid
           quizzes={quizzes}
           loading={loading}
