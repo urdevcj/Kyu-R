@@ -1,38 +1,44 @@
-import { useEffect, useState } from "react";
-import PageHeader from "../../components/layout/PageHeader";
+import { useEffect, useRef, useState } from "react";
 import ReportQueue from "../../components/admin/ReportQueue";
-import {
-  getReportQueue,
-  resolveReport,
-} from "../../services/report.service";
+import { getReportQueue, resolveReport } from "../../services/report.service";
 import { useUiStore } from "../../store";
+
+const STATUSES = ["pending", "reviewed", "dismissed", "actioned"];
 
 export default function AdminReportsPage() {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState("pending");
+  const [loadError, setLoadError] = useState(false);
+  const requestRef = useRef(0);
   const { toast } = useUiStore();
 
   useEffect(() => {
-    fetchReports(filter);
-  }, [filter]);
-
-  async function fetchReports(status) {
+    let active = true;
+    const requestId = ++requestRef.current;
     setLoading(true);
-    try {
-      const data = await getReportQueue({ status });
-      setReports(data?.reports ?? []);
-    } catch {
-      toast.error("Could not load reports.");
-    } finally {
-      setLoading(false);
-    }
-  }
+    setLoadError(false);
+    getReportQueue({ status: filter })
+      .then((data) => {
+        if (!active || requestId !== requestRef.current) return;
+        setReports(data?.reports ?? []);
+      })
+      .catch(() => {
+        if (!active || requestId !== requestRef.current) return;
+        setReports([]);
+        setLoadError(true);
+        toast.error("Could not load reports.");
+      })
+      .finally(() => {
+        if (active && requestId === requestRef.current) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [filter, toast]);
 
   async function handleResolve(reportId, data) {
     try {
       await resolveReport(reportId, data);
-      setReports((prev) => prev.filter((r) => r.id !== reportId));
+      setReports((prev) => prev.filter((report) => report.id !== reportId));
       return true;
     } catch {
       return false;
@@ -42,7 +48,7 @@ export default function AdminReportsPage() {
   async function handleDismiss(reportId) {
     try {
       await resolveReport(reportId, "dismissed");
-      setReports((prev) => prev.filter((r) => r.id !== reportId));
+      setReports((prev) => prev.filter((report) => report.id !== reportId));
       return true;
     } catch {
       return false;
@@ -50,38 +56,47 @@ export default function AdminReportsPage() {
   }
 
   return (
-    <div className="admin-page space-y-8">
-      <PageHeader
-        title="Reports"
-        description="Review and act on community-submitted reports."
-      />
+    <main className="kyu-admin-reports space-y-6">
+      <header className="kyu-reports-heading" data-kyu-report-reveal>
+        <div className="min-w-0">
+          <p className="kyu-reports-eyebrow">ADMINISTRATION / MODERATION</p>
+          <h1>Report Management</h1>
+          <p className="kyu-reports-description">Review community reports and take action on content that needs attention.</p>
+        </div>
+        <div className="kyu-reports-live-state" aria-live="polite">
+          <span className={loading ? "kyu-reports-live-dot is-loading" : "kyu-reports-live-dot"} />
+          {loading ? "Updating queue" : loadError ? "Unable to load" : "Queue ready"}
+        </div>
+      </header>
 
-      <div className="flex max-w-full flex-wrap gap-2 pb-1" role="group" aria-label="Filter reports by status">
-        {["pending", "reviewed", "dismissed", "actioned"].map((status) => (
-          <button
-            key={status}
-            onClick={() => setFilter(status)}
-            aria-pressed={filter === status}
-            className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]/30 ${
-              filter === status
-                ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
-                : "border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)]"
-            }`}
-          >
-            {status}
-          </button>
-        ))}
-      </div>
+      <nav className="kyu-reports-status-nav" aria-label="Report status">
+        <div className="kyu-reports-status-track" role="group" aria-label="Filter reports by status">
+          {STATUSES.map((status, index) => (
+            <button
+              key={status}
+              type="button"
+              className={filter === status ? "kyu-reports-status is-active" : "kyu-reports-status"}
+              aria-pressed={filter === status}
+              onClick={() => setFilter(status)}
+            >
+              <span className="kyu-reports-status-index">0{index + 1}</span>
+              <span>{status}</span>
+              {filter === status && <span className="kyu-reports-status-indicator" />}
+            </button>
+          ))}
+        </div>
+      </nav>
 
       <ReportQueue
         reports={reports}
         loading={loading}
+        loadError={loadError}
         statusFilter={filter}
-        onReportResolved={(reportId, status) => handleResolve(reportId, status)}
+        onReportResolved={handleResolve}
         onDismiss={handleDismiss}
         onMarkReviewed={(reportId) => handleResolve(reportId, "reviewed")}
       />
-    </div>
+    </main>
   );
 }
 
