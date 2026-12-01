@@ -148,7 +148,7 @@ export default function ImprovementTrendChart({ data, className }) {
           )}
 
           {points.map(({ x, y, accuracy, entry }, index) => (
-            <g key={entry.id ?? `${entry.date ?? "point"}-${index}`}>
+            <g key={entry.id ?? `${entry.date ?? "point"}-${index}`} style={{ "--performance-point-index": index }}>
               <circle cx={x} cy={y} r="6" className="kyu-performance-trend-point-halo fill-[var(--color-brand)]/15" />
               <circle cx={x} cy={y} r="3" className="kyu-performance-trend-point fill-[var(--color-brand)] stroke-[var(--color-surface)]" strokeWidth="1.5" />
               {(index === 0 || index === points.length - 1) && (
