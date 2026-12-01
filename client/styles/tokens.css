@@ -612,7 +612,7 @@
 }
 
 
-/* Brand gradients use tonal variations of the selected accent only. */
+/* Brand gradients and utility shades derive from the selected accent only. */
 :root {
   --brand-pink: color-mix(in srgb, var(--md-sys-color-primary) 82%, white);
   --brand-magenta: var(--md-sys-color-primary);
@@ -622,16 +622,26 @@
   --color-brand-pink: var(--brand-pink);
   --color-brand-magenta: var(--brand-magenta);
   --color-brand-violet: var(--brand-violet);
+  --color-brand-50: color-mix(in srgb, var(--md-sys-color-primary) 5%, var(--md-sys-color-surface));
+  --color-brand-100: color-mix(in srgb, var(--md-sys-color-primary) 10%, var(--md-sys-color-surface));
+  --color-brand-200: color-mix(in srgb, var(--md-sys-color-primary) 20%, var(--md-sys-color-surface));
+  --color-brand-300: color-mix(in srgb, var(--md-sys-color-primary) 30%, var(--md-sys-color-surface));
+  --color-brand-400: color-mix(in srgb, var(--md-sys-color-primary) 40%, var(--md-sys-color-surface));
+  --color-brand-500: color-mix(in srgb, var(--md-sys-color-primary) 60%, var(--md-sys-color-surface));
+  --color-brand-600: color-mix(in srgb, var(--md-sys-color-primary) 70%, var(--md-sys-color-surface));
+  --color-brand-700: color-mix(in srgb, var(--md-sys-color-primary) 80%, var(--md-sys-color-surface));
+  --color-brand-800: color-mix(in srgb, var(--md-sys-color-primary) 90%, var(--md-sys-color-surface));
+  --color-brand-900: color-mix(in srgb, var(--md-sys-color-primary) 95%, var(--md-sys-color-surface));
   --shadow-control-focus: 0 0 0 0.1875rem var(--color-brand-focus);
 }
 
 :root.dark {
-  --brand-pink: var(--md-sys-color-primary);
-  --brand-magenta: color-mix(in srgb, var(--md-sys-color-primary) 76%, var(--md-sys-color-secondary));
-  --brand-violet: var(--md-sys-color-secondary);
-  --brand-gradient: linear-gradient(110deg, var(--md-sys-color-primary) 0%, var(--brand-magenta) 52%, var(--md-sys-color-secondary) 100%);
-  --brand-gradient-hover: linear-gradient(110deg, var(--color-brand-hover) 0%, color-mix(in srgb, var(--color-brand-hover) 76%, var(--md-sys-color-secondary)) 52%, var(--md-sys-color-secondary) 100%);
-  --color-brand-pink: var(--md-sys-color-primary);
+  --brand-pink: color-mix(in srgb, var(--md-sys-color-primary) 82%, white);
+  --brand-magenta: var(--md-sys-color-primary);
+  --brand-violet: color-mix(in srgb, var(--md-sys-color-primary) 78%, black);
+  --brand-gradient: linear-gradient(110deg, var(--brand-pink) 0%, var(--md-sys-color-primary) 52%, var(--brand-violet) 100%);
+  --brand-gradient-hover: linear-gradient(110deg, var(--color-brand-hover) 0%, color-mix(in srgb, var(--color-brand-hover) 52%, var(--md-sys-color-primary)) 52%, var(--md-sys-color-primary) 100%);
+  --color-brand-pink: var(--brand-pink);
   --color-brand-magenta: var(--brand-magenta);
-  --color-brand-violet: var(--md-sys-color-secondary);
+  --color-brand-violet: var(--brand-violet);
 }
