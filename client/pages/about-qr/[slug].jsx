@@ -177,13 +177,68 @@ function ResearchersDirectory() {\n  const directoryRef = useRef(null);\n  useAb
 }
 
 function ContentGuidelinesContent() {
+  const contentGuidelinesRef = useRef(null);
+  const [activeSection, setActiveSection] = useState("content-overview");
   const sectionClass = "scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7";
   const headingClass = "text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl";
   const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
   const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
 
+  useEffect(() => {
+    const container = contentGuidelinesRef.current;
+    if (!container) return;
+
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+    const revealTargets = Array.from(container.querySelectorAll("[data-kyu-guidelines-reveal]"));
+    let revealObserver = null;
+
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.remove("kyu-guidelines-reveal-pending");
+          entry.target.classList.add("kyu-guidelines-revealed");
+          revealObserver.unobserve(entry.target);
+        });
+      }, { root: null, rootMargin: "0px 0px -7% 0px", threshold: 0.08 });
+      revealTargets.forEach((target) => {
+        target.classList.add("kyu-guidelines-reveal-pending");
+        revealObserver.observe(target);
+      });
+    }
+
+    const navTargets = Array.from(new Set(
+      Array.from(container.querySelectorAll('nav[aria-label="Content Guidelines sections"] a[href^="#"]'))
+        .map((link) => document.getElementById(link.getAttribute("href").slice(1)))
+        .filter(Boolean)
+    ));
+    const initialHash = window.location.hash.slice(1);
+    if (navTargets.some((target) => target.id === initialHash)) setActiveSection(initialHash);
+
+    const sectionObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible.length) setActiveSection(visible[0].target.id);
+    }, { root: null, rootMargin: "-12% 0px -72% 0px", threshold: 0 }) : null;
+    navTargets.forEach((target) => sectionObserver?.observe(target));
+
+    return () => {
+      revealObserver?.disconnect();
+      sectionObserver?.disconnect();
+    };
+  }, []);
+
+  const handleSectionNavigation = (event, id) => {
+    event.preventDefault();
+    const target = document.getElementById(id);
+    if (!target) return;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    window.history.replaceState(null, "", `#${id}`);
+    setActiveSection(id);
+  };
+
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <div ref={contentGuidelinesRef} className="kyu-guidelines-motion mx-auto w-full max-w-6xl">
       <div className="grid min-w-0 gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
         <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
           <details className="group rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 lg:hidden">
@@ -209,7 +264,7 @@ function ContentGuidelinesContent() {
                 ["12. Corrections and reporting", "review-and-report"],
                 ["13. Related policies", "related-policies"],
                 ["14. References", "guideline-references"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} className="rounded-lg px-2 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-2 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
             </nav>
           </details>
           <nav aria-label="Content Guidelines sections" className="hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 lg:block">
@@ -232,13 +287,13 @@ function ContentGuidelinesContent() {
                 ["12. Corrections and reporting", "review-and-report"],
                 ["13. Related policies", "related-policies"],
                 ["14. References", "guideline-references"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
             </div>
           </nav>
         </aside>
 
         <main className="min-w-0 space-y-5 sm:space-y-6">
-          <header id="content-overview" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
+          <header data-kyu-guidelines-reveal id="content-overview" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Kyu-R · Creator resources</p>
               <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[11px] font-semibold text-[var(--md-sys-color-on-secondary-container)]">Content quality</span>
@@ -253,7 +308,7 @@ function ContentGuidelinesContent() {
             </div>
           </header>
 
-          <section id="publishing-workflow" aria-labelledby="workflow-heading" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-5 sm:p-6">
+          <section data-kyu-guidelines-reveal id="publishing-workflow" aria-labelledby="workflow-heading" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-5 sm:p-6">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">A practical process</p>
@@ -268,7 +323,7 @@ function ContentGuidelinesContent() {
                 ["03", "Verify", "Check accuracy, sources, permissions, and privacy."],
                 ["04", "Publish", "Review readability, accessibility, and suitability."],
               ].map(([number, title, description]) => (
-                <div key={number} className="rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-4">
+                <div key={number} data-kyu-guidelines-reveal className="rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-4">
                   <span className="text-xs font-bold tabular-nums text-[var(--md-sys-color-primary)]">{number}</span>
                   <h3 className="mt-2 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{title}</h3>
                   <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
@@ -277,11 +332,11 @@ function ContentGuidelinesContent() {
             </div>
           </section>
 
-          <div className="flex items-center gap-3 pt-2">
+          <div data-kyu-guidelines-reveal className="flex items-center gap-3 pt-2">
             <span className="h-7 w-1 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
             <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">Learning quality</p><p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Build useful questions and explanations</p></div>
           </div>
-          <section aria-labelledby="purpose-audience" className={sectionClass}>
+          <section data-kyu-guidelines-reveal aria-labelledby="purpose-audience" className={sectionClass}>
         <h2 id="purpose-audience" className="text-xl font-bold tracking-tight sm:text-2xl">1. Start with the learner</h2>
         <p className={paragraphClass}>
           Kyu-R is designed for learning, practice, and friendly quiz competition. Content should help people understand a subject, check what they know, or learn from mistakes. Before publishing, consider who will use the material, what they are expected to learn, and whether the content is suitable for that audience.
@@ -295,7 +350,7 @@ function ContentGuidelinesContent() {
         </ul>
       </section>
 
-      <section aria-labelledby="quiz-structure" className={sectionClass}>
+      <section data-kyu-guidelines-reveal aria-labelledby="quiz-structure" className={sectionClass}>
         <h2 id="quiz-structure" className={headingClass}>2. Write clear quiz questions</h2>
         <p className={paragraphClass}>A good question makes it clear what the learner is being asked to do. Whenever possible:</p>
         <ul className={listClass}>
@@ -311,7 +366,7 @@ function ContentGuidelinesContent() {
         </p>
       </section>
 
-      <section aria-labelledby="answer-choices" className={sectionClass}>
+      <section data-kyu-guidelines-reveal aria-labelledby="answer-choices" className={sectionClass}>
         <h2 id="answer-choices" className={headingClass}>3. Make answer choices fair</h2>
         <ul className={listClass}>
           <li>Ensure the marked correct answer is actually correct for the question as written.</li>
@@ -326,7 +381,7 @@ function ContentGuidelinesContent() {
         </p>
       </section>
 
-      <section aria-labelledby="explanations-sources" className={sectionClass}>
+      <section data-kyu-guidelines-reveal aria-labelledby="explanations-sources" className={sectionClass}>
         <h2 id="explanations-sources" className={headingClass}>4. Provide useful explanations and sources</h2>
         <p className={paragraphClass}>
           When the feature allows it, explain why the answer is correct. An explanation should help a learner understand the concept, not merely repeat the answer or say that it is correct.
@@ -344,7 +399,7 @@ function ContentGuidelinesContent() {
         </p>
       </section>
 
-      <section aria-labelledby="accuracy-review" className={sectionClass}>
+      <section data-kyu-guidelines-reveal aria-labelledby="accuracy-review" className={sectionClass}>
         <h2 id="accuracy-review" className={headingClass}>5. Check accuracy before publishing</h2>
         <p className={paragraphClass}>Creators should review their material before making it available to others. Check for:</p>
         <ul className={listClass}>
@@ -359,11 +414,11 @@ function ContentGuidelinesContent() {
         </p>
       </section>
 
-      <div className="flex items-center gap-3 pt-2">
+      <div data-kyu-guidelines-reveal className="flex items-center gap-3 pt-2">
         <span className="h-7 w-1 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
         <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">Accuracy and ownership</p><p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Verify claims and respect original work</p></div>
       </div>
-      <section aria-labelledby="copyright-permissions" className={sectionClass}>
+      <section data-kyu-guidelines-reveal aria-labelledby="copyright-permissions" className={sectionClass}>
         <h2 id="copyright-permissions" className={headingClass}>6. Respect copyright and ownership</h2>
         <p className={paragraphClass}>
           Publish work you created yourself or material you are legally allowed to use. Copyright may protect writing, illustrations, photographs, music, videos, diagrams, software, and other original creative work. In the Philippines, copyright protection generally arises automatically when an original work is created; a work does not have to display a copyright notice to be protected.
@@ -381,7 +436,7 @@ function ContentGuidelinesContent() {
         </p>
       </section>
 
-      <section aria-labelledby="privacy-in-content" className={sectionClass}>
+      <section data-kyu-guidelines-reveal aria-labelledby="privacy-in-content" className={sectionClass}>
         <h2 id="privacy-in-content" className={headingClass}>7. Protect personal and confidential information</h2>
         <p className={paragraphClass}>
           Do not include personal information in a quiz, profile, image, comment, or attachment unless it is genuinely necessary, lawful, and appropriately authorized. Take extra care because Kyu-R may be used by students and people under 18.
@@ -398,11 +453,11 @@ function ContentGuidelinesContent() {
         </p>
       </section>
 
-      <div className="flex items-center gap-3 pt-2">
+      <div data-kyu-guidelines-reveal className="flex items-center gap-3 pt-2">
         <span className="h-7 w-1 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
         <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">Safe and accessible content</p><p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Consider audience, privacy, and inclusive access</p></div>
       </div>
-      <section aria-labelledby="age-appropriateness" className={sectionClass}>
+      <section data-kyu-guidelines-reveal aria-labelledby="age-appropriateness" className={sectionClass}>
         <h2 id="age-appropriateness" className={headingClass}>8. Keep content appropriate for its audience</h2>
         <p className={paragraphClass}>
           Content should be suitable for a learning environment that may include younger users. Do not use quizzes or descriptions to shock, intimidate, sexualize, exploit, or target learners.
@@ -419,7 +474,7 @@ function ContentGuidelinesContent() {
         </p>
       </section>
 
-      <section aria-labelledby="accessibility" className={sectionClass}>
+      <section data-kyu-guidelines-reveal aria-labelledby="accessibility" className={sectionClass}>
         <h2 id="accessibility" className={headingClass}>9. Make content accessible and readable</h2>
         <p className={paragraphClass}>Clear content helps more people understand and participate. Where the format allows:</p>
         <ul className={listClass}>
@@ -436,7 +491,7 @@ function ContentGuidelinesContent() {
         </p>
       </section>
 
-      <section aria-labelledby="profiles-comments" className={sectionClass}>
+      <section data-kyu-guidelines-reveal aria-labelledby="profiles-comments" className={sectionClass}>
         <h2 id="profiles-comments" className={headingClass}>10. Profiles, comments, and community content</h2>
         <p className={paragraphClass}>
           Public profiles and community contributions should be truthful, relevant, and respectful. Researcher profiles should describe roles, interests, methods, education, affiliations, projects, and contributions accurately.
@@ -450,26 +505,26 @@ function ContentGuidelinesContent() {
         </ul>
       </section>
 
-      <div className="flex items-center gap-3 pt-2">
+      <div data-kyu-guidelines-reveal className="flex items-center gap-3 pt-2">
         <span className="h-7 w-1 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
         <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">Publishing and accountability</p><p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Review, correct, and share responsibly</p></div>
       </div>
-      <section aria-labelledby="publishing-checklist" className={sectionClass}>
+      <section data-kyu-guidelines-reveal aria-labelledby="publishing-checklist" className={sectionClass}>
         <h2 id="publishing-checklist" className={headingClass}>11. Before you publish</h2>
         <p className={paragraphClass}>Take a moment to review your content:</p>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Is the title and learning purpose clear?</li>
-          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Are the questions, choices, correct answers, and explanations accurate?</li>
-          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Have important claims been checked against reliable sources?</li>
-          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Do you own or have permission to use every image, quotation, and other included material?</li>
-          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Have you removed unnecessary personal or confidential information?</li>
-          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Is the language respectful and suitable for the intended learners?</li>
-          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Can someone understand the content without relying on unclear formatting or visual clues?</li>
-          <li className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Have you checked the content on the device or screen size you can access?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Is the title and learning purpose clear?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Are the questions, choices, correct answers, and explanations accurate?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Have important claims been checked against reliable sources?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Do you own or have permission to use every image, quotation, and other included material?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Have you removed unnecessary personal or confidential information?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Is the language respectful and suitable for the intended learners?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Can someone understand the content without relying on unclear formatting or visual clues?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Have you checked the content on the device or screen size you can access?</li>
         </ul>
       </section>
 
-      <section aria-labelledby="review-and-report" className={sectionClass}>
+      <section data-kyu-guidelines-reveal aria-labelledby="review-and-report" className={sectionClass}>
         <h2 id="review-and-report" className={headingClass}>12. Corrections and reporting</h2>
         <p className={paragraphClass}>
           If you find content that appears inaccurate, copied without authorization, unsafe, privacy-invasive, or otherwise inconsistent with these guidelines, use the available reporting feature or contact <a href="mailto:quimsonchrisjoseph707@gmail.com" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>. Include the relevant quiz, profile, comment, or page and explain the concern clearly.
@@ -482,14 +537,14 @@ function ContentGuidelinesContent() {
         </p>
       </section>
 
-      <section aria-labelledby="related-policies" className={sectionClass}>
+      <section data-kyu-guidelines-reveal aria-labelledby="related-policies" className={sectionClass}>
         <h2 id="related-policies" className={headingClass}>13. How these guidelines work with other policies</h2>
         <p className={paragraphClass}>
           These guidelines explain how to prepare and share content. They work alongside the <Link href={ROUTES.ABOUT_US_PAGES.TERMS_OF_USE} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Terms of Use</Link>, which set the conditions for using Kyu-R, and the <Link href={ROUTES.ABOUT_US_PAGES.CODE_OF_CONDUCT} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Code of Conduct</Link>, which sets expectations for behavior. The <Link href={ROUTES.ABOUT_US_PAGES.PRIVACY_POLICY} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Privacy Policy</Link> explains how personal information is handled.
         </p>
       </section>
 
-      <section aria-labelledby="guideline-references" className={sectionClass}>
+      <section data-kyu-guidelines-reveal aria-labelledby="guideline-references" className={sectionClass}>
         <h2 id="guideline-references" className={headingClass}>14. References and further reading</h2>
         <p className={paragraphClass}>
           These recommendations are informed by established guidance on accessibility, online safety, and copyright. They are adapted for Kyu-R's features and are not a certification, legal opinion, or claim of endorsement by the organizations below.
