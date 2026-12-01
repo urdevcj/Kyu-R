@@ -682,7 +682,6 @@ export default function AnnouncementsPage() {
                       </div>
                     )}
                   </div>
-                </div>
 
                 <div className="mx-4 border-t border-[var(--md-sys-color-outline-variant)] sm:mx-5" />
                 <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm text-[var(--md-sys-color-on-surface-variant)] sm:px-5">
