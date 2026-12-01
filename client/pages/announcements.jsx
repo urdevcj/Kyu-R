@@ -643,6 +643,7 @@ export default function AnnouncementsPage() {
                     <i className="kyu-heart-shard kyu-heart-shard--one" />
                     <i className="kyu-heart-shard kyu-heart-shard--two" />
                     <i className="kyu-heart-shard kyu-heart-shard--three" />
+                    <i className="kyu-heart-drain-drop" />
                   </div>
                 )}
                 <div className="p-4 sm:p-5">
