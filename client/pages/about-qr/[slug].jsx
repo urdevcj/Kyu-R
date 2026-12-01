@@ -1895,6 +1895,47 @@ function AboutUsContent() {
 }
 
 function LicensesContent() {
+  const licensesMotionRef = useRef(null);
+  useEffect(() => {
+    const container = licensesMotionRef.current;
+    if (!container) return;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+    const targets = new Set();
+    let observer = null;
+    const reveal = (target) => {
+      if (!(target instanceof Element) || targets.has(target)) return;
+      targets.add(target);
+      if (reduceMotion || !("IntersectionObserver" in window)) return;
+      target.classList.add("kyu-license-reveal-pending");
+      observer?.observe(target);
+    };
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.remove("kyu-license-reveal-pending");
+          entry.target.classList.add("kyu-license-revealed");
+          observer.unobserve(entry.target);
+        });
+      }, { root: null, rootMargin: "0px 0px -7% 0px", threshold: 0.08 });
+    }
+    container.querySelectorAll("[data-kyu-license-reveal]").forEach(reveal);
+    const mutationObserver = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        mutation.addedNodes.forEach((node) => {
+          if (!(node instanceof Element)) return;
+          if (node.matches("[data-kyu-license-reveal]")) reveal(node);
+          node.querySelectorAll?.("[data-kyu-license-reveal]").forEach(reveal);
+        });
+      });
+    });
+    mutationObserver.observe(container, { childList: true, subtree: true });
+    return () => {
+      mutationObserver.disconnect();
+      observer?.disconnect();
+      targets.clear();
+    };
+  }, []);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
 
@@ -1970,8 +2011,8 @@ function LicensesContent() {
   ];
 
   return (
-    <div className="w-full space-y-8">
-      <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]">
+    <div ref={licensesMotionRef} className="kyu-license-motion w-full space-y-8">
+      <section data-kyu-license-reveal className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]">
         <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Software credits · Transparency</p>
@@ -1998,7 +2039,7 @@ function LicensesContent() {
         </div>
       </section>
 
-      <section aria-labelledby="software-directory">
+      <section data-kyu-license-reveal aria-labelledby="software-directory">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">01 / Software inventory</p>
@@ -2032,7 +2073,7 @@ function LicensesContent() {
 
         <div className="mt-5 space-y-5">
           {visibleGroups.length ? visibleGroups.map((group) => (
-            <section key={group.id} aria-labelledby={group.id} className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]">
+            <section key={group.id} data-kyu-license-reveal aria-labelledby={group.id} className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]">
               <div className="flex flex-col gap-1 bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div>
                   <h3 id={group.id} className="text-sm font-bold">{group.title}</h3>
@@ -2068,7 +2109,7 @@ function LicensesContent() {
         </p>
       </section>
 
-      <section aria-labelledby="license-reference">
+      <section data-kyu-license-reveal aria-labelledby="license-reference">
         <div className="border-b border-[var(--md-sys-color-outline-variant)] pb-3">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">02 / License reference</p>
           <h2 id="license-reference" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">License identifiers used</h2>
@@ -2076,7 +2117,7 @@ function LicensesContent() {
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           {licenseDescriptions.map(([name, description, url]) => (
-            <article key={name} className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
+            <article key={name} data-kyu-license-reveal className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-bold">{name}</h3>
                 <span className="rounded-md bg-[var(--md-sys-color-surface-container)] px-2 py-1 text-[10px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">SPDX</span>
@@ -2088,13 +2129,13 @@ function LicensesContent() {
         </div>
       </section>
 
-      <section aria-labelledby="inspirations">
+      <section data-kyu-license-reveal aria-labelledby="inspirations">
         <div className="border-b border-[var(--md-sys-color-outline-variant)] pb-3">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">03 / Research and influences</p>
           <h2 id="inspirations" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">Inspirations & acknowledgements</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Ideas and research that informed the project's learning direction. These references are not software dependencies, endorsements, or claims of collaboration.</p>
         </div>
-        <article className="mt-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+        <article data-kyu-license-reveal className="mt-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-[var(--md-sys-color-primary)]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--md-sys-color-primary)]">Learning research</span>
             <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Published review · 2021</span>
@@ -2106,18 +2147,18 @@ function LicensesContent() {
           </p>
           <a href="https://doi.org/10.1146/annurev-psych-010419-051019" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-9 items-center rounded-lg border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-3 text-xs font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container)]">View publication ↗</a>
         </article>
-        <div className="mt-3 rounded-xl border border-dashed border-[var(--md-sys-color-outline-variant)] p-4">
+        <div data-kyu-license-reveal className="mt-3 rounded-xl border border-dashed border-[var(--md-sys-color-outline-variant)] p-4">
           <p className="text-sm font-semibold">More project inspirations</p>
           <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">Additional design, technical, and creative inspirations can be credited here when their specific influence and original source have been confirmed. No unverified inspiration or implied endorsement is listed.</p>
         </div>
       </section>
 
-      <section aria-labelledby="ownership">
+      <section data-kyu-license-reveal aria-labelledby="ownership">
         <div className="border-b border-[var(--md-sys-color-outline-variant)] pb-3">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">04 / Project ownership</p>
           <h2 id="ownership" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">Kyu-R original materials</h2>
         </div>
-        <div className="mt-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4 sm:p-5">
+        <div data-kyu-license-reveal className="mt-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4 sm:p-5">
           <p className="text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">
             Kyu-R's original name, branding, logo, interface content, and project-specific materials are separate from the third-party software listed above. Their presence alongside open-source dependencies does not place Kyu-R itself under those dependencies' licenses or grant permission to reuse Kyu-R materials.
           </p>
@@ -2127,12 +2168,12 @@ function LicensesContent() {
         </div>
       </section>
 
-      <section aria-labelledby="asset-notices">
+      <section data-kyu-license-reveal aria-labelledby="asset-notices">
         <div className="border-b border-[var(--md-sys-color-outline-variant)] pb-3">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">05 / Notices and corrections</p>
           <h2 id="asset-notices" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">Assets, accuracy, and updates</h2>
         </div>
-        <div className="mt-4 space-y-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">
+        <div data-kyu-license-reveal className="mt-4 space-y-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">
           <p>Fonts, icons, illustrations, photographs, sounds, and other assets may have separate creators and usage terms. A software package's license does not automatically cover every asset displayed by the application. Applicable notices should accompany the relevant asset or release materials.</p>
           <p>Dependency versions and license terms can change. This page is a readable acknowledgement, not legal advice or a substitute for reviewing the exact package metadata, license files, and required notices for a particular release.</p>
           <p>If an acknowledgement is missing or incorrect, contact the Kyu-R project team at <a href="mailto:quimsonchrisjoseph707@gmail.com" className="font-semibold text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>.</p>
@@ -2145,7 +2186,7 @@ function LicensesContent() {
 export default function AboutInformationPage({ slug }) {
   const page = PAGE_DETAILS[slug];
   const contentRef = useRef(null);
-  useAboutViewportReveal(contentRef, slug !== "about-us", "section, article, header, [data-kyu-info-reveal]");
+  useAboutViewportReveal(contentRef, slug !== "about-us" && slug !== "licenses", "section, article, header, [data-kyu-info-reveal]");
 
   if (!page) return null;
 
