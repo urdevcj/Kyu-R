@@ -16,10 +16,10 @@ export async function deleteResearcherProfile(id) {
   return api.delete(`/researchers/admin/${encodeURIComponent(id)}`);
 }
 export async function getPublicResearchers() {
-  const data = await api.get('/researchers/public');
+  const data = await api.getPublic('/researchers/public');
   return data?.researchers ?? [];
 }
 export async function getPublicResearcher(slug) {
-  const data = await api.get(`/researchers/public/${encodeURIComponent(slug)}`);
+  const data = await api.getPublic(`/researchers/public/${encodeURIComponent(slug)}`);
   return data?.researcher ?? null;
 }
