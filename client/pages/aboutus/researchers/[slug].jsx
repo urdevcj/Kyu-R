@@ -151,7 +151,7 @@ export default function ResearcherProfilePage() {
           )}
 
  && (
-            <ProfileSection title="Publications">
+            <ProfileSection title="Publications and presentations">
               {publications.map((publication, index) => (
                 <div key={publication.title || index}>
                   <p className="font-semibold text-[var(--md-sys-color-on-surface)]">{publication.title || "Untitled publication"}</p>
@@ -163,7 +163,7 @@ export default function ResearcherProfilePage() {
           )}
 
  && (
-            <ProfileSection title="Links">
+            <ProfileSection title="Public research links">
               <ul className="flex flex-wrap gap-x-5 gap-y-2">
                 {links.map((link, index) => (
                   <li key={link.url || index}><ExternalLink href={link.url}>{link.label || link.url}</ExternalLink></li>
