@@ -40,7 +40,9 @@ const PAGE_DETAILS = {
   licenses: { title: "Licenses", description: "Licenses and acknowledgements." },
 };
 
-function ResearchersDirectory() {\n  const directoryRef = useRef(null);\n  useAboutViewportReveal(directoryRef, true, ":scope > div, :scope > p, :scope > ul > li, :scope > ul, :scope > section");
+function ResearchersDirectory() {
+  const directoryRef = useRef(null);
+  useAboutViewportReveal(directoryRef, true, ":scope > div, :scope > p, :scope > ul > li, :scope > ul, :scope > section");
   const [researchers, setResearchers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
