@@ -12,9 +12,8 @@ export default function AuthLayout({ children, className }) {
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-28 h-[28rem] w-[28rem] rounded-full border-[72px] border-white/10" />
           <div aria-hidden="true" className="pointer-events-none absolute right-16 top-[38%] h-24 w-24 rotate-12 rounded-3xl border border-white/15 bg-white/5" />
 
-          <Link href={ROUTES.LOGIN} className="relative z-10 inline-flex w-fit items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--color-brand)]">
-            <BrandMark className="size-11" />
-            <span className="font-display text-2xl font-extrabold tracking-tight">Kyu-R</span>
+          <Link href={ROUTES.LOGIN} aria-label="Kyu-R home" className="relative z-10 inline-flex w-fit items-center rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--color-brand)]">
+            <BrandMark className="size-20" />
           </Link>
 
           <div className="relative z-10 my-16 max-w-xl">
@@ -40,9 +39,8 @@ export default function AuthLayout({ children, className }) {
         </section>
 
         <section className="flex min-w-0 flex-col items-center justify-center px-4 py-8 sm:px-8 sm:py-12 lg:px-10 xl:px-16">
-          <div className="mb-7 flex w-full max-w-md items-center justify-center gap-3 lg:hidden">
-            <BrandMark className="size-10" />
-            <span className="font-display text-2xl font-extrabold tracking-tight text-[var(--color-text)]">Kyu-R</span>
+          <div className="mb-7 flex w-full max-w-md items-center justify-center lg:hidden">
+            <BrandMark className="size-16" />
           </div>
 
           <div className="w-full max-w-md">
