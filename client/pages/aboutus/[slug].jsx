@@ -37,7 +37,7 @@ function ResearchersDirectory() {
   const filteredResearchers = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return researchers.filter((researcher) => {
-      const searchable = [researcher.name, researcher.role, researcher.summary, ...(researcher.fields || [])].join(" ").toLocaleLowerCase();
+      const searchable = [researcher.account?.displayName, researcher.account?.username, researcher.role, researcher.summary, ...(researcher.fields || [])].join(" ").toLocaleLowerCase();
       const matchesSearch = !query || searchable.includes(query);
       const matchesField = fieldFilter === "all" || (researcher.fields || []).includes(fieldFilter);
       return matchesSearch && matchesField;
@@ -98,7 +98,7 @@ function ResearchersDirectory() {
                       </span>
                     )}
                     <span className="min-w-0 flex-1">
-                      <span className="block break-words text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{researcher.name}</span>
+                      <span className="block break-words text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{researcher.account?.displayName || researcher.account?.username || "Kyu-R Researcher"}</span>
                       <span className="mt-1 block text-xs font-medium text-[var(--md-sys-color-primary)]">{researcher.role}</span>
                       <span className="mt-2 line-clamp-3 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{researcher.summary}</span>
                       {Array.isArray(researcher.fields) && researcher.fields.length > 0 && (
