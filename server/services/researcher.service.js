@@ -10,8 +10,7 @@ function normalize(row, { publicView = false } = {}) {
   const account = row.users ?? null;
   return {
     id: row.id, userId: row.user_id, slug: row.slug, role: row.role, summary: row.summary, academicStrand: row.academic_strand ?? null,
-    fullName: publicView && !row.full_name_public ? null : (row.full_name ?? null),
-    ...(publicView ? {} : { fullNamePublic: Boolean(row.full_name_public) }),
+    fullName: row.full_name ?? null,
     fields: row.fields ?? [], contributions: row.contributions ?? [], biography: row.biography,
     interests: row.interests ?? [], expertise: row.expertise ?? [], methodology: row.methodology,
     projects: row.projects ?? [], publications: row.publications ?? [], education: row.education ?? [],
@@ -23,8 +22,8 @@ function normalize(row, { publicView = false } = {}) {
 }
 function toDb(input, actorId, creating = false) {
   const output = {};
-  for (const key of ['slug','role','summary','academicStrand','fullName','fullNamePublic','featured','sortOrder','published']) {
-    if (input[key] !== undefined) output[({sortOrder:'sort_order', academicStrand:'academic_strand', fullName:'full_name', fullNamePublic:'full_name_public'})[key] ?? key] = input[key];
+  for (const key of ['slug','role','summary','academicStrand','fullName','featured','sortOrder','published']) {
+    if (input[key] !== undefined) output[({sortOrder:'sort_order', academicStrand:'academic_strand', fullName:'full_name'})[key] ?? key] = input[key];
   }
   for (const key of ARRAY_FIELDS) {
     const camel = key === 'custom_sections' ? 'customSections' : key;
@@ -41,7 +40,6 @@ function validate(input, creating = false) {
   if (input.slug !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) throw new AppError('Use a lowercase URL slug with hyphens only.', 422);
   if (input.academicStrand !== undefined && input.academicStrand !== null && (typeof input.academicStrand !== 'string' || input.academicStrand.length > 80)) throw new AppError('Track, strand, or pathway must be 80 characters or fewer.', 422);
   if (input.fullName !== undefined && input.fullName !== null && (typeof input.fullName !== 'string' || input.fullName.length > 120)) throw new AppError('Full name must be 120 characters or fewer.', 422);
-  if (input.fullNamePublic !== undefined && typeof input.fullNamePublic !== 'boolean') throw new AppError('Full name visibility must be a boolean.', 422);
   if (input.role !== undefined && (typeof input.role !== 'string' || !input.role.trim() || input.role.length > 120)) throw new AppError('Role is required and must be 120 characters or fewer.', 422);
   if (input.summary !== undefined && (typeof input.summary !== 'string' || !input.summary.trim() || input.summary.length > 500)) throw new AppError('Short introduction is required and must be 500 characters or fewer.', 422);
   for (const key of ARRAY_FIELDS) {
@@ -70,12 +68,12 @@ export async function listPublicProfiles() {
     profile,
     eligible: (profile.users?.profile_visibility ?? "public") === "public" && await hasResearcherRole(profile.user_id),
   })));
-  return eligible.filter((entry) => entry.eligible).map((entry) => normalize(entry.profile, { publicView: true }));
+  return eligible.filter((entry) => entry.eligible).map((entry) => normalize(entry.profile));
 }
 export async function getPublicProfile(slug) {
   const row = await repository.findBySlug(slug);
   if (!row || (row.users?.profile_visibility ?? 'public') !== 'public' || !(await hasResearcherRole(row.user_id))) throw new AppError('Researcher profile not found.', 404);
-  return normalize(row, { publicView: true });
+  return normalize(row);
 }
 export async function createProfile(input, actorId) {
   validate(input, true);
