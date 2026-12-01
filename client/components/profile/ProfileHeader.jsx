@@ -21,7 +21,7 @@ function ProfileHeaderSkeleton({ className }) {
     <section aria-label="Loading profile" aria-busy="true" className={cn("kyu-profile-header rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
       <span className="sr-only">Loading profile information</span>
       <div className="flex flex-col items-center gap-4 text-center">
-        <div className="kyu-profile-skeleton h-20 w-20 shrink-0 rounded-2xl sm:h-24 sm:w-24" />
+        <div className="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-surface-container-low)] p-1.5 sm:h-32 sm:w-32"><div className="kyu-profile-skeleton h-20 w-20 rounded-full sm:h-24 sm:w-24" /></div>
         <div className="flex w-full flex-col items-center gap-3">
           <div className="kyu-profile-skeleton h-3 w-20 rounded-full" />
           <div className="kyu-profile-skeleton h-7 w-2/3 max-w-64 rounded-lg" />
@@ -43,8 +43,8 @@ export default function ProfileHeader({ user, role, highestRole, className, load
   return (
     <section aria-labelledby="profile-heading" className={cn("kyu-profile-header kyu-profile-header-skeleton rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
       <div className="flex min-w-0 flex-col items-center gap-4 text-center">
-        <div className="shrink-0 rounded-2xl bg-[var(--md-sys-color-surface-container-low)] p-1.5">
-          <Avatar src={avatarUrl} email={user?.email} googlePhotoUrl={user?.googlePhotoUrl} userId={user?.id} name={displayName ?? "Unknown"} size="2xl" shape="rounded" className="h-20 w-20 rounded-xl sm:h-24 sm:w-24" />
+        <div className="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-surface-container-low)] p-1.5 sm:h-32 sm:w-32">
+          <Avatar src={avatarUrl} email={user?.email} googlePhotoUrl={user?.googlePhotoUrl} userId={user?.id} name={displayName ?? "Unknown"} size="2xl" shape="circle" className="h-20 w-20 rounded-full sm:h-24 sm:w-24" />
         </div>
 
         <div className="flex w-full min-w-0 flex-col items-center">
