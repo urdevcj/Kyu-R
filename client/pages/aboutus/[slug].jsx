@@ -1302,6 +1302,131 @@ function AboutUsContent() {
   );
 }
 
+function LicensesContent() {
+  const sectionClass = "mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-8";
+  const headingClass = "mt-2 text-xl font-semibold tracking-tight sm:text-2xl";
+  const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
+  const listClass = "mt-4 divide-y divide-[var(--md-sys-color-outline-variant)] rounded-2xl border border-[var(--md-sys-color-outline-variant)]";
+
+  const groups = [
+    {
+      title: "Frontend",
+      description: "Libraries used by the Kyu-R web interface and its styling or state-management features.",
+      items: [
+        ["Next.js", "MIT", "https://nextjs.org/", "https://github.com/vercel/next.js/blob/canary/license.md"],
+        ["React and React DOM", "MIT", "https://react.dev/", "https://github.com/facebook/react/blob/main/LICENSE"],
+        ["Firebase JavaScript SDK", "Apache-2.0", "https://firebase.google.com/", "https://github.com/firebase/firebase-js-sdk/blob/main/LICENSE"],
+        ["Supabase JavaScript client", "MIT", "https://supabase.com/docs/reference/javascript/introduction", "https://github.com/supabase/supabase-js/blob/master/LICENSE"],
+        ["Socket.IO Client", "MIT", "https://socket.io/", "https://github.com/socketio/socket.io/blob/main/LICENSE"],
+        ["Zustand", "MIT", "https://zustand.docs.pmnd.rs/", "https://github.com/pmndrs/zustand/blob/main/LICENSE"],
+        ["clsx", "MIT", "https://github.com/lukeed/clsx", "https://github.com/lukeed/clsx/blob/master/license"],
+        ["tailwind-merge", "MIT", "https://github.com/dcastil/tailwind-merge", "https://github.com/dcastil/tailwind-merge/blob/main/LICENSE"],
+      ],
+    },
+    {
+      title: "Backend",
+      description: "Libraries used by Kyu-R's API, data access, validation, security headers, and real-time services.",
+      items: [
+        ["Express", "MIT", "https://expressjs.com/", "https://github.com/expressjs/express/blob/master/LICENSE"],
+        ["Firebase Admin SDK", "Apache-2.0", "https://firebase.google.com/docs/admin/setup", "https://github.com/firebase/firebase-admin-node/blob/master/LICENSE"],
+        ["Supabase JavaScript client", "MIT", "https://supabase.com/docs/reference/javascript/introduction", "https://github.com/supabase/supabase-js/blob/master/LICENSE"],
+        ["Upstash Redis SDK", "MIT", "https://upstash.com/docs/redis", "https://github.com/upstash/redis-js/blob/main/LICENSE"],
+        ["Socket.IO", "MIT", "https://socket.io/", "https://github.com/socketio/socket.io/blob/main/LICENSE"],
+        ["Zod", "MIT", "https://zod.dev/", "https://github.com/colinhacks/zod/blob/main/LICENSE"],
+        ["Helmet", "MIT", "https://helmetjs.github.io/", "https://github.com/helmetjs/helmet/blob/main/LICENSE"],
+        ["CORS middleware for Express", "MIT", "https://expressjs.com/en/resources/middleware/cors.html", "https://github.com/expressjs/cors/blob/master/LICENSE"],
+        ["express-rate-limit", "MIT", "https://express-rate-limit.mintlify.app/", "https://github.com/express-rate-limit/express-rate-limit/blob/main/license"],
+        ["dotenv", "BSD-2-Clause", "https://github.com/motdotla/dotenv", "https://github.com/motdotla/dotenv/blob/master/LICENSE"],
+      ],
+    },
+    {
+      title: "Development and build tools",
+      description: "Tools used during development and when preparing the application for deployment. They are not necessarily part of the features users interact with.",
+      items: [
+        ["Tailwind CSS", "MIT", "https://tailwindcss.com/", "https://github.com/tailwindlabs/tailwindcss/blob/master/LICENSE"],
+        ["PostCSS", "MIT", "https://postcss.org/", "https://github.com/postcss/postcss/blob/main/LICENSE"],
+        ["Autoprefixer", "MIT", "https://github.com/postcss/autoprefixer", "https://github.com/postcss/autoprefixer/blob/main/LICENSE"],
+        ["ESLint", "MIT", "https://eslint.org/", "https://github.com/eslint/eslint/blob/main/LICENSE"],
+        ["Nodemon", "MIT", "https://nodemon.io/", "https://github.com/remy/nodemon/blob/main/LICENSE"],
+      ],
+    },
+  ];
+
+  return (
+    <article className="max-w-4xl">
+      <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Open-source acknowledgements</p>
+        <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+          Kyu-R is built with the help of open-source projects. We appreciate the developers and communities who maintain these tools and make them available under their respective licenses.
+        </p>
+        <p className="mt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">Effective date: December 1, 2026 · Last reviewed: December 1, 2026</p>
+      </div>
+
+      <section aria-labelledby="license-scope" className="mt-8">
+        <h2 id="license-scope" className="text-xl font-bold tracking-tight sm:text-2xl">What this page covers</h2>
+        <p className={paragraphClass}>
+          The lists below identify selected direct dependencies declared by Kyu-R's frontend and backend projects, together with the license identifiers recorded for those packages. They are a practical overview of the main technologies, not a complete inventory of every direct and transitive package that may be installed in a particular build.
+        </p>
+        <p className={paragraphClass}>
+          Package versions can change as dependencies are updated. The frontend manifest declares version ranges, while the backend also has a lockfile that records resolved package versions. For the exact terms that apply to a package, read the license text distributed with that package or linked from its official project.
+        </p>
+      </section>
+
+      {groups.map((group, groupIndex) => (
+        <section key={group.title} aria-labelledby={"license-group-" + groupIndex} className={sectionClass}>
+          <h2 id={"license-group-" + groupIndex} className={headingClass}>{groupIndex + 1}. {group.title}</h2>
+          <p className={paragraphClass}>{group.description}</p>
+          <ul className={listClass}>
+            {group.items.map(([name, license, homepage, licenseUrl]) => (
+              <li key={group.title + "-" + name} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{name}</p>
+                  <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">{license}</p>
+                </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium">
+                  <a href={homepage} target="_blank" rel="noopener noreferrer" className="text-[var(--md-sys-color-primary)] underline underline-offset-4 hover:opacity-80">Project</a>
+                  <a href={licenseUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--md-sys-color-primary)] underline underline-offset-4 hover:opacity-80">License text</a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <section aria-labelledby="license-types" className={sectionClass}>
+        <h2 id="license-types" className={headingClass}>4. Understanding the license identifiers</h2>
+        <p className={paragraphClass}>
+          MIT, Apache-2.0, and BSD-2-Clause are permissive open-source license families, but their conditions are not identical. Depending on the license and how a component is distributed, conditions may include retaining copyright and license notices, reproducing required notices, or providing required attribution. The identifier is a pointer to the license, not a replacement for reading its terms.
+        </p>
+        <p className={paragraphClass}>
+          This page does not grant permission to use third-party software beyond the permissions in each project's own license. If a project changes its license or includes additional notices for bundled components, those package-specific terms take precedence.
+        </p>
+      </section>
+
+      <section aria-labelledby="assets-and-brand" className={sectionClass}>
+        <h2 id="assets-and-brand" className={headingClass}>5. Fonts, icons, images, and other assets</h2>
+        <p className={paragraphClass}>
+          Software package licenses do not automatically describe the terms for every font, icon, photograph, illustration, sound, or other asset that may appear in Kyu-R. Individual assets can have separate authors, copyright holders, and usage conditions. Where an asset requires attribution or a separate license notice, that notice should be provided with the asset or in the relevant project materials.
+        </p>
+        <p className={paragraphClass}>
+          Kyu-R's name, logo, original interface content, and other original materials are not made open source merely because the platform uses open-source software. Do not assume that third-party software licenses grant permission to copy Kyu-R branding or original content.
+        </p>
+      </section>
+
+      <section aria-labelledby="license-notices" className={sectionClass}>
+        <h2 id="license-notices" className={headingClass}>6. Completeness and corrections</h2>
+        <p className={paragraphClass}>
+          This acknowledgement page is maintained as a readable summary. It may not list every nested dependency, optional package, build-time tool, or component bundled by a third-party service. The dependency tree can also change between releases. For redistribution, audits, or other uses that require a complete notice set, consult the exact release's package metadata and include all license and copyright notices required by the applicable licenses.
+        </p>
+        <p className={paragraphClass}>
+          If you believe an acknowledgement is missing or incorrect, contact the Kyu-R operator at{" "}
+          <a href="mailto:quimsonchrisjoseph707@gmail.com" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4 hover:opacity-80">quimsonchrisjoseph707@gmail.com</a>.
+        </p>
+      </section>
+    </article>
+  );
+}
+
 export default function AboutInformationPage({ slug }) {
   const page = PAGE_DETAILS[slug];
 
@@ -1344,6 +1469,8 @@ export default function AboutInformationPage({ slug }) {
               <CodeOfConductContent />
             ) : slug === "content-guidelines" ? (
               <ContentGuidelinesContent />
+            ) : slug === "licenses" ? (
+              <LicensesContent />
             ) : (
               <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
                 The {page.title} content will be added here.
