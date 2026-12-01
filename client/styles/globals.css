@@ -2341,3 +2341,62 @@
 }
 :root[data-reduced-motion="true"] .kyu-conduct-motion nav[aria-label="Code of Conduct sections"] a { transition-duration: .01ms !important; }
 :root[data-reduced-motion="true"] .kyu-conduct-motion nav[aria-label="Code of Conduct sections"] a:active { transform: none; }
+
+
+/* Content Guidelines: one-time viewport reveals and smooth section navigation. */
+.kyu-guidelines-motion [data-kyu-guidelines-reveal].kyu-guidelines-reveal-pending {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(.998);
+  will-change: opacity, transform;
+}
+.kyu-guidelines-motion [data-kyu-guidelines-reveal].kyu-guidelines-revealed {
+  animation: kyu-guidelines-viewport-in 440ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.kyu-guidelines-motion #publishing-workflow .grid > [data-kyu-guidelines-reveal].kyu-guidelines-revealed:nth-child(2) { animation-delay: 45ms; }
+.kyu-guidelines-motion #publishing-workflow .grid > [data-kyu-guidelines-reveal].kyu-guidelines-revealed:nth-child(3) { animation-delay: 90ms; }
+.kyu-guidelines-motion #publishing-workflow .grid > [data-kyu-guidelines-reveal].kyu-guidelines-revealed:nth-child(4) { animation-delay: 135ms; }
+.kyu-guidelines-motion #publishing-workflow .grid > [data-kyu-guidelines-reveal].kyu-guidelines-revealed:nth-child(5) { animation-delay: 180ms; }
+.kyu-guidelines-motion #publishing-checklist ul > [data-kyu-guidelines-reveal].kyu-guidelines-revealed:nth-child(2) { animation-delay: 35ms; }
+.kyu-guidelines-motion #publishing-checklist ul > [data-kyu-guidelines-reveal].kyu-guidelines-revealed:nth-child(3) { animation-delay: 70ms; }
+.kyu-guidelines-motion #publishing-checklist ul > [data-kyu-guidelines-reveal].kyu-guidelines-revealed:nth-child(4) { animation-delay: 105ms; }
+.kyu-guidelines-motion #publishing-checklist ul > [data-kyu-guidelines-reveal].kyu-guidelines-revealed:nth-child(5) { animation-delay: 140ms; }
+.kyu-guidelines-motion #publishing-checklist ul > [data-kyu-guidelines-reveal].kyu-guidelines-revealed:nth-child(6) { animation-delay: 175ms; }
+.kyu-guidelines-motion #publishing-checklist ul > [data-kyu-guidelines-reveal].kyu-guidelines-revealed:nth-child(7) { animation-delay: 210ms; }
+.kyu-guidelines-motion #publishing-checklist ul > [data-kyu-guidelines-reveal].kyu-guidelines-revealed:nth-child(8) { animation-delay: 245ms; }
+.kyu-guidelines-motion nav[aria-label="Content Guidelines sections"] a {
+  -webkit-tap-highlight-color: transparent;
+  transition: color 190ms ease, background-color 190ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1), box-shadow 190ms ease;
+}
+.kyu-guidelines-motion nav[aria-label="Content Guidelines sections"] a[aria-current="location"] {
+  color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-secondary-container);
+  box-shadow: inset 2px 0 0 var(--md-sys-color-primary);
+}
+.kyu-guidelines-motion nav[aria-label="Content Guidelines sections"] a:active { transform: scale(.985); }
+.kyu-guidelines-motion nav[aria-label="Content Guidelines sections"] a:focus-visible { outline-offset: 3px; }
+.kyu-guidelines-motion [id],
+.kyu-guidelines-motion h2[id] { scroll-margin-top: 6rem; }
+@keyframes kyu-guidelines-viewport-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.998); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-guidelines-motion [data-kyu-guidelines-reveal].kyu-guidelines-reveal-pending,
+  .kyu-guidelines-motion [data-kyu-guidelines-reveal].kyu-guidelines-revealed {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+    will-change: auto;
+  }
+  .kyu-guidelines-motion nav[aria-label="Content Guidelines sections"] a { transition-duration: .01ms !important; }
+  .kyu-guidelines-motion nav[aria-label="Content Guidelines sections"] a:active { transform: none; }
+}
+:root[data-reduced-motion="true"] .kyu-guidelines-motion [data-kyu-guidelines-reveal].kyu-guidelines-reveal-pending,
+:root[data-reduced-motion="true"] .kyu-guidelines-motion [data-kyu-guidelines-reveal].kyu-guidelines-revealed {
+  opacity: 1;
+  transform: none;
+  animation: none !important;
+  will-change: auto;
+}
+:root[data-reduced-motion="true"] .kyu-guidelines-motion nav[aria-label="Content Guidelines sections"] a { transition-duration: .01ms !important; }
+:root[data-reduced-motion="true"] .kyu-guidelines-motion nav[aria-label="Content Guidelines sections"] a:active { transform: none; }
