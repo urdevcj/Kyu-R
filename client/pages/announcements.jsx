@@ -603,7 +603,7 @@ export default function AnnouncementsPage() {
                     ? 'kyu-announcement-post'
                     : 'none',
                 }}
-                className="kyu-feed-enter group min-w-0 overflow-clip rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-[var(--md-sys-elevation-level1)] transition-shadow duration-200 hover:shadow-[var(--md-sys-elevation-level2)]"
+                className="kyu-feed-enter kyu-announcement-card group min-w-0 overflow-clip rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-[var(--md-sys-elevation-level1)] transition-[box-shadow,transform] duration-300 hover:shadow-[var(--md-sys-elevation-level2)]"
               >
                 <div className="p-4 sm:p-5">
                   <div className="flex items-start gap-3">
@@ -693,7 +693,7 @@ export default function AnnouncementsPage() {
         <div
           onClick={(event) => { if (!isDiscussionPage && event.target === event.currentTarget) setExpandedComments(null); }}
           data-state="opening"
-          className={isDiscussionPage ? "flex min-h-[calc(100dvh-1rem)] w-full flex-col bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]" : "kyu-modal-overlay fixed inset-0 z-[49] flex items-end justify-center bg-[var(--md-sys-color-scrim)]/40 sm:items-center sm:p-6"}
+          className={isDiscussionPage ? "kyu-discussion-page flex min-h-[calc(100dvh-1rem)] w-full flex-col bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]" : "kyu-modal-overlay kyu-announcement-overlay fixed inset-0 z-[49] flex items-end justify-center bg-[var(--md-sys-color-scrim)]/40 sm:items-center sm:p-6"}
         >
           <section
             ref={dialogRef}
@@ -701,7 +701,7 @@ export default function AnnouncementsPage() {
             {...(!isDiscussionPage ? { role: "dialog", "aria-modal": true } : {})}
             aria-labelledby="announcement-comments-title"
             data-state={isDiscussionPage ? undefined : "opening"}
-            className={isDiscussionPage ? "relative flex w-full flex-col" : "kyu-modal-panel relative flex h-[min(92dvh,56rem)] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)] sm:h-[min(88dvh,56rem)] sm:rounded-[var(--md-sys-shape-corner-extra-large)]"}
+            className={isDiscussionPage ? "kyu-discussion-panel relative flex w-full flex-col" : "kyu-modal-panel kyu-announcement-panel relative flex h-[min(92dvh,56rem)] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)] sm:h-[min(88dvh,56rem)] sm:rounded-[var(--md-sys-shape-corner-extra-large)]"}
           >
             <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-4 sm:px-6 lg:px-8">
               <div className="min-w-0">
@@ -711,7 +711,7 @@ export default function AnnouncementsPage() {
               {isDiscussionPage ? <button type="button" onClick={returnFromDiscussion} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><BackIcon /> Back to announcements</button> : <button data-dialog-close type="button" onClick={() => { setExpandedComments(null); setReportTarget(null); }} aria-label="Close comments" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><CloseIcon /></button>}
             </header>
 
-            <div className="border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-4 sm:px-5">
+            <div className="kyu-discussion-post-summary border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-4 sm:px-5">
               <div className="flex items-center gap-2.5">
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><AnnouncementIcon /></div>
                 <div className="min-w-0 flex-1">
@@ -729,18 +729,18 @@ export default function AnnouncementsPage() {
               </div>
             </div>
 
-            <div className={isDiscussionPage ? "px-3 py-4 sm:px-5 sm:py-5" : "kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}>
+            <div className={isDiscussionPage ? "kyu-discussion-body px-3 py-4 sm:px-5 sm:py-5" : "kyu-discussion-body kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}>
               {activeAnnouncement.commentsDisabled ? (
                 <div className="flex items-start gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3">
                   <CommentIcon />
                   <div><p className="text-sm font-semibold">Comments are turned off</p><p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">The announcement owner has disabled new comments and replies. Existing discussion remains available.</p></div>
                 </div>
               ) : (
-              <form onSubmit={(event) => submitComment(event, activeAnnouncement.id)} className="flex items-start gap-2.5">
+              <form onSubmit={(event) => submitComment(event, activeAnnouncement.id)} className="kyu-discussion-composer flex items-start gap-2.5">
                 <Avatar name={currentUser?.displayName || currentUser?.email || 'You'} size="sm" className="mt-1" />
                 <div className="min-w-0 flex-1">
                   <label htmlFor={`comment-${activeAnnouncement.id}`} className="sr-only">Write a comment</label>
-                  <textarea id={`comment-${activeAnnouncement.id}`} value={commentDrafts[activeAnnouncement.id] ?? ''} onChange={(event) => setCommentDrafts((current) => ({ ...current, [activeAnnouncement.id]: event.target.value }))} onKeyDown={(event) => { if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || !window.matchMedia('(min-width: 768px)').matches) return; event.preventDefault(); event.currentTarget.form?.requestSubmit(); }} maxLength={2000} rows={2} placeholder="Add to the discussion…" className="w-full resize-y rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 text-sm leading-6 outline-none transition-colors placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
+                  <textarea id={`comment-${activeAnnouncement.id}`} value={commentDrafts[activeAnnouncement.id] ?? ''} onChange={(event) => setCommentDrafts((current) => ({ ...current, [activeAnnouncement.id]: event.target.value }))} onKeyDown={(event) => { if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || !window.matchMedia('(min-width: 768px)').matches) return; event.preventDefault(); event.currentTarget.form?.requestSubmit(); }} maxLength={2000} rows={2} placeholder="Add to the discussion…" className="kyu-comment-composer-field w-full resize-y rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 text-sm leading-6 outline-none transition-[border-color,box-shadow,min-height] duration-300 placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
                   <div className="mt-2 flex items-center justify-between gap-3">
                     <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{(commentDrafts[activeAnnouncement.id] ?? '').length}/2,000</span>
                     <button type="submit" disabled={Boolean(commentSubmitting[activeAnnouncement.id]) || !(commentDrafts[activeAnnouncement.id] ?? '').trim()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-transform hover:brightness-95 active:scale-[.98] disabled:opacity-50">{commentSubmitting[activeAnnouncement.id] ? 'Posting…' : 'Post comment'} <SendIcon /></button>
@@ -749,7 +749,7 @@ export default function AnnouncementsPage() {
               </form>
               )}
 
-              <div className="mt-2 space-y-4">
+              <div className="kyu-comment-list mt-2 space-y-4">
                 {commentLoading[activeAnnouncement.id] && activeComments.length === 0 ? (
                   <div className="space-y-3 py-2"><div className="h-16 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container)]" /><div className="h-16 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container)]" /></div>
                 ) : activeComments.filter((comment) => !comment.parentCommentId).length === 0 ? (
@@ -758,7 +758,7 @@ export default function AnnouncementsPage() {
                     <p className="mt-2 text-sm font-semibold">No comments yet</p>
                     <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Be the first to start the conversation.</p>
                   </div>
-                ) : activeComments.filter((comment) => !comment.parentCommentId).map((comment) => {
+                ) : activeComments.filter((comment) => !comment.parentCommentId).map((comment, commentIndex) => {
                   const author = comment.author?.displayName || comment.author?.username || 'Kyu-R user';
                   const isReplyOpen = Boolean(replyOpen[comment.id]);
                   const renderReplies = (rootId) => {
@@ -769,14 +769,14 @@ export default function AnnouncementsPage() {
                         ...collectReplies(reply.id, reply),
                       ]);
 
-                    return collectReplies(rootId, comment).map(({ reply, replyingTo }) => {
+                    return collectReplies(rootId, comment).map(({ reply, replyingTo }, replyIndex) => {
                       const replyAuthor = reply.author?.displayName || reply.author?.username || 'Kyu-R user';
                       const replyTarget = replyingTo?.author?.username || replyingTo?.author?.displayName || 'deleted comment';
                       const replyTargetLabel = String(replyTarget).replace(/^@/, '');
                       const isNestedReplyOpen = Boolean(replyOpen[reply.id]);
 
                       return (
-                        <div id={`announcement-comment-${reply.id}`} key={reply.id} className={`flex min-w-0 items-start gap-2.5 rounded-2xl transition-[background-color,box-shadow] duration-300 ${highlightedCommentId === reply.id ? "bg-[var(--md-sys-color-primary-container)]/45 ring-2 ring-[var(--md-sys-color-primary)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]" : ""}`}>
+                        <div id={`announcement-comment-${reply.id}`} key={reply.id} style={{ animationDelay: `${Math.min(replyIndex, 7) * 34}ms` }} className={`kyu-comment-item-enter flex min-w-0 items-start gap-2.5 rounded-2xl transition-[background-color,box-shadow] duration-300 ${highlightedCommentId === reply.id ? "bg-[var(--md-sys-color-primary-container)]/45 ring-2 ring-[var(--md-sys-color-primary)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]" : ""}`}>
                           {!reply.isDeleted && <Avatar name={replyAuthor} userId={reply.userId} googlePhotoUrl={reply.author?.googlePhotoUrl} size="xs" className="mt-1" />}
                           <div className="min-w-0 flex-1">
                             <div className={`rounded-[1.1rem] rounded-tl-md px-3 py-2.5 ${reply.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container)]'}`}>
@@ -802,7 +802,7 @@ export default function AnnouncementsPage() {
                               </>)}
                             </div>}
                             {!activeAnnouncement.commentsDisabled && !reply.isDeleted && isNestedReplyOpen && (
-                              <form onSubmit={(event) => submitComment(event, activeAnnouncement.id, reply.id)} className="mt-2 flex items-start gap-2">
+                              <form onSubmit={(event) => submitComment(event, activeAnnouncement.id, reply.id)} className="kyu-reply-composer mt-2 flex items-start gap-2">
                                 <Avatar name={currentUser?.displayName || 'You'} size="xs" className="mt-1" />
                                 <div className="min-w-0 flex-1">
                                   <label htmlFor={`reply-${reply.id}`} className="sr-only">Reply to {replyAuthor}</label>
@@ -831,7 +831,7 @@ export default function AnnouncementsPage() {
                   };
                   const threadReplies = renderReplies(comment.id);
                   return (
-                    <article id={`announcement-comment-${comment.id}`} key={comment.id} className={`kyu-comment-item-enter flex items-start gap-2.5 rounded-2xl transition-[background-color,box-shadow] duration-300 ${highlightedCommentId === comment.id ? "bg-[var(--md-sys-color-primary-container)]/45 ring-2 ring-[var(--md-sys-color-primary)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]" : ""}`}>
+                    <article id={`announcement-comment-${comment.id}`} key={comment.id} style={{ animationDelay: `${Math.min(commentIndex, 7) * 42}ms` }} className={`kyu-comment-item-enter flex items-start gap-2.5 rounded-2xl transition-[background-color,box-shadow] duration-300 ${highlightedCommentId === comment.id ? "bg-[var(--md-sys-color-primary-container)]/45 ring-2 ring-[var(--md-sys-color-primary)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]" : ""}`}>
                       {!comment.isDeleted && <Avatar name={author} userId={comment.userId} googlePhotoUrl={comment.author?.googlePhotoUrl} size="sm" className="mt-1" />}
                       <div className="min-w-0 flex-1">
                         <div className={`rounded-[1.15rem] rounded-tl-md px-3.5 py-3 ${comment.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container-high)]'}`}>
@@ -863,7 +863,7 @@ export default function AnnouncementsPage() {
                         )}
 
                         {!activeAnnouncement.commentsDisabled && !comment.isDeleted && isReplyOpen && (
-                          <form onSubmit={(event) => submitComment(event, activeAnnouncement.id, comment.id)} className="mt-3 flex items-start gap-2">
+                          <form onSubmit={(event) => submitComment(event, activeAnnouncement.id, comment.id)} className="kyu-reply-composer mt-3 flex items-start gap-2">
                             <Avatar name={currentUser?.displayName || 'You'} size="xs" className="mt-1" />
                             <div className="min-w-0 flex-1">
                               <label htmlFor={`reply-${comment.id}`} className="sr-only">Write a reply</label>
