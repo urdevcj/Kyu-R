@@ -16,7 +16,7 @@ const MIN_LOGOUT_LOADING_MS = 1900;
 
 function AccountSettingsSkeleton() {
   return (
-    <section aria-label="Loading profile settings" aria-busy="true" className="flex flex-col gap-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6">
+    <section className="kyu-settings-account-state" aria-label="Loading profile settings" aria-busy="true" className="flex flex-col gap-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6">
       <span className="sr-only">Loading account settings</span>
       <div className="space-y-2">
         <div className="kyu-profile-skeleton h-6 w-40 rounded-md" />
@@ -108,14 +108,14 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6 pb-8">
-      <PageHeader title="Account Settings" description="Update your display name and preferences." />
+    <div className="kyu-settings-motion mx-auto w-full max-w-2xl space-y-6 pb-8">
+      <div className="kyu-settings-header"><PageHeader title="Account Settings" description="Update your display name and preferences." /></div>
       {profile ? (
         <AccountSettingsForm user={profile} />
       ) : !profileRequestSettled || loading ? (
         <AccountSettingsSkeleton />
       ) : (
-        <p role="alert" className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4 text-sm text-[var(--md-sys-color-on-surface-variant)]">Your account profile could not be loaded. Refresh the page and try again.</p>
+        <p role="alert" className="kyu-settings-account-state rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4 text-sm text-[var(--md-sys-color-on-surface-variant)]">Your account profile could not be loaded. Refresh the page and try again.</p>
       )}
 
       <AppearanceSettings />
@@ -126,7 +126,7 @@ export default function SettingsPage() {
       ) : null}
 
       {isAdmin?.() && (
-        <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-sm xl:hidden">
+        <section className="kyu-settings-admin overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-sm xl:hidden">
           <Link
             href={ROUTES.ADMIN}
             className="group flex items-center gap-3 p-4 transition-colors hover:bg-[var(--md-sys-color-surface-container)] sm:p-5"
@@ -143,7 +143,7 @@ export default function SettingsPage() {
         </section>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
+      <section className="kyu-settings-about overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
         <Link
           href={ROUTES.ABOUT_US}
           className="group flex min-h-16 items-center gap-3 p-4 transition-colors hover:bg-[var(--md-sys-color-surface-container)] sm:p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--md-sys-color-primary)]"
@@ -159,7 +159,7 @@ export default function SettingsPage() {
         </Link>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-error)]/20 bg-[var(--md-sys-color-surface)] shadow-sm">
+      <section className="kyu-settings-signout overflow-hidden rounded-2xl border border-[var(--md-sys-color-error)]/20 bg-[var(--md-sys-color-surface)] shadow-sm">
         <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-error)]/10 text-[var(--md-sys-color-error)]">
             <LogoutIcon />
