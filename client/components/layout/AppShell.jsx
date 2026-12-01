@@ -42,7 +42,8 @@ export default function AppShell({ children }) {
   const menuButtonRef = useRef(null);
   const routeTransitionCountRef = useRef(0);
   const wasMobileSidebarOpenRef = useRef(false);
-  const touchStartRef = useRef(null);
+  const appShellRef = useRef(null);
+  const gestureRef = useRef(null);
 
   const toggleSidebar = useCallback(() => {
     if (typeof window !== "undefined" && window.matchMedia(DESKTOP_NAV_QUERY).matches) return;
@@ -53,42 +54,97 @@ export default function AppShell({ children }) {
     setIsMobileSidebarOpen(false);
   }, []);
 
-  const handleTouchStart = useCallback((event) => {
-    if (isDesktopNav || event.touches.length !== 1) {
-      touchStartRef.current = null;
-      return;
-    }
+  const handlePointerDown = useCallback((event) => {
+    if (isDesktopNav || event.pointerType !== "touch" || event.isPrimary === false) return;
+    const sidebarWidth = sidebarRef.current?.getBoundingClientRect().width ?? 304;
+    const startedInsideSidebar = sidebarRef.current?.contains(event.target);
+    if (isMobileSidebarOpen ? !startedInsideSidebar : event.clientX > 24) return;
 
-    const touch = event.touches[0];
-    touchStartRef.current = {
-      x: touch.clientX,
-      y: touch.clientY,
-      sidebarOpen: isMobileSidebarOpen,
+    gestureRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastTime: performance.now(),
+      velocityX: 0,
+      width: sidebarWidth,
+      startProgress: isMobileSidebarOpen ? 1 : 0,
+      horizontal: false,
     };
+    const shell = appShellRef.current;
+    if (!shell) return;
+
+    const handleMove = (moveEvent) => {
+      const gesture = gestureRef.current;
+      if (!gesture || moveEvent.pointerId !== gesture.pointerId) return;
+      const deltaX = moveEvent.clientX - gesture.startX;
+      const deltaY = moveEvent.clientY - gesture.startY;
+
+      if (!gesture.horizontal) {
+        if (Math.abs(deltaX) < 7 && Math.abs(deltaY) < 7) return;
+        if (Math.abs(deltaY) > Math.abs(deltaX) * 1.15) {
+          gestureRef.current = null;
+          cleanup();
+          return;
+        }
+        if (Math.abs(deltaX) < Math.abs(deltaY) * 1.15) return;
+        gesture.horizontal = true;
+        shell.dataset.dragging = "true";
+      }
+
+      if (moveEvent.cancelable) moveEvent.preventDefault();
+      const now = performance.now();
+      const elapsed = Math.max(1, now - gesture.lastTime);
+      gesture.velocityX = (moveEvent.clientX - gesture.lastX) / elapsed;
+      gesture.lastX = moveEvent.clientX;
+      gesture.lastTime = now;
+
+      const progress = Math.max(0, Math.min(1, gesture.startProgress + deltaX / gesture.width));
+      shell.style.setProperty("--kyu-sidebar-progress", String(progress));
+    };
+
+    const cleanup = () => {
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleEnd);
+      window.removeEventListener("pointercancel", handleCancel);
+    };
+    const settle = (progress) => {
+      shell.removeAttribute("data-dragging");
+      gestureRef.current = null;
+      setIsMobileSidebarOpen(progress >= 0.5);
+    };
+    const handleEnd = (endEvent) => {
+      const gesture = gestureRef.current;
+      if (!gesture || endEvent.pointerId !== gesture.pointerId) return cleanup();
+      const deltaX = endEvent.clientX - gesture.startX;
+      const progress = Math.max(0, Math.min(1, gesture.startProgress + deltaX / gesture.width));
+      const shouldOpen = gesture.velocityX > 0.45
+        ? true
+        : gesture.velocityX < -0.45
+          ? false
+          : progress >= 0.42;
+      cleanup();
+      if (gesture.horizontal) settle(shouldOpen ? 1 : 0);
+      else gestureRef.current = null;
+    };
+    const handleCancel = (cancelEvent) => {
+      const gesture = gestureRef.current;
+      if (!gesture || cancelEvent.pointerId !== gesture.pointerId) return cleanup();
+      cleanup();
+      if (gesture.horizontal) settle(shell.style.getPropertyValue("--kyu-sidebar-progress") >= "0.5" ? 1 : 0);
+      else gestureRef.current = null;
+    };
+
+    window.addEventListener("pointermove", handleMove, { passive: false });
+    window.addEventListener("pointerup", handleEnd);
+    window.addEventListener("pointercancel", handleCancel);
   }, [isDesktopNav, isMobileSidebarOpen]);
 
-  const handleTouchEnd = useCallback((event) => {
-    const start = touchStartRef.current;
-    touchStartRef.current = null;
-    if (!start || isDesktopNav || event.changedTouches.length !== 1) return;
-
-    const touch = event.changedTouches[0];
-    const deltaX = touch.clientX - start.x;
-    const deltaY = touch.clientY - start.y;
-
-    // Ignore vertical scrolling and short horizontal movements.
-    if (Math.abs(deltaX) < 64 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
-
-    if (!start.sidebarOpen && deltaX > 0 && start.x <= 28) {
-      setIsMobileSidebarOpen(true);
-      return;
-    }
-
-    const sidebarWidth = sidebarRef.current?.getBoundingClientRect().width ?? 288;
-    if (start.sidebarOpen && deltaX < 0 && start.x <= sidebarWidth + 8) {
-      closeMobileSidebar();
-    }
-  }, [isDesktopNav, closeMobileSidebar]);
+  useEffect(() => {
+    const shell = appShellRef.current;
+    if (!shell) return;
+    shell.style.setProperty("--kyu-sidebar-progress", isMobileSidebarOpen && !isDesktopNav ? "1" : "0");
+  }, [isMobileSidebarOpen, isDesktopNav]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(DESKTOP_NAV_QUERY);
@@ -224,9 +280,9 @@ export default function AppShell({ children }) {
 
   return (
     <div
+      ref={appShellRef}
       className="kyu-app-shell min-h-screen bg-[var(--color-bg)]"
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
+      onPointerDown={handlePointerDown}
     >
       {isRouteChanging && (
         <div
@@ -246,7 +302,7 @@ export default function AppShell({ children }) {
         aria-hidden={!isMobileSidebarOpen || isDesktopNav}
         tabIndex={-1}
         className={cn(
-          "fixed inset-0 z-[var(--z-overlay)] bg-neutral-950/45 transition-opacity duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none md:hidden",
+          "kyu-sidebar-backdrop fixed inset-0 z-[var(--z-overlay)] bg-neutral-950/45 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden",
           isMobileSidebarOpen && !isDesktopNav
             ? "pointer-events-auto opacity-100"
             : "pointer-events-none opacity-0"
@@ -256,11 +312,9 @@ export default function AppShell({ children }) {
       {!isNotificationsRoute && <Sidebar
         sidebarRef={sidebarRef}
         isDesktopNav={isDesktopNav}
-        isCollapsed={isSidebarCollapsed}
         isMobileOpen={isMobileSidebarOpen}
         onNavigate={closeMobileSidebar}
         onClose={closeMobileSidebar}
-        onToggleSidebar={toggleSidebar}
       />}
       <div
         inert={isMobileSidebarOpen && !isDesktopNav ? "" : undefined}
@@ -277,7 +331,6 @@ export default function AppShell({ children }) {
           onToggleSidebar={toggleSidebar}
           isMobileSidebarOpen={isMobileSidebarOpen}
           isDesktopNav={isDesktopNav}
-          isSidebarCollapsed={isSidebarCollapsed}
         />}
         <main className="kyu-page-content w-full min-w-0 mx-auto py-[clamp(1.25rem,2vw,2rem)] pb-8">
           {children}
