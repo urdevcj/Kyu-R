@@ -84,7 +84,7 @@ export default function ResultsPage() {
       <main className="mx-auto w-full max-w-6xl space-y-6 sm:space-y-8">
         <header className="relative overflow-hidden rounded-[2rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-8 text-center shadow-sm sm:px-10 sm:py-10">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" />
-          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-2xl text-white shadow-lg shadow-fuchsia-500/20" aria-hidden="true">🏁</span>
+          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-2xl text-white shadow-[0_0.5rem_1rem_color-mix(in_srgb,var(--md-sys-color-primary)_20%,transparent)]" aria-hidden="true">🏁</span>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--md-sys-color-primary)]">Match complete</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-4xl">Game over</h1>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
