@@ -27,7 +27,6 @@ export async function getGlobalLeaderboard(userId, { page = 1, pageSize = 25 } =
       username: row.username,
       displayName: row.display_name,
       avatarUrl: user?.avatar_url ?? null,
-      gravatarUrl: fallback?.gravatarUrl ?? null,
       googlePhotoUrl: fallback?.googlePhotoUrl ?? null,
       totalScore: Number(row.total_score) || 0,
       gamesPlayed: Number(row.games_played) || 0,
