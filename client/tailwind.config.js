@@ -9,26 +9,26 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Keep utility classes aligned with the pink-to-violet brand tokens in globals.css.
+        // Brand utilities resolve from the active Material 3 accent palette.
         brand: {
-          DEFAULT: "var(--color-brand)",
+          DEFAULT: "var(--md-sys-color-primary)",
           hover: "var(--color-brand-hover)",
           active: "var(--color-brand-active)",
-          pink: "#ec4899",
-          magenta: "#c026d3",
-          violet: "#7c3aed",
-          subtle: "var(--color-brand-light)",
-          "subtle-active": "var(--color-brand-light)",
-          50: "#fdf4ff",
-          100: "#fae8ff",
-          200: "#f5d0fe",
-          300: "#f0abfc",
-          400: "#e879f9",
-          500: "#d946ef",
-          600: "#c026d3",
-          700: "#a21caf",
-          800: "#86198f",
-          900: "#701a75",
+          pink: "var(--md-sys-color-primary)",
+          magenta: "var(--brand-magenta)",
+          violet: "var(--md-sys-color-secondary)",
+          subtle: "var(--md-sys-color-primary-container)",
+          "subtle-active": "var(--md-sys-color-primary-container)",
+          50: "color-mix(in srgb, var(--md-sys-color-primary) 5%, var(--md-sys-color-surface))",
+          100: "color-mix(in srgb, var(--md-sys-color-primary) 10%, var(--md-sys-color-surface))",
+          200: "color-mix(in srgb, var(--md-sys-color-primary) 20%, var(--md-sys-color-surface))",
+          300: "color-mix(in srgb, var(--md-sys-color-primary) 30%, var(--md-sys-color-surface))",
+          400: "color-mix(in srgb, var(--md-sys-color-primary) 45%, var(--md-sys-color-surface))",
+          500: "var(--md-sys-color-primary)",
+          600: "var(--color-brand-hover)",
+          700: "var(--color-brand-active)",
+          800: "color-mix(in srgb, var(--md-sys-color-primary) 75%, var(--md-sys-color-on-surface))",
+          900: "color-mix(in srgb, var(--md-sys-color-primary) 55%, var(--md-sys-color-on-surface))",
         },
         pink: {
           50: "#fdf2f8",
