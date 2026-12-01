@@ -9,12 +9,12 @@
   --surface-radius-lg: 1.25rem;
   --overlay-radius: 1.25rem;
 
-  /* Brand identity: pink-to-violet gradient */
-  --brand-pink: #ec4899;
-  --brand-magenta: #c026d3;
-  --brand-violet: #7c3aed;
-  --brand-gradient: linear-gradient(110deg, #ec4899 0%, #c026d3 48%, #7c3aed 100%);
-  --brand-gradient-hover: linear-gradient(110deg, #db2777 0%, #a21caf 48%, #6d28d9 100%);
+  /* Brand aliases and gradients always follow the active Material 3 accent palette. */
+  --brand-pink: var(--md-sys-color-primary);
+  --brand-magenta: var(--md-sys-color-secondary);
+  --brand-violet: var(--md-sys-color-tertiary);
+  --brand-gradient: linear-gradient(110deg, var(--md-sys-color-primary) 0%, var(--md-sys-color-secondary) 52%, var(--md-sys-color-tertiary) 100%);
+  --brand-gradient-hover: linear-gradient(110deg, var(--color-brand-hover) 0%, var(--md-sys-color-secondary) 52%, var(--md-sys-color-tertiary) 100%);
 
   /* Consistent focus and interaction feedback */
   --focus-ring-width: 0.125rem;
@@ -25,7 +25,7 @@
   --transition-slow: 300ms ease-out;
 
   /* Elevation */
-  --shadow-control-focus: 0 0 0 0.1875rem rgb(192 38 211 / 0.16);
+  --shadow-control-focus: 0 0 0 0.1875rem var(--color-brand-focus, rgb(157 27 129 / 0.18));
   --shadow-surface: var(--shadow-card);
   --shadow-overlay: var(--shadow-modal);
 
@@ -99,12 +99,7 @@
 }
 
 :root.dark {
-  --brand-pink: #f472b6;
-  --brand-magenta: #e879f9;
-  --brand-violet: #a78bfa;
-  --brand-gradient: linear-gradient(110deg, #f472b6 0%, #e879f9 48%, #a78bfa 100%);
-  --brand-gradient-hover: linear-gradient(110deg, #ec4899 0%, #d946ef 48%, #8b5cf6 100%);
-  --shadow-control-focus: 0 0 0 0.1875rem rgb(232 121 249 / 0.22);
+  --shadow-control-focus: 0 0 0 0.1875rem var(--color-brand-focus, rgb(255 173 226 / 0.22));
 
   --answer-a-bg: #2d1515;
   --answer-a-border: #7f1d1d;
@@ -220,12 +215,12 @@
   --color-brand-active: #650f50;
   --color-brand-light: var(--md-sys-color-primary-container);
 
-  /* Brand identity — use the gradient sparingly. */
-  --brand-pink: #ec4899;
-  --brand-magenta: #c026d3;
-  --brand-violet: #7c3aed;
-  --brand-gradient: linear-gradient(110deg, #ec4899 0%, #c026d3 48%, #7c3aed 100%);
-  --brand-gradient-hover: linear-gradient(110deg, #db2777 0%, #a21caf 48%, #6d28d9 100%);
+  /* Brand aliases and gradients inherit the selected Material 3 accent palette. */
+  --brand-pink: var(--md-sys-color-primary);
+  --brand-magenta: var(--md-sys-color-secondary);
+  --brand-violet: var(--md-sys-color-tertiary);
+  --brand-gradient: linear-gradient(110deg, var(--md-sys-color-primary) 0%, var(--md-sys-color-secondary) 52%, var(--md-sys-color-tertiary) 100%);
+  --brand-gradient-hover: linear-gradient(110deg, var(--color-brand-hover) 0%, var(--md-sys-color-secondary) 52%, var(--md-sys-color-tertiary) 100%);
 
   /* M3 typography roles with Kyu-R's existing display typeface. */
   --md-sys-typescale-display-large-size: 3.5625rem;
@@ -327,7 +322,7 @@
   --focus-ring-width: 0.125rem;
   --focus-ring-offset: 0.125rem;
   --focus-ring-color: var(--md-sys-color-primary);
-  --color-brand-focus: rgb(157 27 129 / 0.18);
+  --color-brand-focus: color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
   --shadow-control-focus: 0 0 0 0.1875rem var(--color-brand-focus);
 }
 
@@ -393,7 +388,7 @@
   --color-warning-bg: #493817;
   --shadow-card: 0 0.0625rem 0.1875rem rgb(0 0 0 / 0.28);
   --shadow-modal: 0 1rem 2.5rem rgb(0 0 0 / 0.48);
-  --color-brand-focus: rgb(255 173 226 / 0.22);
+  --color-brand-focus: color-mix(in srgb, var(--md-sys-color-primary) 22%, transparent);
   --shadow-control-focus: 0 0 0 0.1875rem var(--color-brand-focus);
 }
 
