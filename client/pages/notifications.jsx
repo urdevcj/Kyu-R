@@ -170,13 +170,13 @@ export default function NotificationsPage() {
     : unread[activeFilter === 'reply' ? 'replies' : 'announcements'];
 
   return (
-    <div className="kyu-notifications-page mx-auto w-full max-w-5xl px-[clamp(1rem,3vw,2rem)] pb-10">
+    <div className="kyu-notifications-page kyu-notifications-motion mx-auto w-full max-w-7xl px-[clamp(1rem,3vw,2.5rem)] pb-12">
       <PageHeader
         title="Notifications"
         description="A place for announcements and conversations that involve you."
         actions={(
           <button type="button" onClick={handleMarkAllRead} disabled={!unread.total || markingAll}
-            className="kyu-notifications-mark-all inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] px-3.5 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/8 disabled:cursor-not-allowed disabled:opacity-45">
+            className="kyu-notifications-mark-all inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-white shadow-sm transition-all hover:brightness-105 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-45">
             <CheckAllIcon />{markingAll ? 'Updating…' : 'Mark all as read'}
           </button>
         )}
