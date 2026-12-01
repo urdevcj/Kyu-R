@@ -25,7 +25,7 @@ const CHART_ICON = (
 
 function MetricCard({ label, value, detail, accent = false }) {
   return (
-    <article className="min-w-0 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+    <article className="kyu-performance-metric min-w-0 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
       <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
         {label}
       </p>
@@ -111,8 +111,8 @@ export default function PerformanceDashboard({
     : "—";
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-8 sm:gap-10", className)}>
-      <section aria-labelledby="performance-metrics-heading">
+    <div className={cn("kyu-performance-dashboard flex min-w-0 flex-col gap-8 sm:gap-10", className)}>
+      <section aria-labelledby="performance-metrics-heading" className="kyu-performance-snapshot">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--md-sys-color-primary)]">
@@ -130,7 +130,7 @@ export default function PerformanceDashboard({
           </p>
         </div>
 
-        <div className="grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="kyu-performance-metrics-grid grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-4">
           <MetricCard
             label="Overall accuracy"
             value={accuracyValue}
@@ -156,14 +156,14 @@ export default function PerformanceDashboard({
       </section>
 
       {insights.length > 0 && (
-        <section aria-labelledby="performance-insights-heading">
+        <section aria-labelledby="performance-insights-heading" className="kyu-performance-insights">
           <SectionHeading
             id="performance-insights-heading"
             eyebrow="Highlights"
             title="Learning insights"
             description="Observations based on your recorded subject results."
           />
-          <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="kyu-performance-insights-grid grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {insights.map((insight, index) => (
               <InsightCard
                 key={insight.id ?? `${insight.type ?? "insight"}-${index}`}
@@ -175,14 +175,14 @@ export default function PerformanceDashboard({
       )}
 
       {(subjectAccuracy.length > 0 || trend.length > 0) && (
-        <section aria-labelledby="performance-analysis-heading">
+        <section aria-labelledby="performance-analysis-heading" className="kyu-performance-analysis">
           <SectionHeading
             id="performance-analysis-heading"
             eyebrow="Analysis"
             title="Explore your performance"
             description="Compare accuracy across subjects and follow how your results change from week to week."
           />
-          <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-2 xl:gap-5">
+          <div className="kyu-performance-charts-grid grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-2 xl:gap-5">
             {subjectAccuracy.length > 0 && (
               <SubjectAccuracyChart data={subjectAccuracy} />
             )}
@@ -194,7 +194,7 @@ export default function PerformanceDashboard({
       )}
 
       {weakTopics.length > 0 && (
-        <section aria-labelledby="performance-review-heading">
+        <section aria-labelledby="performance-review-heading" className="kyu-performance-review">
           <SectionHeading
             id="performance-review-heading"
             eyebrow="Practice priorities"
