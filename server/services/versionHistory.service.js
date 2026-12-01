@@ -18,7 +18,6 @@ export async function getVersions(quizId) {
       username: row.users.username,
       displayName: row.users.display_name,
       avatarUrl: row.users.avatar_url,
-      gravatarUrl: fallbacks.get(String(row.users.id))?.gravatarUrl ?? null,
       googlePhotoUrl: fallbacks.get(String(row.users.id))?.googlePhotoUrl ?? null,
     } : null,
   }));
