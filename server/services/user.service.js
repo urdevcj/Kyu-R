@@ -69,7 +69,7 @@ export async function changeUsername(userId, newUsername) {
 export async function getUserPublicProfile(userId) {
   const user = await userRepository.findUserById(userId);
 
-  if (!user) {
+  if (!user || String(user.email ?? '').toLowerCase().endsWith('@deleted.invalid')) {
     throw new AppError('User not found.', 404);
   }
 
