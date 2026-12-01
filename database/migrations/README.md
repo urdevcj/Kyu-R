@@ -48,7 +48,7 @@ These SQL files are source-controlled only. Merging or deploying the application
 42. `20261130000900_add_room_question_minimum.sql` — seeds the Developer-managed minimum question pool for multiplayer room creation (default 50). Apply before deploying the room-minimum setting code.\n43. `20261201000100_create_researcher_profiles.sql` — creates the database-backed researcher directory, linking researcher-specific public information to an existing Kyu-R account while keeping account identity in `users`. Apply before deploying the researcher profile editor and directory API.
 44. `20261201000200_add_researcher_academic_strand.sql` — adds an optional, general academic-strand field to student researcher profiles. Apply after step 43 and before deploying the updated editor and API.
 45. `20261201000300_clarify_researcher_academic_pathway.sql` — updates the database column description to clarify that the existing optional field accepts any applicable track, strand, pathway, or program label. Apply after step 44; no data or column rename is required.
-46. `20261201000400_add_researcher_full_name.sql` — adds an optional researcher-provided full name and a separate public-visibility opt-in, defaulting to private. Apply after step 45 and before deploying the updated researcher editor and API.
+46. `20261201000400_add_researcher_full_name.sql` — adds an optional researcher-provided full name. When provided, it is included in the public researcher profile. Apply after step 45 and before deploying the updated researcher editor and API.
 
 ## Superseded migration
 
