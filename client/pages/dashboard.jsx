@@ -15,19 +15,13 @@ function Icon({ children, className = "h-5 w-5" }) {
   );
 }
 
-function QuickAction({ href, title, description, icon, tone = "primary" }) {
-  const tones = {
-    primary: "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]",
-    secondary: "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]",
-    tertiary: "bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)]",
-  };
-
+function QuickAction({ href, title, description, icon }) {
   return (
     <Link
       href={href}
       className="group grid h-full min-h-28 min-w-0 grid-cols-[2.75rem_minmax(0,1fr)_1rem] items-center gap-3 rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 transition-[background-color,border-color,transform,box-shadow] duration-[var(--md-sys-motion-duration-short4)] hover:-translate-y-0.5 hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container)] hover:shadow-[var(--md-sys-elevation-level1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:gap-4 sm:p-5"
     >
-      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${tones[tone]}`}>
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
         {icon}
       </span>
       <span className="min-w-0 flex-1">
@@ -151,21 +145,18 @@ export default function DashboardPage() {
             href={ROUTES.CREATE}
             title="Create a quiz"
             description="Turn what you know into a quiz others can play."
-            tone="primary"
             icon={<Icon><path d="M12 5v14M5 12h14" /><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /></Icon>}
           />
           <QuickAction
             href={ROUTES.LIBRARY}
             title="Explore the library"
             description="Find a quiz that matches your interests."
-            tone="secondary"
             icon={<Icon><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5v-11Z" /><path d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8M8 10h5" /></Icon>}
           />
           <QuickAction
             href={ROUTES.PERFORMANCE}
             title="Check your performance"
             description="Look back at your sessions and progress."
-            tone="tertiary"
             icon={<Icon><path d="M4 19V5M4 19h16" /><path d="m7 14 3-3 3 2 5-6" /></Icon>}
           />
         </div>
