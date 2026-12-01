@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { cn } from "@/utils/cn";
-import { formatRelativeTime } from "@/utils/formatters";
 import Avatar from "@/components/ui/Avatar";
 import Badge from "@/components/ui/Badge";
 
@@ -10,6 +9,17 @@ const ROLE_CONFIG = {
   Teacher: { label: "Teacher", variant: "success" },
   Student: { label: "Student", variant: "default" },
 };
+
+function formatMemberSince(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+}
 
 export default function ProfileHeader({ user, role, highestRole, className }) {
   const {
@@ -21,6 +31,7 @@ export default function ProfileHeader({ user, role, highestRole, className }) {
     createdAt,
   } = user ?? {};
   const memberSince = joinedAt ?? createdAt;
+  const memberSinceLabel = memberSince ? formatMemberSince(memberSince) : null;
   const resolvedRole = highestRole ?? role;
   const roleConfig = ROLE_CONFIG[resolvedRole] ?? ROLE_CONFIG.Student;
 
@@ -84,7 +95,7 @@ export default function ProfileHeader({ user, role, highestRole, className }) {
               </p>
             )}
 
-            {memberSince && (
+            {memberSinceLabel && (
               <div className="inline-flex items-center gap-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
                 <svg
                   viewBox="0 0 20 20"
@@ -99,7 +110,7 @@ export default function ProfileHeader({ user, role, highestRole, className }) {
                   <rect x="3" y="4.5" width="14" height="12" rx="2" />
                   <path d="M6.5 2.5v4M13.5 2.5v4M3 8h14" />
                 </svg>
-                <span>Member since {formatRelativeTime(memberSince)}</span>
+                <span>Member since {memberSinceLabel}</span>
               </div>
             )}
           </div>
