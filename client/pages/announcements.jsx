@@ -544,7 +544,7 @@ export default function AnnouncementsPage() {
             type="button"
             onClick={loadAnnouncements}
             disabled={loading}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-4 text-sm font-medium text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-4 text-sm font-medium text-[var(--md-sys-color-primary)] transition-[color,background-color,transform] duration-200 hover:bg-[var(--md-sys-color-primary)]/[0.08] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 disabled:opacity-50"
           >
             <RefreshIcon />
             Refresh
@@ -563,7 +563,7 @@ export default function AnnouncementsPage() {
       </div>}
 
       {!isDiscussionPage && (loading ? (
-        <div className="space-y-4" aria-label="Loading announcements">
+        <div className="kyu-announcement-loading space-y-4" aria-label="Loading announcements">
           {[1, 2, 3].map((item) => (
             <div key={item} className="space-y-4 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
               <div className="flex items-center gap-3">
@@ -576,13 +576,13 @@ export default function AnnouncementsPage() {
           ))}
         </div>
       ) : error && announcements.length === 0 ? (
-        <div className="rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-6 text-center sm:p-8">
+        <div className="kyu-announcement-state rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-6 text-center sm:p-8">
           <p className="font-semibold text-[var(--md-sys-color-on-surface)]">Announcements are unavailable</p>
           <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">{error}</p>
           <button onClick={loadAnnouncements} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-medium text-[var(--md-sys-color-on-primary)] transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">Try again</button>
         </div>
       ) : visibleAnnouncements.length === 0 ? (
-        <div className="rounded-[var(--md-sys-shape-corner-extra-large)] border border-dashed border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-6 py-12 text-center sm:py-16">
+        <div className="kyu-announcement-state rounded-[var(--md-sys-shape-corner-extra-large)] border border-dashed border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-6 py-12 text-center sm:py-16">
           <div className="mx-auto flex aspect-square w-[clamp(3rem,8vw,3.5rem)] items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><AnnouncementIcon /></div>
           <h2 className="mt-4 font-display text-lg font-semibold text-[var(--md-sys-color-on-surface)]">You're all caught up</h2>
           <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--md-sys-color-on-surface-variant)]">When the Kyu-R team shares something new, you'll find it here.</p>
