@@ -182,10 +182,10 @@ export default function AdminAnnouncementsPage() {
   }
 
   return (
-    <div className="admin-page mx-auto w-full max-w-6xl space-y-[clamp(1.25rem,3vw,2rem)]">
+    <div className="admin-page kyu-admin-announcements-motion mx-auto w-full max-w-6xl space-y-[clamp(1.25rem,3vw,2rem)]">
       <PageHeader title="Announcements" description="Create and manage updates shown to students and teachers." />
 
-      <form onSubmit={handleSubmit} className="min-w-0 rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-[clamp(1rem,2.5vw,1.75rem)] shadow-[var(--md-sys-elevation-level1)]">
+      <form onSubmit={handleSubmit} className="kyu-admin-announcement-form min-w-0 rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-[clamp(1rem,2.5vw,1.75rem)] shadow-[var(--md-sys-elevation-level1)]">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">{editingId ? 'Edit announcement' : 'Create announcement'}</h2>
@@ -226,13 +226,13 @@ export default function AdminAnnouncementsPage() {
         </div>
       </form>
 
-      <section className="min-w-0 space-y-4">
+      <section className="kyu-admin-announcement-list min-w-0 space-y-4">
         <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">All announcements</h2>
             <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">{items.length} announcements in total</p>
           </div>
-          <div className="flex max-w-full flex-wrap gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-1" role="group" aria-label="Filter announcements by status">
+          <div className="kyu-admin-announcement-filters flex max-w-full flex-wrap gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-1" role="group" aria-label="Filter announcements by status">
             {['all', 'published', 'draft', 'archived'].map((status) => (
               <button key={status} type="button" onClick={() => setFilter(status)} aria-pressed={filter === status} className={`min-h-11 rounded-full px-3.5 text-xs font-semibold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]/30 ${filter === status ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]' : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08]'}`}>{status}</button>
             ))}
@@ -245,8 +245,8 @@ export default function AdminAnnouncementsPage() {
           <div className="rounded-[var(--md-sys-shape-corner-large)] border border-dashed border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-low)] px-6 py-12 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">No announcements in this view yet.</div>
         ) : (
           <div className="space-y-3">
-            {filteredItems.map((item) => (
-              <article key={item.id} className="min-w-0 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 shadow-[var(--md-sys-elevation-level1)] transition-shadow hover:shadow-[var(--md-sys-elevation-level2)] sm:p-5">
+            {filteredItems.map((item, index) => (
+              <article key={item.id} style={{ animationDelay: `${Math.min(index, 7) * 45}ms` }} className="kyu-admin-announcement-item min-w-0 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 shadow-[var(--md-sys-elevation-level1)] transition-shadow hover:shadow-[var(--md-sys-elevation-level2)] sm:p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
