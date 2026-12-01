@@ -27,7 +27,7 @@ const DESKTOP_NAV_QUERY = "(min-width: 48rem)";
 
 const setSidebarVisualProgress = (shell, progress, width) => {
   const boundedProgress = Math.max(0, Math.min(1, progress));
-  const offset = -width - 8 + boundedProgress * (width + 8);
+  const offset = -width + boundedProgress * width;
   shell.style.setProperty("--kyu-sidebar-progress", String(boundedProgress));
   shell.style.setProperty("--kyu-sidebar-offset", offset + "px");
   shell.style.setProperty("--kyu-sidebar-backdrop-opacity", String(boundedProgress));
