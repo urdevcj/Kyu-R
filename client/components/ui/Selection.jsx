@@ -162,11 +162,12 @@ export default function Selection({
   }, [open]);
 
   useIsomorphicLayoutEffect(() => {
-    if (!open || !panelRef.current || typeof ResizeObserver === "undefined") return undefined;
+    if (!open || !panelRef.current) return undefined;
     const measurePanel = () => {
       if (panelRef.current) setPanelHeight(panelRef.current.getBoundingClientRect().height);
     };
     measurePanel();
+    if (typeof ResizeObserver === "undefined") return undefined;
     const observer = new ResizeObserver(measurePanel);
     observer.observe(panelRef.current);
     return () => observer.disconnect();
