@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import { useAuthStore } from "../../store";
 import { ROUTES } from "../../utils/constants";
 import { cn } from "../../utils/cn";
+import BrandMark from "../ui/BrandMark";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: ROUTES.DASHBOARD, icon: HomeIcon },
@@ -106,7 +107,8 @@ export default function Sidebar({
               : "md:max-w-[8rem] md:translate-x-0 md:opacity-100"
           )}
         >
-          Kyu-R
+          <BrandMark className="size-7" />
+          <span>Kyu-R</span>
         </Link>
         <button
           type="button"
