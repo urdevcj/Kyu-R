@@ -824,3 +824,38 @@
   animation: none !important;
   transition-duration: .01ms !important;
 }
+
+
+/* Announcement motion system: coordinated, restrained surfaces. */
+@media (prefers-reduced-motion: no-preference) {
+  .kyu-announcement-card { transition: transform 260ms cubic-bezier(.22, 1, .36, 1), box-shadow 260ms cubic-bezier(.22, 1, .36, 1); }
+  .kyu-announcement-card:active { transform: scale(.992); }
+  .kyu-discussion-post-summary { animation: kyu-discussion-content-in 380ms 90ms cubic-bezier(.22, 1, .36, 1) both; }
+  .kyu-discussion-body { animation: kyu-discussion-content-in 420ms 150ms cubic-bezier(.22, 1, .36, 1) both; }
+  .kyu-comment-item-enter { animation-duration: 300ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  .kyu-comment-composer-field { min-height: 3.25rem; transition: min-height 260ms cubic-bezier(.22, 1, .36, 1), border-color 180ms ease, box-shadow 180ms ease; }
+  .kyu-comment-composer-field:focus { min-height: 5rem; }
+  .kyu-reply-composer { transform-origin: top left; animation: kyu-reply-composer-in 260ms cubic-bezier(.22, 1, .36, 1) both; }
+  .kyu-admin-announcement-empty { animation: kyu-discussion-content-in 280ms cubic-bezier(.22, 1, .36, 1) both; }
+  .kyu-admin-announcement-filters button { transition: color 220ms cubic-bezier(.22, 1, .36, 1), background-color 220ms cubic-bezier(.22, 1, .36, 1), transform 160ms cubic-bezier(.22, 1, .36, 1), box-shadow 220ms ease; }
+  .kyu-admin-announcement-filters button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent); }
+  .kyu-admin-announcement-filters button:active { transform: scale(.96); }
+  .kyu-discussion-composer button:active, .kyu-reply-composer button:active { transform: scale(.97); }
+}
+@keyframes kyu-discussion-content-in { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.995); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+@keyframes kyu-reply-composer-in { from { opacity: 0; transform: translate3d(0, -5px, 0) scale(.985); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .kyu-announcement-card:hover { transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-announcement-card, .kyu-discussion-post-summary, .kyu-discussion-body, .kyu-comment-item-enter, .kyu-reply-composer, .kyu-admin-announcement-empty { animation: none !important; transition-duration: .01ms !important; }
+}
+:root[data-reduced-motion="true"] .kyu-announcement-card,
+:root[data-reduced-motion="true"] .kyu-discussion-post-summary,
+:root[data-reduced-motion="true"] .kyu-discussion-body,
+:root[data-reduced-motion="true"] .kyu-comment-item-enter,
+:root[data-reduced-motion="true"] .kyu-reply-composer,
+:root[data-reduced-motion="true"] .kyu-admin-announcement-empty {
+  animation: none !important;
+  transition-duration: .01ms !important;
+}
