@@ -874,6 +874,7 @@ export default function AnnouncementsPage() {
                     return collectReplies(rootId, comment).map(({ reply, replyingTo }, replyIndex) => {
                       const replyAuthor = reply.author?.displayName || reply.author?.username || 'Kyu-R user';
                       const replyTarget = replyingTo?.author?.username || replyingTo?.author?.displayName || 'deleted comment';
+                      const replyTargetIsDeleted = Boolean(replyingTo?.isDeleted);
                       const replyTargetLabel = String(replyTarget).replace(/^@/, '');
                       const isNestedReplyOpen = Boolean(replyOpen[reply.id]);
 
@@ -883,14 +884,14 @@ export default function AnnouncementsPage() {
                           <div className="min-w-0 flex-1">
                             <div className={`kyu-discussion-message rounded-[1.1rem] rounded-tl-md px-3 py-2.5 ${reply.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container)]'}`}>
                               {reply.isDeleted ? (
-                                <p className="text-sm italic text-[var(--md-sys-color-on-surface-variant)]">This comment was deleted</p>
+                                <p className="text-sm italic text-[var(--md-sys-color-on-surface-variant)]">This comment was deleted{activeComments.some((item) => item.parentCommentId === reply.id) ? '. Replies remain in this thread.' : ''}</p>
                               ) : (
                                 <>
                                   <div className="flex items-start justify-between gap-2">
                                     <div className="min-w-0"><span className="text-xs font-bold">{replyAuthor}</span><RelativeTime value={reply.createdAt} className="ml-2 text-[0.625rem] text-[var(--md-sys-color-on-surface-variant)]" /></div>
                                     {renderActions(reply)}
                                   </div>
-                                  <p className="mt-1 text-[0.6875rem] font-medium text-[var(--md-sys-color-primary)]">Replying to @{replyTargetLabel}</p>
+                                  <p className="mt-1 text-[0.6875rem] font-medium text-[var(--md-sys-color-primary)]">{replyTargetIsDeleted ? 'Replying to a deleted comment' : `Replying to @${replyTargetLabel}`}</p>
                                   <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-5">{reply.body}</p>
                                 </>
                               )}
@@ -942,7 +943,7 @@ export default function AnnouncementsPage() {
                       <div className="min-w-0 flex-1">
                         <div className={`kyu-discussion-message rounded-[1.15rem] rounded-tl-md px-3.5 py-3 ${comment.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container-high)]'}`}>
                           {comment.isDeleted ? (
-                            <p className="text-sm italic text-[var(--md-sys-color-on-surface-variant)]">This comment was deleted</p>
+                            <p className="text-sm italic text-[var(--md-sys-color-on-surface-variant)]">This comment was deleted{threadReplies.length > 0 ? '. Replies remain in this thread.' : ''}</p>
                           ) : (
                             <>
                               <div className="flex items-start justify-between gap-2">
@@ -976,7 +977,7 @@ export default function AnnouncementsPage() {
                             <div className="min-w-0 flex-1">
                               <label htmlFor={`reply-${comment.id}`} className="sr-only">Write a reply</label>
                               <textarea id={`reply-${comment.id}`} value={replyDrafts[comment.id] ?? ''} onChange={(event) => setReplyDrafts((current) => ({ ...current, [comment.id]: event.target.value }))} onKeyDown={handleComposerKeyDown} maxLength={2000} rows={2} placeholder={`Reply to ${author}…`} className="w-full resize-y rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 text-sm outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
-                              <div className="mt-1 flex justify-end"><button type="submit" disabled={Boolean(replySubmitting[comment.id]) || !(replyDrafts[comment.id] ?? '').trim()} className="inline-flex min-h-9 items-center rounded-full bg-[var(--md-sys-color-primary)] px-3 text-xs font-semibold text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{replySubmitting[comment.id] ? 'Sending…' : 'Post reply'}</button></div>
+                              <div className="mt-1 flex justify-end"><button type="submit" disabled={Boolean(replySubmitting[comment.id]) || !(replyDrafts[comment.id] ?? '').trim()} className="inline-flex min-h-9 items-center rounded-full bg-[var(--md-sys-color-primary)] px-3 text-xs font-semibold text-white disabled:opacity-50">{replySubmitting[comment.id] ? 'Sending…' : 'Post reply'}</button></div>
                             </div>
                           </form>
                             </div>
