@@ -118,6 +118,8 @@ export default function AnnouncementsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [expandedComments, setExpandedComments] = useState(null);
+  const [discussionClosing, setDiscussionClosing] = useState(false);
+  const discussionCloseTimer = useRef(null);
   const [highlightedCommentId, setHighlightedCommentId] = useState(null);
   const [showDiscussionScrollTop, setShowDiscussionScrollTop] = useState(false);
   const discussionScrollRef = useRef(null);
@@ -153,6 +155,19 @@ export default function AnnouncementsPage() {
   const commentSubmitLocks = useRef(new Set());
   const commentHeartLocks = useRef(new Set());
   const { toast } = useUiStore();
+
+  const closeDiscussion = () => {
+    if (!expandedComments) return;
+    window.clearTimeout(discussionCloseTimer.current);
+    setDiscussionClosing(true);
+    discussionCloseTimer.current = window.setTimeout(() => {
+      setExpandedComments(null);
+      setDiscussionClosing(false);
+      discussionCloseTimer.current = null;
+    }, 270);
+  };
+
+  useEffect(() => () => window.clearTimeout(discussionCloseTimer.current), []);
 
   const openDiscussion = (announcementId, from = 'feed') => {
     const source = document.getElementById(`announcement-${announcementId}`);
@@ -240,10 +255,12 @@ export default function AnnouncementsPage() {
 
   const toggleComments = async (announcementId, targetCommentId = null) => {
     if (expandedComments === announcementId && !targetCommentId) {
-      setExpandedComments(null);
+      closeDiscussion();
       return;
     }
 
+    window.clearTimeout(discussionCloseTimer.current);
+    setDiscussionClosing(false);
     setExpandedComments(announcementId);
     if (commentLoadLocks.current.has(announcementId)) return;
 
@@ -411,7 +428,7 @@ export default function AnnouncementsPage() {
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         if (reportTargetRef.current) setReportTarget(null);
-        else setExpandedComments(null);
+        else closeDiscussion();
         return;
       }
       if (event.key !== 'Tab') return;
@@ -691,8 +708,8 @@ export default function AnnouncementsPage() {
       )}
       {activeAnnouncement && (
         <div
-          onClick={(event) => { if (!isDiscussionPage && event.target === event.currentTarget) setExpandedComments(null); }}
-          data-state="opening"
+          onClick={(event) => { if (!isDiscussionPage && event.target === event.currentTarget) closeDiscussion(); }}
+          data-state={discussionClosing ? "closing" : "opening"}
           className={isDiscussionPage ? "kyu-discussion-page flex min-h-[calc(100dvh-1rem)] w-full flex-col bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]" : "kyu-modal-overlay kyu-announcement-overlay fixed inset-0 z-[49] flex items-end justify-center bg-[var(--md-sys-color-scrim)]/40 sm:items-center sm:p-6"}
         >
           <section
@@ -700,7 +717,7 @@ export default function AnnouncementsPage() {
             style={{ viewTransitionName: isDiscussionPage ? 'kyu-announcement-post' : 'none' }}
             {...(!isDiscussionPage ? { role: "dialog", "aria-modal": true } : {})}
             aria-labelledby="announcement-comments-title"
-            data-state={isDiscussionPage ? undefined : "opening"}
+            data-state={isDiscussionPage ? undefined : discussionClosing ? "closing" : "opening"}
             className={isDiscussionPage ? "kyu-discussion-panel relative flex w-full flex-col" : "kyu-modal-panel kyu-announcement-panel relative flex h-[min(92dvh,56rem)] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)] sm:h-[min(88dvh,56rem)] sm:rounded-[var(--md-sys-shape-corner-extra-large)]"}
           >
             <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-4 sm:px-6 lg:px-8">
@@ -708,7 +725,7 @@ export default function AnnouncementsPage() {
                 <h2 id="announcement-comments-title" className="text-lg font-bold tracking-tight">Discussion</h2>
                 <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{Number(activeAnnouncement.commentCount ?? 0).toLocaleString()} comments</p>
               </div>
-              {isDiscussionPage ? <button type="button" onClick={returnFromDiscussion} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><BackIcon /> Back to announcements</button> : <button data-dialog-close type="button" onClick={() => { setExpandedComments(null); setReportTarget(null); }} aria-label="Close comments" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><CloseIcon /></button>}
+              {isDiscussionPage ? <button type="button" onClick={returnFromDiscussion} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><BackIcon /> Back to announcements</button> : <button data-dialog-close type="button" onClick={() => { closeDiscussion(); setReportTarget(null); }} aria-label="Close comments" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><CloseIcon /></button>}
             </header>
 
             <div className="kyu-discussion-post-summary border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-4 sm:px-5">
