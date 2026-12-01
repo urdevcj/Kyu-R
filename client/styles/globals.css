@@ -4166,3 +4166,48 @@
 :root[data-reduced-motion="true"] .kyu-performance-chart-surface {
   transition-duration: .01ms !important;
 }
+
+
+/* Leaderboard refinement: clear podium hierarchy and a layout-safe disclosure transition. */
+@layer components {
+  .kyu-leaderboard-motion .kyu-leaderboard-podium-first {
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 38%, var(--md-sys-color-outline-variant));
+    background: color-mix(in srgb, var(--md-sys-color-primary-container) 44%, var(--md-sys-color-surface));
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-podium-first > span:first-child {
+    background: var(--md-sys-color-primary);
+    color: white;
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-rules-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 260ms cubic-bezier(.22, 1, .36, 1),
+      opacity 180ms ease;
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-rules[open] .kyu-leaderboard-rules-panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-rules-content {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-rules-chevron {
+    transition: transform 240ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-rules[open] .kyu-leaderboard-rules-chevron {
+    transform: rotate(180deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-leaderboard-motion .kyu-leaderboard-rules-panel,
+  .kyu-leaderboard-motion .kyu-leaderboard-rules-chevron {
+    transition: none !important;
+  }
+}
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-rules-panel,
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-rules-chevron {
+  transition: none !important;
+}
