@@ -132,8 +132,8 @@ export default function GamePage() {
           : "Choose your answer";
 
   return (
-    <div className="relative min-h-[100dvh] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]">
-      <header className="sticky top-0 z-30 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]/95 px-4 py-3 backdrop-blur-xl sm:px-6">
+    <div className="relative min-h-[100dvh] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] match-arena">
+      <header className="match-hud sticky top-0 z-30 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]/95 px-4 py-3 backdrop-blur-xl sm:px-6">
         <div className="mx-auto flex w-full min-w-0 max-w-[90rem] flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[0.625rem] font-bold uppercase tracking-[0.16em] text-[var(--md-sys-color-on-surface-variant)] sm:text-xs">Live match</p>
@@ -160,7 +160,7 @@ export default function GamePage() {
         Question {questionIndex + 1} of {totalQuestions}. {currentQuestion.text}
       </p>
 
-      <main className="mx-auto grid w-full max-w-[90rem] grid-cols-1 gap-5 px-4 py-5 sm:gap-7 sm:px-6 sm:py-8 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-8">
+      <main className="match-layout mx-auto grid w-full max-w-[90rem] grid-cols-1 gap-5 px-4 py-5 sm:gap-7 sm:px-6 sm:py-8 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-8">
         <section className="min-w-0 space-y-5 sm:space-y-7">
           <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 sm:px-5">
             <div className="min-w-0">
@@ -175,7 +175,7 @@ export default function GamePage() {
             </span>
           </div>
 
-          <div className="rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-sm sm:p-7 lg:p-9">
+          <div className="match-question-panel rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-sm sm:p-7 lg:p-9">
             <QuestionDisplay
               question={currentQuestion}
               currentIndex={questionIndex}
@@ -183,7 +183,7 @@ export default function GamePage() {
             />
           </div>
 
-          <section aria-label="Answer choices" className="space-y-4">
+          <section aria-label="Answer choices" className="match-answer-panel space-y-4">
             <div className="flex items-center justify-between gap-3 px-1">
               <h2 className="text-sm font-bold text-[var(--md-sys-color-on-surface)] sm:text-base">Select your answer</h2>
               <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">One answer only</span>
@@ -208,7 +208,7 @@ export default function GamePage() {
           </p>
         </section>
 
-        <aside className="min-w-0 space-y-4 xl:sticky xl:top-28 xl:self-start">
+        <aside className="match-sidebar min-w-0 space-y-4 xl:sticky xl:top-28 xl:self-start">
           <div className="flex items-center justify-between xl:hidden">
             <h2 className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">Live leaderboard</h2>
             <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{players.length} players</span>
