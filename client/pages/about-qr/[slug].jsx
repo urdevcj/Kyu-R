@@ -45,8 +45,12 @@ function ResearchersDirectory() {
   }, [researchers, search, fieldFilter]);
 
   return (
-    <div className="w-full">
-      <p className="max-w-3xl text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+    <div className="mx-auto w-full max-w-6xl">
+      <div className="max-w-3xl">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">The people behind Kyu-R</p>
+        <h2 className="mt-2 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">Meet the research team.</h2>
+      </div>
+      <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
         This directory introduces the student researchers and contributors involved in Kyu-R, an educational platform developed as part of a Practical Research academic project. Each published profile explains a person's role, areas of work, and contributions. Profile details are shown only when they have been provided.
       </p>
 
@@ -56,7 +60,7 @@ function ResearchersDirectory() {
         <div role="alert" className="mt-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-6 text-sm text-[var(--md-sys-color-on-surface-variant)]">The researcher directory could not be loaded. Please try again later.</div>
       ) : researchers.length > 0 ? (
         <>
-          <div className="mt-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
+          <div className="mt-7 grid gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:p-4">
             <label className="block">
               <span className="sr-only">Search researchers</span>
               <input
@@ -87,12 +91,12 @@ function ResearchersDirectory() {
           </div>
 
           {filteredResearchers.length > 0 ? (
-            <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {filteredResearchers.map((researcher) => (
                 <li key={researcher.slug}>
                   <Link
                     href={`${ROUTES.ABOUT_US_PAGES.RESEARCHERS}/${encodeURIComponent(researcher.slug)}`}
-                    className="group flex h-full min-h-[156px] gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/80 bg-[var(--md-sys-color-surface-container-low)] p-4 transition-[background-color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[var(--md-sys-color-primary)]/50 hover:bg-[var(--md-sys-color-surface-container)] hover:shadow-md active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] motion-reduce:transform-none motion-reduce:transition-none"
+                    className="group flex h-full min-h-[168px] min-w-0 gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/80 bg-[var(--md-sys-color-surface-container-low)] p-4 transition-[background-color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[var(--md-sys-color-primary)]/50 hover:bg-[var(--md-sys-color-surface-container)] hover:shadow-md active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] motion-reduce:transform-none motion-reduce:transition-none"
                   >
                     {researcher.account?.avatarUrl ? (
                       <img src={researcher.account.avatarUrl} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
@@ -136,7 +140,7 @@ function ResearchersDirectory() {
         </div>
       )}
 
-      <div className="mt-9 border-t border-[var(--md-sys-color-outline-variant)] pt-6">
+      <div className="mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-7 sm:mt-12 sm:pt-8">
         <h2 className="text-lg font-semibold">About these profiles</h2>
         <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">
           Roles and contributions are described as provided by each researcher or confirmed by the Kyu-R team. A profile does not imply academic credentials, institutional affiliation, or publication unless those details are explicitly listed.
