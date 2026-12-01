@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import "../styles/globals.css";
 import "../styles/tokens.css";
@@ -25,6 +25,7 @@ const LAYOUT_MAP = { main: MainLayout, auth: AuthLayout, game: GameLayout, admin
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
+  const [routeLoading, setRouteLoading] = useState(false);
   useAuth();
   useRoomNavigationGuard();
   const isAdmin = useAuthStore((state) => state.isAdmin());
@@ -34,6 +35,19 @@ export default function App({ Component, pageProps }) {
   const removeToast = useUiStore((state) => state.removeToast);
   const { fetchSettings } = useAdminSettings();
   const addToast = useUiStore((state) => state.addToast);
+
+  useEffect(() => {
+    const handleStart = () => setRouteLoading(true);
+    const handleDone = () => setRouteLoading(false);
+    router.events.on("routeChangeStart", handleStart);
+    router.events.on("routeChangeComplete", handleDone);
+    router.events.on("routeChangeError", handleDone);
+    return () => {
+      router.events.off("routeChangeStart", handleStart);
+      router.events.off("routeChangeComplete", handleDone);
+      router.events.off("routeChangeError", handleDone);
+    };
+  }, [router]);
 
   useEffect(() => {
     const handleAccountTermination = (event) => {
@@ -62,6 +76,10 @@ export default function App({ Component, pageProps }) {
 
   const layoutKey = Component.layout ?? "main";
   const Layout = LAYOUT_MAP[layoutKey] ?? LAYOUT_MAP.main;
+
+  if (routeLoading) {
+    return <GlobalLoadingOverlay message="Loading page…" />;
+  }
 
   return <InteractionProvider>
     <>
