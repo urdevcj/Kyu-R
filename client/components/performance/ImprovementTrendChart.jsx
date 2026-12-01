@@ -73,8 +73,8 @@ export default function ImprovementTrendChart({ data, className }) {
     <section
       aria-labelledby="accuracy-trend-title"
       className={cn(
-        "kyu-performance-trend-chart flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--color-border)]",
-        "bg-[var(--color-surface)] p-4 sm:p-5",
+        "kyu-performance-trend-chart kyu-performance-chart-surface flex min-w-0 flex-col gap-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)]",
+        "bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5",
         className
       )}
     >
@@ -103,7 +103,7 @@ export default function ImprovementTrendChart({ data, className }) {
       <div className="w-full min-w-0">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="block h-auto w-full overflow-visible"
+          className="kyu-performance-trend-svg block h-auto w-full overflow-visible"
           role="img"
           aria-label={`Accuracy history on a zero to one hundred percent scale. First recorded accuracy ${earliestAccuracy} percent; latest recorded accuracy ${latestAccuracy} percent; change ${deltaLabel}.`}
         >
