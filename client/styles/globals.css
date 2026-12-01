@@ -4032,3 +4032,140 @@
   animation: none !important;
   transition-duration: .01ms !important;
 }
+
+
+/* Performance dashboard: restrained data-first hierarchy and purposeful motion. */
+.kyu-performance-motion {
+  --kyu-performance-ease: cubic-bezier(.22, 1, .36, 1);
+  animation: kyu-performance-page-in 420ms var(--kyu-performance-ease) both;
+}
+.kyu-performance-header {
+  animation: kyu-performance-section-in 440ms 35ms var(--kyu-performance-ease) both;
+}
+.kyu-performance-snapshot,
+.kyu-performance-insights,
+.kyu-performance-analysis,
+.kyu-performance-review {
+  animation: kyu-performance-section-in 460ms var(--kyu-performance-ease) both;
+}
+.kyu-performance-insights { animation-delay: 65ms; }
+.kyu-performance-analysis { animation-delay: 105ms; }
+.kyu-performance-review { animation-delay: 145ms; }
+.kyu-performance-metric {
+  min-height: 7.25rem;
+  transition: background-color 220ms ease;
+}
+.kyu-performance-metric:hover {
+  background-color: var(--md-sys-color-surface-container);
+}
+.kyu-performance-metric + .kyu-performance-metric {
+  border-left: 1px solid var(--md-sys-color-outline-variant);
+}
+.kyu-performance-metric:nth-child(3) {
+  border-left: 0;
+}
+.kyu-performance-chart-surface {
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--md-sys-color-shadow) 5%, transparent);
+  transition: border-color 220ms ease, background-color 220ms ease;
+}
+.kyu-performance-chart-surface:hover {
+  border-color: color-mix(in srgb, var(--md-sys-color-primary) 28%, var(--md-sys-color-outline-variant));
+}
+.kyu-performance-subject-row,
+.kyu-performance-review-row,
+.kyu-performance-insight-card {
+  animation: kyu-performance-item-in 420ms var(--kyu-performance-ease) both;
+}
+.kyu-performance-subject-row:nth-child(2),
+.kyu-performance-review-row:nth-child(2),
+.kyu-performance-insight-card:nth-child(2) { animation-delay: 35ms; }
+.kyu-performance-subject-row:nth-child(3),
+.kyu-performance-review-row:nth-child(3),
+.kyu-performance-insight-card:nth-child(3) { animation-delay: 70ms; }
+.kyu-performance-subject-row:nth-child(4),
+.kyu-performance-review-row:nth-child(4),
+.kyu-performance-insight-card:nth-child(4) { animation-delay: 105ms; }
+.kyu-performance-progress-track {
+  overflow: hidden;
+  border-radius: 999px;
+}
+.kyu-performance-trend-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: kyu-performance-line-draw 850ms 160ms var(--kyu-performance-ease) forwards;
+}
+.kyu-performance-trend-area {
+  opacity: 0;
+  animation: kyu-performance-area-in 520ms 420ms ease-out forwards;
+}
+.kyu-performance-trend-point {
+  opacity: 0;
+  animation: kyu-performance-point-in 320ms calc(420ms + var(--performance-point-index, 0) * 45ms) ease-out forwards;
+}
+.kyu-performance-trend-point-halo {
+  opacity: 0;
+  animation: kyu-performance-point-in 360ms calc(390ms + var(--performance-point-index, 0) * 45ms) ease-out forwards;
+}
+@keyframes kyu-performance-page-in {
+  from { opacity: 0; transform: translate3d(0, 7px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes kyu-performance-section-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes kyu-performance-item-in {
+  from { opacity: 0; transform: translate3d(0, 5px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes kyu-performance-line-draw { to { stroke-dashoffset: 0; } }
+@keyframes kyu-performance-area-in { to { opacity: 1; } }
+@keyframes kyu-performance-point-in { to { opacity: 1; } }
+@media (max-width: 639px) {
+  .kyu-performance-metric { min-height: 6.5rem; }
+  .kyu-performance-metric:nth-child(3) { border-left: 1px solid var(--md-sys-color-outline-variant); }
+  .kyu-performance-metric:nth-child(odd) { border-left: 0; }
+  .kyu-performance-metric:nth-child(n+3) { border-top: 1px solid var(--md-sys-color-outline-variant); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-performance-motion,
+  .kyu-performance-header,
+  .kyu-performance-snapshot,
+  .kyu-performance-insights,
+  .kyu-performance-analysis,
+  .kyu-performance-review,
+  .kyu-performance-subject-row,
+  .kyu-performance-review-row,
+  .kyu-performance-insight-card,
+  .kyu-performance-trend-line,
+  .kyu-performance-trend-area,
+  .kyu-performance-trend-point,
+  .kyu-performance-trend-point-halo {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .kyu-performance-metric,
+  .kyu-performance-chart-surface { transition-duration: .01ms !important; }
+}
+:root[data-reduced-motion="true"] .kyu-performance-motion,
+:root[data-reduced-motion="true"] .kyu-performance-header,
+:root[data-reduced-motion="true"] .kyu-performance-snapshot,
+:root[data-reduced-motion="true"] .kyu-performance-insights,
+:root[data-reduced-motion="true"] .kyu-performance-analysis,
+:root[data-reduced-motion="true"] .kyu-performance-review,
+:root[data-reduced-motion="true"] .kyu-performance-subject-row,
+:root[data-reduced-motion="true"] .kyu-performance-review-row,
+:root[data-reduced-motion="true"] .kyu-performance-insight-card,
+:root[data-reduced-motion="true"] .kyu-performance-trend-line,
+:root[data-reduced-motion="true"] .kyu-performance-trend-area,
+:root[data-reduced-motion="true"] .kyu-performance-trend-point,
+:root[data-reduced-motion="true"] .kyu-performance-trend-point-halo {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+:root[data-reduced-motion="true"] .kyu-performance-metric,
+:root[data-reduced-motion="true"] .kyu-performance-chart-surface {
+  transition-duration: .01ms !important;
+}
