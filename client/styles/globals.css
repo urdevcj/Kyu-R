@@ -2291,3 +2291,53 @@
 }
 :root[data-reduced-motion="true"] .kyu-terms-motion aside nav a { transition-duration: .01ms !important; }
 :root[data-reduced-motion="true"] .kyu-terms-motion aside nav a:active { transform: none; }
+
+
+/* Code of Conduct: one-time viewport reveals and smooth section navigation. */
+.kyu-conduct-motion [data-kyu-conduct-reveal].kyu-conduct-reveal-pending {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(.998);
+  will-change: opacity, transform;
+}
+.kyu-conduct-motion [data-kyu-conduct-reveal].kyu-conduct-revealed {
+  animation: kyu-conduct-viewport-in 440ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.kyu-conduct-motion section[aria-label="Community principles"] > [data-kyu-conduct-reveal].kyu-conduct-revealed:nth-child(2) { animation-delay: 45ms; }
+.kyu-conduct-motion section[aria-label="Community principles"] > [data-kyu-conduct-reveal].kyu-conduct-revealed:nth-child(3) { animation-delay: 90ms; }
+.kyu-conduct-motion section[aria-label="Community principles"] > [data-kyu-conduct-reveal].kyu-conduct-revealed:nth-child(4) { animation-delay: 135ms; }
+.kyu-conduct-motion nav[aria-label="Code of Conduct sections"] a {
+  -webkit-tap-highlight-color: transparent;
+  transition: color 190ms ease, background-color 190ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1), box-shadow 190ms ease;
+}
+.kyu-conduct-motion nav[aria-label="Code of Conduct sections"] a[aria-current="location"] {
+  color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-secondary-container);
+  box-shadow: inset 2px 0 0 var(--md-sys-color-primary);
+}
+.kyu-conduct-motion nav[aria-label="Code of Conduct sections"] a:active { transform: scale(.985); }
+.kyu-conduct-motion nav[aria-label="Code of Conduct sections"] a:focus-visible { outline-offset: 3px; }
+.kyu-conduct-motion [id] { scroll-margin-top: 6rem; }
+@keyframes kyu-conduct-viewport-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.998); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-conduct-motion [data-kyu-conduct-reveal].kyu-conduct-reveal-pending,
+  .kyu-conduct-motion [data-kyu-conduct-reveal].kyu-conduct-revealed {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+    will-change: auto;
+  }
+  .kyu-conduct-motion nav[aria-label="Code of Conduct sections"] a { transition-duration: .01ms !important; }
+  .kyu-conduct-motion nav[aria-label="Code of Conduct sections"] a:active { transform: none; }
+}
+:root[data-reduced-motion="true"] .kyu-conduct-motion [data-kyu-conduct-reveal].kyu-conduct-reveal-pending,
+:root[data-reduced-motion="true"] .kyu-conduct-motion [data-kyu-conduct-reveal].kyu-conduct-revealed {
+  opacity: 1;
+  transform: none;
+  animation: none !important;
+  will-change: auto;
+}
+:root[data-reduced-motion="true"] .kyu-conduct-motion nav[aria-label="Code of Conduct sections"] a { transition-duration: .01ms !important; }
+:root[data-reduced-motion="true"] .kyu-conduct-motion nav[aria-label="Code of Conduct sections"] a:active { transform: none; }
