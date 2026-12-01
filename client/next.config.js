@@ -1,6 +1,12 @@
 /** @type {import('next').NextConfig} */
+const deploymentId = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || process.env.NEXT_PUBLIC_BUILD_ID || "local";
+
 const nextConfig = {
   reactStrictMode: true,
+  deploymentId,
+  env: {
+    NEXT_PUBLIC_BUILD_ID: deploymentId,
+  },
 
   images: {
     domains: [],
