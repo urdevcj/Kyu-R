@@ -45,9 +45,9 @@ export default function PlayerListItem({
   return (
     <li
       className={cn(
-        "flex min-w-0 items-center gap-3 rounded-xl border border-transparent px-3 py-3 transition-all duration-200",
+        "flex min-w-0 items-center gap-3 rounded-2xl border border-transparent px-3 py-3 transition-[background-color,border-color,opacity,transform] duration-300 ease-out motion-safe:hover:translate-x-0.5",
         isCurrentUser && "border-[var(--color-brand)]/25 bg-[var(--color-brand-light)]",
-        !isCurrentUser && "hover:bg-[var(--color-bg-muted)]",
+        !isCurrentUser && "hover:bg-[var(--md-sys-color-surface-container-high)]",
         isDisconnected && "opacity-50",
         className
       )}
