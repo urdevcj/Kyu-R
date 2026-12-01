@@ -23,7 +23,6 @@ export async function getResultsBySession(req, res, next) {
         username: row.users.username,
         display_name: row.users.display_name,
         avatar_url: row.users.avatar_url,
-        gravatarUrl: fallbacks.get(String(row.users.id))?.gravatarUrl ?? null,
         googlePhotoUrl: fallbacks.get(String(row.users.id))?.googlePhotoUrl ?? null,
       } : null,
     }));
@@ -54,7 +53,6 @@ export async function getResultsByRoom(req, res, next) {
         username: row.username,
         displayName: row.displayName,
         avatarUrl: row.avatarUrl,
-        gravatarUrl: fallbacks.get(String(row.userId))?.gravatarUrl ?? null,
         googlePhotoUrl: fallbacks.get(String(row.userId))?.googlePhotoUrl ?? null,
         score: row.score,
         correctCount: row.correctCount,
