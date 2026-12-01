@@ -28,8 +28,8 @@ export default function PerformancePage() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-[90rem] space-y-6 pb-6 sm:space-y-8">
-      <header className="flex flex-col gap-2 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:pb-6">
+    <main className="kyu-performance-motion mx-auto w-full max-w-[90rem] space-y-6 pb-6 sm:space-y-8">
+      <header className="kyu-performance-header flex flex-col gap-2 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:pb-6">
         <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--md-sys-color-primary)]">
             Learning analytics
