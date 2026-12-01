@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getPublicResearchers } from "../../services/researcher.service";
 
 const PAGE_DETAILS = {
-  "about-qr": { title: "About Kyu-R", description: "What Kyu-R is, what you can do with it, and how learning and quiz sessions come together." },
+  "about-us": { title: "About Us", description: "What Kyu-R is, what you can do with it, and how learning and quiz sessions come together." },
   researchers: { title: "Researchers", description: "Research and the people behind Kyu-R." },
   "privacy-policy": { title: "Privacy Policy", description: "How Kyu-R handles information." },
   "terms-of-use": { title: "Terms of Use", description: "Terms that apply when using Kyu-R." },
@@ -1449,7 +1449,7 @@ export default function AboutInformationPage({ slug }) {
           </header>
 
           <section aria-label={page.title} className="mt-6 w-full">
-            {slug === "about-qr" ? (
+            {slug === "about-us" ? (
               <AboutUsContent />
             ) : slug === "researchers" ? (
               <ResearchersDirectory />
