@@ -39,10 +39,10 @@ function ProfilePageContent() {
   const performanceData = { summary, subjectAccuracy, trend, weakTopics, insights };
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-8 sm:gap-8">
+    <div className="kyu-profile-motion mx-auto flex w-full max-w-6xl flex-col gap-6 pb-8 sm:gap-8">
       <ProfileHeader user={profile ?? {}} role={roles?.[0]} highestRole={highestRole} loading={profileHeaderLoading} />
 
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className="kyu-profile-navigation flex min-w-0 flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Account workspace</p>
@@ -51,7 +51,7 @@ function ProfilePageContent() {
           <span className="hidden text-xs text-[var(--md-sys-color-on-surface-variant)] sm:block">Personal learning space</span>
         </div>
 
-        <div className="border-b border-[var(--md-sys-color-outline-variant)]">
+        <div className="kyu-profile-tabs border-b border-[var(--md-sys-color-outline-variant)]">
           <div role="tablist" aria-label="Profile sections" className="scrollbar-hide flex gap-1 overflow-x-auto">
             {PROFILE_TAB_ITEMS.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -70,7 +70,7 @@ function ProfilePageContent() {
                   )}
                 >
                   {tab.label}
-                  {isActive && <span aria-hidden="true" className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-[var(--md-sys-color-primary)]" />}
+                  {isActive && <span aria-hidden="true" className="kyu-profile-tab-indicator absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-[var(--md-sys-color-primary)]" />}
                 </button>
               );
             })}
@@ -78,11 +78,11 @@ function ProfilePageContent() {
         </div>
       </div>
 
-      <section role="tabpanel" id={`profile-panel-${activeTab}`} aria-labelledby={`profile-tab-${activeTab}`} className="min-w-0">
+      <section role="tabpanel" id={`profile-panel-${activeTab}`} aria-labelledby={`profile-tab-${activeTab}`} className="kyu-profile-panel min-w-0">
         {activeTab === PROFILE_TABS.OVERVIEW && (
-          <div className="space-y-7 sm:space-y-9">
+          <div className="kyu-profile-overview space-y-7 sm:space-y-9">
             <ProfileStats stats={profile?.stats ?? profile} />
-            <section aria-labelledby="profile-activity-heading" className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
+            <section aria-labelledby="profile-activity-heading" className="kyu-profile-activity overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
               <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-4 sm:px-5">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Activity</p>
@@ -99,7 +99,7 @@ function ProfilePageContent() {
         )}
 
         {activeTab === PROFILE_TABS.PERFORMANCE && (
-          <section className="min-w-0 space-y-5">
+          <section className="kyu-profile-performance min-w-0 space-y-5">
             <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] pb-4">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Learning data</p>
