@@ -4,19 +4,19 @@ const PROFILE_FIELDS = 'id, user_id, slug, role, summary, academic_strand, field
 const PUBLIC_FIELDS = PROFILE_FIELDS;
 
 export async function listProfiles({ publishedOnly = false } = {}) {
-  let query = supabase.from('researcher_profiles').select(`${PROFILE_FIELDS}, users!inner(id, username, display_name, avatar_url, profile_visibility)`);
+  let query = supabase.from('researcher_profiles').select(`${PROFILE_FIELDS}, users!researcher_profiles_user_id_fkey!inner(id, username, display_name, avatar_url, profile_visibility)`);
   if (publishedOnly) query = query.eq('published', true);
   const { data, error } = await query.order('featured', { ascending: false }).order('sort_order').order('created_at');
   if (error) throw error;
   return data ?? [];
 }
 export async function findBySlug(slug) {
-  const { data, error } = await supabase.from('researcher_profiles').select(`${PUBLIC_FIELDS}, users!inner(id, username, display_name, avatar_url, profile_visibility)`).eq('slug', slug).eq('published', true).maybeSingle();
+  const { data, error } = await supabase.from('researcher_profiles').select(`${PUBLIC_FIELDS}, users!researcher_profiles_user_id_fkey!inner(id, username, display_name, avatar_url, profile_visibility)`).eq('slug', slug).eq('published', true).maybeSingle();
   if (error) throw error;
   return data ?? null;
 }
 export async function findByUserId(userId) {
-  const { data, error } = await supabase.from('researcher_profiles').select(`${PROFILE_FIELDS}, users!inner(id, username, display_name, avatar_url, profile_visibility)`).eq('user_id', userId).maybeSingle();
+  const { data, error } = await supabase.from('researcher_profiles').select(`${PROFILE_FIELDS}, users!researcher_profiles_user_id_fkey!inner(id, username, display_name, avatar_url, profile_visibility)`).eq('user_id', userId).maybeSingle();
   if (error) throw error;
   return data ?? null;
 }
