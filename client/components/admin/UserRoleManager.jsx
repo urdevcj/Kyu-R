@@ -29,7 +29,6 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting }) {
     <div className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--md-sys-color-surface-container)]">
       <Avatar
         src={user.avatarUrl}
-        gravatarUrl={user.gravatarUrl}
         googlePhotoUrl={user.googlePhotoUrl}
         name={user.displayName ?? "Unknown"}
         size="sm"
@@ -263,7 +262,7 @@ export default function UserRoleManager({ className }) {
         {deleteTarget && (
           <div className="flex flex-col gap-5">
             <div className="flex items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-3">
-              <Avatar src={deleteTarget.avatarUrl} gravatarUrl={deleteTarget.gravatarUrl} googlePhotoUrl={deleteTarget.googlePhotoUrl} name={deleteTarget.displayName ?? "Unknown"} size="lg" />
+              <Avatar src={deleteTarget.avatarUrl} googlePhotoUrl={deleteTarget.googlePhotoUrl} name={deleteTarget.displayName ?? "Unknown"} size="lg" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{deleteTarget.displayName ?? "Unknown user"}</p>
                 <p className="truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">@{deleteTarget.username ?? "unknown"}</p>
