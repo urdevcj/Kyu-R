@@ -1359,3 +1359,135 @@
   stroke-dasharray: none !important;
   stroke-dashoffset: 0 !important;
 }
+
+
+/* Global leaderboard motion: restrained competition energy with quick, responsive feedback. */
+@layer components {
+  .kyu-leaderboard-motion .kyu-leaderboard-header {
+    animation: kyu-leaderboard-enter 440ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-position,
+  .kyu-leaderboard-motion .kyu-leaderboard-podium,
+  .kyu-leaderboard-motion .kyu-leaderboard-rankings,
+  .kyu-leaderboard-motion .kyu-leaderboard-pagination,
+  .kyu-leaderboard-motion .kyu-leaderboard-rules {
+    animation: kyu-leaderboard-enter 420ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-position { animation-delay: 45ms; }
+  .kyu-leaderboard-motion .kyu-leaderboard-podium { animation-delay: 70ms; }
+  .kyu-leaderboard-motion .kyu-leaderboard-rankings { animation-delay: 115ms; }
+  .kyu-leaderboard-motion .kyu-leaderboard-pagination { animation-delay: 155ms; }
+  .kyu-leaderboard-motion .kyu-leaderboard-rules { animation-delay: 190ms; }
+
+  .kyu-leaderboard-motion .kyu-leaderboard-podium-card {
+    animation: kyu-leaderboard-card-enter 400ms cubic-bezier(.22, 1, .36, 1) both;
+    transition: transform 240ms cubic-bezier(.22, 1, .36, 1), box-shadow 240ms cubic-bezier(.22, 1, .36, 1), border-color 200ms ease;
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-podium-card:nth-child(1) { animation-delay: 105ms; }
+  .kyu-leaderboard-motion .kyu-leaderboard-podium-card:nth-child(2) { animation-delay: 145ms; }
+  .kyu-leaderboard-motion .kyu-leaderboard-podium-card:nth-child(3) { animation-delay: 185ms; }
+
+  .kyu-leaderboard-motion .kyu-leaderboard-row {
+    animation: kyu-leaderboard-row-enter 330ms cubic-bezier(.22, 1, .36, 1) both;
+    transition: transform 200ms cubic-bezier(.22, 1, .36, 1), background-color 200ms ease, border-color 200ms ease, box-shadow 220ms ease;
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-rows > article:nth-child(1) { animation-delay: 80ms; }
+  .kyu-leaderboard-motion .kyu-leaderboard-rows > article:nth-child(2) { animation-delay: 108ms; }
+  .kyu-leaderboard-motion .kyu-leaderboard-rows > article:nth-child(3) { animation-delay: 136ms; }
+  .kyu-leaderboard-motion .kyu-leaderboard-rows > article:nth-child(4) { animation-delay: 164ms; }
+  .kyu-leaderboard-motion .kyu-leaderboard-rows > article:nth-child(5) { animation-delay: 192ms; }
+  .kyu-leaderboard-motion .kyu-leaderboard-rows > article:nth-child(n+6) { animation-delay: 210ms; }
+
+  .kyu-leaderboard-motion .kyu-leaderboard-pagination button {
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms cubic-bezier(.22, 1, .36, 1), background-color 180ms ease, opacity 180ms ease, box-shadow 180ms ease;
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-pagination button:active:not(:disabled) {
+    transform: scale(.97);
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-rules-trigger {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-rules-trigger > span {
+    transition: transform 240ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-rules-content {
+    animation: kyu-leaderboard-rules-in 240ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-state {
+    animation: kyu-leaderboard-enter 360ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-state button {
+    transition: transform 160ms cubic-bezier(.22, 1, .36, 1), opacity 180ms ease;
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-state button:active {
+    transform: scale(.975);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .kyu-leaderboard-motion .kyu-leaderboard-podium-card:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: var(--md-sys-elevation-level1);
+  }
+  .kyu-leaderboard-motion .kyu-leaderboard-row:not(:has(.bg-\\[var\\(--md-sys-color-primary-container\\)\\]\\/35)):hover {
+    transform: translate3d(0, -1px, 0);
+    border-color: var(--md-sys-color-outline-variant);
+    box-shadow: var(--md-sys-elevation-level1);
+  }
+}
+@keyframes kyu-leaderboard-enter {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes kyu-leaderboard-card-enter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes kyu-leaderboard-row-enter {
+  from { opacity: 0; transform: translate3d(0, 5px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes kyu-leaderboard-rules-in {
+  from { opacity: 0; transform: translate3d(0, -4px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-leaderboard-motion .kyu-leaderboard-header,
+  .kyu-leaderboard-motion .kyu-leaderboard-position,
+  .kyu-leaderboard-motion .kyu-leaderboard-podium,
+  .kyu-leaderboard-motion .kyu-leaderboard-rankings,
+  .kyu-leaderboard-motion .kyu-leaderboard-pagination,
+  .kyu-leaderboard-motion .kyu-leaderboard-rules,
+  .kyu-leaderboard-motion .kyu-leaderboard-podium-card,
+  .kyu-leaderboard-motion .kyu-leaderboard-row,
+  .kyu-leaderboard-motion .kyu-leaderboard-rules-content,
+  .kyu-leaderboard-motion .kyu-leaderboard-state {
+    animation: none !important;
+  }
+  .kyu-leaderboard-motion * { transition-duration: .01ms !important; }
+  .kyu-leaderboard-motion .kyu-leaderboard-podium-card:hover,
+  .kyu-leaderboard-motion .kyu-leaderboard-row:hover,
+  .kyu-leaderboard-motion .kyu-leaderboard-pagination button:active,
+  .kyu-leaderboard-motion .kyu-leaderboard-state button:active {
+    transform: none !important;
+  }
+}
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-header,
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-position,
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-podium,
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-rankings,
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-pagination,
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-rules,
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-podium-card,
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-row,
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-rules-content,
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-state {
+  animation: none !important;
+}
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion * { transition-duration: .01ms !important; }
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-podium-card:hover,
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-row:hover,
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-pagination button:active,
+:root[data-reduced-motion="true"] .kyu-leaderboard-motion .kyu-leaderboard-state button:active {
+  transform: none !important;
+}
