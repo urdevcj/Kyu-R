@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
+import Head from "next/head";
 import "../styles/globals.css";
 import "../styles/tokens.css";
 import "../styles/game.css";
@@ -26,8 +27,26 @@ const PassthroughLayout = ({ children }) => <>{children}</>;
 const LAYOUT_MAP = { main: MainLayout, auth: AuthLayout, game: GameLayout, admin: AdminLayout, none: PassthroughLayout };
 const INITIAL_READY_QUIET_MS = 250;
 
+function getRouteTitle(pathname) {
+  const route = String(pathname || "/").split("?")[0].split("#")[0];
+  if (route === "/") return "Home";
+  const knownTitles = {
+    "/dashboard": "Dashboard", "/announcements": "Announcements", "/notifications": "Notifications",
+    "/library": "Library", "/create": "Create Quiz", "/profile": "Profile",
+    "/profile/settings": "Settings", "/profile/history": "History", "/profile/saved": "Saved Items",
+    "/leaderboard": "Leaderboard", "/performance": "Performance", "/admin": "Admin",
+    "/aboutus": "About Us", "/auth/login": "Sign In", "/auth/register": "Create Account",
+    "/auth/forgot-password": "Forgot Password",
+  };
+  if (knownTitles[route]) return knownTitles[route];
+  const segments = route.split("/").filter(Boolean).filter((segment) => !/^\\[[^\\]]+\\]$/.test(segment));
+  const lastSegment = segments[segments.length - 1] || "Home";
+  return lastSegment.replace(/[-_]+/g, " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+}
+
 export default function App({ Component, pageProps }) {
   const router = useRouter();
+  const defaultPageTitle = `${getRouteTitle(router.pathname)} | Kyu-R`;
   const [initialAppLoading, setInitialAppLoading] = useState(true);
   const [initialRouteReady, setInitialRouteReady] = useState(false);
   useAuth();
@@ -157,7 +176,7 @@ export default function App({ Component, pageProps }) {
   return (
     <InteractionProvider>
       <>
-        <Layout>
+        <Head>\n          <title>{defaultPageTitle}</title>\n          <meta name="application-name" content="Kyu-R" />\n        </Head>\n        <Layout>
           <PageTransition layout={layoutKey} routeKey={router.asPath}>
             <Component {...pageProps} />
           </PageTransition>
