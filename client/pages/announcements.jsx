@@ -154,6 +154,36 @@ export default function AnnouncementsPage() {
   const commentHeartLocks = useRef(new Set());
   const { toast } = useUiStore();
 
+  const openDiscussion = (announcementId, from = 'feed') => {
+    const source = document.getElementById(`announcement-${announcementId}`);
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      || document.documentElement.dataset.reducedMotion === 'true';
+    const navigate = () => router.push({
+      pathname: `/announcements/${announcementId}/discussion`,
+      query: { from },
+    });
+
+    if (source && document.startViewTransition && !reducedMotion) {
+      source.style.viewTransitionName = 'kyu-announcement-post';
+      document.startViewTransition(navigate);
+      return;
+    }
+    navigate();
+  };
+
+  const returnFromDiscussion = () => {
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      || document.documentElement.dataset.reducedMotion === 'true';
+    if (router.query.from !== 'linked' && document.startViewTransition && !reducedMotion) {
+      const transition = document.startViewTransition(() => router.push(
+        `/announcements?announcementId=${encodeURIComponent(discussionRouteId)}&from=transition`
+      ));
+      transition.finished.then(() => router.replace('/announcements', undefined, { shallow: true, scroll: false })).catch(() => {});
+      return;
+    }
+    router.push(discussionReturnPath);
+  };
+
   const loadAnnouncements = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -567,7 +597,12 @@ export default function AnnouncementsPage() {
               <article
                 id={`announcement-${announcement.id}`}
                 key={announcement.id}
-                style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
+                style={{
+                  animationDelay: `${Math.min(index, 6) * 55}ms`,
+                  viewTransitionName: router.query.from === 'transition' && String(announcement.id) === discussionRouteId
+                    ? 'kyu-announcement-post'
+                    : 'none',
+                }}
                 className="kyu-feed-enter group min-w-0 overflow-clip rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-[var(--md-sys-elevation-level1)] transition-shadow duration-200 hover:shadow-[var(--md-sys-elevation-level2)]"
               >
                 <div className="p-4 sm:p-5">
@@ -613,7 +648,7 @@ export default function AnnouncementsPage() {
                     )}
                     <span>{Number(announcement.heartCount ?? 0) > 0 ? <><AnimatedNumber value={announcement.heartCount} /> {Number(announcement.heartCount) === 1 ? 'like' : 'likes'}</> : 'Be the first to react'}</span>
                   </div>
-                  <button type="button" onClick={() => router.push({ pathname: `/announcements/${announcement.id}/discussion`, query: { from: hasAnnouncementDeepLink ? 'linked' : 'feed' } })} className="shrink-0 rounded-md transition-colors hover:text-[var(--md-sys-color-primary)]">
+                  <button type="button" onClick={() => openDiscussion(announcement.id, hasAnnouncementDeepLink ? 'linked' : 'feed')} className="shrink-0 rounded-md transition-colors hover:text-[var(--md-sys-color-primary)]">
                     <AnimatedNumber value={announcement.commentCount ?? 0} /> {Number(announcement.commentCount ?? 0) === 1 ? 'comment' : 'comments'}
                   </button>
                 </div>
@@ -633,7 +668,7 @@ export default function AnnouncementsPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => router.push({ pathname: `/announcements/${announcement.id}/discussion`, query: { from: hasAnnouncementDeepLink ? 'linked' : 'feed' } })}
+                    onClick={() => openDiscussion(announcement.id, hasAnnouncementDeepLink ? 'linked' : 'feed')}
                     aria-expanded={isCommentsOpen}
                     className={`flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] ${isCommentsOpen ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}
                   >
@@ -651,7 +686,7 @@ export default function AnnouncementsPage() {
         <div className="mx-auto w-full max-w-[78rem] rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-6 py-14 text-center">
           <h1 className="text-lg font-bold text-[var(--md-sys-color-on-surface)]">{loading ? "Loading discussion…" : "Discussion unavailable"}</h1>
           <p className="mt-2 text-sm text-[var(--md-sys-color-on-surface-variant)]">{loading ? "Please wait while we load this announcement." : "This announcement may have been removed or is not available to your account."}</p>
-          <button type="button" onClick={() => router.push(discussionReturnPath)} className="mt-5 inline-flex min-h-10 items-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)]">Back to announcements</button>
+          <button type="button" onClick={returnFromDiscussion} className="mt-5 inline-flex min-h-10 items-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)]">Back to announcements</button>
         </div>
       )}
       {activeAnnouncement && (
@@ -662,6 +697,7 @@ export default function AnnouncementsPage() {
         >
           <section
             ref={dialogRef}
+            style={{ viewTransitionName: isDiscussionPage ? 'kyu-announcement-post' : 'none' }}
             {...(!isDiscussionPage ? { role: "dialog", "aria-modal": true } : {})}
             aria-labelledby="announcement-comments-title"
             data-state={isDiscussionPage ? undefined : "opening"}
