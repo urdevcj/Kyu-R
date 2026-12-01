@@ -23,11 +23,9 @@ const ADMIN_ITEMS = [
 export default function Sidebar({
   sidebarRef,
   isDesktopNav = false,
-  isCollapsed = false,
   isMobileOpen = false,
   onNavigate,
   onClose,
-  onToggleSidebar,
 }) {
   const router = useRouter();
   const { isAdmin } = useAuthStore();
@@ -49,28 +47,16 @@ export default function Sidebar({
           href={href}
           aria-current={active ? "page" : undefined}
           aria-label={label}
-          title={isDesktopNav && isCollapsed ? label : undefined}
           onClick={onNavigate}
           className={cn(
             "kyu-sidebar-link group relative flex items-center gap-3 min-h-12 rounded-full px-3 py-3 text-sm font-medium transition-[color,background-color,transform,box-shadow,gap] duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] md:hover:translate-x-0",
-            isCollapsed ? "md:justify-center md:gap-0 md:px-2.5" : "",
             active
               ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
               : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
           )}
         >
           <Icon className="h-5 w-5 shrink-0" />
-          <span
-            aria-hidden={isDesktopNav && isCollapsed}
-            className={cn(
-              "min-w-0 overflow-hidden truncate whitespace-nowrap transition-[max-width,opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
-              isCollapsed
-                ? "md:max-w-0 md:-translate-x-1 md:opacity-0 md:pointer-events-none"
-                : "md:max-w-[12rem] md:translate-x-0 md:opacity-100"
-            )}
-          >
-            {label}
-          </span>
+          <span className="min-w-0 truncate whitespace-nowrap">{label}</span>
         </Link>
       </li>
     );
@@ -87,20 +73,14 @@ export default function Sidebar({
       inert={!isDesktopNav && !isMobileOpen ? "" : undefined}
       tabIndex={-1}
       className={cn(
-        "kyu-sidebar fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-[var(--color-border)] bg-[var(--color-bg)] pt-[env(safe-area-inset-top)] shadow-2xl transition-[transform,width] motion-reduce:transition-none md:z-[var(--z-sticky)] md:shadow-none md:translate-x-0",
-        isMobileOpen ? "translate-x-0" : "-translate-x-full",
-        isCollapsed ? "md:w-[4.75rem]" : "md:w-[var(--sidebar-width)]"
+        "kyu-sidebar fixed z-[var(--z-modal)] flex w-[min(19rem,calc(100vw-1rem))] flex-col border border-[var(--color-border)] bg-[var(--color-bg)] pt-[env(safe-area-inset-top)] shadow-[0_24px_72px_-24px_rgba(0,0,0,0.38)] md:inset-y-0 md:left-0 md:z-[var(--z-sticky)] md:w-[var(--sidebar-width)] md:rounded-none md:border-y-0 md:border-l-0 md:border-r md:pt-0 md:shadow-none"
       )}
     >
-      <div className={cn(
-        "flex h-16 shrink-0 items-center border-b border-[var(--color-border)] px-3",
-        isCollapsed ? "md:justify-center" : "justify-between md:px-4"
-      )}>
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-[var(--color-border)] px-4">
         <Link
           href={ROUTES.DASHBOARD}
           onClick={onNavigate}
           aria-label="Kyu-R dashboard"
-          title={isDesktopNav && isCollapsed ? "Kyu-R" : undefined}
           className="inline-flex shrink-0 items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
         >
           <BrandMark className="size-10" />
@@ -119,16 +99,8 @@ export default function Sidebar({
         <ul className="space-y-1">{NAV_ITEMS.map(renderNavItem)}</ul>
 
         {isAdmin() && (
-          <div className={cn("mt-6 border-t border-[var(--color-border)] pt-5", isCollapsed && "md:mt-4 md:pt-4")}>
-            <p
-              aria-hidden={isDesktopNav && isCollapsed}
-              className={cn(
-                "mb-2 overflow-hidden whitespace-nowrap px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)] transition-[max-height,opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
-                isCollapsed
-                  ? "md:max-h-0 md:-translate-y-1 md:opacity-0 md:pointer-events-none"
-                  : "md:max-h-8 md:translate-y-0 md:opacity-100"
-              )}
-            >
+          <div className="mt-6 border-t border-[var(--color-border)] pt-5">
+            <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]">
               Admin
             </p>
             <ul className="space-y-1">{ADMIN_ITEMS.map(renderNavItem)}</ul>
