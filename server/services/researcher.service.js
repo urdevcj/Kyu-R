@@ -1,5 +1,7 @@
 import * as repository from '../repositories/researcher.repository.js';
 import { AppError } from '../middleware/errorHandler.js';
+import * as roleRepository from '../repositories/role.repository.js';
+import { Roles } from '../utils/roles.js';
 
 const ARRAY_FIELDS = ['fields','contributions','interests','expertise','projects','publications','education','affiliations','awards','links','custom_sections'];
 const TEXT_FIELDS = ['biography','methodology'];
@@ -42,22 +44,42 @@ function validate(input, creating = false) {
     if (input[camel] !== undefined && !Array.isArray(input[camel])) throw new AppError(`${camel} must be a list.`, 422);
   }
 }
+async function hasResearcherRole(userId) {
+  const roles = await roleRepository.findRoleNamesByUserId(userId);
+  return roles.includes(Roles.RESEARCHER);
+}
+async function attachAccountRoles(profile) {
+  const normalized = normalize(profile);
+  if (normalized.account) normalized.account.roles = await roleRepository.findRoleNamesByUserId(profile.user_id);
+  return normalized;
+}
 export async function listAdminProfiles() {
-  return (await repository.listProfiles()).map(normalize);
+  const profiles = await repository.listProfiles();
+  const eligible = await Promise.all(profiles.map(async (profile) => ({
+    profile,
+    eligible: await hasResearcherRole(profile.user_id),
+  })));
+  return Promise.all(eligible.filter((entry) => entry.eligible).map((entry) => attachAccountRoles(entry.profile)));
 }
 export async function listPublicProfiles() {
-  return (await repository.listProfiles({publishedOnly:true})).filter((row) => (row.users?.profile_visibility ?? "public") === "public").map(normalize);
+  const profiles = await repository.listProfiles({publishedOnly:true});
+  const eligible = await Promise.all(profiles.map(async (profile) => ({
+    profile,
+    eligible: (profile.users?.profile_visibility ?? "public") === "public" && await hasResearcherRole(profile.user_id),
+  })));
+  return eligible.filter((entry) => entry.eligible).map((entry) => normalize(entry.profile));
 }
 export async function getPublicProfile(slug) {
   const row = await repository.findBySlug(slug);
-  if (!row) throw new AppError('Researcher profile not found.', 404);
+  if (!row || (row.users?.profile_visibility ?? 'public') !== 'public' || !(await hasResearcherRole(row.user_id))) throw new AppError('Researcher profile not found.', 404);
   return normalize(row);
 }
 export async function createProfile(input, actorId) {
   validate(input, true);
   const account = await repository.findAccount(input.userId);
   if (!account) throw new AppError('Selected account was not found.', 404);
-  try { return normalize({...await repository.createProfile(toDb(input, actorId, true)), users: account}); }
+  if (!(await hasResearcherRole(input.userId))) throw new AppError('Only accounts with the Researcher role can have a researcher profile.', 403);
+  try { return await attachAccountRoles({...await repository.createProfile(toDb(input, actorId, true)), users: account}); }
   catch (error) { if (error.code === '23505') throw new AppError('This account or profile URL is already assigned.', 409); throw error; }
 }
 export async function updateProfile(id, input, actorId) {
@@ -65,9 +87,10 @@ export async function updateProfile(id, input, actorId) {
   const existing = await repository.findById(id);
   if (!existing) throw new AppError('Researcher profile not found.', 404);
   if (input.userId !== undefined) throw new AppError('Account identity cannot be changed in the researcher editor. Use Profile Settings for account information.', 403);
+  if (!(await hasResearcherRole(existing.user_id))) throw new AppError('This account no longer has the Researcher role. Its researcher profile cannot be edited.', 403);
   try {
     const row = await repository.updateProfile(id, toDb(input, actorId));
-    return normalize({...row, users: await repository.findAccount(row.user_id)});
+    return await attachAccountRoles({...row, users: await repository.findAccount(row.user_id)});
   } catch (error) { if (error.code === '23505') throw new AppError('That profile URL is already in use.', 409); throw error; }
 }
 export async function removeProfile(id) {
