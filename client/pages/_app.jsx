@@ -37,8 +37,20 @@ export default function App({ Component, pageProps }) {
   const addToast = useUiStore((state) => state.addToast);
 
   useEffect(() => {
-    const handleStart = () => setRouteLoading(true);
+    const requiresFullScreenLoading = (url) => {
+      const pathname = String(url ?? "").split(/[?#]/, 1)[0].replace(/\/$/, "") || "/";
+      return (
+        /^\/profile(?:\/|$)/.test(pathname) ||
+        /^\/library\/[^/]+$/.test(pathname) ||
+        /^\/room\/[^/]+\/(?:lobby|game|results)$/.test(pathname)
+      );
+    };
+
+    const handleStart = (url) => {
+      setRouteLoading(requiresFullScreenLoading(url));
+    };
     const handleDone = () => setRouteLoading(false);
+
     router.events.on("routeChangeStart", handleStart);
     router.events.on("routeChangeComplete", handleDone);
     router.events.on("routeChangeError", handleDone);
