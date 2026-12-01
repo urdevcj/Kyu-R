@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import PageHeader from "../../components/layout/PageHeader";
+import { useEffect, useState } from "react";
 import RoomCapSettings from "../../components/admin/RoomCapSettings";
 import RoomQuestionMinimumSettings from "../../components/admin/RoomQuestionMinimumSettings";
 import ScheduledAccessPanel from "../../components/admin/ScheduledAccessPanel";
@@ -7,30 +6,28 @@ import FinalDefenseToggle from "../../components/admin/FinalDefenseToggle";
 import { useAdminSettings } from "../../hooks/useAdminSettings";
 import { useAuthStore } from "../../store";
 
+const SETTINGS_SECTIONS = [
+  { id: "room-caps", number: "01", label: "Room capacity", short: "Capacity", detail: "Active room limits" },
+  { id: "room-question-minimum", number: "02", label: "Question minimum", short: "Question pool", detail: "Room creation threshold" },
+  { id: "scheduled-access", number: "03", label: "Scheduled access", short: "Access schedule", detail: "Daily availability window" },
+  { id: "final-defense", number: "04", label: "Final Defense", short: "Defense mode", detail: "Restricted access mode" },
+];
+
+function StatusMark({ active = false, neutral = false }) {
+  return <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${active ? "bg-emerald-500" : neutral ? "bg-[var(--md-sys-color-primary)]" : "bg-[var(--md-sys-color-outline)]"}`} />;
+}
+
 function SettingsSection({ id, number, title, description, children, className = "" }) {
   return (
-    <section
-      id={id}
-      aria-labelledby={id + "-title"}
-      className={`min-w-0 rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5 lg:p-6 ${className}`}
-    >
-      <div className="mb-5 flex items-start gap-3">
-        <span
-          aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-sm font-semibold tabular-nums text-[var(--md-sys-color-on-secondary-container)]"
-        >
-          {number}
-        </span>
+    <section id={id} data-kyu-settings-reveal aria-labelledby={id + "-title"} className={`kyu-settings-section min-w-0 scroll-mt-28 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] ${className}`}>
+      <div className="flex items-start gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-4 sm:px-5">
+        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--md-sys-color-surface-container-high)] text-[.68rem] font-bold tabular-nums text-[var(--md-sys-color-primary)]">{number}</span>
         <div className="min-w-0">
-          <h2 id={id + "-title"} className="text-base font-semibold tracking-tight text-[var(--md-sys-color-on-surface)]">
-            {title}
-          </h2>
-          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
-            {description}
-          </p>
+          <h2 id={id + "-title"} className="text-[.96rem] font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">{title}</h2>
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
         </div>
       </div>
-      {children}
+      <div className="min-w-0 p-4 sm:p-5">{children}</div>
     </section>
   );
 }
@@ -49,6 +46,7 @@ export default function AdminSettingsPage() {
     saveScheduledAccess,
     setFinalDefense,
   } = useAdminSettings();
+  const [activeSection, setActiveSection] = useState("room-caps");
 
   useEffect(() => {
     fetchRoomCaps();
@@ -56,86 +54,100 @@ export default function AdminSettingsPage() {
     fetchFinalDefenseStatus();
   }, [fetchRoomCaps, fetchScheduledAccess, fetchFinalDefenseStatus]);
 
+  useEffect(() => {
+    const root = document.querySelector(".kyu-admin-settings");
+    if (!root) return undefined;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+    const revealNodes = root.querySelectorAll("[data-kyu-settings-reveal]");
+    if (reduced || !("IntersectionObserver" in window)) {
+      revealNodes.forEach((node) => node.classList.add("kyu-settings-revealed"));
+      return undefined;
+    }
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("kyu-settings-revealed");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
+    revealNodes.forEach((node, index) => {
+      node.style.setProperty("--kyu-settings-order", String(Math.min(index, 4)));
+      revealObserver.observe(node);
+    });
+    return () => revealObserver.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const targets = SETTINGS_SECTIONS.map(({ id }) => document.getElementById(id)).filter(Boolean);
+    if (!targets.length || !("IntersectionObserver" in window)) return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) setActiveSection(visible.target.id);
+    }, { rootMargin: "-18% 0px -62% 0px", threshold: [0, 0.15, 0.35, 0.6] });
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, []);
+
+  function navigateToSection(id) {
+    setActiveSection(id);
+    document.getElementById(id)?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true" ? "auto" : "smooth",
+      block: "start",
+    });
+  }
+
   return (
-    <div className="admin-page mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-6 pb-8 sm:gap-8">
-      <PageHeader
-        title="Platform settings"
-        description="Control platform-wide limits, access availability, and special operating modes."
-        className="mb-0"
-      />
-
-      <div className="flex flex-wrap items-center gap-2" aria-label="Settings access information">
-        <span className="inline-flex min-h-8 items-center gap-2 rounded-full bg-[var(--md-sys-color-surface-container)] px-3 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-          <span className="h-2 w-2 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
-          Platform-wide controls
-        </span>
-        <span className="inline-flex min-h-8 items-center rounded-full border border-[var(--md-sys-color-outline-variant)] px-3 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-          {canManage ? "Developer access" : "Final Defense: view only"}
-        </span>
-      </div>
-
-      {!canManage && (
-        <div
-          role="note"
-          className="flex items-start gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-4"
-        >
-          <svg viewBox="0 0 24 24" fill="none" className="mt-0.5 h-5 w-5 shrink-0 text-[var(--md-sys-color-on-surface-variant)]" aria-hidden="true">
-            <path d="M12 3.75 19.25 7v5.1c0 4.2-2.9 7.1-7.25 8.9-4.35-1.8-7.25-4.7-7.25-8.9V7L12 3.75Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-            <path d="M12 8v4m0 3h.01" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
+    <div className="kyu-admin-settings admin-page mx-auto flex w-full min-w-0 max-w-7xl flex-col gap-5 pb-10 sm:gap-6">
+      <header data-kyu-settings-reveal className="kyu-settings-heading min-w-0">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
-            <p className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Some controls are restricted</p>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
-              You can review platform settings, but only Developer accounts can change platform limits and operating modes.
-            </p>
+            <p className="kyu-settings-eyebrow">ADMINISTRATION / CONFIGURATION</p>
+            <h1 className="mt-2 text-2xl font-extrabold tracking-[-.045em] text-[var(--md-sys-color-on-surface)] sm:text-3xl">Platform Control Center</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">Manage platform limits, access windows, and special operating modes from one place.</p>
+          </div>
+          <div className="flex flex-wrap gap-2" aria-label="Settings permissions">
+            <span className="kyu-settings-access-chip"><StatusMark neutral />{canManage ? "Developer access" : "Read-only access"}</span>
+            <span className="kyu-settings-access-chip"><StatusMark active={Boolean(scheduledAccess?.enabled)} />Schedule {scheduledAccess?.enabled ? "enabled" : "off"}</span>
+            <span className="kyu-settings-access-chip"><StatusMark active={Boolean(finalDefenseEnabled)} />Defense {finalDefenseEnabled ? "active" : "inactive"}</span>
           </div>
         </div>
-      )}
+        {!canManage && (
+          <div role="note" className="kyu-settings-permission-note mt-4">
+            <span className="kyu-settings-note-icon" aria-hidden="true">i</span>
+            <div><p className="font-semibold text-[var(--md-sys-color-on-surface)]">View-only account</p><p className="mt-0.5">You can review platform settings, but only Developer accounts can change platform limits and operating modes.</p></div>
+          </div>
+        )}
+      </header>
 
-      <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-2 xl:gap-5">
-        <SettingsSection
-          id="room-caps"
-          number="01"
-          title="Room capacity"
-          description="Set the maximum number of active rooms that Student and Teacher accounts can host."
-        >
-          <RoomCapSettings settings={roomCaps} onSettingsUpdated={saveRoomCaps} />
-        </SettingsSection>
+      <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[205px_minmax(0,1fr)] xl:gap-6">
+        <nav aria-label="Platform settings sections" className="kyu-settings-nav min-w-0">
+          <p className="kyu-settings-nav-label hidden xl:block">CONFIGURATION AREAS</p>
+          <div className="kyu-settings-nav-list">
+            {SETTINGS_SECTIONS.map((section) => (
+              <button key={section.id} type="button" onClick={() => navigateToSection(section.id)} aria-current={activeSection === section.id ? "location" : undefined} className="kyu-settings-nav-item">
+                <span className="kyu-settings-nav-number">{section.number}</span>
+                <span className="min-w-0 text-left"><span className="kyu-settings-nav-title">{section.label}</span><span className="kyu-settings-nav-detail">{section.detail}</span></span>
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </button>
+            ))}
+          </div>
+          <div className="kyu-settings-nav-foot hidden xl:block"><span className="kyu-settings-nav-foot-mark" />Changes apply platform-wide</div>
+        </nav>
 
-        <SettingsSection
-          id="room-question-minimum"
-          number="02"
-          title="Room question minimum"
-          description="Set the minimum question pool required before anyone can create a multiplayer room."
-        >
-          <RoomQuestionMinimumSettings canManage={canManage} />
-        </SettingsSection>
-
-        <SettingsSection
-          id="scheduled-access"
-          number="03"
-          title="Scheduled access"
-          description="Define when platform access is available and which areas the schedule affects."
-        >
-          <ScheduledAccessPanel
-            settings={scheduledAccess}
-            onSettingsUpdated={saveScheduledAccess}
-          />
-        </SettingsSection>
-
-        <SettingsSection
-          id="final-defense"
-          number="04"
-          title="Final Defense mode"
-          description="Temporarily restrict platform access to panelists and allowlisted testers."
-          className="xl:col-span-2"
-        >
-          <FinalDefenseToggle
-            enabled={finalDefenseEnabled}
-            onToggled={setFinalDefense}
-            canManage={canManage}
-          />
-        </SettingsSection>
+        <main className="flex min-w-0 flex-col gap-4">
+          <SettingsSection id="room-caps" number="01" title="Room capacity" description="Set the maximum number of active rooms that Student and Teacher accounts can host.">
+            <RoomCapSettings settings={roomCaps} onSettingsUpdated={saveRoomCaps} />
+          </SettingsSection>
+          <SettingsSection id="room-question-minimum" number="02" title="Room question minimum" description="Set the minimum question pool required before anyone can create a multiplayer room.">
+            <RoomQuestionMinimumSettings canManage={canManage} />
+          </SettingsSection>
+          <SettingsSection id="scheduled-access" number="03" title="Scheduled access" description="Define when platform access is available and which areas the schedule affects.">
+            <ScheduledAccessPanel settings={scheduledAccess} onSettingsUpdated={saveScheduledAccess} />
+          </SettingsSection>
+          <SettingsSection id="final-defense" number="04" title="Final Defense mode" description="Restrict platform access to panelists and allowlisted testers during the thesis defense.">
+            <FinalDefenseToggle enabled={finalDefenseEnabled} onToggled={setFinalDefense} canManage={canManage} />
+          </SettingsSection>
+        </main>
       </div>
     </div>
   );
