@@ -146,6 +146,226 @@ function ResearchersDirectory() {
   );
 }
 
+function CodeOfConductContent() {
+  const sectionClass = "mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-8";
+  const headingClass = "mt-2 text-xl font-semibold tracking-tight sm:text-2xl";
+  const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
+  const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
+
+  return (
+    <article className="max-w-4xl">
+      <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Community standards</p>
+        <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+          Kyu-R is a place to learn, create quizzes, collaborate, and compete. Everyone using it should help make the experience respectful, fair, and safe. This Code of Conduct explains the behavior expected from account holders, quiz creators, collaborators, hosts, and participants.
+        </p>
+        <p className="mt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">Effective date: December 1, 2026 · Last reviewed: December 1, 2026</p>
+      </div>
+
+      <section aria-labelledby="conduct-commitment" className="mt-8">
+        <h2 id="conduct-commitment" className="text-xl font-bold tracking-tight sm:text-2xl">1. Our shared commitment</h2>
+        <p className={paragraphClass}>
+          Treat people with dignity. Be considerate of different backgrounds, abilities, experiences, and levels of knowledge. Disagreement is allowed; intimidation, humiliation, and personal attacks are not. A person's age, disability, appearance, ethnicity, nationality, language, religion, sex, gender identity or expression, or other personal characteristic must never be used as a reason to mistreat them.
+        </p>
+        <p className={paragraphClass}>
+          You do not have to agree with everyone. You are expected to communicate respectfully, give useful feedback, accept reasonable corrections, and allow others to participate without being targeted.
+        </p>
+      </section>
+
+      <section aria-labelledby="positive-conduct" className={sectionClass}>
+        <h2 id="positive-conduct" className={headingClass}>2. What good participation looks like</h2>
+        <ul className={listClass}>
+          <li>Use welcoming, respectful language in quiz descriptions, comments, replies, profiles, and multiplayer sessions.</li>
+          <li>Criticize ideas or answers constructively without insulting the person who shared them.</li>
+          <li>Give credit to original creators and identify sources when your work relies on outside material.</li>
+          <li>Respect boundaries. Stop contacting or tagging someone when they ask you to stop.</li>
+          <li>Keep discussions relevant and avoid flooding pages, rooms, or comment threads.</li>
+          <li>Help maintain fair play by following room rules and reporting genuine technical exploits or misconduct.</li>
+          <li>Consider how your words or content may affect classmates and other learners, especially younger users.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="harassment" className={sectionClass}>
+        <h2 id="harassment" className={headingClass}>3. Harassment, bullying, and discrimination</h2>
+        <p className={paragraphClass}>The following behavior is not allowed, whether it happens once in a serious incident or repeatedly over time:</p>
+        <ul className={listClass}>
+          <li>Bullying, intimidation, threats, stalking, or repeated unwanted contact.</li>
+          <li>Insults, slurs, degrading remarks, or hostile treatment targeting a person's identity or personal characteristics.</li>
+          <li>Encouraging others to mock, exclude, attack, or mass-report a particular user.</li>
+          <li>Unwanted sexual comments, sexual advances, coercion, or sharing sexualized material to target or intimidate someone.</li>
+          <li>Publicly humiliating a learner for an incorrect answer, score, rank, language ability, or level of knowledge.</li>
+          <li>Retaliating against someone for setting a boundary, reporting a concern, or participating in a review.</li>
+        </ul>
+        <p className={paragraphClass}>A claim that something was “just a joke” does not automatically make targeted or harmful conduct acceptable.</p>
+      </section>
+
+      <section aria-labelledby="safety-minors" className={sectionClass}>
+        <h2 id="safety-minors" className={headingClass}>4. Safety of children and young people</h2>
+        <p className={paragraphClass}>
+          Kyu-R may be used by students, including people under 18. Interactions must remain appropriate for a learning environment. Adults and older users must not use the platform to exploit a younger user, pressure them into private contact, or take advantage of differences in age, authority, or experience.
+        </p>
+        <ul className={listClass}>
+          <li>Do not groom, sexually exploit, threaten, manipulate, or attempt to isolate a minor.</li>
+          <li>Do not request, create, share, or distribute sexual images or sexual content involving anyone under 18.</li>
+          <li>Do not solicit a minor's home address, school schedule, personal phone number, passwords, intimate images, or other sensitive details.</li>
+          <li>Do not pressure users to move a conversation to another service, meet in person, or keep an unsafe interaction secret.</li>
+          <li>Do not use researcher profiles, quiz content, comments, or room interactions to expose or target a student's identity or whereabouts.</li>
+        </ul>
+        <p className={paragraphClass}>
+          If you are a young user and something makes you feel unsafe, stop interacting, preserve relevant evidence if it is safe to do so, use the platform's reporting option, and tell a trusted adult. Do not put yourself at risk to collect evidence or confront the person.
+        </p>
+      </section>
+
+      <section aria-labelledby="privacy-respect" className={sectionClass}>
+        <h2 id="privacy-respect" className={headingClass}>5. Privacy, consent, and personal information</h2>
+        <p className={paragraphClass}>Respect what other people choose to share and what they choose to keep private. You must not:</p>
+        <ul className={listClass}>
+          <li>Publish another person's private information, such as their address, phone number, private email, school details, credentials, or live location, without a lawful basis and appropriate permission.</li>
+          <li>Share private messages, screenshots, recordings, or personal images to shame, threaten, expose, or harass someone.</li>
+          <li>Impersonate another user or create a misleading profile using someone else's name, image, or identity.</li>
+          <li>Pressure another person to reveal personal information or provide access to their account.</li>
+          <li>Use information visible on a profile or in a room for harassment, unwanted contact, or off-platform targeting.</li>
+        </ul>
+        <p className={paragraphClass}>
+          Do not assume that information shared in a private room or limited-audience context is permission to repost it elsewhere. If you accidentally expose personal information, remove or correct it where possible and report the incident if someone may be at risk.
+        </p>
+      </section>
+
+      <section aria-labelledby="content-standards" className={sectionClass}>
+        <h2 id="content-standards" className={headingClass}>6. Content that does not belong on Kyu-R</h2>
+        <p className={paragraphClass}>Do not publish, upload, or distribute content that:</p>
+        <ul className={listClass}>
+          <li>Promotes violence, credible threats, self-harm, abuse, exploitation, or dangerous wrongdoing.</li>
+          <li>Contains sexual exploitation or sexual content involving minors, or uses sexualized material to harass another person.</li>
+          <li>Promotes hatred, dehumanization, or discrimination against a person or group.</li>
+          <li>Contains malware, phishing links, scams, fraudulent offers, or attempts to steal credentials.</li>
+          <li>Violates another person's copyright, trademark, privacy, or other legal rights.</li>
+          <li>Reveals confidential school, workplace, research, or personal information without authorization.</li>
+          <li>Is deliberately deceptive, impersonates an official source, or presents fabricated educational material as verified information.</li>
+        </ul>
+        <p className={paragraphClass}>
+          Educational discussion may address difficult or sensitive subjects when there is a legitimate learning purpose and the material is presented responsibly. Context does not excuse threats, exploitation, targeted harassment, or prohibited material.
+        </p>
+      </section>
+
+      <section aria-labelledby="academic-integrity" className={sectionClass}>
+        <h2 id="academic-integrity" className={headingClass}>7. Academic integrity and fair competition</h2>
+        <p className={paragraphClass}>
+          Kyu-R supports practice and friendly competition. Do not undermine another person's learning or a session's fairness by:
+        </p>
+        <ul className={listClass}>
+          <li>Using unauthorized answer sharing, impersonation, or another person's account to gain an unfair result.</li>
+          <li>Manipulating scores, rankings, room participation, timers, or game outcomes.</li>
+          <li>Exploiting bugs or technical weaknesses to disrupt a quiz or obtain an advantage.</li>
+          <li>Passing off another creator's quiz, explanation, or research as your own.</li>
+          <li>Knowingly submitting misleading questions or answer keys to sabotage learners or manipulate results.</li>
+        </ul>
+        <p className={paragraphClass}>
+          Follow the rules set by your teacher, school, or event organizer when using Kyu-R for an assigned activity. Platform participation does not authorize cheating or bypassing an institution's academic-integrity requirements.
+        </p>
+      </section>
+
+      <section aria-labelledby="multiplayer-conduct" className={sectionClass}>
+        <h2 id="multiplayer-conduct" className={headingClass}>8. Multiplayer and room etiquette</h2>
+        <ul className={listClass}>
+          <li>Hosts should communicate room expectations clearly and avoid using host controls to bully, threaten, or unfairly target participants.</li>
+          <li>Participants should avoid spam, disruptive behavior, deliberate delays, and attempts to interfere with another player's connection or answers.</li>
+          <li>Do not flood room codes or invitations into unrelated spaces or join private rooms without permission.</li>
+          <li>Accept legitimate game outcomes and report suspected exploits through the available reporting channel rather than retaliating.</li>
+          <li>Do not use chat, quiz prompts, usernames, or other available fields to send threats, slurs, or unwanted sexual content.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="reports" className={sectionClass}>
+        <h2 id="reports" className={headingClass}>9. Reporting a concern</h2>
+        <p className={paragraphClass}>
+          If you encounter conduct that may violate this Code, use the reporting feature available on the relevant content or contact the Kyu-R operator at <a href="mailto:quimsonchrisjoseph707@gmail.com" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>. Include enough detail to help identify the content or incident, such as the relevant username, quiz, comment, room, approximate time, and a concise description.
+        </p>
+        <p className={paragraphClass}>
+          Share only information relevant to the report. If you have screenshots or other evidence, do not repost them publicly; provide them privately only when necessary and safe. Do not include passwords or unrelated sensitive information.
+        </p>
+        <p className={paragraphClass}>
+          Reports should be made honestly and in good faith. Do not fabricate evidence, knowingly make false accusations, or use reporting tools to punish someone for a disagreement. Retaliation against a person for raising a good-faith concern is prohibited.
+        </p>
+        <p className={paragraphClass}>
+          If someone appears to be in immediate danger, do not rely on a platform report as an emergency response. Contact appropriate local emergency services or a trusted adult who can help.
+        </p>
+      </section>
+
+      <section aria-labelledby="moderation-response" className={sectionClass}>
+        <h2 id="moderation-response" className={headingClass}>10. How concerns may be handled</h2>
+        <p className={paragraphClass}>
+          Reports may be reviewed by the Kyu-R operator or an authorized moderator. Reviews may consider the available content, context, relevant platform records, prior conduct, and the potential risk to users. Not every report will result in a violation finding, and the operator may need to request clarification.
+        </p>
+        <p className={paragraphClass}>Depending on the circumstances, possible actions include:</p>
+        <ul className={listClass}>
+          <li>Providing guidance or asking a user to correct or remove content.</li>
+          <li>Issuing a warning or setting limits on contact or participation.</li>
+          <li>Removing, hiding, or restricting content, comments, profiles, or room access.</li>
+          <li>Temporarily restricting features or suspending an account while a serious concern is reviewed.</li>
+          <li>Permanently disabling an account for severe, repeated, or unlawful conduct.</li>
+          <li>Preserving relevant information or referring a matter to an appropriate authority where required or permitted by law.</li>
+        </ul>
+        <p className={paragraphClass}>
+          Responses should be proportionate to the seriousness, context, evidence, and potential harm. The operator may take urgent protective action without advance notice when necessary to address a credible safety or security risk. Where appropriate and safe, the affected user may be given an explanation and a way to request reconsideration.
+        </p>
+        <p className={paragraphClass}>
+          Kyu-R will handle reports with care and limit access to report details where reasonably practicable. Absolute confidentiality cannot be guaranteed if information must be shared to investigate a concern, protect someone, or comply with law.
+        </p>
+      </section>
+
+      <section aria-labelledby="scope" className={sectionClass}>
+        <h2 id="scope" className={headingClass}>11. Where this Code applies</h2>
+        <p className={paragraphClass}>
+          This Code applies to activity on Kyu-R, including accounts, profiles, quizzes, collaboration, comments, replies, reactions, reports, notifications, and multiplayer rooms. It also applies to conduct outside Kyu-R when that conduct is directly connected to a Kyu-R activity or community relationship and creates a credible risk to a user or the community.
+        </p>
+        <p className={paragraphClass}>
+          This does not give Kyu-R general authority over users' private lives or unrelated disagreements. Any response to off-platform conduct should be limited to matters with a meaningful connection to the safety, rights, or integrity of the Kyu-R community and handled consistently with applicable law.
+        </p>
+      </section>
+
+      <section aria-labelledby="moderator-expectations" className={sectionClass}>
+        <h2 id="moderator-expectations" className={headingClass}>12. Expectations for hosts and moderators</h2>
+        <p className={paragraphClass}>
+          People given host, researcher, or moderation responsibilities should use those responsibilities fairly and only for their intended purpose. Access or status is not permission to intimidate users, expose private information, retaliate against reporters, or apply rules selectively.
+        </p>
+        <ul className={listClass}>
+          <li>Explain room or community rules clearly and apply them consistently.</li>
+          <li>Use only the access and controls needed for the assigned responsibility.</li>
+          <li>Do not disclose report details or private user information except when necessary and authorized.</li>
+          <li>Declare or step back from a review when a personal conflict could reasonably affect impartiality.</li>
+          <li>Do not promise a particular outcome or claim an investigation is complete when it is not.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="updates-contact" className={sectionClass}>
+        <h2 id="updates-contact" className={headingClass}>13. Updates and contact</h2>
+        <p className={paragraphClass}>
+          This Code may be updated as Kyu-R's features and community needs change. The current version and its effective date will be published on this page. Serious concerns, questions, or suggestions about these standards may be sent to the Kyu-R operator.
+        </p>
+        <div className="mt-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-4">
+          <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Community and safety contact</p>
+          <a href="mailto:quimsonchrisjoseph707@gmail.com" className="mt-1 inline-flex min-h-10 items-center break-all text-sm font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>
+          <p className="mt-2 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">For urgent danger, contact appropriate local emergency services rather than waiting for an email response.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="conduct-foundations" className={sectionClass}>
+        <h2 id="conduct-foundations" className={headingClass}>14. Guiding references</h2>
+        <p className={paragraphClass}>
+          These standards draw on established community-conduct practices and child online-safety guidance. They are adapted for Kyu-R's learning and multiplayer context, rather than copied as a certification or claim of affiliation.
+        </p>
+        <ul className="mt-3 space-y-2 text-sm leading-7">
+          <li><a href="https://www.contributor-covenant.org/version/2/1/code_of_conduct/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Contributor Covenant, version 2.1</a></li>
+          <li><a href="https://make.wordpress.org/handbook/community-code-of-conduct/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">WordPress Community Code of Conduct</a></li>
+          <li><a href="https://www.unicef.org/philippines/reports/digichamps" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">UNICEF Philippines: DigiChamps, Digital Responsibility Module</a></li>
+          <li><a href="https://www.unicef.org/digitaleducation/safety" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">UNICEF Digital Education: Safety</a></li>
+        </ul>
+      </section>
+    </article>
+  );
+}
+
 function TermsOfUseContent() {
   const sectionClass = "mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-8";
   const headingClass = "mt-2 text-xl font-semibold tracking-tight sm:text-2xl";
@@ -891,6 +1111,8 @@ export default function AboutInformationPage({ slug }) {
               <PrivacyPolicyContent />
             ) : slug === "terms-of-use" ? (
               <TermsOfUseContent />
+            ) : slug === "code-of-conduct" ? (
+              <CodeOfConductContent />
             ) : (
               <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
                 The {page.title} content will be added here.
