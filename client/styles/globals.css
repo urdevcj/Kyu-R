@@ -2126,3 +2126,20 @@
   will-change: auto;
 }
 :root[data-reduced-motion="true"] .kyu-about-us-motion * { transition-duration: .01ms !important; }
+
+
+.kyu-about-us-motion #about-features [data-kyu-reveal],
+.kyu-about-us-motion #about-research [data-kyu-reveal],
+.kyu-about-us-motion #about-scope [data-kyu-reveal],
+.kyu-about-us-motion #about-documents a[data-kyu-reveal] {
+  transition: transform 240ms cubic-bezier(.22, 1, .36, 1), border-color 200ms ease, box-shadow 240ms cubic-bezier(.22, 1, .36, 1), background-color 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .kyu-about-us-motion #about-features [data-kyu-reveal]:hover,
+  .kyu-about-us-motion #about-research [data-kyu-reveal]:hover,
+  .kyu-about-us-motion #about-scope [data-kyu-reveal]:hover,
+  .kyu-about-us-motion #about-documents a[data-kyu-reveal]:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: var(--md-sys-elevation-level1);
+  }
+}
