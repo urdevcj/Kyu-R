@@ -34,7 +34,6 @@ export default function TopBar({
 }) {
   const router = useRouter();
   const pathname = router.pathname;
-  const isProfileSection = pathname === ROUTES.PROFILE || pathname.startsWith(`${ROUTES.PROFILE}/`);
   const page = PAGE_CONTEXT.find(({ matches }) => matches(pathname)) ?? {
     title: "Kyu-R",
     description: "Learn. Compete. Grow.",
@@ -83,11 +82,6 @@ export default function TopBar({
               {unreadCount > 0 && <span className="absolute -right-2 -top-2 inline-flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full border-2 border-[var(--color-bg)] bg-[var(--md-sys-color-error)] px-1 text-[0.625rem] font-bold leading-none text-[var(--md-sys-color-on-error)] tabular-nums" aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span>}
             </span>
           </TopBarLink>
-          {!isProfileSection && (
-            <TopBarLink className="hidden sm:flex" href={ROUTES.PROFILE} label="My profile" active={false}>
-              <ProfileIcon />
-            </TopBarLink>
-          )}
         </nav>
       </div>
     </header>
@@ -135,15 +129,6 @@ function BellIcon() {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
       <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
       <path d="M10 21h4" />
-    </svg>
-  );
-}
-
-function ProfileIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
-      <circle cx="12" cy="8" r="3.25" />
-      <path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
     </svg>
   );
 }
