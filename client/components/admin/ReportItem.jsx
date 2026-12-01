@@ -109,7 +109,7 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
             <span className="kyu-report-case-separator" />
             <span>{reporterName}</span>
             <span className="kyu-report-case-separator" />
-            <time dateTime={createdAt ? new Date(createdAt).toISOString() : undefined}>{formatRelativeTime(createdAt)}</time>
+            <span>{formatRelativeTime(createdAt)}</span>
           </span>
         </span>
         <span className="kyu-report-case-side">
