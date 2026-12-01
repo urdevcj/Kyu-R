@@ -1437,7 +1437,7 @@ export default function AboutInformationPage({ slug }) {
   return (
     <>
       <Head>
-        <title>{page.title} | About Kyu-R</title>
+        <title>{page.title}</title>
         <meta name="description" content={page.description} />
       </Head>
 
