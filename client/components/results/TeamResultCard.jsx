@@ -150,7 +150,6 @@ export default function TeamResultCard({
               >
                 <Avatar
                   src={member.avatarUrl}
-                  gravatarUrl={member.gravatarUrl}
                   googlePhotoUrl={member.googlePhotoUrl}
                   name={member.displayName ?? "Unknown"}
                   size="xs"
