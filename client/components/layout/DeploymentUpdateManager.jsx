@@ -69,7 +69,7 @@ export default function DeploymentUpdateManager() {
 
   return (
     <aside
-      className="fixed right-3 top-[calc(env(safe-area-inset-top,0px)+0.75rem)] z-[120] w-[calc(100%-1.5rem)] max-w-md rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-4 shadow-[0_1rem_3rem_rgb(0_0_0/0.18)] sm:right-5 sm:top-5"
+      className="fixed right-3 top-[calc(env(safe-area-inset-top,0px)+0.75rem)] z-[2147483647] w-[calc(100%-1.5rem)] max-w-md rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-4 shadow-[0_1rem_3rem_rgb(0_0_0/0.18)] sm:right-5 sm:top-5"
       role="status"
       aria-live="polite"
       aria-label="Application update available"
