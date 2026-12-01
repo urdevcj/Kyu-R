@@ -78,6 +78,7 @@ export default function CreateIndexPage() {
           loading={loading}
           emptyVariant="owned"
           emptyMessage="You haven't created any quizzes yet."
+          className="kyu-create-quiz-grid"
           renderActions={(quiz) => (
             <QuizOwnerActions
               quiz={quiz}
