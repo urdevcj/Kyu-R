@@ -21,7 +21,7 @@ const ICON_PATHS = {
 
 function StatCard({ stat, value }) {
   return (
-    <article className="flex min-w-0 items-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3.5 sm:p-4">
+    <article className="kyu-profile-stat-card flex min-w-0 items-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3.5 sm:p-4">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">{ICON_PATHS[stat.icon]}</svg>
       </span>
@@ -49,14 +49,14 @@ export default function ProfileStats({ stats, columns, className }) {
 
   return (
     <section className={cn("space-y-3", className)}>
-      <div className="flex items-end justify-between gap-3">
+      <div className="kyu-profile-stats-heading flex items-end justify-between gap-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">At a glance</p>
           <h2 className="mt-1 text-lg font-bold text-[var(--md-sys-color-on-surface)]">Learning overview</h2>
         </div>
         <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{visibleStats.length} metrics</span>
       </div>
-      <div className={cn("grid grid-cols-1 gap-2.5 sm:gap-3", columnClass)}>
+      <div className={cn("kyu-profile-stats-grid grid grid-cols-1 gap-2.5 sm:gap-3", columnClass)}>
         {visibleStats.map((stat, index) => <StatCard key={stat.key ?? `${stat.label}-${index}`} stat={stat} value={stat.value} />)}
       </div>
     </section>
