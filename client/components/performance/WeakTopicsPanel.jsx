@@ -42,7 +42,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
       </div>
 
       {sorted.length > 0 ? (
-        <ul className="flex flex-col divide-y divide-[var(--color-border)]" aria-label="Subjects with lower accuracy">
+        <ul className="kyu-performance-review-list flex flex-col divide-y divide-[var(--color-border)]" aria-label="Subjects with lower accuracy">
           {sorted.map((topic, index) => {
             const accuracy = Math.min(100, Math.max(0, Number(topic.accuracy)));
             const questionsAnswered = topic.totalAnswered ?? topic.questionsAnswered;
@@ -50,7 +50,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
             const subject = topic.subjectName || topic.subject || "Unnamed subject";
 
             return (
-              <li key={topic.subjectId ?? topic.subjectName ?? topic.subject ?? `subject-${index}`} className="py-4 first:pt-0 last:pb-0">
+              <li key={topic.subjectId ?? topic.subjectName ?? topic.subject ?? `subject-${index}`} className="kyu-performance-review-row py-4 first:pt-0 last:pb-0">
                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <SubjectTag subject={subject} size="sm" />
@@ -64,6 +64,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
                 </div>
 
                 <div className="mt-3">
+                  <div className="kyu-performance-progress-track">
                   <ProgressBar
                     value={accuracy}
                     max={100}
@@ -71,6 +72,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
                     variant="error"
                     ariaLabel={`${subject}: ${accuracy}% accuracy`}
                   />
+                  </div>
                 </div>
 
               </li>
