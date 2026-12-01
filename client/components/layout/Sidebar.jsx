@@ -73,7 +73,7 @@ export default function Sidebar({
       inert={!isDesktopNav && !isMobileOpen ? "" : undefined}
       tabIndex={-1}
       className={cn(
-        "kyu-sidebar fixed z-[var(--z-modal)] flex w-[min(19rem,calc(100vw-1rem))] flex-col border border-[var(--color-border)] bg-[var(--color-bg)] pt-[env(safe-area-inset-top)] shadow-[0_24px_72px_-24px_rgba(0,0,0,0.38)] md:inset-y-0 md:left-0 md:z-[var(--z-sticky)] md:w-[var(--sidebar-width)] md:rounded-none md:border-y-0 md:border-l-0 md:border-r md:pt-0 md:shadow-none"
+        "kyu-sidebar fixed z-[var(--z-modal)] flex w-[min(19rem,calc(100vw-1rem))] flex-col border border-[var(--color-border)] bg-[var(--color-bg)] pt-0 shadow-[0_24px_72px_-24px_rgba(0,0,0,0.38)] md:inset-y-0 md:left-0 md:z-[var(--z-sticky)] md:w-[var(--sidebar-width)] md:rounded-none md:border-y-0 md:border-l-0 md:border-r md:pt-0 md:shadow-none"
       )}
     >
       <div className="flex h-16 shrink-0 items-center justify-between border-b border-[var(--color-border)] px-4">
