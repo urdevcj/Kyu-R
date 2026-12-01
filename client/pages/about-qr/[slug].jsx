@@ -600,23 +600,103 @@ function CodeOfConductContent() {
 }
 
 function TermsOfUseContent() {
-  const sectionClass = "mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-8";
-  const headingClass = "mt-2 text-xl font-semibold tracking-tight sm:text-2xl";
+  const sectionClass = "scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7";
+  const headingClass = "text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl";
   const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
   const subheadingClass = "mt-6 text-base font-semibold text-[var(--md-sys-color-on-surface)] sm:text-lg";
   const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
 
   return (
-    <article className="max-w-4xl">
-      <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Terms of service</p>
-        <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
-          These Terms of Use explain the conditions for accessing and using Kyu-R. They apply to account holders, quiz creators, collaborators, and people who participate in quiz rooms or use publicly available parts of the platform. Please read them together with the Privacy Policy, Code of Conduct, and Content Guidelines.
-        </p>
-        <p className="mt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">Effective date: December 1, 2026 · Last reviewed: December 1, 2026</p>
-      </div>
+    <div className="mx-auto w-full max-w-6xl">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+        <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+          <details className="group rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 lg:hidden">
+            <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)] [&::-webkit-details-marker]:hidden">
+              Agreement sections
+              <span className="text-[var(--md-sys-color-primary)] transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+            </summary>
+            <nav aria-label="Terms of Use sections" className="mt-3 grid gap-1 border-t border-[var(--md-sys-color-outline-variant)] pt-3">
+              {[
+                ["Overview", "terms-overview"],
+                ["1. About Kyu-R", "terms-operator"],
+                ["2. Agreement", "acceptance"],
+                ["3. Accounts", "accounts"],
+                ["4. Acceptable use", "platform-use"],
+                ["5. Quiz content", "quiz-content"],
+                ["6. Your content", "user-content-rights"],
+                ["7. Platform rights", "platform-ip"],
+                ["8. Multiplayer", "multiplayer"],
+                ["9. Moderation", "moderation"],
+                ["10. Availability", "availability"],
+                ["11. Account closure", "account-closure"],
+                ["12. Disclaimers", "disclaimers"],
+                ["13. Liability", "liability"],
+                ["14. Third-party services", "third-party-services"],
+                ["15. Changes", "changes-to-terms"],
+                ["16. Law and contact", "law-and-contact"],
+                ["17. Legal references", "legal-references"],
+              ].map(([label, id]) => <a key={id} href={`#${id}`} className="rounded-lg px-2 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+            </nav>
+          </details>
+          <nav aria-label="Terms of Use sections" className="hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 lg:block">
+            <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-on-surface-variant)]">Agreement sections</p>
+            <div className="grid gap-1">
+              {[
+                ["Overview", "terms-overview"],
+                ["1. About Kyu-R", "terms-operator"],
+                ["2. Agreement", "acceptance"],
+                ["3. Accounts", "accounts"],
+                ["4. Acceptable use", "platform-use"],
+                ["5. Quiz content", "quiz-content"],
+                ["6. Your content", "user-content-rights"],
+                ["7. Platform rights", "platform-ip"],
+                ["8. Multiplayer", "multiplayer"],
+                ["9. Moderation", "moderation"],
+                ["10. Availability", "availability"],
+                ["11. Account closure", "account-closure"],
+                ["12. Disclaimers", "disclaimers"],
+                ["13. Liability", "liability"],
+                ["14. Third-party services", "third-party-services"],
+                ["15. Changes", "changes-to-terms"],
+                ["16. Law and contact", "law-and-contact"],
+                ["17. Legal references", "legal-references"],
+              ].map(([label, id]) => <a key={id} href={`#${id}`} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+            </div>
+          </nav>
+        </aside>
 
-      <section aria-labelledby="terms-operator" className="mt-8">
+        <div className="min-w-0 space-y-5 sm:space-y-6">
+          <div id="terms-overview" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Kyu-R · User agreement</p>
+              <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[11px] font-semibold text-[var(--md-sys-color-on-secondary-container)]">Terms and conditions</span>
+            </div>
+            <h2 className="mt-3 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">The rules for using Kyu-R.</h2>
+            <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+              These Terms explain the conditions for accessing and using Kyu-R. They apply to account holders, quiz creators, collaborators, and people who participate in quiz rooms or use publicly available parts of the platform. Read them together with the Privacy Policy, Code of Conduct, and Content Guidelines.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+              <span><strong className="text-[var(--md-sys-color-on-surface)]">Effective:</strong> December 1, 2026</span>
+              <span><strong className="text-[var(--md-sys-color-on-surface)]">Last reviewed:</strong> December 1, 2026</span>
+            </div>
+          </div>
+
+          <section aria-label="Agreement at a glance" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              ["Use fairly", "Use Kyu-R for lawful learning and collaboration."],
+              ["Protect access", "Keep your account and sign-in details secure."],
+              ["Respect rights", "Share content only when you have permission."],
+              ["Be responsible", "Follow platform rules and applicable law."],
+            ].map(([title, description], index) => (
+              <div key={title} className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--md-sys-color-secondary-container)] text-xs font-bold text-[var(--md-sys-color-on-secondary-container)]">{index + 1}</span>
+                <h3 className="mt-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{title}</h3>
+                <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
+              </div>
+            ))}
+          </section>
+
+          <section aria-labelledby="terms-operator" className={sectionClass}>
         <h2 id="terms-operator" className="text-xl font-bold tracking-tight sm:text-2xl">1. About Kyu-R and the operator</h2>
         <p className={paragraphClass}>
           Kyu-R is an interactive learning and quiz platform developed by a student research team as part of an academic Practical Research project. It provides features for creating, organizing, sharing, and answering quizzes, viewing quiz results, and participating in multiplayer quiz sessions. Some community and researcher-profile features may also be available.
@@ -839,7 +919,9 @@ function TermsOfUseContent() {
           <li><a href="https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/3888" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Republic Act No. 8792 – Electronic Commerce Act of 2000</a></li>
         </ul>
       </section>
-    </article>
+        </div>
+      </div>
+    </div>
   );
 }
 
