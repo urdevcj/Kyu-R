@@ -380,22 +380,102 @@ function ContentGuidelinesContent() {
 }
 
 function CodeOfConductContent() {
-  const sectionClass = "mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-8";
-  const headingClass = "mt-2 text-xl font-semibold tracking-tight sm:text-2xl";
+  const sectionClass = "scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7";
+  const headingClass = "text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl";
   const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
   const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
 
   return (
-    <article className="max-w-4xl">
-      <div className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Community standards</p>
-        <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
-          Kyu-R is a place to learn, create quizzes, collaborate, and compete. Everyone using it should help make the experience respectful, fair, and safe. This Code of Conduct explains the behavior expected from account holders, quiz creators, collaborators, hosts, and participants.
-        </p>
-        <p className="mt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">Effective date: December 1, 2026 · Last reviewed: December 1, 2026</p>
-      </div>
+    <div className="mx-auto w-full max-w-6xl">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+        <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+          <details className="group rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 lg:hidden">
+            <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)] [&::-webkit-details-marker]:hidden">
+              Community standards
+              <span className="text-[var(--md-sys-color-primary)] transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+            </summary>
+            <nav aria-label="Code of Conduct sections" className="mt-3 grid gap-1 border-t border-[var(--md-sys-color-outline-variant)] pt-3">
+              {[
+                ["Overview", "conduct-overview"],
+                ["1. Shared commitment", "conduct-commitment"],
+                ["2. Positive participation", "positive-conduct"],
+                ["3. Harassment and discrimination", "harassment"],
+                ["4. Youth safety", "safety-minors"],
+                ["5. Privacy and consent", "privacy-respect"],
+                ["6. Content standards", "content-standards"],
+                ["7. Academic integrity", "academic-integrity"],
+                ["8. Multiplayer etiquette", "multiplayer-conduct"],
+                ["9. Reporting", "reports"],
+                ["10. Review and response", "moderation-response"],
+                ["11. Scope", "scope"],
+                ["12. Hosts and moderators", "moderator-expectations"],
+                ["13. Updates and contact", "updates-contact"],
+                ["14. Guiding references", "conduct-foundations"],
+              ].map(([label, id]) => <a key={id} href={`#${id}`} className="rounded-lg px-2 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+            </nav>
+          </details>
+          <nav aria-label="Code of Conduct sections" className="hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 lg:block">
+            <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-on-surface-variant)]">Community standards</p>
+            <div className="grid gap-1">
+              {[
+                ["Overview", "conduct-overview"],
+                ["1. Shared commitment", "conduct-commitment"],
+                ["2. Positive participation", "positive-conduct"],
+                ["3. Harassment and discrimination", "harassment"],
+                ["4. Youth safety", "safety-minors"],
+                ["5. Privacy and consent", "privacy-respect"],
+                ["6. Content standards", "content-standards"],
+                ["7. Academic integrity", "academic-integrity"],
+                ["8. Multiplayer etiquette", "multiplayer-conduct"],
+                ["9. Reporting", "reports"],
+                ["10. Review and response", "moderation-response"],
+                ["11. Scope", "scope"],
+                ["12. Hosts and moderators", "moderator-expectations"],
+                ["13. Updates and contact", "updates-contact"],
+                ["14. Guiding references", "conduct-foundations"],
+              ].map(([label, id]) => <a key={id} href={`#${id}`} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+            </div>
+          </nav>
+        </aside>
 
-      <section aria-labelledby="conduct-commitment" className="mt-8">
+        <div className="min-w-0 space-y-5 sm:space-y-6">
+          <div id="conduct-overview" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Kyu-R · Community standards</p>
+              <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[11px] font-semibold text-[var(--md-sys-color-on-secondary-container)]">Safety and participation</span>
+            </div>
+            <h2 className="mt-3 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">A better space to learn together.</h2>
+            <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+              Kyu-R is a place to learn, create quizzes, collaborate, and compete. Everyone using it should help make the experience respectful, fair, and safe. This Code explains the behavior expected from account holders, quiz creators, collaborators, hosts, and participants.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+              <span><strong className="text-[var(--md-sys-color-on-surface)]">Effective:</strong> December 1, 2026</span>
+              <span><strong className="text-[var(--md-sys-color-on-surface)]">Last reviewed:</strong> December 1, 2026</span>
+            </div>
+          </div>
+
+          <section aria-label="Community principles" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              ["Respect people", "Treat others with dignity, even when you disagree.", "heart-handshake"],
+              ["Protect safety", "Do not threaten, exploit, harass, or target others.", "shield-check"],
+              ["Learn fairly", "Respect creators, honest work, and fair competition.", "graduation-cap"],
+              ["Speak responsibly", "Share thoughtfully and respect personal boundaries.", "messages-square"],
+            ].map(([title, description], index) => (
+              <div key={title} className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--md-sys-color-secondary-container)] text-xs font-bold text-[var(--md-sys-color-on-secondary-container)]">{index + 1}</span>
+                <h3 className="mt-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{title}</h3>
+                <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
+              </div>
+            ))}
+          </section>
+
+          <section aria-label="Important safety guidance" className="rounded-2xl border border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error-container)]/30 p-4 sm:p-5">
+            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Need to report something?</p>
+            <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Use the reporting feature on the relevant content or contact the Kyu-R operator. If someone is in immediate danger, contact local emergency services or a trusted adult instead of waiting for a platform response.</p>
+            <a href="#reports" className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-[var(--md-sys-color-primary)] underline underline-offset-4">How to report a concern</a>
+          </section>
+
+          <section aria-labelledby="conduct-commitment" className={sectionClass}>
         <h2 id="conduct-commitment" className="text-xl font-bold tracking-tight sm:text-2xl">1. Our shared commitment</h2>
         <p className={paragraphClass}>
           Treat people with dignity. Be considerate of different backgrounds, abilities, experiences, and levels of knowledge. Disagreement is allowed; intimidation, humiliation, and personal attacks are not. A person's age, disability, appearance, ethnicity, nationality, language, religion, sex, gender identity or expression, or other personal characteristic must never be used as a reason to mistreat them.
@@ -595,7 +675,9 @@ function CodeOfConductContent() {
           <li><a href="https://www.unicef.org/digitaleducation/safety" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">UNICEF Digital Education: Safety</a></li>
         </ul>
       </section>
-    </article>
+        </div>
+      </div>
+    </div>
   );
 }
 
