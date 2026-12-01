@@ -1365,7 +1365,7 @@ function LicensesContent() {
       <section aria-labelledby="license-scope" className="mt-8">
         <h2 id="license-scope" className="text-xl font-bold tracking-tight sm:text-2xl">What this page covers</h2>
         <p className={paragraphClass}>
-          The lists below identify selected direct dependencies declared by Kyu-R's frontend and backend projects, together with the license identifiers recorded for those packages. They are a practical overview of the main technologies, not a complete inventory of every direct and transitive package that may be installed in a particular build.
+          The lists below identify selected direct dependencies declared by Kyu-R's frontend and backend projects, together with the license identifiers published by those projects. They are a practical overview of the main technologies, not a complete inventory of every direct and transitive package that may be installed in a particular build.
         </p>
         <p className={paragraphClass}>
           Package versions can change as dependencies are updated. The frontend manifest declares version ranges, while the backend also has a lockfile that records resolved package versions. For the exact terms that apply to a package, read the license text distributed with that package or linked from its official project.
