@@ -75,8 +75,8 @@ export default function LibraryPage() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-[90rem] space-y-6 sm:space-y-7">
-      <header className="flex flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="kyu-library-motion mx-auto w-full max-w-[90rem] space-y-6 sm:space-y-7">
+      <header className="kyu-library-header flex flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">
             Community catalog
@@ -99,7 +99,7 @@ export default function LibraryPage() {
 
       <section
         aria-label="Search and filter quizzes"
-        className="rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5 lg:p-6"
+        className="kyu-library-controls rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5 lg:p-6"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -138,8 +138,8 @@ export default function LibraryPage() {
         </div>
       </section>
 
-      <section aria-label="Quiz results" aria-busy={loading} className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] pb-3">
+      <section aria-label="Quiz results" aria-busy={loading} className="kyu-library-results space-y-4">
+        <div className="kyu-library-results-heading flex flex-wrap items-end justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] pb-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <h2 className="md3-title-large text-[var(--md-sys-color-on-surface)]">
@@ -183,6 +183,7 @@ export default function LibraryPage() {
           emptyMessage={hasActiveCriteria
             ? "No quizzes match your search or filters. Try changing a keyword or clearing some filters."
             : undefined}
+          className="kyu-library-grid"
         />
 
         {hasMore && (
