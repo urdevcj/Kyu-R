@@ -15,6 +15,11 @@ export async function findBySlug(slug) {
   if (error) throw error;
   return data ?? null;
 }
+export async function findByUserId(userId) {
+  const { data, error } = await supabase.from('researcher_profiles').select(`${PROFILE_FIELDS}, users!inner(id, username, display_name, avatar_url, profile_visibility)`).eq('user_id', userId).maybeSingle();
+  if (error) throw error;
+  return data ?? null;
+}
 export async function findById(id) {
   const { data, error } = await supabase.from('researcher_profiles').select(PROFILE_FIELDS).eq('id', id).maybeSingle();
   if (error) throw error;
