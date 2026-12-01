@@ -47,7 +47,7 @@ function ResearchersDirectory() {
   return (
     <div className="w-full">
       <p className="max-w-3xl text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
-        This directory introduces the people who contribute to Kyu-R's research and related work. Each published profile explains a person's role, areas of work, and contributions. Profile details are shown only when they have been provided.
+        This directory introduces the student researchers and contributors involved in Kyu-R, an educational platform developed as part of a Practical Research academic project. Each published profile explains a person's role, areas of work, and contributions. Profile details are shown only when they have been provided.
       </p>
 
       {loading ? (
@@ -615,10 +615,10 @@ function TermsOfUseContent() {
       <section aria-labelledby="terms-operator" className="mt-8">
         <h2 id="terms-operator" className="text-xl font-bold tracking-tight sm:text-2xl">1. About Kyu-R and the operator</h2>
         <p className={paragraphClass}>
-          Kyu-R is an interactive learning and quiz platform operated independently by Chris Joseph Quimson. It provides features for creating, organizing, sharing, and answering quizzes, viewing quiz results, and participating in multiplayer quiz sessions. Some community and researcher-profile features may also be available.
+          Kyu-R is an interactive learning and quiz platform developed by a student research team as part of an academic Practical Research project. It provides features for creating, organizing, sharing, and answering quizzes, viewing quiz results, and participating in multiplayer quiz sessions. Some community and researcher-profile features may also be available.
         </p>
         <p className={paragraphClass}>
-          Kyu-R is not represented by these Terms as a school, university, government agency, accreditation body, or official examination provider. Unless a separate written agreement says otherwise, using Kyu-R does not create an employment, agency, partnership, or formal educational relationship with its operator.
+          Kyu-R is a student research project and should not be understood as an official school service, accredited assessment, or examination provider unless the relevant institution has expressly confirmed that status. Its development for a Practical Research subject does not, by itself, mean that the school owns, operates, sponsors, or endorses the platform. These Terms do not create an employment, agency, partnership, or formal educational relationship between users and the research team or school.
         </p>
       </section>
 
@@ -818,7 +818,7 @@ function TermsOfUseContent() {
           These Terms are generally governed by the laws of the Republic of the Philippines, without removing any mandatory legal protections that apply to a user in their circumstances. Disputes should first be raised with the operator in good faith where practical. This does not prevent a user from seeking assistance from a competent authority or exercising a legal right or remedy.
         </p>
         <div className="mt-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-4">
-          <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Kyu-R operator</p>
+          <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Kyu-R project contact</p>
           <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Chris Joseph Quimson</p>
           <p className="mt-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Contact</p>
           <a href="mailto:quimsonchrisjoseph707@gmail.com" className="mt-1 inline-flex min-h-10 items-center break-all text-sm font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>
@@ -859,12 +859,12 @@ function PrivacyPolicyContent() {
       <section aria-labelledby="privacy-controller" className="mt-8">
         <h2 id="privacy-controller" className="text-xl font-bold tracking-tight sm:text-2xl">1. Who is responsible for your information?</h2>
         <p className={paragraphClass}>
-          The operator of Kyu-R is the personal information controller responsible for deciding why and how personal information is processed through the platform. The operator's legal name and a monitored privacy contact address must be published here before this notice is treated as complete. Kyu-R should not be assumed to be a registered company or school unless that status is separately confirmed.
+          Kyu-R is developed by a student research team as part of an academic Practical Research project. The team maintains the platform for the purposes and activities described in the project. However, the fact that this is a school research project does not, by itself, establish that the school operates Kyu-R or is responsible for the platform's data processing. The identity of the Personal Information Controller must be confirmed with the research adviser or appropriate school representative based on who actually determines the purposes and means of processing personal information. This notice should be reviewed and completed with that guidance before collecting personal information from research participants or other users.
         </p>
         <div className="mt-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-4">
-          <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Personal Information Controller</p>
-          <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Chris Joseph Quimson, independent operator of Kyu-R.</p>
-          <p className="mt-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Privacy contact</p>
+          <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Research project</p>
+          <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Kyu-R, a student-led Practical Research project.</p>
+          <p className="mt-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Designated project contact</p>
           <a href="mailto:quimsonchrisjoseph707@gmail.com" className="mt-1 inline-flex min-h-10 items-center break-all text-sm font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>
           <p className="mt-2 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">Use this address for privacy questions and requests relating to access, correction, objection, or deletion of personal data.</p>
         </div>
@@ -1074,7 +1074,7 @@ function AboutUsContent() {
     <article className="max-w-4xl">
       <section aria-labelledby="about-intro">
         <p className="max-w-3xl text-base leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-lg sm:leading-8">
-          Learning does not have to stop at reading a page or memorizing a definition. Sometimes, it starts when you try to answer a question, make a quiz of your own, or share what you know with someone else.
+          Kyu-R is an educational quiz platform developed by a student research team as part of an academic Practical Research project. The project explores how an interactive platform can bring quiz creation, individual practice, and shared quiz activities together. It is a student-led research and development project, not automatically an official school service or a claim of school endorsement.
         </p>
         <h2 id="about-intro" className="mt-7 text-2xl font-bold tracking-tight sm:text-3xl">
           What is Kyu-R?
@@ -1419,7 +1419,7 @@ function LicensesContent() {
           This acknowledgement page is maintained as a readable summary. It may not list every nested dependency, optional package, build-time tool, or component bundled by a third-party service. The dependency tree can also change between releases. For redistribution, audits, or other uses that require a complete notice set, consult the exact release's package metadata and include all license and copyright notices required by the applicable licenses.
         </p>
         <p className={paragraphClass}>
-          If you believe an acknowledgement is missing or incorrect, contact the Kyu-R operator at{" "}
+          If you believe an acknowledgement is missing or incorrect, contact the Kyu-R project team at{" "}
           <a href="mailto:quimsonchrisjoseph707@gmail.com" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4 hover:opacity-80">quimsonchrisjoseph707@gmail.com</a>.
         </p>
       </section>
