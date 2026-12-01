@@ -15,7 +15,8 @@ const ADMIN_CONTEXT = [
   [ROUTES.ADMIN_LANGUAGES, "Languages", "Manage supported languages"],
   [ROUTES.ADMIN_SETTINGS, "Settings", "Configure platform behavior"],
   [ROUTES.ADMIN_REPORTS, "Reports", "Review community reports"],
-  [ROUTES.ADMIN_RESEARCH, "Research", "Explore participant insights"],\n  [ROUTES.ADMIN_RESEARCHERS, "Researchers", "Manage public researcher profiles"],
+  [ROUTES.ADMIN_RESEARCH, "Research", "Explore participant insights"],
+  [ROUTES.ADMIN_RESEARCHERS, "My Researcher Profile", "Edit your own public researcher profile"],
 ];
 
 function AdminMark() {
