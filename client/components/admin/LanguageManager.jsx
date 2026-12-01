@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createLanguage, updateLanguage } from "@/services/language.service";
 import { useToast } from "@/hooks/useToast";
 import { cn } from "@/utils/cn";
@@ -10,35 +10,62 @@ import LanguageForm from "@/components/admin/LanguageForm";
 
 function LanguageRow({ language, onToggle, toggling }) {
   const busy = toggling === language.id;
-
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] py-4 last:border-b-0">
-      <div className="min-w-0">
-        <p className="truncate text-sm font-medium text-[var(--md-sys-color-on-surface)]">{language.name}</p>
-        <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">ID: {language.id}</p>
+    <article data-kyu-catalog-row className="kyu-catalog-row">
+      <div className="kyu-catalog-row-main">
+        <span className="kyu-catalog-row-symbol kyu-catalog-language-symbol" aria-hidden="true">文</span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{language.name}</p>
+          <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Record ID <span className="font-mono">{language.id}</span></p>
+        </div>
       </div>
-      <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
-        <Badge variant={language.isActive ? "success" : "default"} style="subtle" size="sm">
-          {language.isActive ? "Active" : "Inactive"}
-        </Badge>
-        <Button type="button" variant="ghost" size="sm" onClick={() => onToggle(language)} loading={busy} disabled={busy}>
-          {language.isActive ? "Deactivate" : "Activate"}
-        </Button>
+      <div className="kyu-catalog-row-actions">
+        <Badge variant={language.isActive ? "success" : "default"} style="subtle" size="sm">{language.isActive ? "Active" : "Inactive"}</Badge>
+        <Button type="button" variant="ghost" size="sm" onClick={() => onToggle(language)} loading={busy} disabled={busy}>{language.isActive ? "Deactivate" : "Activate"}</Button>
       </div>
-    </div>
+    </article>
   );
+}
+
+function Metric({ label, value, code }) {
+  return <div className="kyu-catalog-metric" data-kyu-catalog-reveal><span className="kyu-catalog-metric-code">{code}</span><strong>{value}</strong><span>{label}</span></div>;
 }
 
 export default function LanguageManager({ languages = [], loading = false, onLanguageCreated, onLanguageUpdated, className }) {
   const { addToast } = useToast();
   const [showForm, setShowForm] = useState(false);
   const [toggling, setToggling] = useState(null);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all");
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const nodes = root.querySelectorAll("[data-kyu-catalog-reveal], [data-kyu-catalog-row]");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true" || !("IntersectionObserver" in window)) {
+      nodes.forEach((node) => node.classList.add("kyu-catalog-revealed"));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("kyu-catalog-revealed");
+        entry.target.classList.remove("kyu-catalog-pending");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+    nodes.forEach((node) => {
+      if (node.classList.contains("kyu-catalog-revealed")) return;
+      node.classList.add("kyu-catalog-pending");
+      observer.observe(node);
+    });
+    return () => observer.disconnect();
+  }, [languages, search, filter, loading, showForm]);
 
   async function handleCreate(name) {
     const created = await createLanguage({ name });
-    if (!created?.id || !created?.name) {
-      throw new Error("The language could not be created. Please try again.");
-    }
+    if (!created?.id || !created?.name) throw new Error("The language could not be created. Please try again.");
     onLanguageCreated?.(created);
     setShowForm(false);
     addToast({ variant: "success", message: `Language "${name}" created.` });
@@ -48,16 +75,9 @@ export default function LanguageManager({ languages = [], loading = false, onLan
     setToggling(language.id);
     try {
       const updated = await updateLanguage(language.id, { isActive: !language.isActive });
-      if (!updated?.id || !updated?.name) {
-        throw new Error("The language update returned an invalid response.");
-      }
+      if (!updated?.id || !updated?.name) throw new Error("The language update returned an invalid response.");
       onLanguageUpdated?.(updated);
-      addToast({
-        variant: "info",
-        message: language.isActive
-          ? "Language deactivated. Existing quizzes keep their language tags."
-          : "Language activated and available for quiz creation.",
-      });
+      addToast({ variant: "info", message: language.isActive ? "Language deactivated. Existing quizzes keep their language tags." : "Language activated and available for quiz creation." });
     } catch (error) {
       addToast({ variant: "error", message: error?.message || "Could not update language." });
     } finally {
@@ -65,38 +85,54 @@ export default function LanguageManager({ languages = [], loading = false, onLan
     }
   }
 
-  const active = languages.filter((language) => language.isActive);
-  const inactive = languages.filter((language) => !language.isActive);
+  const activeCount = languages.filter((item) => item.isActive).length;
+  const inactiveCount = languages.length - activeCount;
+  const filtered = useMemo(() => languages
+    .filter((item) => filter === "all" || (filter === "active" ? item.isActive : !item.isActive))
+    .filter((item) => item.name.toLowerCase().includes(search.trim().toLowerCase()) || String(item.id).toLowerCase().includes(search.trim().toLowerCase()))
+    .sort((a, b) => a.name.localeCompare(b.name)), [languages, filter, search]);
 
   return (
-    <section className={cn("flex flex-col gap-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Languages</h2>
-          <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Manage the languages quiz creators can assign to quizzes.</p>
-        </div>
-        <Button type="button" size="md" className="w-full sm:w-fit" onClick={() => setShowForm((value) => !value)}>
-          {showForm ? "Cancel" : "Add language"}
-        </Button>
+    <section ref={rootRef} className={cn("kyu-admin-catalog kyu-admin-languages", className)}>
+      <div className="kyu-catalog-metrics">
+        <Metric code="01 / TOTAL" label="Languages" value={loading ? "—" : languages.length} />
+        <Metric code="02 / ENABLED" label="Active" value={loading ? "—" : activeCount} />
+        <Metric code="03 / DISABLED" label="Inactive" value={loading ? "—" : inactiveCount} />
       </div>
 
-      {showForm && <LanguageForm onSubmit={handleCreate} onCancel={() => setShowForm(false)} />}
+      <div className="kyu-catalog-panel">
+        <header className="kyu-catalog-panel-head">
+          <div className="min-w-0">
+            <span className="kyu-catalog-kicker">LANGUAGE DIRECTORY</span>
+            <h2>Available languages</h2>
+            <p>Manage the languages that can be assigned to quiz content.</p>
+          </div>
+          <Button type="button" size="md" className="w-full sm:w-fit" onClick={() => setShowForm((value) => !value)}>{showForm ? "Close form" : "Add language"}</Button>
+        </header>
 
-      {loading ? (
-        <div className="flex justify-center py-8"><Spinner size="sm" color="neutral" label="Loading languages..." /></div>
-      ) : languages.length === 0 ? (
-        <EmptyState title="No languages yet" description="Add a language to make it available in quiz creation." size="sm" />
-      ) : (
-        <div className="flex flex-col">
-          {active.length > 0 && <div className="flex flex-col">{active.map((language) => <LanguageRow key={language.id} language={language} onToggle={handleToggle} toggling={toggling} />)}</div>}
-          {inactive.length > 0 && (
-            <div>
-              {active.length > 0 && <div className="my-3 flex items-center gap-2"><div className="h-px flex-1 bg-[var(--md-sys-color-outline-variant)]" /><span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Inactive</span><div className="h-px flex-1 bg-[var(--md-sys-color-outline-variant)]" /></div>}
-              <div className="flex flex-col">{inactive.map((language) => <LanguageRow key={language.id} language={language} onToggle={handleToggle} toggling={toggling} />)}</div>
-            </div>
-          )}
+        <div className={cn("kyu-catalog-form-wrap", showForm && "is-open")} aria-hidden={!showForm}>
+          {showForm && <LanguageForm onSubmit={handleCreate} onCancel={() => setShowForm(false)} />}
         </div>
-      )}
+
+        <div className="kyu-catalog-toolbar">
+          <label className="kyu-catalog-search">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" /><path d="m13.2 13.2 4 4" strokeLinecap="round" /></svg>
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search languages or IDs..." aria-label="Search languages" />
+          </label>
+          <div className="kyu-catalog-filters" role="group" aria-label="Filter languages">
+            {[["all", "All", languages.length], ["active", "Active", activeCount], ["inactive", "Inactive", inactiveCount]].map(([value, label, count]) => (
+              <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}<span>{count}</span></button>
+            ))}
+          </div>
+        </div>
+
+        <div className="kyu-catalog-list-heading"><span>LANGUAGE</span><span>STATUS / ACTION</span></div>
+        {loading ? <div className="flex justify-center py-10"><Spinner size="sm" color="neutral" label="Loading languages..." /></div> :
+          languages.length === 0 ? <EmptyState title="No languages yet" description="Add a language to make it available in quiz creation." size="sm" /> :
+          filtered.length === 0 ? <div className="kyu-catalog-no-results">No languages match this search or filter.</div> :
+          <div className="kyu-catalog-rows">{filtered.map((language) => <LanguageRow key={language.id} language={language} onToggle={handleToggle} toggling={toggling} />)}</div>}
+        <footer className="kyu-catalog-footer"><span>LANGUAGE RECORDS</span><strong>{filtered.length} <span>of</span> {languages.length}</strong></footer>
+      </div>
     </section>
   );
 }
