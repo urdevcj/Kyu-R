@@ -13,6 +13,7 @@ export function useRoomNavigationGuard() {
   const phase = useGameStore((state) => state.phase);
   const openModal = useUiStore((state) => state.openModal);
   const closeModal = useUiStore((state) => state.closeModal);
+  const modal = useUiStore((state) => state.modal);
   const pendingTargetRef = useRef(null);
   const bypassRef = useRef(false);
   const dialogOpenRef = useRef(false);
@@ -55,14 +56,13 @@ export function useRoomNavigationGuard() {
         }
       },
     });
-  }, [closeModal, openModal, phase, router]);
+  }, [closeModal, openModal, phase, router, modal]);
 
   useEffect(() => {
     const handleRouteChangeStart = (url) => {
       if (bypassRef.current || !isProtectedRoomRoute(router.asPath)) return;
       if (!isProtectedRoomRoute(url)) {
         requestNavigation(url);
-        router.events.emit("routeChangeError", NAVIGATION_CANCELLED, url, { shallow: false });
         throw new Error(NAVIGATION_CANCELLED);
       }
     };
@@ -90,6 +90,13 @@ export function useRoomNavigationGuard() {
       router.beforePopState(() => true);
     };
   }, [isProtectedRoomRoute, requestNavigation, router]);
+
+  useEffect(() => {
+    if (modal !== "confirm" && dialogOpenRef.current && !processingRef.current) {
+      dialogOpenRef.current = false;
+      pendingTargetRef.current = null;
+    }
+  }, [modal]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
