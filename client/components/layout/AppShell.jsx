@@ -306,6 +306,9 @@ export default function AppShell({ children }) {
         </div>
       )}
 
+      {!isMobileSidebarOpen && !isDesktopNav && (
+        <div className="kyu-sidebar-edge-zone md:hidden" aria-hidden="true" />
+      )}
       <button
         type="button"
         aria-label="Close navigation"
