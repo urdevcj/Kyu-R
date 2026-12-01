@@ -27,6 +27,15 @@ export async function quickJoin(filters = {}) {
   return response?.room ?? null;
 }
 
+export async function listPublicRooms(filters = {}) {
+  const cleanFilters = Object.fromEntries(
+    Object.entries(filters).filter(([, value]) => value !== null && value !== undefined && value !== "")
+  );
+  const query = new URLSearchParams(cleanFilters).toString();
+  const response = await api.get(`/rooms/public${query ? `?${query}` : ''}`);
+  return response?.rooms ?? [];
+}
+
 export async function findAvailableRoom(filters = {}) {
   return quickJoin(filters);
 }
