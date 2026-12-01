@@ -46,6 +46,7 @@ These SQL files are source-controlled only. Merging or deploying the application
 40. `20261130000700_enable_notification_realtime.sql` — adds the notifications table to the Supabase Realtime publication so the server can relay inserts and read-state changes to authenticated Socket.IO user rooms. Apply after step 39; if Realtime is disabled for the project, enable it in Supabase before expecting push updates.
 41. `20261130000800_add_announcement_comments_disabled.sql` — adds a per-announcement switch that blocks new comments and replies without deleting existing discussion history. Apply after the base announcements migration (step 3).
 42. `20261130000900_add_room_question_minimum.sql` — seeds the Developer-managed minimum question pool for multiplayer room creation (default 50). Apply before deploying the room-minimum setting code.\n43. `20261201000100_create_researcher_profiles.sql` — creates the database-backed researcher directory, linking researcher-specific public information to an existing Kyu-R account while keeping account identity in `users`. Apply before deploying the researcher profile editor and directory API.
+44. `20261201000200_add_researcher_academic_strand.sql` — adds an optional, general academic-strand field to student researcher profiles. Apply after step 43 and before deploying the updated editor and API.
 
 ## Superseded migration
 
