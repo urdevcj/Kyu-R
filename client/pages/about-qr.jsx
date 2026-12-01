@@ -34,7 +34,7 @@ export default function AboutUsPage() {
   return (
     <>
       <Head>
-        <title>About Us</title>
+        <title>About Kyu-R | Kyu-R</title>
         <meta name="description" content="Learn more about Kyu-R, its community, policies, and guidelines." />
       </Head>
 
