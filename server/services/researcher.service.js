@@ -1,0 +1,77 @@
+import * as repository from '../repositories/researcher.repository.js';
+import { AppError } from '../middleware/errorHandler.js';
+
+const ARRAY_FIELDS = ['fields','contributions','interests','expertise','projects','publications','education','affiliations','awards','links','custom_sections'];
+const TEXT_FIELDS = ['biography','methodology'];
+
+function normalize(row) {
+  const account = row.users ?? null;
+  return {
+    id: row.id, userId: row.user_id, slug: row.slug, role: row.role, summary: row.summary,
+    fields: row.fields ?? [], contributions: row.contributions ?? [], biography: row.biography,
+    interests: row.interests ?? [], expertise: row.expertise ?? [], methodology: row.methodology,
+    projects: row.projects ?? [], publications: row.publications ?? [], education: row.education ?? [],
+    affiliations: row.affiliations ?? [], awards: row.awards ?? [], links: row.links ?? [],
+    customSections: row.custom_sections ?? [], featured: Boolean(row.featured), sortOrder: row.sort_order,
+    published: Boolean(row.published), createdAt: row.created_at, updatedAt: row.updated_at,
+    account: account ? { id: account.id, username: account.username, displayName: account.display_name, avatarUrl: account.avatar_url } : undefined,
+  };
+}
+function toDb(input, actorId, creating = false) {
+  const output = {};
+  for (const key of ['slug','role','summary','featured','sortOrder','published']) {
+    if (input[key] !== undefined) output[({sortOrder:'sort_order'})[key] ?? key] = input[key];
+  }
+  for (const key of ARRAY_FIELDS) {
+    const camel = key === 'custom_sections' ? 'customSections' : key;
+    if (input[camel] !== undefined) output[key] = input[camel];
+  }
+  for (const key of TEXT_FIELDS) if (input[key] !== undefined) output[key] = input[key];
+  if (creating) { output.user_id = input.userId; output.created_by = actorId; }
+  output.updated_by = actorId;
+  return output;
+}
+function validate(input, creating = false) {
+  if (creating && !input.userId) throw new AppError('Select an existing Kyu-R account.', 422);
+  if (creating && !input.slug) throw new AppError('Profile URL is required.', 422);
+  if (input.slug !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) throw new AppError('Use a lowercase URL slug with hyphens only.', 422);
+  if (input.role !== undefined && (!input.role.trim() || input.role.length > 120)) throw new AppError('Role is required and must be 120 characters or fewer.', 422);
+  if (input.summary !== undefined && (!input.summary.trim() || input.summary.length > 500)) throw new AppError('Short introduction is required and must be 500 characters or fewer.', 422);
+  for (const key of ARRAY_FIELDS) {
+    const camel = key === 'custom_sections' ? 'customSections' : key;
+    if (input[camel] !== undefined && !Array.isArray(input[camel])) throw new AppError(`${camel} must be a list.`, 422);
+  }
+}
+export async function listAdminProfiles() {
+  return (await repository.listProfiles()).map(normalize);
+}
+export async function listPublicProfiles() {
+  return (await repository.listProfiles({publishedOnly:true})).map(normalize);
+}
+export async function getPublicProfile(slug) {
+  const row = await repository.findBySlug(slug);
+  if (!row) throw new AppError('Researcher profile not found.', 404);
+  return normalize(row);
+}
+export async function createProfile(input, actorId) {
+  validate(input, true);
+  const account = await repository.findAccount(input.userId);
+  if (!account) throw new AppError('Selected account was not found.', 404);
+  try { return normalize({...await repository.createProfile(toDb(input, actorId, true)), users: account}); }
+  catch (error) { if (error.code === '23505') throw new AppError('This account or profile URL is already assigned.', 409); throw error; }
+}
+export async function updateProfile(id, input, actorId) {
+  validate(input);
+  const existing = await repository.findById(id);
+  if (!existing) throw new AppError('Researcher profile not found.', 404);
+  if (input.userId !== undefined) throw new AppError('Account identity cannot be changed in the researcher editor. Use Profile Settings for account information.', 403);
+  try {
+    const row = await repository.updateProfile(id, toDb(input, actorId));
+    return normalize({...row, users: await repository.findAccount(row.user_id)});
+  } catch (error) { if (error.code === '23505') throw new AppError('That profile URL is already in use.', 409); throw error; }
+}
+export async function removeProfile(id) {
+  const existing = await repository.findById(id);
+  if (!existing) throw new AppError('Researcher profile not found.', 404);
+  await repository.deleteProfile(id);
+}
