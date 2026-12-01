@@ -48,7 +48,7 @@ export default function AdminOverviewPage() {
     if (!root) return undefined;
 
     const targets = Array.from(root.querySelectorAll("[data-kyu-admin-reveal]"));
-    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
       || document.documentElement.dataset.reducedMotion === "true";
 
     if (reducedMotion) return undefined;
