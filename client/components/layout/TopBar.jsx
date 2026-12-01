@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { ROUTES } from "../../utils/constants";
 import { cn } from "../../utils/cn";
+import SmartBackButton from "./SmartBackButton";
 
 const PAGE_CONTEXT = [
   { matches: (path) => path === ROUTES.DASHBOARD, title: "Dashboard", description: "Your learning overview" },
@@ -57,6 +58,8 @@ export default function TopBar({
         >
           {isMobileSidebarOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
+
+        <SmartBackButton className="hidden sm:inline-flex" />
 
         <div key={pathname} className="min-w-0 flex-1">
           <h1
