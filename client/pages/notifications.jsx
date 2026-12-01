@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import PageHeader from '../components/layout/PageHeader';
-import SmartBackButton from '../components/layout/SmartBackButton';
 import Avatar from '../components/ui/Avatar';
 import { useUiStore } from '../store';
 import { connectSocket, on, off } from '../services/socket.service';
@@ -169,7 +168,6 @@ export default function NotificationsPage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-[clamp(1rem,3vw,2rem)]">
-      <SmartBackButton className="mb-4" />
       <PageHeader
         title="Notifications"
         description="Stay up to date with announcements and conversations."
