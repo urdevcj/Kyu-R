@@ -353,6 +353,7 @@ if ARGV[3] ~= '' then
 end
 local userId = ARGV[1]
 local player = room.players and room.players[userId]
+local rejectIfFinished = ARGV[6] == '1'
 if not player then
   return cjson.encode({ ok = false, reason = 'player_missing' })
 end
@@ -880,11 +881,11 @@ export async function forfeitRoomPlayer(roomCode, userId, expectedSocketId = '',
   return parseRedisResult(result);
 }
 
-export async function removeRoomPlayer(roomCode, userId, expectedSocketId = '', actorHostId = '', actorSocketId = '', requireDisconnected = false) {
+export async function removeRoomPlayer(roomCode, userId, expectedSocketId = '', actorHostId = '', actorSocketId = '', requireDisconnected = false, rejectIfFinished = false) {
   const result = await redis.eval(
     REMOVE_ROOM_PLAYER_SCRIPT,
     [`room:${roomCode}`],
-    [userId, expectedSocketId, actorHostId, actorSocketId, requireDisconnected ? '1' : '0']
+    [userId, expectedSocketId, actorHostId, actorSocketId, requireDisconnected ? '1' : '0', rejectIfFinished ? '1' : '0']
   );
   return typeof result === 'string' ? JSON.parse(result) : result;
 }
