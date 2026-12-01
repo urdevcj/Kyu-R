@@ -734,3 +734,34 @@
     transform: none;
   }
 }
+
+
+/* Profile header skeleton mirrors the real header while its profile request resolves. */
+.kyu-profile-skeleton {
+  background-color: var(--md-sys-color-surface-container-high);
+  background-image: linear-gradient(
+    105deg,
+    transparent 25%,
+    color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) 48%,
+    transparent 72%
+  );
+  background-size: 220% 100%;
+  animation: kyu-profile-shimmer 1.45s ease-in-out infinite;
+}
+
+@keyframes kyu-profile-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -120% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kyu-profile-skeleton {
+    animation: none !important;
+    background-image: none;
+  }
+}
+
+:root[data-reduced-motion="true"] .kyu-profile-skeleton {
+  animation: none !important;
+  background-image: none;
+}
