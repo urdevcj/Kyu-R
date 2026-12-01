@@ -4193,6 +4193,7 @@
   .kyu-leaderboard-motion .kyu-leaderboard-rules-content {
     min-height: 0;
     overflow: hidden;
+    animation: none;
   }
   .kyu-leaderboard-motion .kyu-leaderboard-rules-chevron {
     transition: transform 240ms cubic-bezier(.22, 1, .36, 1);
