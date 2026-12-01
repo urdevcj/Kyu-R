@@ -59,7 +59,7 @@ export default function TopBar({
           {isMobileSidebarOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
 
-        <SmartBackButton className="hidden sm:inline-flex" />
+        <SmartBackButton />
 
         <div key={pathname} className="min-w-0 flex-1">
           <h1
