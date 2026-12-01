@@ -40,13 +40,13 @@ export default function SmartReviewPrompt({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 rounded-2xl border border-fuchsia-200/80 bg-gradient-to-br from-pink-50 via-fuchsia-50/70 to-violet-50/80 p-5 shadow-[0_0.375rem_1.375rem_rgb(192_38_211/0.06)]",
-        "dark:border-fuchsia-900/50 dark:from-fuchsia-950/35 dark:via-fuchsia-950/20 dark:to-violet-950/35 dark:shadow-none",
+        "flex flex-col gap-4 rounded-2xl border border-[color-mix(in_srgb,var(--md-sys-color-primary)_24%,var(--md-sys-color-outline-variant))] bg-[color-mix(in_srgb,var(--md-sys-color-primary)_5%,var(--md-sys-color-surface-container-low))] p-5 shadow-[0_0.375rem_1.375rem_color-mix(in_srgb,var(--md-sys-color-primary)_6%,transparent)]",
+        "dark:shadow-none",
         className
       )}
     >
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 shrink-0 text-fuchsia-600 dark:text-fuchsia-300">
+        <span className="mt-0.5 shrink-0 text-[var(--md-sys-color-primary)]">
           {LIGHTBULB_ICON}
         </span>
 
