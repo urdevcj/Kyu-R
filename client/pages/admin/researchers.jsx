@@ -191,7 +191,7 @@ export default function AdminResearchersPage() {
             {items.map((item) => <article key={item.id} className="flex min-w-0 items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4">
               {item.account?.avatarUrl ? <img src={item.account.avatarUrl} alt="" className="size-12 rounded-full object-cover"/> : <span className="size-12 rounded-full bg-[var(--md-sys-color-secondary-container)]"/>}
               <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{item.account?.displayName || item.account?.username || "Account unavailable"}</p><p className="truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">{item.role} · /{item.slug}</p><p className="mt-1 text-xs">{item.published ? "Published" : "Draft"}{item.featured ? " · Featured" : ""}</p></div>
-              <div className="flex shrink-0 gap-1"><Button size="sm" variant="tonal" onClick={() => edit(item)}>Edit</Button><Button size="sm" variant="ghost" onClick={() => remove(item)}>Delete</Button></div>
+              <div className="flex shrink-0 gap-1"><Button size="sm" variant="secondary" onClick={() => edit(item)}>Edit</Button><Button size="sm" variant="ghost" onClick={() => remove(item)}>Delete</Button></div>
             </article>)}
           </div>
         ) : <div className="rounded-xl border border-dashed border-[var(--md-sys-color-outline-variant)] p-6 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">No researcher profiles have been created yet.</div>}
