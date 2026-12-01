@@ -54,6 +54,23 @@ export async function closeRoom(req, res, next) {
   }
 }
 
+export async function listPublicRooms(req, res, next) {
+  try {
+    const subjectId = req.query.subjectId === undefined || req.query.subjectId === ''
+      ? undefined
+      : Number(req.query.subjectId);
+
+    if (subjectId !== undefined && (!Number.isSafeInteger(subjectId) || subjectId <= 0)) {
+      return res.status(400).json({ message: 'Subject filter must be a valid positive integer.' });
+    }
+
+    const rooms = await matchmakingService.listPublicRooms(req.user.uid, { subjectId });
+    res.status(200).json({ rooms });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function quickJoin(req, res, next) {
   try {
     const subjectId = req.query.subjectId === undefined || req.query.subjectId === ''
