@@ -80,7 +80,7 @@ export default function AdminLayout({ children }) {
 
           <span aria-hidden="true" className="hidden h-8 w-px bg-[var(--md-sys-color-outline-variant)] sm:block" />
 
-          <div key={router.pathname} className="col-start-2 row-start-1 min-w-0 text-center md:col-auto md:row-auto md:flex-1 md:text-left">
+          <div key={router.pathname} className="col-start-2 row-start-1 min-w-0 self-center justify-self-center text-center md:col-auto md:row-auto md:flex-1 md:justify-self-auto md:text-left">
             <h1 className="truncate text-base font-semibold leading-tight tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl lg:text-3xl">{context[1]}</h1>
             <p className="mt-1 hidden text-xs text-[var(--md-sys-color-on-surface-variant)] sm:block md:hidden">{context[2]}</p>
           </div>
