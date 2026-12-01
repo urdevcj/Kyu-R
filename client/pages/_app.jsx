@@ -159,6 +159,7 @@ export default function App({ Component, pageProps }) {
     if (isAdmin && !settingsLoaded) fetchSettings();
   }, [isAdmin, settingsLoaded, fetchSettings]);
 
+  const isProfileRootRoute = /^\\/profile\\/?$/.test(router.pathname);
   const layoutKey = Component.layout ?? "main";
   const Layout = LAYOUT_MAP[layoutKey] ?? LAYOUT_MAP.main;
 
@@ -172,7 +173,7 @@ export default function App({ Component, pageProps }) {
         </Layout>
         <ToastContainer toasts={toasts} onDismiss={removeToast} />
         <ConfirmModal />
-        <GlobalLoadingOverlay message={routeLoading ? "Loading page…" : undefined} />
+        <GlobalLoadingOverlay message={routeLoading && !isProfileRootRoute ? "Loading page…" : undefined} />
       </>
     </InteractionProvider>
   );
