@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { cn } from "@/utils/cn";
 import { useAuthStore } from "@/store";
 
-// Consistent color palette for initial-based fallback avatars.
 const FALLBACK_COLORS = [
   "bg-rose-500 text-white",
   "bg-orange-500 text-white",
@@ -47,78 +46,15 @@ const getFallbackColor = (name = "") => {
 };
 
 const getInitials = (name = "") => {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const parts = name.trim().split(/\\s+/).filter(Boolean);
   if (parts.length === 0) return "?";
   if (parts.length === 1) return parts[0][0].toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 };
 
-async function createGravatarUrl(email) {
-  const normalizedEmail = String(email ?? "").trim().toLowerCase();
-  if (!normalizedEmail || !globalThis.crypto?.subtle || typeof TextEncoder === "undefined") {
-    return null;
-  }
-
-  const encodedEmail = new TextEncoder().encode(normalizedEmail);
-  const digest = await globalThis.crypto.subtle.digest("SHA-256", encodedEmail);
-  const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-  return `https://gravatar.com/avatar/${hash}?d=404`;
-}
-
-const GRAVATAR_REFRESH_INTERVAL_MS = 60 * 1000;
-let gravatarRefreshVersion = Math.floor(Date.now() / GRAVATAR_REFRESH_INTERVAL_MS);
-const gravatarRefreshSubscribers = new Set();
-let gravatarRefreshTimer = null;
-
-function publishGravatarRefresh() {
-  const nextVersion = Math.floor(Date.now() / GRAVATAR_REFRESH_INTERVAL_MS);
-  if (nextVersion === gravatarRefreshVersion) return;
-
-  gravatarRefreshVersion = nextVersion;
-  gravatarRefreshSubscribers.forEach((subscriber) => subscriber(nextVersion));
-}
-
-function useGravatarRefreshVersion() {
-  const [version, setVersion] = useState(gravatarRefreshVersion);
-
-  useEffect(() => {
-    gravatarRefreshSubscribers.add(setVersion);
-
-    if (!gravatarRefreshTimer) {
-      gravatarRefreshTimer = setInterval(publishGravatarRefresh, GRAVATAR_REFRESH_INTERVAL_MS);
-    }
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") publishGravatarRefresh();
-    };
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    return () => {
-      gravatarRefreshSubscribers.delete(setVersion);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-
-      if (gravatarRefreshSubscribers.size === 0 && gravatarRefreshTimer) {
-        clearInterval(gravatarRefreshTimer);
-        gravatarRefreshTimer = null;
-      }
-    };
-  }, []);
-
-  return version;
-}
-
-function appendGravatarRefreshToken(url, version) {
-  if (!url) return null;
-  const separator = url.includes("?") ? "&" : "?";
-  return `${url}${separator}refresh=${version}`;
-}
-
 const Avatar = ({
-  email,
   googlePhotoUrl,
   isDeletedAccount = false,
-  gravatarUrl: providedGravatarUrl,
   isCurrentUser = false,
   userId,
   name = "",
@@ -131,57 +67,9 @@ const Avatar = ({
   const currentUser = useAuthStore((state) => state.user);
   const currentGooglePhotoUrl = useAuthStore((state) => state.googlePhotoUrl);
   const belongsToCurrentUser = isCurrentUser || Boolean(userId && currentUser?.uid === userId);
-  const fallbackEmail = email || (belongsToCurrentUser ? currentUser?.email : null);
   const fallbackGooglePhoto = googlePhotoUrl || (belongsToCurrentUser ? currentGooglePhotoUrl : null);
-  const normalizedEmail = String(fallbackEmail ?? "").trim().toLowerCase();
-  const gravatarRefreshVersion = useGravatarRefreshVersion();
-  const [gravatar, setGravatar] = useState({ email: "", url: null });
-  const sourceKey = [providedGravatarUrl || "", normalizedEmail, fallbackGooglePhoto || ""].join("|");
-  const [failureState, setFailureState] = useState({ key: "", sources: [] });
-  const failedSources = failureState.key === sourceKey ? failureState.sources : [];
-
-  useEffect(() => {
-    let cancelled = false;
-
-    if (isDeletedAccount || !normalizedEmail) {
-      setGravatar({ email: "", url: null });
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    createGravatarUrl(normalizedEmail)
-      .then((url) => {
-        if (!cancelled) setGravatar({ email: normalizedEmail, url });
-      })
-      .catch(() => {
-        if (!cancelled) setGravatar({ email: normalizedEmail, url: null });
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [normalizedEmail, isDeletedAccount]);
-
-  const gravatarUrl = providedGravatarUrl || (gravatar.email === normalizedEmail ? gravatar.url : null);
-  // Avatar rendering deliberately ignores database avatar_url. The database
-  // value remains intact; visual fallback is Gravatar, linked Google, initials.
-  const imageSources = useMemo(
-    () => isDeletedAccount ? [] : [
-      gravatarUrl
-        ? {
-            key: gravatarUrl,
-            src: appendGravatarRefreshToken(gravatarUrl, gravatarRefreshVersion),
-          }
-        : null,
-      fallbackGooglePhoto
-        ? { key: fallbackGooglePhoto, src: fallbackGooglePhoto }
-        : null,
-    ].filter(Boolean),
-    [gravatarUrl, fallbackGooglePhoto, gravatarRefreshVersion, isDeletedAccount]
-  );
-  const imageSource = imageSources.find((candidate) => !failedSources.includes(candidate.key));
-  const imageSrc = imageSource?.src;
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageSrc = !isDeletedAccount && !imageFailed ? fallbackGooglePhoto : null;
   const initials = getInitials(name);
   const fallbackColor = getFallbackColor(name);
 
@@ -208,12 +96,7 @@ const Avatar = ({
           src={imageSrc}
           alt={name || "User avatar"}
           referrerPolicy="no-referrer"
-          onError={() => setFailureState((previous) => {
-            const sources = previous.key === sourceKey ? previous.sources : [];
-            return sources.includes(imageSource.key)
-              ? previous
-              : { key: sourceKey, sources: [...sources, imageSource.key] };
-          })}
+          onError={() => setImageFailed(true)}
           className={cn("h-full w-full object-cover", imgClassName)}
         />
       ) : (
