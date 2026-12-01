@@ -1936,3 +1936,129 @@
 @media (min-width: 48rem) {
   .kyu-sidebar-edge-zone { display: none; }
 }
+
+
+/* About Kyu-R directory: restrained, fluid entrance and tactile navigation feedback. */
+.kyu-about-motion .kyu-about-back,
+.kyu-about-motion .kyu-about-header,
+.kyu-about-motion .kyu-about-featured-wrap,
+.kyu-about-motion .kyu-about-section {
+  opacity: 0;
+  animation: kyu-about-enter 460ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.kyu-about-motion .kyu-about-back { animation-delay: 20ms; }
+.kyu-about-motion .kyu-about-header { animation-delay: 65ms; }
+.kyu-about-motion .kyu-about-featured-wrap { animation-delay: 125ms; }
+.kyu-about-motion .kyu-about-section:nth-child(1) { animation-delay: 185ms; }
+.kyu-about-motion .kyu-about-section:nth-child(2) { animation-delay: 245ms; }
+
+.kyu-about-motion .kyu-about-link {
+  opacity: 0;
+  animation: kyu-about-link-enter 420ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.kyu-about-motion .kyu-about-section:nth-child(1) .kyu-about-link { animation-delay: 245ms; }
+.kyu-about-motion .kyu-about-section:nth-child(2) .kyu-about-link:nth-child(1) { animation-delay: 285ms; }
+.kyu-about-motion .kyu-about-section:nth-child(2) .kyu-about-link:nth-child(2) { animation-delay: 325ms; }
+.kyu-about-motion .kyu-about-section:nth-child(2) .kyu-about-link:nth-child(3) { animation-delay: 365ms; }
+.kyu-about-motion .kyu-about-section:nth-child(2) .kyu-about-link:nth-child(4) { animation-delay: 405ms; }
+.kyu-about-motion .kyu-about-section:nth-child(2) .kyu-about-link:nth-child(5) { animation-delay: 445ms; }
+
+.kyu-about-motion .kyu-about-featured,
+.kyu-about-motion .kyu-about-link,
+.kyu-about-motion .kyu-about-back {
+  -webkit-tap-highlight-color: transparent;
+}
+.kyu-about-motion .kyu-about-featured {
+  transition: transform 260ms cubic-bezier(.22, 1, .36, 1), border-color 220ms ease, box-shadow 260ms cubic-bezier(.22, 1, .36, 1), background-color 220ms ease;
+}
+.kyu-about-motion .kyu-about-featured-action {
+  transition: transform 240ms cubic-bezier(.22, 1, .36, 1), filter 180ms ease;
+}
+.kyu-about-motion .kyu-about-link {
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1), border-color 200ms ease, background-color 200ms ease, box-shadow 220ms cubic-bezier(.22, 1, .36, 1);
+}
+.kyu-about-motion .kyu-about-link-icon {
+  transition: transform 260ms cubic-bezier(.22, 1, .36, 1), background-color 220ms ease, color 220ms ease;
+}
+.kyu-about-motion .kyu-about-link-arrow {
+  transition: transform 240ms cubic-bezier(.22, 1, .36, 1), color 200ms ease;
+}
+.kyu-about-motion .kyu-about-back {
+  transition: background-color 200ms ease, color 200ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .kyu-about-motion .kyu-about-featured:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: var(--md-sys-elevation-level1);
+  }
+  .kyu-about-motion .kyu-about-featured:hover .kyu-about-featured-action {
+    transform: translate3d(2px, 0, 0);
+  }
+  .kyu-about-motion .kyu-about-link:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: var(--md-sys-elevation-level1);
+  }
+  .kyu-about-motion .kyu-about-link:hover .kyu-about-link-icon {
+    transform: scale(1.045);
+  }
+  .kyu-about-motion .kyu-about-link:hover .kyu-about-link-arrow {
+    transform: translate3d(2px, 0, 0);
+  }
+  .kyu-about-motion .kyu-about-back:hover {
+    transform: translate3d(-1px, 0, 0);
+  }
+}
+.kyu-about-motion .kyu-about-featured:active,
+.kyu-about-motion .kyu-about-link:active {
+  transform: scale(.992);
+  transition-duration: 110ms;
+}
+.kyu-about-motion .kyu-about-back:active {
+  transform: scale(.98);
+  transition-duration: 110ms;
+}
+.kyu-about-motion :is(.kyu-about-featured, .kyu-about-link, .kyu-about-back):focus-visible {
+  outline-offset: 3px;
+}
+@keyframes kyu-about-enter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.997); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes kyu-about-link-enter {
+  from { opacity: 0; transform: translate3d(0, 7px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-about-motion .kyu-about-back,
+  .kyu-about-motion .kyu-about-header,
+  .kyu-about-motion .kyu-about-featured-wrap,
+  .kyu-about-motion .kyu-about-section,
+  .kyu-about-motion .kyu-about-link {
+    animation: none !important;
+    opacity: 1;
+  }
+  .kyu-about-motion * { transition-duration: .01ms !important; }
+  .kyu-about-motion .kyu-about-featured:active,
+  .kyu-about-motion .kyu-about-link:active,
+  .kyu-about-motion .kyu-about-back:active,
+  .kyu-about-motion .kyu-about-featured:hover,
+  .kyu-about-motion .kyu-about-link:hover {
+    transform: none !important;
+  }
+}
+:root[data-reduced-motion="true"] .kyu-about-motion .kyu-about-back,
+:root[data-reduced-motion="true"] .kyu-about-motion .kyu-about-header,
+:root[data-reduced-motion="true"] .kyu-about-motion .kyu-about-featured-wrap,
+:root[data-reduced-motion="true"] .kyu-about-motion .kyu-about-section,
+:root[data-reduced-motion="true"] .kyu-about-motion .kyu-about-link {
+  animation: none !important;
+  opacity: 1;
+}
+:root[data-reduced-motion="true"] .kyu-about-motion * { transition-duration: .01ms !important; }
+:root[data-reduced-motion="true"] .kyu-about-motion .kyu-about-featured:active,
+:root[data-reduced-motion="true"] .kyu-about-motion .kyu-about-link:active,
+:root[data-reduced-motion="true"] .kyu-about-motion .kyu-about-back:active,
+:root[data-reduced-motion="true"] .kyu-about-motion .kyu-about-featured:hover,
+:root[data-reduced-motion="true"] .kyu-about-motion .kyu-about-link:hover {
+  transform: none !important;
+}
