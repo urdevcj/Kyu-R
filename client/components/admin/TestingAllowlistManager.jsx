@@ -71,7 +71,6 @@ function AllowlistRow({ entry, onRemove, removing, canManage }) {
     <div className="flex flex-wrap items-center gap-3 py-3.5">
       <Avatar
         src={entry.avatarUrl}
-        gravatarUrl={entry.gravatarUrl}
         googlePhotoUrl={entry.googlePhotoUrl}
         name={entry.displayName ?? "Unknown"}
         size="sm"
@@ -224,7 +223,6 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
                 >
                   <Avatar
                     src={user.avatarUrl}
-                    gravatarUrl={user.gravatarUrl}
                     googlePhotoUrl={user.googlePhotoUrl}
                     name={user.displayName ?? "Unknown"}
                     size="sm"
