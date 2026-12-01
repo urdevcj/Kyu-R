@@ -57,8 +57,16 @@ function ObjectListEditor({ label, hint, items, onChange, fields, addLabel }) {
 
 function asText(value) { return typeof value === "string" ? value : ""; }
 function cleanStrings(items) { return (Array.isArray(items) ? items : []).map(asText).map((item) => item.trim()).filter(Boolean); }
+function normalizeObjects(items) {
+  return (Array.isArray(items) ? items : [])
+    .filter((item) => item && typeof item === "object" && !Array.isArray(item))
+    .map((item) => Object.fromEntries(
+      Object.entries(item).map(([key, value]) => [key, asText(value)])
+    ));
+}
 function cleanObjects(items) {
-  return items.map((item) => Object.fromEntries(Object.entries(item).map(([key, value]) => [key, String(value || "").trim()])))
+  return normalizeObjects(items)
+    .map((item) => Object.fromEntries(Object.entries(item).map(([key, value]) => [key, value.trim()])))
     .filter((item) => Object.values(item).some(Boolean));
 }
 function fromProfile(profile) {
@@ -70,9 +78,9 @@ function fromProfile(profile) {
     contributions: Array.isArray(profile.contributions) ? profile.contributions : [],
     interests: Array.isArray(profile.interests) ? profile.interests : [],
     expertise: Array.isArray(profile.expertise) ? profile.expertise : [],
-    projects: Array.isArray(profile.projects) ? profile.projects : [],
-    publications: Array.isArray(profile.publications) ? profile.publications : [],
-    links: Array.isArray(profile.links) ? profile.links : [],
+    projects: normalizeObjects(profile.projects),
+    publications: normalizeObjects(profile.publications),
+    links: normalizeObjects(profile.links),
     academicStrand: asText(profile.academicStrand), fullName: asText(profile.fullName),
   };
 }
@@ -170,7 +178,7 @@ export default function AdminResearchersPage() {
         <section className="space-y-4">
           <div><h3 className="text-base font-semibold">01 · Researcher introduction</h3><p className={hintClass}>Help visitors understand your role and the kind of research you are involved in.</p></div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Full name" hint="Optional. Enter your real name only if you are comfortable providing it. It is private by default and is not taken from your Google or Kyu-R account."><Input value={form.fullName} onChange={(event) => setField("fullName", event.target.value)} placeholder="Your full name" maxLength={120} fullWidth /></Field>
+            <Field label="Full name" hint="Optional. If entered, your full name will be publicly visible on your researcher profile. It is not taken from your Google or Kyu-R account. Only add it if you are comfortable sharing it publicly."><Input value={form.fullName} onChange={(event) => setField("fullName", event.target.value)} placeholder="Your full name" maxLength={120} fullWidth /></Field>
             <Field label="Profile URL" hint="Use a public name or nickname you are comfortable displaying." required><Input value={form.slug} onChange={(event) => setField("slug", event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-"))} placeholder="your-researcher-name" required fullWidth /></Field>
             <Field label="Research role" hint="Describe your actual role, such as Co-Researcher or Data Analyst." required><Input value={form.role} onChange={(event) => setField("role", event.target.value)} placeholder="e.g. Co-Researcher" required maxLength={120} fullWidth /></Field>
           </div>
