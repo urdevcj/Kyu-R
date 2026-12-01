@@ -1854,10 +1854,10 @@
 }
 
 
-/* Mobile navigation: a floating, directly-manipulated drawer. Desktop stays fixed and expanded. */
+/* Mobile navigation: an edge-attached drawer with a right-side radius. Desktop stays fixed and expanded. */
 .kyu-app-shell {
   --kyu-sidebar-progress: 0;
-  --kyu-sidebar-offset: calc(-100% - 8px);
+  --kyu-sidebar-offset: -100%;
   --kyu-sidebar-backdrop-opacity: 0;
   --kyu-content-shift: 0px;
   --kyu-content-radius: 0px;
@@ -1869,7 +1869,7 @@
   top: env(safe-area-inset-top);
   bottom: env(safe-area-inset-bottom);
   left: 0;
-  width: min(19rem, 100vw);
+  width: min(19rem, calc(100vw - 3rem));
   height: auto;
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
