@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import PageHeader from '../../components/layout/PageHeader';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
@@ -51,6 +50,7 @@ export default function AdminAnnouncementsPage() {
   const [saving, setSaving] = useState(false);
   const [busyItemIds, setBusyItemIds] = useState(() => new Set());
   const busyItemIdsRef = useRef(new Set());
+  const announcementsRootRef = useRef(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
   const [filter, setFilter] = useState('all');
@@ -74,6 +74,42 @@ export default function AdminAnnouncementsPage() {
     () => filter === 'all' ? items : items.filter((item) => item.status === filter),
     [filter, items]
   );
+
+  const announcementStats = useMemo(() => ({
+    total: items.length,
+    published: items.filter((item) => item.status === 'published').length,
+    drafts: items.filter((item) => item.status === 'draft').length,
+    archived: items.filter((item) => item.status === 'archived').length,
+  }), [items]);
+
+  useEffect(() => {
+    const root = announcementsRootRef.current;
+    if (!root) return undefined;
+    const targets = Array.from(root.querySelectorAll('[data-kyu-announcement-reveal]'));
+    if (!targets.length) return undefined;
+
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+      || document.documentElement.dataset.reducedMotion === 'true';
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      targets.forEach((target) => target.classList.add('kyu-announcement-revealed'));
+      return undefined;
+    }
+
+    targets.forEach((target, index) => {
+      target.style.setProperty('--kyu-announcement-order', String(Math.min(index, 7)));
+      target.classList.add('kyu-announcement-pending');
+    });
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.remove('kyu-announcement-pending');
+        entry.target.classList.add('kyu-announcement-revealed');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, [filter, loading, filteredItems.length]);
 
   function setField(name, value) {
     setForm((current) => ({ ...current, [name]: value }));
@@ -182,72 +218,114 @@ export default function AdminAnnouncementsPage() {
   }
 
   return (
-    <div className="admin-page kyu-admin-announcements-motion mx-auto w-full max-w-6xl space-y-[clamp(1.25rem,3vw,2rem)]">
-      <PageHeader title="Announcements" description="Create and manage updates shown to students and teachers." />
-
-      <form onSubmit={handleSubmit} className="kyu-admin-announcement-form min-w-0 rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-[clamp(1rem,2.5vw,1.75rem)] shadow-[var(--md-sys-elevation-level1)]">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">{editingId ? 'Edit announcement' : 'Create announcement'}</h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Choose who should see this update and when it goes live.</p>
+    <div ref={announcementsRootRef} className="admin-page kyu-admin-announcements-motion mx-auto w-full max-w-6xl space-y-[clamp(1.5rem,3vw,2.25rem)]">
+      <header className="kyu-announcement-heading" data-kyu-announcement-reveal>
+        <div className="min-w-0">
+          <p className="kyu-announcement-eyebrow">ADMINISTRATION / CONTENT</p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">Announcements</h1>
+            <span className="kyu-announcement-live-indicator"><span />Publishing console</span>
           </div>
-          {editingId && <Badge variant="info">Editing</Badge>}
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Create, publish, and manage updates for students and teachers.</p>
+        </div>
+      </header>
+
+      <section className="kyu-announcement-metrics" aria-label="Announcement overview">
+        {[
+          { label: 'All announcements', value: announcementStats.total, code: 'ALL' },
+          { label: 'Published', value: announcementStats.published, code: 'LIVE' },
+          { label: 'Drafts', value: announcementStats.drafts, code: 'DRAFT' },
+          { label: 'Archived', value: announcementStats.archived, code: 'ARCH' },
+        ].map((metric, index) => (
+          <div key={metric.code} className="kyu-announcement-metric" data-kyu-announcement-reveal style={{ '--kyu-announcement-order': index }}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="kyu-announcement-metric-code">{metric.code}</span>
+              <span className="kyu-announcement-metric-mark" aria-hidden="true" />
+            </div>
+            <p className="mt-3 text-2xl font-bold tabular-nums tracking-tight text-[var(--md-sys-color-on-surface)]">{metric.value}</p>
+            <p className="mt-1 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{metric.label}</p>
+          </div>
+        ))}
+      </section>
+
+      <form onSubmit={handleSubmit} className="kyu-announcement-composer min-w-0" data-kyu-announcement-reveal>
+        <div className="kyu-announcement-composer-head">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="kyu-announcement-section-code">{editingId ? 'EDIT / 01' : 'COMPOSE / 01'}</span>
+              {editingId && <Badge variant="info">Editing</Badge>}
+            </div>
+            <h2 className="mt-2 text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl">{editingId ? 'Edit announcement' : 'Create announcement'}</h2>
+            <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Prepare your message and choose how it reaches your audience.</p>
+          </div>
+          <span className="kyu-announcement-composer-mark" aria-hidden="true">01</span>
         </div>
 
-        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
-          <div className="min-w-0 md:col-span-2 xl:col-span-5">
-            <Input id="announcement-title" label="Title" required minLength={3} maxLength={120} value={form.title} onChange={(event) => setField('title', event.target.value)} placeholder="e.g. Scheduled maintenance this weekend" fullWidth />
+        <div className="kyu-announcement-composer-body">
+          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="min-w-0 md:col-span-2">
+              <Input id="announcement-title" label="Title" required minLength={3} maxLength={120} value={form.title} onChange={(event) => setField('title', event.target.value)} placeholder="e.g. Scheduled maintenance this weekend" fullWidth />
+            </div>
+            <div className="min-w-0 md:col-span-2">
+              <span className="mb-2 block text-sm font-medium text-[var(--md-sys-color-on-surface)]">Message</span>
+              <AnnouncementRichTextEditor value={form.body} onChange={(value) => setField('body', value)} />
+            </div>
           </div>
 
-          <div className="min-w-0 md:col-span-2 xl:col-span-5">
-            <span className="mb-2 block text-sm font-medium text-[var(--md-sys-color-on-surface)]">Message</span>
-            <AnnouncementRichTextEditor value={form.body} onChange={(value) => setField('body', value)} />
+          <div className="kyu-announcement-settings">
+            <div className="kyu-announcement-settings-label">
+              <span className="kyu-announcement-section-code">DELIVERY SETTINGS</span>
+              <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Audience and publishing</span>
+            </div>
+            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <Selection label="Audience" value={form.audience} onChange={(value) => setField('audience', value)} searchable={false} clearable={false} options={[{ value: 'all', label: 'Everyone' }, { value: 'students', label: 'Students only' }, { value: 'teachers', label: 'Teachers only' }]} />
+              <Selection label="Status" value={form.status} onChange={(value) => setField('status', value)} searchable={false} clearable={false} options={[{ value: 'draft', label: 'Save as draft' }, { value: 'published', label: 'Publish now' }]} />
+              <div className="min-w-0 sm:col-span-2 xl:col-span-2">
+                <DateTimePicker id="announcement-expiry" label="Expiry date (optional)" mode="datetime" value={form.expiresAt} onChange={(value) => setField('expiresAt', value)} min={getLocalDateTimeMinimum()} hint="Uses your local date and time." />
+              </div>
+            </div>
+            <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="kyu-announcement-toggle"><Checkbox label="Pin this announcement" checked={form.isPinned} onChange={(event) => setField('isPinned', event.target.checked)} /></div>
+              <div className="kyu-announcement-toggle"><Checkbox label="Disable comments" checked={form.commentsDisabled} onChange={(event) => setField('commentsDisabled', event.target.checked)} /></div>
+            </div>
           </div>
 
-          <Selection label="Audience" value={form.audience} onChange={(value) => setField('audience', value)} searchable={false} clearable={false} options={[{ value: 'all', label: 'Everyone' }, { value: 'students', label: 'Students only' }, { value: 'teachers', label: 'Teachers only' }]} />
-
-          <Selection label="Status" value={form.status} onChange={(value) => setField('status', value)} searchable={false} clearable={false} options={[{ value: 'draft', label: 'Save as draft' }, { value: 'published', label: 'Publish now' }]} />
-
-          <div className="min-w-0 xl:col-span-2">
-            <DateTimePicker id="announcement-expiry" label="Expiry date (optional)" mode="datetime" value={form.expiresAt} onChange={(value) => setField('expiresAt', value)} min={getLocalDateTimeMinimum()} hint="Uses your local date and time." />
+          <div className="kyu-announcement-composer-actions">
+            {editingId && <Button type="button" variant="ghost" size="md" className="w-full sm:w-fit" onClick={resetForm}>Cancel edit</Button>}
+            <Button type="submit" size="md" className="w-full sm:w-fit" loading={saving} disabled={saving || !form.title.trim() || !form.body.trim()}>{editingId ? 'Save changes' : form.status === 'published' ? 'Publish announcement' : 'Save draft'}</Button>
           </div>
-
-          <div className="flex min-h-12 min-w-0 items-center rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-3 md:self-end">
-            <Checkbox label="Pin this announcement" checked={form.isPinned} onChange={(event) => setField('isPinned', event.target.checked)} />
-          </div>
-          <div className="flex min-h-12 min-w-0 items-center rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-3 md:self-end">
-            <Checkbox label="Disable comments" checked={form.commentsDisabled} onChange={(event) => setField('commentsDisabled', event.target.checked)} />
-          </div>
-        </div>
-
-        <div className="mt-6 flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 sm:flex-row sm:justify-end">
-          {editingId && <Button type="button" variant="ghost" size="md" className="w-full sm:w-fit" onClick={resetForm}>Cancel edit</Button>}
-          <Button type="submit" size="md" className="w-full sm:w-fit" loading={saving} disabled={saving || !form.title.trim() || !form.body.trim()}>{editingId ? 'Save changes' : form.status === 'published' ? 'Publish announcement' : 'Save draft'}</Button>
         </div>
       </form>
 
-      <section className="kyu-admin-announcement-list min-w-0 space-y-4">
-        <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">All announcements</h2>
-            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">{items.length} announcements in total</p>
+      <section className="kyu-announcement-records min-w-0 space-y-4" aria-labelledby="announcement-records-title">
+        <div className="kyu-announcement-records-head" data-kyu-announcement-reveal>
+          <div className="min-w-0">
+            <p className="kyu-announcement-eyebrow">CONTENT MANAGEMENT / 02</p>
+            <h2 id="announcement-records-title" className="mt-2 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">Announcement records</h2>
+            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">{items.length} {items.length === 1 ? 'record' : 'records'} in your workspace</p>
           </div>
-          <div className="kyu-admin-announcement-filters flex max-w-full flex-wrap gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-1" role="group" aria-label="Filter announcements by status">
+          <div className="kyu-announcement-filters" role="group" aria-label="Filter announcements by status">
             {['all', 'published', 'draft', 'archived'].map((status) => (
-              <button key={status} type="button" onClick={() => setFilter(status)} aria-pressed={filter === status} className={`min-h-11 rounded-full px-3.5 text-xs font-semibold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]/30 ${filter === status ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]' : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08]'}`}>{status}</button>
+              <button key={status} type="button" onClick={() => setFilter(status)} aria-pressed={filter === status} className="kyu-announcement-filter">{status}</button>
             ))}
           </div>
         </div>
 
         {loading ? (
-          <div className="h-32 animate-pulse rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-muted)]" />
+          <div className="kyu-announcement-skeleton-stack" aria-label="Loading announcements" aria-busy="true">
+            {[0, 1, 2].map((item) => <div key={item} className="kyu-announcement-skeleton" />)}
+          </div>
         ) : filteredItems.length === 0 ? (
-          <div className="kyu-admin-announcement-empty rounded-[var(--md-sys-shape-corner-large)] border border-dashed border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-low)] px-6 py-12 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">No announcements in this view yet.</div>
+          <div className="kyu-admin-announcement-empty" data-kyu-announcement-reveal>
+            <span className="kyu-announcement-empty-mark" aria-hidden="true">—</span>
+            <h3 className="mt-3 font-semibold text-[var(--md-sys-color-on-surface)]">No announcements here</h3>
+            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">There are no {filter === 'all' ? '' : filter + ' '}announcements in this view yet.</p>
+          </div>
         ) : (
           <div className="space-y-3">
-            {filteredItems.map((item, index) => (
-              <article key={`${filter}:${item.id}`} style={{ animationDelay: `${Math.min(index, 7) * 42}ms` }} className="kyu-admin-announcement-item min-w-0 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 shadow-[var(--md-sys-elevation-level1)] transition-shadow hover:shadow-[var(--md-sys-elevation-level2)] sm:p-5">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+            {filteredItems.map((item) => (
+              <article key={filter + ':' + item.id} data-kyu-announcement-reveal className="kyu-announcement-record min-w-0">
+                <div className="kyu-announcement-record-main">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant={item.status === 'published' ? 'success' : item.status === 'draft' ? 'warning' : 'default'}>{item.status}</Badge>
@@ -255,16 +333,16 @@ export default function AdminAnnouncementsPage() {
                       {item.isPinned && <Badge variant="warning">Pinned</Badge>}
                       {item.commentsDisabled && <Badge variant="warning">Comments disabled</Badge>}
                     </div>
-                    <h3 className="mt-2 break-words text-base font-semibold tracking-tight text-[var(--color-text)]">{item.title}</h3>
-                    <AnnouncementRichText html={item.body} className="mt-1 line-clamp-3 break-words text-sm leading-6 text-[var(--color-text-muted)]" />
-                    <p className="mt-3 text-xs text-[var(--color-text-subtle)]">Created {formatDate(item.createdAt)} · {item.expiresAt ? `Expires ${formatDate(item.expiresAt)}` : 'No expiry'}</p>
+                    <h3 className="mt-2 break-words text-base font-semibold tracking-tight text-[var(--md-sys-color-on-surface)]">{item.title}</h3>
+                    <AnnouncementRichText html={item.body} className="mt-1 line-clamp-3 break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]" />
+                    <p className="mt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">Created {formatDate(item.createdAt)} <span aria-hidden="true">·</span> {item.expiresAt ? 'Expires ' + formatDate(item.expiresAt) : 'No expiry'}</p>
                   </div>
-                  <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:shrink-0 sm:justify-end">
-                    <Button type="button" variant="secondary" size="md" className="min-w-0 sm:flex-none" disabled={busyItemIds.has(item.id)} onClick={() => startEditing(item)}>Edit</Button>
-                    {item.status !== 'published' && <Button type="button" size="md" className="min-w-0 flex-1 sm:flex-none" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'published')}>Publish</Button>}
-                    {item.status === 'published' && <Button type="button" variant="secondary" size="md" className="min-w-0 flex-1 sm:flex-none" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'archived')}>Archive</Button>}
-                    {item.status === 'archived' && <Button type="button" variant="secondary" size="md" className="min-w-0 flex-1 sm:flex-none" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'draft')}>Restore</Button>}
-                    <Button type="button" variant="destructive-ghost" size="md" className="min-w-0 flex-1 sm:flex-none" disabled={busyItemIds.has(item.id)} onClick={() => handleDelete(item)}>Delete</Button>
+                  <div className="kyu-announcement-record-actions">
+                    <Button type="button" variant="secondary" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => startEditing(item)}>Edit</Button>
+                    {item.status !== 'published' && <Button type="button" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'published')}>Publish</Button>}
+                    {item.status === 'published' && <Button type="button" variant="secondary" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'archived')}>Archive</Button>}
+                    {item.status === 'archived' && <Button type="button" variant="secondary" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'draft')}>Restore</Button>}
+                    <Button type="button" variant="destructive-ghost" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleDelete(item)}>Delete</Button>
                   </div>
                 </div>
               </article>
