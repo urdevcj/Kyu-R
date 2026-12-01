@@ -21,6 +21,15 @@ router.post(
 );
 
 router.get(
+  '/public',
+  authenticate,
+  authorize(Roles.DEVELOPER, Roles.RESEARCHER, Roles.TEACHER, Roles.STUDENT),
+  finalDefenseGuard,
+  scheduledAccess('multiplayer'),
+  roomController.listPublicRooms
+);
+
+router.get(
   '/quick-join',
   authenticate,
   authorize(Roles.DEVELOPER, Roles.RESEARCHER, Roles.TEACHER, Roles.STUDENT),
