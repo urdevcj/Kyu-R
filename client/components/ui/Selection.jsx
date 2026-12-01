@@ -2,6 +2,8 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "re
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 const ChevronIcon = () => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
     <path d="M4 6l4 4 4-4" />
@@ -108,7 +110,7 @@ export default function Selection({
     };
   }, [open]);
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!open || typeof window === "undefined") {
       setPanelStyle(null);
       setPanelHeight(0);
@@ -120,16 +122,27 @@ export default function Selection({
       if (!trigger) return;
       const rect = trigger.getBoundingClientRect();
       const viewportHeight = window.innerHeight;
-      const availableHeight = Math.max(120, viewportHeight - rect.bottom - 12);
-
-      setPanelStyle({
+      const availableHeight = Math.max(96, viewportHeight - rect.bottom - 12);
+      const width = Math.min(rect.width, window.innerWidth - 16);
+      const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+      const nextStyle = {
         position: "fixed",
         top: rect.bottom + 8,
-        left: rect.left,
-        width: rect.width,
+        left,
+        width,
         maxHeight: Math.min(384, Math.floor(viewportHeight * 0.6), availableHeight),
         zIndex: 10000,
-      });
+      };
+
+      setPanelStyle((current) => (
+        current &&
+        current.top === nextStyle.top &&
+        current.left === nextStyle.left &&
+        current.width === nextStyle.width &&
+        current.maxHeight === nextStyle.maxHeight
+          ? current
+          : nextStyle
+      ));
     };
 
     updatePosition();
@@ -148,7 +161,7 @@ export default function Selection({
     };
   }, [open]);
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!open || !panelRef.current || typeof ResizeObserver === "undefined") return undefined;
     const measurePanel = () => {
       if (panelRef.current) setPanelHeight(panelRef.current.getBoundingClientRect().height);
