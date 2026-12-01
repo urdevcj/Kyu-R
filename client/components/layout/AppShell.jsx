@@ -25,6 +25,15 @@ const getVisibleFocusableElements = (container) =>
 
 const DESKTOP_NAV_QUERY = "(min-width: 48rem)";
 
+const setSidebarVisualProgress = (shell, progress, width) => {
+  const boundedProgress = Math.max(0, Math.min(1, progress));
+  const offset = -width - 8 + boundedProgress * (width + 8);
+  shell.style.setProperty("--kyu-sidebar-progress", String(boundedProgress));
+  shell.style.setProperty("--kyu-sidebar-offset", offset + "px");
+  shell.style.setProperty("--kyu-sidebar-backdrop-opacity", String(boundedProgress * 0.46));
+  shell.style.setProperty("--kyu-content-shift", boundedProgress * 14 + "px");
+  shell.style.setProperty("--kyu-content-radius", boundedProgress * 24 + "px");
+};
 export default function AppShell({ children }) {
   const router = useRouter();
   const { loading, initialized } = useAuth();
@@ -100,7 +109,7 @@ export default function AppShell({ children }) {
       gesture.lastTime = now;
 
       const progress = Math.max(0, Math.min(1, gesture.startProgress + deltaX / gesture.width));
-      shell.style.setProperty("--kyu-sidebar-progress", String(progress));
+      setSidebarVisualProgress(shell, progress, gesture.width);
     };
 
     const cleanup = () => {
@@ -131,7 +140,7 @@ export default function AppShell({ children }) {
       const gesture = gestureRef.current;
       if (!gesture || cancelEvent.pointerId !== gesture.pointerId) return cleanup();
       cleanup();
-      if (gesture.horizontal) settle(shell.style.getPropertyValue("--kyu-sidebar-progress") >= "0.5" ? 1 : 0);
+      if (gesture.horizontal) settle(Number.parseFloat(shell.style.getPropertyValue("--kyu-sidebar-progress")) >= 0.5 ? 1 : 0);
       else gestureRef.current = null;
     };
 
@@ -143,7 +152,9 @@ export default function AppShell({ children }) {
   useEffect(() => {
     const shell = appShellRef.current;
     if (!shell) return;
-    shell.style.setProperty("--kyu-sidebar-progress", isMobileSidebarOpen && !isDesktopNav ? "1" : "0");
+    const progress = isMobileSidebarOpen && !isDesktopNav ? 1 : 0;
+    const width = sidebarRef.current?.getBoundingClientRect().width ?? Math.min(304, window.innerWidth - 16);
+    setSidebarVisualProgress(shell, progress, width);
   }, [isMobileSidebarOpen, isDesktopNav]);
 
   useEffect(() => {
