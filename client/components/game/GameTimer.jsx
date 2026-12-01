@@ -13,7 +13,7 @@ function getTimerState(secondsRemaining, timeLimit) {
 const TIMER_STYLES = {
   normal: {
     text: "text-neutral-900 dark:text-neutral-50",
-    ring: "stroke-fuchsia-500",
+    ring: "stroke-[var(--md-sys-color-primary)]",
     track: "stroke-neutral-200 dark:stroke-neutral-700",
   },
   warning: {
