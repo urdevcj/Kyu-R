@@ -23,25 +23,22 @@ const STATUS_CONFIG = {
   dismissed: { label: "Dismissed", variant: "default" },
 };
 
+function ChevronIcon({ expanded }) {
+  return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className={expanded ? "is-expanded" : ""}><path strokeLinecap="round" strokeLinejoin="round" d="m5 7.5 5 5 5-5" /></svg>;
+}
+
 export default function ReportItem({ report, onResolved, onDismiss, onMarkReviewed, className }) {
   const { addToast } = useToast();
   const { openModal, closeModal } = useModal();
   const [loading, setLoading] = useState(null);
+  const [expanded, setExpanded] = useState(false);
 
-  const {
-    id,
-    quiz,
-    announcement,
-    comment,
-    targetType,
-    reporter,
-    reason,
-    status,
-    createdAt,
-  } = report;
-
+  const { id, quiz, announcement, comment, targetType, reporter, reason, status, createdAt } = report;
   const statusConfig = STATUS_CONFIG[status] ?? STATUS_CONFIG.pending;
   const isPending = status === "pending";
+  const title = quiz?.title ?? announcement?.title ?? (targetType === "comment" ? "Announcement comment" : "Unknown quiz");
+  const reporterName = reporter?.displayName ?? "Unknown";
+  const reasonLabel = REASON_LABELS[reason] ?? reason ?? "Unspecified reason";
 
   async function handleDismiss() {
     if (!onDismiss || loading) return;
@@ -96,108 +93,69 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
   }
 
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5",
-        className
-      )}
-    >
-      {/* Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-1 min-w-0">
-          <span className="break-words text-sm font-semibold tracking-tight text-[var(--md-sys-color-on-surface)]">
-            {quiz?.title ?? announcement?.title ?? (targetType === "comment" ? "Announcement comment" : "Unknown quiz")}
-          </span>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Badge
-              variant={statusConfig.variant}
-              style="subtle"
-              size="sm"
-            >
-              {statusConfig.label}
-            </Badge>
-            <Badge variant="default" style="subtle" size="sm">
-              {REASON_LABELS[reason] ?? reason}
-            </Badge>
-            <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-              {formatRelativeTime(createdAt)}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {targetType === "comment" && comment?.body && (
-        <div className="rounded-lg bg-[var(--md-sys-color-surface-container-low)] p-3">
-          <p className="mb-1 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">Reported comment</p>
-          <p className="whitespace-pre-wrap break-words text-sm text-[var(--md-sys-color-on-surface)]">{comment.body}</p>
-        </div>
-      )}
-
-      {targetType === "comment" && comment?.body && (
-        <div className="rounded-lg bg-[var(--md-sys-color-surface-container-low)] p-3">
-          <p className="mb-1 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">Reported comment</p>
-          <p className="whitespace-pre-wrap break-words text-sm text-[var(--md-sys-color-on-surface)]">{comment.body}</p>
-        </div>
-      )}
-
-      {/* Reporter */}
-      <div className="flex items-center gap-2">
-        <Avatar
-          src={reporter?.avatarUrl}
-          googlePhotoUrl={reporter?.googlePhotoUrl}
-          name={reporter?.displayName ?? "Unknown"}
-          size="xs"
-        />
-        <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-          Reported by{" "}
-          <span className="font-semibold text-[var(--md-sys-color-on-surface)]">
-            {reporter?.displayName ?? "Unknown"}
+    <article className={cn("kyu-report-case", expanded && "is-expanded", className)}>
+      <button
+        type="button"
+        className="kyu-report-case-trigger"
+        aria-expanded={expanded}
+        aria-controls={`report-details-${id}`}
+        onClick={() => setExpanded((value) => !value)}
+      >
+        <span className="kyu-report-case-marker" aria-hidden="true"><span /></span>
+        <span className="kyu-report-case-main">
+          <span className="kyu-report-case-title">{title}</span>
+          <span className="kyu-report-case-meta">
+            <span className="kyu-report-case-reason">{reasonLabel}</span>
+            <span className="kyu-report-case-separator" />
+            <span>{reporterName}</span>
+            <span className="kyu-report-case-separator" />
+            <time dateTime={createdAt ? new Date(createdAt).toISOString() : undefined}>{formatRelativeTime(createdAt)}</time>
           </span>
         </span>
-      </div>
+        <span className="kyu-report-case-side">
+          <Badge variant={statusConfig.variant} style="subtle" size="sm">{statusConfig.label}</Badge>
+          <span className="kyu-report-case-chevron"><ChevronIcon expanded={expanded} /></span>
+        </span>
+      </button>
 
-      {/* Actions — only for pending reports */}
-      {isPending && (
-        <div className="flex flex-col gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-3 sm:flex-row sm:flex-wrap">
-          <Button
-            type="button"
-            variant="ghost"
-            size="md"
-            className="w-full sm:w-fit"
-            onClick={handleDismiss}
-            loading={loading === "dismiss"}
-            disabled={!!loading}
-          >
-            Dismiss
-          </Button>
-
-          <Button
-            type="button"
-            variant="secondary"
-            size="md"
-            className="w-full sm:w-fit"
-            onClick={handleMarkReviewed}
-            loading={loading === "review"}
-            disabled={!!loading}
-          >
-            Mark reviewed
-          </Button>
-
-          {quiz?.id && (
-            <Button
-              type="button"
-              variant="destructive-ghost"
-              size="md"
-              className="w-full sm:w-fit"
-              onClick={handleRemoveQuiz}
-              loading={loading === "remove"}
-              disabled={!!loading}
-            >
-              Remove quiz
-            </Button>
-          )}
+      <div id={`report-details-${id}`} className="kyu-report-case-details" hidden={!expanded}>
+        <div className="kyu-report-detail-grid">
+          <div className="kyu-report-detail-block">
+            <span className="kyu-report-detail-label">REPORTED CONTENT</span>
+            <p className="kyu-report-detail-value">{title}</p>
+            <span className="kyu-report-detail-caption">{targetType === "comment" ? "Announcement comment" : targetType === "announcement" ? "Announcement" : "Quiz"}</span>
+          </div>
+          <div className="kyu-report-detail-block">
+            <span className="kyu-report-detail-label">REPORT REASON</span>
+            <p className="kyu-report-detail-value">{reasonLabel}</p>
+          </div>
+          <div className="kyu-report-detail-block kyu-report-detail-reporter">
+            <span className="kyu-report-detail-label">SUBMITTED BY</span>
+            <div className="kyu-report-reporter">
+              <Avatar src={reporter?.avatarUrl} googlePhotoUrl={reporter?.googlePhotoUrl} name={reporterName} size="xs" />
+              <span>{reporterName}</span>
+            </div>
+          </div>
         </div>
-      )}
-    </div>
+
+        {targetType === "comment" && comment?.body && (
+          <div className="kyu-report-comment">
+            <span className="kyu-report-detail-label">REPORTED COMMENT</span>
+            <p>{comment.body}</p>
+          </div>
+        )}
+
+        {isPending && (
+          <div className="kyu-report-actions">
+            <span className="kyu-report-actions-note">CASE ACTIONS</span>
+            <div className="kyu-report-actions-buttons">
+              <Button type="button" variant="ghost" size="md" onClick={handleDismiss} loading={loading === "dismiss"} disabled={!!loading}>Dismiss</Button>
+              <Button type="button" variant="secondary" size="md" onClick={handleMarkReviewed} loading={loading === "review"} disabled={!!loading}>Mark reviewed</Button>
+              {quiz?.id && <Button type="button" variant="destructive-ghost" size="md" onClick={handleRemoveQuiz} loading={loading === "remove"} disabled={!!loading}>Remove quiz</Button>}
+            </div>
+          </div>
+        )}
+      </div>
+    </article>
   );
 }
