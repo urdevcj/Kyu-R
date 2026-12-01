@@ -29,7 +29,7 @@ function fromProfile(profile) {
   next.sortOrder = String(profile.sortOrder ?? 0);
   return next;
 }
-function toPayload(form, creating) {
+function toPayload(form) {
   const payload = {
     slug: form.slug.trim().toLowerCase(), role: form.role.trim(), summary: form.summary.trim(),
     biography: form.biography.trim() || null, methodology: form.methodology.trim() || null,
@@ -72,7 +72,7 @@ export default function AdminResearchersPage() {
 
   function setField(key, value) { setForm((current) => ({ ...current, [key]: value })); }
   function reset() { setForm(EMPTY); setEditingId(null); }
-  function edit(item) { setEditingId(item.id); setForm(fromProfile(item)); setAccountQuery(""); window.scrollTo({top:0,behavior:"smooth"}); }
+  function edit(item) { setEditingId(item.id); setForm(fromProfile(item)); window.scrollTo({top:0,behavior:"smooth"}); }
 
   async function submit(event) {
     event.preventDefault();
