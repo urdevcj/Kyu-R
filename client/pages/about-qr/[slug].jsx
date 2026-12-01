@@ -811,14 +811,65 @@ function CodeOfConductContent() {
 }
 
 function TermsOfUseContent() {
+  const termsRef = useRef(null);
+  const [activeSection, setActiveSection] = useState("terms-overview");
   const sectionClass = "scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7";
   const headingClass = "text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl";
   const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
   const subheadingClass = "mt-6 text-base font-semibold text-[var(--md-sys-color-on-surface)] sm:text-lg";
   const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
 
+  useEffect(() => {
+    const container = termsRef.current;
+    if (!container) return;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+    const revealTargets = Array.from(container.querySelectorAll("[data-kyu-terms-reveal]"));
+    let revealObserver;
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.remove("kyu-terms-reveal-pending");
+          entry.target.classList.add("kyu-terms-revealed");
+          revealObserver.unobserve(entry.target);
+        });
+      }, { root: null, rootMargin: "0px 0px -7% 0px", threshold: 0.08 });
+      revealTargets.forEach((target) => {
+        target.classList.add("kyu-terms-reveal-pending");
+        revealObserver.observe(target);
+      });
+    }
+
+    const navIds = ["terms-overview", "terms-operator", "acceptance", "accounts", "platform-use", "quiz-content", "user-content-rights", "platform-ip", "multiplayer", "moderation", "availability", "account-closure", "disclaimers", "liability", "third-party-services", "changes-to-terms", "law-and-contact", "legal-references"];
+    const sectionObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible.length) {
+        const target = visible[0].target;
+        setActiveSection(target.id || target.getAttribute("aria-labelledby") || "terms-overview");
+      }
+    }, { root: null, rootMargin: "-12% 0px -72% 0px", threshold: 0 }) : null;
+    navIds.forEach((id) => {
+      const target = document.getElementById(id);
+      if (target) sectionObserver?.observe(target);
+    });
+    return () => {
+      revealObserver?.disconnect();
+      sectionObserver?.disconnect();
+    };
+  }, []);
+
+  const handleSectionNavigation = (event, id) => {
+    event.preventDefault();
+    const target = document.getElementById(id);
+    if (!target) return;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    window.history.replaceState(null, "", `#${id}`);
+    setActiveSection(id);
+  };
+
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <div ref={termsRef} className="kyu-terms-motion mx-auto w-full max-w-6xl">
       <div className="grid min-w-0 gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
         <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
           <details className="group rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 lg:hidden">
@@ -846,7 +897,7 @@ function TermsOfUseContent() {
                 ["15. Changes", "changes-to-terms"],
                 ["16. Law and contact", "law-and-contact"],
                 ["17. Legal references", "legal-references"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} className="rounded-lg px-2 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-2 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
             </nav>
           </details>
           <nav aria-label="Terms of Use sections" className="hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 lg:block">
@@ -871,13 +922,13 @@ function TermsOfUseContent() {
                 ["15. Changes", "changes-to-terms"],
                 ["16. Law and contact", "law-and-contact"],
                 ["17. Legal references", "legal-references"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
             </div>
           </nav>
         </aside>
 
         <div className="min-w-0 space-y-5 sm:space-y-6">
-          <div id="terms-overview" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
+          <div data-kyu-terms-reveal id="terms-overview" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Kyu-R · User agreement</p>
               <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[11px] font-semibold text-[var(--md-sys-color-on-secondary-container)]">Terms and conditions</span>
@@ -892,7 +943,7 @@ function TermsOfUseContent() {
             </div>
           </div>
 
-          <section aria-label="Agreement at a glance" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <section data-kyu-terms-reveal aria-label="Agreement at a glance" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {[
               ["Use fairly", "Use Kyu-R for lawful learning and collaboration."],
               ["Protect access", "Keep your account and sign-in details secure."],
@@ -907,7 +958,7 @@ function TermsOfUseContent() {
             ))}
           </section>
 
-          <section aria-labelledby="terms-operator" className={sectionClass}>
+          <section data-kyu-terms-reveal aria-labelledby="terms-operator" className={sectionClass}>
         <h2 id="terms-operator" className="text-xl font-bold tracking-tight sm:text-2xl">1. About Kyu-R and the operator</h2>
         <p className={paragraphClass}>
           Kyu-R is an interactive learning and quiz platform developed by a student research team as part of an academic Practical Research project. It provides features for creating, organizing, sharing, and answering quizzes, viewing quiz results, and participating in multiplayer quiz sessions. Some community and researcher-profile features may also be available.
@@ -917,7 +968,7 @@ function TermsOfUseContent() {
         </p>
       </section>
 
-      <section aria-labelledby="acceptance" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="acceptance" className={sectionClass}>
         <h2 id="acceptance" className={headingClass}>2. Agreement to these Terms</h2>
         <p className={paragraphClass}>
           By accessing or using Kyu-R, you agree to follow these Terms and the related platform policies that apply to your activity. If you do not agree, do not create an account or continue using the features covered by these Terms. If you use Kyu-R on behalf of a school, organization, or another person, you must have authority to do so and remain responsible for complying with applicable rules.
@@ -930,7 +981,7 @@ function TermsOfUseContent() {
         </p>
       </section>
 
-      <section aria-labelledby="accounts" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="accounts" className={sectionClass}>
         <h2 id="accounts" className={headingClass}>3. Accounts and account security</h2>
         <p className={paragraphClass}>Some Kyu-R features require an account. When creating or maintaining one, you agree to:</p>
         <ul className={listClass}>
@@ -945,7 +996,7 @@ function TermsOfUseContent() {
         </p>
       </section>
 
-      <section aria-labelledby="platform-use" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="platform-use" className={sectionClass}>
         <h2 id="platform-use" className={headingClass}>4. Acceptable use</h2>
         <p className={paragraphClass}>You may use Kyu-R for lawful learning, teaching, quiz creation, collaboration, and friendly competition. You must not use the platform to:</p>
         <ul className={listClass}>
@@ -962,7 +1013,7 @@ function TermsOfUseContent() {
         <p className={paragraphClass}>The examples above are not exhaustive. The operator may act against conduct that creates a credible risk to users, the platform, or the rights of others, while considering the context and applicable law.</p>
       </section>
 
-      <section aria-labelledby="quiz-content" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="quiz-content" className={sectionClass}>
         <h2 id="quiz-content" className={headingClass}>5. Quizzes, answers, and educational content</h2>
         <p className={paragraphClass}>
           Quiz creators are responsible for the questions, answer choices, explanations, descriptions, images, and other material they submit. Make reasonable efforts to ensure that your content is accurate, understandable, relevant to its subject, and appropriate for its intended audience.
@@ -982,7 +1033,7 @@ function TermsOfUseContent() {
         </p>
       </section>
 
-      <section aria-labelledby="user-content-rights" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="user-content-rights" className={sectionClass}>
         <h2 id="user-content-rights" className={headingClass}>6. Your content and the permission you give Kyu-R</h2>
         <p className={paragraphClass}>
           You retain ownership of content you create, to the extent that you own the rights to it. Uploading or publishing content does not automatically transfer its copyright or other intellectual property rights to Kyu-R.
@@ -998,7 +1049,7 @@ function TermsOfUseContent() {
         </p>
       </section>
 
-      <section aria-labelledby="platform-ip" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="platform-ip" className={sectionClass}>
         <h2 id="platform-ip" className={headingClass}>7. Kyu-R's intellectual property</h2>
         <p className={paragraphClass}>
           The Kyu-R name, branding, original interface elements, software, design, and other materials created for the platform are owned by or used with permission by their respective rights holders. They are protected by applicable intellectual property laws. These Terms do not grant you ownership of the platform or permission to copy, redistribute, reverse engineer, or commercially exploit its protected components except where applicable law or a separate license permits it.
@@ -1011,7 +1062,7 @@ function TermsOfUseContent() {
         </p>
       </section>
 
-      <section aria-labelledby="multiplayer" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="multiplayer" className={sectionClass}>
         <h2 id="multiplayer" className={headingClass}>8. Multiplayer rooms and shared sessions</h2>
         <p className={paragraphClass}>
           Multiplayer features allow users to host or join quiz sessions. Room hosts are responsible for sharing room access only with intended participants and choosing appropriate settings. Participants must follow the host's reasonable session instructions and the platform's community rules.
@@ -1027,7 +1078,7 @@ function TermsOfUseContent() {
         </p>
       </section>
 
-      <section aria-labelledby="moderation" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="moderation" className={sectionClass}>
         <h2 id="moderation" className={headingClass}>9. Reports, moderation, and enforcement</h2>
         <p className={paragraphClass}>
           Kyu-R provides reporting and administrative tools to help address content or conduct concerns. Submitting a report does not guarantee that the reported material will be removed or that a particular action will be taken. Reports may be reviewed in context and may require additional information.
@@ -1045,7 +1096,7 @@ function TermsOfUseContent() {
         </p>
       </section>
 
-      <section aria-labelledby="availability" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="availability" className={sectionClass}>
         <h2 id="availability" className={headingClass}>10. Service availability and changes</h2>
         <p className={paragraphClass}>
           Kyu-R is provided as an evolving online service. Features may be added, changed, paused, or discontinued to maintain the platform, address security issues, improve usability, or respond to operational and legal requirements. The operator may perform maintenance or deploy updates that temporarily affect access.
@@ -1055,7 +1106,7 @@ function TermsOfUseContent() {
         </p>
       </section>
 
-      <section aria-labelledby="account-closure" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="account-closure" className={sectionClass}>
         <h2 id="account-closure" className={headingClass}>11. Suspension, termination, and account closure</h2>
         <p className={paragraphClass}>
           You may stop using Kyu-R at any time. If account deletion or closure is available through the platform, follow the provided process; otherwise, contact the operator using the privacy contact in the Privacy Policy.
@@ -1068,7 +1119,7 @@ function TermsOfUseContent() {
         </p>
       </section>
 
-      <section aria-labelledby="disclaimers" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="disclaimers" className={sectionClass}>
         <h2 id="disclaimers" className={headingClass}>12. Disclaimers and responsibility</h2>
         <p className={paragraphClass}>
           To the extent permitted by law, Kyu-R is provided on an “as available” basis. The operator does not warrant that user-created content is complete, accurate, current, suitable for every learner, or free from third-party rights issues. The operator is not responsible for independent statements or actions of users merely because those users have accounts on the platform.
@@ -1081,7 +1132,7 @@ function TermsOfUseContent() {
         </p>
       </section>
 
-      <section aria-labelledby="liability" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="liability" className={sectionClass}>
         <h2 id="liability" className={headingClass}>13. Limitation of liability</h2>
         <p className={paragraphClass}>
           To the extent permitted by applicable law, the operator will not be liable for indirect, incidental, special, or consequential loss arising from use of, or inability to use, Kyu-R, including loss resulting from a third-party network or service, user-generated content, or an interruption beyond the operator's reasonable control.
@@ -1091,7 +1142,7 @@ function TermsOfUseContent() {
         </p>
       </section>
 
-      <section aria-labelledby="third-party-services" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="third-party-services" className={sectionClass}>
         <h2 id="third-party-services" className={headingClass}>14. Third-party services and links</h2>
         <p className={paragraphClass}>
           Kyu-R depends on third-party infrastructure and may link to external websites or services. Those services are operated independently and may have their own terms, privacy notices, availability, and security practices. The operator does not control external services and is not responsible for their independent content or practices, subject to rights and responsibilities that cannot be excluded by law.
@@ -1099,7 +1150,7 @@ function TermsOfUseContent() {
         <p className={paragraphClass}>Your use of a third-party service may also be governed by the terms you have with that provider.</p>
       </section>
 
-      <section aria-labelledby="changes-to-terms" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="changes-to-terms" className={sectionClass}>
         <h2 id="changes-to-terms" className={headingClass}>15. Changes to these Terms</h2>
         <p className={paragraphClass}>
           These Terms may be updated when Kyu-R's features, operational needs, or legal requirements change. The current version will be published on this page with its effective date. If a change materially affects users' rights or obligations, the operator should provide reasonable notice and, where required, obtain renewed agreement before the change applies.
@@ -1107,7 +1158,7 @@ function TermsOfUseContent() {
         <p className={paragraphClass}>Continuing to use Kyu-R after an updated version takes effect may indicate acceptance only where that method of acceptance is valid under applicable law. If you do not agree to a material change, stop using the affected service and contact the operator if you need assistance with your account or content.</p>
       </section>
 
-      <section aria-labelledby="law-and-contact" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="law-and-contact" className={sectionClass}>
         <h2 id="law-and-contact" className={headingClass}>16. Governing law and contact</h2>
         <p className={paragraphClass}>
           These Terms are generally governed by the laws of the Republic of the Philippines, without removing any mandatory legal protections that apply to a user in their circumstances. Disputes should first be raised with the operator in good faith where practical. This does not prevent a user from seeking assistance from a competent authority or exercising a legal right or remedy.
@@ -1120,7 +1171,7 @@ function TermsOfUseContent() {
         </div>
       </section>
 
-      <section aria-labelledby="legal-references" className={sectionClass}>
+      <section data-kyu-terms-reveal aria-labelledby="legal-references" className={sectionClass}>
         <h2 id="legal-references" className={headingClass}>17. Legal references</h2>
         <p className={paragraphClass}>
           These Terms are intended to be read consistently with applicable Philippine law, including rules on intellectual property and electronic transactions. They are a platform agreement, not legal advice or a guarantee that every provision will be enforceable in every circumstance. The operator should obtain qualified legal review before relying on these Terms as a final legal contract.
