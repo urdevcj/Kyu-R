@@ -34,12 +34,11 @@ function ProfilePageContent() {
   } = usePerformance();
   const { highestRole, roles } = useAuthStore();
   const [activeTab, setActiveTab] = useState(PROFILE_TABS.OVERVIEW);
+  const [profileHeaderLoading, setProfileHeaderLoading] = useState(true);
 
   useEffect(() => {
-    void Promise.allSettled([
-      fetchProfile(),
-      fetchHistory({ limit: PROFILE_OVERVIEW_HISTORY_LIMIT }),
-    ]);
+    void fetchProfile().finally(() => setProfileHeaderLoading(false));
+    void fetchHistory({ limit: PROFILE_OVERVIEW_HISTORY_LIMIT });
   }, [fetchProfile, fetchHistory]);
 
   const selectTab = useCallback(async (tab) => {
@@ -65,6 +64,7 @@ function ProfilePageContent() {
         user={profile ?? {}}
         role={roles?.[0]}
         highestRole={highestRole}
+        loading={profileHeaderLoading}
       />
 
       <div className="border-b border-[var(--md-sys-color-outline-variant)]">
