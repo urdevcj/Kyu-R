@@ -4,6 +4,15 @@ export const APP_TAGLINE = "Learn. Compete. Grow.";
 export const ROUTES = {
   HOME: "/",
   ABOUT_US: "/aboutus",
+  ABOUT_US_PAGES: {
+    ABOUT: "/aboutus/about-us",
+    RESEARCHERS: "/aboutus/researchers",
+    PRIVACY_POLICY: "/aboutus/privacy-policy",
+    TERMS_OF_USE: "/aboutus/terms-of-use",
+    CODE_OF_CONDUCT: "/aboutus/code-of-conduct",
+    CONTENT_GUIDELINES: "/aboutus/content-guidelines",
+    LICENSES: "/aboutus/licenses",
+  },
   LOGIN: "/auth/login",
   REGISTER: "/auth/register",
   DASHBOARD: "/dashboard",
