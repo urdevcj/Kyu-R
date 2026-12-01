@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cn } from "../../utils/cn";
 import { ROUTES } from "../../utils/constants";
+import BrandMark from "../ui/BrandMark";
 
 export default function AuthLayout({ children, className }) {
   return (
@@ -12,7 +13,7 @@ export default function AuthLayout({ children, className }) {
           <div aria-hidden="true" className="pointer-events-none absolute right-16 top-[38%] h-24 w-24 rotate-12 rounded-3xl border border-white/15 bg-white/5" />
 
           <Link href={ROUTES.LOGIN} className="relative z-10 inline-flex w-fit items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--color-brand)]">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-lg font-black text-[var(--color-brand)] shadow-lg">K</span>
+            <BrandMark className="size-11" />
             <span className="font-display text-2xl font-extrabold tracking-tight">Kyu-R</span>
           </Link>
 
@@ -40,7 +41,7 @@ export default function AuthLayout({ children, className }) {
 
         <section className="flex min-w-0 flex-col items-center justify-center px-4 py-8 sm:px-8 sm:py-12 lg:px-10 xl:px-16">
           <div className="mb-7 flex w-full max-w-md items-center justify-center gap-3 lg:hidden">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-gradient text-base font-black text-white shadow-md">K</span>
+            <BrandMark className="size-10" />
             <span className="font-display text-2xl font-extrabold tracking-tight text-[var(--color-text)]">Kyu-R</span>
           </div>
 
