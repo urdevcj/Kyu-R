@@ -150,7 +150,7 @@ export default function ResearcherProfilePage() {
             </ProfileSection>
           )}
 
- && (
+          {publications.length > 0 && (
             <ProfileSection title="Publications and presentations">
               {publications.map((publication, index) => (
                 <div key={publication.title || index}>
@@ -162,7 +162,7 @@ export default function ResearcherProfilePage() {
             </ProfileSection>
           )}
 
- && (
+          {links.length > 0 && (
             <ProfileSection title="Public research links">
               <ul className="flex flex-wrap gap-x-5 gap-y-2">
                 {links.map((link, index) => (
@@ -172,7 +172,7 @@ export default function ResearcherProfilePage() {
             </ProfileSection>
           )}
 
- && (
+          {researcher.updatedAt && (
             <p className="mt-9 border-t border-[var(--md-sys-color-outline-variant)] pt-4 text-xs text-[var(--md-sys-color-on-surface-variant)]">
               Profile updated: <time dateTime={researcher.updatedAt}>{researcher.updatedAt}</time>
             </p>
