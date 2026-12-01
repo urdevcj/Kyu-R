@@ -152,7 +152,7 @@ export default function AppShell({ children }) {
     const shell = appShellRef.current;
     if (!shell) return;
     const progress = isMobileSidebarOpen && !isDesktopNav ? 1 : 0;
-    const width = sidebarRef.current?.getBoundingClientRect().width ?? Math.min(304, window.innerWidth - 16);
+    const width = sidebarRef.current?.getBoundingClientRect().width ?? Math.min(304, window.innerWidth - 48);
     setSidebarVisualProgress(shell, progress, width);
   }, [isMobileSidebarOpen, isDesktopNav]);
 
