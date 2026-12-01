@@ -30,7 +30,7 @@ const setSidebarVisualProgress = (shell, progress, width) => {
   const offset = -width - 8 + boundedProgress * (width + 8);
   shell.style.setProperty("--kyu-sidebar-progress", String(boundedProgress));
   shell.style.setProperty("--kyu-sidebar-offset", offset + "px");
-  shell.style.setProperty("--kyu-sidebar-backdrop-opacity", String(boundedProgress * 0.46));
+  shell.style.setProperty("--kyu-sidebar-backdrop-opacity", String(boundedProgress));
   shell.style.setProperty("--kyu-content-shift", boundedProgress * 14 + "px");
   shell.style.setProperty("--kyu-content-radius", boundedProgress * 24 + "px");
 };
