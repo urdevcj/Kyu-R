@@ -2973,3 +2973,68 @@
   will-change: auto;
 }
 :root[data-reduced-motion="true"] .kyu-announcement-skeleton { animation: none !important; }
+
+
+/* Admin users: operational access-control center. */
+.kyu-admin-users-motion { --kyu-user-ease: cubic-bezier(.22, 1, .36, 1); }
+.kyu-user-heading { padding: .2rem 0 1.3rem; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.kyu-user-eyebrow, .kyu-user-section-code, .kyu-user-module-code {
+  color: var(--md-sys-color-primary); font-size: .64rem; font-weight: 800; letter-spacing: .13em;
+}
+.kyu-user-access-chip, .kyu-user-policy-note, .kyu-user-section-hint, .kyu-user-module-state {
+  display: inline-flex; align-items: center; gap: .45rem; border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 999px; padding: .32rem .65rem; color: var(--md-sys-color-on-surface-variant);
+  background: var(--md-sys-color-surface-container-low); font-size: .67rem; font-weight: 650;
+}
+.kyu-user-access-chip > span, .kyu-user-metric-indicator {
+  width: .42rem; height: .42rem; border-radius: 50%; background: var(--md-sys-color-outline);
+}
+.kyu-user-access-chip > span.is-enabled { background: #16a34a; box-shadow: 0 0 0 3px rgb(22 163 74 / .12); }
+.kyu-user-policy-note { border-color: transparent; background: var(--md-sys-color-surface-container); }
+.kyu-user-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.kyu-user-section-heading h2 { margin-top: .25rem; color: var(--md-sys-color-on-surface); font-size: 1.08rem; font-weight: 700; letter-spacing: -.025em; }
+.kyu-user-section-hint { border: 0; padding: 0 0 .15rem; background: transparent; text-align: right; }
+.kyu-user-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.kyu-user-metric { min-width: 0; border: 1px solid var(--md-sys-color-outline-variant); border-radius: .95rem; padding: .95rem 1rem; background: var(--md-sys-color-surface-container-low); transition: border-color 220ms ease, background-color 220ms ease, transform 240ms var(--kyu-user-ease); }
+.kyu-user-metric:hover { border-color: color-mix(in srgb, var(--md-sys-color-primary) 34%, var(--md-sys-color-outline-variant)); background: var(--md-sys-color-surface-container); transform: translateY(-2px); }
+.kyu-user-metric-code { color: var(--md-sys-color-on-surface-variant); font-size: .59rem; font-weight: 800; letter-spacing: .12em; }
+.kyu-user-metric-indicator { background: var(--md-sys-color-primary); opacity: .75; }
+.kyu-user-metric-value { color: var(--md-sys-color-on-surface); font-size: 2rem; font-weight: 750; line-height: 1; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.kyu-user-metric-loading { display: inline-block; width: 1.7rem; height: 1.7rem; border: 2px solid var(--md-sys-color-outline-variant); border-top-color: var(--md-sys-color-primary); border-radius: 50%; animation: kyu-user-spin 850ms linear infinite; }
+.kyu-user-role-section { min-width: 0; }
+.kyu-user-role-section > div:has(> .flex.flex-col.gap-4) { border-radius: 1rem; }
+.kyu-user-access-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .85rem; }
+.kyu-user-access-module { min-width: 0; overflow: hidden; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 1rem; padding: .85rem; background: var(--md-sys-color-surface-container-low); }
+.kyu-user-module-topline { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .1rem .1rem .8rem; }
+.kyu-user-module-state { border: 0; padding: .2rem .45rem; background: var(--md-sys-color-surface-container); font-size: .62rem; }
+.kyu-user-access-module > *:last-child { min-width: 0; }
+.kyu-user-access-module > div:not(.kyu-user-module-topline) { border-radius: .75rem; }
+.kyu-admin-users-motion [data-kyu-user-reveal].kyu-user-pending { opacity: 0; transform: translate3d(0, 10px, 0) scale(.998); will-change: opacity, transform; }
+.kyu-admin-users-motion [data-kyu-user-reveal].kyu-user-revealed { animation: kyu-user-enter 440ms var(--kyu-user-ease) both; animation-delay: calc(var(--kyu-user-order, 0) * 34ms); }
+@keyframes kyu-user-enter { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.998); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+@keyframes kyu-user-spin { to { transform: rotate(360deg); } }
+.kyu-admin-users-motion :is(button, input):focus-visible { outline-offset: 3px; }
+.kyu-admin-users-motion button { -webkit-tap-highlight-color: transparent; }
+.kyu-admin-users-motion button:active { transition-duration: 100ms; }
+@media (max-width: 767px) {
+  .kyu-user-access-grid { grid-template-columns: minmax(0, 1fr); }
+  .kyu-user-section-heading { align-items: flex-start; }
+  .kyu-user-section-hint { max-width: 8rem; }
+}
+@media (max-width: 420px) {
+  .kyu-user-heading { padding-bottom: 1.05rem; }
+  .kyu-user-metrics { gap: .55rem; }
+  .kyu-user-metric { padding: .8rem; }
+  .kyu-user-metric-value { font-size: 1.75rem; }
+  .kyu-user-policy-note { font-size: .61rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-admin-users-motion [data-kyu-user-reveal].kyu-user-pending,
+  .kyu-admin-users-motion [data-kyu-user-reveal].kyu-user-revealed { opacity: 1; transform: none; animation: none !important; will-change: auto; }
+  .kyu-admin-users-motion *, .kyu-admin-users-motion *::before, .kyu-admin-users-motion *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .kyu-user-metric-loading { animation: none !important; }
+}
+:root[data-reduced-motion="true"] .kyu-admin-users-motion [data-kyu-user-reveal].kyu-user-pending,
+:root[data-reduced-motion="true"] .kyu-admin-users-motion [data-kyu-user-reveal].kyu-user-revealed { opacity: 1; transform: none; animation: none !important; will-change: auto; }
+:root[data-reduced-motion="true"] .kyu-admin-users-motion *, :root[data-reduced-motion="true"] .kyu-admin-users-motion *::before, :root[data-reduced-motion="true"] .kyu-admin-users-motion *::after { transition-duration: .01ms !important; }
+:root[data-reduced-motion="true"] .kyu-user-metric-loading { animation: none !important; }
