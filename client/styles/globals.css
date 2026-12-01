@@ -2449,3 +2449,206 @@
   will-change: auto;
 }
 :root[data-reduced-motion="true"] .kyu-license-motion * { transition-duration: .01ms !important; }
+
+
+/* Admin overview: compact operational dashboard with one-time viewport reveals. */
+.kyu-admin-overview {
+  --kyu-admin-motion-ease: cubic-bezier(.22, 1, .36, 1);
+}
+.kyu-admin-heading {
+  padding: .25rem 0 1.35rem;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+.kyu-admin-eyebrow,
+.kyu-admin-section-kicker {
+  color: var(--md-sys-color-primary);
+  font-size: .65rem;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+.kyu-admin-context,
+.kyu-admin-role-chip,
+.kyu-admin-tool-count {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 999px;
+  padding: .32rem .65rem;
+  color: var(--md-sys-color-on-surface-variant);
+  background: var(--md-sys-color-surface-container-low);
+  font-size: .68rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.kyu-admin-context {
+  border-color: transparent;
+  background: var(--md-sys-color-surface-container);
+}
+.kyu-admin-role-chip {
+  align-self: flex-start;
+  white-space: nowrap;
+}
+.kyu-admin-role-dot,
+.kyu-admin-status-dot {
+  width: .45rem;
+  height: .45rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--md-sys-color-primary);
+}
+.kyu-admin-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.kyu-admin-section-meta {
+  padding-bottom: .12rem;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: .7rem;
+}
+.kyu-admin-metric {
+  min-width: 0;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 1rem;
+  padding: 1rem;
+  background: var(--md-sys-color-surface-container-low);
+  transition: border-color 220ms ease, background-color 220ms ease;
+}
+.kyu-admin-metric-symbol {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: .7rem;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-size: .61rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.kyu-admin-status-dot.is-active { background: #16a34a; }
+.kyu-admin-status-dot.is-inactive { background: var(--md-sys-color-outline); }
+.kyu-admin-loading-dot {
+  width: .4rem;
+  height: .4rem;
+  border-radius: 50%;
+  background: var(--md-sys-color-primary);
+  animation: kyu-admin-loading-pulse 1.1s ease-in-out infinite;
+}
+.kyu-admin-tool-count { white-space: nowrap; }
+.kyu-admin-group {
+  min-width: 0;
+}
+.kyu-admin-tool-card {
+  display: flex;
+  min-width: 0;
+  min-height: 6.15rem;
+  align-items: flex-start;
+  gap: .85rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: .95rem;
+  padding: .95rem;
+  background: var(--md-sys-color-surface);
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 240ms var(--kyu-admin-motion-ease),
+    transform 240ms var(--kyu-admin-motion-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.kyu-admin-tool-card:hover {
+  border-color: color-mix(in srgb, var(--md-sys-color-primary) 38%, var(--md-sys-color-outline-variant));
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: 0 5px 18px rgb(25 23 43 / .055);
+  transform: translate3d(0, -2px, 0);
+}
+.kyu-admin-tool-card:active { transform: scale(.99); }
+.kyu-admin-tool-card:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 3px;
+}
+.kyu-admin-tool-symbol {
+  display: inline-flex;
+  width: 2.55rem;
+  height: 2.55rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: .8rem;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-size: .8rem;
+  font-weight: 800;
+  transition: border-radius 240ms var(--kyu-admin-motion-ease), transform 240ms var(--kyu-admin-motion-ease);
+}
+.kyu-admin-tool-card:hover .kyu-admin-tool-symbol {
+  border-radius: .95rem;
+  transform: scale(1.035);
+}
+.kyu-admin-tool-arrow {
+  flex: 0 0 auto;
+  padding-top: .05rem;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: .95rem;
+  transition: color 200ms ease, transform 240ms var(--kyu-admin-motion-ease);
+}
+.kyu-admin-tool-card:hover .kyu-admin-tool-arrow {
+  color: var(--md-sys-color-primary);
+  transform: translate3d(2px, -2px, 0);
+}
+.kyu-admin-overview [data-kyu-admin-reveal].kyu-admin-reveal-pending {
+  opacity: 0;
+  transform: translate3d(0, 9px, 0);
+  will-change: opacity, transform;
+}
+.kyu-admin-overview [data-kyu-admin-reveal].kyu-admin-revealed {
+  animation: kyu-admin-viewport-in 420ms var(--kyu-admin-motion-ease) both;
+  animation-delay: calc(var(--kyu-admin-order, 0) * 35ms);
+}
+@keyframes kyu-admin-viewport-in {
+  from { opacity: 0; transform: translate3d(0, 9px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes kyu-admin-loading-pulse {
+  0%, 100% { opacity: .45; transform: scale(.82); }
+  50% { opacity: 1; transform: scale(1); }
+}
+@media (max-width: 639px) {
+  .kyu-admin-heading { padding-bottom: 1.1rem; }
+  .kyu-admin-section-heading { align-items: flex-start; }
+  .kyu-admin-section-meta { max-width: 8rem; text-align: right; }
+  .kyu-admin-tool-card { min-height: 5.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-admin-overview [data-kyu-admin-reveal].kyu-admin-reveal-pending,
+  .kyu-admin-overview [data-kyu-admin-reveal].kyu-admin-revealed {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+    will-change: auto;
+  }
+  .kyu-admin-overview *,
+  .kyu-admin-overview *::before,
+  .kyu-admin-overview *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+  .kyu-admin-loading-dot { animation: none !important; }
+}
+:root[data-reduced-motion="true"] .kyu-admin-overview [data-kyu-admin-reveal].kyu-admin-reveal-pending,
+:root[data-reduced-motion="true"] .kyu-admin-overview [data-kyu-admin-reveal].kyu-admin-revealed {
+  opacity: 1;
+  transform: none;
+  animation: none !important;
+  will-change: auto;
+}
+:root[data-reduced-motion="true"] .kyu-admin-overview *,
+:root[data-reduced-motion="true"] .kyu-admin-overview *::before,
+:root[data-reduced-motion="true"] .kyu-admin-overview *::after {
+  transition-duration: .01ms !important;
+}
+:root[data-reduced-motion="true"] .kyu-admin-loading-dot { animation: none !important; }
