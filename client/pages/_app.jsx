@@ -178,7 +178,8 @@ export default function App({ Component, pageProps }) {
       <>
         <Head titleTemplate="%s | Kyu-R" defaultTitle={defaultPageTitle}>
           <meta name="application-name" content="Kyu-R" />
-        </Head>\n        <Layout>
+        </Head>
+        <Layout>
           <PageTransition layout={layoutKey} routeKey={router.asPath}>
             <Component {...pageProps} />
           </PageTransition>
