@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import PageHeader from "../../components/layout/PageHeader";
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
@@ -58,8 +58,14 @@ export default function AdminResearchersPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    try { setItems(await getResearcherProfiles()); }
-    catch (error) { toast.error(error?.message || "Could not load researcher profiles."); }
+    try {
+      const profiles = await getResearcherProfiles();
+      setItems(profiles);
+      if (profiles.length) {
+        setEditingId(profiles[0].id);
+        setForm(fromProfile(profiles[0]));
+      }
+    } catch (error) { toast.error(error?.message || "Could not load your researcher profile."); }
     finally { setLoading(false); }
   }, [toast]);
   useEffect(() => { load(); }, [load]);
@@ -73,7 +79,7 @@ export default function AdminResearchersPage() {
     if (saving) return;
     setSaving(true);
     try {
-      const payload = toPayload(form, !editingId);
+      const payload = toPayload(form);
       if (editingId) await updateResearcherProfile(editingId, payload);
       else await createResearcherProfile(payload);
       toast.success(editingId ? "Researcher profile updated." : "Researcher profile created.");
