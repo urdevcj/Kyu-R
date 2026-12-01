@@ -16,7 +16,7 @@ const MIN_LOGOUT_LOADING_MS = 1900;
 
 function AccountSettingsSkeleton() {
   return (
-    <section className="kyu-settings-account-state" aria-label="Loading profile settings" aria-busy="true" className="flex flex-col gap-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6">
+    <section className="kyu-settings-account-state flex flex-col gap-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6" aria-label="Loading profile settings" aria-busy="true">
       <span className="sr-only">Loading account settings</span>
       <div className="space-y-2">
         <div className="kyu-profile-skeleton h-6 w-40 rounded-md" />
@@ -108,7 +108,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="kyu-settings-motion mx-auto w-full max-w-2xl space-y-6 pb-8">
+    <div className="kyu-settings-motion mx-auto w-full max-w-3xl space-y-7 pb-8">
       <div className="kyu-settings-header"><PageHeader title="Account Settings" description="Update your display name and preferences." /></div>
       {profile ? (
         <AccountSettingsForm user={profile} />
@@ -176,7 +176,7 @@ export default function SettingsPage() {
             loading={loggingOut}
             disabled={loggingOut}
             leftIcon={<LogoutIcon />}
-            className="w-full shrink-0 sm:w-auto"
+            className="w-full shrink-0 text-white sm:w-auto"
           >
             {loggingOut ? "Signing out…" : "Sign out"}
           </Button>
