@@ -3922,3 +3922,18 @@
 :root[data-reduced-motion="true"] .kyu-announcement-body-reveal,
 :root[data-reduced-motion="true"] .kyu-announcement-expand-icon,
 :root[data-reduced-motion="true"] .kyu-reply-composer { transition-duration: .01ms !important; animation: none !important; }
+
+/* Selection popovers reserve their measured space so helper copy stays below the menu. */
+.kyu-selection-space {
+  overflow: hidden;
+  transition: height 260ms cubic-bezier(.22, 1, .36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kyu-selection-space {
+    transition-duration: .01ms !important;
+  }
+}
+:root[data-reduced-motion="true"] .kyu-selection-space {
+  transition-duration: .01ms !important;
+}
