@@ -25,7 +25,7 @@ const CHART_ICON = (
 
 function MetricCard({ label, value, detail, accent = false }) {
   return (
-    <article className="kyu-performance-metric min-w-0 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+    <article className="kyu-performance-metric min-w-0 bg-[var(--md-sys-color-surface-container-low)] px-3 py-4 sm:px-5 sm:py-5">
       <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
         {label}
       </p>
@@ -130,7 +130,7 @@ export default function PerformanceDashboard({
           </p>
         </div>
 
-        <div className="kyu-performance-metrics-grid grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="kyu-performance-metrics-grid grid min-w-0 grid-cols-2 overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-outline-variant)] gap-px xl:grid-cols-4">
           <MetricCard
             label="Overall accuracy"
             value={accuracyValue}
