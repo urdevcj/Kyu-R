@@ -266,7 +266,7 @@ export default function NotificationsPage() {
                             className={`group flex w-full min-w-0 items-start gap-3 rounded-2xl px-3 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-55 sm:gap-4 sm:px-4 ${!item.readAt ? 'bg-[var(--md-sys-color-secondary-container)]/55 hover:bg-[var(--md-sys-color-secondary-container)]' : 'hover:bg-[var(--md-sys-color-surface-container-low)]'}`}
                           >
                             {isReply
-                              ? <Avatar name={actorName} userId={item.actor?.id} gravatarUrl={item.actor?.gravatarUrl} googlePhotoUrl={item.actor?.googlePhotoUrl} size="md" />
+                              ? <Avatar name={actorName} userId={item.actor?.id} googlePhotoUrl={item.actor?.googlePhotoUrl} size="md" />
                               : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)]"><MegaphoneIcon /></span>}
                             <span className="min-w-0 flex-1">
                               <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
