@@ -1,5 +1,6 @@
 import { auth } from "../config/firebase";
 import { useAuthStore } from "../store";
+import { beginApiRequest } from "./apiRequestTracker";
 
 function getBaseUrl() {
   const configured = process.env.NEXT_PUBLIC_API_URL;
@@ -30,48 +31,53 @@ async function getAuthHeader(token) {
 }
 
 async function request(method, path, body, token) {
-  const BASE_URL = getBaseUrl();
-  const authHeader = await getAuthHeader(token);
-  const options = {
-    method,
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-      ...authHeader,
-    },
-  };
-
-  if (body !== undefined) options.body = JSON.stringify(body);
-  let response;
+  const finishTracking = beginApiRequest();
   try {
-    response = await fetch(BASE_URL + path, options);
-  } catch (cause) {
-    const error = new Error(
-      "Kyu-R couldn't reach the server. Check your connection and try again. Your account sign-in has been kept."
-    );
-    error.code = "API_UNREACHABLE";
-    error.cause = cause;
-    throw error;
-  }
+    const BASE_URL = getBaseUrl();
+    const authHeader = await getAuthHeader(token);
+    const options = {
+      method,
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        ...authHeader,
+      },
+    };
 
-  if (!response.ok) {
-    let message = "Request failed: " + response.status;
-    let code = null;
+    if (body !== undefined) options.body = JSON.stringify(body);
+    let response;
     try {
-      const data = await response.json();
-      message = data.message ?? message;
-      code = data.code ?? null;
-    } catch {}
+      response = await fetch(BASE_URL + path, options);
+    } catch (cause) {
+      const error = new Error(
+        "Kyu-R couldn't reach the server. Check your connection and try again. Your account sign-in has been kept."
+      );
+      error.code = "API_UNREACHABLE";
+      error.cause = cause;
+      throw error;
+    }
 
-    const error = new Error(message);
-    error.status = response.status;
-    error.code = code;
-    throw error;
+    if (!response.ok) {
+      let message = "Request failed: " + response.status;
+      let code = null;
+      try {
+        const data = await response.json();
+        message = data.message ?? message;
+        code = data.code ?? null;
+      } catch {}
+
+      const error = new Error(message);
+      error.status = response.status;
+      error.code = code;
+      throw error;
+    }
+
+    if (response.status === 204) return null;
+    const responseText = await response.text();
+    return responseText ? JSON.parse(responseText) : null;
+  } finally {
+    finishTracking();
   }
-
-  if (response.status === 204) return null;
-  const responseText = await response.text();
-  return responseText ? JSON.parse(responseText) : null;
 }
 
 const api = {
