@@ -107,7 +107,7 @@ export default function AccountSettingsForm({ user = {}, className }) {
       )}
 
       {/* Avatar preview — display only, upload not yet implemented */}
-      <div className="kyu-settings-avatar flex items-center gap-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-3">
+      <div className="kyu-settings-avatar flex items-center gap-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-3 sm:p-4">
         <Avatar
           src={savedUser.avatarUrl}
           name={fields.displayName || savedUser.displayName || "?"}
@@ -170,7 +170,7 @@ export default function AccountSettingsForm({ user = {}, className }) {
         />
       </div>
 
-      <div className="kyu-settings-actions flex items-center justify-end gap-3">
+      <div className="kyu-settings-actions flex flex-wrap items-center justify-end gap-3 border-t border-[var(--md-sys-color-outline-variant)] pt-4">
         {isDirty && (
           <Button
             type="button"
@@ -189,6 +189,7 @@ export default function AccountSettingsForm({ user = {}, className }) {
           size="sm"
           loading={loading}
           disabled={loading || !isDirty}
+          className="text-white"
         >
           Save changes
         </Button>
