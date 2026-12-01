@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import * as controller from '../controllers/researcher.controller.js';
+import { authenticate } from '../middleware/authenticate.js';
+import { authorize } from '../middleware/authorize.js';
+import { Roles } from '../utils/roles.js';
+const router = Router();
+const adminOnly = [authenticate, authorize(Roles.DEVELOPER, Roles.RESEARCHER)];
+router.get('/public', controller.listPublic);
+router.get('/public/:slug', controller.getPublic);
+router.get('/admin', ...adminOnly, controller.listAdmin);
+router.post('/admin', ...adminOnly, controller.create);
+router.patch('/admin/:id', ...adminOnly, controller.update);
+router.delete('/admin/:id', ...adminOnly, controller.remove);
+export default router;
