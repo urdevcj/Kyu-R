@@ -34,7 +34,6 @@ export default function PlayerListItem({
     displayName,
     username,
     avatarUrl,
-    gravatarUrl,
     googlePhotoUrl,
     isConnected = true,
     isReady,
@@ -55,7 +54,6 @@ export default function PlayerListItem({
       <div className="relative shrink-0">
         <Avatar
           src={avatarUrl}
-          gravatarUrl={gravatarUrl}
           googlePhotoUrl={googlePhotoUrl}
           name={displayName ?? "Unknown"}
           size="sm"
