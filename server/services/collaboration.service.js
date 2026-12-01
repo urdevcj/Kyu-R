@@ -8,8 +8,9 @@ import { resolveAvatarFallbacks } from './avatarFallback.service.js';
 
 export async function getCollaborators(quizId) {
   const rows = await collaborationRepository.findCollaboratorsByQuizId(quizId);
-  const fallbacks = await resolveAvatarFallbacks(rows.map((row) => row.users).filter(Boolean));
-  return rows.map((row) => normalizeCollaborator(row, fallbacks));
+  const activeRows = rows.filter((row) => !String(row.users?.email ?? '').toLowerCase().endsWith('@deleted.invalid'));
+  const fallbacks = await resolveAvatarFallbacks(activeRows.map((row) => row.users).filter(Boolean));
+  return activeRows.map((row) => normalizeCollaborator(row, fallbacks));
 }
 
 export async function inviteCollaborator(quizId, targetUserId, invitedBy) {
