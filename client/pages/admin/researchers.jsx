@@ -80,7 +80,7 @@ function toPayload(form) {
   return {
     slug: asText(form.slug).trim().toLowerCase(), role: asText(form.role).trim(), summary: asText(form.summary).trim(),
     academicStrand: asText(form.academicStrand).trim() || null,
-    fullName: asText(form.fullName).trim() || null, fullNamePublic: Boolean(form.fullNamePublic),
+    fullName: asText(form.fullName).trim() || null, fullNamePublic: Boolean(asText(form.fullName).trim() && form.fullNamePublic),
     fields: cleanStrings(form.fields), contributions: cleanStrings(form.contributions),
     interests: cleanStrings(form.interests), expertise: cleanStrings(form.expertise),
     biography: asText(form.biography).trim() || null, methodology: asText(form.methodology).trim() || null,
@@ -173,8 +173,7 @@ export default function AdminResearchersPage() {
             <Field label="Full name" hint="Optional. Enter your real name only if you are comfortable providing it. It is private by default and is not taken from your Google or Kyu-R account."><Input value={form.fullName} onChange={(event) => setField("fullName", event.target.value)} placeholder="Your full name" maxLength={120} fullWidth /></Field>
             <Field label="Profile URL" hint="Use a public name or nickname you are comfortable displaying." required><Input value={form.slug} onChange={(event) => setField("slug", event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-"))} placeholder="your-researcher-name" required fullWidth /></Field>
             <Field label="Research role" hint="Describe your actual role, such as Co-Researcher or Data Analyst." required><Input value={form.role} onChange={(event) => setField("role", event.target.value)} placeholder="e.g. Co-Researcher" required maxLength={120} fullWidth /></Field>
-          </div>
-          {asText(form.fullName).trim() && <label className="flex items-start gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm sm:col-span-2"><input className="mt-1 size-4" type="checkbox" checked={form.fullNamePublic} onChange={(event) => setField("fullNamePublic", event.target.checked)} /><span><strong>Show my full name on my public researcher profile</strong><span className={hintClass + " block"}>Off by default. When enabled and your profile is published, your full name appears in the researcher directory and profile page instead of your account display name.</span></span></label>}
+            {asText(form.fullName).trim() && <label className="flex items-start gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm sm:col-span-2"><input className="mt-1 size-4" type="checkbox" checked={form.fullNamePublic} onChange={(event) => setField("fullNamePublic", event.target.checked)} /><span><strong>Show my full name on my public researcher profile</strong><span className={hintClass + " block"}>Off by default. When enabled and your profile is published, your full name appears in the researcher directory and profile page instead of your account display name.</span></span></label>}
           </div>
           <Field label="Short introduction" hint="Briefly explain your research focus. Do not include your address, phone number, or daily routine." required><Textarea value={form.summary} onChange={(event) => setField("summary", event.target.value)} required maxLength={500} rows={3} fullWidth /></Field>
           <ListEditor label="Research fields" hint="Broad subjects related to your work, such as environmental science, education, or information technology." items={form.fields} onChange={(value) => setField("fields", value)} placeholder="e.g. Environmental Science" />
