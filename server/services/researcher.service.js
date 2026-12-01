@@ -29,12 +29,12 @@ function toDb(input, actorId, creating = false) {
     if (input[camel] !== undefined) output[key] = input[camel];
   }
   for (const key of TEXT_FIELDS) if (input[key] !== undefined) output[key] = input[key];
-  if (creating) { output.user_id = input.userId; output.created_by = actorId; }
+  if (creating) { output.user_id = actorId; output.created_by = actorId; }
   output.updated_by = actorId;
   return output;
 }
 function validate(input, creating = false) {
-  if (creating && !input.userId) throw new AppError('Select an existing Kyu-R account.', 422);
+
   if (creating && !input.slug) throw new AppError('Profile URL is required.', 422);
   if (input.slug !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) throw new AppError('Use a lowercase URL slug with hyphens only.', 422);
   if (input.role !== undefined && (!input.role.trim() || input.role.length > 120)) throw new AppError('Role is required and must be 120 characters or fewer.', 422);
@@ -53,13 +53,11 @@ async function attachAccountRoles(profile) {
   if (normalized.account) normalized.account.roles = await roleRepository.findRoleNamesByUserId(profile.user_id);
   return normalized;
 }
-export async function listAdminProfiles() {
+export async function listAdminProfiles(actorId) {
+  if (!(await hasResearcherRole(actorId))) throw new AppError('A Researcher role is required to manage a researcher profile.', 403);
   const profiles = await repository.listProfiles();
-  const eligible = await Promise.all(profiles.map(async (profile) => ({
-    profile,
-    eligible: await hasResearcherRole(profile.user_id),
-  })));
-  return Promise.all(eligible.filter((entry) => entry.eligible).map((entry) => attachAccountRoles(entry.profile)));
+  const ownProfile = profiles.find((profile) => profile.user_id === actorId);
+  return ownProfile ? [await attachAccountRoles(ownProfile)] : [];
 }
 export async function listPublicProfiles() {
   const profiles = await repository.listProfiles({publishedOnly:true});
@@ -76,9 +74,11 @@ export async function getPublicProfile(slug) {
 }
 export async function createProfile(input, actorId) {
   validate(input, true);
-  const account = await repository.findAccount(input.userId);
-  if (!account) throw new AppError('Selected account was not found.', 404);
-  if (!(await hasResearcherRole(input.userId))) throw new AppError('Only accounts with the Researcher role can have a researcher profile.', 403);
+  if (!(await hasResearcherRole(actorId))) throw new AppError('Only accounts with the Researcher role can create a researcher profile.', 403);
+  const existingProfile = await repository.findByUserId(actorId);
+  if (existingProfile) throw new AppError('You already have a researcher profile. Edit your existing profile instead.', 409);
+  const account = await repository.findAccount(actorId);
+  if (!account) throw new AppError('Your Kyu-R account could not be found.', 404);
   try { return await attachAccountRoles({...await repository.createProfile(toDb(input, actorId, true)), users: account}); }
   catch (error) { if (error.code === '23505') throw new AppError('This account or profile URL is already assigned.', 409); throw error; }
 }
@@ -86,6 +86,7 @@ export async function updateProfile(id, input, actorId) {
   validate(input);
   const existing = await repository.findById(id);
   if (!existing) throw new AppError('Researcher profile not found.', 404);
+  if (existing.user_id !== actorId) throw new AppError('You can only edit your own researcher profile.', 403);
   if (input.userId !== undefined) throw new AppError('Account identity cannot be changed in the researcher editor. Use Profile Settings for account information.', 403);
   if (!(await hasResearcherRole(existing.user_id))) throw new AppError('This account no longer has the Researcher role. Its researcher profile cannot be edited.', 403);
   try {
@@ -93,8 +94,10 @@ export async function updateProfile(id, input, actorId) {
     return await attachAccountRoles({...row, users: await repository.findAccount(row.user_id)});
   } catch (error) { if (error.code === '23505') throw new AppError('That profile URL is already in use.', 409); throw error; }
 }
-export async function removeProfile(id) {
+export async function removeProfile(id, actorId) {
   const existing = await repository.findById(id);
   if (!existing) throw new AppError('Researcher profile not found.', 404);
+  if (existing.user_id !== actorId) throw new AppError('You can only delete your own researcher profile.', 403);
+  if (!(await hasResearcherRole(actorId))) throw new AppError('A Researcher role is required to manage a researcher profile.', 403);
   await repository.deleteProfile(id);
 }
