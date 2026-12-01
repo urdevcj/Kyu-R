@@ -422,8 +422,8 @@ export default function QuizEditorPage() {
   const canEdit = status !== "published";
 
   return (
-    <div className="mx-auto w-full max-w-[96rem] min-w-0 space-y-5 pb-8">
-      <header className="flex min-w-0 flex-col gap-3 border-b border-[var(--md-sys-color-outline-variant)] pb-5">
+    <div className="kyu-create-editor-motion mx-auto w-full max-w-[96rem] min-w-0 space-y-5 pb-8">
+      <header className="kyu-create-editor-header flex min-w-0 flex-col gap-3 border-b border-[var(--md-sys-color-outline-variant)] pb-5">
         <Link
           href="/create"
           className="inline-flex min-h-9 w-fit items-center gap-2 rounded-lg pr-2 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
@@ -455,7 +455,7 @@ export default function QuizEditorPage() {
         </div>
       </header>
 
-      <section aria-label="Quiz editor workspace" className="min-w-0 space-y-4">
+      <section aria-label="Quiz editor workspace" className="kyu-create-editor-workspace min-w-0 space-y-4">
         <EditorToolbar
           status={status}
           saveState={saveState}
@@ -465,12 +465,12 @@ export default function QuizEditorPage() {
           onPublish={handlePublish}
           onUnpublish={handleUnpublish}
           disabled={publishLoading || savingMeta || savingQuestion || !quiz}
-          className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-none dark:bg-[var(--md-sys-color-surface-container-low)]"
+          className="kyu-create-editor-toolbar rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-none dark:bg-[var(--md-sys-color-surface-container-low)]"
         />
 
-        <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(17rem,22rem)_minmax(0,1fr)] 2xl:gap-5">
-          <aside aria-label="Quiz setup and question navigation" className="min-w-0 space-y-4">
-            <section className="min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 sm:p-4 lg:p-5">
+        <div className="kyu-create-editor-grid grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(17rem,22rem)_minmax(0,1fr)] 2xl:gap-5">
+          <aside aria-label="Quiz setup and question navigation" className="kyu-create-editor-sidebar min-w-0 space-y-4">
+            <section className="kyu-create-editor-panel kyu-create-editor-setup min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 sm:p-4 lg:p-5">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">SETUP</p>
@@ -495,7 +495,7 @@ export default function QuizEditorPage() {
               </div>
             </section>
 
-            <section className="min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 sm:p-4">
+            <section className="kyu-create-editor-panel kyu-create-editor-questions min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 sm:p-4">
               <QuestionList
                 questions={questions}
                 activeIndex={selectedIndex}
@@ -527,7 +527,7 @@ export default function QuizEditorPage() {
 
           <main
             aria-label="Question editing area"
-            className="min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 sm:p-5 lg:p-6"
+            className="kyu-create-question-stage min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 sm:p-5 lg:p-6"
           >
             {activeQuestion ? (
               <>
@@ -547,6 +547,7 @@ export default function QuizEditorPage() {
                     Save question
                   </Button>
                 </div>
+                <div key={activeQuestion.id} className="kyu-create-question-content">
                 <QuestionEditor
                   question={activeQuestion}
                   errors={questionErrors}
@@ -554,6 +555,7 @@ export default function QuizEditorPage() {
                   onChange={(next) => updateQuestionAt(selectedIndex, next)}
                   disabled={!canEdit || savingQuestion}
                 />
+                </div>
               </>
             ) : (
               <div className="flex min-h-[17.5rem] flex-col items-center justify-center gap-2 px-2 py-10 text-center sm:min-h-[32rem]">
