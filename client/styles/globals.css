@@ -2239,3 +2239,55 @@
 :root[data-reduced-motion="true"] .kyu-privacy-motion aside nav a:active { transform: none; }
 
 .kyu-privacy-motion h2[id] { scroll-margin-top: 6rem; }
+
+
+/* Terms of Use: one-time viewport reveals and smooth section navigation. */
+.kyu-terms-motion [data-kyu-terms-reveal].kyu-terms-reveal-pending {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(.998);
+  will-change: opacity, transform;
+}
+.kyu-terms-motion [data-kyu-terms-reveal].kyu-terms-revealed {
+  animation: kyu-terms-viewport-in 440ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.kyu-terms-motion [data-kyu-terms-reveal].kyu-terms-revealed:nth-child(2) { animation-delay: 45ms; }
+.kyu-terms-motion [data-kyu-terms-reveal].kyu-terms-revealed:nth-child(3) { animation-delay: 90ms; }
+.kyu-terms-motion [data-kyu-terms-reveal].kyu-terms-revealed:nth-child(4) { animation-delay: 135ms; }
+.kyu-terms-motion [data-kyu-terms-reveal].kyu-terms-revealed:nth-child(5) { animation-delay: 180ms; }
+.kyu-terms-motion aside nav a {
+  -webkit-tap-highlight-color: transparent;
+  transition: color 190ms ease, background-color 190ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1), box-shadow 190ms ease;
+}
+.kyu-terms-motion aside nav a[aria-current="location"] {
+  color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-secondary-container);
+  box-shadow: inset 2px 0 0 var(--md-sys-color-primary);
+}
+.kyu-terms-motion aside nav a:active { transform: scale(.985); }
+.kyu-terms-motion aside nav a:focus-visible { outline-offset: 3px; }
+.kyu-terms-motion [data-kyu-terms-reveal] { scroll-margin-top: 6rem; }
+.kyu-terms-motion h2[id] { scroll-margin-top: 6rem; }
+@keyframes kyu-terms-viewport-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.998); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-terms-motion [data-kyu-terms-reveal].kyu-terms-reveal-pending,
+  .kyu-terms-motion [data-kyu-terms-reveal].kyu-terms-revealed {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+    will-change: auto;
+  }
+  .kyu-terms-motion aside nav a { transition-duration: .01ms !important; }
+  .kyu-terms-motion aside nav a:active { transform: none; }
+}
+:root[data-reduced-motion="true"] .kyu-terms-motion [data-kyu-terms-reveal].kyu-terms-reveal-pending,
+:root[data-reduced-motion="true"] .kyu-terms-motion [data-kyu-terms-reveal].kyu-terms-revealed {
+  opacity: 1;
+  transform: none;
+  animation: none !important;
+  will-change: auto;
+}
+:root[data-reduced-motion="true"] .kyu-terms-motion aside nav a { transition-duration: .01ms !important; }
+:root[data-reduced-motion="true"] .kyu-terms-motion aside nav a:active { transform: none; }
