@@ -17,8 +17,8 @@ export default function WeakTopicsPanel({ topics = [], className }) {
     <section
       aria-labelledby="weak-topics-heading"
       className={cn(
-        "flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--color-border)]",
-        "bg-[var(--color-surface)] p-4 sm:p-5",
+        "kyu-performance-chart-surface flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)]",
+        "bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5",
         className
       )}
     >
@@ -35,7 +35,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
           </p>
         </div>
         {sorted.length > 0 && (
-          <span className="shrink-0 rounded-full bg-warning/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-warning dark:bg-warning/15">
+          <span className="shrink-0 rounded-full border border-[var(--md-sys-color-outline-variant)] px-2.5 py-1 text-xs font-semibold tabular-nums text-[var(--md-sys-color-on-surface-variant)]">
             {sorted.length} {sorted.length === 1 ? "subject" : "subjects"}
           </span>
         )}
@@ -69,7 +69,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
                     value={accuracy}
                     max={100}
                     size="sm"
-                    variant="error"
+                    variant="brand"
                     ariaLabel={`${subject}: ${accuracy}% accuracy`}
                   />
                   </div>
