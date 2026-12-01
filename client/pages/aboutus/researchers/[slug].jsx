@@ -91,7 +91,7 @@ export default function ResearcherProfilePage() {
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--md-sys-color-primary)]">Kyu-R researcher</p>
               <h1 className="mt-1 break-words text-2xl font-bold tracking-tight sm:text-3xl">{researcherName}</h1>
               <p className="mt-1 text-sm font-semibold text-[var(--md-sys-color-on-surface-variant)]">{researcher.role}</p>
-              {researcher.academicStrand && <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Academic strand: {researcher.academicStrand}</p>}
+              {researcher.academicStrand && <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Track / strand / pathway: {researcher.academicStrand}</p>}
               {hasItems(fields) && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {fields.map((field) => <span key={field} className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">{field}</span>)}
