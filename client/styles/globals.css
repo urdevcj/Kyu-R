@@ -1048,3 +1048,142 @@
 :root[data-reduced-motion="true"] .kyu-library-motion .kyu-library-results > div:last-child > button:active {
   transform: none !important;
 }
+
+ 
+/* Create workspace motion: restrained, gesture-friendly transitions scoped to the creator. */
+@layer components {
+  .kyu-create-list-motion .kyu-create-list-header,
+  .kyu-create-list-motion .kyu-create-list-heading {
+    animation: kyu-create-section-in 420ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-create-list-motion .kyu-create-list-collection { animation: kyu-create-section-in 440ms cubic-bezier(.22, 1, .36, 1) 55ms both; }
+  .kyu-create-list-motion > header > button,
+  .kyu-create-editor-motion button { -webkit-tap-highlight-color: transparent; }
+  .kyu-create-list-motion > header > button,
+  .kyu-create-editor-motion button {
+    transition: transform 160ms cubic-bezier(.22, 1, .36, 1), filter 180ms ease, box-shadow 220ms ease;
+  }
+  .kyu-create-list-motion > header > button:active,
+  .kyu-create-editor-motion button:active:not(:disabled) { transform: scale(.975); }
+
+  .kyu-create-list-motion .kyu-create-quiz-grid > li {
+    min-width: 0;
+    animation: kyu-create-card-in 390ms cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: calc(min(var(--kyu-create-card-index, 0), 7) * 32ms);
+  }
+  .kyu-create-list-motion .kyu-create-quiz-grid > li:nth-child(1) { --kyu-create-card-index: 0; }
+  .kyu-create-list-motion .kyu-create-quiz-grid > li:nth-child(2) { --kyu-create-card-index: 1; }
+  .kyu-create-list-motion .kyu-create-quiz-grid > li:nth-child(3) { --kyu-create-card-index: 2; }
+  .kyu-create-list-motion .kyu-create-quiz-grid > li:nth-child(4) { --kyu-create-card-index: 3; }
+  .kyu-create-list-motion .kyu-create-quiz-grid > li:nth-child(5) { --kyu-create-card-index: 4; }
+  .kyu-create-list-motion .kyu-create-quiz-grid > li:nth-child(6) { --kyu-create-card-index: 5; }
+  .kyu-create-list-motion .kyu-create-quiz-grid > li:nth-child(7) { --kyu-create-card-index: 6; }
+  .kyu-create-list-motion .kyu-create-quiz-grid > li:nth-child(8) { --kyu-create-card-index: 7; }
+  .kyu-create-list-motion .kyu-create-quiz-grid > li > article {
+    transition: transform 250ms cubic-bezier(.22, 1, .36, 1), box-shadow 250ms cubic-bezier(.22, 1, .36, 1), border-color 200ms ease;
+  }
+
+  .kyu-create-editor-motion .kyu-create-editor-header,
+  .kyu-create-editor-motion .kyu-create-editor-toolbar,
+  .kyu-create-editor-motion .kyu-create-editor-grid {
+    animation: kyu-create-section-in 420ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .kyu-create-editor-motion .kyu-create-editor-toolbar { animation-delay: 35ms; }
+  .kyu-create-editor-motion .kyu-create-editor-grid { animation-delay: 75ms; }
+  .kyu-create-editor-motion .kyu-create-editor-setup { animation: kyu-create-panel-in 420ms cubic-bezier(.22, 1, .36, 1) 80ms both; }
+  .kyu-create-editor-motion .kyu-create-editor-questions { animation: kyu-create-panel-in 420ms cubic-bezier(.22, 1, .36, 1) 125ms both; }
+  .kyu-create-editor-motion .kyu-create-editor-sidebar > :last-child { animation: kyu-create-panel-in 420ms cubic-bezier(.22, 1, .36, 1) 165ms both; }
+  .kyu-create-editor-motion .kyu-create-question-stage { animation: kyu-create-panel-in 440ms cubic-bezier(.22, 1, .36, 1) 115ms both; }
+  .kyu-create-editor-motion .kyu-create-question-content { animation: kyu-create-question-in 280ms cubic-bezier(.22, 1, .36, 1) both; }
+  .kyu-create-editor-motion .kyu-create-editor-questions ol > li {
+    transition: opacity 200ms ease, background-color 200ms ease;
+  }
+  .kyu-create-editor-motion .kyu-create-editor-questions ol > li > div { min-width: 0; }
+  .kyu-create-editor-motion .kyu-create-editor-questions ol > li button[aria-label^="Remove question"] {
+    transition: color 180ms ease, background-color 180ms ease, transform 180ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .kyu-create-editor-motion .kyu-create-editor-questions ol > li button[aria-label^="Remove question"]:active:not(:disabled) { transform: scale(.9); }
+  .kyu-create-editor-motion .kyu-create-editor-panel,
+  .kyu-create-editor-motion .kyu-create-question-stage {
+    transition: border-color 220ms ease, box-shadow 240ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .kyu-create-editor-motion .kyu-create-question-stage:focus-within {
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 38%, var(--md-sys-color-outline-variant));
+  }
+  .kyu-create-editor-motion [aria-label="Publishing requirements"] li > span:first-child {
+    transition: background-color 220ms ease, color 220ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .kyu-create-editor-motion [aria-label="Publishing requirements"] li:has(span:first-child.bg-correct\/10) > span:first-child {
+    animation: kyu-create-check-in 240ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .kyu-create-list-motion .kyu-create-quiz-grid > li > article:hover {
+    transform: translate3d(0, -3px, 0);
+    box-shadow: var(--md-sys-elevation-level2);
+  }
+  .kyu-create-editor-motion .kyu-create-editor-panel:hover,
+  .kyu-create-editor-motion .kyu-create-question-stage:hover {
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 22%, var(--md-sys-color-outline-variant));
+  }
+}
+@keyframes kyu-create-section-in {
+  from { opacity: 0; transform: translate3d(0, 9px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes kyu-create-panel-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.995); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes kyu-create-card-in {
+  from { opacity: 0; transform: translate3d(0, 11px, 0) scale(.99); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes kyu-create-question-in {
+  from { opacity: 0; transform: translate3d(0, 7px, 0) scale(.997); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes kyu-create-check-in {
+  from { transform: scale(.78); }
+  65% { transform: scale(1.12); }
+  to { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-create-list-motion .kyu-create-list-header,
+  .kyu-create-list-motion .kyu-create-list-heading,
+  .kyu-create-list-motion .kyu-create-list-collection,
+  .kyu-create-list-motion .kyu-create-quiz-grid > li,
+  .kyu-create-editor-motion .kyu-create-editor-header,
+  .kyu-create-editor-motion .kyu-create-editor-toolbar,
+  .kyu-create-editor-motion .kyu-create-editor-grid,
+  .kyu-create-editor-motion .kyu-create-editor-setup,
+  .kyu-create-editor-motion .kyu-create-editor-questions,
+  .kyu-create-editor-motion .kyu-create-editor-sidebar > :last-child,
+  .kyu-create-editor-motion .kyu-create-question-stage,
+  .kyu-create-editor-motion .kyu-create-question-content,
+  .kyu-create-editor-motion [aria-label="Publishing requirements"] li:has(span:first-child.bg-correct\/10) > span:first-child {
+    animation: none !important;
+  }
+  .kyu-create-list-motion *,
+  .kyu-create-editor-motion * { transition-duration: .01ms !important; }
+  .kyu-create-list-motion .kyu-create-quiz-grid > li > article:hover,
+  .kyu-create-list-motion .kyu-create-quiz-grid > li > article:active,
+  .kyu-create-list-motion > header > button:active,
+  .kyu-create-editor-motion button:active:not(:disabled) { transform: none !important; }
+}
+:root[data-reduced-motion="true"] .kyu-create-list-motion .kyu-create-list-header,
+:root[data-reduced-motion="true"] .kyu-create-list-motion .kyu-create-list-heading,
+:root[data-reduced-motion="true"] .kyu-create-list-motion .kyu-create-list-collection,
+:root[data-reduced-motion="true"] .kyu-create-list-motion .kyu-create-quiz-grid > li,
+:root[data-reduced-motion="true"] .kyu-create-editor-motion .kyu-create-editor-header,
+:root[data-reduced-motion="true"] .kyu-create-editor-motion .kyu-create-editor-toolbar,
+:root[data-reduced-motion="true"] .kyu-create-editor-motion .kyu-create-editor-grid,
+:root[data-reduced-motion="true"] .kyu-create-editor-motion .kyu-create-editor-setup,
+:root[data-reduced-motion="true"] .kyu-create-editor-motion .kyu-create-editor-questions,
+:root[data-reduced-motion="true"] .kyu-create-editor-motion .kyu-create-editor-sidebar > :last-child,
+:root[data-reduced-motion="true"] .kyu-create-editor-motion .kyu-create-question-stage,
+:root[data-reduced-motion="true"] .kyu-create-editor-motion .kyu-create-question-content {
+  animation: none !important;
+}
+:root[data-reduced-motion="true"] .kyu-create-list-motion *,
+:root[data-reduced-motion="true"] .kyu-create-editor-motion * { transition-duration: .01ms !important; }
