@@ -3819,3 +3819,50 @@
   .kyu-quiz-detail, .kyu-quiz-detail *, .kyu-quiz-detail *::before, .kyu-quiz-detail *::after { animation: none !important; transition-duration: .01ms !important; }
 }
 :root[data-reduced-motion="true"] .kyu-quiz-detail, :root[data-reduced-motion="true"] .kyu-quiz-detail *, :root[data-reduced-motion="true"] .kyu-quiz-detail *::before, :root[data-reduced-motion="true"] .kyu-quiz-detail *::after { animation: none !important; transition-duration: .01ms !important; }
+
+
+/* Announcements: social-feed layout and expressive reaction motion. */
+.kyu-social-post { isolation: isolate; }
+.kyu-social-post-copy { color: var(--md-sys-color-on-surface-variant); text-align: left; }
+.kyu-social-post-copy > :first-child { margin-top: 0; }
+.kyu-instagram-heart { flex: 0 0 auto; transform-origin: 50% 55%; transition: transform 240ms cubic-bezier(.2,.8,.2,1), color 180ms ease; }
+.kyu-instagram-heart.is-liked { color: #ed4956; animation: kyu-heart-button-pop 360ms cubic-bezier(.18,.9,.25,1.35); }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .kyu-social-post button:hover .kyu-instagram-heart:not(.is-liked) { transform: scale(1.12); }
+}
+.kyu-heart-burst { position: absolute; z-index: 5; inset: 0; display: grid; place-items: center; overflow: hidden; pointer-events: none; }
+.kyu-heart-burst-shape { width: clamp(4.8rem, 14vw, 7.5rem); height: auto; overflow: visible; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .13)); }
+.kyu-heart-burst-outline { fill: none; stroke: #ed4956; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.kyu-heart-burst-fill { fill: #ed4956; transform: scaleY(0); transform-box: fill-box; transform-origin: bottom; }
+.kyu-heart-burst--like .kyu-heart-burst-shape { animation: kyu-heart-rise-pop 980ms cubic-bezier(.2,.8,.2,1) both; }
+.kyu-heart-burst--like .kyu-heart-burst-fill { animation: kyu-heart-fill-rise 540ms 170ms cubic-bezier(.22,1,.36,1) forwards; }
+.kyu-heart-burst--like .kyu-heart-burst-outline { animation: kyu-heart-outline-fade 800ms 230ms ease-out both; }
+.kyu-heart-burst--unlike .kyu-heart-burst-shape { animation: kyu-heart-drain-break 1060ms cubic-bezier(.2,.8,.2,1) both; }
+.kyu-heart-burst--unlike .kyu-heart-burst-fill { transform: scaleY(1); animation: kyu-heart-color-drain 600ms 180ms cubic-bezier(.55,.05,.8,.4) forwards; }
+.kyu-heart-burst--unlike .kyu-heart-burst-outline { animation: kyu-heart-crack-outline 900ms 160ms ease-in both; }
+.kyu-heart-crack { fill: none; stroke: #9f6470; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60; opacity: 0; }
+.kyu-heart-burst--unlike .kyu-heart-crack { animation: kyu-heart-crack-draw 460ms 430ms ease-out forwards; }
+.kyu-heart-shard { position: absolute; left: 50%; top: 50%; width: 1rem; height: 1.15rem; border: 1.5px solid #ed4956; background: color-mix(in srgb, #ed4956 22%, transparent); opacity: 0; clip-path: polygon(50% 0,100% 40%,60% 100%,0 65%); }
+.kyu-heart-shard--one { --shard-x: -2.7rem; --shard-y: -2rem; --shard-r: -28deg; }
+.kyu-heart-shard--two { --shard-x: 2.4rem; --shard-y: -1.3rem; --shard-r: 36deg; }
+.kyu-heart-shard--three { --shard-x: .4rem; --shard-y: 2.7rem; --shard-r: 12deg; }
+.kyu-heart-burst--unlike .kyu-heart-shard { animation: kyu-heart-shard-break 560ms 570ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes kyu-heart-button-pop { 0% { transform: scale(.72); } 48% { transform: scale(1.28); } 75% { transform: scale(.94); } 100% { transform: scale(1); } }
+@keyframes kyu-heart-rise-pop { 0% { opacity: 0; transform: translateY(1.25rem) scale(.62); } 18% { opacity: 1; transform: translateY(.15rem) scale(1.12); } 34% { transform: translateY(-.35rem) scale(1); } 76% { opacity: 1; transform: translateY(-1.25rem) scale(1); } 100% { opacity: 0; transform: translateY(-1.8rem) scale(.82); } }
+@keyframes kyu-heart-fill-rise { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+@keyframes kyu-heart-outline-fade { 0%,65% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes kyu-heart-drain-break { 0% { opacity: 0; transform: scale(.65); } 12% { opacity: 1; transform: scale(1.08); } 24% { transform: scale(1); } 48% { transform: scale(1.02) rotate(-2deg); } 70% { opacity: 1; transform: scale(.94) rotate(2deg); } 100% { opacity: 0; transform: scale(.72) translateY(.55rem) rotate(5deg); } }
+@keyframes kyu-heart-color-drain { 0% { transform: scaleY(1); opacity: 1; } 70% { transform: scaleY(.08); opacity: .9; } 100% { transform: scaleY(0); opacity: 0; } }
+@keyframes kyu-heart-crack-outline { 0%,38% { opacity: 1; } 62% { opacity: .75; stroke-dasharray: 8 3; } 100% { opacity: 0; stroke-dasharray: 2 5; } }
+@keyframes kyu-heart-crack-draw { to { opacity: .95; stroke-dashoffset: 0; } }
+@keyframes kyu-heart-shard-break { 0% { opacity: 0; transform: translate(0,0) rotate(0) scale(.4); } 20% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--shard-x),var(--shard-y)) rotate(var(--shard-r)) scale(.8); } }
+@media (prefers-reduced-motion: reduce) {
+  .kyu-instagram-heart, .kyu-heart-burst, .kyu-heart-burst *, .kyu-heart-shard { animation: none !important; transition-duration: .01ms !important; }
+  .kyu-heart-burst--like .kyu-heart-burst-shape, .kyu-heart-burst--unlike .kyu-heart-burst-shape { opacity: 0; }
+}
+:root[data-reduced-motion="true"] .kyu-instagram-heart,
+:root[data-reduced-motion="true"] .kyu-heart-burst,
+:root[data-reduced-motion="true"] .kyu-heart-burst *,
+:root[data-reduced-motion="true"] .kyu-heart-shard { animation: none !important; transition-duration: .01ms !important; }
+:root[data-reduced-motion="true"] .kyu-heart-burst--like .kyu-heart-burst-shape,
+:root[data-reduced-motion="true"] .kyu-heart-burst--unlike .kyu-heart-burst-shape { opacity: 0; }
