@@ -2237,3 +2237,5 @@
 }
 :root[data-reduced-motion="true"] .kyu-privacy-motion aside nav a { transition-duration: .01ms !important; }
 :root[data-reduced-motion="true"] .kyu-privacy-motion aside nav a:active { transform: none; }
+
+.kyu-privacy-motion h2[id] { scroll-margin-top: 6rem; }
