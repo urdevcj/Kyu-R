@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import PageHeader from '../components/layout/PageHeader';
+import SmartBackButton from '../components/layout/SmartBackButton';
 import Avatar from '../components/ui/Avatar';
 import { useUiStore } from '../store';
 import { connectSocket, on, off } from '../services/socket.service';
@@ -168,19 +169,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-[clamp(1rem,3vw,2rem)]">
-      <button
-        type="button"
-        onClick={() => {
-          if (typeof window !== "undefined" && window.history.length > 1) router.back();
-          else router.push("/dashboard");
-        }}
-        className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
-        aria-label="Go back to previous page"
-        title="Go back"
-      >
-        <BackIcon />
-        <span>Back</span>
-      </button>
+      <SmartBackButton className="mb-4" />
       <PageHeader
         title="Notifications"
         description="Stay up to date with announcements and conversations."
