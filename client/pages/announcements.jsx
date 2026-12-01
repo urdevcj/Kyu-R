@@ -117,7 +117,7 @@ function AnimatedNumber({ value }) {
 function AnnouncementExpandableBody({ html, announcementId, className = '' }) {
   const contentRef = useRef(null);
   const [expanded, setExpanded] = useState(false);
-  const [contentHeight, setContentHeight] = useState(0);
+  const [contentHeight, setContentHeight] = useState(null);
   const [canExpand, setCanExpand] = useState(false);
   const panelId = `announcement-body-${announcementId}`;
 
@@ -141,7 +141,7 @@ function AnnouncementExpandableBody({ html, announcementId, className = '' }) {
       <div
         id={panelId}
         className={`kyu-announcement-body-reveal ${expanded ? 'is-expanded' : 'is-collapsed'}`}
-        style={{ maxHeight: canExpand && !expanded ? '196px' : `${contentHeight}px` }}
+        style={{ maxHeight: contentHeight === null ? 'none' : canExpand && !expanded ? '196px' : `${contentHeight}px` }}
         aria-hidden={canExpand && !expanded ? 'true' : undefined}
       >
         <div ref={contentRef}>
