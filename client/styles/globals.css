@@ -1429,7 +1429,7 @@
     transform: translate3d(0, -2px, 0);
     box-shadow: var(--md-sys-elevation-level1);
   }
-  .kyu-leaderboard-motion .kyu-leaderboard-row:not(:has(.bg-\\[var\\(--md-sys-color-primary-container\\)\\]\\/35)):hover {
+  .kyu-leaderboard-motion .kyu-leaderboard-row:not([class*="primary-container"]):hover {
     transform: translate3d(0, -1px, 0);
     border-color: var(--md-sys-color-outline-variant);
     box-shadow: var(--md-sys-elevation-level1);
