@@ -2062,3 +2062,67 @@
 :root[data-reduced-motion="true"] .kyu-about-motion .kyu-about-link:hover {
   transform: none !important;
 }
+
+
+/* About Us: reveal each content block once when it enters the viewport. */
+.kyu-about-us-motion .kyu-about-us-reveal-pending {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0) scale(.997);
+  will-change: opacity, transform;
+}
+.kyu-about-us-motion .kyu-about-us-revealed {
+  animation: kyu-about-us-viewport-in 460ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.kyu-about-us-motion [data-kyu-reveal].kyu-about-us-revealed:nth-child(2) { animation-delay: 45ms; }
+.kyu-about-us-motion [data-kyu-reveal].kyu-about-us-revealed:nth-child(3) { animation-delay: 90ms; }
+.kyu-about-us-motion [data-kyu-reveal].kyu-about-us-revealed:nth-child(4) { animation-delay: 135ms; }
+.kyu-about-us-motion [data-kyu-reveal].kyu-about-us-revealed:nth-child(5) { animation-delay: 180ms; }
+
+.kyu-about-us-motion [data-kyu-reveal] {
+  -webkit-tap-highlight-color: transparent;
+}
+.kyu-about-us-motion a,
+.kyu-about-us-motion button {
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1), background-color 200ms ease, border-color 200ms ease, box-shadow 220ms cubic-bezier(.22, 1, .36, 1), color 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .kyu-about-us-motion [data-kyu-reveal]:is(div, a).kyu-about-us-revealed:hover {
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 28%, var(--md-sys-color-outline-variant));
+  }
+  .kyu-about-us-motion a:hover svg {
+    transform: translate3d(2px, 0, 0);
+  }
+}
+.kyu-about-us-motion a:active,
+.kyu-about-us-motion button:active {
+  transform: scale(.99);
+  transition-duration: 110ms;
+}
+.kyu-about-us-motion :is(a, button):focus-visible {
+  outline-offset: 3px;
+}
+@keyframes kyu-about-us-viewport-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.997); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-about-us-motion .kyu-about-us-reveal-pending {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+  .kyu-about-us-motion .kyu-about-us-revealed {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+  .kyu-about-us-motion * { transition-duration: .01ms !important; }
+}
+:root[data-reduced-motion="true"] .kyu-about-us-motion .kyu-about-us-reveal-pending,
+:root[data-reduced-motion="true"] .kyu-about-us-motion .kyu-about-us-revealed {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+:root[data-reduced-motion="true"] .kyu-about-us-motion * { transition-duration: .01ms !important; }
