@@ -385,16 +385,19 @@ export default function AnnouncementsPage() {
       toggleComments(announcementId, commentId);
       return;
     }
-    if (!commentId) {
-      window.requestAnimationFrame(() => {
-        document.getElementById(`announcement-${announcementId}`)?.scrollIntoView({
-          behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-          block: 'center',
-        });
+    if (commentId) {
+      router.replace({
+        pathname: `/announcements/${announcementId}/discussion`,
+        query: { commentId, from: 'linked' },
       });
       return;
     }
-    toggleComments(announcementId, commentId);
+    window.requestAnimationFrame(() => {
+      document.getElementById(`announcement-${announcementId}`)?.scrollIntoView({
+        behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    });
   }, [router.isReady, router.pathname, router.query.announcementId, router.query.commentId, announcements, toggleComments, isDiscussionPage]);
 
   useEffect(() => {
@@ -650,7 +653,9 @@ export default function AnnouncementsPage() {
     }
   };
 
-  const activeAnnouncement = announcements.find((item) => item.id === (isDiscussionPage ? discussionRouteId : expandedComments)) ?? null;
+  const activeAnnouncement = isDiscussionPage
+    ? announcements.find((item) => item.id === discussionRouteId) ?? null
+    : null;
   const visibleAnnouncements = hasAnnouncementDeepLink
     ? announcements.filter((item) => String(item.id) === discussionRouteId)
     : announcements;
