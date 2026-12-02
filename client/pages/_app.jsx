@@ -234,8 +234,9 @@ export default function App({ Component, pageProps }) {
       }
       pullDistance = Math.min(deltaY, 110);
       if (pullDistance >= 12) {
-        document.documentElement.style.setProperty("--kyu-pull-refresh-progress", String(pullDistance / 110));
-        document.documentElement.dataset.pullRefreshing = "pulling";
+        const root = document.documentElement;
+        root.style.setProperty("--kyu-pull-refresh-progress", String(Math.min(pullDistance / 82, 1)));
+        root.dataset.pullRefreshing = pullDistance >= 82 ? "ready" : "pulling";
       }
     };
 
