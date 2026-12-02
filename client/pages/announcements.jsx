@@ -436,12 +436,17 @@ export default function AnnouncementsPage() {
   const removeComment = async (announcementId, comment) => {
     if (deletePending || (comment.userId !== currentUser?.uid && highestRole !== 'Developer')) return;
     const commentList = dialogRef.current?.querySelector('.kyu-comment-list');
-    const renderedComments = [...(commentList?.querySelectorAll('[id^="announcement-comment-"]') ?? [])];
-    const deletedElementIndex = renderedComments.findIndex((element) => element.id === `announcement-comment-${comment.id}`);
-    const previousCommentId = deletedElementIndex > 0
-      ? renderedComments[deletedElementIndex - 1].id.replace('announcement-comment-', '')
-      : null;
-    const wasLastRenderedComment = deletedElementIndex >= 0 && deletedElementIndex === renderedComments.length - 1;
+    const scrollArea = isDiscussionPage
+      ? discussionScrollRef.current
+      : dialogRef.current?.querySelector('.kyu-discussion-body');
+    const scrollRect = scrollArea?.getBoundingClientRect();
+    const wasAtBottom = Boolean(scrollArea && scrollArea.scrollHeight - scrollArea.clientHeight - scrollArea.scrollTop <= 96);
+    const visibleAnchorCandidates = [...(commentList?.querySelectorAll('[id^="announcement-comment-"]') ?? [])]
+      .filter((element) => !scrollRect || element.getBoundingClientRect().bottom > scrollRect.top)
+      .map((element) => ({
+        id: element.id.replace('announcement-comment-', ''),
+        top: element.getBoundingClientRect().top,
+      }));
 
     setDeletePending(comment.id);
     try {
@@ -460,21 +465,26 @@ export default function AnnouncementsPage() {
         commentCount: Math.max(0, Number(item.commentCount ?? 0) - 1),
       } : item));
 
-      if (wasLastRenderedComment && previousCommentId && deletedIds.has(comment.id) && !result?.retainedComment) {
+      if (deletedIds.size > 0 && !result?.retainedComment && scrollArea) {
         window.requestAnimationFrame(() => {
-          const previousElement = document.getElementById(`announcement-comment-${previousCommentId}`);
-          const scrollArea = dialogRef.current?.querySelector('.kyu-discussion-body');
-          if (!previousElement) return;
+          if (!scrollArea.isConnected) return;
+          const behavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
-          if (scrollArea && scrollArea.scrollHeight > scrollArea.clientHeight) {
-            const areaRect = scrollArea.getBoundingClientRect();
-            const targetRect = previousElement.getBoundingClientRect();
+          if (wasAtBottom) {
+            scrollArea.scrollTo({ top: scrollArea.scrollHeight, behavior });
+            return;
+          }
+
+          const anchor = visibleAnchorCandidates.find((candidate) => !deletedIds.has(candidate.id));
+          const anchorElement = anchor
+            ? document.getElementById(`announcement-comment-${anchor.id}`)
+            : null;
+          if (anchorElement) {
+            const nextTop = anchorElement.getBoundingClientRect().top;
             scrollArea.scrollTo({
-              top: scrollArea.scrollTop + targetRect.top - areaRect.top - 20,
-              behavior: 'smooth',
+              top: scrollArea.scrollTop + nextTop - anchor.top,
+              behavior: 'auto',
             });
-          } else {
-            previousElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
         });
       }
@@ -1003,7 +1013,10 @@ export default function AnnouncementsPage() {
               )}
             </div>
 
-            <div className={isDiscussionPage ? "kyu-discussion-body px-3 py-4 sm:px-4 sm:py-5" : "kyu-discussion-body kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}>
+            <div
+              onScroll={!isDiscussionPage ? (event) => setShowDiscussionScrollTop(event.currentTarget.scrollTop > 360) : undefined}
+              className={isDiscussionPage ? "kyu-discussion-body px-3 py-4 sm:px-4 sm:py-5" : "kyu-discussion-body kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}
+            >
               {activeAnnouncement.commentsDisabled ? (
                 <div className="flex items-start gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3">
                   <CommentIcon />
@@ -1206,13 +1219,18 @@ export default function AnnouncementsPage() {
           </section>
         </div>
       )}
-      {isDiscussionPage && (
+      {activeAnnouncement && (
         <button
           type="button"
-          onClick={() => discussionScrollRef.current?.scrollTo({
-            top: 0,
-            behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-          })}
+          onClick={() => {
+            const scrollArea = isDiscussionPage
+              ? discussionScrollRef.current
+              : dialogRef.current?.querySelector('.kyu-discussion-body');
+            scrollArea?.scrollTo({
+              top: 0,
+              behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            });
+          }}
           aria-label="Scroll to top"
           title="Back to top"
           aria-hidden={!showDiscussionScrollTop}
