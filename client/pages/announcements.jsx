@@ -212,6 +212,7 @@ export default function AnnouncementsPage() {
   const commentRealtimePending = useRef(new Set());
   const commentSubmitLocks = useRef(new Set());
   const commentHeartLocks = useRef(new Set());
+  const commentHeartEventSuppressions = useRef(new Map());
   const { toast } = useUiStore();
 
   const closeDiscussion = () => {
@@ -302,6 +303,32 @@ export default function AnnouncementsPage() {
       if (registered) offSocket('announcements:changed', handleAnnouncementChange);
     };
   }, [loadAnnouncements]);
+
+  useEffect(() => {
+    let disposed = false;
+    let registered = false;
+    const handleDiscussionChange = async (payload = {}) => {
+      if (disposed || (typeof payload.event === 'string' && payload.event.startsWith('HEART_'))) return;
+      try {
+        const updatedAnnouncements = await getAnnouncements();
+        if (!disposed) setAnnouncements(updatedAnnouncements);
+      } catch (requestError) {
+        if (!disposed) console.warn('[announcements] Could not refresh announcement counts:', requestError?.message ?? requestError);
+      }
+    };
+    const register = () => {
+      if (disposed || registered) return;
+      registered = true;
+      onSocket('announcements:comments:changed', handleDiscussionChange);
+    };
+    connectSocket().then(register).catch((connectionError) => {
+      if (!disposed) console.warn('[announcements] Live comment count connection unavailable:', connectionError?.message ?? connectionError);
+    });
+    return () => {
+      disposed = true;
+      if (registered) offSocket('announcements:comments:changed', handleDiscussionChange);
+    };
+  }, []);
 
 
   const handleHeart = async (announcement) => {
@@ -653,6 +680,13 @@ export default function AnnouncementsPage() {
     setCommentHeartPending((current) => ({ ...current, [comment.id]: true }));
     const previousLiked = Boolean(comment.hasHearted);
     const previousCount = Number(comment.heartCount ?? 0);
+    const expectedEvent = previousLiked ? 'HEART_DELETE' : 'HEART_INSERT';
+    const suppressionKey = `${comment.id}:${expectedEvent}`;
+    const previousSuppression = commentHeartEventSuppressions.current.get(suppressionKey);
+    if (previousSuppression) window.clearTimeout(previousSuppression);
+    commentHeartEventSuppressions.current.set(suppressionKey, window.setTimeout(() => {
+      commentHeartEventSuppressions.current.delete(suppressionKey);
+    }, 10000));
     setCommentsByAnnouncement((current) => ({
       ...current,
       [announcementId]: (current[announcementId] ?? []).map((item) => item.id === comment.id
@@ -668,6 +702,9 @@ export default function AnnouncementsPage() {
           : item),
       }));
     } catch (requestError) {
+      const suppressionTimer = commentHeartEventSuppressions.current.get(suppressionKey);
+      if (suppressionTimer) window.clearTimeout(suppressionTimer);
+      commentHeartEventSuppressions.current.delete(suppressionKey);
       setCommentsByAnnouncement((current) => ({
         ...current,
         [announcementId]: (current[announcementId] ?? []).map((item) => item.id === comment.id
@@ -788,27 +825,27 @@ export default function AnnouncementsPage() {
 
       if (typeof payload.event === 'string' && payload.event.startsWith('HEART_') && payload.commentId) {
         const isOwnReaction = payload.userId && String(payload.userId) === String(currentUser?.uid ?? currentUser?.id ?? '');
-        if (!isOwnReaction) {
-          const delta = payload.event === 'HEART_INSERT' ? 1 : payload.event === 'HEART_DELETE' ? -1 : 0;
-          if (delta !== 0) {
-            setCommentsByAnnouncement((current) => ({
-              ...current,
-              [announcementId]: (current[announcementId] ?? []).map((item) => item.id === payload.commentId
-                ? {
-                    ...item,
-                    heartCount: Math.max(0, Number(item.heartCount ?? 0) + delta),
-                    ...(String(item.userId) === String(currentUser?.uid ?? currentUser?.id ?? '')
-                      ? { authorHasHearted: payload.event === 'HEART_INSERT' }
-                      : {}),
-                  }
-                : item),
-            }));
-          }
-        } else {
+        const suppressionKey = `${payload.commentId}:${payload.event}`;
+        const suppressionTimer = isOwnReaction ? commentHeartEventSuppressions.current.get(suppressionKey) : null;
+        if (suppressionTimer) {
+          window.clearTimeout(suppressionTimer);
+          commentHeartEventSuppressions.current.delete(suppressionKey);
+          return;
+        }
+
+        const delta = payload.event === 'HEART_INSERT' ? 1 : payload.event === 'HEART_DELETE' ? -1 : 0;
+        if (delta !== 0) {
           setCommentsByAnnouncement((current) => ({
             ...current,
             [announcementId]: (current[announcementId] ?? []).map((item) => item.id === payload.commentId
-              ? { ...item, authorHasHearted: payload.event === 'HEART_INSERT' }
+              ? {
+                  ...item,
+                  heartCount: Math.max(0, Number(item.heartCount ?? 0) + delta),
+                  ...(payload.userId && String(item.userId) === String(payload.userId)
+                    ? { authorHasHearted: payload.event === 'HEART_INSERT' }
+                    : {}),
+                  ...(isOwnReaction ? { hasHearted: payload.event === 'HEART_INSERT' } : {}),
+                }
               : item),
           }));
         }
