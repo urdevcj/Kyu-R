@@ -142,3 +142,8 @@ export async function deleteUserGameHistory(userId) {
 export async function deleteCompletedGameSession(sessionId) {
   return api.delete(`/admin/sessions/${encodeURIComponent(sessionId)}`);
 }
+
+export async function getUserGameHistory(userId, limit = 100) {
+  const response = await api.get(`/admin/users/${encodeURIComponent(userId)}/history?limit=${limit}`);
+  return response?.history ?? [];
+}
