@@ -1,7 +1,7 @@
 import express          from 'express';
 import cors             from 'cors';
 import helmet           from 'helmet';
-import { generalLimiter } from '../middleware/rateLimiter.js';
+import { generalLimiter, mutationLimiter } from '../middleware/rateLimiter.js';
 import { identifyRateLimitUser } from '../middleware/authenticate.js';
 import { errorHandler }   from '../middleware/errorHandler.js';
 import authRoutes        from '../routes/auth.routes.js';
@@ -53,9 +53,13 @@ app.use(cors({
   credentials: true,
   optionsSuccessStatus: 204,
 }));
-app.use(express.json());
+app.use(express.json({ limit: '256kb', strict: true, inflate: false }));
 app.use(identifyRateLimitUser);
 app.use(generalLimiter);
+app.use('/api', (req, res, next) => {
+  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
+  return mutationLimiter(req, res, next);
+});
 
 app.use('/api/auth',        authRoutes);
 app.use('/api/users',       userRoutes);
