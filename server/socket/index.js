@@ -4,7 +4,7 @@ import { getAppCheck } from 'firebase-admin/app-check';
 import { registerHandlers } from './rooms.js';
 import { recoverActiveGames } from '../services/game.service.js';
 import supabase from '../config/supabase.js';
-import { consumeRateLimit, claimSocketSlot, releaseSocketSlot, renewSocketSlot } from '../utils/distributedRateLimit.js';
+import { consumeRateLimit, claimSocketSlot, releaseSocketSlot, renewSocketSlot, renewGameplayLock } from '../utils/distributedRateLimit.js';
 
 let ioInstance = null;
 const MAX_DEVICES_PER_USER = 2;
@@ -372,10 +372,20 @@ export function initSocket(server) {
     }
 
     const socketSlotRenewal = setInterval(() => {
-      renewSocketSlot(socket.userId, socket.deviceId, socket.id).then((renewed) => {
-        if (Number(renewed) !== 1) socket.disconnect(true);
+      Promise.all([
+        renewSocketSlot(socket.userId, socket.deviceId, socket.id),
+        socket.gameplayRoomCode
+          ? renewGameplayLock(socket.userId, socket.deviceId, socket.gameplayRoomCode)
+          : Promise.resolve(1),
+      ]).then(([socketRenewed, gameplayRenewed]) => {
+        if (Number(socketRenewed) !== 1 || Number(gameplayRenewed) !== 1) {
+          socket.emit('security:gameplay_device_lock_lost', {
+            message: 'Your active game session could not be verified. Reconnect using the device that started this game.',
+          });
+          socket.disconnect(true);
+        }
       }).catch((error) => {
-        console.error('[security] Could not renew a Socket.IO connection slot:', error?.message ?? error);
+        console.error('[security] Could not renew a Socket.IO or gameplay lease:', error?.message ?? error);
         socket.disconnect(true);
       });
     }, 30_000);
