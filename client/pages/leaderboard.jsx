@@ -267,7 +267,7 @@ export default function GlobalLeaderboardPage() {
                 <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((value) => Math.max(1, value - 1))} className="min-h-11 flex-1 rounded-full border border-[var(--md-sys-color-outline)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none">
                   Previous
                 </button>
-                <button type="button" disabled={page >= leaderboard.totalPages || loading} onClick={() => setPage((value) => Math.min(leaderboard.totalPages, value + 1))} className="min-h-11 flex-1 rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none">
+                <button type="button" disabled={page >= leaderboard.totalPages || loading} onClick={() => setPage((value) => Math.min(leaderboard.totalPages, value + 1))} className="min-h-11 flex-1 rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none">
                   Next
                 </button>
               </div>
