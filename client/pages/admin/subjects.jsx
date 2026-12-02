@@ -32,7 +32,7 @@ export default function AdminSubjectsPage() {
 
   return (
     <div className="admin-page space-y-5">
-      <PageHeader title="Subjects" description="Manage the subject categories available to quiz creators." />
+      <PageHeader title="Subjects" description="Manage quiz subjects." />
       <SubjectManager subjects={subjects} loading={loading} onSubjectCreated={handleSubjectCreated} onSubjectToggled={handleSubjectToggled} />
     </div>
   );
