@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
+import Link from 'next/link';
 import PageHeader from '../components/layout/PageHeader';
 import Badge from '../components/ui/Badge';
 import Avatar from '../components/ui/Avatar';
@@ -896,7 +897,7 @@ export default function AnnouncementsPage() {
                               ) : (
                                 <>
                                   <div className="flex items-start justify-between gap-2">
-                                    <div className="min-w-0"><span className="text-xs font-bold">{replyAuthor}</span><RelativeTime value={reply.createdAt} className="ml-2 text-[0.625rem] text-[var(--md-sys-color-on-surface-variant)]" /></div>
+                                    <div className="min-w-0">{reply.userId ? <Link href={`/players/${encodeURIComponent(reply.userId)}`} className="text-xs font-bold hover:text-[var(--md-sys-color-primary)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]" aria-label={`View ${replyAuthor} profile`}>{replyAuthor}</Link> : <span className="text-xs font-bold">{replyAuthor}</span>}<RelativeTime value={reply.createdAt} className="ml-2 text-[0.625rem] text-[var(--md-sys-color-on-surface-variant)]" /></div>
                                     {renderActions(reply)}
                                   </div>
                                   <p className="mt-1 text-[0.6875rem] font-medium text-[var(--md-sys-color-primary)]">{replyTargetIsDeleted ? 'Replying to a deleted comment' : `Replying to @${replyTargetLabel}`}</p>
@@ -956,7 +957,7 @@ export default function AnnouncementsPage() {
                             <>
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
-                                  <span className="text-xs font-bold">{author}</span>
+                                  {comment.userId ? <Link href={`/players/${encodeURIComponent(comment.userId)}`} className="text-xs font-bold hover:text-[var(--md-sys-color-primary)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]" aria-label={`View ${author} profile`}>{author}</Link> : <span className="text-xs font-bold">{author}</span>}
                                   <RelativeTime value={comment.createdAt} className="ml-2 text-[0.625rem] text-[var(--md-sys-color-on-surface-variant)]" />
                                 </div>
                                 {renderActions(comment)}
