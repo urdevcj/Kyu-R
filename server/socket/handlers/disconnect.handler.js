@@ -100,7 +100,7 @@ export async function disconnectHandler(socket, io) {
 
           const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id, true);
           if (!forfeiture.ok) return;
-          await releaseGameplayLock(socket.userId, roomCode);
+          await releaseGameplayLock(socket.userId, roomCode).catch(() => {});
           await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
 
           if (transfer.ok) {
