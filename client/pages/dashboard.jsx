@@ -69,13 +69,14 @@ export default function DashboardPage() {
       <section aria-labelledby="dashboard-welcome-title" className="dashboard-motion-item flex flex-col gap-2 border-b border-[var(--md-sys-color-outline-variant)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Your space</p>
-          <h2 id="dashboard-welcome-title" className="break-words text-2xl font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
+          <h2 className="text-2xl font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">Welcome back,</h2>
+          <h1 id="dashboard-welcome-title" className="break-words text-2xl font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
             {displayNameLoading ? (
               <span aria-label="Loading display name" aria-busy="true" className="kyu-profile-skeleton inline-block h-[1em] w-36 translate-y-[0.08em] rounded-md align-baseline" />
             ) : (
-              <>Welcome back, {displayName}.</>
+              <span className="dashboard-display-name">{displayName}</span>
             )}
-          </h2>
+          </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
             Play, create, or explore quizzes.
           </p>
@@ -217,6 +218,32 @@ export default function DashboardPage() {
         />
       </section>
       <style jsx global>{`
+        @keyframes dashboard-display-name-shine {
+          0%, 12% { background-position: 100% 50%; }
+          68%, 100% { background-position: 0% 50%; }
+        }
+
+        .dashboard-display-name {
+          display: inline;
+          color: var(--md-sys-color-primary);
+          font-weight: 800;
+          text-transform: uppercase;
+          background-image: linear-gradient(
+            108deg,
+            var(--md-sys-color-primary) 0%,
+            var(--md-sys-color-primary) 38%,
+            color-mix(in srgb, var(--md-sys-color-primary) 28%, var(--md-sys-color-on-surface)) 50%,
+            var(--md-sys-color-primary) 62%,
+            var(--md-sys-color-primary) 100%
+          );
+          background-size: 240% 100%;
+          background-position: 100% 50%;
+          background-clip: text;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          animation: dashboard-display-name-shine 3.4s ease-in-out infinite;
+        }
+
         @keyframes dashboard-soft-enter {
           from { opacity: 0; transform: translate3d(0, 9px, 0); }
           to { opacity: 1; transform: none; }
@@ -308,6 +335,10 @@ export default function DashboardPage() {
         }
 
         @media (prefers-reduced-motion: reduce) {
+          .dashboard-display-name {
+            animation: none;
+            background-position: 50% 50%;
+          }
           .dashboard-motion-item,
           .dashboard-motion-notice,
           .dashboard-quiz-grid > li {
