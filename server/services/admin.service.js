@@ -13,6 +13,10 @@ export async function getSettings() {
   return adminRepository.findAllSettings();
 }
 
+export async function getActiveRoomCount() {
+  return adminRepository.countActiveGameSessions();
+}
+
 export async function updateRoomQuestionMinimum(minimum, updatedBy) {
   return adminRepository.updateSetting('room_question_minimum', { minimum }, updatedBy);
 }
