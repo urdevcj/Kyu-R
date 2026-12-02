@@ -73,26 +73,59 @@ export default function App({ Component, pageProps }) {
       }
       setIsFullscreen(Boolean(document.fullscreenElement));
     };
-    const handleFullscreenChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    let restoreListenersAttached = false;
+    const restoreFullScreen = () => {
+      if (document.fullscreenElement) return;
+      const request = document.documentElement.requestFullscreen;
+      if (typeof request !== "function" || !document.fullscreenEnabled) return;
+      request.call(document.documentElement).then(() => {
+        removeRestoreListeners();
+      }).catch(() => {
+        // Keep listening: some browsers require a later, explicit user gesture.
+      });
+    };
+    const removeRestoreListeners = () => {
+      if (!restoreListenersAttached) return;
+      restoreListenersAttached = false;
+      window.removeEventListener("pointerdown", restoreFullScreen);
+      window.removeEventListener("keydown", restoreFullScreen);
+      window.removeEventListener("touchend", restoreFullScreen);
+    };
+    const syncRestoreListeners = () => {
+      let enabled = false;
+      try {
+        enabled = Boolean(JSON.parse(window.localStorage.getItem(storageKey) || "{}")?.forceFullScreen);
+      } catch {}
+      if (enabled && !document.fullscreenElement && !restoreListenersAttached) {
+        restoreListenersAttached = true;
+        window.addEventListener("pointerdown", restoreFullScreen);
+        window.addEventListener("keydown", restoreFullScreen);
+        window.addEventListener("touchend", restoreFullScreen);
+      } else if ((!enabled || document.fullscreenElement) && restoreListenersAttached) {
+        removeRestoreListeners();
+      }
+    };
+    const handleFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+      syncRestoreListeners();
+    };
     const handleStorage = (event) => {
-      if (!event.key || event.key === storageKey) syncPreference();
+      if (!event.key || event.key === storageKey) {
+        syncPreference();
+        syncRestoreListeners();
+      }
     };
 
     syncPreference();
+    syncRestoreListeners();
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     window.addEventListener("storage", handleStorage);
     return () => {
+      removeRestoreListeners();
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
       window.removeEventListener("storage", handleStorage);
     };
   }, []);
-
-  function reenterFullScreen() {
-    const request = document.documentElement.requestFullscreen;
-    if (typeof request === "function") {
-      request.call(document.documentElement).catch(() => {});
-    }
-  }
 
 
   const isAdmin = useAuthStore((state) => state.isAdmin());
@@ -335,18 +368,6 @@ export default function App({ Component, pageProps }) {
           </PageTransition>
         </Layout>
         {layoutKey !== "game" && <div className="kyu-pull-refresh-indicator" role="status" aria-live="polite"><span className="kyu-pull-refresh-spinner" /> <span className="kyu-pull-refresh-label" aria-hidden="true" /></div>}
-        {forceFullScreenEnabled && !isFullscreen && (
-          <div className="fixed inset-x-3 bottom-3 z-[90] mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-3 shadow-[var(--md-sys-elevation-level3)]">
-            <p className="min-w-0 text-sm text-[var(--md-sys-color-on-surface)]">Full screen is enabled.</p>
-            <button
-              type="button"
-              onClick={reenterFullScreen}
-              className="shrink-0 rounded-full bg-[var(--md-sys-color-primary)] px-4 py-2 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
-            >
-              Re-enter
-            </button>
-          </div>
-        )}
         <ToastContainer toasts={toasts} onDismiss={removeToast} />
         <ConfirmModal />
         <QuickJoinModal />
