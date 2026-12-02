@@ -112,6 +112,12 @@ router.patch(
   adminController.toggleFinalDefenseMode
 );
 
+router.get(
+  '/users/:userId/history',
+  ...requireDeveloper,
+  adminController.getUserGameHistory
+);
+
 router.delete(
   '/sessions/:sessionId',
   ...requireDeveloper,
