@@ -11,7 +11,8 @@ import Button from "@/components/ui/Button";
 import Spinner from "@/components/ui/Spinner";
 import RoleGrantModal from "@/components/admin/RoleGrantModal";
 import Modal from "@/components/ui/Modal";
-import { deleteUserAccount } from "@/services/admin.service";
+import { deleteUserAccount, deleteUserGameHistory } from "@/services/admin.service";
+import { useUiStore } from "@/store";
 
 const ROLE_CONFIG = {
   [Roles.DEVELOPER]: { label: "Developer", variant: "error" },
@@ -22,11 +23,52 @@ const ROLE_CONFIG = {
 
 const GRANTABLE_ROLES = [Roles.RESEARCHER, Roles.TEACHER, Roles.DEVELOPER];
 
-function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting }) {
-  const nonStudentRoles = user.roles?.filter((r) => r !== Roles.STUDENT) ?? [];
+function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onDeleteHistory }) {
+  const [historyMenuOpen, setHistoryMenuOpen] = useState(false);
+  const historyPressTimer = useRef(null);
+  const clearHistoryPress = () => {
+    if (historyPressTimer.current) {
+      window.clearTimeout(historyPressTimer.current);
+      historyPressTimer.current = null;
+    }
+  };
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--md-sys-color-surface-container)]">
+    <div
+      className="relative flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--md-sys-color-surface-container)]"
+      onPointerDown={(event) => {
+        if (event.pointerType === "touch") event.preventDefault();
+        clearHistoryPress();
+        historyPressTimer.current = window.setTimeout(() => setHistoryMenuOpen(true), 600);
+      }}
+      onPointerUp={clearHistoryPress}
+      onPointerLeave={clearHistoryPress}
+      onPointerCancel={clearHistoryPress}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        clearHistoryPress();
+        setHistoryMenuOpen(true);
+      }}
+    >
+      {historyMenuOpen && (
+        <>
+          <button type="button" aria-label="Close user actions" className="fixed inset-0 z-[60] cursor-default" onClick={() => setHistoryMenuOpen(false)} />
+          <div role="menu" className="absolute left-3 top-full z-[61] mt-1 w-60 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-1.5 shadow-xl">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setHistoryMenuOpen(false);
+                onDeleteHistory(user);
+              }}
+              className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-[var(--md-sys-color-error)] transition-colors hover:bg-[var(--md-sys-color-error-container)]/50"
+            >
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M3.5 5.5h13M8 5.5V3.75h4V5.5m-6.5 0 .7 10.1a1.5 1.5 0 0 0 1.5 1.4h4.6a1.5 1.5 0 0 0 1.5-1.4l.7-10.1M8.25 8.5v5.5m3.5-5.5v5.5" /></svg>
+              Delete game history
+            </button>
+          </div>
+        </>
+      )}
       <Avatar
         src={user.avatarUrl}
         googlePhotoUrl={user.googlePhotoUrl}
@@ -111,6 +153,7 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting }) {
 
 export default function UserRoleManager({ className }) {
   const { addToast } = useToast();
+  const openModal = useUiStore((state) => state.openModal);
 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
@@ -174,6 +217,24 @@ export default function UserRoleManager({ className }) {
     } finally {
       setRevoking(null);
     }
+  }
+
+  function handleDeleteHistory(user) {
+    openModal("confirm", {
+      title: "Delete player's game history?",
+      description: `This permanently removes every quiz-history entry belonging to ${user.displayName ?? user.username ?? "this player"}. Other players' records and completed game sessions will remain unchanged.`,
+      confirmLabel: "Delete history",
+      confirmVariant: "destructive",
+      onConfirm: async () => {
+        try {
+          const result = await deleteUserGameHistory(user.id);
+          useUiStore.getState().closeModal();
+          addToast({ variant: "success", message: `Deleted ${result?.deletedCount ?? "all"} history entries for ${user.displayName ?? user.username ?? "this player"}.` });
+        } catch (error) {
+          addToast({ variant: "error", message: error.message ?? "Could not delete this player's game history." });
+        }
+      },
+    });
   }
 
   async function handleDeleteAccount() {
@@ -248,6 +309,7 @@ export default function UserRoleManager({ className }) {
                 revoking={revoking}
                 onDelete={(user) => { setDeleteTarget(user); setDeleteConfirmation(""); }}
                 deleting={deleting}
+                onDeleteHistory={handleDeleteHistory}
               />
             ))}
           </div>
