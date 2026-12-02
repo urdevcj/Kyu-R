@@ -6,24 +6,24 @@ import { cn } from "../../utils/cn";
 import SettingsGearIcon from "../ui/SettingsGearIcon";
 
 const PAGE_CONTEXT = [
-  { matches: (path) => path === ROUTES.DASHBOARD, title: "Dashboard", description: "Your learning overview" },
-  { matches: (path) => path === ROUTES.LIBRARY, title: "Quiz Library", description: "Discover and explore quizzes" },
-  { matches: (path) => path.startsWith("/library/"), title: "Quiz Details", description: "Explore this quiz before you play" },
-  { matches: (path) => path === ROUTES.CREATE, title: "Create", description: "Build and manage your quizzes" },
-  { matches: (path) => path.startsWith("/create/"), title: "Edit Quiz", description: "Make changes to your quiz" },
-  { matches: (path) => path === ROUTES.PERFORMANCE, title: "Performance", description: "Track your learning progress" },
-  { matches: (path) => path === ROUTES.LEADERBOARD, title: "Global Leaderboard", description: "See how you rank across Kyu-R" },
-  { matches: (path) => path === ROUTES.ANNOUNCEMENTS, title: "Announcements", description: "The latest updates from Kyu-R" },
-  { matches: (path) => path === ROUTES.NOTIFICATIONS, title: "Notifications", description: "Announcements and replies that need your attention" },
-  { matches: (path) => path === ROUTES.PROFILE_SETTINGS, title: "Settings", description: "Manage your account and preferences" },
-  { matches: (path) => path === ROUTES.PROFILE_HISTORY, title: "Quiz History", description: "Review your previous sessions" },
-  { matches: (path) => path === ROUTES.PROFILE, title: "My Profile", description: "Your profile and learning activity" },
-  { matches: (path) => path === ROUTES.ADMIN || path.startsWith("/admin/"), title: "Administration", description: "Manage and oversee Kyu-R" },
-  { matches: (path) => path === ROUTES.ROOM_CREATE, title: "Create a Room", description: "Set up a multiplayer session" },
-  { matches: (path) => path.startsWith("/room/") && path.endsWith("/lobby"), title: "Room Lobby", description: "Get ready to play together" },
-  { matches: (path) => path.startsWith("/room/") && path.endsWith("/results"), title: "Room Results", description: "See how everyone performed" },
-  { matches: (path) => path.startsWith("/review/"), title: "Quiz Review", description: "Review your quiz session" },
-  { matches: (path) => path.startsWith("/solo/"), title: "Solo Practice", description: "Practice at your own pace" },
+  { matches: (path) => path === ROUTES.DASHBOARD, title: "Dashboard" },
+  { matches: (path) => path === ROUTES.LIBRARY, title: "Quiz Library" },
+  { matches: (path) => path.startsWith("/library/"), title: "Quiz Details" },
+  { matches: (path) => path === ROUTES.CREATE, title: "Create" },
+  { matches: (path) => path.startsWith("/create/"), title: "Edit Quiz" },
+  { matches: (path) => path === ROUTES.PERFORMANCE, title: "Performance" },
+  { matches: (path) => path === ROUTES.LEADERBOARD, title: "Global Leaderboard" },
+  { matches: (path) => path === ROUTES.ANNOUNCEMENTS, title: "Announcements" },
+  { matches: (path) => path === ROUTES.NOTIFICATIONS, title: "Notifications" },
+  { matches: (path) => path === ROUTES.PROFILE_SETTINGS, title: "Settings" },
+  { matches: (path) => path === ROUTES.PROFILE_HISTORY, title: "Quiz History" },
+  { matches: (path) => path === ROUTES.PROFILE, title: "My Profile" },
+  { matches: (path) => path === ROUTES.ADMIN || path.startsWith("/admin/"), title: "Administration" },
+  { matches: (path) => path === ROUTES.ROOM_CREATE, title: "Create a Room" },
+  { matches: (path) => path.startsWith("/room/") && path.endsWith("/lobby"), title: "Room Lobby" },
+  { matches: (path) => path.startsWith("/room/") && path.endsWith("/results"), title: "Room Results" },
+  { matches: (path) => path.startsWith("/review/"), title: "Quiz Review" },
+  { matches: (path) => path.startsWith("/solo/"), title: "Solo Practice" },
 ];
 
 
@@ -47,7 +47,6 @@ export default function TopBar({
   }, [router.events]);
   const page = PAGE_CONTEXT.find(({ matches }) => matches(pathname)) ?? {
     title: "Kyu-R",
-    description: "Learn. Compete. Grow.",
   };
   const toggleLabel = isMobileSidebarOpen ? "Close navigation" : "Open navigation";
 
@@ -71,13 +70,10 @@ export default function TopBar({
         <div key={pathname} className="kyu-topbar-context min-w-0 flex-1">
           <h1
             title={page.title}
-            className="break-words font-display text-[0.9rem] font-bold leading-tight tracking-[-0.025em] text-[var(--color-text)] sm:text-base md:text-xl"
+            className="break-words font-display text-lg font-bold leading-tight tracking-[-0.025em] text-[var(--color-text)] sm:text-xl md:text-2xl"
           >
             {page.title}
           </h1>
-          <p className="mt-1 truncate text-[0.68rem] leading-tight text-[var(--color-text-muted)] sm:text-xs">
-            {page.description}
-          </p>
         </div>
 
         <nav className="ml-auto flex shrink-0 items-center gap-1" aria-label="Quick actions">
