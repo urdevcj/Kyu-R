@@ -209,6 +209,7 @@ export default function AnnouncementsPage() {
   const heartLocks = useRef(new Set());
   const commentLoadLocks = useRef(new Set());
   const commentRealtimeLocks = useRef(new Set());
+  const commentRealtimePending = useRef(new Set());
   const commentSubmitLocks = useRef(new Set());
   const commentHeartLocks = useRef(new Set());
   const { toast } = useUiStore();
@@ -682,9 +683,8 @@ export default function AnnouncementsPage() {
     if (!discussionIsVisible || !loadedComments[announcementId]) return undefined;
 
     let disposed = false;
-    const handleCommentChange = async (payload = {}) => {
-      if (disposed || payload.announcementId !== announcementId || commentRealtimeLocks.current.has(announcementId)) return;
-      commentRealtimeLocks.current.add(announcementId);
+    const refreshDiscussion = async () => {
+      if (disposed) return;
       try {
         const existing = commentsByAnnouncement[announcementId] ?? [];
         const loadedRootCount = existing.filter((item) => !item.parentCommentId).length;
@@ -710,6 +710,22 @@ export default function AnnouncementsPage() {
         if (!disposed) setAnnouncements(latestAnnouncements);
       } catch (requestError) {
         console.warn('[announcements] Live discussion refresh failed:', requestError?.message ?? requestError);
+      }
+    };
+
+    const handleCommentChange = async (payload = {}) => {
+      if (disposed || payload.announcementId !== announcementId) return;
+      if (commentRealtimeLocks.current.has(announcementId)) {
+        commentRealtimePending.current.add(announcementId);
+        return;
+      }
+
+      commentRealtimeLocks.current.add(announcementId);
+      try {
+        do {
+          commentRealtimePending.current.delete(announcementId);
+          await refreshDiscussion();
+        } while (!disposed && commentRealtimePending.current.has(announcementId));
       } finally {
         commentRealtimeLocks.current.delete(announcementId);
       }
