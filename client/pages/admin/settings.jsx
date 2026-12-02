@@ -102,8 +102,8 @@ export default function AdminSettingsPage() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
             <p className="kyu-settings-eyebrow">ADMINISTRATION / CONFIGURATION</p>
-            <h1 className="mt-2 text-2xl font-extrabold tracking-[-.045em] text-[var(--md-sys-color-on-surface)] sm:text-3xl">Platform Control Center</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">Manage platform limits, access windows, and special operating modes from one place.</p>
+            <h1 className="mt-2 text-2xl font-extrabold tracking-[-.045em] text-[var(--md-sys-color-on-surface)] sm:text-3xl">Platform settings</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">Manage limits, access, and operating modes.</p>
           </div>
           <div className="flex flex-wrap gap-2" aria-label="Settings permissions">
             <span className="kyu-settings-access-chip"><StatusMark neutral />{canManage ? "Developer access" : "Read-only access"}</span>
@@ -114,14 +114,14 @@ export default function AdminSettingsPage() {
         {!canManage && (
           <div role="note" className="kyu-settings-permission-note mt-4">
             <span className="kyu-settings-note-icon" aria-hidden="true">i</span>
-            <div><p className="font-semibold text-[var(--md-sys-color-on-surface)]">View-only account</p><p className="mt-0.5">You can review platform settings, but only Developer accounts can change platform limits and operating modes.</p></div>
+            <div><p className="font-semibold text-[var(--md-sys-color-on-surface)]">View-only account</p><p className="mt-0.5">You can view settings. Only Developer accounts can change them.</p></div>
           </div>
         )}
       </header>
 
       <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[205px_minmax(0,1fr)] xl:gap-6">
         <nav aria-label="Platform settings sections" className="kyu-settings-nav min-w-0">
-          <p className="kyu-settings-nav-label hidden xl:block">CONFIGURATION AREAS</p>
+          <p className="kyu-settings-nav-label hidden xl:block">SETTINGS</p>
           <div className="kyu-settings-nav-list">
             {SETTINGS_SECTIONS.map((section) => (
               <button key={section.id} type="button" onClick={() => navigateToSection(section.id)} aria-current={activeSection === section.id ? "location" : undefined} className="kyu-settings-nav-item">
@@ -131,20 +131,20 @@ export default function AdminSettingsPage() {
               </button>
             ))}
           </div>
-          <div className="kyu-settings-nav-foot hidden xl:block"><span className="kyu-settings-nav-foot-mark" />Changes apply platform-wide</div>
+          <div className="kyu-settings-nav-foot hidden xl:block"><span className="kyu-settings-nav-foot-mark" />Platform-wide changes</div>
         </nav>
 
         <main className="flex min-w-0 flex-col gap-4">
-          <SettingsSection id="room-caps" number="01" title="Room capacity" description="Set the maximum number of active rooms that Student and Teacher accounts can host.">
+          <SettingsSection id="room-caps" number="01" title="Room capacity" description="Set the room limit for Student and Teacher accounts.">
             <RoomCapSettings settings={roomCaps} onSettingsUpdated={saveRoomCaps} />
           </SettingsSection>
-          <SettingsSection id="room-question-minimum" number="02" title="Room question minimum" description="Set the minimum question pool required before anyone can create a multiplayer room.">
+          <SettingsSection id="room-question-minimum" number="02" title="Room question minimum" description="Set the minimum questions required to create a room.">
             <RoomQuestionMinimumSettings canManage={canManage} />
           </SettingsSection>
-          <SettingsSection id="scheduled-access" number="03" title="Scheduled access" description="Define when platform access is available and which areas the schedule affects.">
+          <SettingsSection id="scheduled-access" number="03" title="Scheduled access" description="Set access hours and affected areas.">
             <ScheduledAccessPanel settings={scheduledAccess} onSettingsUpdated={saveScheduledAccess} />
           </SettingsSection>
-          <SettingsSection id="final-defense" number="04" title="Final Defense mode" description="Restrict platform access to panelists and allowlisted testers during the thesis defense.">
+          <SettingsSection id="final-defense" number="04" title="Final Defense mode" description="Limit access to panelists and approved testers.">
             <FinalDefenseToggle enabled={finalDefenseEnabled} onToggled={setFinalDefense} canManage={canManage} />
           </SettingsSection>
         </main>
