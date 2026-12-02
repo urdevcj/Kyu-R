@@ -130,6 +130,7 @@ export default function DateTimePicker({
   const [timeOpen, setTimeOpen] = useState(false);
   const [draftTime, setDraftTime] = useState(parts.time);
   const [visibleMonth, setVisibleMonth] = useState(() => parseDate(parts.date) || new Date());
+  const [yearInput, setYearInput] = useState(String((parseDate(parts.date) || new Date()).getFullYear()));
   const [draftDate, setDraftDate] = useState(parts.date);
   const [activeDate, setActiveDate] = useState(parts.date || toDateString(new Date()));
 
@@ -159,6 +160,10 @@ export default function DateTimePicker({
   }, [timeOpen, parts.time]);
 
   const calendarDays = useMemo(() => getCalendarDays(visibleMonth), [visibleMonth]);
+
+  useEffect(() => {
+    setYearInput(String(visibleMonth.getFullYear()));
+  }, [visibleMonth]);
 
   useEffect(() => {
     if (!calendarOpen) return;
@@ -332,20 +337,21 @@ export default function DateTimePicker({
                   min={Math.max(new Date().getFullYear(), minDate ? Number(minDate.slice(0, 4)) : 1)}
                   max="9999"
                   step="1"
-                  value={visibleMonth.getFullYear()}
+                  value={yearInput}
                   onChange={(event) => {
                     const yearText = event.target.value;
-                    if (!/^\\d{4}$/.test(yearText)) return;
+                    setYearInput(yearText);
+                    if (!/^\d{4}$/.test(yearText)) return;
                     const year = Number(yearText);
                     const earliestYear = Math.max(new Date().getFullYear(), minDate ? Number(minDate.slice(0, 4)) : 1);
                     if (year < earliestYear || year > 9999) return;
                     setVisibleMonth((current) => new Date(year, current.getMonth(), 1));
                   }}
-                  onBlur={(event) => {
-                    const year = Number(event.target.value);
+                  onBlur={() => {
+                    const year = Number(yearInput);
                     const earliestYear = Math.max(new Date().getFullYear(), minDate ? Number(minDate.slice(0, 4)) : 1);
-                    if (!Number.isInteger(year) || year < earliestYear || year > 9999) {
-                      setVisibleMonth((current) => new Date(Math.max(earliestYear, current.getFullYear()), current.getMonth(), 1));
+                    if (!/^\d{4}$/.test(yearInput) || !Number.isInteger(year) || year < earliestYear || year > 9999) {
+                      setYearInput(String(visibleMonth.getFullYear()));
                     }
                   }}
                   className="h-10 w-[5.5rem] rounded-lg border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-2 text-center text-sm font-semibold tabular-nums text-[var(--md-sys-color-on-surface)] outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]"
