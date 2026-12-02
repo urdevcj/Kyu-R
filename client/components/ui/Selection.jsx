@@ -122,21 +122,28 @@ export default function Selection({
       if (!trigger) return;
       const rect = trigger.getBoundingClientRect();
       const viewportHeight = window.innerHeight;
-      const availableHeight = Math.max(96, viewportHeight - rect.bottom - 12);
+      const preferredHeight = Math.min(384, Math.floor(viewportHeight * 0.6));
+      const availableBelow = Math.max(80, viewportHeight - rect.bottom - 12);
+      const availableAbove = Math.max(80, rect.top - 12);
+      const placeAbove = availableBelow < Math.min(240, preferredHeight) && availableAbove > availableBelow;
+      const availableHeight = placeAbove ? availableAbove : availableBelow;
       const width = Math.min(rect.width, window.innerWidth - 16);
       const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
       const nextStyle = {
         position: "fixed",
-        top: rect.bottom + 8,
+        ...(placeAbove
+          ? { bottom: viewportHeight - rect.top + 8 }
+          : { top: rect.bottom + 8 }),
         left,
         width,
-        maxHeight: Math.min(384, Math.floor(viewportHeight * 0.6), availableHeight),
+        maxHeight: Math.min(preferredHeight, availableHeight),
         zIndex: 10000,
       };
 
       setPanelStyle((current) => (
         current &&
         current.top === nextStyle.top &&
+        current.bottom === nextStyle.bottom &&
         current.left === nextStyle.left &&
         current.width === nextStyle.width &&
         current.maxHeight === nextStyle.maxHeight
