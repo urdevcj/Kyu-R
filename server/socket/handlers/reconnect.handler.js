@@ -25,13 +25,6 @@ export function reconnectHandler(socket, io) {
       await multiplayerAccessService.assertCanJoinMultiplayer(socket.userId);
 
       const room = await roomService.getRoomState(roomCode);
-      const membershipClaimed = await roomService.claimRoomMembership(socket.userId, roomCode);
-      if (!membershipClaimed) {
-        return socket.emit('room:error', {
-          message: 'This account is already in another multiplayer room on a different session. Leave that room first.',
-          code: 'ACCOUNT_ALREADY_IN_ROOM',
-        });
-      }
       const player = room.players?.[socket.userId];
 
       if (!player) {
@@ -60,6 +53,14 @@ export function reconnectHandler(socket, io) {
         }
       }
 
+      const membershipClaimed = await roomService.claimRoomMembership(socket.userId, roomCode);
+      if (!membershipClaimed) {
+        return socket.emit('room:error', {
+          message: 'This account is already in another multiplayer room on a different session. Leave that room first.',
+          code: 'ACCOUNT_ALREADY_IN_ROOM',
+        });
+      }
+
       const reconnectUpdate = await roomService.updateRoomPlayer(
         roomCode,
         socket.userId,
@@ -67,6 +68,7 @@ export function reconnectHandler(socket, io) {
         { rejectIfForfeited: true }
       );
       if (!reconnectUpdate.ok) {
+        await roomService.releaseRoomMembership(socket.userId, roomCode);
         return socket.emit('room:error', { message: 'Your room membership has expired.' });
       }
       if (room.status === 'in_progress') socket.gameplayRoomCode = roomCode;
