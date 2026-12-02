@@ -3,6 +3,7 @@ import * as roomService from '../../services/room.service.js';
 import * as roleRepository from '../../repositories/role.repository.js';
 import { RECONNECT_WINDOW_MS } from '../../utils/constants.js';
 import * as gameService from '../../services/game.service.js';
+import { releaseGameplayLock } from '../../utils/distributedRateLimit.js';
 
 async function finalizeNormalRoomIfComplete(roomCode, room, io) {
   if (room?.mode !== 'normal') return;
@@ -99,6 +100,7 @@ export async function disconnectHandler(socket, io) {
 
           const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id, true);
           if (!forfeiture.ok) return;
+          await releaseGameplayLock(socket.userId, roomCode);
           await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
 
           if (transfer.ok) {
@@ -121,6 +123,7 @@ export async function disconnectHandler(socket, io) {
 
         const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id);
         if (!forfeiture.ok) return;
+        await releaseGameplayLock(socket.userId, roomCode);
         await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
         if (await closeEmptyRoom(roomCode, io)) return;
 
