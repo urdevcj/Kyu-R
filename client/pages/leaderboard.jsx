@@ -203,7 +203,7 @@ export default function GlobalLeaderboardPage() {
         <section className="kyu-leaderboard-state flex min-h-64 flex-col items-center justify-center rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-5 text-center">
           <p className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">Leaderboard unavailable</p>
           <p className="mt-2 max-w-md text-sm text-[var(--md-sys-color-on-surface-variant)]">{error}</p>
-          <button type="button" onClick={() => setRetryKey((value) => value + 1)} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">
+          <button type="button" onClick={() => setRetryKey((value) => value + 1)} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">
             Try again
           </button>
         </section>
