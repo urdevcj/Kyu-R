@@ -78,6 +78,7 @@ export function leaveHandler(socket, io) {
 
           const userRoles = await roleRepository.findRoleNamesByUserId(socket.userId);
           await roomService.closeRoom(roomCode, socket.userId, userRoles);
+          await Promise.allSettled(Object.keys(room.players ?? {}).map(userId => releaseGameplayLock(userId, roomCode)));
           io.to(roomCode).emit('room:closed', {
             message: 'The host left and no connected players remain.',
           });
@@ -85,6 +86,7 @@ export function leaveHandler(socket, io) {
           for (const roomSocket of roomSockets) {
             roomSocket.leave(roomCode);
             roomSocket.roomCode = null;
+            roomSocket.gameplayRoomCode = null;
           }
           return;
         }
