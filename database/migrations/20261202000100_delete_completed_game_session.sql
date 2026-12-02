@@ -69,6 +69,15 @@ BEGIN
   FROM public.quiz_history
   WHERE session_id = p_session_id;
 
+  -- Serialize aggregate recalculation with concurrent session finalization.
+  PERFORM pr.id
+  FROM public.performance_records pr
+  JOIN pg_temp.affected_session_performance affected
+    ON affected.user_id = pr.user_id
+   AND affected.subject_id = pr.subject_id
+  ORDER BY pr.user_id, pr.subject_id
+  FOR UPDATE OF pr;
+
   -- Session foreign keys cascade to results, answers, history, question order,
   -- selected questions, and per-session performance events.
   DELETE FROM public.game_sessions
