@@ -277,7 +277,8 @@ export default function App({ Component, pageProps }) {
             <Component {...pageProps} />
           </PageTransition>
         </Layout>
-        {layoutKey !== "game" && <div className="kyu-pull-refresh-indicator" role="status" aria-live="polite"><span className="kyu-pull-refresh-spinner" /> <span className="kyu-pull-refresh-label" aria-hidden="true" /></div>}\n        <ToastContainer toasts={toasts} onDismiss={removeToast} />
+        {layoutKey !== "game" && <div className="kyu-pull-refresh-indicator" role="status" aria-live="polite"><span className="kyu-pull-refresh-spinner" /> <span className="kyu-pull-refresh-label" aria-hidden="true" /></div>}
+        <ToastContainer toasts={toasts} onDismiss={removeToast} />
         <ConfirmModal />
         <QuickJoinModal />
         <DeploymentUpdateManager />
