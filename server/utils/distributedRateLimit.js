@@ -23,6 +23,8 @@ for index, key in ipairs(KEYS) do
   local ttl = 0
   if count > tonumber(ARGV[argIndex + 2]) then
     ttl = redis.call('TTL', key)
+    results[index] = { count, ttl }
+    return results
   end
   results[index] = { count, ttl }
 end
@@ -170,6 +172,68 @@ export async function renewSocketSlot(userId, deviceId, socketId) {
     [userKey, deviceKey],
     [socketId, String(Math.floor(Date.now() / 1000)), '180', deviceId]
   );
+}
+
+const RENEW_CONNECTION_LEASES_SCRIPT = `
+local socketActive = redis.call('SISMEMBER', KEYS[2], ARGV[1])
+if socketActive ~= 1 then return { 0, 0, 0 } end
+
+redis.call('ZADD', KEYS[1], tonumber(ARGV[2]) + tonumber(ARGV[3]), ARGV[4])
+redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3]))
+redis.call('EXPIRE', KEYS[2], tonumber(ARGV[3]))
+
+local gameplayRenewed = 1
+if ARGV[5] == '1' then
+  if redis.call('GET', KEYS[3]) ~= ARGV[6] then
+    gameplayRenewed = 0
+  else
+    gameplayRenewed = redis.call('EXPIRE', KEYS[3], tonumber(ARGV[7]))
+  end
+end
+
+local membershipRenewed = 1
+if ARGV[8] == '1' then
+  if redis.call('GET', KEYS[4]) ~= ARGV[9] then
+    membershipRenewed = 0
+  else
+    membershipRenewed = redis.call('EXPIRE', KEYS[4], tonumber(ARGV[10]))
+  end
+end
+
+return { 1, gameplayRenewed, membershipRenewed }
+`;
+
+export async function renewConnectionLeases(userId, deviceId, socketId, gameplayRoomCode = '', roomCode = '') {
+  const userKey = 'security:device-slots:v2:' + hashKey(userId);
+  const deviceKey = userKey + ':device:' + hashKey(deviceId);
+  const gameplayKey = 'security:gameplay-lock:v1:' + hashKey(userId);
+  const membershipKey = 'security:room-membership:v1:' + hashKey(userId);
+  const gameplayOwner = gameplayRoomCode
+    ? hashKey(deviceId) + ':' + gameplayRoomCode
+    : '';
+
+  const result = await redis.eval(
+    RENEW_CONNECTION_LEASES_SCRIPT,
+    [userKey, deviceKey, gameplayKey, membershipKey],
+    [
+      socketId,
+      String(Math.floor(Date.now() / 1000)),
+      '180',
+      deviceId,
+      gameplayRoomCode ? '1' : '0',
+      gameplayOwner,
+      '600',
+      roomCode ? '1' : '0',
+      roomCode,
+      '600',
+    ]
+  );
+
+  return {
+    socketRenewed: Number(result?.[0]) === 1,
+    gameplayRenewed: Number(result?.[1]) === 1,
+    roomMembershipRenewed: Number(result?.[2]) === 1,
+  };
 }
 
 const CLAIM_GAMEPLAY_LOCK_SCRIPT = `
