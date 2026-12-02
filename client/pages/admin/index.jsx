@@ -108,10 +108,10 @@ export default function AdminOverviewPage() {
       <section aria-labelledby="admin-snapshot-heading" className="space-y-3.5">
         <div className="kyu-admin-section-heading" data-kyu-admin-reveal>
           <div>
-            <p className="kyu-admin-section-kicker">AT A GLANCE</p>
-            <h2 id="admin-snapshot-heading" className="mt-1 text-base font-bold text-[var(--md-sys-color-on-surface)]">Platform snapshot</h2>
+            <p className="kyu-admin-section-kicker">OVERVIEW</p>
+            <h2 id="admin-snapshot-heading" className="mt-1 text-base font-bold text-[var(--md-sys-color-on-surface)]">Overview</h2>
           </div>
-          <span className="kyu-admin-section-meta">Current configuration</span>
+          <span className="kyu-admin-section-meta">Current setup</span>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -141,8 +141,8 @@ export default function AdminOverviewPage() {
         <div className="kyu-admin-section-heading" data-kyu-admin-reveal>
           <div>
             <p className="kyu-admin-section-kicker">WORKSPACE</p>
-            <h2 id="admin-management-heading" className="mt-1 text-base font-bold text-[var(--md-sys-color-on-surface)]">Management areas</h2>
-            <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Choose a workspace to continue managing Kyu-R.</p>
+            <h2 id="admin-management-heading" className="mt-1 text-base font-bold text-[var(--md-sys-color-on-surface)]">Manage</h2>
+            <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Choose an area to manage.</p>
           </div>
           <span className="kyu-admin-tool-count">{visibleShortcuts.length} {visibleShortcuts.length === 1 ? "tool" : "tools"} available</span>
         </div>
