@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { startGame } from "@/services/room.service";
 import { useToast } from "@/hooks/useToast";
+import { useSocket } from "@/hooks/useSocket";
+import { SocketEvents } from "@/services/socketEvents";
 import { ROUTES } from "@/utils/constants";
 import { cn } from "@/utils/cn";
 
@@ -39,7 +41,24 @@ export default function StartGameButton({
 }) {
   const router = useRouter();
   const { addToast } = useToast();
+  const { subscribe, send } = useSocket();
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const stopLoading = subscribe(SocketEvents.ROOM_ERROR, ({ message }) => {
+      setLoading(false);
+      addToast({
+        variant: "error",
+        message: message ?? "Failed to start the game. Please try again.",
+      });
+    });
+    const handleStarting = () => setLoading(false);
+    const stopStarting = subscribe(SocketEvents.GAME_STARTING, handleStarting);
+    return () => {
+      stopLoading();
+      stopStarting();
+    };
+  }, [subscribe, addToast]);
 
   const hasEnoughPlayers = playerCount >= minPlayers;
   const isDisabled = disabled || loading || !hasEnoughPlayers;
@@ -49,9 +68,12 @@ export default function StartGameButton({
 
     setLoading(true);
     try {
-      await startGame(roomId);
-      // Navigation to the game screen happens via the socket game:started event,
-      // not here. The server broadcasts to all players including the host.
+      const sent = await startGame(roomId);
+      if (sent === false) {
+        setLoading(false);
+        addToast({ variant: "error", message: "Not connected to the room. Please reconnect and try again." });
+      }
+      // The lobby transitions when the server confirms game:starting.
     } catch (err) {
       setLoading(false);
       addToast({
