@@ -228,6 +228,7 @@ export default function App({ Component, pageProps }) {
     let pullDistance = 0;
     let tracking = false;
     let refreshing = false;
+    let refreshTimer = null;
 
     const isScrollableContent = (target) => {
       let element = target instanceof Element ? target : target?.parentElement;
@@ -282,11 +283,26 @@ export default function App({ Component, pageProps }) {
     const handleTouchEnd = () => {
       if (!tracking) return;
       const shouldRefresh = pullDistance >= 82 && !refreshing;
-      resetPullState();
-      if (!shouldRefresh) return;
+      tracking = false;
+      pullDistance = 0;
+      document.documentElement.style.removeProperty("--kyu-pull-refresh-progress");
+      if (!shouldRefresh) {
+        delete document.documentElement.dataset.pullRefreshing;
+        return;
+      }
+
       refreshing = true;
-      document.documentElement.dataset.pullRefreshing = "refreshing";
-      router.reload();
+      const root = document.documentElement;
+      root.dataset.pullRefreshing = "refreshing";
+
+      // Keep the refresh feedback visible briefly, then let it slide away
+      // before performing a full document reload.
+      refreshTimer = window.setTimeout(() => {
+        delete root.dataset.pullRefreshing;
+        refreshTimer = window.setTimeout(() => {
+          window.location.reload();
+        }, 450);
+      }, 1200);
     };
 
     window.addEventListener("touchstart", handleTouchStart, { passive: true });
@@ -294,6 +310,7 @@ export default function App({ Component, pageProps }) {
     window.addEventListener("touchend", handleTouchEnd, { passive: true });
     window.addEventListener("touchcancel", resetPullState, { passive: true });
     return () => {
+      if (refreshTimer !== null) window.clearTimeout(refreshTimer);
       resetPullState();
       window.removeEventListener("touchstart", handleTouchStart);
       window.removeEventListener("touchmove", handleTouchMove);
