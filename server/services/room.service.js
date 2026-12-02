@@ -1,4 +1,4 @@
-import { randomUUID }          from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import redis                   from '../config/redis.js';
 import supabase                from '../config/supabase.js';
 import * as adminRepository    from '../repositories/admin.repository.js';
@@ -57,6 +57,9 @@ end
 if redis.call('EXISTS', KEYS[1]) == 1 then
   return cjson.encode({ ok = false, reason = 'active_room' })
 end
+if redis.call('EXISTS', KEYS[4]) == 1 then
+  return cjson.encode({ ok = false, reason = 'account_in_room' })
+end
 local role = ARGV[1]
 if role == 'Student' or role == 'Teacher' then
   local count = tonumber(redis.call('GET', KEYS[2]) or '0')
@@ -68,6 +71,7 @@ if role == 'Student' or role == 'Teacher' then
 end
 redis.call('SET', KEYS[1], ARGV[2])
 redis.call('SET', KEYS[3], ARGV[4])
+redis.call('SET', KEYS[4], ARGV[2])
 return cjson.encode({ ok = true })
 `;
 
@@ -482,6 +486,31 @@ redis.call('SET', KEYS[1], cjson.encode(room))
 return cjson.encode({ ok = true, room = room, player = player })
 `;
 
+const ROOM_MEMBERSHIP_CLAIM_SCRIPT = `
+local current = redis.call('GET', KEYS[1])
+if current and current ~= ARGV[1] then return 0 end
+redis.call('SET', KEYS[1], ARGV[1])
+return 1
+`;
+
+const ROOM_MEMBERSHIP_RELEASE_SCRIPT = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end
+return 0
+`;
+
+function roomMembershipKey(userId) {
+  return 'security:room-membership:v1:' + createHash('sha256').update(String(userId)).digest('hex');
+}
+
+export async function claimRoomMembership(userId, roomCode) {
+  const result = await redis.eval(ROOM_MEMBERSHIP_CLAIM_SCRIPT, [roomMembershipKey(userId)], [roomCode]);
+  return Number(result) === 1;
+}
+
+export async function releaseRoomMembership(userId, roomCode) {
+  return redis.eval(ROOM_MEMBERSHIP_RELEASE_SCRIPT, [roomMembershipKey(userId)], [roomCode]);
+}
+
 async function getRoomCaps() {
   const setting = await adminRepository.findSettingByKey('room_caps');
   return setting.value;
@@ -683,7 +712,7 @@ export async function createRoom(hostId, hostRoles, payload) {
 
   const reservation = await redis.eval(
     RESERVE_ROOM_CAPACITY_SCRIPT,
-    [`rooms:hosting:${hostId}`, countKey, `room:${roomCode}`],
+    [`rooms:hosting:${hostId}`, countKey, `room:${roomCode}`, roomMembershipKey(hostId)],
     [highestRole, roomCode, String(cap), JSON.stringify(roomState)]
   );
   const reservationResult = typeof reservation === 'string'
@@ -696,6 +725,9 @@ export async function createRoom(hostId, hostRoles, payload) {
     }
     if (reservationResult.reason === 'active_room') {
       throw new AppError('You already have an active room. End your current session before creating a new one.', 409);
+    }
+    if (reservationResult.reason === 'account_in_room') {
+      throw new AppError('This account is already in another multiplayer room. Leave that room before creating a new one.', 409);
     }
     throw new AppError('The room limit has been reached. Please try again later.', 429);
   }
@@ -715,6 +747,7 @@ export async function createRoom(hostId, hostRoles, payload) {
   } catch (error) {
     await releaseRoomCapacity(roomCode, roomState);
     await redis.del(`room:${roomCode}`);
+    await releaseRoomMembership(hostId, roomCode);
     throw error;
   }
 
@@ -754,7 +787,13 @@ export async function closeRoom(roomCode, hostId, hostRoles, expectedSocketId = 
   if (!parsed.ok && parsed.reason === 'room_not_closable') {
     throw new AppError('The room is already being finalized or has ended.', 409);
   }
-  if (parsed.ok) await markSessionAbandoned(roomCode);
+  if (parsed.ok) {
+    await markSessionAbandoned(roomCode);
+    await Promise.allSettled([
+      releaseRoomMembership(ownerId, roomCode),
+      ...Object.keys(room.players ?? {}).map(userId => releaseRoomMembership(userId, roomCode)),
+    ]);
+  }
   return parsed;
 }
 
@@ -798,7 +837,7 @@ export async function releaseRoomCapacity(roomCode, room) {
     : await roleRepository.findRoleNamesByUserId(ownerId);
   const highestRole = room.hostRole ?? resolveHighestRole(hostRoles);
 
-  return redis.eval(
+  const released = await redis.eval(
     RELEASE_ROOM_CAPACITY_SCRIPT,
     [
       `rooms:hosting:${ownerId}`,
@@ -807,6 +846,8 @@ export async function releaseRoomCapacity(roomCode, room) {
     ],
     [roomCode, highestRole]
   );
+  await releaseRoomMembership(ownerId, roomCode);
+  return released;
 }
 
 export async function consumeRoomJoinAttempt(userId) {
@@ -877,21 +918,23 @@ export async function updateRoomPlayer(roomCode, userId, updates, options = {}) 
 
 
 export async function forfeitRoomPlayer(roomCode, userId, expectedSocketId = '', requireDisconnected = false) {
-  const result = await redis.eval(
+  const result = parseRedisResult(await redis.eval(
     FORFEIT_ROOM_PLAYER_SCRIPT,
     [`room:${roomCode}`],
     [userId, expectedSocketId, Date.now(), requireDisconnected ? '1' : '0']
-  );
-  return parseRedisResult(result);
+  ));
+  if (result?.ok) await releaseRoomMembership(userId, roomCode);
+  return result;
 }
 
 export async function removeRoomPlayer(roomCode, userId, expectedSocketId = '', actorHostId = '', actorSocketId = '', requireDisconnected = false, rejectIfFinished = false) {
-  const result = await redis.eval(
+  const result = parseRedisResult(await redis.eval(
     REMOVE_ROOM_PLAYER_SCRIPT,
     [`room:${roomCode}`],
     [userId, expectedSocketId, actorHostId, actorSocketId, requireDisconnected ? '1' : '0', rejectIfFinished ? '1' : '0']
-  );
-  return typeof result === 'string' ? JSON.parse(result) : result;
+  ));
+  if (result?.ok) await releaseRoomMembership(userId, roomCode);
+  return result;
 }
 
 
