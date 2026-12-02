@@ -104,7 +104,7 @@ export default function AdminUsersPage() {
           <div><span className="kyu-user-section-code">02 / ACCOUNT PRIVILEGES</span><h2 id="kyu-user-roles-title">User roles</h2></div>
           <span className="kyu-user-section-hint">Search · grant · remove</span>
         </div>
-        <UserRoleManager />
+        <UserRoleManager canManageHistory={canManage} />
       </section>
 
       <section className="space-y-4" aria-labelledby="kyu-user-final-defense-title">
