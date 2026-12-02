@@ -1,5 +1,6 @@
 import { Server } from 'socket.io';
 import admin, { getAuth } from '../config/firebase.js';
+import { getAppCheck } from 'firebase-admin/app-check';
 import { registerHandlers } from './rooms.js';
 import { recoverActiveGames } from '../services/game.service.js';
 import supabase from '../config/supabase.js';
@@ -207,6 +208,21 @@ export function initSocket(server) {
       return next(new Error('Authentication token is required.'));
     }
 
+    if (process.env.ENFORCE_FIREBASE_APP_CHECK === 'true') {
+      const appCheckToken = socket.handshake.auth?.appCheckToken;
+      if (!appCheckToken) {
+        return next(new Error('A valid app verification token is required.'));
+      }
+      try {
+        await getAppCheck(admin).verifyToken(appCheckToken);
+      } catch (error) {
+        console.warn('[security] Socket App Check verification failed.', {
+          code: error?.code ?? 'unknown',
+        });
+        return next(new Error('This app session could not be verified.'));
+      }
+    }
+
     try {
       const decoded = await getAuth(admin).verifyIdToken(token, true);
       if (decoded.email && decoded.email_verified !== true) {
@@ -289,7 +305,7 @@ export function initSocket(server) {
         socket.emit('security:rate_limited', {
           message: 'Too many real-time actions. Please slow down.',
         });
-        return;
+        return next(new Error('Socket event rate limit exceeded.'));
       }
 
       next();
