@@ -1,51 +1,110 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/router";
 import ReviewSessionHeader from "../../components/review/ReviewSessionHeader";
 import ReviewQuestionCard from "../../components/review/ReviewQuestionCard";
 import Spinner from "../../components/ui/Spinner";
 import EmptyState from "../../components/ui/EmptyState";
 import { getReviewSession } from "../../services/review.service";
-import { useUiStore } from "../../store";
+
+const HISTORY_PATH = "/profile/history";
 
 export default function ReviewPage() {
   const router = useRouter();
-  const { sessionId } = router.query;
-  const { toast } = useUiStore();
+  const sessionId = Array.isArray(router.query.sessionId)
+    ? router.query.sessionId[0]
+    : router.query.sessionId;
 
   const [session, setSession] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
-    if (!sessionId) return;
+    if (!router.isReady) return;
+
+    if (!sessionId) {
+      setLoading(false);
+      setError(true);
+      return;
+    }
+
+    let active = true;
 
     async function load() {
       setLoading(true);
+      setError(false);
+      setSession(null);
+
       try {
         const data = await getReviewSession(sessionId);
-        setSession(data);
+
+        if (!data || !Array.isArray(data.questions)) {
+          throw new Error("The review session data is incomplete.");
+        }
+
+        if (active) setSession(data);
       } catch {
-        toast.error("Could not load review session.");
-        router.replace("/profile/history");
+        if (active) setError(true);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
     load();
-  }, [sessionId]);
 
-  if (loading) {
+    return () => {
+      active = false;
+    };
+  }, [router.isReady, sessionId, retryKey]);
+
+  const retry = useCallback(() => {
+    setRetryKey((current) => current + 1);
+  }, []);
+
+  if (!router.isReady || loading) {
     return (
-      <div className="flex items-center justify-center min-h-[40vh]">
+      <div
+        className="flex min-h-[40vh] items-center justify-center"
+        role="status"
+        aria-label="Loading quiz review"
+      >
         <Spinner size="lg" />
       </div>
     );
   }
 
-  if (!session) return null;
+  if (error || !session) {
+    return (
+      <EmptyState
+        title="Review unavailable"
+        description="We couldn't load this quiz review. Your quiz history is still available."
+        action={
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={retry}
+              className="touch-target min-h-11 rounded-[var(--radius-btn)] bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+            >
+              Try again
+            </button>
+            <Link
+              href={HISTORY_PATH}
+              className="touch-target inline-flex min-h-11 items-center justify-center rounded-[var(--radius-btn)] border border-[var(--md-sys-color-outline-variant)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+            >
+              Back to History
+            </Link>
+          </div>
+        }
+      />
+    );
+  }
 
-  const incorrectQuestions = session.questions.filter(
-    (q) => !q.answeredCorrectly
+  const questions = session.questions.filter(
+    (question) => question && typeof question === "object"
+  );
+  const incorrectQuestions = questions.filter(
+    (question) => question.answeredCorrectly !== true
   );
 
   if (!incorrectQuestions.length) {
@@ -53,7 +112,14 @@ export default function ReviewPage() {
       <EmptyState
         title="Perfect score"
         description="You answered every question correctly. Nothing to review."
-        action={{ label: "Back to History", href: "/profile/history" }}
+        action={
+          <Link
+            href={HISTORY_PATH}
+            className="touch-target inline-flex min-h-11 items-center justify-center rounded-[var(--radius-btn)] bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+          >
+            Back to History
+          </Link>
+        }
       />
     );
   }
@@ -63,17 +129,22 @@ export default function ReviewPage() {
       <ReviewSessionHeader session={session} />
 
       <div className="space-y-5">
-        {incorrectQuestions.map((question) => (
-          <ReviewQuestionCard key={question.id} question={question} submittedChoiceId={question.submittedChoiceId} />
+        {incorrectQuestions.map((question, index) => (
+          <ReviewQuestionCard
+            key={question.id ?? `review-question-${index}`}
+            question={question}
+            index={index}
+            submittedChoiceId={question.submittedChoiceId}
+          />
         ))}
       </div>
 
-      <button
-        onClick={() => router.push("/profile/history")}
-        className="min-h-12 w-full rounded-[var(--radius-btn)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] py-3 text-sm font-semibold text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:border-[var(--md-sys-color-primary)]/40 hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 dark:hover:border-[var(--md-sys-color-primary)]/40 dark:hover:bg-[var(--md-sys-color-primary-container)] touch-target"
+      <Link
+        href={HISTORY_PATH}
+        className="touch-target flex min-h-12 w-full items-center justify-center rounded-[var(--radius-btn)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] py-3 text-sm font-semibold text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:border-[var(--md-sys-color-primary)]/40 hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
       >
         Back to History
-      </button>
+      </Link>
     </div>
   );
 }
