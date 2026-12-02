@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useModal } from "@/hooks/useModal";
 import { cn } from "@/utils/cn";
 import Modal from "@/components/ui/Modal";
@@ -31,16 +31,21 @@ const VARIANT_CONFIG = {
 export default function ConfirmModal() {
   const { modal, modalProps, closeModal } = useModal();
   const [loading, setLoading] = useState(false);
+  const [lastModalProps, setLastModalProps] = useState({});
+  const isOpen = modal === "confirm";
 
-  if (modal !== "confirm") return null;
+  useEffect(() => {
+    if (isOpen) setLastModalProps(modalProps ?? {});
+  }, [isOpen, modalProps]);
 
+  const activeProps = isOpen ? (modalProps ?? {}) : lastModalProps;
   const {
     title,
     description,
     confirmLabel = "Confirm",
     confirmVariant = "primary",
     onConfirm,
-  } = modalProps ?? {};
+  } = activeProps;
 
   async function handleConfirm() {
     if (loading || typeof onConfirm !== "function") return;
@@ -59,7 +64,7 @@ export default function ConfirmModal() {
 
   return (
     <Modal
-      isOpen
+      isOpen={isOpen}
       onClose={closeModal}
       title={title}
       size="sm"
