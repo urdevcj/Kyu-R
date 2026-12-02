@@ -5,6 +5,12 @@ import { initSocket } from './socket/index.js';
 const PORT = process.env.PORT || 4000;
 
 const server = http.createServer(app);
+server.headersTimeout = 15_000;
+server.requestTimeout = 30_000;
+server.keepAliveTimeout = 5_000;
+server.maxHeadersCount = 50;
+server.maxRequestsPerSocket = 1000;
+
 const io = initSocket(server);
 
 server.listen(PORT, () => {
