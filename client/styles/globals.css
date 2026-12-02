@@ -4995,3 +4995,68 @@
 }
 
 /* Interactive foregrounds are defined by each control's semantic state styles. */
+
+ 
+/* Touch-only pull-to-refresh feedback; hidden until a valid pull begins. */
+.kyu-pull-refresh-indicator {
+  position: fixed;
+  z-index: 1200;
+  top: max(0.75rem, env(safe-area-inset-top, 0px));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg-subtle);
+  color: var(--color-text);
+  box-shadow: 0 0.35rem 1.25rem rgb(0 0 0 / 0.12);
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-50%, -160%, 0);
+  transition: opacity 140ms ease, transform 180ms ease;
+}
+
+:root[data-pull-refreshing="pulling"] .kyu-pull-refresh-indicator,
+:root[data-pull-refreshing="refreshing"] .kyu-pull-refresh-indicator {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+}
+
+.kyu-pull-refresh-indicator .kyu-pull-refresh-label::after {
+  content: "Pull to refresh";
+}
+
+:root[data-pull-refreshing="refreshing"] .kyu-pull-refresh-indicator .kyu-pull-refresh-label::after {
+  content: "Refreshing…";
+}
+
+.kyu-pull-refresh-spinner {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: 0 0 auto;
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--md-sys-color-primary);
+  border-radius: 50%;
+  animation: kyu-pull-refresh-spin 700ms linear infinite;
+}
+
+:root[data-pull-refreshing="pulling"] .kyu-pull-refresh-spinner {
+  animation-play-state: paused;
+  transform: rotate(calc(var(--kyu-pull-refresh-progress, 0) * 270deg));
+}
+
+@keyframes kyu-pull-refresh-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kyu-pull-refresh-indicator,
+  .kyu-pull-refresh-spinner {
+    transition: none !important;
+    animation-duration: 0.01ms !important;
+  }
+}
