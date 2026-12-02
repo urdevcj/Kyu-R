@@ -3,8 +3,13 @@ import admin, { getAuth } from '../config/firebase.js';
 import { registerHandlers } from './rooms.js';
 import { recoverActiveGames } from '../services/game.service.js';
 import supabase from '../config/supabase.js';
+import { consumeRateLimit } from '../utils/distributedRateLimit.js';
 
 let ioInstance = null;
+const userSocketCounts = new Map();
+const MAX_SOCKETS_PER_USER = 5;
+const MAX_SOCKET_EVENTS_PER_WINDOW = 60;
+const SOCKET_EVENT_WINDOW_MS = 10_000;
 
 export async function disconnectUserSockets(userId, payload = {}) {
   if (!ioInstance) return;
@@ -32,6 +37,8 @@ export function initSocket(server) {
   }).filter(Boolean);
 
   const io = new Server(server, {
+    maxHttpBufferSize: 64 * 1024,
+    perMessageDeflate: false,
     cors: {
       origin(origin, callback) {
         if (!origin || allowedOrigins.includes(origin)) {
@@ -179,6 +186,22 @@ export function initSocket(server) {
 
   io.use(async (socket, next) => {
     const token = socket.handshake.auth?.token;
+    const forwardedFor = socket.handshake.headers['x-forwarded-for'];
+    const clientIp = typeof forwardedFor === 'string'
+      ? forwardedFor.split(',')[0].trim()
+      : socket.handshake.address || 'unknown';
+
+    try {
+      const connectionRate = await consumeRateLimit(`socket:connect:ip:${clientIp}`, 120, 60);
+      if (!connectionRate.allowed) {
+        const error = new Error('Too many connection attempts. Please wait before reconnecting.');
+        error.data = { code: 'SOCKET_RATE_LIMITED', retryAfter: connectionRate.retryAfter };
+        return next(error);
+      }
+    } catch (error) {
+      console.error('[security] Socket connection limiter unavailable:', error?.message ?? error);
+      return next(new Error('Real-time service is temporarily unavailable. Please try again shortly.'));
+    }
 
     if (!token) {
       return next(new Error('Authentication token is required.'));
@@ -240,6 +263,38 @@ export function initSocket(server) {
   };
 
   io.on('connection', (socket) => {
+    const activeSockets = userSocketCounts.get(socket.userId) ?? 0;
+    if (activeSockets >= MAX_SOCKETS_PER_USER) {
+      socket.emit('security:connection_limit', {
+        message: 'Too many active connections for this account. Close another tab or device and try again.',
+      });
+      socket.disconnect(true);
+      return;
+    }
+
+    userSocketCounts.set(socket.userId, activeSockets + 1);
+    socket.data.countedUserConnection = true;
+
+    let eventWindowStartedAt = Date.now();
+    let eventCount = 0;
+    socket.use((packet, next) => {
+      const now = Date.now();
+      if (now - eventWindowStartedAt >= SOCKET_EVENT_WINDOW_MS) {
+        eventWindowStartedAt = now;
+        eventCount = 0;
+      }
+
+      eventCount += 1;
+      if (eventCount > MAX_SOCKET_EVENTS_PER_WINDOW) {
+        socket.emit('security:rate_limited', {
+          message: 'Too many real-time actions. Please slow down.',
+        });
+        return;
+      }
+
+      next();
+    });
+
     socket.join(`user:${socket.userId}`);
     socket.on('announcements:commenting', (payload = {}) => {
       const announcementId = typeof payload.announcementId === 'string' ? payload.announcementId.trim() : '';
@@ -268,6 +323,13 @@ export function initSocket(server) {
     });
 
     socket.on('disconnect', () => {
+      if (socket.data.countedUserConnection) {
+        const count = userSocketCounts.get(socket.userId) ?? 0;
+        if (count <= 1) userSocketCounts.delete(socket.userId);
+        else userSocketCounts.set(socket.userId, count - 1);
+        socket.data.countedUserConnection = false;
+      }
+
       for (const [announcementId, users] of commentTyping) {
         if (users.get(socket.userId)?.has(socket.id)) {
           stopCommentTyping(announcementId, socket.userId, socket.id);
