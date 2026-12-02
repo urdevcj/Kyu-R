@@ -51,7 +51,6 @@ export function reconnectHandler(socket, io) {
             code: 'GAMEPLAY_DEVICE_LOCKED',
           });
         }
-        socket.gameplayRoomCode = roomCode;
       }
 
       const reconnectUpdate = await roomService.updateRoomPlayer(
@@ -63,6 +62,7 @@ export function reconnectHandler(socket, io) {
       if (!reconnectUpdate.ok) {
         return socket.emit('room:error', { message: 'Your room membership has expired.' });
       }
+      if (room.status === 'in_progress') socket.gameplayRoomCode = roomCode;
       const updatedPlayers = reconnectUpdate.room.players;
       const reconnectedPlayer = updatedPlayers[socket.userId] ?? player;
 
