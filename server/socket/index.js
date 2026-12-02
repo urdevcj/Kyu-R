@@ -177,6 +177,8 @@ export function initSocket(server) {
         if (!comment?.announcement_id) return;
         io.emit('announcements:comments:changed', {
           announcementId: comment.announcement_id,
+          commentId: comment.id ? String(comment.id) : null,
+          userId: comment.user_id ? String(comment.user_id) : null,
           event: payload.eventType,
           parentCommentId: comment.parent_comment_id ?? null,
           deletedAt: comment.deleted_at ?? null,
