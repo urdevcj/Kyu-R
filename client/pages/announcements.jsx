@@ -889,7 +889,7 @@ export default function AnnouncementsPage() {
 
                       return (
                         <div id={`announcement-comment-${reply.id}`} key={reply.id} style={{ animationDelay: `${Math.min(replyIndex, 7) * 34}ms` }} className={`kyu-comment-item-enter kyu-discussion-reply flex min-w-0 items-start gap-2.5 transition-[background-color,box-shadow] duration-300 ${highlightedCommentId === reply.id ? "bg-[var(--md-sys-color-primary-container)]/45 ring-2 ring-[var(--md-sys-color-primary)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]" : ""}`}>
-                          {!reply.isDeleted && <Avatar name={replyAuthor} userId={reply.userId} googlePhotoUrl={reply.author?.googlePhotoUrl} size="xs" className="mt-1" />}
+                          {!reply.isDeleted && (reply.userId ? <Link href={`/players/${encodeURIComponent(reply.userId)}`} aria-label={`View ${replyAuthor} profile`} className="mt-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><Avatar name={replyAuthor} userId={reply.userId} googlePhotoUrl={reply.author?.googlePhotoUrl} size="xs" /></Link> : <Avatar name={replyAuthor} userId={reply.userId} googlePhotoUrl={reply.author?.googlePhotoUrl} size="xs" className="mt-1" />)}
                           <div className="min-w-0 flex-1">
                             <div className={`kyu-discussion-message rounded-[1.1rem] rounded-tl-md px-3 py-2.5 ${reply.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container)]'}`}>
                               {reply.isDeleted ? (
@@ -948,7 +948,7 @@ export default function AnnouncementsPage() {
                   const threadReplies = renderReplies(comment.id);
                   return (
                     <article id={`announcement-comment-${comment.id}`} key={comment.id} style={{ animationDelay: `${Math.min(commentIndex, 7) * 42}ms` }} className={`kyu-comment-item-enter kyu-discussion-comment flex items-start gap-2.5 transition-[background-color,box-shadow] duration-300 ${highlightedCommentId === comment.id ? "bg-[var(--md-sys-color-primary-container)]/45 ring-2 ring-[var(--md-sys-color-primary)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]" : ""}`}>
-                      {!comment.isDeleted && <Avatar name={author} userId={comment.userId} googlePhotoUrl={comment.author?.googlePhotoUrl} size="sm" className="mt-1" />}
+                      {!comment.isDeleted && (comment.userId ? <Link href={`/players/${encodeURIComponent(comment.userId)}`} aria-label={`View ${author} profile`} className="mt-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><Avatar name={author} userId={comment.userId} googlePhotoUrl={comment.author?.googlePhotoUrl} size="sm" /></Link> : <Avatar name={author} userId={comment.userId} googlePhotoUrl={comment.author?.googlePhotoUrl} size="sm" className="mt-1" />)}
                       <div className="min-w-0 flex-1">
                         <div className={`kyu-discussion-message rounded-[1.15rem] rounded-tl-md px-3.5 py-3 ${comment.isDeleted ? 'bg-[var(--md-sys-color-surface-container-low)]' : 'bg-[var(--md-sys-color-surface-container-high)]'}`}>
                           {comment.isDeleted ? (
