@@ -788,11 +788,11 @@ export async function closeRoom(roomCode, hostId, hostRoles, expectedSocketId = 
     throw new AppError('The room is already being finalized or has ended.', 409);
   }
   if (parsed.ok) {
-    await markSessionAbandoned(roomCode);
     await Promise.allSettled([
       releaseRoomMembership(ownerId, roomCode),
       ...Object.keys(room.players ?? {}).map(userId => releaseRoomMembership(userId, roomCode)),
     ]);
+    await markSessionAbandoned(roomCode);
   }
   return parsed;
 }
