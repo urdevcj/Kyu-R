@@ -139,7 +139,7 @@ export default function SoloPage() {
       <EmptyState
         title="Question unavailable"
         description="This question is incomplete. Contact the quiz creator."
-        action={<button type="button" onClick={() => router.push("/library")} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white">Back to Library</button>}
+        action={<button type="button" onClick={() => router.push("/library")} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-[var(--md-sys-color-on-primary)]">Back to Library</button>}
       />
     );
   }
