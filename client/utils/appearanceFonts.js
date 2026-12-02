@@ -62,14 +62,16 @@ export function applyFontFamily(value) {
     return;
   }
 
+  const href = `https://fonts.googleapis.com/css2?family=${font.googleFamily}:wght@${font.weights}&display=swap`;
+
   if (!link) {
     link = document.createElement("link");
     link.id = linkId;
     link.rel = "stylesheet";
-    link.href = "";
+    link.href = href;
     document.head.appendChild(link);
+    return;
   }
 
-  const href = `https://fonts.googleapis.com/css2?family=${font.googleFamily}:wght@${font.weights.replaceAll(";", ";")}&display=swap`;
   if (link.href !== href) link.href = href;
 }
