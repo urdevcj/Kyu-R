@@ -35,7 +35,8 @@ export async function updateAnnouncement(req, res, next) {
     const announcement = await announcementService.updateAnnouncement(
       req.params.announcementId,
       req.body,
-      req.user.uid
+      req.user.uid,
+      req.highestRole
     );
     res.status(200).json({ announcement });
   } catch (error) {
@@ -45,7 +46,7 @@ export async function updateAnnouncement(req, res, next) {
 
 export async function deleteAnnouncement(req, res, next) {
   try {
-    await announcementService.deleteAnnouncement(req.params.announcementId);
+    await announcementService.deleteAnnouncement(req.params.announcementId, req.user.uid, req.highestRole);
     res.status(204).send();
   } catch (error) {
     next(error);
