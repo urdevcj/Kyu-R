@@ -46,3 +46,12 @@ export async function findQuizHistory(userId, limit = 20, offset = 0) {
     };
   });
 }
+
+export async function deleteQuizHistoryForUser(userId) {
+  const { count, error } = await supabase
+    .from('quiz_history')
+    .delete({ count: 'exact' })
+    .eq('user_id', userId);
+  if (error) throw error;
+  return count ?? 0;
+}
