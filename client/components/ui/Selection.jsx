@@ -64,6 +64,16 @@ export default function Selection({
   const [activeIndex, setActiveIndex] = useState(0);
   const [panelStyle, setPanelStyle] = useState(null);
   const [panelHeight, setPanelHeight] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    const updateViewport = () => setIsMobile(mediaQuery.matches);
+    updateViewport();
+    mediaQuery.addEventListener?.("change", updateViewport);
+    return () => mediaQuery.removeEventListener?.("change", updateViewport);
+  }, []);
 
   const normalizedOptions = useMemo(() => normalizeOptions(options), [options]);
   const selectedValues = multiple
@@ -295,7 +305,7 @@ export default function Selection({
         )}
       </div>
 
-      {open && (
+      {open && !isMobile && (
         <div
           aria-hidden="true"
           className="kyu-selection-space w-full shrink-0"
@@ -303,7 +313,88 @@ export default function Selection({
         />
       )}
 
-      {open && panelStyle && typeof document !== "undefined" && createPortal(
+      {open && isMobile && (
+        <div
+          ref={panelRef}
+          className="kyu-selection-panel mt-2 flex max-h-[60vh] w-full flex-col overflow-hidden rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] p-2 text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level2)]"
+        >
+          {searchable && (
+            <div className="relative mb-2 shrink-0">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)]" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
+              <input
+                ref={searchRef}
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={handleSearchKeyDown}
+                placeholder={searchPlaceholder}
+                aria-label={`Search ${label ?? "options"}`}
+                className="h-10 w-full rounded-[var(--md-sys-shape-corner-extra-small)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container)] pl-9 pr-3 text-sm text-[var(--md-sys-color-on-surface)] outline-none placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]"
+              />
+            </div>
+          )}
+          <div id={listboxId} role="listbox" aria-multiselectable={multiple || undefined} className="kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            {loading ? (
+              <p className="px-3 py-6 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading options...</p>
+            ) : filteredOptions.length === 0 ? (
+              <p className="px-3 py-6 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">{emptyMessage}</p>
+            ) : filteredOptions.map((option, index) => {
+              const selected = selectedValues.includes(String(option.value));
+              return (
+                <button
+                  key={String(option.value)}
+                  ref={(node) => { optionRefs.current[index] = node; }}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  disabled={option.disabled}
+                  onClick={() => commit(option)}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowDown") {
+                      event.preventDefault();
+                      const next = Math.min(index + 1, filteredOptions.length - 1);
+                      setActiveIndex(next);
+                      optionRefs.current[next]?.focus();
+                    } else if (event.key === "ArrowUp") {
+                      event.preventDefault();
+                      if (index === 0) searchRef.current?.focus();
+                      else {
+                        const next = index - 1;
+                        setActiveIndex(next);
+                        optionRefs.current[next]?.focus();
+                      }
+                    } else if (event.key === "Escape") {
+                      event.preventDefault();
+                      close();
+                    }
+                  }}
+                  className={cn(
+                    "flex min-h-11 w-full items-center justify-between gap-3 rounded-[var(--md-sys-shape-corner-medium)] px-3 py-2 text-left text-sm transition-colors duration-[var(--md-sys-motion-duration-short3)]",
+                    selected ? "bg-[var(--md-sys-color-secondary-container)] font-semibold text-[var(--md-sys-color-on-secondary-container)]" : "text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08]",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-inset",
+                    option.disabled && "cursor-not-allowed opacity-40"
+                  )}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{option.label}</span>
+                    {option.description && <span className="mt-0.5 block truncate text-xs font-normal text-[var(--md-sys-color-on-surface-variant)]">{option.description}</span>}
+                  </span>
+                  {selected && <span className="shrink-0 text-[var(--md-sys-color-primary)]"><CheckIcon /></span>}
+                </button>
+              );
+            })}
+          </div>
+          {multiple && (
+            <div className="mt-3 flex shrink-0 items-center justify-between border-t border-[var(--md-sys-color-outline-variant)] pt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+              <span>{selectedOptions.length} selected</span>
+              <button type="button" onClick={() => onChange?.([])} disabled={isEmpty} className="font-medium text-[var(--md-sys-color-primary)] hover:underline disabled:cursor-not-allowed disabled:opacity-40">Clear all</button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {open && !isMobile && panelStyle && typeof document !== "undefined" && createPortal(
         <div
           ref={panelRef}
           style={panelStyle}
