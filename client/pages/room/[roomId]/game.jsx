@@ -75,7 +75,7 @@ export default function GamePage() {
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-2xl" aria-hidden="true">✓</span>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--md-sys-color-primary)]">Question completed</p>
           <h1 className="text-2xl font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">You're all done!</h1>
-          <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Your answers are in. The game will continue when the other players finish.</p>
+          <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Waiting for the other players to finish.</p>
         </div>
         {answerFeedback?.result && (
           <AnswerResultOverlay
@@ -221,7 +221,7 @@ export default function GamePage() {
           <div className="hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 xl:block">
             <p className="text-xs font-bold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">Match status</p>
             <p className="mt-1 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Live and in progress</p>
-            <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">Scores and rankings update as players submit their answers.</p>
+            <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">Scores update as players answer.</p>
           </div>
         </aside>
       </main>
