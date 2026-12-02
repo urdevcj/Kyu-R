@@ -188,7 +188,7 @@ export function initSocket(server) {
     const token = socket.handshake.auth?.token;
     const forwardedFor = socket.handshake.headers['x-forwarded-for'];
     const clientIp = typeof forwardedFor === 'string'
-      ? forwardedFor.split(',')[0].trim()
+      ? forwardedFor.split(',').at(-1).trim()
       : socket.handshake.address || 'unknown';
 
     try {
