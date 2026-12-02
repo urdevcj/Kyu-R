@@ -70,13 +70,13 @@ export default function DashboardPage() {
         <div className="min-w-0">
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Your space</p>
           <h1 id="dashboard-welcome-title" className="break-words tracking-tight text-[var(--md-sys-color-on-surface)]">
-            <span className="text-xl font-semibold sm:text-2xl">Welcome back, </span>
+            <span className="text-2xl font-semibold sm:text-3xl">Welcome back, </span>
             {displayNameLoading ? (
               <span aria-label="Loading display name" aria-busy="true" className="kyu-profile-skeleton inline-block h-[1em] w-36 translate-y-[0.08em] rounded-md align-baseline text-2xl font-extrabold sm:text-3xl" />
             ) : (
-              <span className="dashboard-display-name text-2xl sm:text-3xl">{displayName}</span>
+              <span className="dashboard-display-name text-3xl sm:text-4xl">{displayName}</span>
             )}
-            <span className="text-xl font-semibold sm:text-2xl">!</span>
+            <span className="text-2xl font-semibold sm:text-3xl">!</span>
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
             Play, create, or explore quizzes.
