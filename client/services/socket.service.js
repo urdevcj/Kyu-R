@@ -12,6 +12,23 @@ let socketUserId = null;
 let connectionPromise = null;
 let connectionGeneration = 0;
 const eventHandlers = new Map();
+const DEVICE_ID_KEY = "kyu-r_device_id_v1";
+
+function getDeviceId() {
+  if (typeof window === "undefined") throw new Error("Device identification is unavailable.");
+  try {
+    let deviceId = window.localStorage.getItem(DEVICE_ID_KEY);
+    if (!deviceId) {
+      deviceId = typeof window.crypto?.randomUUID === "function"
+        ? window.crypto.randomUUID()
+        : Array.from(window.crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      window.localStorage.setItem(DEVICE_ID_KEY, deviceId);
+    }
+    return deviceId;
+  } catch {
+    throw new Error("Kyu-R needs browser storage enabled to identify this browser profile securely.");
+  }
+}
 
 async function getCredentials(forceRefresh = false) {
   await auth.authStateReady();
@@ -29,13 +46,14 @@ async function getCredentials(forceRefresh = false) {
     token: await user.getIdToken(forceRefresh),
     appCheckToken,
     userId: user.uid,
+    deviceId: getDeviceId(),
   };
 }
 
 function createSocketAuth(forceRefresh = false) {
   return (callback) => {
     getCredentials(forceRefresh)
-      .then(({ token, appCheckToken }) => callback({ token, appCheckToken }))
+      .then(({ token, appCheckToken, deviceId }) => callback({ token, appCheckToken, deviceId }))
       .catch((error) => {
         console.warn("[socket] Could not refresh connection credentials.", error?.message);
         callback({});
@@ -183,7 +201,7 @@ export async function connectSocket() {
             freshCredentials.userId !== socketUserId
           ) return;
 
-          activeSocket.auth = { token: freshCredentials.token, appCheckToken: freshCredentials.appCheckToken };
+          activeSocket.auth = { token: freshCredentials.token, appCheckToken: freshCredentials.appCheckToken, deviceId: freshCredentials.deviceId };
           console.info("[socket] Retrying authentication with a force-refreshed Firebase ID token.");
           activeSocket.connect();
         } catch (refreshError) {
