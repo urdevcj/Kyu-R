@@ -124,7 +124,7 @@ if room.status ~= 'waiting' then
 end
 local count = 0
 for _, player in pairs(room.players or {}) do
-  if player.isConnected == true and player.isForfeited ~= true and player.leftAt == nil then
+  if player.isConnected == true and player.isForfeited ~= true then
     count = count + 1
   end
 end
