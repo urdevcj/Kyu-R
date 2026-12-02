@@ -275,6 +275,28 @@ export default function AnnouncementsPage() {
 
   useEffect(() => { loadAnnouncements(); }, [loadAnnouncements]);
 
+  useEffect(() => {
+    let disposed = false;
+    let registered = false;
+    const handleAnnouncementChange = () => {
+      if (!disposed) loadAnnouncements();
+    };
+    const register = () => {
+      if (disposed || registered) return;
+      registered = true;
+      onSocket('announcements:changed', handleAnnouncementChange);
+    };
+
+    connectSocket().then(register).catch((error) => {
+      if (!disposed) console.warn('[announcements] Live announcement connection unavailable:', error?.message ?? error);
+    });
+
+    return () => {
+      disposed = true;
+      if (registered) offSocket('announcements:changed', handleAnnouncementChange);
+    };
+  }, [loadAnnouncements]);
+
 
   const handleHeart = async (announcement) => {
     const id = announcement.id;
