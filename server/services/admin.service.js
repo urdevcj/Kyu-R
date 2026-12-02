@@ -100,6 +100,21 @@ export async function deleteCompletedGameSession(targetSessionId) {
   }
 }
 
+export async function getUserGameHistory(targetUserId, limit = 100) {
+  const userId = String(targetUserId ?? '').trim();
+  if (!userId) throw new AppError('User ID is required.', 422);
+
+  const { data: profile, error: profileError } = await supabase
+    .from('users')
+    .select('id')
+    .eq('id', userId)
+    .maybeSingle();
+  if (profileError) throw profileError;
+  if (!profile) throw new AppError('User profile not found.', 404);
+
+  return profileRepository.findQuizHistory(userId, Math.min(Math.max(Number(limit) || 100, 1), 100), 0);
+}
+
 export async function deleteUserGameHistory(targetUserId) {
   const userId = String(targetUserId ?? '').trim();
   if (!userId) throw new AppError('User ID is required.', 422);
