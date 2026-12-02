@@ -94,7 +94,7 @@ export default function App({ Component, pageProps }) {
       if (root.dataset.colorTheme !== colorTheme) root.dataset.colorTheme = colorTheme;
       const reducedMotion = preferences.reducedMotion ? "true" : "false";
       if (root.dataset.reducedMotion !== reducedMotion) root.dataset.reducedMotion = reducedMotion;
-      applyFontFamily(normalizeFontFamily(preferences.fontFamily));
+      applyFontFamily(normalizeFontFamily(preferences.fontFamily), preferences.fontMode);
 
       const color = palettes[colorTheme][dark ? "dark" : "light"];
       const resolvedAccent = window.getComputedStyle(root).getPropertyValue("--md-sys-color-primary").trim() || color;
