@@ -34,10 +34,10 @@ const statusSizeStyles = {
 };
 
 const statusColors = {
-  online: "bg-emerald-500",
+  online: "bg-[var(--md-sys-color-success)]",
   offline: "bg-[var(--md-sys-color-outline)]",
-  disconnected: "bg-red-500",
-  reconnecting: "bg-amber-500 animate-pulse",
+  disconnected: "bg-[var(--md-sys-color-error)]",
+  reconnecting: "bg-[var(--md-sys-color-warning)] animate-pulse",
 };
 
 const getFallbackColor = (name = "") => {
