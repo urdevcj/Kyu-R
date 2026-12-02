@@ -4979,3 +4979,12 @@
 :root[data-reduced-motion="true"] .kyu-auth-form-surface {
   animation: none !important;
 }
+
+/* Keep button labels readable during pointer hover and touch press states. */
+:where(button, [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :active) {
+  color: #fff !important;
+}
+:where(button, [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :active)
+  :where(span, strong, small, em, b) {
+  color: #fff !important;
+}
