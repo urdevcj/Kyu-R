@@ -3,6 +3,7 @@ import cors             from 'cors';
 import helmet           from 'helmet';
 import { generalLimiter, mutationLimiter, preAuthLimiter } from '../middleware/rateLimiter.js';
 import { identifyRateLimitUser } from '../middleware/authenticate.js';
+import { verifyAppCheck } from '../middleware/appCheck.js';
 import { errorHandler }   from '../middleware/errorHandler.js';
 import authRoutes        from '../routes/auth.routes.js';
 import userRoutes        from '../routes/user.routes.js';
@@ -55,6 +56,7 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '256kb', strict: true, inflate: false }));
 app.use(preAuthLimiter);
+app.use(verifyAppCheck);
 app.use(identifyRateLimitUser);
 app.use(generalLimiter);
 app.use('/api', (req, res, next) => {
