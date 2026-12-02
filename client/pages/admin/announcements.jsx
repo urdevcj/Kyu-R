@@ -8,6 +8,7 @@ import DateTimePicker from '../../components/ui/DateTimePicker';
 import { useModal } from '../../hooks/useModal';
 import { AnnouncementRichText, AnnouncementRichTextEditor } from '../../components/announcements/AnnouncementRichText';
 import { useUiStore, useAuthStore } from '../../store';
+import { connectSocket, on as onSocket, off as offSocket } from '../../services/socket.service';
 import {
   createAnnouncement,
   deleteAnnouncement,
@@ -73,6 +74,28 @@ export default function AdminAnnouncementsPage() {
   }, [toast]);
 
   useEffect(() => { loadItems(); }, [loadItems]);
+
+  useEffect(() => {
+    let disposed = false;
+    let registered = false;
+    const handleAnnouncementChange = () => {
+      if (!disposed) loadItems();
+    };
+    const register = () => {
+      if (disposed || registered) return;
+      registered = true;
+      onSocket('announcements:changed', handleAnnouncementChange);
+    };
+
+    connectSocket().then(register).catch((error) => {
+      if (!disposed) console.warn('[announcements] Live admin announcement connection unavailable:', error?.message ?? error);
+    });
+
+    return () => {
+      disposed = true;
+      if (registered) offSocket('announcements:changed', handleAnnouncementChange);
+    };
+  }, [loadItems]);
 
   const filteredItems = useMemo(
     () => filter === 'all' ? items : items.filter((item) => item.status === filter),
