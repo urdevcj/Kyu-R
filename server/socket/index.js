@@ -216,6 +216,7 @@ export function initSocket(server) {
         io.emit('announcements:comments:changed', {
           announcementId: comment.announcement_id,
           commentId,
+          userId: heart.user_id ? String(heart.user_id) : null,
           event: `HEART_${payload.eventType}`,
         });
       }
