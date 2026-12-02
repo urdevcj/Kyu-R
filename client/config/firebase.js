@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { initializeAppCheck, ReCaptchaV3Provider, getAppCheck } from "firebase/app-check";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider, ReCaptchaV3Provider, getAppCheck } from "firebase/app-check";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -16,15 +16,21 @@ const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
 let appCheck = null;
-const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY;
+const enterpriseSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY;
+const recaptchaV3SiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY;
+const appCheckProvider = enterpriseSiteKey
+  ? new ReCaptchaEnterpriseProvider(enterpriseSiteKey)
+  : recaptchaV3SiteKey
+    ? new ReCaptchaV3Provider(recaptchaV3SiteKey)
+    : null;
 
-if (typeof window !== "undefined" && recaptchaSiteKey) {
+if (typeof window !== "undefined" && appCheckProvider) {
   try {
     appCheck = getAppCheck(app);
   } catch {
     try {
       appCheck = initializeAppCheck(app, {
-        provider: new ReCaptchaV3Provider(recaptchaSiteKey),
+        provider: appCheckProvider,
         isTokenAutoRefreshEnabled: true,
       });
     } catch (error) {
