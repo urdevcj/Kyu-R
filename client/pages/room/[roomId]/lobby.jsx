@@ -195,7 +195,7 @@ export default function LobbyPage() {
               <StartGameButton
                 roomId={roomId}
                 playerCount={playerCount}
-                minPlayers={1}
+                minPlayers={2}
                 className="w-full justify-center"
               />
             ) : (
