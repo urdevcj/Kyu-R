@@ -94,7 +94,7 @@ export default function StartGameButton({
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
           isDisabled
             ? "cursor-not-allowed bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500"
-            : "bg-brand-gradient text-white hover:brightness-105 active:brightness-95",
+            : "bg-brand-gradient text-[var(--md-sys-color-on-primary)] hover:brightness-105 active:brightness-95",
           className
         )}
       >
