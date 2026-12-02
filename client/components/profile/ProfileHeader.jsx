@@ -21,7 +21,7 @@ function ProfileHeaderSkeleton({ className }) {
     <section aria-label="Loading profile" aria-busy="true" className={cn("kyu-profile-header rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
       <span className="sr-only">Loading profile information</span>
       <div className="flex flex-col items-center gap-4 text-center">
-        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Account profile</span>
+        <div className="kyu-profile-skeleton h-3 w-24 rounded-full" />
         <div className="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-surface-container-low)] p-1.5 sm:h-32 sm:w-32"><div className="kyu-profile-skeleton h-20 w-20 rounded-full sm:h-24 sm:w-24" /></div>
         <div className="flex flex-wrap items-center justify-center gap-2">
           <div className="kyu-profile-skeleton h-6 w-20 rounded-full" />
