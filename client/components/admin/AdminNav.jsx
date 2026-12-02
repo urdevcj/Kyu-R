@@ -4,6 +4,7 @@ import { ROUTES } from "@/utils/constants";
 import useAuthStore from "@/store/authStore";
 import { ADMIN_ROUTE_ACCESS, hasMinimumRole } from "@/utils/adminAccess";
 import { cn } from "@/utils/cn";
+import SettingsGearIcon from "@/components/ui/SettingsGearIcon";
 
 const NAV_ITEMS = [
   { label: "Overview", href: ROUTES.ADMIN, icon: "grid" },
@@ -22,69 +23,13 @@ const ICON_PATHS = {
   users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>,
   book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></>,
   globe: <><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></>,
-  settings: <><path d="M9.25 2.75h5.5l.65 2.5c.48.16.94.35 1.37.57l2.3-1.2 3.9 3.9-1.2 2.3c.22.43.41.89.57 1.37l2.5.65v5.5l-2.5.65c-.16.48-.35.94-.57 1.37l1.2 2.3-3.9 3.9-2.3-1.2c-.43.22-.89.41-1.37.57l-.65 2.5h-5.5l-.65-2.5a8.2 8.2 0 0 1-1.37-.57l-2.3 1.2-3.9-3.9 1.2-2.3a8.2 8.2 0 0 1-.57-1.37l-2.5-.65v-5.5l2.5-.65c.16-.48.35-.94.57-1.37l-1.2-2.3 3.9-3.9 2.3 1.2c.43-.22.89-.41 1.37-.57l.65-2.5Z" transform="translate(1.25 0) scale(.9)"/><path d="m12 8.5 3.03 1.75v3.5L12 15.5l-3.03-1.75v-3.5L12 8.5Z"/></>,
   flag: <><path d="M4 22V4"/><path d="M4 4c7-5 9 5 16 0v12c-7 5-9-5-16 0"/></>,
   chart: <><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/></>,
 };
 
 function NavIcon({ name }) {
   if (name === "settings") {
-    return (
-      <svg
-        viewBox="60 60 260 260"
-        className="size-[1.125rem] shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={18.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <g transform="translate(190,190)">
-          <path d="
-            M 0 -130
-            C 10 -130 18 -123 20 -113
-            L 23 -98
-            C 32 -95 41 -90 49 -84
-            L 63 -89
-            C 73 -92 84 -88 90 -79
-            L 110 -45
-            C 116 -36 114 -24 106 -18
-            L 94 -9
-            C 95 -6 96 0 96 0
-            C 96 6 95 9 94 9
-            L 106 18
-            C 114 24 116 36 110 45
-            L 90 79
-            C 84 88 73 92 63 89
-            L 49 84
-            C 41 90 32 95 23 98
-            L 20 113
-            C 18 123 10 130 0 130
-            C -10 130 -18 123 -20 113
-            L -23 98
-            C -32 95 -41 90 -49 84
-            L -63 89
-            C -73 92 -84 88 -90 79
-            L -110 45
-            C -116 36 -114 24 -106 18
-            L -94 9
-            C -95 6 -96 0 -96 0
-            C -96 -6 -95 -9 -94 -9
-            L -106 -18
-            C -114 -24 -116 -36 -110 -45
-            L -90 -79
-            C -84 -88 -73 -92 -63 -89
-            L -49 -84
-            C -41 -90 -32 -95 -23 -98
-            L -20 -113
-            C -18 -123 -10 -130 0 -130
-            Z
-          "/>
-          <circle cx="0" cy="0" r="52"/>
-        </g>
-      </svg>
-    );
+    return <SettingsGearIcon className="size-[1.125rem] shrink-0" strokeWidth={1.7} />;
   }
 
   return (
