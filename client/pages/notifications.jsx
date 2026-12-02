@@ -173,7 +173,7 @@ export default function NotificationsPage() {
     <div className="kyu-notifications-page kyu-notifications-motion mx-auto w-full max-w-7xl px-[clamp(1rem,3vw,2.5rem)] pb-12">
       <PageHeader
         title="Notifications"
-        description="A place for announcements and conversations that involve you."
+        description="Updates and conversations for you."
         actions={(
           <button type="button" onClick={handleMarkAllRead} disabled={!unread.total || markingAll}
             className="kyu-notifications-mark-all inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-white shadow-sm transition-all hover:brightness-105 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-45">
@@ -186,7 +186,7 @@ export default function NotificationsPage() {
           <div className="kyu-notifications-summary">
             <span className="kyu-notifications-summary-mark"><BellIcon /></span>
             <div className="min-w-0">
-              <p className="kyu-notifications-summary-label">INBOX STATUS</p>
+              <p className="kyu-notifications-summary-label">INBOX</p>
               <p className="kyu-notifications-summary-value">
                 {unread.total > 0 ? <><strong>{unread.total > 99 ? '99+' : unread.total}</strong> unread {unread.total === 1 ? 'notification' : 'notifications'}</> : 'You’re all caught up'}
               </p>
