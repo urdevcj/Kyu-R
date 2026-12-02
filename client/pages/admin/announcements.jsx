@@ -229,7 +229,7 @@ export default function AdminAnnouncementsPage() {
             <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">Announcements</h1>
             <span className="kyu-announcement-live-indicator"><span />Publishing console</span>
           </div>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Create, publish, and manage updates for students and teachers.</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Publish updates for students and teachers.</p>
         </div>
       </header>
 
@@ -259,7 +259,7 @@ export default function AdminAnnouncementsPage() {
               {editingId && <Badge variant="info">Editing</Badge>}
             </div>
             <h2 className="mt-2 text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl">{editingId ? 'Edit announcement' : 'Create announcement'}</h2>
-            <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Prepare your message and choose how it reaches your audience.</p>
+            <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Write your update and choose its audience.</p>
           </div>
           <span className="kyu-announcement-composer-mark" aria-hidden="true">01</span>
         </div>
@@ -304,8 +304,8 @@ export default function AdminAnnouncementsPage() {
         <div className="kyu-announcement-records-head" data-kyu-announcement-reveal>
           <div className="min-w-0">
             <p className="kyu-announcement-eyebrow">CONTENT MANAGEMENT / 02</p>
-            <h2 id="announcement-records-title" className="mt-2 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">Announcement records</h2>
-            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">{items.length} {items.length === 1 ? 'record' : 'records'} in your workspace</p>
+            <h2 id="announcement-records-title" className="mt-2 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">Announcements</h2>
+            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">{items.length} {items.length === 1 ? 'record' : 'records'} total</p>
           </div>
           <div className="kyu-announcement-filters" role="group" aria-label="Filter announcements by status">
             {['all', 'published', 'draft', 'archived'].map((status) => (
@@ -322,7 +322,7 @@ export default function AdminAnnouncementsPage() {
           <div className="kyu-admin-announcement-empty" data-kyu-announcement-reveal>
             <span className="kyu-announcement-empty-mark" aria-hidden="true">—</span>
             <h3 className="mt-3 font-semibold text-[var(--md-sys-color-on-surface)]">No announcements here</h3>
-            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">There are no {filter === 'all' ? '' : filter + ' '}announcements in this view yet.</p>
+            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">No {filter === 'all' ? '' : filter + ' '}announcements yet.</p>
           </div>
         ) : (
           <div className="space-y-3">
