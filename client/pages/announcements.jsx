@@ -278,8 +278,14 @@ export default function AnnouncementsPage() {
   useEffect(() => {
     let disposed = false;
     let registered = false;
-    const handleAnnouncementChange = () => {
-      if (!disposed) loadAnnouncements();
+    const handleAnnouncementChange = async () => {
+      if (disposed) return;
+      try {
+        const updatedAnnouncements = await getAnnouncements();
+        if (!disposed) setAnnouncements(updatedAnnouncements);
+      } catch (error) {
+        if (!disposed) console.warn('[announcements] Could not refresh live announcement data:', error?.message ?? error);
+      }
     };
     const register = () => {
       if (disposed || registered) return;
