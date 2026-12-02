@@ -49,6 +49,7 @@ These SQL files are source-controlled only. Merging or deploying the application
 44. `20261201000200_add_researcher_academic_strand.sql` — adds an optional, general academic-strand field to student researcher profiles. Apply after step 43 and before deploying the updated editor and API.
 45. `20261201000300_clarify_researcher_academic_pathway.sql` — updates the database column description to clarify that the existing optional field accepts any applicable track, strand, pathway, or program label. Apply after step 44; no data or column rename is required.
 46. `20261201000400_add_researcher_full_name.sql` — adds an optional researcher-provided full name. When provided, it is included in the public researcher profile. Apply after step 45 and before deploying the updated researcher editor and API.
+47. `20261202000100_delete_completed_game_session.sql` — adds a Developer-only transactional operation for deleting one completed game session, cascading its participant results, answers, history, and question-order records while recalculating affected lifetime performance totals. Apply before deploying the session-deletion API.
 
 ## Superseded migration
 
