@@ -85,6 +85,7 @@ export async function disconnectHandler(socket, io) {
             if (!removal.ok) return;
             const userRoles = await roleRepository.findRoleNamesByUserId(socket.userId);
             await roomService.closeRoom(roomCode, socket.userId, userRoles);
+            await Promise.allSettled(Object.keys(current.players ?? {}).map(userId => releaseGameplayLock(userId, roomCode)));
             io.to(roomCode).emit('room:closed', {
               message: 'The host disconnected and no connected players remain.',
             });
@@ -123,7 +124,7 @@ export async function disconnectHandler(socket, io) {
 
         const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id);
         if (!forfeiture.ok) return;
-        await releaseGameplayLock(socket.userId, roomCode);
+        await releaseGameplayLock(socket.userId, roomCode).catch(() => {});
         await finalizeNormalRoomIfComplete(roomCode, forfeiture.room, io);
         if (await closeEmptyRoom(roomCode, io)) return;
 
