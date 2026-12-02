@@ -60,7 +60,7 @@ export default function LobbyPage() {
           <Spinner size="lg" />
           <div>
             <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Connecting to your room</p>
-            <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Getting the lobby ready…</p>
+            <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Preparing lobby…</p>
           </div>
         </div>
       </main>
@@ -138,7 +138,7 @@ export default function LobbyPage() {
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Room activity</p>
                 <h2 className="mt-1 font-display text-xl font-bold text-[var(--md-sys-color-on-surface)]">Players in the room</h2>
-                <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Players appear here as they join.</p>
+                <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Players show up as they join.</p>
               </div>
               <span className="rounded-lg border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-3 py-1.5 text-xs font-semibold tabular-nums text-[var(--md-sys-color-on-surface-variant)]">
                 {playerCount} / {playerLimit} spots
@@ -157,7 +157,7 @@ export default function LobbyPage() {
               <div className="mb-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Host controls</p>
                 <h2 className="mt-1 font-display text-lg font-bold text-[var(--md-sys-color-on-surface)]">Game mode</h2>
-                <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Choose the pace for this room before starting.</p>
+                <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Set the game pace.</p>
               </div>
               <GameModeSelector
                 value={mode}
