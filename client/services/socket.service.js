@@ -13,20 +13,26 @@ let connectionPromise = null;
 let connectionGeneration = 0;
 const eventHandlers = new Map();
 const DEVICE_ID_KEY = "kyu-r_device_id_v1";
+let volatileDeviceId = null;
+
+function createRandomDeviceId() {
+  return typeof window.crypto?.randomUUID === "function"
+    ? window.crypto.randomUUID()
+    : Array.from(window.crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
 
 function getDeviceId() {
   if (typeof window === "undefined") throw new Error("Device identification is unavailable.");
   try {
     let deviceId = window.localStorage.getItem(DEVICE_ID_KEY);
     if (!deviceId) {
-      deviceId = typeof window.crypto?.randomUUID === "function"
-        ? window.crypto.randomUUID()
-        : Array.from(window.crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      deviceId = createRandomDeviceId();
       window.localStorage.setItem(DEVICE_ID_KEY, deviceId);
     }
     return deviceId;
   } catch {
-    throw new Error("Kyu-R needs browser storage enabled to identify this browser profile securely.");
+    volatileDeviceId ??= createRandomDeviceId();
+    return volatileDeviceId;
   }
 }
 
