@@ -21,15 +21,15 @@ const variantStyles = {
   },
   success: {
     track: "bg-[var(--md-sys-color-surface-container-highest)]",
-    fill:  "bg-emerald-500 dark:bg-emerald-400",
+    fill:  "bg-[var(--md-sys-color-success)]",
   },
   warning: {
     track: "bg-[var(--md-sys-color-surface-container-highest)]",
-    fill:  "bg-amber-500 dark:bg-amber-400",
+    fill:  "bg-[var(--md-sys-color-warning)]",
   },
   error: {
     track: "bg-[var(--md-sys-color-surface-container-highest)]",
-    fill:  "bg-red-500 dark:bg-red-400",
+    fill:  "bg-[var(--md-sys-color-error)]",
   },
   neutral: {
     track: "bg-[var(--md-sys-color-surface-container-highest)]",
@@ -48,8 +48,8 @@ const variantStyles = {
 const resolveAdaptiveFill = (value, max) => {
   const pct = max > 0 ? value / max : 0;
   if (pct > 0.5) return "bg-[var(--md-sys-color-primary)]";
-  if (pct > 0.25) return "bg-amber-500 dark:bg-amber-400";
-  return "bg-red-500 dark:bg-red-400";
+  if (pct > 0.25) return "bg-[var(--md-sys-color-warning)]";
+  return "bg-[var(--md-sys-color-error)]";
 };
 
 const ProgressBar = ({
