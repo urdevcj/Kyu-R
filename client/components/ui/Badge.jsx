@@ -18,9 +18,9 @@ const variantStyles = {
   // Success — correct answers, published status, active sessions
   success: {
     solid:
-      "bg-[#15803d] text-white",
+      "bg-[var(--md-sys-color-success)] text-[var(--md-sys-color-on-success)]",
     subtle:
-      "bg-[#e8f5eb] text-[#14532d] border border-[#b8dfc2] dark:bg-[#123522] dark:text-[#a7e0b8] dark:border-[#285c3c]",
+      "bg-[var(--md-sys-color-success-container)] text-[var(--md-sys-color-on-success-container)] border border-transparent",
   },
   // Error — incorrect answers, failed states, destructive flags
   error: {
@@ -32,16 +32,16 @@ const variantStyles = {
   // Warning — approaching limits, soft validation flags, reconnecting
   warning: {
     solid:
-      "bg-[#8a5700] text-white dark:bg-[#f5c46b] dark:text-[#302000]",
+      "bg-[var(--md-sys-color-warning)] text-[var(--md-sys-color-on-warning)]",
     subtle:
-      "bg-[#ffefc2] text-[#624000] border border-[#e8d49a] dark:bg-[#493817] dark:text-[#f5d38b] dark:border-[#70551f]",
+      "bg-[var(--md-sys-color-warning-container)] text-[var(--md-sys-color-on-warning-container)] border border-transparent",
   },
   // Info — informational, role labels, game mode indicators
   info: {
     solid:
-      "bg-[#245b9e] text-white dark:bg-[#8db9f1] dark:text-[#102b4a]",
+      "bg-[var(--md-sys-color-info)] text-[var(--md-sys-color-on-info)]",
     subtle:
-      "bg-[#e8f1ff] text-[#173d70] border border-[#c4d8f5] dark:bg-[#142b48] dark:text-[#b4d2fa] dark:border-[#31547c]",
+      "bg-[var(--md-sys-color-info-container)] text-[var(--md-sys-color-on-info-container)] border border-transparent",
   },
 };
 
@@ -54,10 +54,10 @@ const sizeStyles = {
 const dotStyles = {
   default: "bg-[var(--md-sys-color-outline)]",
   brand:   "bg-[var(--md-sys-color-primary)]",
-  success: "bg-emerald-500 dark:bg-emerald-400",
-  error:   "bg-red-500 dark:bg-red-400",
-  warning: "bg-amber-500 dark:bg-amber-400",
-  info:    "bg-blue-500 dark:bg-blue-400",
+  success: "bg-[var(--md-sys-color-success)]",
+  error:   "bg-[var(--md-sys-color-error)]",
+  warning: "bg-[var(--md-sys-color-warning)]",
+  info:    "bg-[var(--md-sys-color-info)]",
 };
 
 const Badge = ({
@@ -124,7 +124,7 @@ const Badge = ({
           aria-label={`Remove ${typeof children === "string" ? children : "item"}`}
           className={cn(
             "shrink-0 rounded-full p-0.5 -mr-0.5",
-            "hover:bg-black/10 dark:hover:bg-white/10",
+            "hover:bg-[var(--md-sys-color-on-surface)]/10",
             "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-current",
             "transition-colors duration-100"
           )}
