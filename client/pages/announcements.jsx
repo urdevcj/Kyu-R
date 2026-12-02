@@ -1219,7 +1219,7 @@ export default function AnnouncementsPage() {
           </section>
         </div>
       )}
-      {activeAnnouncement && (
+      {activeAnnouncement && !reportTarget && (
         <button
           type="button"
           onClick={() => {
@@ -1236,7 +1236,7 @@ export default function AnnouncementsPage() {
           aria-hidden={!showDiscussionScrollTop}
           tabIndex={showDiscussionScrollTop ? 0 : -1}
           disabled={!showDiscussionScrollTop}
-          className={`kyu-discussion-top-button fixed bottom-5 left-1/2 z-[60] flex size-11 -translate-x-1/2 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-primary)] shadow-[var(--md-sys-elevation-level3)] transition-[opacity,transform,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:bg-[var(--md-sys-color-secondary-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] ${showDiscussionScrollTop ? "translate-y-0 scale-100 opacity-100 pointer-events-auto" : "translate-y-4 scale-90 opacity-0 pointer-events-none"}`}
+          className={`kyu-discussion-top-button fixed bottom-5 left-1/2 ${isDiscussionPage ? 'z-[60]' : 'z-[1010]'} flex size-11 -translate-x-1/2 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-primary)] shadow-[var(--md-sys-elevation-level3)] transition-[opacity,transform,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:bg-[var(--md-sys-color-secondary-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] ${showDiscussionScrollTop ? "translate-y-0 scale-100 opacity-100 pointer-events-auto" : "translate-y-4 scale-90 opacity-0 pointer-events-none"}`}
         >
           <UpIcon />
         </button>
