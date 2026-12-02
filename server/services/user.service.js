@@ -2,6 +2,7 @@ import * as userRepository from '../repositories/user.repository.js';
 import * as roleRepository from '../repositories/role.repository.js';
 import { AppError }        from '../middleware/errorHandler.js';
 import { resolveAvatarFallbacks } from './avatarFallback.service.js';
+import * as performanceRepository from '../repositories/performance.repository.js';
 
 export async function getProfile(userId) {
   const user = await userRepository.findUserById(userId);
@@ -79,6 +80,9 @@ export async function getUserPublicProfile(userId) {
 
   const fallbacks = await resolveAvatarFallbacks([user]);
   const fallback = fallbacks.get(String(user.id));
+  const records = await performanceRepository.findPerformanceByUserId(user.id);
+  const totalAnswered = (records ?? []).reduce((sum, record) => sum + (Number(record.total_answered) || 0), 0);
+  const totalCorrect = (records ?? []).reduce((sum, record) => sum + (Number(record.total_correct) || 0), 0);
   return {
     id:          user.id,
     username:    user.username,
@@ -87,6 +91,12 @@ export async function getUserPublicProfile(userId) {
     googlePhotoUrl: fallback?.googlePhotoUrl ?? null,
     bio:         user.bio,
     createdAt:   user.created_at,
+    stats: {
+      totalAnswered,
+      totalCorrect,
+      accuracy: totalAnswered ? Math.round((totalCorrect / totalAnswered) * 100) : 0,
+      subjectsPracticed: (records ?? []).filter((record) => Number(record.total_answered) > 0).length,
+    },
   };
 }
 
