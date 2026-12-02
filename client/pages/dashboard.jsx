@@ -231,12 +231,14 @@ export default function DashboardPage() {
           background-image: linear-gradient(
             108deg,
             var(--md-sys-color-primary) 0%,
-            var(--md-sys-color-primary) 38%,
-            color-mix(in srgb, var(--md-sys-color-primary) 28%, var(--md-sys-color-on-surface)) 50%,
-            var(--md-sys-color-primary) 62%,
+            var(--md-sys-color-primary) 40%,
+            color-mix(in srgb, var(--md-sys-color-primary) 24%, white) 45%,
+            color-mix(in srgb, var(--md-sys-color-primary) 92%, white) 50%,
+            color-mix(in srgb, var(--md-sys-color-primary) 24%, white) 55%,
+            var(--md-sys-color-primary) 60%,
             var(--md-sys-color-primary) 100%
           );
-          background-size: 240% 100%;
+          background-size: 260% 100%;
           background-position: 100% 50%;
           background-clip: text;
           -webkit-background-clip: text;
