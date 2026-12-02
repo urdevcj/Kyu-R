@@ -80,9 +80,10 @@ export default function Sidebar({
           href={ROUTES.DASHBOARD}
           onClick={onNavigate}
           aria-label="Kyu-R dashboard"
-          className="inline-flex shrink-0 items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
+          className="inline-flex min-w-0 shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
         >
-          <BrandMark className="size-10" />
+          <BrandMark className="size-10 shrink-0" />
+          <span className="truncate font-display text-lg font-extrabold tracking-tight text-[var(--md-sys-color-primary)]">Kyu-R</span>
         </Link>
         <button
           type="button"
