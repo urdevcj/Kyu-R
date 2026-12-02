@@ -7,7 +7,7 @@ import supabase from '../config/supabase.js';
 import { consumeRateLimit, claimSocketSlot, releaseSocketSlot, renewSocketSlot } from '../utils/distributedRateLimit.js';
 
 let ioInstance = null;
-const MAX_SOCKETS_PER_USER = 5;
+const MAX_DEVICES_PER_USER = 2;
 const MAX_SOCKET_EVENTS_PER_WINDOW = 60;
 const SOCKET_EVENT_WINDOW_MS = 10_000;
 
@@ -274,9 +274,15 @@ export function initSocket(server) {
       if (decoded.email && decoded.email_verified !== true) {
         return next(new Error('Please verify your email address before using Kyu-R.'));
       }
+      const suppliedDeviceId = socket.handshake.auth?.deviceId;
+      const deviceId = typeof suppliedDeviceId === 'string' && /^[a-f0-9-]{32,36}$/i.test(suppliedDeviceId)
+        ? suppliedDeviceId
+        : `legacy:${socket.id}`;
       socket.user = decoded;
       socket.userId = decoded.uid;
+      socket.deviceId = deviceId;
       socket.data.userId = decoded.uid;
+      socket.data.deviceId = deviceId;
       return next();
     } catch (error) {
       const code = error?.code ?? error?.errorInfo?.code ?? error?.cause?.code;
@@ -346,10 +352,10 @@ export function initSocket(server) {
     });
 
     try {
-      const claimed = await claimSocketSlot(socket.userId, socket.id, MAX_SOCKETS_PER_USER);
+      const claimed = await claimSocketSlot(socket.userId, socket.deviceId, socket.id, MAX_DEVICES_PER_USER);
       if (!claimed) {
         socket.emit('security:connection_limit', {
-          message: 'Too many active connections for this account. Close another tab or device and try again.',
+          message: 'This account is already active on two devices. Close another browser or device and try again.',
         });
         socket.disconnect(true);
         return;
@@ -361,12 +367,12 @@ export function initSocket(server) {
     }
 
     if (!socket.connected) {
-      releaseSocketSlot(socket.userId, socket.id).catch(() => {});
+      releaseSocketSlot(socket.userId, socket.deviceId, socket.id).catch(() => {});
       return;
     }
 
     const socketSlotRenewal = setInterval(() => {
-      renewSocketSlot(socket.userId, socket.id).then((renewed) => {
+      renewSocketSlot(socket.userId, socket.deviceId, socket.id).then((renewed) => {
         if (Number(renewed) !== 1) socket.disconnect(true);
       }).catch((error) => {
         console.error('[security] Could not renew a Socket.IO connection slot:', error?.message ?? error);
