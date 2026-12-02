@@ -645,3 +645,35 @@
   --color-brand-magenta: var(--brand-magenta);
   --color-brand-violet: var(--brand-violet);
 }
+
+
+/* Semantic status roles shared by badges, alerts, feedback and toasts. */
+:root {
+  --md-sys-color-success: #176b3a;
+  --md-sys-color-on-success: #ffffff;
+  --md-sys-color-success-container: #d8f3df;
+  --md-sys-color-on-success-container: #082b16;
+  --md-sys-color-warning: #795000;
+  --md-sys-color-on-warning: #ffffff;
+  --md-sys-color-warning-container: #ffedc2;
+  --md-sys-color-on-warning-container: #2b1b00;
+  --md-sys-color-info: #245b9e;
+  --md-sys-color-on-info: #ffffff;
+  --md-sys-color-info-container: #d9e8ff;
+  --md-sys-color-on-info-container: #102b4a;
+}
+
+:root.dark {
+  --md-sys-color-success: #8bd5a0;
+  --md-sys-color-on-success: #073719;
+  --md-sys-color-success-container: #174d2c;
+  --md-sys-color-on-success-container: #c5f2cf;
+  --md-sys-color-warning: #f5c46b;
+  --md-sys-color-on-warning: #302000;
+  --md-sys-color-warning-container: #493817;
+  --md-sys-color-on-warning-container: #f5dca6;
+  --md-sys-color-info: #8db9f1;
+  --md-sys-color-on-info: #102b4a;
+  --md-sys-color-info-container: #142b48;
+  --md-sys-color-on-info-container: #c2d9fa;
+}
