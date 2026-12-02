@@ -181,6 +181,7 @@ export default function AppearanceSettings() {
             <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]" style={{ fontFamily: selectedFont.cssFamily }}>A comfortable typeface makes longer study sessions and reading easier.</p>
             <p className="mt-2 text-xs text-[var(--md-sys-color-on-surface-variant)]">{selectedFont.description}</p>
           </div>
+          </div>
         </div>
 
         <div className="kyu-settings-motion-row p-4 sm:p-5">
