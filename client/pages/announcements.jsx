@@ -84,59 +84,91 @@ function formatDate(value) {
 }
 
 function AnimatedNumber({ value }) {
-  const [displayValue, setDisplayValue] = useState(Number(value) || 0);
-  const [isAnimating, setIsAnimating] = useState(false);
-  const previousValue = useRef(Number(value) || 0);
+  const numericValue = Number(value) || 0;
+  const [displayValue, setDisplayValue] = useState(numericValue);
+  const previousValue = useRef(numericValue);
 
   useEffect(() => {
     const from = previousValue.current;
-    const to = Number(value) || 0;
+    const to = numericValue;
     previousValue.current = to;
     if (from === to) return undefined;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) {
-      setDisplayValue(to);
-      return undefined;
-    }
+    if (reducedMotion) setDisplayValue(to);
+    else setDisplayValue(to);
 
-    setDisplayValue(from);
-    setIsAnimating(true);
-    let frame;
-    let pulseTimer;
-    let start;
-    const animate = (timestamp) => {
-      if (start === undefined) start = timestamp;
-      const progress = Math.min((timestamp - start) / 420, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplayValue(Math.round(from + (to - from) * eased));
-      if (progress < 1) {
-        frame = window.requestAnimationFrame(animate);
-      } else {
-        setIsAnimating(false);
-      }
-    };
-    frame = window.requestAnimationFrame(animate);
-    pulseTimer = window.setTimeout(() => setIsAnimating(false), 240);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(pulseTimer);
-    };
-  }, [value]);
+    return undefined;
+  }, [numericValue]);
+
+  const formatted = displayValue.toLocaleString();
+  const increasing = numericValue >= previousValue.current;
+  const direction = numericValue >= (displayValue === numericValue ? previousValue.current : displayValue)
+    ? 'up'
+    : 'down';
 
   return (
-    <span
-      className="inline-block tabular-nums"
-      style={{
-        transform: isAnimating ? 'scale(1.12)' : 'scale(1)',
-        transition: 'transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1)',
-      }}
-    >
-      {displayValue.toLocaleString()}
+    <span className="inline-flex tabular-nums" aria-label={formatted}>
+      {formatted.split('').map((character, index, characters) => {
+        if (!/\\d/.test(character)) {
+          return <span key={`separator-${index}`}>{character}</span>;
+        }
+        const digitPlace = characters.slice(index + 1).filter((item) => /\\d/.test(item)).length;
+        return (
+          <RollingDigit
+            key={`digit-${digitPlace}`}
+            digit={Number(character)}
+            direction={direction}
+          />
+        );
+      })}
     </span>
   );
 }
 
+function RollingDigit({ digit, direction }) {
+  const [position, setPosition] = useState(10 + digit);
+  const previousDigit = useRef(digit);
+
+  useEffect(() => {
+    if (previousDigit.current === digit) return;
+    let nextPosition = position;
+    if (direction === 'up') {
+      nextPosition += (digit - previousDigit.current + 10) % 10 || 10;
+    } else {
+      nextPosition -= (previousDigit.current - digit + 10) % 10 || 10;
+    }
+    previousDigit.current = digit;
+    setPosition(nextPosition);
+  }, [digit, direction]);
+
+  useEffect(() => {
+    if (position < 10 || position > 29) {
+      const normalized = 10 + ((position % 10) + 10) % 10;
+      const frame = window.requestAnimationFrame(() => setPosition(normalized));
+      return () => window.cancelAnimationFrame(frame);
+    }
+    return undefined;
+  }, [position]);
+
+  return (
+    <span className="inline-block h-[1em] overflow-hidden align-[-0.12em]" aria-hidden="true">
+      <span
+        className="flex flex-col"
+        style={{
+          transform: `translateY(-${position}em)`,
+          transition: 'transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+        }}
+      >
+        {Array.from({ length: 30 }, (_, index) => (
+          <span key={index} className="flex h-[1em] shrink-0 items-center justify-center">
+            {index % 10}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
 
 function AnnouncementExpandableBody({ html, announcementId, className = '' }) {
   const contentRef = useRef(null);
