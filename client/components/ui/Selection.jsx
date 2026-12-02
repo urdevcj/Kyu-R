@@ -278,7 +278,7 @@ export default function Selection({
           <span className={cn("min-w-0 flex-1 truncate", isEmpty ? "text-[var(--md-sys-color-on-surface-variant)]" : "text-[var(--md-sys-color-on-surface)]")}>
             {loading ? "Loading options..." : selectedLabel}
           </span>
-          <span className="flex shrink-0 items-center gap-2 text-[var(--md-sys-color-on-surface-variant)]">
+          <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center text-[var(--md-sys-color-on-surface-variant)]">
             <ChevronIcon />
           </span>
         </button>
