@@ -124,6 +124,28 @@ export function initSocket(server) {
     });
 
   supabase
+    .channel('kyu-r-announcement-events')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'announcements' },
+      (payload) => {
+        const announcement = payload.new ?? payload.old;
+        if (!announcement?.id) return;
+        io.emit('announcements:changed', {
+          announcementId: String(announcement.id),
+          event: payload.eventType,
+        });
+      }
+    )
+    .subscribe((status, error) => {
+      if (status === 'SUBSCRIBED') {
+        console.info('[announcements] Announcement realtime subscription active.');
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        console.error('[announcements] Announcement realtime subscription unavailable:', error?.message ?? status);
+      }
+    });
+
+  supabase
     .channel('kyu-r-announcement-comment-events')
     .on(
       'postgres_changes',
