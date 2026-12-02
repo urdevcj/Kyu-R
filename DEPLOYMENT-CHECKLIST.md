@@ -18,7 +18,7 @@
 
 1. Deploy the updated `client` directory from the intended GitHub branch/commit.
 2. Confirm `NEXT_PUBLIC_API_URL` points to the Render API base, e.g. `https://kyu-r-server.onrender.com` (the client appends `/api`).
-3. Confirm all `NEXT_PUBLIC_FIREBASE_*` values match the Firebase project used by Render's service account. Add `NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY` after registering the web app with Firebase App Check and allowing the production domain.
+3. Confirm all `NEXT_PUBLIC_FIREBASE_*` values match the Firebase project used by Render's service account. Add `NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY` (recommended) or `NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY` after registering the web app with Firebase App Check and allowing the production domain.
 4. Run `npm install` and `npm run build` in `client` before deployment.
 
 ## Smoke tests
@@ -32,7 +32,7 @@
 ## Bot and abuse protection rollout
 
 1. The API now uses shared Upstash Redis rate limits. Confirm the existing Upstash REST credentials are available to the Render service; rate-limiter storage failures intentionally return HTTP 503 instead of silently allowing unlimited traffic.
-2. In Firebase Console, register the Kyu-R web app with App Check using reCAPTCHA v3. Add the production domain to the provider configuration and set Vercel's `NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY` to the public site key.
+2. In Google Cloud, create a score-based reCAPTCHA Enterprise web key for the production domain and enable the reCAPTCHA Enterprise API. In Firebase Console → App Check, register the Kyu-R web app with the Enterprise provider and that key. Set Vercel's `NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY` to the public site key. The client retains reCAPTCHA v3 as a supported fallback via `NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY`.
 3. Deploy the client and server while `ENFORCE_FIREBASE_APP_CHECK` remains `false`. Verify normal API calls and Socket.IO connections obtain App Check tokens successfully.
 4. After successful verification, set Render's `ENFORCE_FIREBASE_APP_CHECK=true` and redeploy the server. Test public library browsing, sign-in, quiz creation/editing, comments, and multiplayer sockets. If any legitimate client lacks an App Check token, disable enforcement while troubleshooting.
 5. In Vercel Project → Firewall → Rules → Bot Management, set Bot Protection to **Log** first. Review traffic for several days; then use **Challenge** if legitimate browser traffic is unaffected. Do not challenge API requests hosted directly on Render through Vercel's frontend firewall.
