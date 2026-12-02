@@ -13,7 +13,6 @@ const NAV_ITEMS = [
   { label: "Performance", href: ROUTES.PERFORMANCE, icon: ChartIcon },
   { label: "Leaderboard", href: ROUTES.LEADERBOARD, icon: TrophyIcon },
   { label: "Profile", href: ROUTES.PROFILE, icon: UserIcon },
-  { label: "Settings", href: ROUTES.PROFILE_SETTINGS, icon: SettingsIcon },
 ];
 
 const ADMIN_ITEMS = [
@@ -81,9 +80,10 @@ export default function Sidebar({
           href={ROUTES.DASHBOARD}
           onClick={onNavigate}
           aria-label="Kyu-R dashboard"
-          className="inline-flex shrink-0 items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
+          className="inline-flex min-w-0 shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
         >
-          <BrandMark className="size-10" />
+          <BrandMark className="size-10 shrink-0" />
+          <span className="truncate font-display text-lg font-extrabold tracking-tight text-[var(--md-sys-color-primary)]">Kyu-R</span>
         </Link>
         <button
           type="button"
@@ -170,65 +170,6 @@ function UserIcon({ className }) {
   );
 }
 
-function SettingsIcon({ className }) {
-  return (
-    <svg
-      className={className}
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="60 60 260 260"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={22}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <g transform="translate(190,190)">
-        <path d="
-          M 0 -130
-          C 10 -130 18 -123 20 -113
-          L 23 -98
-          C 32 -95 41 -90 49 -84
-          L 63 -89
-          C 73 -92 84 -88 90 -79
-          L 110 -45
-          C 116 -36 114 -24 106 -18
-          L 94 -9
-          C 95 -6 96 0 96 0
-          C 96 6 95 9 94 9
-          L 106 18
-          C 114 24 116 36 110 45
-          L 90 79
-          C 84 88 73 92 63 89
-          L 49 84
-          C 41 90 32 95 23 98
-          L 20 113
-          C 18 123 10 130 0 130
-          C -10 130 -18 123 -20 113
-          L -23 98
-          C -32 95 -41 90 -49 84
-          L -63 89
-          C -73 92 -84 88 -90 79
-          L -110 45
-          C -116 36 -114 24 -106 18
-          L -94 9
-          C -95 6 -96 0 -96 0
-          C -96 -6 -95 -9 -94 -9
-          L -106 -18
-          C -114 -24 -116 -36 -110 -45
-          L -90 -79
-          C -84 -88 -73 -92 -63 -89
-          L -49 -84
-          C -41 -90 -32 -95 -23 -98
-          L -20 -113
-          C -18 -123 -10 -130 0 -130
-          Z
-        "/>
-        <circle cx="0" cy="0" r="52"/>
-      </g>
-    </svg>
-  );
-}
 function ShieldIcon({ className }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>

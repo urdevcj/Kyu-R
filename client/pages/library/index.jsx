@@ -82,7 +82,7 @@ export default function LibraryPage() {
             Community catalog
           </p>
           <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">
-            Browse, compare, and find a quiz to play next.
+            Find a quiz to play.
           </p>
         </div>
 
@@ -98,7 +98,7 @@ export default function LibraryPage() {
       </header>
 
       <section
-        aria-label="Search and filter quizzes"
+        aria-label="Search quizzes"
         className="kyu-library-controls rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5 lg:p-6"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -107,7 +107,7 @@ export default function LibraryPage() {
               Find a quiz
             </h1>
             <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-              Search by title or narrow the catalog using filters.
+              Search by title or filter by topic.
             </p>
           </div>
           {hasActiveCriteria && (
@@ -160,7 +160,7 @@ export default function LibraryPage() {
                 ? `Matching “${filters.search}”`
                 : hasActiveCriteria
                   ? "Results based on your selected filters."
-                  : "Explore quizzes published by the community."}
+                  : "Published community quizzes."}
             </p>
           </div>
           {hasActiveCriteria && (

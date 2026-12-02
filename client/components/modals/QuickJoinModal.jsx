@@ -18,7 +18,7 @@ export default function QuickJoinModal() {
   const [roomsError, setRoomsError] = useState("");
 
   useEffect(() => {
-    if (modal?.type !== "quickJoin" || joinMethod !== "public") return undefined;
+    if (modal !== "quickJoin" || joinMethod !== "public") return undefined;
 
     let active = true;
     const loadRooms = async () => {
@@ -42,17 +42,17 @@ export default function QuickJoinModal() {
     };
   }, [modal?.type, joinMethod]);
 
-  if (modal?.type !== "quickJoin") return null;
+  if (modal !== "quickJoin") return null;
 
   function handleCodeChange(value) {
-    setRoomCode(value.replace(/\\D/g, "").slice(0, 6));
+    setRoomCode(value.replace(/\D/g, "").slice(0, 6));
     setCodeError("");
   }
 
   function handleJoinByCode(event) {
     event.preventDefault();
     const code = roomCode.trim();
-    if (!/^\\d{6}$/.test(code)) {
+    if (!/^\d{6}$/.test(code)) {
       setCodeError("Enter the six-digit room code to continue.");
       return;
     }

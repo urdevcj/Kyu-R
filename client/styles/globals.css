@@ -3503,24 +3503,41 @@
   .kyu-profile-nav-item { min-width: 10rem; min-height: 3.2rem; flex: 0 0 auto; scroll-snap-align: start; }
 }
 @media (max-width: 600px) {
-  .kyu-admin-research-profile { gap: .9rem; }
-  .kyu-profile-heading { align-items: flex-start; flex-direction: column; padding-bottom: .9rem; }
-  .kyu-profile-heading p { max-width: 24rem; }
-  .kyu-profile-nav-item { min-width: 8.8rem; grid-template-columns: minmax(0, 1fr) .25rem; gap: .4rem; padding: .58rem .65rem; }
-  .kyu-profile-nav-number, .kyu-profile-section-heading > span { display: none; }
-  .kyu-profile-nav-copy strong { font-size: .62rem; }
-  .kyu-profile-nav-copy small { font-size: .5rem; }
-  .kyu-profile-form-intro, .kyu-profile-section { padding-inline: .85rem; }
-  .kyu-profile-form-intro { flex-direction: column; }
-  .kyu-profile-form > .flex.items-center { margin-inline: .85rem; }
-  .kyu-profile-section { gap: .9rem; padding-block: 1rem; }
-  .kyu-profile-section-heading { gap: 0; }
-  .kyu-profile-savebar { align-items: stretch; flex-direction: column; margin: .8rem; padding: .65rem; }
+  .kyu-admin-research-profile { gap: 1rem; }
+  .kyu-profile-heading { align-items: flex-start; flex-direction: column; padding-bottom: 1rem; }
+  .kyu-profile-heading h1 { font-size: clamp(1.65rem, 6vw, 2rem); line-height: 1.15; }
+  .kyu-profile-heading p { max-width: 34rem; font-size: .95rem; line-height: 1.55; }
+  /* The form already presents every section in order; hide the duplicate mobile section navigator. */
+  .kyu-profile-sidebar { display: none; }
+  .kyu-profile-eyebrow, .kyu-profile-sidebar-label { font-size: .7rem; letter-spacing: .12em; }
+  .kyu-profile-state { min-height: 2.6rem; padding: .5rem .8rem; font-size: .8rem; }
+  .kyu-profile-form-intro, .kyu-profile-section { padding-inline: 1rem; }
+  .kyu-profile-form-intro { flex-direction: column; gap: .65rem; }
+  .kyu-profile-form-intro h2 { font-size: 1.2rem; line-height: 1.3; }
+  .kyu-profile-form-intro p { font-size: .875rem; line-height: 1.55; }
+  .kyu-profile-readonly-tag { font-size: .65rem; padding: .4rem .55rem; }
+  .kyu-profile-form > .flex.items-center { margin: 1rem 1rem 0; }
+  .kyu-profile-section { gap: 1rem; padding-block: 1.15rem; }
+  .kyu-profile-section-heading { gap: .6rem; }
+  .kyu-profile-section-heading > span { display: grid; }
+  .kyu-profile-section-heading h3 { font-size: 1.05rem; line-height: 1.35; }
+  .kyu-profile-section-heading p { font-size: .85rem; line-height: 1.55; }
+  .kyu-profile-section label > span:first-child,
+  .kyu-profile-section .text-sm.font-medium,
+  .kyu-profile-section h3 { font-size: .95rem; }
+  .kyu-profile-section .mt-1\.5 { font-size: .8rem; line-height: 1.5; }
+  .kyu-profile-section :is(input:not([type="checkbox"]), textarea) { min-height: 2.9rem; font-size: 1rem; }
+  .kyu-profile-section textarea { min-height: 6rem; }
+  .kyu-profile-section [type="checkbox"] { width: 1.1rem; height: 1.1rem; }
+  .kyu-profile-savebar { align-items: stretch; flex-direction: column; margin: .85rem; padding: .8rem; }
   .kyu-profile-save-actions { display: block; width: 100%; }
-  .kyu-profile-save-actions > button { width: 100%; }
-  .kyu-profile-save-copy { justify-content: flex-start; text-align: left; }
-  .kyu-profile-status-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kyu-profile-status-actions > button { width: 100%; }
+  .kyu-profile-save-actions > button { width: 100%; min-height: 3rem; font-size: .95rem; }
+  .kyu-profile-save-copy { justify-content: flex-start; text-align: left; font-size: .8rem; }
+  .kyu-profile-status-heading h2 { font-size: 1.05rem; }
+  .kyu-profile-status-heading p { font-size: .8rem; }
+  .kyu-profile-status-card { padding: 1rem; }
+  .kyu-profile-status-actions { display: grid; grid-template-columns: 1fr; }
+  .kyu-profile-status-actions > button { width: 100%; min-height: 2.75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .kyu-admin-research-profile *, .kyu-admin-research-profile *::before, .kyu-admin-research-profile *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -4961,4 +4978,13 @@
 :root[data-reduced-motion="true"] .kyu-auth-grid-art,
 :root[data-reduced-motion="true"] .kyu-auth-form-surface {
   animation: none !important;
+}
+
+/* Keep button labels readable during pointer hover and touch press states. */
+:where(button, [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :active) {
+  color: #fff !important;
+}
+:where(button, [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :active)
+  :where(span, strong, small, em, b) {
+  color: #fff !important;
 }

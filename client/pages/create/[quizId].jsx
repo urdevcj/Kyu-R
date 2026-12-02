@@ -443,7 +443,7 @@ export default function QuizEditorPage() {
               {quiz?.title || (isNew ? "Create a quiz" : "Edit quiz")}
             </h1>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
-              Build your quiz details, organize questions, and review publishing readiness.
+              Edit quiz details and questions.
             </p>
           </div>
           {quiz?.id && (
@@ -476,7 +476,7 @@ export default function QuizEditorPage() {
                   <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">SETUP</p>
                   <h2 className="mt-1 text-base font-semibold text-[var(--md-sys-color-on-surface)]">Quiz details</h2>
                   <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
-                    Define how learners will find your quiz.
+                    Help learners find your quiz.
                   </p>
                 </div>
               </div>
@@ -540,7 +540,7 @@ export default function QuizEditorPage() {
                       Question {selectedIndex + 1}
                     </h2>
                     <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                      Edit the prompt, answer choices, and explanation.
+                      Edit the question and answers.
                     </p>
                   </div>
                   <Button onClick={handleSaveQuestion} loading={savingQuestion} disabled={savingQuestion || !canEdit}>
@@ -569,8 +569,8 @@ export default function QuizEditorPage() {
                 </h2>
                 <p className="max-w-sm text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
                   {quiz?.id
-                    ? "Select a question from the navigator or add a new one to open it here."
-                    : "Save your quiz details first. You can then add questions and edit them in this workspace."}
+                    ? "Choose a question or add one to start editing."
+                    : "Save the quiz details, then add questions."}
                 </p>
               </div>
             )}

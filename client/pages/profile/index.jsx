@@ -45,10 +45,10 @@ function ProfilePageContent() {
       <div className="kyu-profile-navigation flex min-w-0 flex-col gap-4">
         <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Account workspace</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Account</p>
             <h2 className="mt-1 text-lg font-bold text-[var(--md-sys-color-on-surface)]">Your profile</h2>
           </div>
-          <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Personal learning space</span>
+          <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Your learning space</span>
         </div>
 
         <div className="kyu-profile-tabs border-b border-[var(--md-sys-color-outline-variant)]">
@@ -87,7 +87,7 @@ function ProfilePageContent() {
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Activity</p>
                   <h2 id="profile-activity-heading" className="mt-1 text-lg font-bold text-[var(--md-sys-color-on-surface)]">Recent sessions</h2>
-                  <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">A quick look at your latest learning activity.</p>
+                  <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Your latest activity.</p>
                 </div>
                 <span className="rounded-lg bg-[var(--md-sys-color-surface-container)] px-2.5 py-1 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">Latest activity</span>
               </div>
@@ -104,7 +104,7 @@ function ProfilePageContent() {
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Learning data</p>
                 <h2 className="mt-1 text-lg font-bold text-[var(--md-sys-color-on-surface)]">Performance</h2>
-                <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Your accuracy, progress trends, and practice priorities.</p>
+                <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Accuracy, progress, and practice priorities.</p>
               </div>
             </div>
             <PerformanceDashboard data={performanceData} loading={performanceLoading} />

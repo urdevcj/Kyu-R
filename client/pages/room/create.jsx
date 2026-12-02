@@ -63,8 +63,7 @@ export default function CreateRoomPage() {
           Bring your group together.
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
-          Create a live quiz room in a few steps. Choose your published quiz,
-          configure the session, and share the room code when you’re ready.
+          Choose a published quiz, set up the room, and share its code.
         </p>
       </header>
 
@@ -85,7 +84,7 @@ export default function CreateRoomPage() {
                 Create your room
               </h2>
               <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">
-                Your room won’t be created until you confirm.
+                The room is created after confirmation.
               </p>
             </div>
             <span className="inline-flex min-h-8 items-center rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-3 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
@@ -106,7 +105,7 @@ export default function CreateRoomPage() {
               How it works
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
-              A simple setup, then you’re ready to host.
+              Set up, then host.
             </p>
             <ol className="mt-6">
               {STEPS.map((step, index) => (
@@ -123,8 +122,7 @@ export default function CreateRoomPage() {
             <div className="min-w-0">
               <p className="text-sm font-semibold">Public or private?</p>
               <p className="mt-1 text-sm leading-relaxed opacity-90">
-                Public rooms can be discovered through Quick Join. Private rooms
-                can be entered using their room code.
+                Public rooms appear in Quick Join. Private rooms require a room code.
               </p>
             </div>
           </section>

@@ -61,7 +61,7 @@ export default function AdminReportsPage() {
         <div className="min-w-0">
           <p className="kyu-reports-eyebrow">ADMINISTRATION / MODERATION</p>
           <h1>Report Management</h1>
-          <p className="kyu-reports-description">Review community reports and take action on content that needs attention.</p>
+          <p className="kyu-reports-description">Review reports and moderate content.</p>
         </div>
         <div className="kyu-reports-live-state" aria-live="polite">
           <span className={loading ? "kyu-reports-live-dot is-loading" : "kyu-reports-live-dot"} />

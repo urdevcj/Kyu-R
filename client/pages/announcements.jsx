@@ -628,7 +628,7 @@ export default function AnnouncementsPage() {
     >
       {!isDiscussionPage && !hasAnnouncementDeepLink && <PageHeader
         title="Announcements"
-        description="The latest updates from your Kyu-R community."
+        description="Updates from the Kyu-R community."
         actions={
           <button
             type="button"
@@ -648,7 +648,7 @@ export default function AnnouncementsPage() {
         </div>
         <div className="min-w-0">
           <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Community updates</p>
-          <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Updates, reminders, and important news in one place.</p>
+          <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">News and reminders from the team.</p>
         </div>
       </div>}
 
@@ -675,7 +675,7 @@ export default function AnnouncementsPage() {
         <div className="kyu-announcement-state rounded-[var(--md-sys-shape-corner-extra-large)] border border-dashed border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-6 py-12 text-center sm:py-16">
           <div className="mx-auto flex aspect-square w-[clamp(3rem,8vw,3.5rem)] items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><AnnouncementIcon /></div>
           <h2 className="mt-4 font-display text-lg font-semibold text-[var(--md-sys-color-on-surface)]">You're all caught up</h2>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--md-sys-color-on-surface-variant)]">When the Kyu-R team shares something new, you'll find it here.</p>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--md-sys-color-on-surface-variant)]">New updates will appear here.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -793,7 +793,7 @@ export default function AnnouncementsPage() {
       {isDiscussionPage && !activeAnnouncement && (
         <div className="mx-auto w-full max-w-[78rem] rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-6 py-14 text-center">
           <h1 className="text-lg font-bold text-[var(--md-sys-color-on-surface)]">{loading ? "Loading discussion…" : "Discussion unavailable"}</h1>
-          <p className="mt-2 text-sm text-[var(--md-sys-color-on-surface-variant)]">{loading ? "Please wait while we load this announcement." : "This announcement may have been removed or is not available to your account."}</p>
+          <p className="mt-2 text-sm text-[var(--md-sys-color-on-surface-variant)]">{loading ? "Loading announcement…" : "This announcement is unavailable."}</p>
           <button type="button" onClick={returnFromDiscussion} className="mt-5 inline-flex min-h-10 items-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)]">Back to announcements</button>
         </div>
       )}

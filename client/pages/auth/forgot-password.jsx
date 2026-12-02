@@ -47,7 +47,7 @@ export default function ForgotPasswordPage() {
           Forgot your password?
         </h1>
         <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
-          Enter the email address associated with your Kyu-R account. We'll send you a link to reset your password.
+          Enter your account email and we'll send a reset link.
         </p>
       </div>
 
@@ -58,7 +58,7 @@ export default function ForgotPasswordPage() {
           <div className="rounded-[var(--md-sys-shape-corner-large)] border border-[#b8dfc2] bg-[#e8f5eb] px-4 py-4 text-sm text-[#14532d] dark:border-[#285c3c] dark:bg-[#123522] dark:text-[#a7e0b8]">
             <p className="font-semibold">Check your inbox</p>
             <p className="mt-1">
-              If an account exists for {email.trim()}, you'll receive an email with instructions to reset your password. Check your spam folder too.
+              If an account exists for {email.trim()}, we'll send a reset link. Check your spam folder too.
             </p>
           </div>
           <Button type="button" variant="primary" size="md" fullWidth onClick={() => { setSent(false); setEmailError(""); }}>

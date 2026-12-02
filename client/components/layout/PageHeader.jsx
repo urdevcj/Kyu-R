@@ -4,6 +4,7 @@ export default function PageHeader({
   title,
   description,
   actions,
+  leading,
   className,
 }) {
   return (
@@ -13,7 +14,9 @@ export default function PageHeader({
         className
       )}
     >
-      <div className="min-w-0">
+      <div className="flex min-w-0 items-center gap-3">
+        {leading}
+        <div className="min-w-0">
         <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-[var(--color-text)] sm:text-[1.75rem]">
           {title}
         </h1>
@@ -22,6 +25,7 @@ export default function PageHeader({
             {description}
           </p>
         )}
+        </div>
       </div>
 
       {actions && (

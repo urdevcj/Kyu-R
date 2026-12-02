@@ -78,7 +78,7 @@ export default function ReviewPage() {
     return (
       <EmptyState
         title="Review unavailable"
-        description="We couldn't load this quiz review. Your quiz history is still available."
+        description="Couldn't load this review. Your quiz history is still available."
         action={
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
@@ -111,7 +111,7 @@ export default function ReviewPage() {
     return (
       <EmptyState
         title="Perfect score"
-        description="You answered every question correctly. Nothing to review."
+        description="All answers correct. Nothing to review."
         action={
           <Link
             href={HISTORY_PATH}

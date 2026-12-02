@@ -38,11 +38,11 @@ export default function PerformancePage() {
             Performance
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
-            A clear view of your results, progress, and the subjects worth revisiting.
+            Your results, progress, and areas to practice.
           </p>
         </div>
         <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-          Based on your recorded quiz answers
+          Based on your quiz answers
         </p>
       </header>
 

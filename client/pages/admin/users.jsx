@@ -82,16 +82,16 @@ export default function AdminUsersPage() {
         <div className="mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div className="min-w-0">
             <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">User Management</h1>
-            <p className="mt-1.5 max-w-2xl text-sm text-[var(--md-sys-color-on-surface-variant)]">Manage platform roles and control access for Final Defense operations.</p>
+            <p className="mt-1.5 max-w-2xl text-sm text-[var(--md-sys-color-on-surface-variant)]">Manage roles and Final Defense access.</p>
           </div>
-          <span className="kyu-user-policy-note">Role changes are applied to individual accounts</span>
+          <span className="kyu-user-policy-note">Changes apply to individual accounts</span>
         </div>
       </header>
 
       <section className="space-y-3" aria-label="Access overview">
         <div className="kyu-user-section-heading" data-kyu-user-reveal>
           <div><span className="kyu-user-section-code">01 / ACCESS SNAPSHOT</span><h2>Access overview</h2></div>
-          <span className="kyu-user-section-hint">Live directory counts</span>
+          <span className="kyu-user-section-hint">Account counts</span>
         </div>
         <div className="kyu-user-metrics">
           <AccessMetric code="FD / 01" label="Panelists" value={panelists.length} loading={panelistsLoading} detail="Granted panelist access" />
@@ -102,7 +102,7 @@ export default function AdminUsersPage() {
       <section className="kyu-user-role-section space-y-4" data-kyu-user-reveal aria-labelledby="kyu-user-roles-title">
         <div className="kyu-user-section-heading">
           <div><span className="kyu-user-section-code">02 / ACCOUNT PRIVILEGES</span><h2 id="kyu-user-roles-title">User roles</h2></div>
-          <span className="kyu-user-section-hint">Search · grant · revoke</span>
+          <span className="kyu-user-section-hint">Search · grant · remove</span>
         </div>
         <UserRoleManager />
       </section>
@@ -110,7 +110,7 @@ export default function AdminUsersPage() {
       <section className="space-y-4" aria-labelledby="kyu-user-final-defense-title">
         <div className="kyu-user-section-heading" data-kyu-user-reveal>
           <div><span className="kyu-user-section-code">03 / FINAL DEFENSE MODE</span><h2 id="kyu-user-final-defense-title">Special access</h2></div>
-          <span className="kyu-user-section-hint">Restricted access lists</span>
+          <span className="kyu-user-section-hint">Restricted lists</span>
         </div>
         <div className="kyu-user-access-grid">
           <div className="kyu-user-access-module" data-kyu-user-reveal>
