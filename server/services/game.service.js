@@ -584,13 +584,13 @@ export async function recoverActiveGames(io) {
 
 export async function startGame(roomCode, hostId, socketId, io) {
   const initialRoom = await roomService.getRoomState(roomCode);
-  const roomSockets = await io.in(roomCode).fetchSockets();
+  if (initialRoom.status !== 'waiting') throw new AppError('Game has already started.', 409);
   const claimedUsers = [];
   const playerSockets = [];
 
   try {
     for (const [userId, player] of Object.entries(initialRoom.players ?? {})) {
-      const playerSocket = roomSockets.find(candidate => candidate.id === player.socketId && candidate.userId === userId);
+      const playerSocket = io.sockets.sockets.get(player.socketId);
       if (!playerSocket?.deviceId) {
         throw new AppError('A player connection could not be verified. Ask everyone to reconnect before starting.', 409);
       }
@@ -610,7 +610,9 @@ export async function startGame(roomCode, hostId, socketId, io) {
   const startResult = await roomService.startRoomGame(roomCode, hostId, startedAt, socketId);
 
   if (!startResult.ok) {
-    await Promise.allSettled(claimedUsers.map(userId => releaseGameplayLock(userId, roomCode)));
+    if (startResult.reason !== 'already_started') {
+      await Promise.allSettled(claimedUsers.map(userId => releaseGameplayLock(userId, roomCode)));
+    }
     if (startResult.reason === 'not_host') {
       throw new AppError('Only the host can start the game.', 403);
     }
