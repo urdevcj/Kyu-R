@@ -85,6 +85,8 @@ function formatDate(value) {
 
 function AnimatedNumber({ value }) {
   const numericValue = Number(value) || 0;
+  const prefersReducedMotion = typeof window !== 'undefined'
+    && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [displayValue, setDisplayValue] = useState(numericValue);
   const [direction, setDirection] = useState('up');
   const previousValue = useRef(numericValue);
@@ -95,7 +97,6 @@ function AnimatedNumber({ value }) {
     previousValue.current = to;
     if (from === to) return undefined;
 
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     setDirection(to >= from ? 'up' : 'down');
     setDisplayValue(to);
 
@@ -115,6 +116,7 @@ function AnimatedNumber({ value }) {
             key={`digit-${digitPlace}`}
             digit={Number(character)}
             direction={direction}
+            prefersReducedMotion={prefersReducedMotion}
           />
         );
       })}
@@ -122,7 +124,7 @@ function AnimatedNumber({ value }) {
   );
 }
 
-function RollingDigit({ digit, direction }) {
+function RollingDigit({ digit, direction, prefersReducedMotion }) {
   const [position, setPosition] = useState(10 + digit);
   const previousDigit = useRef(digit);
 
@@ -153,7 +155,7 @@ function RollingDigit({ digit, direction }) {
         className="flex flex-col"
         style={{
           transform: `translateY(-${position}em)`,
-          transition: 'transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+          transition: prefersReducedMotion ? 'none' : 'transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1)',
         }}
       >
         {Array.from({ length: 30 }, (_, index) => (
