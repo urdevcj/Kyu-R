@@ -513,7 +513,15 @@ export default function AnnouncementsPage() {
   }, [expandedComments, isDiscussionPage]);
 
   const handleComposerKeyDown = (event) => {
-    if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return;
+    if (
+      event.key !== 'Enter' ||
+      event.shiftKey ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.nativeEvent?.isComposing ||
+      event.keyCode === 229
+    ) return;
     event.preventDefault();
     event.currentTarget.form?.requestSubmit();
   };
