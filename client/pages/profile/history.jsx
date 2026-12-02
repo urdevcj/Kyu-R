@@ -13,7 +13,7 @@ export default function HistoryPage() {
   useEffect(() => {
     fetchProfile();
     fetchHistory();
-  }, []);
+  }, [fetchProfile, fetchHistory]);
 
   const handleDeleteHistory = async () => {
     if (!profile?.id || highestRole !== "Developer") return false;
