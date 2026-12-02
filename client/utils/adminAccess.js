@@ -5,7 +5,7 @@ const ROLE_HIERARCHY = [Roles.DEVELOPER, Roles.RESEARCHER, Roles.TEACHER, Roles.
 
 export const ADMIN_ROUTE_ACCESS = [
   { href: ROUTES.ADMIN, minRole: Roles.RESEARCHER },
-  { href: ROUTES.ADMIN_ANNOUNCEMENTS, minRole: Roles.RESEARCHER },
+  { href: ROUTES.ADMIN_ANNOUNCEMENTS, minRole: Roles.TEACHER },
   { href: ROUTES.ADMIN_USERS, minRole: Roles.DEVELOPER },
   { href: ROUTES.ADMIN_SUBJECTS, minRole: Roles.RESEARCHER },
   { href: ROUTES.ADMIN_LANGUAGES, minRole: Roles.RESEARCHER },
