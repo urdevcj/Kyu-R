@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { searchUsers } from "@/services/user.service";
-import { grantRole, revokeRole } from "@/services/admin.service";
+import { grantRole, revokeRole, deleteUserAccount, deleteUserGameHistory } from "@/services/admin.service";
 import { useToast } from "@/hooks/useToast";
 import { Roles } from "@/utils/roles";
 import { cn } from "@/utils/cn";
@@ -11,7 +11,6 @@ import Button from "@/components/ui/Button";
 import Spinner from "@/components/ui/Spinner";
 import RoleGrantModal from "@/components/admin/RoleGrantModal";
 import Modal from "@/components/ui/Modal";
-import { deleteUserAccount, deleteUserGameHistory } from "@/services/admin.service";
 import { useUiStore, useAuthStore } from "@/store";
 
 const ROLE_CONFIG = {
@@ -154,10 +153,10 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onDele
   );
 }
 
-export default function UserRoleManager({ className }) {
+export default function UserRoleManager({ className, canManageHistory: canManageHistoryProp }) {
   const { addToast } = useToast();
   const highestRole = useAuthStore((state) => state.highestRole);
-  const canManageHistory = highestRole === Roles.DEVELOPER;
+  const canManageHistory = canManageHistoryProp ?? highestRole === Roles.DEVELOPER;
   const openModal = useUiStore((state) => state.openModal);
 
   const [query, setQuery] = useState("");
@@ -284,7 +283,7 @@ export default function UserRoleManager({ className }) {
             User role management
           </span>
           <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-            Search for a user to view or modify their roles.
+            Search for a user to view or modify their roles.{canManageHistory ? " Long-press a user to manage their game history." : ""}
           </p>
         </div>
 
