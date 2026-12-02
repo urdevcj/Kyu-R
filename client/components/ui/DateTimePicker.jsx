@@ -85,6 +85,62 @@ function CalendarIcon() {
   );
 }
 
+
+function TimeWheelColumn({ label, items, value, onChange, ariaLabel }) {
+  const scrollRef = useRef(null);
+  const rowHeight = 44;
+  const selectedIndex = Math.max(0, items.indexOf(value));
+
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = selectedIndex * rowHeight;
+  }, [selectedIndex]);
+
+  function handleScroll(event) {
+    const nextIndex = Math.max(0, Math.min(items.length - 1, Math.round(event.currentTarget.scrollTop / rowHeight)));
+    if (items[nextIndex] !== value) onChange(items[nextIndex]);
+  }
+
+  return (
+    <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
+      <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{label}</span>
+      <div className="relative h-[220px] w-full overflow-hidden rounded-xl bg-[var(--md-sys-color-surface-container-low)]">
+        <div className="pointer-events-none absolute inset-x-1 top-1/2 z-10 h-11 -translate-y-1/2 rounded-lg border-y border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-primary)]/[0.07]" />
+        <div
+          ref={scrollRef}
+          role="listbox"
+          aria-label={ariaLabel || label}
+          aria-activedescendant={String(value)}
+          onScroll={handleScroll}
+          className="kyu-scroll-container relative h-full snap-y snap-mandatory overflow-y-auto overscroll-contain py-[88px] text-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {items.map((item) => (
+            <button
+              key={String(item)}
+              id={String(item)}
+              type="button"
+              role="option"
+              aria-selected={item === value}
+              onClick={() => {
+                onChange(item);
+                const index = items.indexOf(item);
+                scrollRef.current?.scrollTo({ top: index * rowHeight, behavior: "smooth" });
+              }}
+              className={cn(
+                "relative z-20 flex h-11 w-full snap-center items-center justify-center text-base tabular-nums transition-[font-weight,color,opacity] duration-150",
+                item === value
+                  ? "font-bold text-[var(--md-sys-color-on-surface)]"
+                  : "font-normal text-[var(--md-sys-color-on-surface-variant)] opacity-75 hover:opacity-100"
+              )}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ClockIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
@@ -129,6 +185,9 @@ export default function DateTimePicker({
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [timeOpen, setTimeOpen] = useState(false);
   const [draftTime, setDraftTime] = useState(parts.time);
+  const [wheelHour, setWheelHour] = useState(9);
+  const [wheelMinute, setWheelMinute] = useState("00");
+  const [wheelPeriod, setWheelPeriod] = useState("AM");
   const [visibleMonth, setVisibleMonth] = useState(() => parseDate(parts.date) || new Date());
   const [yearInput, setYearInput] = useState(String((parseDate(parts.date) || new Date()).getFullYear()));
   const [draftDate, setDraftDate] = useState(parts.date);
@@ -156,8 +215,24 @@ export default function DateTimePicker({
   }, [calendarOpen, parts.date, today]);
 
   useEffect(() => {
-    if (timeOpen) setDraftTime(parts.time || "09:00");
+    if (!timeOpen) return;
+    const initial = parts.time || "09:00";
+    setDraftTime(initial);
+    const [rawHour, rawMinute] = initial.split(":").map(Number);
+    setWheelHour(rawHour % 12 || 12);
+    setWheelMinute(pad(rawMinute));
+    setWheelPeriod(rawHour >= 12 ? "PM" : "AM");
   }, [timeOpen, parts.time]);
+
+  const wheelMinutes = useMemo(() => {
+    const step = Math.max(1, Math.min(60, Number(minuteStep) || 1));
+    return Array.from({ length: Math.ceil(60 / step) }, (_, index) => pad(index * step));
+  }, [minuteStep]);
+
+  function getWheelTime() {
+    const hour = (wheelHour % 12) + (wheelPeriod === "PM" ? 12 : 0);
+    return pad(hour) + ":" + wheelMinute;
+  }
 
   const calendarDays = useMemo(() => getCalendarDays(visibleMonth), [visibleMonth]);
 
@@ -432,23 +507,16 @@ export default function DateTimePicker({
           className="kyu-scroll-container h-auto max-h-[min(85dvh,36rem)] w-full max-w-none overflow-y-auto rounded-t-[var(--md-sys-shape-corner-extra-large)] sm:max-h-[min(90dvh,36rem)] sm:max-w-sm sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
         >
           <div className="flex flex-col gap-5">
-            <div className="rounded-[var(--md-sys-shape-corner-large)] bg-[var(--md-sys-color-secondary-container)] px-5 py-6 text-center">
+            <div className="rounded-[var(--md-sys-shape-corner-large)] bg-[var(--md-sys-color-secondary-container)] px-5 py-5 text-center">
               <p className="text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">Selected time</p>
-              <p className="mt-2 font-display text-4xl font-semibold tabular-nums tracking-tight text-[var(--md-sys-color-on-secondary-container)]">{draftTime || "--:--"}</p>
+              <p className="mt-2 font-display text-4xl font-semibold tabular-nums tracking-tight text-[var(--md-sys-color-on-secondary-container)]">{getWheelTime()}</p>
             </div>
-            <label className="flex flex-col gap-2 text-sm font-medium text-[var(--md-sys-color-on-surface)]" htmlFor={baseId + "-time-entry"}>
-              Time
-              <input
-                id={baseId + "-time-entry"}
-                type="time"
-                value={draftTime}
-                min={minTime || undefined}
-                max={maxTime || undefined}
-                step={Math.max(1, Number(minuteStep) || 1) * 60}
-                onChange={(event) => setDraftTime(event.target.value)}
-                className="h-14 w-full rounded-[var(--md-sys-shape-corner-small)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-low)] px-4 text-lg font-semibold tabular-nums text-[var(--md-sys-color-on-surface)] outline-none transition-colors focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)] [color-scheme:light] dark:[color-scheme:dark]"
-              />
-            </label>
+            <div className="flex items-start gap-2 sm:gap-3" aria-label="Scroll to choose a time">
+              <TimeWheelColumn label="Hour" ariaLabel="Hour" items={Array.from({ length: 12 }, (_, index) => index + 1)} value={wheelHour} onChange={setWheelHour} />
+              <TimeWheelColumn label="Minute" ariaLabel="Minute" items={wheelMinutes} value={wheelMinute} onChange={setWheelMinute} />
+              <TimeWheelColumn label="Period" ariaLabel="AM or PM" items={["AM", "PM"]} value={wheelPeriod} onChange={setWheelPeriod} />
+            </div>
+            <p className="text-center text-xs text-[var(--md-sys-color-on-surface-variant)]">Scroll up or down to adjust. The bold value is selected.</p>
             <div className="flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 sm:flex-row sm:justify-end">
               <Button type="button" variant="ghost" size="md" className="w-full sm:w-fit" onClick={() => setTimeOpen(false)}>Cancel</Button>
               <Button
@@ -456,8 +524,8 @@ export default function DateTimePicker({
                 variant="primary"
                 size="md"
                 className="w-full sm:w-fit"
-                disabled={!/^([01]\d|2[0-3]):[0-5]\d$/.test(draftTime) || Boolean((minTime && draftTime < minTime) || (maxTime && draftTime > maxTime))}
-                onClick={() => { updateTime(draftTime); setTimeOpen(false); }}
+                disabled={!/^([01]\d|2[0-3]):[0-5]\d$/.test(getWheelTime()) || Boolean((minTime && getWheelTime() < minTime) || (maxTime && getWheelTime() > maxTime))}
+                onClick={() => { updateTime(getWheelTime()); setTimeOpen(false); }}
               >Apply time</Button>
             </div>
           </div>
