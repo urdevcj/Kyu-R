@@ -13,6 +13,15 @@ export async function getSettings(req, res, next) {
 }
 
 
+export async function getActiveRoomCount(req, res, next) {
+  try {
+    const activeRooms = await adminService.getActiveRoomCount();
+    res.status(200).json({ activeRooms });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function getScheduledAccess(req, res, next) {
   try {
     const scheduledAccess = await adminService.getScheduledAccess();
