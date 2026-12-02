@@ -109,6 +109,15 @@ export async function deleteUserAccount(req, res, next) {
   }
 }
 
+export async function deleteCompletedGameSession(req, res, next) {
+  try {
+    const result = await adminService.deleteCompletedGameSession(req.params.sessionId);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function deleteUserGameHistory(req, res, next) {
   try {
     const result = await adminService.deleteUserGameHistory(req.params.userId);
