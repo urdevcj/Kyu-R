@@ -43,6 +43,7 @@ const Modal = ({
   dismissable = true,
   hideCloseButton = false,
   className,
+  contentClassName,
   children,
 }) => {
   const open = isOpen ?? openProp;
@@ -291,7 +292,7 @@ const Modal = ({
           )}
 
           {/* Content */}
-          <div className="px-5 pb-5 pt-5 sm:px-6 sm:pb-6">{children}</div>
+          <div className={cn("px-5 pb-5 pt-5 sm:px-6 sm:pb-6", contentClassName)}>{children}</div>
         </div>
       </div>
     </div>,
