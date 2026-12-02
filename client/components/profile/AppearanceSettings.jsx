@@ -4,7 +4,7 @@ import Switch from "@/components/ui/Switch";
 import { applyFontFamily, DEFAULT_FONT_FAMILY, FONT_FAMILIES, normalizeFontFamily } from "@/utils/appearanceFonts";
 
 const STORAGE_KEY = "kyu-r:appearance:v1";
-const DEFAULT_PREFERENCES = { theme: "system", colorTheme: "default", fontMode: "adaptive", fontFamily: DEFAULT_FONT_FAMILY, reducedMotion: false };
+const DEFAULT_PREFERENCES = { theme: "system", colorTheme: "default", fontMode: "adaptive", fontFamily: DEFAULT_FONT_FAMILY, reducedMotion: false, forceFullScreen: false };
 const COLOR_THEMES = [
   { value: "default", label: "Rose", color: "#9d1b81" },
   { value: "violet", label: "Violet", color: "#6750a4" },
@@ -23,6 +23,7 @@ function readPreferences() {
       fontMode: stored?.fontMode === "global" ? "global" : "adaptive",
       fontFamily: normalizeFontFamily(stored?.fontFamily),
       reducedMotion: Boolean(stored?.reducedMotion),
+      forceFullScreen: Boolean(stored?.forceFullScreen),
     };
   } catch {
     return DEFAULT_PREFERENCES;
@@ -60,6 +61,22 @@ export default function AppearanceSettings() {
     media?.addEventListener?.("change", handleSystemTheme);
     return () => media?.removeEventListener?.("change", handleSystemTheme);
   }, []);
+
+  function handleForceFullScreenChange(event) {
+    const enabled = event.target.checked;
+    updatePreferences({ forceFullScreen: enabled });
+
+    if (enabled) {
+      const request = document.documentElement.requestFullscreen;
+      if (typeof request === "function") {
+        request.call(document.documentElement).catch(() => {
+          // The global re-entry prompt remains available when the browser blocks this request.
+        });
+      }
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
 
   function updatePreferences(patch) {
     setPreferences((current) => {
@@ -182,6 +199,17 @@ export default function AppearanceSettings() {
             <p className="mt-2 text-xs text-[var(--md-sys-color-on-surface-variant)]">{selectedFont.description}</p>
           </div>
           </div>
+        </div>
+
+        <div className="kyu-settings-fullscreen-row border-b border-[var(--md-sys-color-outline-variant)] p-4 sm:p-5">
+          <Switch
+            checked={preferences.forceFullScreen}
+            onChange={handleForceFullScreenChange}
+            disabled={!ready}
+            label="Force full screen"
+            description="Enter browser full-screen mode. If you leave full screen, use the re-entry prompt; browsers require a fresh user action and may not allow automatic re-entry."
+            className="w-full flex-row-reverse justify-between"
+          />
         </div>
 
         <div className="kyu-settings-motion-row p-4 sm:p-5">
