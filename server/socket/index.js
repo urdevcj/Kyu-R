@@ -73,7 +73,7 @@ export function initSocket(server) {
       'postgres_changes',
       { event: '*', schema: 'public', table: 'announcement_comments' },
       (payload) => {
-        const comment = payload.new ?? payload.old;
+        const comment = { ...(payload.old ?? {}), ...(payload.new ?? {}) };
         if (!comment?.announcement_id) return;
         io.emit('announcements:comments:changed', {
           announcementId: comment.announcement_id,
@@ -97,7 +97,7 @@ export function initSocket(server) {
       'postgres_changes',
       { event: '*', schema: 'public', table: 'announcement_comment_hearts' },
       async (payload) => {
-        const heart = payload.new ?? payload.old;
+        const heart = { ...(payload.old ?? {}), ...(payload.new ?? {}) };
         const commentId = heart?.comment_id;
         if (!commentId) return;
 
