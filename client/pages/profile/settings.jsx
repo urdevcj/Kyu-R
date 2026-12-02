@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
+import Link from "next/link";
 import PageHeader from "../../components/layout/PageHeader";
 import AccountSettingsForm from "../../components/profile/AccountSettingsForm";
 import AppearanceSettings from "../../components/profile/AppearanceSettings";
 import PrivacySettings from "../../components/profile/PrivacySettings";
 import Button from "../../components/ui/Button";
 import { useProfile } from "../../hooks/useProfile";
-import { useUiStore } from "../../store";
+import { useAuthStore, useUiStore } from "../../store";
 import { logout } from "../../services/auth.service";
 import { ROUTES } from "../../utils/constants";
 
@@ -156,7 +157,7 @@ export default function SettingsPage() {
             loading={loggingOut}
             disabled={loggingOut}
             leftIcon={<LogoutIcon />}
-            className="w-full shrink-0 text-white sm:w-auto"
+            className="w-full shrink-0 sm:w-auto"
           >
             {loggingOut ? "Signing out…" : "Sign out"}
           </Button>
