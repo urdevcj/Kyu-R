@@ -14,7 +14,7 @@ export default function HistoryPage() {
     <div className="space-y-6">
       <PageHeader
         title="Quiz History"
-        description="All your past quiz sessions."
+        description="Your past quiz sessions."
       />
 
       <QuizHistoryList sessions={history} loading={loading} />
