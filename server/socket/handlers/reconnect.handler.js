@@ -6,6 +6,7 @@ import * as gameService from '../../services/game.service.js';
 import * as userRepository from '../../repositories/user.repository.js';
 import { resolveAvatarFallbacks } from '../../services/avatarFallback.service.js';
 import * as multiplayerAccessService from '../../services/multiplayerAccess.service.js';
+import { claimGameplayLock } from '../../utils/distributedRateLimit.js';
 
 export function reconnectHandler(socket, io) {
   socket.on('room:reconnect', async (data = {}) => {
@@ -40,6 +41,17 @@ export function reconnectHandler(socket, io) {
 
       if (room.status === 'completed' || room.status === 'finishing') {
         return socket.emit('room:error', { message: 'This session has already ended.' });
+      }
+
+      if (room.status === 'in_progress') {
+        const claimed = await claimGameplayLock(socket.userId, socket.deviceId, roomCode);
+        if (!claimed) {
+          return socket.emit('room:error', {
+            message: 'This account is already playing on another device. Reconnect using the device currently holding this game session.',
+            code: 'GAMEPLAY_DEVICE_LOCKED',
+          });
+        }
+        socket.gameplayRoomCode = roomCode;
       }
 
       const reconnectUpdate = await roomService.updateRoomPlayer(
