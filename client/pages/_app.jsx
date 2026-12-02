@@ -63,7 +63,11 @@ export default function App({ Component, pageProps }) {
     const syncPreference = () => {
       try {
         const preferences = JSON.parse(window.localStorage.getItem(storageKey) || "{}") || {};
-        setForceFullScreenEnabled(Boolean(preferences.forceFullScreen));
+        const fullScreenAvailable = Boolean(
+          document.fullscreenEnabled &&
+          typeof document.documentElement.requestFullscreen === "function"
+        );
+        setForceFullScreenEnabled(fullScreenAvailable && Boolean(preferences.forceFullScreen));
       } catch {
         setForceFullScreenEnabled(false);
       }
