@@ -13,7 +13,7 @@ export default function ServerErrorPage() {
           Something went wrong
         </h1>
         <p className="mt-2 text-sm text-[var(--md-sys-color-on-surface-variant)] max-w-xs mx-auto">
-          An unexpected error occurred on our end. Please try again in a moment.
+          Something went wrong. Please try again.
         </p>
 
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
