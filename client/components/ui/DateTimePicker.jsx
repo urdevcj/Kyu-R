@@ -183,6 +183,7 @@ export default function DateTimePicker({
   const currentValue = isControlled ? value : internalValue;
   const parts = useMemo(() => parseValue(currentValue, mode), [currentValue, mode]);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [yearPickerOpen, setYearPickerOpen] = useState(false);
   const [timeOpen, setTimeOpen] = useState(false);
   const [draftTime, setDraftTime] = useState(parts.time);
   const [wheelHour, setWheelHour] = useState(9);
@@ -216,6 +217,7 @@ export default function DateTimePicker({
     setDraftDate(parts.date);
     setVisibleMonth(selected);
     setActiveDate(parts.date || today);
+    setYearPickerOpen(false);
   }, [calendarOpen, parts.date, today]);
 
   useEffect(() => {
@@ -400,20 +402,16 @@ export default function DateTimePicker({
               </button>
               <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
                 <span className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">{new Intl.DateTimeFormat(undefined, { month: "long" }).format(visibleMonth)}</span>
-                <label className="sr-only" htmlFor={baseId + "-calendar-year"}>Calendar year</label>
-                <select
-                  id={baseId + "-calendar-year"}
-                  value={String(visibleMonth.getFullYear())}
-                  onChange={(event) => setVisibleMonth((current) => {
-                    const year = Number(event.target.value);
-                    const month = Math.min(current.getMonth(), year === calendarMaxYear ? calendarMaxMonth.getMonth() : 11);
-                    return new Date(year, Math.max(month, year === calendarMinYear ? calendarMinMonth.getMonth() : 0), 1);
-                  })}
-                  className="h-10 min-w-[6.5rem] rounded-lg border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 text-center text-sm font-semibold tabular-nums text-[var(--md-sys-color-on-surface)] outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]"
+                <button
+                  type="button"
+                  aria-label="Choose year"
+                  aria-expanded={yearPickerOpen}
+                  onClick={() => setYearPickerOpen((current) => !current)}
+                  className="inline-flex h-10 min-w-[6.5rem] items-center justify-center gap-1 rounded-lg border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 text-sm font-semibold tabular-nums text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
                 >
-                  {Array.from({ length: Math.max(0, calendarMaxYear - calendarMinYear + 1) }, (_, index) => calendarMinYear + index)
-                    .map((year) => <option key={year} value={year}>{year}</option>)}
-                </select>
+                  {visibleMonth.getFullYear()}
+                  <svg viewBox="0 0 20 20" className={cn("h-4 w-4 transition-transform", yearPickerOpen && "rotate-180")} fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </button>
               </div>
               <button type="button" onClick={() => setVisibleMonth((current) => shiftMonth(current, 1))} aria-label="Next month"
                 disabled={shiftMonth(visibleMonth, 1) > calendarMaxMonth}
@@ -422,6 +420,31 @@ export default function DateTimePicker({
               </button>
             </div>
 
+            {yearPickerOpen ? (
+              <div role="listbox" aria-label="Choose calendar year" className="kyu-scroll-container grid max-h-[min(50dvh,22rem)] grid-cols-3 gap-2 overflow-y-auto overscroll-contain rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-2 sm:grid-cols-4">
+                {Array.from({ length: Math.max(0, calendarMaxYear - calendarMinYear + 1) }, (_, index) => calendarMinYear + index).map((year) => (
+                  <button
+                    key={year}
+                    type="button"
+                    role="option"
+                    aria-selected={year === visibleMonth.getFullYear()}
+                    onClick={() => {
+                      setVisibleMonth((current) => {
+                        const month = Math.min(current.getMonth(), year === calendarMaxYear ? calendarMaxMonth.getMonth() : 11);
+                        return new Date(year, Math.max(month, year === calendarMinYear ? calendarMinMonth.getMonth() : 0), 1);
+                      });
+                      setYearPickerOpen(false);
+                    }}
+                    className={cn(
+                      "flex min-h-11 items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]",
+                      year === visibleMonth.getFullYear()
+                        ? "bg-[var(--md-sys-color-primary)] font-semibold text-[var(--md-sys-color-on-primary)]"
+                        : "text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08]"
+                    )}
+                  >{year}</button>
+                ))}
+              </div>
+            ) : (
             <div className="max-w-full overflow-x-auto scrollbar-hide"><div ref={calendarGridRef} role="grid" aria-label={monthLabel} onKeyDown={handleCalendarKeyDown} className="grid w-full min-w-0 grid-cols-7 gap-0">
               {WEEKDAYS.map((day) => (
                 <div key={day} role="columnheader" className="flex h-10 w-full items-center justify-center text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] sm:h-12">{day}</div>
@@ -461,9 +484,11 @@ export default function DateTimePicker({
                 );
               })}
             </div></div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4">
               <Button type="button" variant="ghost" size="md" onClick={() => {
+                setYearPickerOpen(false);
                 const todayDate = new Date();
                 const todayString = toDateString(todayDate);
                 if (!isDateDisabled(todayString)) {
@@ -473,7 +498,7 @@ export default function DateTimePicker({
                 }
               }}>Today</Button>
               <div className="flex flex-1 justify-end gap-2">
-                <Button type="button" variant="ghost" size="md" onClick={() => setCalendarOpen(false)}>Cancel</Button>
+                <Button type="button" variant="ghost" size="md" onClick={() => { setYearPickerOpen(false); setCalendarOpen(false); }}>Cancel</Button>
                 <Button type="button" variant="primary" size="md" onClick={applyCalendarDate} disabled={!draftDate || isDateDisabled(draftDate)}>Apply</Button>
               </div>
             </div>
