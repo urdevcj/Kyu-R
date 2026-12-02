@@ -1,5 +1,6 @@
 import { io } from "socket.io-client";
-import { auth } from "../config/firebase";
+import { auth, appCheck } from "../config/firebase";
+import { getToken as getAppCheckToken } from "firebase/app-check";
 import { signOut } from "firebase/auth";
 import { useAuthStore } from "../store";
 
@@ -16,8 +17,17 @@ async function getCredentials(forceRefresh = false) {
   await auth.authStateReady();
   const user = auth.currentUser;
   if (!user) throw new Error("Not authenticated.");
+  let appCheckToken = null;
+  if (appCheck) {
+    try {
+      appCheckToken = (await getAppCheckToken(appCheck)).token ?? null;
+    } catch (error) {
+      console.warn("[security] Could not obtain a Firebase App Check token for Socket.IO.", error?.message);
+    }
+  }
   return {
     token: await user.getIdToken(forceRefresh),
+    appCheckToken,
     userId: user.uid,
   };
 }
@@ -114,7 +124,7 @@ export async function connectSocket() {
 
     if (!socket) {
       const activeSocket = io(SOCKET_URL, {
-        auth: { token: credentials.token },
+        auth: { token: credentials.token, appCheckToken: credentials.appCheckToken },
         // Keep Socket.IO's polling-first transport fallback before upgrading to WebSocket.
         reconnection: true,
         reconnectionAttempts: Infinity,
@@ -161,7 +171,7 @@ export async function connectSocket() {
             freshCredentials.userId !== socketUserId
           ) return;
 
-          activeSocket.auth = { token: freshCredentials.token };
+          activeSocket.auth = { token: freshCredentials.token, appCheckToken: freshCredentials.appCheckToken };
           console.info("[socket] Retrying authentication with a force-refreshed Firebase ID token.");
           activeSocket.connect();
         } catch (refreshError) {
