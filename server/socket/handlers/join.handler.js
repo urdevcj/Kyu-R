@@ -40,8 +40,17 @@ export function joinHandler(socket, io) {
         });
       }
 
+      const membershipClaimed = await roomService.claimRoomMembership(socket.userId, roomCode);
+      if (!membershipClaimed) {
+        return socket.emit('room:error', {
+          message: 'This account is already in another multiplayer room on a different session. Leave that room first.',
+          code: 'ACCOUNT_ALREADY_IN_ROOM',
+        });
+      }
+
       const profile = await userRepository.findUserById(socket.userId);
       if (!profile) {
+        await roomService.releaseRoomMembership(socket.userId, roomCode);
         return socket.emit('room:error', { message: 'Your user profile could not be loaded.' });
       }
 
@@ -63,6 +72,7 @@ export function joinHandler(socket, io) {
 
       const joinResult = await roomService.addRoomPlayer(roomCode, socket.userId, newPlayer);
       if (!joinResult.ok) {
+        await roomService.releaseRoomMembership(socket.userId, roomCode);
         const messages = {
           room_full: 'This room is full.',
           game_started: 'This room has already started.',
