@@ -1120,8 +1120,8 @@ export async function endGame(roomCode, io) {
     finalRankings: scoringService.buildPublicRankings(room.players),
   });
 
-  const roomSockets = await io.in(roomCode).fetchSockets();
   await Promise.allSettled(Object.keys(room.players ?? {}).map(userId => releaseGameplayLock(userId, roomCode)));
+  const roomSockets = await io.in(roomCode).fetchSockets();
   for (const roomSocket of roomSockets) {
     roomSocket.leave(roomCode);
     roomSocket.roomCode = null;
