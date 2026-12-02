@@ -987,7 +987,7 @@ export default function AnnouncementsPage() {
                       ? 'Someone is commenting'
                       : `${remoteCommentingCount} people are commenting`}
                   </span>
-                  <span className="kyu-comment-typing-dots ml-0.5 text-xs font-semibold" aria-hidden="true">...</span>
+                  <span className="kyu-comment-typing-shimmer kyu-comment-typing-dots ml-0.5 text-xs font-semibold" aria-hidden="true">...</span>
                 </div>
               )}
 
