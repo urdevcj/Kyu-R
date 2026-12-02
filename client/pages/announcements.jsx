@@ -785,6 +785,36 @@ export default function AnnouncementsPage() {
 
     const handleCommentChange = async (payload = {}) => {
       if (disposed || payload.announcementId !== announcementId) return;
+
+      if (typeof payload.event === 'string' && payload.event.startsWith('HEART_') && payload.commentId) {
+        const isOwnReaction = payload.userId && String(payload.userId) === String(currentUser?.uid ?? currentUser?.id ?? '');
+        if (!isOwnReaction) {
+          const delta = payload.event === 'HEART_INSERT' ? 1 : payload.event === 'HEART_DELETE' ? -1 : 0;
+          if (delta !== 0) {
+            setCommentsByAnnouncement((current) => ({
+              ...current,
+              [announcementId]: (current[announcementId] ?? []).map((item) => item.id === payload.commentId
+                ? {
+                    ...item,
+                    heartCount: Math.max(0, Number(item.heartCount ?? 0) + delta),
+                    ...(String(item.userId) === String(currentUser?.uid ?? currentUser?.id ?? '')
+                      ? { authorHasHearted: payload.event === 'HEART_INSERT' }
+                      : {}),
+                  }
+                : item),
+            }));
+          }
+        } else {
+          setCommentsByAnnouncement((current) => ({
+            ...current,
+            [announcementId]: (current[announcementId] ?? []).map((item) => item.id === payload.commentId
+              ? { ...item, authorHasHearted: payload.event === 'HEART_INSERT' }
+              : item),
+          }));
+        }
+        return;
+      }
+
       if (commentRealtimeLocks.current.has(announcementId)) {
         commentRealtimePending.current.add(announcementId);
         return;
