@@ -134,3 +134,7 @@ export async function removeFromTestingAllowlist(userId) { return removeFromAllo
 export async function deleteUserAccount(userId) {
   return api.deleteWithBody(`/admin/users/${encodeURIComponent(userId)}`, { confirmation: "DELETE" });
 }
+
+export async function deleteUserGameHistory(userId) {
+  return api.delete(`/admin/users/${encodeURIComponent(userId)}/history`);
+}
