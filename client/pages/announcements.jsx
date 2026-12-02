@@ -86,6 +86,7 @@ function formatDate(value) {
 function AnimatedNumber({ value }) {
   const numericValue = Number(value) || 0;
   const [displayValue, setDisplayValue] = useState(numericValue);
+  const [direction, setDirection] = useState('up');
   const previousValue = useRef(numericValue);
 
   useEffect(() => {
@@ -95,18 +96,13 @@ function AnimatedNumber({ value }) {
     if (from === to) return undefined;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) setDisplayValue(to);
-    else setDisplayValue(to);
+    setDirection(to >= from ? 'up' : 'down');
+    setDisplayValue(to);
 
     return undefined;
   }, [numericValue]);
 
   const formatted = displayValue.toLocaleString();
-  const increasing = numericValue >= previousValue.current;
-  const direction = numericValue >= (displayValue === numericValue ? previousValue.current : displayValue)
-    ? 'up'
-    : 'down';
-
   return (
     <span className="inline-flex tabular-nums" aria-label={formatted}>
       {formatted.split('').map((character, index, characters) => {
