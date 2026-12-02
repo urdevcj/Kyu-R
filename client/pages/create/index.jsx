@@ -61,7 +61,7 @@ export default function CreateIndexPage() {
         </button>
       </header>
 
-      <section aria-label="Your quizzes" aria-busy={loading} className="kyu-create-list-collection space-y-4">
+      <section aria-label="Your drafts" aria-busy={loading} className="kyu-create-list-collection space-y-4">
         <div className="kyu-create-list-heading flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">
