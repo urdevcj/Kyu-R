@@ -43,10 +43,23 @@ function applyPreferences(preferences) {
 export default function AppearanceSettings() {
   const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
   const [ready, setReady] = useState(false);
+  const [fullScreenSupported, setFullScreenSupported] = useState(false);
   const selectedFont = FONT_FAMILIES.find((font) => font.value === preferences.fontFamily) || FONT_FAMILIES[0];
 
   useEffect(() => {
+    const fullScreenAvailable = Boolean(
+      document.fullscreenEnabled &&
+      typeof document.documentElement.requestFullscreen === "function"
+    );
+    setFullScreenSupported(fullScreenAvailable);
+
     const initial = readPreferences();
+    if (!fullScreenAvailable && initial.forceFullScreen) {
+      initial.forceFullScreen = false;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+      } catch {}
+    }
     setPreferences(initial);
     applyPreferences(initial);
     setReady(true);
@@ -201,7 +214,7 @@ export default function AppearanceSettings() {
           </div>
         </div>
 
-        <div className="kyu-settings-fullscreen-row border-b border-[var(--md-sys-color-outline-variant)] p-4 sm:p-5">
+        {fullScreenSupported && <div className="kyu-settings-fullscreen-row border-b border-[var(--md-sys-color-outline-variant)] p-4 sm:p-5">
           <Switch
             checked={preferences.forceFullScreen}
             onChange={handleForceFullScreenChange}
@@ -210,7 +223,7 @@ export default function AppearanceSettings() {
             description="Enter browser full-screen mode. If you leave full screen, use the re-entry prompt; browsers require a fresh user action and may not allow automatic re-entry."
             className="w-full flex-row-reverse justify-between"
           />
-        </div>
+        </div>}
 
         <div className="kyu-settings-motion-row p-4 sm:p-5">
           <Switch
