@@ -4640,3 +4640,325 @@
 :root[data-reduced-motion="true"] .kyu-notification-row {
   transition: none !important;
 }
+
+
+/* Authentication: a product-led spatial layout with a compact, responsive form surface. */
+.kyu-auth-shell {
+  --kyu-auth-ease: cubic-bezier(.22, 1, .36, 1);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+}
+.kyu-auth-frame {
+  display: grid;
+  grid-template-columns: minmax(18rem, .88fr) minmax(0, 1.12fr);
+  width: 100%;
+  max-width: 100rem;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-inline: auto;
+}
+.kyu-auth-identity {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: clamp(1.75rem, 4vw, 4rem);
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 82% 12%, rgb(255 255 255 / 10%), transparent 34%),
+    linear-gradient(148deg, color-mix(in srgb, var(--md-sys-color-primary) 92%, #21123f), color-mix(in srgb, var(--md-sys-color-primary) 72%, #21123f));
+  isolation: isolate;
+}
+.kyu-auth-identity::before,
+.kyu-auth-identity::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+.kyu-auth-identity::before {
+  inset: 0;
+  opacity: .16;
+  background-image: linear-gradient(rgb(255 255 255 / 18%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 18%) 1px, transparent 1px);
+  background-size: 3.25rem 3.25rem;
+  mask-image: linear-gradient(145deg, #000 0%, transparent 76%);
+}
+.kyu-auth-identity::after {
+  width: 28rem;
+  height: 28rem;
+  right: -18rem;
+  bottom: 8%;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3.5rem rgb(255 255 255 / 3%), 0 0 0 7rem rgb(255 255 255 / 2%);
+}
+.kyu-auth-identity-top,
+.kyu-auth-identity-bottom {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.kyu-auth-brand {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: .7rem;
+  color: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  text-decoration: none;
+}
+.kyu-auth-brand img,
+.kyu-auth-brand svg {
+  flex: 0 0 auto;
+}
+.kyu-auth-edition,
+.kyu-auth-identity-bottom,
+.kyu-auth-mobile-label {
+  font-size: .61rem;
+  font-weight: 750;
+  letter-spacing: .13em;
+}
+.kyu-auth-edition { color: rgb(255 255 255 / 65%); }
+.kyu-auth-identity-core {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: min(100%, 35rem);
+  gap: clamp(2rem, 5vw, 4rem);
+  margin: 3rem auto;
+}
+.kyu-auth-grid-art {
+  display: grid;
+  width: min(100%, 22rem);
+  aspect-ratio: 1.52;
+  grid-template-columns: 1.25fr .75fr;
+  grid-template-rows: 1fr .72fr;
+  gap: .7rem;
+  transform: rotate(-3deg);
+  animation: kyu-auth-art-in 760ms var(--kyu-auth-ease) both;
+}
+.kyu-auth-grid-cell {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 1.2rem;
+  background: rgb(255 255 255 / 8%);
+  box-shadow: inset 0 1px rgb(255 255 255 / 9%);
+  backdrop-filter: blur(10px);
+}
+.kyu-auth-grid-cell-main {
+  grid-row: span 2;
+  background: rgb(255 255 255 / 13%);
+}
+.kyu-auth-grid-cell-accent {
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: .8rem 1.1rem;
+  background: rgb(255 255 255 / 91%);
+  color: var(--md-sys-color-primary);
+}
+.kyu-auth-grid-glyph {
+  font-size: clamp(3.5rem, 7vw, 6rem);
+  font-weight: 300;
+  line-height: .85;
+}
+.kyu-auth-grid-cell-line {
+  align-items: flex-end;
+  justify-content: center;
+  gap: .35rem;
+  padding: 1rem;
+}
+.kyu-auth-grid-cell-line span {
+  width: 100%;
+  height: .25rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 72%);
+}
+.kyu-auth-grid-cell-line span:nth-child(2) { width: 72%; opacity: .65; }
+.kyu-auth-grid-cell-line span:nth-child(3) { width: 44%; opacity: .4; }
+.kyu-auth-grid-cell-dot {
+  display: none;
+}
+.kyu-auth-identity-copy p {
+  margin: 0 0 .8rem;
+  color: rgb(255 255 255 / 68%);
+  font-size: .65rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.kyu-auth-identity-copy h2 {
+  max-width: 11ch;
+  margin: 0;
+  font-size: clamp(2.1rem, 4.2vw, 3.65rem);
+  font-weight: 780;
+  letter-spacing: -.065em;
+  line-height: 1.02;
+}
+.kyu-auth-identity-copy > span {
+  display: block;
+  max-width: 27rem;
+  margin-top: 1.1rem;
+  color: rgb(255 255 255 / 74%);
+  font-size: .94rem;
+  line-height: 1.7;
+}
+.kyu-auth-identity-bottom {
+  color: rgb(255 255 255 / 56%);
+}
+.kyu-auth-live-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  color: rgb(255 255 255 / 78%);
+}
+.kyu-auth-live-mark i {
+  width: .42rem;
+  height: .42rem;
+  border-radius: 50%;
+  background: #b8f2d0;
+  box-shadow: 0 0 0 .25rem rgb(184 242 208 / 13%);
+}
+.kyu-auth-content {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(2rem, 5vw, 5rem) clamp(1.25rem, 6vw, 6rem);
+  background: var(--md-sys-color-surface);
+}
+.kyu-auth-form-wrap {
+  width: 100%;
+  max-width: 29rem;
+  margin-inline: auto;
+}
+.kyu-auth-form-surface {
+  width: 100%;
+  min-width: 0;
+  animation: kyu-auth-form-in 480ms 60ms var(--kyu-auth-ease) both;
+}
+.kyu-auth-form-surface > div {
+  max-width: none;
+}
+.kyu-auth-form-surface h1,
+.kyu-auth-form-surface h2 {
+  letter-spacing: -.045em;
+}
+.kyu-auth-form-surface form {
+  scroll-margin-block: 1.5rem;
+}
+.kyu-auth-form-surface button {
+  min-height: 3rem;
+}
+.kyu-auth-form-surface a {
+  text-underline-offset: .2em;
+}
+.kyu-auth-legal {
+  margin: 1.75rem 0 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: .72rem;
+  line-height: 1.6;
+  text-align: center;
+}
+.kyu-auth-content-footer {
+  position: absolute;
+  right: clamp(1.25rem, 3vw, 3rem);
+  bottom: 1.4rem;
+  left: clamp(1.25rem, 3vw, 3rem);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: .58rem;
+  font-weight: 750;
+  letter-spacing: .12em;
+  opacity: .55;
+}
+.kyu-auth-mobile-brand { display: none; }
+@keyframes kyu-auth-form-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes kyu-auth-art-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) rotate(-5deg) scale(.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) rotate(-3deg) scale(1); }
+}
+@media (max-width: 900px) {
+  .kyu-auth-frame { grid-template-columns: minmax(0, 1fr); }
+  .kyu-auth-identity { display: none; }
+  .kyu-auth-content {
+    min-height: 100vh;
+    min-height: 100dvh;
+    justify-content: flex-start;
+    padding: max(1.1rem, env(safe-area-inset-top)) clamp(1rem, 5vw, 2rem) max(1.5rem, env(safe-area-inset-bottom));
+  }
+  .kyu-auth-mobile-brand {
+    display: flex;
+    width: 100%;
+    max-width: 34rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 auto clamp(2.5rem, 8vh, 4.5rem);
+    color: var(--md-sys-color-on-surface);
+  }
+  .kyu-auth-mobile-label {
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: .56rem;
+    text-align: right;
+  }
+  .kyu-auth-form-wrap {
+    max-width: 34rem;
+    margin-block: auto;
+  }
+  .kyu-auth-content-footer { display: none; }
+}
+@media (max-width: 520px) {
+  .kyu-auth-content {
+    padding-inline: 1.15rem;
+  }
+  .kyu-auth-mobile-brand {
+    margin-bottom: clamp(2rem, 6vh, 3.25rem);
+  }
+  .kyu-auth-form-surface > div {
+    gap: 1.45rem;
+  }
+  .kyu-auth-form-surface h1 {
+    font-size: clamp(1.8rem, 8vw, 2.15rem);
+    line-height: 1.12;
+  }
+  .kyu-auth-form-surface form {
+    gap: 1rem;
+  }
+  .kyu-auth-form-surface button {
+    min-height: 3.15rem;
+  }
+  .kyu-auth-legal { margin-top: 1.35rem; }
+}
+@media (max-height: 760px) and (min-width: 901px) {
+  .kyu-auth-content { justify-content: flex-start; padding-block: 2rem 4.5rem; }
+  .kyu-auth-form-wrap { margin-block: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-auth-grid-art,
+  .kyu-auth-form-surface { animation: none !important; }
+}
+:root[data-reduced-motion="true"] .kyu-auth-grid-art,
+:root[data-reduced-motion="true"] .kyu-auth-form-surface {
+  animation: none !important;
+}
