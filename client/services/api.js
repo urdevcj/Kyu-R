@@ -1,4 +1,5 @@
-import { auth } from "../config/firebase";
+import { auth, appCheck } from "../config/firebase";
+import { getToken as getAppCheckToken } from "firebase/app-check";
 import { useAuthStore } from "../store";
 import { beginApiRequest } from "./apiRequestTracker";
 
@@ -35,12 +36,22 @@ async function request(method, path, body, token, publicRequest = false) {
   try {
     const BASE_URL = getBaseUrl();
     const authHeader = publicRequest ? {} : await getAuthHeader(token);
+    let appCheckHeader = {};
+    if (appCheck) {
+      try {
+        const appCheckResult = await getAppCheckToken(appCheck);
+        if (appCheckResult?.token) appCheckHeader = { "X-Firebase-AppCheck": appCheckResult.token };
+      } catch (error) {
+        console.warn("[security] Could not obtain a Firebase App Check token.", error?.message);
+      }
+    }
     const options = {
       method,
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
         ...authHeader,
+        ...appCheckHeader,
       },
     };
 
