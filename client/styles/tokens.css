@@ -241,18 +241,18 @@
   --md-sys-typescale-title-medium-line-height: 1.5rem;
   --md-sys-typescale-title-small-size: 0.875rem;
   --md-sys-typescale-title-small-line-height: 1.25rem;
-  --md-sys-typescale-body-large-size: 1rem;
-  --md-sys-typescale-body-large-line-height: 1.5rem;
-  --md-sys-typescale-body-medium-size: 0.875rem;
-  --md-sys-typescale-body-medium-line-height: 1.25rem;
-  --md-sys-typescale-body-small-size: 0.75rem;
-  --md-sys-typescale-body-small-line-height: 1rem;
-  --md-sys-typescale-label-large-size: 0.875rem;
-  --md-sys-typescale-label-large-line-height: 1.25rem;
-  --md-sys-typescale-label-medium-size: 0.75rem;
-  --md-sys-typescale-label-medium-line-height: 1rem;
-  --md-sys-typescale-label-small-size: 0.6875rem;
-  --md-sys-typescale-label-small-line-height: 1rem;
+  --md-sys-typescale-body-large-size: 1.0625rem;
+  --md-sys-typescale-body-large-line-height: 1.625rem;
+  --md-sys-typescale-body-medium-size: 0.9375rem;
+  --md-sys-typescale-body-medium-line-height: 1.5rem;
+  --md-sys-typescale-body-small-size: 0.8125rem;
+  --md-sys-typescale-body-small-line-height: 1.25rem;
+  --md-sys-typescale-label-large-size: 0.9375rem;
+  --md-sys-typescale-label-large-line-height: 1.375rem;
+  --md-sys-typescale-label-medium-size: 0.8125rem;
+  --md-sys-typescale-label-medium-line-height: 1.25rem;
+  --md-sys-typescale-label-small-size: 0.75rem;
+  --md-sys-typescale-label-small-line-height: 1.125rem;
 
   /* M3 shape scale, adjusted to keep Kyu-R's UI calm and compact. */
   --md-sys-shape-corner-none: 0;
