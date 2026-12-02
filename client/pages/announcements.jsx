@@ -435,6 +435,14 @@ export default function AnnouncementsPage() {
 
   const removeComment = async (announcementId, comment) => {
     if (deletePending || (comment.userId !== currentUser?.uid && highestRole !== 'Developer')) return;
+    const commentList = dialogRef.current?.querySelector('.kyu-comment-list');
+    const renderedComments = [...(commentList?.querySelectorAll('[id^="announcement-comment-"]') ?? [])];
+    const deletedElementIndex = renderedComments.findIndex((element) => element.id === `announcement-comment-${comment.id}`);
+    const previousCommentId = deletedElementIndex > 0
+      ? renderedComments[deletedElementIndex - 1].id.replace('announcement-comment-', '')
+      : null;
+    const wasLastRenderedComment = deletedElementIndex >= 0 && deletedElementIndex === renderedComments.length - 1;
+
     setDeletePending(comment.id);
     try {
       const result = await deleteAnnouncementComment(announcementId, comment.id);
@@ -451,6 +459,25 @@ export default function AnnouncementsPage() {
         ...item,
         commentCount: Math.max(0, Number(item.commentCount ?? 0) - 1),
       } : item));
+
+      if (wasLastRenderedComment && previousCommentId && deletedIds.has(comment.id) && !result?.retainedComment) {
+        window.requestAnimationFrame(() => {
+          const previousElement = document.getElementById(`announcement-comment-${previousCommentId}`);
+          const scrollArea = dialogRef.current?.querySelector('.kyu-discussion-body');
+          if (!previousElement) return;
+
+          if (scrollArea && scrollArea.scrollHeight > scrollArea.clientHeight) {
+            const areaRect = scrollArea.getBoundingClientRect();
+            const targetRect = previousElement.getBoundingClientRect();
+            scrollArea.scrollTo({
+              top: scrollArea.scrollTop + targetRect.top - areaRect.top - 20,
+              behavior: 'smooth',
+            });
+          } else {
+            previousElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+      }
       toast.success('Comment deleted.');
     } catch (requestError) {
       toast.error(requestError?.message || 'Could not delete this comment.');
