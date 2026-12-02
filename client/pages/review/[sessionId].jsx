@@ -115,7 +115,7 @@ export default function ReviewPage() {
         action={
           <Link
             href={HISTORY_PATH}
-            className="touch-target inline-flex min-h-11 items-center justify-center rounded-[var(--radius-btn)] bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+            className="touch-target inline-flex min-h-11 items-center justify-center rounded-[var(--radius-btn)] bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
           >
             Back to History
           </Link>
