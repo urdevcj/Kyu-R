@@ -54,9 +54,9 @@ app.use(cors({
   credentials: true,
   optionsSuccessStatus: 204,
 }));
-app.use(express.json({ limit: '256kb', strict: true, inflate: false }));
 app.use(preAuthLimiter);
 app.use(verifyAppCheck);
+app.use(express.json({ limit: '256kb', strict: true, inflate: false }));
 app.use(identifyRateLimitUser);
 app.use(generalLimiter);
 app.use('/api', (req, res, next) => {
