@@ -22,6 +22,7 @@ import PageTransition from "../components/layout/PageTransition";
 import { connectSocket, disconnectSocket } from "../services/socket.service";
 import { useRoomNavigationGuard } from "../hooks/useRoomNavigationGuard";
 import { startNavigationHistory } from "../utils/navigationHistory";
+import { applyFontFamily, normalizeFontFamily } from "../utils/appearanceFonts";
 
 const PassthroughLayout = ({ children }) => <>{children}</>;
 
@@ -93,6 +94,7 @@ export default function App({ Component, pageProps }) {
       if (root.dataset.colorTheme !== colorTheme) root.dataset.colorTheme = colorTheme;
       const reducedMotion = preferences.reducedMotion ? "true" : "false";
       if (root.dataset.reducedMotion !== reducedMotion) root.dataset.reducedMotion = reducedMotion;
+      applyFontFamily(normalizeFontFamily(preferences.fontFamily));
 
       const color = palettes[colorTheme][dark ? "dark" : "light"];
       const resolvedAccent = window.getComputedStyle(root).getPropertyValue("--md-sys-color-primary").trim() || color;
