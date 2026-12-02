@@ -51,10 +51,45 @@ export default function App({ Component, pageProps }) {
   const defaultPageTitle = `${getRouteTitle(router.pathname)} | Kyu-R`;
   const [initialAppLoading, setInitialAppLoading] = useState(true);
   const [initialRouteReady, setInitialRouteReady] = useState(false);
+  const [forceFullScreenEnabled, setForceFullScreenEnabled] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   useAuth();
   useRoomNavigationGuard();
 
   useEffect(() => startNavigationHistory(router), [router]);
+
+  useEffect(() => {
+    const storageKey = "kyu-r:appearance:v1";
+    const syncPreference = () => {
+      try {
+        const preferences = JSON.parse(window.localStorage.getItem(storageKey) || "{}") || {};
+        setForceFullScreenEnabled(Boolean(preferences.forceFullScreen));
+      } catch {
+        setForceFullScreenEnabled(false);
+      }
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    const handleFullscreenChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    const handleStorage = (event) => {
+      if (!event.key || event.key === storageKey) syncPreference();
+    };
+
+    syncPreference();
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, []);
+
+  function reenterFullScreen() {
+    const request = document.documentElement.requestFullscreen;
+    if (typeof request === "function") {
+      request.call(document.documentElement).catch(() => {});
+    }
+  }
+
 
   const isAdmin = useAuthStore((state) => state.isAdmin());
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated());
@@ -279,6 +314,18 @@ export default function App({ Component, pageProps }) {
           </PageTransition>
         </Layout>
         {layoutKey !== "game" && <div className="kyu-pull-refresh-indicator" role="status" aria-live="polite"><span className="kyu-pull-refresh-spinner" /> <span className="kyu-pull-refresh-label" aria-hidden="true" /></div>}
+        {forceFullScreenEnabled && !isFullscreen && (
+          <div className="fixed inset-x-3 bottom-3 z-[90] mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-3 shadow-[var(--md-sys-elevation-level3)]">
+            <p className="min-w-0 text-sm text-[var(--md-sys-color-on-surface)]">Full screen is enabled.</p>
+            <button
+              type="button"
+              onClick={reenterFullScreen}
+              className="shrink-0 rounded-full bg-[var(--md-sys-color-primary)] px-4 py-2 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+            >
+              Re-enter
+            </button>
+          </div>
+        )}
         <ToastContainer toasts={toasts} onDismiss={removeToast} />
         <ConfirmModal />
         <QuickJoinModal />
