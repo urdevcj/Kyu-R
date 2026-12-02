@@ -23,7 +23,7 @@ const ROLE_CONFIG = {
 
 const GRANTABLE_ROLES = [Roles.RESEARCHER, Roles.TEACHER, Roles.DEVELOPER];
 
-function UserRow({ user, onGrant, onRevoke, revoking, onDelete, onHistoryActions, canManageHistory }) {
+function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onHistoryActions, canManageHistory }) {
   return (
     <div
       className="relative flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--md-sys-color-surface-container)]"
