@@ -12,6 +12,23 @@ end
 return { count, 0 }
 `;
 
+const COMBINED_RATE_LIMIT_SCRIPT = `
+local results = {}
+for index, key in ipairs(KEYS) do
+  local argIndex = (index - 1) * 2
+  local count = redis.call('INCR', key)
+  if count == 1 then
+    redis.call('EXPIRE', key, tonumber(ARGV[argIndex + 1]))
+  end
+  local ttl = 0
+  if count > tonumber(ARGV[argIndex + 2]) then
+    ttl = redis.call('TTL', key)
+  end
+  results[index] = { count, ttl }
+end
+return results
+`;
+
 function hashKey(value) {
   return createHash('sha256').update(String(value)).digest('hex');
 }
@@ -32,6 +49,26 @@ export async function consumeRateLimit(key, limit, windowSeconds) {
     count,
     retryAfter: allowed ? windowSeconds : Math.max(1, ttl || windowSeconds),
   };
+}
+
+export async function consumeRateLimits(policies) {
+  if (!Array.isArray(policies) || policies.length === 0) return [];
+  const keys = policies.map(policy => `security:rate:${hashKey(policy.key)}`);
+  const args = policies.flatMap(policy => [String(policy.windowSeconds), String(policy.limit)]);
+  const results = await redis.eval(COMBINED_RATE_LIMIT_SCRIPT, keys, args);
+  return policies.map((policy, index) => {
+    const count = Number(results?.[index]?.[0] ?? 0);
+    const ttl = Number(results?.[index]?.[1] ?? 0);
+    return {
+      name: policy.name,
+      limit: policy.limit,
+      allowed: count <= policy.limit,
+      count,
+      retryAfter: count <= policy.limit
+        ? policy.windowSeconds
+        : Math.max(1, ttl || policy.windowSeconds),
+    };
+  });
 }
 
 export function createRateLimiter({
@@ -114,7 +151,7 @@ export async function claimSocketSlot(userId, deviceId, socketId, maxDevices = 2
   const userKey = 'security:device-slots:v2:' + hashKey(userId);
   const deviceKey = userKey + ':device:' + hashKey(deviceId);
   const result = await redis.eval(CLAIM_SOCKET_SLOT_SCRIPT, [userKey, deviceKey], [
-    deviceId, socketId, String(maxDevices), String(Math.floor(Date.now() / 1000)), '90',
+    deviceId, socketId, String(maxDevices), String(Math.floor(Date.now() / 1000)), '180',
   ]);
   return Number(result) >= 0;
 }
@@ -122,7 +159,7 @@ export async function claimSocketSlot(userId, deviceId, socketId, maxDevices = 2
 export async function releaseSocketSlot(userId, deviceId, socketId) {
   const userKey = 'security:device-slots:v2:' + hashKey(userId);
   const deviceKey = userKey + ':device:' + hashKey(deviceId);
-  return redis.eval(RELEASE_SOCKET_SLOT_SCRIPT, [userKey, deviceKey], [deviceId, socketId, '90']);
+  return redis.eval(RELEASE_SOCKET_SLOT_SCRIPT, [userKey, deviceKey], [deviceId, socketId, '180']);
 }
 
 export async function renewSocketSlot(userId, deviceId, socketId) {
@@ -131,7 +168,7 @@ export async function renewSocketSlot(userId, deviceId, socketId) {
   return redis.eval(
     "if redis.call('SISMEMBER', KEYS[2], ARGV[1]) == 1 then redis.call('ZADD', KEYS[1], tonumber(ARGV[2]) + tonumber(ARGV[3]), ARGV[4]); redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3])); redis.call('EXPIRE', KEYS[2], tonumber(ARGV[3])); return 1 end; return 0",
     [userKey, deviceKey],
-    [socketId, String(Math.floor(Date.now() / 1000)), '90', deviceId]
+    [socketId, String(Math.floor(Date.now() / 1000)), '180', deviceId]
   );
 }
 
