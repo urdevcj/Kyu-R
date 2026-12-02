@@ -91,6 +91,43 @@ export function initSocket(server) {
       }
     });
 
+  supabase
+    .channel('kyu-r-announcement-comment-heart-events')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'announcement_comment_hearts' },
+      async (payload) => {
+        const heart = payload.new ?? payload.old;
+        const commentId = heart?.comment_id;
+        if (!commentId) return;
+
+        const { data: comment, error } = await supabase
+          .from('announcement_comments')
+          .select('announcement_id')
+          .eq('id', commentId)
+          .maybeSingle();
+
+        if (error) {
+          console.error('[announcements] Could not resolve comment reaction event:', error.message);
+          return;
+        }
+        if (!comment?.announcement_id) return;
+
+        io.emit('announcements:comments:changed', {
+          announcementId: comment.announcement_id,
+          commentId,
+          event: `HEART_${payload.eventType}`,
+        });
+      }
+    )
+    .subscribe((status, error) => {
+      if (status === 'SUBSCRIBED') {
+        console.info('[announcements] Comment reaction realtime subscription active.');
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        console.error('[announcements] Comment reaction realtime subscription unavailable:', error?.message ?? status);
+      }
+    });
+
   io.use(async (socket, next) => {
     const token = socket.handshake.auth?.token;
 
