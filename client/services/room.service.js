@@ -46,7 +46,7 @@ export async function closeRoom(roomCode) {
 
 export function startGame(roomId) {
   if (!roomId) throw new Error('A room ID is required to start the game.');
-  emit(SocketEvents.GAME_START, { roomId });
+  return emit(SocketEvents.GAME_START, { roomId });
 }
 
 export function kickPlayer(roomId, playerId) {
