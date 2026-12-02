@@ -550,7 +550,9 @@ export default function AnnouncementsPage() {
       }
       setCommentsByAnnouncement((current) => ({
         ...current,
-        [announcementId]: [...(current[announcementId] ?? []), comment],
+        [announcementId]: (current[announcementId] ?? []).some((item) => item.id === comment.id)
+          ? current[announcementId]
+          : [...(current[announcementId] ?? []), comment],
       }));
       setLoadedComments((current) => ({ ...current, [announcementId]: true }));
       setAnnouncements((current) => current.map((item) => item.id === announcementId ? {
