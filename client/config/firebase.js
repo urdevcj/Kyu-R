@@ -4,7 +4,6 @@ import {
   initializeAppCheck,
   ReCaptchaEnterpriseProvider,
   ReCaptchaV3Provider,
-  getAppCheck,
 } from "firebase/app-check";
 
 const firebaseConfig = {
@@ -28,16 +27,12 @@ if (typeof window !== "undefined" && (enterpriseSiteKey || recaptchaV3SiteKey)) 
     : new ReCaptchaV3Provider(recaptchaV3SiteKey);
 
   try {
-    appCheck = getAppCheck(app);
-  } catch {
-    try {
-      appCheck = initializeAppCheck(app, {
-        provider: appCheckProvider,
-        isTokenAutoRefreshEnabled: true,
-      });
-    } catch (error) {
-      console.error("[security] Firebase App Check could not be initialized.", error);
-    }
+    appCheck = initializeAppCheck(app, {
+      provider: appCheckProvider,
+      isTokenAutoRefreshEnabled: true,
+    });
+  } catch (error) {
+    console.error("[security] Firebase App Check could not be initialized.", error);
   }
 }
 
