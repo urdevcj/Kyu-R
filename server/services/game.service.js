@@ -7,6 +7,7 @@ import { AppError }           from '../middleware/errorHandler.js';
 import { retryWrite }         from '../utils/retryWrite.js';
 import { randomUUID }          from 'node:crypto';
 import { RECONNECT_WINDOW_MS } from '../utils/constants.js';
+import { claimGameplayLock, releaseGameplayLock } from '../utils/distributedRateLimit.js';
 
 async function emitToRoomPlayer(roomCode, userId, event, payload, io) {
   const sockets = await io.in(roomCode).fetchSockets();
@@ -582,10 +583,34 @@ export async function recoverActiveGames(io) {
 }
 
 export async function startGame(roomCode, hostId, socketId, io) {
+  const initialRoom = await roomService.getRoomState(roomCode);
+  const roomSockets = await io.in(roomCode).fetchSockets();
+  const claimedUsers = [];
+  const playerSockets = [];
+
+  try {
+    for (const [userId, player] of Object.entries(initialRoom.players ?? {})) {
+      const playerSocket = roomSockets.find(candidate => candidate.id === player.socketId && candidate.userId === userId);
+      if (!playerSocket?.deviceId) {
+        throw new AppError('A player connection could not be verified. Ask everyone to reconnect before starting.', 409);
+      }
+      const claimed = await claimGameplayLock(userId, playerSocket.deviceId, roomCode);
+      if (!claimed) {
+        throw new AppError('This account is already playing on another device. Return to the device currently holding the game session.', 409);
+      }
+      claimedUsers.push(userId);
+      playerSockets.push(playerSocket);
+    }
+  } catch (error) {
+    await Promise.allSettled(claimedUsers.map(userId => releaseGameplayLock(userId, roomCode)));
+    throw error;
+  }
+
   const startedAt = getStartTime();
   const startResult = await roomService.startRoomGame(roomCode, hostId, startedAt, socketId);
 
   if (!startResult.ok) {
+    await Promise.allSettled(claimedUsers.map(userId => releaseGameplayLock(userId, roomCode)));
     if (startResult.reason === 'not_host') {
       throw new AppError('Only the host can start the game.', 403);
     }
@@ -602,6 +627,7 @@ export async function startGame(roomCode, hostId, socketId, io) {
   }
 
   const room = startResult.room;
+  for (const playerSocket of playerSockets) playerSocket.gameplayRoomCode = roomCode;
   await roomService.markSessionStarted(roomCode, startedAt);
   io.to(roomCode).emit('game:starting', { roomCode });
 
@@ -1093,8 +1119,10 @@ export async function endGame(roomCode, io) {
   });
 
   const roomSockets = await io.in(roomCode).fetchSockets();
+  await Promise.allSettled(Object.keys(room.players ?? {}).map(userId => releaseGameplayLock(userId, roomCode)));
   for (const roomSocket of roomSockets) {
     roomSocket.leave(roomCode);
     roomSocket.roomCode = null;
+    roomSocket.gameplayRoomCode = null;
   }
 }
