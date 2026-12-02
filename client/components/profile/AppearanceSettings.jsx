@@ -220,7 +220,7 @@ export default function AppearanceSettings() {
             onChange={handleForceFullScreenChange}
             disabled={!ready}
             label="Force full screen"
-            description="Enter browser full-screen mode. If you leave full screen, use the re-entry prompt; browsers require a fresh user action and may not allow automatic re-entry."
+            description="Enter browser full-screen mode. After a refresh or leaving full screen, Kyu-R attempts to restore it on your next tap, click, or key press, as browsers require a user action."
             className="w-full flex-row-reverse justify-between"
           />
         </div>}
