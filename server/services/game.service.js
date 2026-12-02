@@ -589,6 +589,9 @@ export async function startGame(roomCode, hostId, socketId, io) {
     if (startResult.reason === 'not_host') {
       throw new AppError('Only the host can start the game.', 403);
     }
+    if (startResult.reason === 'insufficient_players') {
+      throw new AppError('At least 2 connected players are required to start the game.', 422);
+    }
     if (startResult.reason === 'no_players') {
       throw new AppError('Cannot start a game with no players.', 422);
     }
