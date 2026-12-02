@@ -42,6 +42,7 @@ export function leaveHandler(socket, io) {
       }
 
       if (room.status === 'finishing') {
+        await roomService.releaseRoomMembership(socket.userId, roomCode);
         socket.leave(roomCode);
         socket.roomCode = null;
         return socket.emit('room:left');
