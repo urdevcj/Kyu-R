@@ -134,3 +134,45 @@ export async function renewSocketSlot(userId, deviceId, socketId) {
     [socketId, String(Math.floor(Date.now() / 1000)), '90', deviceId]
   );
 }
+
+const CLAIM_GAMEPLAY_LOCK_SCRIPT = `
+local current = redis.call('GET', KEYS[1])
+if current and current ~= ARGV[1] then return 0 end
+redis.call('SET', KEYS[1], ARGV[1], 'EX', tonumber(ARGV[2]))
+return 1
+`;
+
+const RENEW_GAMEPLAY_LOCK_SCRIPT = `
+if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
+return redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2]))
+`;
+
+const RELEASE_GAMEPLAY_LOCK_SCRIPT = `
+local current = redis.call('GET', KEYS[1])
+local suffix = ':' .. ARGV[1]
+if current and string.sub(current, -string.len(suffix)) == suffix then return redis.call('DEL', KEYS[1]) end
+return 0
+`;
+
+const GAMEPLAY_LOCK_TTL_SECONDS = 90;
+function gameplayLockKey(userId) {
+  return 'security:gameplay-lock:v1:' + hashKey(userId);
+}
+function gameplayLockOwner(deviceId, roomCode) {
+  return hashKey(deviceId) + ':' + roomCode;
+}
+export async function claimGameplayLock(userId, deviceId, roomCode) {
+  const result = await redis.eval(CLAIM_GAMEPLAY_LOCK_SCRIPT, [gameplayLockKey(userId)], [
+    gameplayLockOwner(deviceId, roomCode), String(GAMEPLAY_LOCK_TTL_SECONDS),
+  ]);
+  return Number(result) === 1;
+}
+export async function renewGameplayLock(userId, deviceId, roomCode) {
+  const result = await redis.eval(RENEW_GAMEPLAY_LOCK_SCRIPT, [gameplayLockKey(userId)], [
+    gameplayLockOwner(deviceId, roomCode), String(GAMEPLAY_LOCK_TTL_SECONDS),
+  ]);
+  return Number(result) === 1;
+}
+export async function releaseGameplayLock(userId, roomCode) {
+  return redis.eval(RELEASE_GAMEPLAY_LOCK_SCRIPT, [gameplayLockKey(userId)], [roomCode]);
+}
