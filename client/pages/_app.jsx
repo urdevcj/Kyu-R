@@ -176,6 +176,88 @@ export default function App({ Component, pageProps }) {
     if (isAdmin && !settingsLoaded) fetchSettings();
   }, [isAdmin, settingsLoaded, fetchSettings]);
 
+
+  useEffect(() => {
+    if (layoutKey === "game") return undefined;
+
+    let startY = 0;
+    let startX = 0;
+    let pullDistance = 0;
+    let tracking = false;
+    let refreshing = false;
+
+    const isScrollableContent = (target) => {
+      let element = target instanceof Element ? target : target?.parentElement;
+      while (element && element !== document.body && element !== document.documentElement) {
+        const style = window.getComputedStyle(element);
+        if (/(auto|scroll|overlay)/.test(style.overflowY) && element.scrollHeight > element.clientHeight + 1 && element.scrollTop > 0) return true;
+        element = element.parentElement;
+      }
+      return false;
+    };
+
+    const resetPullState = () => {
+      tracking = false;
+      pullDistance = 0;
+      delete document.documentElement.dataset.pullRefreshing;
+      document.documentElement.style.removeProperty("--kyu-pull-refresh-progress");
+    };
+
+    const handleTouchStart = (event) => {
+      if (refreshing || event.touches.length !== 1 || window.scrollY > 1) {
+        tracking = false;
+        return;
+      }
+      const target = event.target;
+      if (target?.closest?.('input, textarea, select, [contenteditable="true"], [data-no-pull-refresh]') || isScrollableContent(target)) {
+        tracking = false;
+        return;
+      }
+      startY = event.touches[0].clientY;
+      startX = event.touches[0].clientX;
+      pullDistance = 0;
+      tracking = true;
+    };
+
+    const handleTouchMove = (event) => {
+      if (!tracking || refreshing || event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      const deltaY = touch.clientY - startY;
+      const deltaX = Math.abs(touch.clientX - startX);
+      if (deltaY < 0 || deltaX > Math.max(12, deltaY * 0.8) || window.scrollY > 1) {
+        tracking = false;
+        return;
+      }
+      pullDistance = Math.min(deltaY, 110);
+      if (pullDistance >= 12) {
+        document.documentElement.style.setProperty("--kyu-pull-refresh-progress", String(pullDistance / 110));
+        document.documentElement.dataset.pullRefreshing = "pulling";
+      }
+    };
+
+    const handleTouchEnd = () => {
+      if (!tracking) return;
+      const shouldRefresh = pullDistance >= 82 && !refreshing;
+      resetPullState();
+      if (!shouldRefresh) return;
+      refreshing = true;
+      document.documentElement.dataset.pullRefreshing = "refreshing";
+      router.reload();
+    };
+
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: true });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", resetPullState, { passive: true });
+    return () => {
+      resetPullState();
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("touchend", handleTouchEnd);
+      window.removeEventListener("touchcancel", resetPullState);
+    };
+  }, [layoutKey, router]);
+
   const isProfileRootRoute = /^\/profile\/?$/.test(router.pathname);
   const layoutKey = Component.layout ?? "main";
   const transitionRouteKey = `${router.pathname}:${router.asPath.split(/[?#]/)[0]}`;
@@ -192,7 +274,7 @@ export default function App({ Component, pageProps }) {
             <Component {...pageProps} />
           </PageTransition>
         </Layout>
-        <ToastContainer toasts={toasts} onDismiss={removeToast} />
+        {layoutKey !== "game" && <div className="kyu-pull-refresh-indicator" role="status" aria-live="polite"><span className="kyu-pull-refresh-spinner" /> <span>Refreshing…</span></div>}\n        <ToastContainer toasts={toasts} onDismiss={removeToast} />
         <ConfirmModal />
         <QuickJoinModal />
         <DeploymentUpdateManager />
