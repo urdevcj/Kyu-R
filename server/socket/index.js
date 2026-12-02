@@ -3,7 +3,6 @@ import admin, { getAuth } from '../config/firebase.js';
 import { getAppCheck } from 'firebase-admin/app-check';
 import { registerHandlers } from './rooms.js';
 import { recoverActiveGames } from '../services/game.service.js';
-import * as roomService from '../services/room.service.js';
 import supabase from '../config/supabase.js';
 import { consumeRateLimit, claimSocketSlot, releaseSocketSlot, renewConnectionLeases } from '../utils/distributedRateLimit.js';
 
