@@ -57,31 +57,44 @@ export function normalizeFontFamily(value) {
   return FONT_FAMILIES.some((font) => font.value === value) ? value : DEFAULT_FONT_FAMILY;
 }
 
-export function applyFontFamily(value) {
+export function applyFontFamily(value, mode = "adaptive") {
   const fontValue = normalizeFontFamily(value);
   const font = FONT_FAMILIES.find((item) => item.value === fontValue);
   const root = document.documentElement;
+  const fontMode = mode === "global" ? "global" : "adaptive";
 
-  root.dataset.fontFamily = fontValue;
+  root.dataset.fontMode = fontMode;
+  root.dataset.fontFamily = fontMode === "global" ? fontValue : DEFAULT_FONT_FAMILY;
 
-  const linkId = "kyu-r-selected-font";
-  let link = document.getElementById(linkId);
+  const selectedLinkId = "kyu-r-selected-font";
+  const readingLinkId = "kyu-r-reading-font";
+  let selectedLink = document.getElementById(selectedLinkId);
+  let readingLink = document.getElementById(readingLinkId);
 
-  if (fontValue === DEFAULT_FONT_FAMILY) {
-    link?.remove();
-    return;
+  if (fontMode === "global" && fontValue !== DEFAULT_FONT_FAMILY) {
+    const href = `https://fonts.googleapis.com/css2?family=${font.googleFamily}:wght@${font.weights}&display=swap`;
+    if (!selectedLink) {
+      selectedLink = document.createElement("link");
+      selectedLink.id = selectedLinkId;
+      selectedLink.rel = "stylesheet";
+      document.head.appendChild(selectedLink);
+    }
+    if (selectedLink.href !== href) selectedLink.href = href;
+  } else {
+    selectedLink?.remove();
   }
 
-  const href = `https://fonts.googleapis.com/css2?family=${font.googleFamily}:wght@${font.weights}&display=swap`;
-
-  if (!link) {
-    link = document.createElement("link");
-    link.id = linkId;
-    link.rel = "stylesheet";
-    link.href = href;
-    document.head.appendChild(link);
-    return;
+  if (fontMode === "adaptive") {
+    const readingFont = FONT_FAMILIES.find((item) => item.value === "source-serif");
+    const href = `https://fonts.googleapis.com/css2?family=${readingFont.googleFamily}:wght@${readingFont.weights}&display=swap`;
+    if (!readingLink) {
+      readingLink = document.createElement("link");
+      readingLink.id = readingLinkId;
+      readingLink.rel = "stylesheet";
+      document.head.appendChild(readingLink);
+    }
+    if (readingLink.href !== href) readingLink.href = href;
+  } else {
+    readingLink?.remove();
   }
-
-  if (link.href !== href) link.href = href;
 }
