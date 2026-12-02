@@ -131,8 +131,64 @@ export function initSocket(server) {
     console.error('[game-recovery] Startup recovery failed:', error);
   });
 
+  const commentTyping = new Map();
+  const broadcastCommentTypingCount = (announcementId) => {
+    const users = commentTyping.get(announcementId);
+    const activeUserIds = users ? [...users.keys()] : [];
+    for (const recipient of io.sockets.sockets.values()) {
+      recipient.emit('announcements:commenting:changed', {
+        announcementId,
+        count: Math.max(0, activeUserIds.length - (activeUserIds.includes(recipient.userId) ? 1 : 0)),
+      });
+    }
+  };
+  const stopCommentTyping = (announcementId, userId, socketId) => {
+    const users = commentTyping.get(announcementId);
+    const sockets = users?.get(userId);
+    const timeout = sockets?.get(socketId);
+    if (timeout) clearTimeout(timeout);
+    sockets?.delete(socketId);
+    if (sockets?.size === 0) users.delete(userId);
+    if (users?.size === 0) commentTyping.delete(announcementId);
+    broadcastCommentTypingCount(announcementId);
+  };
+
   io.on('connection', (socket) => {
     socket.join(`user:${socket.userId}`);
+    socket.on('announcements:commenting', (payload = {}) => {
+      const announcementId = typeof payload.announcementId === 'string' ? payload.announcementId.trim() : '';
+      if (!announcementId || announcementId.length > 128) return;
+      if (payload.typing !== true) {
+        stopCommentTyping(announcementId, socket.userId, socket.id);
+        return;
+      }
+
+      let users = commentTyping.get(announcementId);
+      if (!users) {
+        users = new Map();
+        commentTyping.set(announcementId, users);
+      }
+      let sockets = users.get(socket.userId);
+      if (!sockets) {
+        sockets = new Map();
+        users.set(socket.userId, sockets);
+      }
+      const previousTimeout = sockets.get(socket.id);
+      if (previousTimeout) clearTimeout(previousTimeout);
+      sockets.set(socket.id, setTimeout(() => {
+        stopCommentTyping(announcementId, socket.userId, socket.id);
+      }, 6000));
+      broadcastCommentTypingCount(announcementId);
+    });
+
+    socket.on('disconnect', () => {
+      for (const [announcementId, users] of commentTyping) {
+        if (users.get(socket.userId)?.has(socket.id)) {
+          stopCommentTyping(announcementId, socket.userId, socket.id);
+        }
+      }
+    });
+
     registerHandlers(socket, io);
   });
 
