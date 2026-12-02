@@ -45,7 +45,7 @@ export default function CreateIndexPage() {
             )}
           </div>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
-            Manage your quiz content, continue editing drafts, and keep track of what you have published.
+            Create quizzes, edit drafts, and manage published ones.
           </p>
         </div>
 
@@ -68,7 +68,7 @@ export default function CreateIndexPage() {
               Your collection
             </h2>
             <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-              Your created quizzes appear here.
+              Your quizzes appear here.
             </p>
           </div>
         </div>
