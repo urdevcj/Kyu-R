@@ -40,7 +40,7 @@ function ProfilePageContent() {
 
   return (
     <div className="kyu-profile-motion mx-auto flex w-full max-w-5xl flex-col gap-6 pb-8 sm:gap-8">
-      <ProfileHeader user={profile ?? {}} role={roles?.[0]} highestRole={highestRole} loading={profileHeaderLoading} />
+      <ProfileHeader user={profile ?? {}} role={roles?.[0]} roles={roles} highestRole={highestRole} loading={profileHeaderLoading} />
 
       <div className="kyu-profile-navigation flex min-w-0 flex-col gap-4">
         <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
