@@ -30,7 +30,7 @@ export default function AdminResearchPage() {
         <div>
           <span className="kyu-research-eyebrow">RESEARCH / PERFORMANCE DATA</span>
           <h1>Research Overview</h1>
-          <p>Explore aggregated learning performance across Kyu-R participants.</p>
+          <p>View learning trends across participants.</p>
         </div>
         <div className={`kyu-research-status ${loading ? "is-loading" : error ? "is-error" : "is-ready"}`} role="status">
           <span className="kyu-research-status-dot" />
