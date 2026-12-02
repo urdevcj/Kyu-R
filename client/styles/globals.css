@@ -5019,6 +5019,7 @@
 }
 
 :root[data-pull-refreshing="pulling"] .kyu-pull-refresh-indicator,
+:root[data-pull-refreshing="ready"] .kyu-pull-refresh-indicator,
 :root[data-pull-refreshing="refreshing"] .kyu-pull-refresh-indicator {
   opacity: 1;
   transform: translate3d(-50%, 0, 0);
@@ -5026,6 +5027,10 @@
 
 .kyu-pull-refresh-indicator .kyu-pull-refresh-label::after {
   content: "Pull to refresh";
+}
+
+:root[data-pull-refreshing="ready"] .kyu-pull-refresh-indicator .kyu-pull-refresh-label::after {
+  content: "Release to refresh";
 }
 
 :root[data-pull-refreshing="refreshing"] .kyu-pull-refresh-indicator .kyu-pull-refresh-label::after {
