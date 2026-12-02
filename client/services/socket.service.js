@@ -32,6 +32,17 @@ async function getCredentials(forceRefresh = false) {
   };
 }
 
+function createSocketAuth(forceRefresh = false) {
+  return (callback) => {
+    getCredentials(forceRefresh)
+      .then(({ token, appCheckToken }) => callback({ token, appCheckToken }))
+      .catch((error) => {
+        console.warn("[socket] Could not refresh connection credentials.", error?.message);
+        callback({});
+      });
+  };
+}
+
 function waitForConnection(activeSocket) {
   if (activeSocket.connected) return Promise.resolve(activeSocket);
 
@@ -124,7 +135,7 @@ export async function connectSocket() {
 
     if (!socket) {
       const activeSocket = io(SOCKET_URL, {
-        auth: { token: credentials.token, appCheckToken: credentials.appCheckToken },
+        auth: createSocketAuth(),
         // Keep Socket.IO's polling-first transport fallback before upgrading to WebSocket.
         reconnection: true,
         reconnectionAttempts: Infinity,
@@ -141,6 +152,7 @@ export async function connectSocket() {
       let forcedRefreshAttempted = false;
 
       activeSocket.on("connect", () => {
+        activeSocket.auth = createSocketAuth();
         forcedRefreshAttempted = false;
       });
 
