@@ -17,7 +17,7 @@ export const generalLimiter = createRateLimiter({
 
 export const authLimiter = createRateLimiter({
   name: 'authentication',
-  limit: 10,
+  limit: 30,
   windowMs: 15 * 60 * 1000,
   keyBy: 'ip',
   message: 'Too many authentication attempts. Please wait before trying again.',
