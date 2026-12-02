@@ -5,6 +5,7 @@ import { resolveAvatarFallbacks } from '../../services/avatarFallback.service.js
 
 export function joinHandler(socket, io) {
   socket.on('room:join', async (data) => {
+    let membershipClaimed = false;
     try {
       const roomCode = data?.roomCode ?? data?.roomId;
       if (typeof roomCode !== 'string' || !/^\d{6}$/.test(roomCode)) {
@@ -40,7 +41,7 @@ export function joinHandler(socket, io) {
         });
       }
 
-      const membershipClaimed = await roomService.claimRoomMembership(socket.userId, roomCode);
+      membershipClaimed = await roomService.claimRoomMembership(socket.userId, roomCode);
       if (!membershipClaimed) {
         return socket.emit('room:error', {
           message: 'This account is already in another multiplayer room on a different session. Leave that room first.',
@@ -51,6 +52,7 @@ export function joinHandler(socket, io) {
       const profile = await userRepository.findUserById(socket.userId);
       if (!profile) {
         await roomService.releaseRoomMembership(socket.userId, roomCode);
+        membershipClaimed = false;
         return socket.emit('room:error', { message: 'Your user profile could not be loaded.' });
       }
 
@@ -73,6 +75,7 @@ export function joinHandler(socket, io) {
       const joinResult = await roomService.addRoomPlayer(roomCode, socket.userId, newPlayer);
       if (!joinResult.ok) {
         await roomService.releaseRoomMembership(socket.userId, roomCode);
+        membershipClaimed = false;
         const messages = {
           room_full: 'This room is full.',
           game_started: 'This room has already started.',
@@ -82,6 +85,7 @@ export function joinHandler(socket, io) {
           message: messages[joinResult.reason] ?? 'Unable to join this room.',
         });
       }
+      membershipClaimed = false;
       const updatedPlayers = joinResult.room.players;
 
       socket.join(roomCode);
@@ -123,6 +127,12 @@ export function joinHandler(socket, io) {
       const joinedPlayer = players.find((player) => player.userId === socket.userId);
       socket.to(roomCode).emit('room:player_joined', joinedPlayer);
     } catch (error) {
+      if (membershipClaimed) {
+        const roomCode = data?.roomCode ?? data?.roomId;
+        if (typeof roomCode === 'string') {
+          await roomService.releaseRoomMembership(socket.userId, roomCode).catch(() => {});
+        }
+      }
       socket.emit('room:error', {
         message: Number.isInteger(error?.status)
           ? error.message
