@@ -19,7 +19,7 @@ export default function ServerErrorPage() {
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
           <button
             onClick={() => window.location.reload()}
-            className="inline-flex items-center px-5 py-2.5 rounded-[var(--radius-btn)] bg-[var(--md-sys-color-primary)] text-white text-sm font-medium hover:bg-[var(--md-sys-color-primary)] transition-colors touch-target"
+            className="inline-flex items-center px-5 py-2.5 rounded-[var(--radius-btn)] bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-sm font-medium hover:brightness-105 active:brightness-95 transition-[filter] touch-target"
           >
             Try again
           </button>
