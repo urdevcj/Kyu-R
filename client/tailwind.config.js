@@ -72,8 +72,8 @@ module.exports = {
         },
       },
       fontFamily: {
-        display: ["'Plus Jakarta Sans'", "system-ui", "sans-serif"],
-        body: ["'Inter'", "system-ui", "sans-serif"],
+        display: ["var(--kyu-font-family)"],
+        body: ["var(--kyu-font-family)"],
       },
       fontSize: {
         "fluid-sm": "clamp(0.875rem, 0.85rem + 0.125vw, 1rem)",
