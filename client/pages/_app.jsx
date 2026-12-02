@@ -75,7 +75,7 @@ export default function App({ Component, pageProps }) {
       if (element === document.body || element === document.documentElement || element.id === "__next") return false;
       if (element.matches("svg, img, video, canvas, iframe, input, textarea, select, option, progress, meter, [data-layout-motion='off']")) return false;
       const display = window.getComputedStyle(element).display;
-      return display !== "none" && display !== "contents" && display !== "inline";
+      return display !== "contents" && display !== "inline";
     };
 
     const resizeObserver = new ResizeObserver((entries) => {
@@ -88,16 +88,19 @@ export default function App({ Component, pageProps }) {
         sizes.set(element, next);
 
         if (!previous || isMotionDisabled() || animations.has(element)) continue;
-        if (previous.width < 1 || previous.height < 1 || next.width < 1 || next.height < 1) continue;
+        if (next.width < 1 || next.height < 1) continue;
 
-        const widthChanged = Math.abs(previous.width - next.width) > 1;
-        const heightChanged = Math.abs(previous.height - next.height) > 1;
+        const wasFullyHidden = previous.width < 1 && previous.height < 1;
+        const fromWidth = wasFullyHidden ? next.width : previous.width;
+        const fromHeight = previous.height < 1 ? 0 : previous.height;
+        const widthChanged = Math.abs(fromWidth - next.width) > 1;
+        const heightChanged = Math.abs(fromHeight - next.height) > 1;
         if (!widthChanged && !heightChanged) continue;
 
         const keyframes = [
           {
-            width: `${previous.width}px`,
-            height: `${previous.height}px`,
+            width: `${fromWidth}px`,
+            height: `${fromHeight}px`,
             boxSizing: "border-box",
           },
           {
