@@ -326,48 +326,6 @@
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
-@media (max-width: 639px) {
-  .kyu-modal-panel {
-    transform-origin: center bottom;
-  }
-
-  .kyu-modal-panel[data-state="opening"] {
-    animation-name: kyu-sheet-spatial-in;
-    animation-duration: 440ms;
-  }
-
-  .kyu-modal-panel[data-state="closing"] {
-    animation-name: kyu-sheet-spatial-out;
-    animation-duration: 280ms;
-  }
-
-  @keyframes kyu-sheet-spatial-in {
-    from {
-      opacity: 0;
-      transform: perspective(1000px) translate3d(0, 2rem, -90px) scale(.94) rotateX(2deg);
-    }
-    74% {
-      opacity: 1;
-      transform: perspective(1000px) translate3d(0, -.1rem, 0) scale(1.004) rotateX(0);
-    }
-    to {
-      opacity: 1;
-      transform: perspective(1000px) translate3d(0, 0, 0) scale(1) rotateX(0);
-    }
-  }
-
-  @keyframes kyu-sheet-spatial-out {
-    from {
-      opacity: 1;
-      transform: perspective(1000px) translate3d(0, 0, 0) scale(1);
-    }
-    to {
-      opacity: 0;
-      transform: perspective(1000px) translate3d(0, 1.5rem, -80px) scale(.95);
-    }
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .kyu-toast-enter,
   .kyu-toast-exit,
