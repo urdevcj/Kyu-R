@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { searchUsers } from "@/services/user.service";
-import { grantRole, revokeRole, deleteUserAccount, deleteUserGameHistory } from "@/services/admin.service";
+import { grantRole, revokeRole, deleteUserAccount, deleteUserGameHistory, getUserGameHistory, deleteCompletedGameSession } from "@/services/admin.service";
 import { useToast } from "@/hooks/useToast";
 import { Roles } from "@/utils/roles";
 import { cn } from "@/utils/cn";
@@ -10,6 +10,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Spinner from "@/components/ui/Spinner";
 import RoleGrantModal from "@/components/admin/RoleGrantModal";
+import QuizHistoryList from "@/components/profile/QuizHistoryList";
 import Modal from "@/components/ui/Modal";
 import { useUiStore, useAuthStore } from "@/store";
 
@@ -22,7 +23,7 @@ const ROLE_CONFIG = {
 
 const GRANTABLE_ROLES = [Roles.RESEARCHER, Roles.TEACHER, Roles.DEVELOPER];
 
-function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onDeleteHistory, canManageHistory }) {
+function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onDeleteHistory, onViewHistory, canManageHistory }) {
   const [historyMenuOpen, setHistoryMenuOpen] = useState(false);
   const historyPressTimer = useRef(null);
   const clearHistoryPress = () => {
@@ -56,17 +57,13 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onDele
         <>
           <button type="button" aria-label="Close user actions" className="fixed inset-0 z-[60] cursor-default" onClick={() => setHistoryMenuOpen(false)} />
           <div role="menu" className="absolute left-3 top-full z-[61] mt-1 w-60 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-1.5 shadow-xl">
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setHistoryMenuOpen(false);
-                onDeleteHistory(user);
-              }}
-              className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-[var(--md-sys-color-error)] transition-colors hover:bg-[var(--md-sys-color-error-container)]/50"
-            >
+            <button type="button" role="menuitem" onClick={() => { setHistoryMenuOpen(false); onViewHistory(user); }} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container-high)]">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5Z" /><circle cx="10" cy="10" r="2" /></svg>
+              View game history
+            </button>
+            <button type="button" role="menuitem" onClick={() => { setHistoryMenuOpen(false); onDeleteHistory(user); }} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-[var(--md-sys-color-error)] transition-colors hover:bg-[var(--md-sys-color-error-container)]/50">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M3.5 5.5h13M8 5.5V3.75h4V5.5m-6.5 0 .7 10.1a1.5 1.5 0 0 0 1.5 1.4h4.6a1.5 1.5 0 0 0 1.5-1.4l.7-10.1M8.25 8.5v5.5m3.5-5.5v5.5" /></svg>
-              Delete game history
+              Delete all game history
             </button>
           </div>
         </>
@@ -166,6 +163,9 @@ export default function UserRoleManager({ className, canManageHistory: canManage
   const [grantTarget, setGrantTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [historyTarget, setHistoryTarget] = useState(null);
+  const [historySessions, setHistorySessions] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const searchTimerRef = useRef(null);
   const searchRequestRef = useRef(0);
@@ -242,6 +242,34 @@ export default function UserRoleManager({ className, canManageHistory: canManage
     });
   }
 
+  async function handleViewHistory(user) {
+    if (!canManageHistory || !user?.id) return;
+    setHistoryTarget(user);
+    setHistorySessions([]);
+    setHistoryLoading(true);
+    try {
+      setHistorySessions(await getUserGameHistory(user.id));
+    } catch (error) {
+      addToast({ variant: "error", message: error.message ?? "Could not load this player's game history." });
+      setHistoryTarget(null);
+    } finally {
+      setHistoryLoading(false);
+    }
+  }
+
+  async function handleDeleteSession(session) {
+    if (!canManageHistory || !session?.id || !historyTarget?.id) return false;
+    try {
+      await deleteCompletedGameSession(session.id);
+      setHistorySessions(await getUserGameHistory(historyTarget.id));
+      addToast({ variant: "success", message: "Game session and all participant records deleted." });
+      return true;
+    } catch (error) {
+      addToast({ variant: "error", message: error.message ?? "Could not delete this game session." });
+      return false;
+    }
+  }
+
   async function handleDeleteAccount() {
     if (!deleteTarget || deleteConfirmation !== "DELETE" || deleting) return;
     setDeleting(true);
@@ -315,6 +343,7 @@ export default function UserRoleManager({ className, canManageHistory: canManage
                 onDelete={(user) => { setDeleteTarget(user); setDeleteConfirmation(""); }}
                 deleting={deleting}
                 onDeleteHistory={handleDeleteHistory}
+                onViewHistory={handleViewHistory}
                 canManageHistory={canManageHistory}
               />
             ))}
@@ -327,6 +356,23 @@ export default function UserRoleManager({ className, canManageHistory: canManage
           </p>
         )}
       </div>
+
+      <Modal
+        isOpen={Boolean(historyTarget)}
+        onClose={() => { if (!historyLoading) setHistoryTarget(null); }}
+        title={historyTarget ? `${historyTarget.displayName ?? historyTarget.username ?? "Player"} · Game history` : "Game history"}
+        description="Long-press an individual session to delete it. Deleting a session removes its records for every participant."
+        size="lg"
+        dismissable={!historyLoading}
+      >
+        <QuizHistoryList
+          sessions={historySessions}
+          loading={historyLoading}
+          targetUserId={historyTarget?.id}
+          canManageHistory={canManageHistory}
+          onDeleteSession={handleDeleteSession}
+        />
+      </Modal>
 
       <Modal
         isOpen={Boolean(deleteTarget)}
