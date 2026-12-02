@@ -130,6 +130,22 @@
 
   *, *::before, *::after { box-sizing: border-box; }
 
+  /*
+   * App-wide layout sizing motion.
+   * Covers page and component boxes without animating paint-heavy properties.
+   * Intrinsic-size interpolation lets supported browsers animate between
+   * explicit sizes and intrinsic keywords such as auto.
+   */
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  :where(*):not(svg, path, img, video, canvas, iframe, input, textarea, select, option, progress, meter) {
+    transition-property: width, height;
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
   html {
     scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0));
     -webkit-text-size-adjust: 100%;
