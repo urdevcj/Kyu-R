@@ -6,9 +6,10 @@ import QuizHistoryList from "@/components/profile/QuizHistoryList";
 import PerformanceDashboard from "@/components/performance/PerformanceDashboard";
 import { useProfile } from "@/hooks/useProfile";
 import { usePerformance } from "@/hooks/usePerformance";
-import { useAuthStore } from "@/store";
+import { useAuthStore, useUiStore } from "@/store";
 import { PROFILE_OVERVIEW_HISTORY_LIMIT, PROFILE_TAB_ITEMS, PROFILE_TABS } from "@/utils/constants";
 import { cn } from "@/utils/cn";
+import { deleteUserGameHistory } from "@/services/admin.service";
 
 function ProfilePageContent() {
   const { profile, history, loading, fetchProfile, fetchHistory } = useProfile();
@@ -17,6 +18,7 @@ function ProfilePageContent() {
     loading: performanceLoading, fetchAll: fetchPerformance, fetchTrend,
   } = usePerformance();
   const { highestRole, roles } = useAuthStore();
+  const toast = useUiStore((state) => state.toast);
   const [activeTab, setActiveTab] = useState(PROFILE_TABS.OVERVIEW);
   const [profileHeaderLoading, setProfileHeaderLoading] = useState(true);
 
@@ -24,6 +26,19 @@ function ProfilePageContent() {
     void fetchProfile().finally(() => setProfileHeaderLoading(false));
     void fetchHistory({ limit: PROFILE_OVERVIEW_HISTORY_LIMIT });
   }, [fetchProfile, fetchHistory]);
+
+  const handleDeleteHistory = useCallback(async () => {
+    if (!profile?.id || highestRole !== "Developer") return false;
+    try {
+      await deleteUserGameHistory(profile.id);
+      await fetchHistory({ limit: PROFILE_OVERVIEW_HISTORY_LIMIT });
+      toast.success("Player game history deleted.");
+      return true;
+    } catch (error) {
+      toast.error(error?.message ?? "Could not delete player game history.");
+      return false;
+    }
+  }, [profile?.id, highestRole, fetchHistory, toast]);
 
   const selectTab = useCallback(async (tab) => {
     setActiveTab(tab);
@@ -84,7 +99,7 @@ function ProfilePageContent() {
                 <span className="rounded-lg bg-[var(--md-sys-color-surface-container)] px-2.5 py-1 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">Latest activity</span>
               </div>
               <div className="p-4 sm:p-5">
-                <QuizHistoryList sessions={history.slice(0, PROFILE_OVERVIEW_HISTORY_LIMIT)} loading={loading && !profile} />
+                <QuizHistoryList sessions={history.slice(0, PROFILE_OVERVIEW_HISTORY_LIMIT)} loading={loading && !profile} targetUserId={profile?.id} canManageHistory={highestRole === "Developer"} onDeleteHistory={handleDeleteHistory} />
               </div>
             </section>
           </div>
