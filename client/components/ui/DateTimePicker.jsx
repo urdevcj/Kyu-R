@@ -253,7 +253,7 @@ export default function DateTimePicker({
                 aria-invalid={Boolean(error)}
                 aria-describedby={describedBy}
                 onChange={(event) => updateDate(event.target.value)}
-                className="h-11 min-w-0 flex-1 bg-transparent text-sm text-[var(--md-sys-color-on-surface)] outline-none [color-scheme:light] dark:[color-scheme:dark]"
+                className="h-11 min-w-0 flex-1 appearance-none bg-transparent text-sm text-[var(--md-sys-color-on-surface)] outline-none [color-scheme:light] dark:[color-scheme:dark] [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-inner-spin-button]:hidden"
               />
               <button
                 type="button"
@@ -313,12 +313,44 @@ export default function DateTimePicker({
           className="kyu-scroll-container h-auto max-h-[min(85dvh,48rem)] w-full max-w-none overflow-y-auto rounded-t-[var(--md-sys-shape-corner-extra-large)] sm:max-h-[min(90dvh,48rem)] sm:max-w-md sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
         >
           <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-3">
-              <button type="button" onClick={() => setVisibleMonth((current) => shiftMonth(current, -1))} aria-label="Previous month"
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setVisibleMonth((current) => shiftMonth(current, -1))}
+                aria-label="Previous month"
+                disabled={Boolean(minDate && visibleMonth.getFullYear() === Number(minDate.slice(0, 4)) && visibleMonth.getMonth() <= Number(minDate.slice(5, 7)) - 1) || Boolean(minDate && visibleMonth.getFullYear() < Number(minDate.slice(0, 4)))}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-30">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true"><path d="m14.5 5-7 7 7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
-              <h3 aria-live="polite" className="min-w-0 text-center text-base font-semibold text-[var(--md-sys-color-on-surface)]">{monthLabel}</h3>
+              <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
+                <span className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">{new Intl.DateTimeFormat(undefined, { month: "long" }).format(visibleMonth)}</span>
+                <label className="sr-only" htmlFor={baseId + "-calendar-year"}>Calendar year</label>
+                <input
+                  id={baseId + "-calendar-year"}
+                  type="number"
+                  inputMode="numeric"
+                  min={Math.max(new Date().getFullYear(), minDate ? Number(minDate.slice(0, 4)) : 1)}
+                  max="9999"
+                  step="1"
+                  value={visibleMonth.getFullYear()}
+                  onChange={(event) => {
+                    const yearText = event.target.value;
+                    if (!/^\\d{4}$/.test(yearText)) return;
+                    const year = Number(yearText);
+                    const earliestYear = Math.max(new Date().getFullYear(), minDate ? Number(minDate.slice(0, 4)) : 1);
+                    if (year < earliestYear || year > 9999) return;
+                    setVisibleMonth((current) => new Date(year, current.getMonth(), 1));
+                  }}
+                  onBlur={(event) => {
+                    const year = Number(event.target.value);
+                    const earliestYear = Math.max(new Date().getFullYear(), minDate ? Number(minDate.slice(0, 4)) : 1);
+                    if (!Number.isInteger(year) || year < earliestYear || year > 9999) {
+                      setVisibleMonth((current) => new Date(Math.max(earliestYear, current.getFullYear()), current.getMonth(), 1));
+                    }
+                  }}
+                  className="h-10 w-[5.5rem] rounded-lg border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-2 text-center text-sm font-semibold tabular-nums text-[var(--md-sys-color-on-surface)] outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]"
+                />
+              </div>
               <button type="button" onClick={() => setVisibleMonth((current) => shiftMonth(current, 1))} aria-label="Next month"
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true"><path d="m9.5 5 7 7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
