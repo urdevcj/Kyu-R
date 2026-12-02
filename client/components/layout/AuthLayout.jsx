@@ -17,7 +17,7 @@ export default function AuthLayout({ children, className }) {
               <BrandMark className="size-10" />
               <span>Kyu-R</span>
             </Link>
-            <span className="kyu-auth-edition">LEARNING, IN MOTION</span>
+            <span className="kyu-auth-edition">A BETTER WAY TO LEARN</span>
           </div>
 
           <div className="kyu-auth-identity-core">
@@ -41,15 +41,15 @@ export default function AuthLayout({ children, className }) {
               </div>
             </div>
             <div className="kyu-auth-identity-copy">
-              <p>YOUR SPACE TO</p>
+              <p>WELCOME TO KYU-R</p>
               <h2>Learn. Practice. Progress.</h2>
-              <span>Build knowledge at your pace, then put it to the test.</span>
+              <span>A focused space to build knowledge, practice with purpose, and see your progress.</span>
             </div>
           </div>
 
           <div className="kyu-auth-identity-bottom">
-            <span>MAKE EVERY SESSION COUNT</span>
-            <span className="kyu-auth-live-mark"><i /> READY WHEN YOU ARE</span>
+            <span>LEARN AT YOUR OWN PACE</span>
+            <span className="kyu-auth-live-mark"><i /> MADE FOR EVERY SESSION</span>
           </div>
         </aside>
 
