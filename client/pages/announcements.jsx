@@ -85,6 +85,7 @@ function formatDate(value) {
 
 function AnimatedNumber({ value }) {
   const [displayValue, setDisplayValue] = useState(Number(value) || 0);
+  const [isAnimating, setIsAnimating] = useState(false);
   const previousValue = useRef(Number(value) || 0);
 
   useEffect(() => {
@@ -99,20 +100,41 @@ function AnimatedNumber({ value }) {
       return undefined;
     }
 
+    setDisplayValue(from);
+    setIsAnimating(true);
     let frame;
+    let pulseTimer;
     let start;
     const animate = (timestamp) => {
       if (start === undefined) start = timestamp;
-      const progress = Math.min((timestamp - start) / 380, 1);
+      const progress = Math.min((timestamp - start) / 420, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
       setDisplayValue(Math.round(from + (to - from) * eased));
-      if (progress < 1) frame = window.requestAnimationFrame(animate);
+      if (progress < 1) {
+        frame = window.requestAnimationFrame(animate);
+      } else {
+        setIsAnimating(false);
+      }
     };
     frame = window.requestAnimationFrame(animate);
-    return () => window.cancelAnimationFrame(frame);
+    pulseTimer = window.setTimeout(() => setIsAnimating(false), 240);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(pulseTimer);
+    };
   }, [value]);
 
-  return <span className="tabular-nums">{displayValue.toLocaleString()}</span>;
+  return (
+    <span
+      className="inline-block tabular-nums"
+      style={{
+        transform: isAnimating ? 'scale(1.12)' : 'scale(1)',
+        transition: 'transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+      }}
+    >
+      {displayValue.toLocaleString()}
+    </span>
+  );
 }
 
 
@@ -822,6 +844,18 @@ export default function AnnouncementsPage() {
 
     const handleCommentChange = async (payload = {}) => {
       if (disposed || payload.announcementId !== announcementId) return;
+
+      if (payload.commentId && (payload.event === 'DELETE' || (payload.event === 'UPDATE' && payload.deletedAt))) {
+        setCommentsByAnnouncement((current) => ({
+          ...current,
+          [announcementId]: payload.event === 'DELETE'
+            ? (current[announcementId] ?? []).filter((item) => String(item.id) !== String(payload.commentId))
+            : (current[announcementId] ?? []).map((item) => String(item.id) === String(payload.commentId)
+              ? { ...item, body: null, isDeleted: true, author: null, heartCount: 0, hasHearted: false, authorHasHearted: false }
+              : item),
+        }));
+        return;
+      }
 
       if (typeof payload.event === 'string' && payload.event.startsWith('HEART_') && payload.commentId) {
         const isOwnReaction = payload.userId && String(payload.userId) === String(currentUser?.uid ?? currentUser?.id ?? '');
