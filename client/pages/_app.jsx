@@ -51,8 +51,6 @@ export default function App({ Component, pageProps }) {
   const defaultPageTitle = `${getRouteTitle(router.pathname)} | Kyu-R`;
   const [initialAppLoading, setInitialAppLoading] = useState(true);
   const [initialRouteReady, setInitialRouteReady] = useState(false);
-  const [forceFullScreenEnabled, setForceFullScreenEnabled] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   useAuth();
   useRoomNavigationGuard();
 
@@ -60,19 +58,6 @@ export default function App({ Component, pageProps }) {
 
   useEffect(() => {
     const storageKey = "kyu-r:appearance:v1";
-    const syncPreference = () => {
-      try {
-        const preferences = JSON.parse(window.localStorage.getItem(storageKey) || "{}") || {};
-        const fullScreenAvailable = Boolean(
-          document.fullscreenEnabled &&
-          typeof document.documentElement.requestFullscreen === "function"
-        );
-        setForceFullScreenEnabled(fullScreenAvailable && Boolean(preferences.forceFullScreen));
-      } catch {
-        setForceFullScreenEnabled(false);
-      }
-      setIsFullscreen(Boolean(document.fullscreenElement));
-    };
     let restoreListenersAttached = false;
     const restoreFullScreen = () => {
       if (document.fullscreenElement) return;
@@ -106,17 +91,14 @@ export default function App({ Component, pageProps }) {
       }
     };
     const handleFullscreenChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
       syncRestoreListeners();
     };
     const handleStorage = (event) => {
       if (!event.key || event.key === storageKey) {
-        syncPreference();
         syncRestoreListeners();
       }
     };
 
-    syncPreference();
     syncRestoreListeners();
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     window.addEventListener("storage", handleStorage);
