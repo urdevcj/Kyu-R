@@ -16,7 +16,7 @@ import {
   deleteAnnouncementComment,
 } from '../services/announcement.service';
 import { reportAnnouncementComment } from '../services/report.service';
-import { connectSocket, on as onSocket, off as offSocket } from '../services/socket.service';
+import { connectSocket, emit as emitSocket, on as onSocket, off as offSocket } from '../services/socket.service';
 import { useAuthStore, useUiStore } from '../store';
 
 function formatRelativeTime(value, now = Date.now()) {
@@ -196,6 +196,7 @@ export default function AnnouncementsPage() {
   reportTargetRef.current = reportTarget;
   const { user: currentUser, highestRole } = useAuthStore();
   const [commentDrafts, setCommentDrafts] = useState({});
+  const [remoteCommentingCount, setRemoteCommentingCount] = useState(0);
   const [replyDrafts, setReplyDrafts] = useState({});
   const [replyOpen, setReplyOpen] = useState({});
   const [replySubmitting, setReplySubmitting] = useState({});
@@ -617,6 +618,63 @@ export default function AnnouncementsPage() {
     : announcements;
   const activeComments = activeAnnouncement ? (commentsByAnnouncement[activeAnnouncement.id] ?? []) : [];
 
+  const activeAnnouncementId = activeAnnouncement?.id ?? null;
+  const hasActiveCommentDraft = Boolean(
+    activeAnnouncementId && (
+      (commentDrafts[activeAnnouncementId] ?? '').trim() ||
+      activeComments.some((item) => (replyDrafts[item.id] ?? '').trim())
+    )
+  );
+
+  useEffect(() => {
+    if (!activeAnnouncementId || !hasActiveCommentDraft || activeAnnouncement?.commentsDisabled) return undefined;
+    let disposed = false;
+    let heartbeat = null;
+    const announceTyping = () => emitSocket('announcements:commenting', {
+      announcementId: activeAnnouncementId,
+      typing: true,
+    });
+
+    connectSocket().then(() => {
+      if (disposed) return;
+      announceTyping();
+      heartbeat = window.setInterval(announceTyping, 2000);
+    }).catch((requestError) => {
+      if (!disposed) console.warn('[announcements] Typing indicator unavailable:', requestError?.message ?? requestError);
+    });
+
+    return () => {
+      disposed = true;
+      window.clearInterval(heartbeat);
+      emitSocket('announcements:commenting', {
+        announcementId: activeAnnouncementId,
+        typing: false,
+      });
+    };
+  }, [activeAnnouncementId, hasActiveCommentDraft, activeAnnouncement?.commentsDisabled]);
+
+  useEffect(() => {
+    if (!activeAnnouncementId) {
+      setRemoteCommentingCount(0);
+      return undefined;
+    }
+    let disposed = false;
+    const handleCommentingChange = (payload = {}) => {
+      if (payload.announcementId !== activeAnnouncementId) return;
+      setRemoteCommentingCount(Math.max(0, Number(payload.count) || 0));
+    };
+    onSocket('announcements:commenting:changed', handleCommentingChange);
+    connectSocket().catch((requestError) => {
+      if (!disposed) console.warn('[announcements] Typing indicator listener unavailable:', requestError?.message ?? requestError);
+    });
+    return () => {
+      disposed = true;
+      offSocket('announcements:commenting:changed', handleCommentingChange);
+      setRemoteCommentingCount(0);
+    };
+  }, [activeAnnouncementId]);
+
+
   useEffect(() => {
     if (!activeAnnouncement) return undefined;
     const announcementId = activeAnnouncement.id;
@@ -920,6 +978,17 @@ export default function AnnouncementsPage() {
                   </div>
                 </div>
               </form>
+              )}
+
+              {remoteCommentingCount > 0 && (
+                <div className="kyu-comment-typing-indicator mt-3 flex min-h-7 items-center px-1" role="status" aria-live="polite">
+                  <span className="kyu-comment-typing-shimmer text-xs font-semibold">
+                    {remoteCommentingCount === 1
+                      ? 'Someone is commenting'
+                      : `${remoteCommentingCount} people are commenting`}
+                  </span>
+                  <span className="kyu-comment-typing-dots ml-0.5 text-xs font-semibold" aria-hidden="true">...</span>
+                </div>
               )}
 
               <div className="kyu-comment-list mt-2 space-y-0">
