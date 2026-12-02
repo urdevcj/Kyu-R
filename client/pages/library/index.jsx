@@ -98,7 +98,7 @@ export default function LibraryPage() {
       </header>
 
       <section
-        aria-label="Search and filter quizzes"
+        aria-label="Search quizzes"
         className="kyu-library-controls rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5 lg:p-6"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -160,7 +160,7 @@ export default function LibraryPage() {
                 ? `Matching “${filters.search}”`
                 : hasActiveCriteria
                   ? "Results based on your selected filters."
-                  : "Explore quizzes published by the community."}
+                  : "Quiz library published by the community."}
             </p>
           </div>
           {hasActiveCriteria && (
