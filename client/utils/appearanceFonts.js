@@ -39,6 +39,16 @@ export const FONT_FAMILIES = [
     googleFamily: "Newsreader",
     weights: "400;500;600;700",
   },
+  { value: "dm-sans", label: "DM Sans", description: "Clean, contemporary sans-serif for everyday interfaces", cssFamily: "'DM Sans', system-ui, sans-serif", googleFamily: "DM+Sans", weights: "400;500;600;700;800" },
+  { value: "manrope", label: "Manrope", description: "Modern geometric sans-serif with a clear, friendly tone", cssFamily: "'Manrope', system-ui, sans-serif", googleFamily: "Manrope", weights: "400;500;600;700;800" },
+  { value: "roboto", label: "Roboto", description: "Familiar, practical sans-serif designed for digital interfaces", cssFamily: "'Roboto', Arial, sans-serif", googleFamily: "Roboto", weights: "400;500;600;700;800" },
+  { value: "open-sans", label: "Open Sans", description: "Humanist sans-serif suited to clear everyday reading", cssFamily: "'Open Sans', Arial, sans-serif", googleFamily: "Open+Sans", weights: "400;500;600;700;800" },
+  { value: "atkinson-hyperlegible", label: "Atkinson Hyperlegible", description: "Distinctive letterforms designed with low-vision legibility in mind", cssFamily: "'Atkinson Hyperlegible', system-ui, sans-serif", googleFamily: "Atkinson+Hyperlegible", weights: "400;700" },
+  { value: "ibm-plex-sans", label: "IBM Plex Sans", description: "Structured, versatile sans-serif with a technical character", cssFamily: "'IBM Plex Sans', system-ui, sans-serif", googleFamily: "IBM+Plex+Sans", weights: "400;500;600;700" },
+  { value: "nunito-sans", label: "Nunito Sans", description: "Approachable humanist sans-serif with soft, open forms", cssFamily: "'Nunito Sans', system-ui, sans-serif", googleFamily: "Nunito+Sans", weights: "400;500;600;700;800" },
+  { value: "work-sans", label: "Work Sans", description: "Straightforward sans-serif tuned for screen-based text", cssFamily: "'Work Sans', system-ui, sans-serif", googleFamily: "Work+Sans", weights: "400;500;600;700;800" },
+  { value: "merriweather", label: "Merriweather", description: "Robust serif for comfortable long-form reading", cssFamily: "'Merriweather', Georgia, serif", googleFamily: "Merriweather", weights: "400;500;600;700;800" },
+  { value: "literata", label: "Literata", description: "Book-oriented serif designed for extended reading", cssFamily: "'Literata', Georgia, serif", googleFamily: "Literata", weights: "400;500;600;700;800" },
 ];
 
 export const DEFAULT_FONT_FAMILY = "brand";
