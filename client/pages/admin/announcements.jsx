@@ -78,8 +78,14 @@ export default function AdminAnnouncementsPage() {
   useEffect(() => {
     let disposed = false;
     let registered = false;
-    const handleAnnouncementChange = () => {
-      if (!disposed) loadItems();
+    const handleAnnouncementChange = async () => {
+      if (disposed) return;
+      try {
+        const updatedAnnouncements = await getAllAnnouncements();
+        if (!disposed) setItems(updatedAnnouncements);
+      } catch (error) {
+        if (!disposed) console.warn('[announcements] Could not refresh live admin data:', error?.message ?? error);
+      }
     };
     const register = () => {
       if (disposed || registered) return;
