@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import QuizMetaForm from "../../components/editor/QuizMetaForm";
@@ -102,6 +102,7 @@ export default function QuizEditorPage() {
   const [publishLoading, setPublishLoading] = useState(false);
   const [saveState, setSaveState] = useState("idle");
   const [publishError, setPublishError] = useState(null);
+  const pendingRealtimeRefresh = useRef(false);
 
   const activeQuestion = selectedIndex >= 0 ? questions[selectedIndex] ?? null : null;
   const questionValidation = useMemo(() => {
@@ -176,7 +177,10 @@ export default function QuizEditorPage() {
     let timer = null;
     const unsubscribe = subscribe("quizzes:changed", (event = {}) => {
       if (String(event.quizId) !== String(quiz.id)) return;
-      if (hasUnsavedChanges || savingMeta || savingQuestion || publishLoading) return;
+      if (hasUnsavedChanges || savingMeta || savingQuestion || publishLoading) {
+        pendingRealtimeRefresh.current = true;
+        return;
+      }
 
       window.clearTimeout(timer);
       timer = window.setTimeout(() => loadPage(), 180);
@@ -196,6 +200,20 @@ export default function QuizEditorPage() {
     subscribe,
     loadPage,
   ]);
+
+  useEffect(() => {
+    if (
+      !quiz?.id ||
+      !pendingRealtimeRefresh.current ||
+      hasUnsavedChanges ||
+      savingMeta ||
+      savingQuestion ||
+      publishLoading
+    ) return;
+
+    pendingRealtimeRefresh.current = false;
+    loadPage();
+  }, [quiz?.id, hasUnsavedChanges, savingMeta, savingQuestion, publishLoading, loadPage]);
 
   function updateQuestionAt(index, updated) {
     setQuestions((current) => current.map((item, i) => i === index ? updated : item));
