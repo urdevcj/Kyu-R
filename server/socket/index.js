@@ -4,10 +4,9 @@ import { getAppCheck } from 'firebase-admin/app-check';
 import { registerHandlers } from './rooms.js';
 import { recoverActiveGames } from '../services/game.service.js';
 import supabase from '../config/supabase.js';
-import { consumeRateLimit } from '../utils/distributedRateLimit.js';
+import { consumeRateLimit, claimSocketSlot, releaseSocketSlot, renewSocketSlot } from '../utils/distributedRateLimit.js';
 
 let ioInstance = null;
-const userSocketCounts = new Map();
 const MAX_SOCKETS_PER_USER = 5;
 const MAX_SOCKET_EVENTS_PER_WINDOW = 60;
 const SOCKET_EVENT_WINDOW_MS = 10_000;
@@ -278,18 +277,31 @@ export function initSocket(server) {
     broadcastCommentTypingCount(announcementId);
   };
 
-  io.on('connection', (socket) => {
-    const activeSockets = userSocketCounts.get(socket.userId) ?? 0;
-    if (activeSockets >= MAX_SOCKETS_PER_USER) {
-      socket.emit('security:connection_limit', {
-        message: 'Too many active connections for this account. Close another tab or device and try again.',
-      });
+  io.on('connection', async (socket) => {
+    try {
+      const claimed = await claimSocketSlot(socket.userId, socket.id, MAX_SOCKETS_PER_USER);
+      if (!claimed) {
+        socket.emit('security:connection_limit', {
+          message: 'Too many active connections for this account. Close another tab or device and try again.',
+        });
+        socket.disconnect(true);
+        return;
+      }
+    } catch (error) {
+      console.error('[security] Could not reserve a Socket.IO connection slot:', error?.message ?? error);
       socket.disconnect(true);
       return;
     }
 
-    userSocketCounts.set(socket.userId, activeSockets + 1);
-    socket.data.countedUserConnection = true;
+    const socketSlotRenewal = setInterval(() => {
+      renewSocketSlot(socket.userId, socket.id).then((renewed) => {
+        if (Number(renewed) !== 1) socket.disconnect(true);
+      }).catch((error) => {
+        console.error('[security] Could not renew a Socket.IO connection slot:', error?.message ?? error);
+        socket.disconnect(true);
+      });
+    }, 30_000);
+    socketSlotRenewal.unref?.();
 
     let eventWindowStartedAt = Date.now();
     let eventCount = 0;
@@ -339,12 +351,10 @@ export function initSocket(server) {
     });
 
     socket.on('disconnect', () => {
-      if (socket.data.countedUserConnection) {
-        const count = userSocketCounts.get(socket.userId) ?? 0;
-        if (count <= 1) userSocketCounts.delete(socket.userId);
-        else userSocketCounts.set(socket.userId, count - 1);
-        socket.data.countedUserConnection = false;
-      }
+      clearInterval(socketSlotRenewal);
+      releaseSocketSlot(socket.userId, socket.id).catch((error) => {
+        console.error('[security] Could not release a Socket.IO connection slot:', error?.message ?? error);
+      });
 
       for (const [announcementId, users] of commentTyping) {
         if (users.get(socket.userId)?.has(socket.id)) {
