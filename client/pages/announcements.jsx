@@ -846,7 +846,7 @@ export default function AnnouncementsPage() {
       disposed = true;
       if (registered) offSocket('announcements:comments:changed', handleCommentChange);
     };
-  }, [activeAnnouncement?.id, isDiscussionPage, expandedComments, loadedComments, commentsByAnnouncement]);
+  }, [activeAnnouncement?.id, isDiscussionPage, expandedComments, loadedComments, commentsByAnnouncement, currentUser?.uid]);
 
   const reportReasons = [
     { value: 'Spam or misleading', label: 'Spam or misleading', description: 'Unwanted or deceptive content' },
