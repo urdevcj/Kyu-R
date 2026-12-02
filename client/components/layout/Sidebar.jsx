@@ -13,7 +13,6 @@ const NAV_ITEMS = [
   { label: "Performance", href: ROUTES.PERFORMANCE, icon: ChartIcon },
   { label: "Leaderboard", href: ROUTES.LEADERBOARD, icon: TrophyIcon },
   { label: "Profile", href: ROUTES.PROFILE, icon: UserIcon },
-  { label: "Settings", href: ROUTES.PROFILE_SETTINGS, icon: SettingsIcon },
 ];
 
 const ADMIN_ITEMS = [
