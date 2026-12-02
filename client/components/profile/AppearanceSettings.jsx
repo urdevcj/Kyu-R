@@ -118,9 +118,9 @@ export default function AppearanceSettings() {
                   disabled={!ready}
                   aria-pressed={selected}
                   onClick={() => updatePreferences({ colorTheme: item.value })}
-                  className={`kyu-settings-accent-option flex min-h-[4.5rem] flex-col items-center justify-center gap-2 rounded-xl border px-2 py-2.5 text-xs font-medium transition-[background-color,border-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-60 ${selected ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] ring-1 ring-[var(--md-sys-color-primary)]" : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]"}`}
+                  className={`kyu-settings-accent-option flex min-h-[5rem] flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3 text-xs font-medium transition-[background-color,border-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-60 ${selected ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] ring-1 ring-[var(--md-sys-color-primary)]" : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]"}`}
                 >
-                  <span className="kyu-settings-accent-swatch size-7 rounded-full border border-black/10 shadow-sm" style={{ backgroundColor: item.color }} aria-hidden="true" />
+                  <span className="kyu-settings-accent-swatch size-6 rounded-full border border-black/10 shadow-sm" style={{ backgroundColor: item.color }} aria-hidden="true" />
                   {item.label}
                 </button>
               );
