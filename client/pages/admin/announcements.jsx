@@ -7,7 +7,7 @@ import Checkbox from '../../components/ui/Checkbox';
 import DateTimePicker from '../../components/ui/DateTimePicker';
 import { useModal } from '../../hooks/useModal';
 import { AnnouncementRichText, AnnouncementRichTextEditor } from '../../components/announcements/AnnouncementRichText';
-import { useUiStore } from '../../store';
+import { useUiStore, useAuthStore } from '../../store';
 import {
   createAnnouncement,
   deleteAnnouncement,
@@ -55,6 +55,9 @@ export default function AdminAnnouncementsPage() {
   const [editingId, setEditingId] = useState(null);
   const [filter, setFilter] = useState('all');
   const { toast } = useUiStore();
+  const highestRole = useAuthStore((state) => state.highestRole);
+  const currentUser = useAuthStore((state) => state.user);
+  const isDeveloper = highestRole === 'Developer';
   const { openModal, closeModal } = useModal();
 
   const loadItems = useCallback(async () => {
@@ -114,6 +117,10 @@ export default function AdminAnnouncementsPage() {
 
   function setField(name, value) {
     setForm((current) => ({ ...current, [name]: value }));
+  }
+
+  function canManageAnnouncement(item) {
+    return isDeveloper || Boolean(currentUser?.uid && item.createdBy === currentUser.uid);
   }
 
   function startEditing(item) {
@@ -341,11 +348,13 @@ export default function AdminAnnouncementsPage() {
                     <p className="mt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">Created {formatDate(item.createdAt)} <span aria-hidden="true">·</span> {item.expiresAt ? 'Expires ' + formatDate(item.expiresAt) : 'No expiry'}</p>
                   </div>
                   <div className="kyu-announcement-record-actions">
-                    <Button type="button" variant="secondary" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => startEditing(item)}>Edit</Button>
-                    {item.status !== 'published' && <Button type="button" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'published')}>Publish</Button>}
-                    {item.status === 'published' && <Button type="button" variant="secondary" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'archived')}>Archive</Button>}
-                    {item.status === 'archived' && <Button type="button" variant="secondary" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'draft')}>Restore</Button>}
-                    <Button type="button" variant="destructive-ghost" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleDelete(item)}>Delete</Button>
+                    {canManageAnnouncement(item) ? <>
+                      <Button type="button" variant="secondary" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => startEditing(item)}>Edit</Button>
+                      {item.status !== 'published' && <Button type="button" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'published')}>Publish</Button>}
+                      {item.status === 'published' && <Button type="button" variant="secondary" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'archived')}>Archive</Button>}
+                      {item.status === 'archived' && <Button type="button" variant="secondary" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'draft')}>Restore</Button>}
+                      <Button type="button" variant="destructive-ghost" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleDelete(item)}>Delete</Button>
+                    </> : <span className="self-center text-xs text-[var(--md-sys-color-on-surface-variant)]">Created by another manager</span>}
                   </div>
                 </div>
               </article>
