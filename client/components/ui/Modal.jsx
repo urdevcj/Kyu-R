@@ -209,7 +209,7 @@ const Modal = ({
         onClick={handleOverlayClick}
         className={cn(
           "fixed inset-0 z-50 flex items-end justify-center",
-          "bg-[var(--md-sys-color-scrim)]/40",
+          "bg-black/45 backdrop-blur-[2px]",
           // Center on tablet and above; bottom-sheet on mobile
           "sm:items-center",
           // Entrance animation
@@ -223,7 +223,7 @@ const Modal = ({
           tabIndex={-1}
           className={cn(
             "relative w-full overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] outline-none",
-            "shadow-[var(--md-sys-elevation-level3)]",
+            "shadow-[0_24px_80px_-20px_rgba(0,0,0,0.38),0_8px_24px_-12px_rgba(0,0,0,0.18)]",
             // Dark mode
             "",
             // Rounded on all sides on tablet and above
