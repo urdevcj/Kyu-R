@@ -421,7 +421,7 @@ export function initSocket(server) {
 
     socket.on('disconnect', () => {
       clearInterval(socketSlotRenewal);
-      releaseSocketSlot(socket.userId, socket.id).catch((error) => {
+      releaseSocketSlot(socket.userId, socket.deviceId, socket.id).catch((error) => {
         console.error('[security] Could not release a Socket.IO connection slot:', error?.message ?? error);
       });
 
