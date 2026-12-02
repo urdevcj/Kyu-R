@@ -96,7 +96,7 @@ export function leaveHandler(socket, io) {
         }
 
         const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id);
-        if (forfeiture.ok) await releaseGameplayLock(socket.userId, roomCode);
+        if (forfeiture.ok) await releaseGameplayLock(socket.userId, roomCode).catch(() => {});
         socket.gameplayRoomCode = null;
         socket.leave(roomCode);
         socket.roomCode = null;
