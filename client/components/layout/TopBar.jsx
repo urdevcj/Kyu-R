@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import { ROUTES } from "../../utils/constants";
 import { cn } from "../../utils/cn";
@@ -34,6 +35,16 @@ export default function TopBar({
 }) {
   const router = useRouter();
   const pathname = router.pathname;
+  const lastNonSettingsRoute = useRef(router.pathname !== ROUTES.PROFILE_SETTINGS ? router.asPath : ROUTES.DASHBOARD);
+
+  useEffect(() => {
+    const handleRouteChange = (url) => {
+      const nextPath = url.split("?")[0].split("#")[0];
+      if (nextPath !== ROUTES.PROFILE_SETTINGS) lastNonSettingsRoute.current = url;
+    };
+    router.events.on("routeChangeComplete", handleRouteChange);
+    return () => router.events.off("routeChangeComplete", handleRouteChange);
+  }, [router.events]);
   const page = PAGE_CONTEXT.find(({ matches }) => matches(pathname)) ?? {
     title: "Kyu-R",
     description: "Learn. Compete. Grow.",
@@ -82,7 +93,7 @@ export default function TopBar({
             </span>
           </TopBarLink>
           <TopBarLink
-            href={ROUTES.PROFILE_SETTINGS}
+            href={pathname === ROUTES.PROFILE_SETTINGS ? lastNonSettingsRoute.current : ROUTES.PROFILE_SETTINGS}
             label="Settings"
             active={pathname === ROUTES.PROFILE_SETTINGS}
           >
