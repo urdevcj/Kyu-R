@@ -177,6 +177,8 @@ export default function App({ Component, pageProps }) {
   }, [isAdmin, settingsLoaded, fetchSettings]);
 
 
+  const layoutKey = Component.layout ?? "main";
+
   useEffect(() => {
     if (layoutKey === "game") return undefined;
 
@@ -259,7 +261,6 @@ export default function App({ Component, pageProps }) {
   }, [layoutKey, router]);
 
   const isProfileRootRoute = /^\/profile\/?$/.test(router.pathname);
-  const layoutKey = Component.layout ?? "main";
   const transitionRouteKey = `${router.pathname}:${router.asPath.split(/[?#]/)[0]}`;
   const Layout = LAYOUT_MAP[layoutKey] ?? LAYOUT_MAP.main;
 
@@ -274,7 +275,7 @@ export default function App({ Component, pageProps }) {
             <Component {...pageProps} />
           </PageTransition>
         </Layout>
-        {layoutKey !== "game" && <div className="kyu-pull-refresh-indicator" role="status" aria-live="polite"><span className="kyu-pull-refresh-spinner" /> <span>Refreshing…</span></div>}\n        <ToastContainer toasts={toasts} onDismiss={removeToast} />
+        {layoutKey !== "game" && <div className="kyu-pull-refresh-indicator" role="status" aria-live="polite"><span className="kyu-pull-refresh-spinner" /> <span className="kyu-pull-refresh-label" aria-hidden="true" /></div>}\n        <ToastContainer toasts={toasts} onDismiss={removeToast} />
         <ConfirmModal />
         <QuickJoinModal />
         <DeploymentUpdateManager />
