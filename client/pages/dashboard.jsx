@@ -154,10 +154,10 @@ export default function DashboardPage() {
             aria-expanded={quickAccessOpen}
             aria-controls="dashboard-shortcuts-content"
             onClick={() => setQuickAccessOpen((open) => !open)}
-            className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+            className="dashboard-expand-toggle inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
           >
             <span>{quickAccessOpen ? "Collapse" : "Expand"}</span>
-            <Icon className={`h-4 w-4 transition-transform duration-300 ${quickAccessOpen ? "rotate-180" : ""}`}>
+            <Icon className={`dashboard-expand-chevron h-4 w-4 ${quickAccessOpen ? "is-open" : ""}`}>
               <path d="m6 9 6 6 6-6" />
             </Icon>
           </button>
@@ -272,6 +272,26 @@ export default function DashboardPage() {
         .dashboard-quiz-grid > li:nth-child(4) { animation-delay: 210ms; }
         .dashboard-quiz-grid > li:nth-child(n + 5) { animation-delay: 225ms; }
 
+        /* Keep the disclosure control readable while a touch pointer is pressed. */
+        .dashboard-motion .dashboard-expand-toggle:is(:hover, :active) {
+          color: var(--md-sys-color-primary) !important;
+        }
+
+        .dashboard-motion .dashboard-expand-toggle:is(:hover, :active) :where(span, svg) {
+          color: var(--md-sys-color-primary) !important;
+        }
+
+        .dashboard-expand-chevron {
+          transform: rotate(0deg);
+          transform-origin: center;
+          transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+          will-change: transform;
+        }
+
+        .dashboard-expand-chevron.is-open {
+          transform: rotate(540deg);
+        }
+
         .dashboard-expand-grid {
           display: grid;
           grid-template-rows: 0fr;
@@ -354,6 +374,7 @@ export default function DashboardPage() {
           .dashboard-play-card,
           .dashboard-expand-grid,
           .dashboard-expand-inner,
+          .dashboard-expand-chevron,
           .dashboard-motion a,
           .dashboard-motion button {
             transition: none !important;
