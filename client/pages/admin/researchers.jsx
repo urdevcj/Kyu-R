@@ -295,8 +295,7 @@ export default function AdminResearchersPage() {
         </section>
 
           <div className="kyu-profile-savebar"><div className="kyu-profile-save-copy"><span className="kyu-profile-save-dot" />{form.published ? "Publishing requires your confirmation" : "Your changes remain private until saved"}</div><div className="kyu-profile-save-actions">
-            {editingId && <Button type="button" variant="ghost" onClick={reset} disabled={saving}>Cancel</Button>}
-            <Button type="submit" loading={saving} disabled={saving || !asText(form.slug).trim() || !asText(form.role).trim() || !asText(form.summary).trim() || (form.published && !publicationConfirmed)}>{editingId ? "Save changes" : "Create profile"}</Button>
+            <Button type="submit" fullWidth loading={saving} disabled={saving || !asText(form.slug).trim() || !asText(form.role).trim() || !asText(form.summary).trim() || (form.published && !publicationConfirmed)}>{editingId ? "Save changes" : "Create profile"}</Button>
           </div></div>
           </form>
           <section className="kyu-profile-status-panel" data-profile-status>
