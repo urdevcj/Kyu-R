@@ -43,14 +43,6 @@ function ProfilePageContent() {
       <ProfileHeader user={profile ?? {}} role={roles?.[0]} roles={roles} highestRole={highestRole} loading={profileHeaderLoading} />
 
       <div className="kyu-profile-navigation flex min-w-0 flex-col gap-4">
-        <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Account</p>
-            <h2 className="mt-1 text-lg font-bold text-[var(--md-sys-color-on-surface)]">Your profile</h2>
-          </div>
-          <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Your learning space</span>
-        </div>
-
         <div className="kyu-profile-tabs border-b border-[var(--md-sys-color-outline-variant)]">
           <div role="tablist" aria-label="Profile sections" className="scrollbar-hide flex justify-center gap-1 overflow-x-auto">
             {PROFILE_TAB_ITEMS.map((tab) => {
