@@ -5281,3 +5281,24 @@ html,
 body {
   font-family: var(--kyu-font-family);
 }
+
+
+/* Global readable type defaults: keep compact metadata intentional, not accidental. */
+@layer utilities {
+  .text-xs {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  .text-sm {
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+  }
+}
+
+/* Native controls should remain comfortably readable on touch screens. */
+@layer base {
+  :where(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+    font-size: max(0.9375rem, 1em);
+  }
+}
