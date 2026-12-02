@@ -29,6 +29,11 @@ const requireAdmin = [
   authorize(Roles.DEVELOPER, Roles.RESEARCHER),
 ];
 
+const requireAnnouncementManager = [
+  authenticate,
+  authorize(Roles.DEVELOPER, Roles.RESEARCHER, Roles.TEACHER),
+];
+
 const requireDeveloper = [
   authenticate,
   authorize(Roles.DEVELOPER),
@@ -36,27 +41,27 @@ const requireDeveloper = [
 
 router.get(
   '/announcements',
-  ...requireAdmin,
+  ...requireAnnouncementManager,
   announcementController.getAllAnnouncements
 );
 
 router.post(
   '/announcements',
-  ...requireAdmin,
+  ...requireAnnouncementManager,
   validateBody(createAnnouncementSchema),
   announcementController.createAnnouncement
 );
 
 router.patch(
   '/announcements/:announcementId',
-  ...requireAdmin,
+  ...requireAnnouncementManager,
   validateBody(updateAnnouncementSchema),
   announcementController.updateAnnouncement
 );
 
 router.delete(
   '/announcements/:announcementId',
-  ...requireAdmin,
+  ...requireAnnouncementManager,
   announcementController.deleteAnnouncement
 );
 
