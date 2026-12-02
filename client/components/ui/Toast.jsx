@@ -10,9 +10,9 @@ const VARIANTS = {
         <path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
-    accent: "bg-emerald-500",
-    iconStyle: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
-    progress: "bg-emerald-500",
+    accent: "bg-[var(--md-sys-color-success)]",
+    iconStyle: "bg-[var(--md-sys-color-success-container)] text-[var(--md-sys-color-on-success-container)]",
+    progress: "bg-[var(--md-sys-color-success)]",
   },
   error: {
     label: "Something went wrong",
@@ -21,9 +21,9 @@ const VARIANTS = {
         <path d="M12 8v5m0 3.5v.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
-    accent: "bg-rose-500",
-    iconStyle: "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400",
-    progress: "bg-rose-500",
+    accent: "bg-[var(--md-sys-color-error)]",
+    iconStyle: "bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]",
+    progress: "bg-[var(--md-sys-color-error)]",
   },
   warning: {
     label: "Heads up",
@@ -32,9 +32,9 @@ const VARIANTS = {
         <path d="M12 8v5m0 3.5v.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
-    accent: "bg-amber-500",
-    iconStyle: "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400",
-    progress: "bg-amber-500",
+    accent: "bg-[var(--md-sys-color-warning)]",
+    iconStyle: "bg-[var(--md-sys-color-warning-container)] text-[var(--md-sys-color-on-warning-container)]",
+    progress: "bg-[var(--md-sys-color-warning)]",
   },
   info: {
     label: "Information",
