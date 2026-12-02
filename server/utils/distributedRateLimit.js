@@ -6,8 +6,10 @@ local count = redis.call('INCR', KEYS[1])
 if count == 1 then
   redis.call('EXPIRE', KEYS[1], tonumber(ARGV[1]))
 end
-local ttl = redis.call('TTL', KEYS[1])
-return { count, ttl }
+if count > tonumber(ARGV[2]) then
+  return { count, redis.call('TTL', KEYS[1]) }
+end
+return { count, 0 }
 `;
 
 function hashKey(value) {
@@ -20,14 +22,15 @@ export function getRequestIp(req) {
 
 export async function consumeRateLimit(key, limit, windowSeconds) {
   const redisKey = `security:rate:${hashKey(key)}`;
-  const result = await redis.eval(RATE_LIMIT_SCRIPT, [redisKey], [String(windowSeconds)]);
+  const result = await redis.eval(RATE_LIMIT_SCRIPT, [redisKey], [String(windowSeconds), String(limit)]);
   const count = Number(result?.[0] ?? 0);
-  const ttl = Math.max(1, Number(result?.[1] ?? windowSeconds));
+  const allowed = count <= limit;
+  const ttl = Number(result?.[1] ?? 0);
 
   return {
-    allowed: count <= limit,
+    allowed,
     count,
-    retryAfter: ttl,
+    retryAfter: allowed ? windowSeconds : Math.max(1, ttl || windowSeconds),
   };
 }
 
@@ -53,9 +56,8 @@ export function createRateLimiter({
       const result = await consumeRateLimit(`http:${name}:${identity}`, limit, windowSeconds);
       res.setHeader('RateLimit-Limit', String(limit));
       res.setHeader('RateLimit-Remaining', String(Math.max(0, limit - result.count)));
-      res.setHeader('RateLimit-Reset', String(result.retryAfter));
-
       if (!result.allowed) {
+        res.setHeader('RateLimit-Reset', String(result.retryAfter));
         res.setHeader('Retry-After', String(result.retryAfter));
         return res.status(429).json({
           code: 'RATE_LIMITED',
@@ -77,15 +79,14 @@ export function createRateLimiter({
 }
 
 const CLAIM_SOCKET_SLOT_SCRIPT = `
-if redis.call('SISMEMBER', KEYS[1], ARGV[1]) == 1 then
-  redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3]))
-  return redis.call('SCARD', KEYS[1])
-end
+local added = redis.call('SADD', KEYS[1], ARGV[1])
 local count = redis.call('SCARD', KEYS[1])
-if count >= tonumber(ARGV[2]) then return -1 end
-redis.call('SADD', KEYS[1], ARGV[1])
+if count > tonumber(ARGV[2]) then
+  if added == 1 then redis.call('SREM', KEYS[1], ARGV[1]) end
+  return -1
+end
 redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3]))
-return count + 1
+return count
 `;
 
 const RELEASE_SOCKET_SLOT_SCRIPT = `
