@@ -138,7 +138,7 @@ export default function Selection({
         left,
         width,
         maxHeight: Math.min(preferredHeight, availableHeight),
-        zIndex: 10000,
+        zIndex: 2147483647,
       };
 
       setPanelStyle((current) => (
