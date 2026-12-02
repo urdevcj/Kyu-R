@@ -138,3 +138,7 @@ export async function deleteUserAccount(userId) {
 export async function deleteUserGameHistory(userId) {
   return api.delete(`/admin/users/${encodeURIComponent(userId)}/history`);
 }
+
+export async function deleteCompletedGameSession(sessionId) {
+  return api.delete(`/admin/sessions/${encodeURIComponent(sessionId)}`);
+}
