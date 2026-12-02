@@ -4,7 +4,7 @@ import Switch from "@/components/ui/Switch";
 import { applyFontFamily, DEFAULT_FONT_FAMILY, FONT_FAMILIES, normalizeFontFamily } from "@/utils/appearanceFonts";
 
 const STORAGE_KEY = "kyu-r:appearance:v1";
-const DEFAULT_PREFERENCES = { theme: "system", colorTheme: "default", fontFamily: DEFAULT_FONT_FAMILY, reducedMotion: false };
+const DEFAULT_PREFERENCES = { theme: "system", colorTheme: "default", fontMode: "adaptive", fontFamily: DEFAULT_FONT_FAMILY, reducedMotion: false };
 const COLOR_THEMES = [
   { value: "default", label: "Rose", color: "#9d1b81" },
   { value: "violet", label: "Violet", color: "#6750a4" },
@@ -20,6 +20,7 @@ function readPreferences() {
     return {
       theme: ["system", "light", "dark"].includes(stored?.theme) ? stored.theme : "system",
       colorTheme: COLOR_THEMES.some((item) => item.value === stored?.colorTheme) ? stored.colorTheme : "default",
+      fontMode: stored?.fontMode === "global" ? "global" : "adaptive",
       fontFamily: normalizeFontFamily(stored?.fontFamily),
       reducedMotion: Boolean(stored?.reducedMotion),
     };
@@ -35,7 +36,7 @@ function applyPreferences(preferences) {
   root.classList.toggle("dark", Boolean(dark));
   root.dataset.colorTheme = COLOR_THEMES.some((item) => item.value === preferences.colorTheme) ? preferences.colorTheme : "default";
   root.dataset.reducedMotion = preferences.reducedMotion ? "true" : "false";
-  applyFontFamily(preferences.fontFamily);
+  applyFontFamily(preferences.fontFamily, preferences.fontMode);
 }
 
 export default function AppearanceSettings() {
@@ -136,13 +137,36 @@ export default function AppearanceSettings() {
         <div className="kyu-settings-font-row space-y-3 p-4 sm:p-5">
           <div>
             <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Typography</p>
-            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Choose the font used throughout Kyu-R. Your choice is saved on this device.</p>
+            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Choose how typography is applied across Kyu-R. Your choice is saved on this device.</p>
           </div>
-          <Selection
-            id="kyur-font-family"
-            value={preferences.fontFamily}
-            disabled={!ready}
-            onChange={(fontFamily) => updatePreferences({ fontFamily })}
+          <div className="space-y-2">
+            <label htmlFor="kyur-font-mode" className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Font behavior</label>
+            <Selection
+              id="kyur-font-mode"
+              value={preferences.fontMode}
+              disabled={!ready}
+              onChange={(fontMode) => updatePreferences({ fontMode })}
+              searchable={false}
+              clearable={false}
+              className="w-full"
+              options={[
+                { value: "adaptive", label: "Adaptive" },
+                { value: "global", label: "Global" },
+              ]}
+            />
+            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+              {preferences.fontMode === "adaptive"
+                ? "Typography follows the content: the brand font for the interface and a reading serif for long-form text."
+                : "Your selected font is used throughout the entire application."}
+            </p>
+          </div>
+          <div className={preferences.fontMode === "adaptive" ? "space-y-2 opacity-60" : "space-y-2"}>
+            <label htmlFor="kyur-font-family" className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Global font</label>
+            <Selection
+              id="kyur-font-family"
+              value={preferences.fontFamily}
+              disabled={!ready || preferences.fontMode !== "global"}
+              onChange={(fontFamily) => updatePreferences({ fontFamily })}
             searchable={false}
             clearable={false}
             className="w-full"
@@ -152,7 +176,7 @@ export default function AppearanceSettings() {
             }))}
           />
           <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]">Preview · {selectedFont.label}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]">Global font preview · {selectedFont.label}</p>
             <p className="mt-2 text-lg font-semibold text-[var(--md-sys-color-on-surface)]" style={{ fontFamily: selectedFont.cssFamily }}>The quick brown fox jumps over the lazy dog.</p>
             <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]" style={{ fontFamily: selectedFont.cssFamily }}>A comfortable typeface makes longer study sessions and reading easier.</p>
             <p className="mt-2 text-xs text-[var(--md-sys-color-on-surface-variant)]">{selectedFont.description}</p>
