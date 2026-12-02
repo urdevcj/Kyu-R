@@ -278,31 +278,6 @@ export function initSocket(server) {
   };
 
   io.on('connection', async (socket) => {
-    try {
-      const claimed = await claimSocketSlot(socket.userId, socket.id, MAX_SOCKETS_PER_USER);
-      if (!claimed) {
-        socket.emit('security:connection_limit', {
-          message: 'Too many active connections for this account. Close another tab or device and try again.',
-        });
-        socket.disconnect(true);
-        return;
-      }
-    } catch (error) {
-      console.error('[security] Could not reserve a Socket.IO connection slot:', error?.message ?? error);
-      socket.disconnect(true);
-      return;
-    }
-
-    const socketSlotRenewal = setInterval(() => {
-      renewSocketSlot(socket.userId, socket.id).then((renewed) => {
-        if (Number(renewed) !== 1) socket.disconnect(true);
-      }).catch((error) => {
-        console.error('[security] Could not renew a Socket.IO connection slot:', error?.message ?? error);
-        socket.disconnect(true);
-      });
-    }, 30_000);
-    socketSlotRenewal.unref?.();
-
     let eventWindowStartedAt = Date.now();
     let eventCount = 0;
     socket.use((packet, next) => {
@@ -322,6 +297,36 @@ export function initSocket(server) {
 
       next();
     });
+
+    try {
+      const claimed = await claimSocketSlot(socket.userId, socket.id, MAX_SOCKETS_PER_USER);
+      if (!claimed) {
+        socket.emit('security:connection_limit', {
+          message: 'Too many active connections for this account. Close another tab or device and try again.',
+        });
+        socket.disconnect(true);
+        return;
+      }
+    } catch (error) {
+      console.error('[security] Could not reserve a Socket.IO connection slot:', error?.message ?? error);
+      socket.disconnect(true);
+      return;
+    }
+
+    if (!socket.connected) {
+      releaseSocketSlot(socket.userId, socket.id).catch(() => {});
+      return;
+    }
+
+    const socketSlotRenewal = setInterval(() => {
+      renewSocketSlot(socket.userId, socket.id).then((renewed) => {
+        if (Number(renewed) !== 1) socket.disconnect(true);
+      }).catch((error) => {
+        console.error('[security] Could not renew a Socket.IO connection slot:', error?.message ?? error);
+        socket.disconnect(true);
+      });
+    }, 30_000);
+    socketSlotRenewal.unref?.();
 
     socket.join(`user:${socket.userId}`);
     socket.on('announcements:commenting', (payload = {}) => {
