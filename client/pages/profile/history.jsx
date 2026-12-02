@@ -3,7 +3,7 @@ import PageHeader from "../../components/layout/PageHeader";
 import QuizHistoryList from "../../components/profile/QuizHistoryList";
 import { useProfile } from "../../hooks/useProfile";
 import { useAuthStore, useUiStore } from "../../store";
-import { deleteUserGameHistory } from "../../services/admin.service";
+import { deleteUserGameHistory, deleteCompletedGameSession } from "../../services/admin.service";
 
 export default function HistoryPage() {
   const { profile, history, loading, fetchProfile, fetchHistory } = useProfile();
@@ -28,6 +28,19 @@ export default function HistoryPage() {
     }
   };
 
+  const handleDeleteSession = async (session) => {
+    if (highestRole !== "Developer" || !session?.id) return false;
+    try {
+      await deleteCompletedGameSession(session.id);
+      await fetchHistory();
+      toast.success("Game session and all participant records deleted.");
+      return true;
+    } catch (error) {
+      toast.error(error?.message ?? "Could not delete this game session.");
+      return false;
+    }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -35,7 +48,7 @@ export default function HistoryPage() {
         description="Your past quiz sessions."
       />
 
-      <QuizHistoryList sessions={history} loading={loading} targetUserId={profile?.id} canManageHistory={highestRole === "Developer"} onDeleteHistory={handleDeleteHistory} />
+      <QuizHistoryList sessions={history} loading={loading} targetUserId={profile?.id} canManageHistory={highestRole === "Developer"} onDeleteHistory={handleDeleteHistory} onDeleteSession={handleDeleteSession} />
     </div>
   );
 }
