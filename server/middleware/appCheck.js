@@ -5,7 +5,7 @@ const appCheck = getAppCheck(firebaseApp);
 
 export async function verifyAppCheck(req, res, next) {
   if (process.env.ENFORCE_FIREBASE_APP_CHECK !== 'true') return next();
-  if (req.path === '/health' || req.path === '/ready') return next();
+  if (!req.path.startsWith('/api/')) return next();
 
   const token = req.get('X-Firebase-AppCheck');
   if (!token) {
