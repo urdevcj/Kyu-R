@@ -73,7 +73,7 @@
 .score-increment {
   animation: scoreIncrement 800ms ease-out forwards;
   color: var(--score-gain-color);
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: var(--kyu-font-family);
   font-weight: 700;
   pointer-events: none;
   position: absolute;
@@ -131,7 +131,7 @@
   border-style: solid;
   border-radius: var(--radius-btn);
   padding: 0.875rem 1.25rem;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--kyu-font-family);
   font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1.0625rem);
   font-weight: 500;
   cursor: pointer;
