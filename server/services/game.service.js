@@ -643,20 +643,16 @@ export async function startGame(roomCode, hostId, socketId, io) {
 
 export async function startNormalMode(roomCode, io) {
   const room = await roomService.getRoomState(roomCode);
-  const userIds = Object.keys(room.players);
+  const userIds = Object.keys(room.players ?? {});
 
   for (const userId of userIds) {
-    const current = await roomService.getRoomState(roomCode);
-    const player = current.players[userId];
-    if (!player) continue;
-
-    const questionIds = [...current.questionIds];
+    const questionIds = [...room.questionIds];
     for (let index = questionIds.length - 1; index > 0; index--) {
       const randomIndex = Math.floor(Math.random() * (index + 1));
       [questionIds[index], questionIds[randomIndex]] = [questionIds[randomIndex], questionIds[index]];
     }
 
-    await roomService.updateRoomPlayer(roomCode, userId, {
+    const initialized = await roomService.updateRoomPlayer(roomCode, userId, {
       questionIds,
       currentIndex: 0,
       currentQuestionId: null,
@@ -664,12 +660,13 @@ export async function startNormalMode(roomCode, io) {
       durationMs: null,
     });
 
-    await sendNormalQuestion(roomCode, userId, 0, io);
+    if (!initialized?.ok || !initialized.room) continue;
+    await sendNormalQuestion(roomCode, userId, 0, io, initialized.room);
   }
 }
 
-export async function sendNormalQuestion(roomCode, userId, questionIndex, io) {
-  const room = await roomService.getRoomState(roomCode);
+export async function sendNormalQuestion(roomCode, userId, questionIndex, io, knownRoom = null) {
+  const room = knownRoom ?? await roomService.getRoomState(roomCode);
   const player = room.players[userId];
   if (
     !player ||
