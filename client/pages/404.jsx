@@ -13,7 +13,7 @@ export default function NotFoundPage() {
           Page not found
         </h1>
         <p className="mt-2 text-sm text-[var(--md-sys-color-on-surface-variant)] max-w-xs mx-auto">
-          The page you are looking for does not exist or may have been moved.
+          This page doesn't exist or was moved.
         </p>
 
         <Link
