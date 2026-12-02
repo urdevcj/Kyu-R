@@ -3461,10 +3461,10 @@
 .kyu-profile-section > div.space-y-2 > div.flex, .kyu-profile-section > div.space-y-3 > div.flex { animation: kyu-profile-entry-in 280ms var(--kyu-profile-ease) both; }
 .kyu-profile-section > label > span:first-child { color: var(--md-sys-color-on-surface); font-weight: 700; }
 .kyu-profile-section .mt-1\.5 { max-width: 48rem; }
-.kyu-profile-savebar { position: sticky; z-index: 5; bottom: .75rem; display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin: 1rem 1.2rem 1.2rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: .85rem; padding: .65rem .75rem; background: color-mix(in srgb, var(--md-sys-color-surface) 92%, transparent); box-shadow: 0 8px 28px color-mix(in srgb, var(--md-sys-color-shadow, #000) 12%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-.kyu-profile-save-copy { display: flex; align-items: center; gap: .45rem; color: var(--md-sys-color-on-surface-variant); font-size: .56rem; line-height: 1.4; }
+.kyu-profile-savebar { position: sticky; z-index: 5; bottom: .75rem; display: flex; flex-direction: column; align-items: stretch; gap: .65rem; margin: 1rem 1.2rem 1.2rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: .85rem; padding: .75rem; background: color-mix(in srgb, var(--md-sys-color-surface) 92%, transparent); box-shadow: 0 8px 28px color-mix(in srgb, var(--md-sys-color-shadow, #000) 12%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.kyu-profile-save-copy { display: flex; align-items: center; gap: .45rem; color: var(--md-sys-color-on-surface-variant); font-size: .59rem; line-height: 1.4; }
 .kyu-profile-save-dot { width: .38rem; height: .38rem; flex: 0 0 auto; border-radius: 50%; background: var(--md-sys-color-primary); }
-.kyu-profile-save-actions { display: flex; flex: 0 0 auto; align-items: center; gap: .45rem; }
+.kyu-profile-save-actions { display: block; width: 100%; }
 .kyu-profile-status-panel { overflow: hidden; border: 1px solid var(--md-sys-color-outline-variant); border-radius: .95rem; background: var(--md-sys-color-surface); box-shadow: var(--md-sys-elevation-level1); }
 .kyu-profile-status-heading { border-bottom: 1px solid var(--md-sys-color-outline-variant); padding: .9rem 1rem; background: var(--md-sys-color-surface-container-low); }
 .kyu-profile-status-heading h2 { margin-top: .22rem; color: var(--md-sys-color-on-surface); font-size: .83rem; font-weight: 790; }
@@ -3491,17 +3491,19 @@
   .kyu-admin-research-profile { gap: .9rem; }
   .kyu-profile-heading { align-items: flex-start; flex-direction: column; padding-bottom: .9rem; }
   .kyu-profile-heading p { max-width: 24rem; }
-  .kyu-profile-nav-item { min-width: 8.8rem; grid-template-columns: 1.5rem minmax(0, 1fr) .25rem; gap: .4rem; padding: .48rem; }
-  .kyu-profile-nav-copy strong { font-size: .59rem; }
-  .kyu-profile-nav-copy small { font-size: .48rem; }
+  .kyu-profile-nav-item { min-width: 8.8rem; grid-template-columns: minmax(0, 1fr) .25rem; gap: .4rem; padding: .58rem .65rem; }
+  .kyu-profile-nav-number, .kyu-profile-section-heading > span { display: none; }
+  .kyu-profile-nav-copy strong { font-size: .62rem; }
+  .kyu-profile-nav-copy small { font-size: .5rem; }
   .kyu-profile-form-intro, .kyu-profile-section { padding-inline: .85rem; }
   .kyu-profile-form-intro { flex-direction: column; }
   .kyu-profile-form > .flex.items-center { margin-inline: .85rem; }
   .kyu-profile-section { gap: .9rem; padding-block: 1rem; }
+  .kyu-profile-section-heading { gap: 0; }
   .kyu-profile-savebar { align-items: stretch; flex-direction: column; margin: .8rem; padding: .65rem; }
-  .kyu-profile-save-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kyu-profile-save-actions { display: block; width: 100%; }
   .kyu-profile-save-actions > button { width: 100%; }
-  .kyu-profile-save-copy { justify-content: center; text-align: center; }
+  .kyu-profile-save-copy { justify-content: flex-start; text-align: left; }
   .kyu-profile-status-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kyu-profile-status-actions > button { width: 100%; }
 }
