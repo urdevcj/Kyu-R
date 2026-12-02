@@ -1,5 +1,13 @@
 import { createRateLimiter } from '../utils/distributedRateLimit.js';
 
+export const preAuthLimiter = createRateLimiter({
+  name: 'pre-auth-ip',
+  limit: 3000,
+  windowMs: 5 * 60 * 1000,
+  keyBy: 'ip',
+  message: 'Too many requests from this network. Please wait before trying again.',
+});
+
 export const generalLimiter = createRateLimiter({
   name: 'general',
   limit: 200,
