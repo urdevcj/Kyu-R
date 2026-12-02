@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { ROUTES } from "../../utils/constants";
 import { cn } from "../../utils/cn";
+import SettingsGearIcon from "../ui/SettingsGearIcon";
 
 const PAGE_CONTEXT = [
   { matches: (path) => path === ROUTES.DASHBOARD, title: "Dashboard", description: "Your learning overview" },
@@ -85,7 +86,7 @@ export default function TopBar({
             label="Settings"
             active={pathname === ROUTES.PROFILE_SETTINGS}
           >
-            <SettingsIcon />
+            <SettingsGearIcon className="h-6 w-6" strokeWidth={1.8} />
           </TopBarLink>
         </nav>
       </div>
@@ -139,11 +140,3 @@ function BellIcon() {
 }
 
 
-function SettingsIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
-      <path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z" />
-      <path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.55 2.55l-.1-.1a1.8 1.8 0 0 0-3.06 1.27v.18a1.8 1.8 0 0 1-3.6 0v-.15a1.8 1.8 0 0 0-3.07-1.27l-.1.1a1.8 1.8 0 1 1-2.55-2.55l.1-.1A1.8 1.8 0 0 0 3.3 12.0h-.15a1.8 1.8 0 0 1 0-3.6h.15a1.8 1.8 0 0 0 1.27-3.07l-.1-.1a1.8 1.8 0 1 1 2.55-2.55l.1.1A1.8 1.8 0 0 0 10.2 1.5v-.15a1.8 1.8 0 0 1 3.6 0v.15a1.8 1.8 0 0 0 3.07 1.27l.1-.1a1.8 1.8 0 1 1 2.55 2.55l-.1.1A1.8 1.8 0 0 0 20.7 8.4h.15a1.8 1.8 0 0 1 0 3.6h-.15A1.8 1.8 0 0 0 19.4 15Z" transform="translate(0 2.1) scale(.92)" />
-    </svg>
-  );
-}
