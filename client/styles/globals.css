@@ -4018,7 +4018,7 @@
   transition: border-color 220ms ease, background-color 220ms ease, box-shadow 260ms var(--kyu-create-ease);
 }
 .kyu-create-new-button {
-  color: #fff !important;
+  color: var(--md-sys-color-on-primary) !important;
 }
 .kyu-create-new-button svg { color: currentColor; }
 .kyu-create-question-content {
