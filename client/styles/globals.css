@@ -5297,3 +5297,56 @@ body {
     padding-inline: 0.75rem;
   }
 }
+
+
+/* Anonymous live discussion typing indicator. */
+.kyu-comment-typing-shimmer {
+  display: inline-block;
+  color: var(--md-sys-color-primary);
+  background: linear-gradient(
+    105deg,
+    var(--md-sys-color-on-surface-variant) 20%,
+    var(--md-sys-color-primary) 42%,
+    var(--md-sys-color-on-surface) 50%,
+    var(--md-sys-color-primary) 58%,
+    var(--md-sys-color-on-surface-variant) 80%
+  );
+  background-size: 240% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: kyu-comment-text-shimmer 2.1s linear infinite;
+}
+
+.kyu-comment-typing-dots {
+  letter-spacing: 0.08em;
+  animation: kyu-comment-dots-pulse 1.15s ease-in-out infinite;
+}
+
+@keyframes kyu-comment-text-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -140% 0; }
+}
+
+@keyframes kyu-comment-dots-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kyu-comment-typing-shimmer,
+  .kyu-comment-typing-dots {
+    animation: none !important;
+    background: none;
+    color: var(--md-sys-color-primary);
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+:root[data-reduced-motion="true"] .kyu-comment-typing-shimmer,
+:root[data-reduced-motion="true"] .kyu-comment-typing-dots {
+  animation: none !important;
+  background: none;
+  color: var(--md-sys-color-primary);
+  -webkit-text-fill-color: currentColor;
+}
