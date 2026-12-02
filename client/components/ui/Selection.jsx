@@ -127,7 +127,8 @@ export default function Selection({
       const availableAbove = Math.max(80, rect.top - 12);
       const placeAbove = availableBelow < Math.min(240, preferredHeight) && availableAbove > availableBelow;
       const availableHeight = placeAbove ? availableAbove : availableBelow;
-      const width = Math.min(rect.width, window.innerWidth - 16);
+      const viewportWidth = Math.max(0, window.innerWidth - 16);
+      const width = Math.min(Math.max(rect.width, Math.min(240, viewportWidth)), viewportWidth);
       const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
       const nextStyle = {
         position: "fixed",
@@ -270,7 +271,7 @@ export default function Selection({
             "border-[var(--md-sys-color-outline)] hover:border-[var(--md-sys-color-on-surface)] focus-visible:border-[var(--md-sys-color-primary)] focus-visible:ring-1 focus-visible:ring-[var(--md-sys-color-primary)]",
             "disabled:cursor-not-allowed disabled:opacity-50",
             controlSize,
-            clearable && !isEmpty && "pr-20",
+            clearable ? "pr-20" : "pr-10",
             hasError && "border-[var(--md-sys-color-error)] focus-visible:border-[var(--md-sys-color-error)] focus-visible:ring-[var(--md-sys-color-error)]"
           )}
         >
@@ -287,7 +288,7 @@ export default function Selection({
             type="button"
             aria-label="Clear selection"
             onClick={clearSelection}
-            className="absolute right-9 top-1/2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+            className="absolute right-10 top-1/2 z-10 flex size-8 -translate-y-1/2 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
           >
             <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="m6 6 8 8M14 6l-8 8" /></svg>
           </button>
