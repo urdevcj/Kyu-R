@@ -550,8 +550,6 @@ async function generateUniqueRoomCode() {
       throw new AppError('Failed to generate a unique room code. Please try again.', 500);
     }
 
-    if (await redis.exists(`room:${code}`)) continue;
-
     const { data: existingSession, error } = await supabase
       .from('game_sessions')
       .select('id')
