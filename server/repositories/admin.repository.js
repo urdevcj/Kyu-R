@@ -21,6 +21,16 @@ export async function findAllSettings() {
   return data;
 }
 
+export async function countActiveGameSessions() {
+  const { count, error } = await supabase
+    .from('game_sessions')
+    .select('id', { count: 'exact', head: true })
+    .in('status', ['waiting', 'in_progress']);
+
+  if (error) throw error;
+  return count ?? 0;
+}
+
 export async function updateRoomCaps(caps, updatedBy) {
   const { data, error } = await supabase.rpc('update_room_caps', {
     p_caps: caps,

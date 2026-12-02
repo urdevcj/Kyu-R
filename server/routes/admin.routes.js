@@ -61,6 +61,12 @@ router.delete(
 );
 
 router.get(
+  '/rooms/active-count',
+  ...requireAdmin,
+  adminController.getActiveRoomCount
+);
+
+router.get(
   '/settings',
   ...requireAdmin,
   adminController.getSettings
