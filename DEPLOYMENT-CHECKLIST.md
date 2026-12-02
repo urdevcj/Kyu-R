@@ -45,7 +45,7 @@
 - General API limit: 200 requests per 5 minutes per authenticated user (or IP for unauthenticated requests).
 - API write limit: 60 mutations per minute per user/IP.
 - Authentication route limit: 60 requests per 15 minutes per IP, tuned to avoid blocking normal account creation on shared school networks.
-- Socket.IO connection attempts: 120 per minute per IP; maximum 5 active sockets per account per server instance.
+- Socket.IO connection attempts: 120 per minute per IP; maximum 5 active sockets per account across server instances, using renewable Redis leases.
 - Socket.IO incoming events: 60 per 10 seconds per connection.
 - JSON request body limit: 256 KB; Socket.IO inbound packet limit: 64 KB.
 - HTTP request/header timeouts and header-count limits are configured in the Node server.
