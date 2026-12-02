@@ -1,6 +1,7 @@
 import * as roomService from '../../services/room.service.js';
 import * as roleRepository from '../../repositories/role.repository.js';
 import * as gameService from '../../services/game.service.js';
+import { releaseGameplayLock } from '../../utils/distributedRateLimit.js';
 
 async function finalizeNormalRoomIfComplete(roomCode, room, io) {
   if (room?.mode !== 'normal') return;
@@ -95,6 +96,8 @@ export function leaveHandler(socket, io) {
         }
 
         const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id);
+        if (forfeiture.ok) await releaseGameplayLock(socket.userId, roomCode);
+        socket.gameplayRoomCode = null;
         socket.leave(roomCode);
         socket.roomCode = null;
         socket.emit('room:left');
@@ -113,6 +116,8 @@ export function leaveHandler(socket, io) {
 
       if (room.status === 'in_progress') {
         const forfeiture = await roomService.forfeitRoomPlayer(roomCode, socket.userId, socket.id);
+        if (forfeiture.ok) await releaseGameplayLock(socket.userId, roomCode);
+        socket.gameplayRoomCode = null;
         socket.leave(roomCode);
         socket.roomCode = null;
         socket.emit('room:left');
