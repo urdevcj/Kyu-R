@@ -335,7 +335,7 @@ export default function DateTimePicker({
                   type="number"
                   inputMode="numeric"
                   min={Math.max(new Date().getFullYear(), minDate ? Number(minDate.slice(0, 4)) : 1)}
-                  max="9999"
+                  max={new Date().getFullYear() + 30}
                   step="1"
                   value={yearInput}
                   onChange={(event) => {
@@ -344,13 +344,13 @@ export default function DateTimePicker({
                     if (!/^\d{4}$/.test(yearText)) return;
                     const year = Number(yearText);
                     const earliestYear = Math.max(new Date().getFullYear(), minDate ? Number(minDate.slice(0, 4)) : 1);
-                    if (year < earliestYear || year > 9999) return;
+                    if (year < earliestYear || year > new Date().getFullYear() + 30) return;
                     setVisibleMonth((current) => new Date(year, current.getMonth(), 1));
                   }}
                   onBlur={() => {
                     const year = Number(yearInput);
                     const earliestYear = Math.max(new Date().getFullYear(), minDate ? Number(minDate.slice(0, 4)) : 1);
-                    if (!/^\d{4}$/.test(yearInput) || !Number.isInteger(year) || year < earliestYear || year > 9999) {
+                    if (!/^\d{4}$/.test(yearInput) || !Number.isInteger(year) || year < earliestYear || year > new Date().getFullYear() + 30) {
                       setYearInput(String(visibleMonth.getFullYear()));
                     }
                   }}
