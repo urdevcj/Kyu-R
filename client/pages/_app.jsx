@@ -54,6 +54,105 @@ export default function App({ Component, pageProps }) {
   useRoomNavigationGuard();
 
   useEffect(() => startNavigationHistory(router), [router]);
+
+  // Animate real layout-size changes, including intrinsic/auto dimensions.
+  // ResizeObserver + Web Animations avoids relying on interpolate-size support.
+  useEffect(() => {
+    if (typeof window === "undefined" || !("ResizeObserver" in window) || !Element.prototype.animate) {
+      return undefined;
+    }
+
+    const sizes = new WeakMap();
+    const animations = new WeakMap();
+    const observed = new WeakSet();
+    const reducedMotionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const isMotionDisabled = () =>
+      Boolean(reducedMotionQuery?.matches)
+      || document.documentElement.dataset.reducedMotion === "true";
+
+    const shouldObserve = (element) => {
+      if (!(element instanceof HTMLElement)) return false;
+      if (element === document.body || element === document.documentElement || element.id === "__next") return false;
+      if (element.matches("svg, img, video, canvas, iframe, input, textarea, select, option, progress, meter, [data-layout-motion='off']")) return false;
+      const display = window.getComputedStyle(element).display;
+      return display !== "none" && display !== "contents" && display !== "inline";
+    };
+
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const element = entry.target;
+        if (!(element instanceof HTMLElement)) continue;
+
+        const next = { width: element.offsetWidth, height: element.offsetHeight };
+        const previous = sizes.get(element);
+        sizes.set(element, next);
+
+        if (!previous || isMotionDisabled() || animations.has(element)) continue;
+        if (previous.width < 1 || previous.height < 1 || next.width < 1 || next.height < 1) continue;
+
+        const widthChanged = Math.abs(previous.width - next.width) > 1;
+        const heightChanged = Math.abs(previous.height - next.height) > 1;
+        if (!widthChanged && !heightChanged) continue;
+
+        const keyframes = [
+          {
+            width: `${previous.width}px`,
+            height: `${previous.height}px`,
+            boxSizing: "border-box",
+          },
+          {
+            width: `${next.width}px`,
+            height: `${next.height}px`,
+            boxSizing: "border-box",
+          },
+        ];
+
+        try {
+          const animation = element.animate(keyframes, {
+            duration: 260,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "both",
+          });
+          animations.set(element, animation);
+          animation.onfinish = () => {
+            animation.cancel();
+            animations.delete(element);
+            sizes.set(element, { width: element.offsetWidth, height: element.offsetHeight });
+          };
+          animation.oncancel = () => {
+            if (animations.get(element) === animation) animations.delete(element);
+          };
+        } catch {
+          sizes.set(element, next);
+        }
+      }
+    });
+
+    const observeTree = (node) => {
+      if (!(node instanceof HTMLElement)) return;
+      const candidates = [node, ...node.querySelectorAll("*")];
+      for (const element of candidates) {
+        if (!observed.has(element) && shouldObserve(element)) {
+          observed.add(element);
+          sizes.set(element, { width: element.offsetWidth, height: element.offsetHeight });
+          resizeObserver.observe(element);
+        }
+      }
+    };
+
+    observeTree(document.body);
+    const mutationObserver = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) observeTree(node);
+      }
+    });
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      mutationObserver.disconnect();
+      resizeObserver.disconnect();
+    };
+  }, []);
   const isAdmin = useAuthStore((state) => state.isAdmin());
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated());
   const authInitialized = useAuthStore((state) => state.initialized);
