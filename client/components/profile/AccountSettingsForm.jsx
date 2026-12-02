@@ -189,7 +189,6 @@ export default function AccountSettingsForm({ user = {}, className }) {
           size="sm"
           loading={loading}
           disabled={loading || !isDirty}
-          className="text-white"
         >
           Save changes
         </Button>
