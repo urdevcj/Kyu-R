@@ -3982,6 +3982,12 @@
 :root[data-reduced-motion="true"] .kyu-reply-composer { transition-duration: .01ms !important; animation: none !important; }
 
 /* Selection popovers reserve their measured space so helper copy stays below the menu. */
+/* Desktop selection menus are portaled overlays; do not let them expand the page layout. */
+@media (min-width: 768px) {
+  .kyu-selection-space {
+    display: none !important;
+  }
+}
 .kyu-selection-space {
   overflow: hidden;
   transition: height 260ms cubic-bezier(.22, 1, .36, 1);
