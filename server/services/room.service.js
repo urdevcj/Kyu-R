@@ -799,7 +799,7 @@ export async function closeRoom(roomCode, hostId, hostRoles, expectedSocketId = 
   if (parsed.ok) {
     await Promise.allSettled([
       releaseRoomMembership(ownerId, roomCode),
-      ...Object.keys(room.players ?? {}).map(userId => releaseRoomMembership(userId, roomCode)),
+      ...Object.keys(parsed.room?.players ?? room.players ?? {}).map(userId => releaseRoomMembership(userId, roomCode)),
     ]);
     await markSessionAbandoned(roomCode);
   }
