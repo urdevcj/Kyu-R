@@ -86,7 +86,7 @@ function CalendarIcon() {
 }
 
 
-function TimeWheelColumn({ label, items, value, onChange, ariaLabel }) {
+function TimeWheelColumn({ idPrefix, label, items, value, onChange, ariaLabel }) {
   const scrollRef = useRef(null);
   const rowHeight = 44;
   const selectedIndex = Math.max(0, items.indexOf(value));
@@ -109,14 +109,14 @@ function TimeWheelColumn({ label, items, value, onChange, ariaLabel }) {
           ref={scrollRef}
           role="listbox"
           aria-label={ariaLabel || label}
-          aria-activedescendant={String(value)}
+          aria-activedescendant={idPrefix + "-" + value}
           onScroll={handleScroll}
           className="kyu-scroll-container relative h-full snap-y snap-mandatory overflow-y-auto overscroll-contain py-[88px] text-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {items.map((item) => (
             <button
               key={String(item)}
-              id={String(item)}
+              id={idPrefix + "-" + item}
               type="button"
               role="option"
               aria-selected={item === value}
@@ -512,9 +512,9 @@ export default function DateTimePicker({
               <p className="mt-2 font-display text-4xl font-semibold tabular-nums tracking-tight text-[var(--md-sys-color-on-secondary-container)]">{getWheelTime()}</p>
             </div>
             <div className="flex items-start gap-2 sm:gap-3" aria-label="Scroll to choose a time">
-              <TimeWheelColumn label="Hour" ariaLabel="Hour" items={Array.from({ length: 12 }, (_, index) => index + 1)} value={wheelHour} onChange={setWheelHour} />
-              <TimeWheelColumn label="Minute" ariaLabel="Minute" items={wheelMinutes} value={wheelMinute} onChange={setWheelMinute} />
-              <TimeWheelColumn label="Period" ariaLabel="AM or PM" items={["AM", "PM"]} value={wheelPeriod} onChange={setWheelPeriod} />
+              <TimeWheelColumn idPrefix={baseId + "-hour"} label="Hour" ariaLabel="Hour" items={Array.from({ length: 12 }, (_, index) => index + 1)} value={wheelHour} onChange={setWheelHour} />
+              <TimeWheelColumn idPrefix={baseId + "-minute"} label="Minute" ariaLabel="Minute" items={wheelMinutes} value={wheelMinute} onChange={setWheelMinute} />
+              <TimeWheelColumn idPrefix={baseId + "-period"} label="Period" ariaLabel="AM or PM" items={["AM", "PM"]} value={wheelPeriod} onChange={setWheelPeriod} />
             </div>
             <p className="text-center text-xs text-[var(--md-sys-color-on-surface-variant)]">Scroll up or down to adjust. The bold value is selected.</p>
             <div className="flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 sm:flex-row sm:justify-end">
