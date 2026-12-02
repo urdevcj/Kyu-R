@@ -23,8 +23,8 @@ function SubjectOption({ subject, isSelected, onToggle }) {
         "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset",
         isSelected
-          ? "bg-brand/8 text-brand dark:bg-brand/12"
-          : "text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800"
+          ? "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]"
+          : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
       )}
     >
       <span className="text-sm font-medium">{subject.name}</span>
@@ -92,8 +92,8 @@ export default function SubjectPickerModal({
     >
       <div className="flex flex-col gap-4">
         {/* Select all / Clear all */}
-        <div className="flex items-center justify-between gap-2 border-b border-neutral-100 pb-3 dark:border-neutral-800">
-          <span className="text-xs text-neutral-500 dark:text-neutral-400">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--md-sys-color-outline-variant)] pb-3">
+          <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
             {selectedCount === 0
               ? "None selected"
               : `${selectedCount} of ${subjects.length} selected`}
@@ -114,7 +114,7 @@ export default function SubjectPickerModal({
               Select all
             </button>
 
-            <span className="text-neutral-300 dark:text-neutral-600" aria-hidden="true">
+            <span className="text-[var(--md-sys-color-outline)]" aria-hidden="true">
               ·
             </span>
 
@@ -124,7 +124,7 @@ export default function SubjectPickerModal({
               disabled={noneSelected}
               className={cn(
                 "text-xs font-medium transition-colors",
-                "text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200",
+                "text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]",
                 "focus-visible:outline-none focus-visible:underline",
                 noneSelected && "cursor-not-allowed opacity-40"
               )}
@@ -137,7 +137,7 @@ export default function SubjectPickerModal({
         {/* Subject list */}
         <div className="kyu-scroll-container flex flex-col max-h-72 overflow-y-auto -mx-1 px-1">
           {subjects.length === 0 ? (
-            <p className="py-4 text-center text-sm text-neutral-400 dark:text-neutral-500">
+            <p className="py-4 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">
               No subjects available.
             </p>
           ) : (
@@ -153,7 +153,7 @@ export default function SubjectPickerModal({
         </div>
 
         {/* Footer actions */}
-        <div className="flex items-center justify-end gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800">
+        <div className="flex items-center justify-end gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-3">
           <Button
             type="button"
             variant="ghost"
@@ -171,7 +171,7 @@ export default function SubjectPickerModal({
           >
             Confirm
             {selectedCount > 0 && (
-              <span className="ml-1.5 text-white/70">({selectedCount})</span>
+              <span className="ml-1.5 text-[var(--md-sys-color-on-primary)]/70">({selectedCount})</span>
             )}
           </Button>
         </div>
