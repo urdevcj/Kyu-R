@@ -113,7 +113,7 @@ export default function SoloPage() {
         title={loadError ? "Could not load quiz" : "Quiz not available"}
         description={loadError ? "Try again or return to the library." : "This quiz is empty."}
         action={(
-          <button type="button" onClick={() => router.push("/library")} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white">
+          <button type="button" onClick={() => router.push("/library")} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-[var(--md-sys-color-on-primary)]">
             Back to Library
           </button>
         )}
@@ -128,7 +128,7 @@ export default function SoloPage() {
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-gradient text-2xl font-bold text-white shadow-lg" aria-hidden="true">✓</div>
           <h1 className="font-display text-2xl font-bold text-[var(--md-sys-color-on-surface)]">Quiz complete</h1>
           <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Solo results aren't saved. Play multiplayer to track progress.</p>
-          <button type="button" onClick={() => router.push("/library")} className="w-full rounded-[var(--radius-btn)] bg-brand-gradient px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">Back to Library</button>
+          <button type="button" onClick={() => router.push("/library")} className="w-full rounded-[var(--radius-btn)] bg-brand-gradient px-5 py-3 text-sm font-semibold text-[var(--md-sys-color-on-primary)] shadow-md transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">Back to Library</button>
         </div>
       </div>
     );
