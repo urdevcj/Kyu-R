@@ -52,6 +52,7 @@ export default function AdminAnnouncementsPage() {
   const busyItemIdsRef = useRef(new Set());
   const announcementsRootRef = useRef(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [expiryEnabled, setExpiryEnabled] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [filter, setFilter] = useState('all');
   const { toast } = useUiStore();
@@ -134,6 +135,7 @@ export default function AdminAnnouncementsPage() {
       commentsDisabled: Boolean(item.commentsDisabled),
       expiresAt: toLocalDateTimeInput(item.expiresAt),
     });
+    setExpiryEnabled(Boolean(toLocalDateTimeInput(item.expiresAt)));
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
       || document.documentElement.dataset.reducedMotion === 'true';
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
@@ -142,6 +144,7 @@ export default function AdminAnnouncementsPage() {
   function resetForm() {
     setEditingId(null);
     setForm(EMPTY_FORM);
+    setExpiryEnabled(false);
   }
 
   async function handleSubmit(event) {
@@ -156,7 +159,7 @@ export default function AdminAnnouncementsPage() {
       status: form.status,
       isPinned: form.isPinned,
       commentsDisabled: form.commentsDisabled,
-      expiresAt: form.expiresAt ? new Date(form.expiresAt).toISOString() : null,
+      expiresAt: expiryEnabled && form.expiresAt ? new Date(form.expiresAt).toISOString() : null,
     };
 
     try {
@@ -291,7 +294,25 @@ export default function AdminAnnouncementsPage() {
               <Selection label="Audience" value={form.audience} onChange={(value) => setField('audience', value)} searchable={false} clearable={false} options={[{ value: 'all', label: 'Everyone' }, { value: 'students', label: 'Students only' }, { value: 'teachers', label: 'Teachers only' }]} />
               <Selection label="Status" value={form.status} onChange={(value) => setField('status', value)} searchable={false} clearable={false} options={[{ value: 'draft', label: 'Save as draft' }, { value: 'published', label: 'Publish now' }]} />
               <div className="min-w-0 sm:col-span-2 xl:col-span-2">
-                <DateTimePicker id="announcement-expiry" label="Expiry date (optional)" mode="datetime" value={form.expiresAt} onChange={(value) => setField('expiresAt', value)} min={getLocalDateTimeMinimum()} hint="Uses your local date and time." />
+                <div className="kyu-announcement-toggle">
+                  <Checkbox
+                    label="Set an expiration date and time"
+                    checked={expiryEnabled}
+                    onChange={(event) => {
+                      const checked = event.target.checked;
+                      setExpiryEnabled(checked);
+                      if (!checked) setField('expiresAt', '');
+                    }}
+                  />
+                </div>
+                {expiryEnabled && (
+                  <div className="mt-3">
+                    <DateTimePicker id="announcement-expiry" label="Expiry date and time" mode="datetime" value={form.expiresAt} onChange={(value) => setField('expiresAt', value)} min={getLocalDateTimeMinimum()} hint="Uses your local date and time." />
+                  </div>
+                )}
+                {!expiryEnabled && (
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">This announcement will not expire automatically.</p>
+                )}
               </div>
             </div>
             <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
