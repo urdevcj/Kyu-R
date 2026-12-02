@@ -154,7 +154,7 @@ export default function ResultsPage() {
         </section>
 
         <footer className="flex flex-col-reverse gap-3 border-t border-[var(--md-sys-color-outline-variant)] pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-center text-xs text-[var(--md-sys-color-on-surface-variant)] sm:text-left">Nice work making it to the finish.</p>
+          <p className="text-center text-xs text-[var(--md-sys-color-on-surface-variant)] sm:text-left">Well played.</p>
           <button
             type="button"
             onClick={() => router.push("/dashboard")}
