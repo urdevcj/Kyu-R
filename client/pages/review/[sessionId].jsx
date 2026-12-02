@@ -84,7 +84,7 @@ export default function ReviewPage() {
             <button
               type="button"
               onClick={retry}
-              className="touch-target min-h-11 rounded-[var(--radius-btn)] bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+              className="touch-target min-h-11 rounded-[var(--radius-btn)] bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-[filter] hover:brightness-105 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
             >
               Try again
             </button>
