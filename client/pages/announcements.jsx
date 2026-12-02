@@ -139,10 +139,10 @@ function RollingDigit({ digit, direction }) {
   }, [digit, direction]);
 
   useEffect(() => {
-    if (position < 10 || position > 29) {
+    if (position < 10 || position > 19) {
       const normalized = 10 + ((position % 10) + 10) % 10;
-      const frame = window.requestAnimationFrame(() => setPosition(normalized));
-      return () => window.cancelAnimationFrame(frame);
+      const timer = window.setTimeout(() => setPosition(normalized), 440);
+      return () => window.clearTimeout(timer);
     }
     return undefined;
   }, [position]);
