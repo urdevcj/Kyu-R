@@ -113,6 +113,12 @@ router.patch(
 );
 
 router.delete(
+  '/sessions/:sessionId',
+  ...requireDeveloper,
+  adminController.deleteCompletedGameSession
+);
+
+router.delete(
   '/users/:userId/history',
   ...requireDeveloper,
   adminController.deleteUserGameHistory
