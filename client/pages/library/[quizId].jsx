@@ -38,7 +38,7 @@ export default function QuizDetailPage() {
           title="Quiz not found"
           description="This quiz was removed or is unavailable."
           action={(
-            <Link href="/library" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
+            <Link href="/library" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition hover:brightness-105 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
               Back to Library
             </Link>
           )}
