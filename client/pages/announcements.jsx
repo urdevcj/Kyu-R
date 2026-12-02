@@ -802,7 +802,7 @@ export default function AnnouncementsPage() {
         <div
           onClick={(event) => { if (!isDiscussionPage && event.target === event.currentTarget) closeDiscussion(); }}
           data-state={discussionClosing ? "closing" : "opening"}
-          className={isDiscussionPage ? "kyu-discussion-page flex min-h-[calc(100dvh-0.5rem)] w-full flex-col bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]" : "kyu-modal-overlay kyu-announcement-overlay fixed inset-0 z-[49] flex items-end justify-center bg-black/45 backdrop-blur-[2px] sm:items-center sm:p-6"}
+          className={isDiscussionPage ? "kyu-discussion-page flex min-h-[calc(100dvh-0.5rem)] w-full flex-col bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]" : "kyu-modal-overlay kyu-announcement-overlay fixed inset-0 z-[1000] flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4 sm:p-6"}
         >
           <section
             ref={dialogRef}
