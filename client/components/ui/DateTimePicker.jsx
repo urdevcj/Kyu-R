@@ -103,7 +103,7 @@ function TimeWheelColumn({ idPrefix, label, items, value, onChange, ariaLabel })
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
       <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{label}</span>
-      <div className="relative h-[220px] w-full overflow-hidden rounded-xl bg-[var(--md-sys-color-surface-container-low)]">
+      <div className="relative h-[176px] w-full overflow-hidden rounded-xl sm:h-[220px] bg-[var(--md-sys-color-surface-container-low)]">
         <div className="pointer-events-none absolute inset-x-1 top-1/2 z-10 h-11 -translate-y-1/2 rounded-lg border-y border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-primary)]/[0.07]" />
         <div
           ref={scrollRef}
@@ -513,7 +513,8 @@ export default function DateTimePicker({
           title={timeLabel || "Choose a time"}
           description="Enter a time and confirm your selection."
           size="sm"
-          className="kyu-scroll-container h-auto max-h-[min(85dvh,36rem)] w-full max-w-none overflow-y-auto rounded-t-[var(--md-sys-shape-corner-extra-large)] sm:max-h-[min(90dvh,36rem)] sm:max-w-sm sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
+          className="flex h-auto max-h-[min(85dvh,36rem)] w-full max-w-none flex-col overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] sm:max-h-[min(90dvh,36rem)] sm:max-w-sm sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
+          contentClassName="min-h-0 flex-1 overflow-y-auto overscroll-contain"
         >
           <div className="flex flex-col gap-5">
             <div className="rounded-[var(--md-sys-shape-corner-large)] bg-[var(--md-sys-color-secondary-container)] px-5 py-5 text-center">
@@ -526,7 +527,7 @@ export default function DateTimePicker({
               <TimeWheelColumn idPrefix={baseId + "-period"} label="Period" ariaLabel="AM or PM" items={["AM", "PM"]} value={wheelPeriod} onChange={setWheelPeriod} />
             </div>
             <p className="text-center text-xs text-[var(--md-sys-color-on-surface-variant)]">Scroll up or down to adjust. The bold value is selected.</p>
-            <div className="flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 sm:flex-row sm:justify-end">
+            <div className="sticky bottom-0 -mx-5 flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] px-5 pb-1 pt-4 sm:-mx-6 sm:flex-row sm:justify-end sm:px-6">
               <Button type="button" variant="ghost" size="md" className="w-full sm:w-fit" onClick={() => setTimeOpen(false)}>Cancel</Button>
               <Button
                 type="button"
