@@ -185,7 +185,7 @@ export default function GlobalLeaderboardPage() {
             </span>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Your current position</p>
-              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Outside this page's rankings · {formatCount(leaderboard.totalPlayers)} public players</p>
+              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Not ranked · {formatCount(leaderboard.totalPlayers)} public players</p>
             </div>
           </div>
           <p className="text-lg font-bold tabular-nums text-[var(--md-sys-color-on-surface)] sm:text-right">
@@ -213,7 +213,7 @@ export default function GlobalLeaderboardPage() {
             <TrophyIcon className="h-6 w-6" />
           </span>
           <h2 className="mt-4 text-lg font-semibold text-[var(--md-sys-color-on-surface)]">No rankings yet</h2>
-          <p className="mt-1 max-w-md text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Complete a multiplayer game to earn points and appear on the global leaderboard.</p>
+          <p className="mt-1 max-w-md text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Play a multiplayer game to earn ranking points.</p>
         </section>
       ) : (
         <>
@@ -222,7 +222,7 @@ export default function GlobalLeaderboardPage() {
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h2 id="top-players-heading" className="text-base font-bold text-[var(--md-sys-color-on-surface)]">Top players</h2>
-                  <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">The three highest-ranked players</p>
+                  <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">Top three players</p>
                 </div>
                 <span className="rounded-lg bg-[var(--md-sys-color-surface-container)] px-2.5 py-1 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">TOP 3</span>
               </div>
@@ -242,7 +242,7 @@ export default function GlobalLeaderboardPage() {
                   {formatCount(firstResult)}–{formatCount(lastResult)} of {formatCount(leaderboard.totalPlayers)} players
                 </p>
               </div>
-              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Sorted by total points</p>
+              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Sorted by points</p>
             </div>
             <div className="hidden grid-cols-[3rem_minmax(0,1fr)_minmax(5rem,0.35fr)_minmax(5rem,0.35fr)_minmax(5rem,0.35fr)] items-center gap-4 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)] sm:grid">
               <span className="text-center">Rank</span>
@@ -255,7 +255,7 @@ export default function GlobalLeaderboardPage() {
               {remainingEntries.length ? remainingEntries.map((player) => (
                 <LeaderboardRow key={player.userId} player={player} />
               )) : (
-                <p className="px-4 py-7 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">The top three currently lead the rankings.</p>
+                <p className="px-4 py-7 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">Top three players are shown above.</p>
               )}
             </div>
           </section>
