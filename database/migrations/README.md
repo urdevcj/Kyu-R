@@ -53,6 +53,7 @@ These SQL files are source-controlled only. Merging or deploying the application
 48. `20261202000200_restore_student_after_teacher_revocation.sql` — restores the Student role immediately when Teacher is revoked, even if the account retains other roles. Apply after the role-invariant migrations.
 49. `20261202000400_enable_announcement_comment_realtime.sql` — adds announcement comments to the Supabase Realtime publication so the server can broadcast discussion changes to connected clients. Apply before expecting live discussion updates.
 50. `20261202000500_enable_announcement_comment_reaction_realtime.sql` — enables full-row Realtime events for comment deletions and adds per-comment hearts to the Realtime publication, allowing the server to refresh open discussions when comments or likes change. Apply after step 49 and before expecting live comment deletion and reaction updates.
+51. `20261202000600_enable_quiz_realtime.sql` — adds quizzes, questions, answer choices, and quiz-language links to Supabase Realtime with full-row change data, allowing the server to relay quiz creation, edits, publishing, unpublishing, and deletion to open library, creator-list, detail, and editor views. Apply before expecting live quiz updates.
 
 ## Superseded migration
 
