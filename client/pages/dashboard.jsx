@@ -77,7 +77,7 @@ export default function DashboardPage() {
             )}
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
-            Jump into a game, create something to share, or explore quizzes to keep learning.
+            Play, create, or explore quizzes.
           </p>
         </div>
       </section>
@@ -88,8 +88,8 @@ export default function DashboardPage() {
             <Icon><path d="M12 9v4m0 3h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></Icon>
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[var(--md-sys-color-on-tertiary-container)]">Scheduled access is currently closed</p>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-tertiary-container)]/85">Sessions are closed right now. You can still browse quizzes.</p>
+            <p className="text-sm font-semibold text-[var(--md-sys-color-on-tertiary-container)]">Access window closed</p>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-tertiary-container)]/85">You can still browse quizzes.</p>
           </div>
         </div>
       )}
@@ -212,7 +212,7 @@ export default function DashboardPage() {
           quizzes={quizzes}
           loading={loading}
           emptyVariant="default"
-          emptyMessage="There aren't any published quizzes to show yet. Visit the library again later, or create a quiz of your own."
+          emptyMessage="No published quizzes yet. Try again later or create one."
           className="dashboard-quiz-grid gap-4"
         />
       </section>
