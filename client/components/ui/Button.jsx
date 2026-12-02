@@ -7,13 +7,13 @@ const variantStyles = {
   primary:
     "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-[var(--md-sys-elevation-level1)] hover:brightness-105 active:brightness-95 hover:shadow-[var(--md-sys-elevation-level2)] active:shadow-none focus-visible:ring-[var(--md-sys-color-primary)] disabled:bg-[var(--md-sys-color-on-surface)]/[0.12] disabled:text-[var(--md-sys-color-on-surface)] disabled:text-opacity-[0.38] disabled:shadow-none",
   secondary:
-    "border border-[var(--md-sys-color-outline)] bg-transparent text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)]/[0.08] active:bg-[var(--md-sys-color-primary)]/[0.12] focus-visible:ring-[var(--md-sys-color-primary)] disabled:border-[var(--md-sys-color-on-surface)] disabled:text-[var(--md-sys-color-on-surface)] disabled:opacity-[0.38]",
+    "border border-[var(--md-sys-color-outline)] bg-transparent text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)] hover:text-[var(--md-sys-color-on-primary)] active:bg-[var(--md-sys-color-primary)]/90 active:text-[var(--md-sys-color-on-primary)] focus-visible:ring-[var(--md-sys-color-primary)] disabled:border-[var(--md-sys-color-on-surface)] disabled:text-[var(--md-sys-color-on-surface)] disabled:opacity-[0.38]",
   ghost:
-    "bg-transparent text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)]/[0.08] active:bg-[var(--md-sys-color-primary)]/[0.12] focus-visible:ring-[var(--md-sys-color-primary)] disabled:text-[var(--md-sys-color-on-surface)] disabled:opacity-[0.38]",
+    "bg-transparent text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)] hover:text-[var(--md-sys-color-on-primary)] active:bg-[var(--md-sys-color-primary)]/90 active:text-[var(--md-sys-color-on-primary)] focus-visible:ring-[var(--md-sys-color-primary)] disabled:text-[var(--md-sys-color-on-surface)] disabled:opacity-[0.38]",
   destructive:
     "bg-[var(--md-sys-color-error)] text-[var(--md-sys-color-on-error)] hover:brightness-95 active:brightness-90 focus-visible:ring-[var(--md-sys-color-error)] disabled:opacity-[0.38]",
   "destructive-ghost":
-    "bg-transparent text-[var(--md-sys-color-error)] hover:bg-[var(--md-sys-color-error)]/[0.08] active:bg-[var(--md-sys-color-error)]/[0.12] focus-visible:ring-[var(--md-sys-color-error)] disabled:opacity-[0.38]",
+    "bg-transparent text-[var(--md-sys-color-error)] hover:bg-[var(--md-sys-color-error)] hover:text-[var(--md-sys-color-on-error)] active:bg-[var(--md-sys-color-error)]/90 active:text-[var(--md-sys-color-on-error)] focus-visible:ring-[var(--md-sys-color-error)] disabled:opacity-[0.38]",
 };
 
 const sizeStyles = {
