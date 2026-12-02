@@ -16,12 +16,11 @@ export default function GuestBanner({ className }) {
     <div
       role="banner"
       className={cn(
-        "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 shadow-sm",
-        "dark:border-amber-800/50 dark:bg-amber-950/40",
+        "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--md-sys-color-warning)]/25 bg-[var(--md-sys-color-warning-container)] px-4 py-3 shadow-sm",
         className
       )}
     >
-      <p className="text-sm text-amber-800 dark:text-amber-300">
+      <p className="text-sm text-[var(--md-sys-color-on-warning-container)]">
         You're browsing as a guest. Create an account to save your progress
         and join multiplayer sessions.
       </p>
@@ -38,10 +37,10 @@ export default function GuestBanner({ className }) {
           onClick={() => setDismissed(true)}
           aria-label="Dismiss"
           className={cn(
-            "rounded-lg p-2 text-amber-600 transition-colors",
-            "hover:bg-amber-100 hover:text-amber-800",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500",
-            "dark:text-amber-400 dark:hover:bg-amber-900/50 dark:hover:text-amber-200"
+            "rounded-lg p-2 text-[var(--md-sys-color-warning)] transition-colors",
+            "hover:bg-[var(--md-sys-color-warning)]/10 hover:text-[var(--md-sys-color-on-warning-container)]",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-warning)]",
+            ""
           )}
         >
           <svg
