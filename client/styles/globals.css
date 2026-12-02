@@ -5282,6 +5282,16 @@
 :root[data-font-family="newsreader"] {
   --kyu-font-family: 'Newsreader', Georgia, serif;
 }
+:root[data-font-family="dm-sans"] { --kyu-font-family: 'DM Sans', system-ui, sans-serif; }
+:root[data-font-family="manrope"] { --kyu-font-family: 'Manrope', system-ui, sans-serif; }
+:root[data-font-family="roboto"] { --kyu-font-family: 'Roboto', Arial, sans-serif; }
+:root[data-font-family="open-sans"] { --kyu-font-family: 'Open Sans', Arial, sans-serif; }
+:root[data-font-family="atkinson-hyperlegible"] { --kyu-font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; }
+:root[data-font-family="ibm-plex-sans"] { --kyu-font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+:root[data-font-family="nunito-sans"] { --kyu-font-family: 'Nunito Sans', system-ui, sans-serif; }
+:root[data-font-family="work-sans"] { --kyu-font-family: 'Work Sans', system-ui, sans-serif; }
+:root[data-font-family="merriweather"] { --kyu-font-family: 'Merriweather', Georgia, serif; }
+:root[data-font-family="literata"] { --kyu-font-family: 'Literata', Georgia, serif; }
 html,
 body {
   font-family: var(--kyu-font-family);
