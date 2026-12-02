@@ -289,7 +289,7 @@ export default function DashboardPage() {
         }
 
         .dashboard-expand-chevron.is-open {
-          transform: rotate(540deg);
+          transform: rotate(-260deg);
         }
 
         .dashboard-expand-grid {
