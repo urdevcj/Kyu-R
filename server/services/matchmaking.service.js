@@ -57,8 +57,28 @@ async function getPublicRooms(userId, { subjectId } = {}) {
     : rows;
 
   const results = [];
+  const stateByRoomCode = new Map();
+  const redisBatchSize = 100;
+
+  for (let offset = 0; offset < filteredRows.length; offset += redisBatchSize) {
+    const batch = filteredRows.slice(offset, offset + redisBatchSize);
+    const states = await redis.mget(...batch.map(candidate => `room:${candidate.room_code}`));
+    batch.forEach((candidate, index) => {
+      const raw = states?.[index];
+      if (!raw) return;
+      try {
+        stateByRoomCode.set(
+          candidate.room_code,
+          typeof raw === 'string' ? JSON.parse(raw) : raw
+        );
+      } catch {
+        stateByRoomCode.set(candidate.room_code, null);
+      }
+    });
+  }
+
   for (const candidate of filteredRows) {
-    const state = await getRoomState(candidate.room_code);
+    const state = stateByRoomCode.get(candidate.room_code);
     if (!state || !['waiting', 'in_progress'].includes(state.status)) continue;
     if (isPlayerInRoom(state, userId)) continue;
 
@@ -88,16 +108,6 @@ async function getPublicRooms(userId, { subjectId } = {}) {
   return results;
 }
 
-async function getRoomState(roomCode) {
-  const raw = await redis.get(`room:${roomCode}`);
-  if (!raw) return null;
-
-  try {
-    return typeof raw === 'string' ? JSON.parse(raw) : raw;
-  } catch {
-    return null;
-  }
-}
 
 function isPlayerInRoom(state, userId) {
   return Object.hasOwn(state.players ?? {}, userId);
