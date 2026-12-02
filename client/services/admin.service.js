@@ -6,6 +6,11 @@ export async function getUserRoles(userId) { return api.get(`/admin/users/${user
 
 export async function getSettings() { return api.get('/admin/settings'); }
 
+export async function getActiveRoomCount() {
+  const response = await api.get('/admin/rooms/active-count');
+  return Number(response?.activeRooms ?? 0);
+}
+
 function normalizeSettingsResponse(response) {
   const rows = response?.settings ?? [];
   const values = Object.fromEntries(rows.map((row) => [row.key, row.value]));
