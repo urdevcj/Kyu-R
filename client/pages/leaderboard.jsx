@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import Avatar from "../components/ui/Avatar";
 import Spinner from "../components/ui/Spinner";
 import { getGlobalLeaderboard } from "../services/performance.service";
@@ -33,7 +34,7 @@ function RankMark({ rank }) {
 
 function PlayerIdentity({ player, compact = false }) {
   return (
-    <div className="flex min-w-0 items-center gap-3">
+    <Link href={`/players/${encodeURIComponent(player.userId)}`} aria-label={`View ${player.displayName || player.username || "player"} profile`} className="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
       <Avatar
         userId={player.userId}
         name={player.displayName || player.username || "Player"}
@@ -50,7 +51,7 @@ function PlayerIdentity({ player, compact = false }) {
           {formatCount(player.wins)} wins <span aria-hidden="true">·</span> {player.accuracy}% accuracy
         </p>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -62,6 +63,7 @@ function PodiumCard({ player, rank }) {
   };
 
   return (
+    <Link href={`/players/${encodeURIComponent(player.userId)}`} aria-label={`View ${player.displayName || player.username || "player"} profile`} className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
     <article className={`kyu-leaderboard-podium-card flex min-w-0 items-center gap-3 rounded-2xl border p-3 sm:flex-col sm:gap-2 sm:px-4 sm:py-4 sm:text-center ${styles[rank]} ${rank === 1 ? "kyu-leaderboard-podium-first" : ""}`}>
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-surface-container)] text-xs font-bold tabular-nums text-[var(--md-sys-color-on-surface)]">
         #{rank}
@@ -84,6 +86,7 @@ function PodiumCard({ player, rank }) {
         <p className="text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">points</p>
       </div>
     </article>
+    </Link>
   );
 }
 
