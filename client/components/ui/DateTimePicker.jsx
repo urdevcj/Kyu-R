@@ -189,7 +189,6 @@ export default function DateTimePicker({
   const [wheelMinute, setWheelMinute] = useState("00");
   const [wheelPeriod, setWheelPeriod] = useState("AM");
   const [visibleMonth, setVisibleMonth] = useState(() => parseDate(parts.date) || new Date());
-  const [yearInput, setYearInput] = useState(String((parseDate(parts.date) || new Date()).getFullYear()));
   const [draftDate, setDraftDate] = useState(parts.date);
   const [activeDate, setActiveDate] = useState(parts.date || toDateString(new Date()));
 
@@ -198,6 +197,11 @@ export default function DateTimePicker({
   const maxParts = parseValue(max, mode);
   const minDate = minParts.date || (mode === "date" && min ? min : "");
   const maxDate = maxParts.date || (mode === "date" && max ? max : "");
+  const currentYear = new Date().getFullYear();
+  const calendarMinYear = Math.max(currentYear, minDate ? Number(minDate.slice(0, 4)) : currentYear);
+  const calendarMaxYear = Math.min(currentYear + 30, maxDate ? Number(maxDate.slice(0, 4)) : currentYear + 30);
+  const calendarMinMonth = new Date(calendarMinYear, minDate && Number(minDate.slice(0, 4)) === calendarMinYear ? Number(minDate.slice(5, 7)) - 1 : 0, 1);
+  const calendarMaxMonth = new Date(calendarMaxYear, maxDate && Number(maxDate.slice(0, 4)) === calendarMaxYear ? Number(maxDate.slice(5, 7)) - 1 : 11, 1);
   const minTime = mode === "time" ? min : parts.date && parts.date === minDate ? minParts.time : "";
   const maxTime = mode === "time" ? max : parts.date && parts.date === maxDate ? maxParts.time : "";
   const dateId = baseId + "-date";
@@ -235,10 +239,6 @@ export default function DateTimePicker({
   }
 
   const calendarDays = useMemo(() => getCalendarDays(visibleMonth), [visibleMonth]);
-
-  useEffect(() => {
-    setYearInput(String(visibleMonth.getFullYear()));
-  }, [visibleMonth]);
 
   useEffect(() => {
     if (!calendarOpen) return;
@@ -394,7 +394,7 @@ export default function DateTimePicker({
                 type="button"
                 onClick={() => setVisibleMonth((current) => shiftMonth(current, -1))}
                 aria-label="Previous month"
-                disabled={shiftMonth(visibleMonth, -1) < new Date(Math.max(new Date().getFullYear(), minDate ? Number(minDate.slice(0, 4)) : new Date().getFullYear()), minDate && visibleMonth.getFullYear() === Number(minDate.slice(0, 4)) ? Number(minDate.slice(5, 7)) - 1 : 0, 1)}
+                disabled={shiftMonth(visibleMonth, -1) < calendarMinMonth}
                                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-30">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true"><path d="m14.5 5-7 7 7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
@@ -404,17 +404,19 @@ export default function DateTimePicker({
                 <select
                   id={baseId + "-calendar-year"}
                   value={String(visibleMonth.getFullYear())}
-                  onChange={(event) => setVisibleMonth((current) => new Date(Number(event.target.value), current.getMonth(), 1))}
+                  onChange={(event) => setVisibleMonth((current) => {
+                    const year = Number(event.target.value);
+                    const month = Math.min(current.getMonth(), year === calendarMaxYear ? calendarMaxMonth.getMonth() : 11);
+                    return new Date(year, Math.max(month, year === calendarMinYear ? calendarMinMonth.getMonth() : 0), 1);
+                  })}
                   className="h-10 min-w-[6.5rem] rounded-lg border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 text-center text-sm font-semibold tabular-nums text-[var(--md-sys-color-on-surface)] outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]"
                 >
-                  {Array.from(
-                    { length: Math.max(0, Math.min(new Date().getFullYear() + 30, maxDate ? Number(maxDate.slice(0, 4)) : new Date().getFullYear() + 30) - Math.max(new Date().getFullYear(), minDate ? Number(minDate.slice(0, 4)) : new Date().getFullYear()) + 1) },
-                    (_, index) => Math.max(new Date().getFullYear(), minDate ? Number(minDate.slice(0, 4)) : new Date().getFullYear()) + index
-                  ).map((year) => <option key={year} value={year}>{year}</option>)}
+                  {Array.from({ length: Math.max(0, calendarMaxYear - calendarMinYear + 1) }, (_, index) => calendarMinYear + index)
+                    .map((year) => <option key={year} value={year}>{year}</option>)}
                 </select>
               </div>
               <button type="button" onClick={() => setVisibleMonth((current) => shiftMonth(current, 1))} aria-label="Next month"
-                disabled={shiftMonth(visibleMonth, 1) > new Date(Math.min(new Date().getFullYear() + 30, maxDate ? Number(maxDate.slice(0, 4)) : new Date().getFullYear() + 30), maxDate && Number(maxDate.slice(0, 4)) <= new Date().getFullYear() + 30 ? Number(maxDate.slice(5, 7)) - 1 : 11, 1)}
+                disabled={shiftMonth(visibleMonth, 1) > calendarMaxMonth}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-30">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true"><path d="m9.5 5 7 7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
