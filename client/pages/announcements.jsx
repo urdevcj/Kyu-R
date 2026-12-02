@@ -756,7 +756,7 @@ export default function AnnouncementsPage() {
                     )}
                     <span>{Number(announcement.heartCount ?? 0) > 0 ? <><AnimatedNumber value={announcement.heartCount} /> {Number(announcement.heartCount) === 1 ? 'like' : 'likes'}</> : 'Be the first to react'}</span>
                   </div>
-                  <button type="button" onClick={() => openDiscussion(announcement.id, hasAnnouncementDeepLink ? 'linked' : 'feed')} className="shrink-0 rounded-md transition-colors hover:text-[var(--md-sys-color-primary)]">
+                  <button type="button" onClick={() => openDiscussion(announcement.id, hasAnnouncementDeepLink ? 'linked' : 'feed')} className="shrink-0 rounded-md transition-colors hover:bg-[var(--md-sys-color-primary)] hover:text-[var(--md-sys-color-on-primary)] active:bg-[var(--md-sys-color-primary)]/90 active:text-[var(--md-sys-color-on-primary)]">
                     <AnimatedNumber value={announcement.commentCount ?? 0} /> {Number(announcement.commentCount ?? 0) === 1 ? 'comment' : 'comments'}
                   </button>
                 </div>
@@ -853,7 +853,7 @@ export default function AnnouncementsPage() {
                   <textarea id={`comment-${activeAnnouncement.id}`} value={commentDrafts[activeAnnouncement.id] ?? ''} onChange={(event) => setCommentDrafts((current) => ({ ...current, [activeAnnouncement.id]: event.target.value }))} onKeyDown={handleComposerKeyDown} maxLength={2000} rows={2} placeholder="Add to the discussion…" className="kyu-comment-composer-field w-full resize-y rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 text-sm leading-6 outline-none transition-[border-color,box-shadow,min-height] duration-300 placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
                   <div className="mt-2 flex items-center justify-between gap-3">
                     <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{(commentDrafts[activeAnnouncement.id] ?? '').length}/2,000</span>
-                    <button type="submit" disabled={Boolean(commentSubmitting[activeAnnouncement.id]) || !(commentDrafts[activeAnnouncement.id] ?? '').trim()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-white transition-transform hover:brightness-95 active:scale-[.98] disabled:opacity-50">{commentSubmitting[activeAnnouncement.id] ? 'Posting…' : 'Post comment'} <SendIcon /></button>
+                    <button type="submit" disabled={Boolean(commentSubmitting[activeAnnouncement.id]) || !(commentDrafts[activeAnnouncement.id] ?? '').trim()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-transform hover:brightness-95 active:scale-[.98] disabled:opacity-50">{commentSubmitting[activeAnnouncement.id] ? 'Posting…' : 'Post comment'} <SendIcon /></button>
                   </div>
                 </div>
               </form>
@@ -908,7 +908,7 @@ export default function AnnouncementsPage() {
                               {activeAnnouncement.commentsDisabled ? (
                                 <button type="button" onClick={() => handleCommentHeart(activeAnnouncement.id, reply)} disabled={Boolean(commentHeartPending[reply.id])} aria-pressed={Boolean(reply.hasHearted)} aria-label={reply.hasHearted ? 'Unlike comment' : 'Like comment'} className={`inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold hover:bg-rose-500/10 disabled:opacity-50 ${reply.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}><HeartIcon filled={reply.hasHearted} />{Number(reply.heartCount ?? 0) > 0 ? reply.heartCount : 'Like'}</button>
                               ) : (<>
-                              <button type="button" onClick={() => setReplyOpen((current) => ({ ...current, [reply.id]: !current[reply.id] }))} aria-expanded={isNestedReplyOpen} className="text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-primary)]">Reply</button>
+                              <button type="button" onClick={() => setReplyOpen((current) => ({ ...current, [reply.id]: !current[reply.id] }))} aria-expanded={isNestedReplyOpen} className="text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:rounded-md hover:bg-[var(--md-sys-color-primary)] hover:px-2 hover:py-1 hover:text-[var(--md-sys-color-on-primary)] active:bg-[var(--md-sys-color-primary)]/90 active:text-[var(--md-sys-color-on-primary)]">Reply</button>
                               <button type="button" onClick={() => handleCommentHeart(activeAnnouncement.id, reply)} disabled={Boolean(commentHeartPending[reply.id])} aria-pressed={Boolean(reply.hasHearted)} className={`inline-flex min-h-7 items-center gap-1 rounded-full px-2 text-xs font-semibold hover:bg-rose-500/10 disabled:opacity-50 ${reply.hasHearted ? 'text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}><HeartIcon filled={reply.hasHearted} />{Number(reply.heartCount ?? 0) > 0 ? reply.heartCount : 'Like'}</button>
                               </>)}
                             </div>}
@@ -920,7 +920,7 @@ export default function AnnouncementsPage() {
                                 <div className="min-w-0 flex-1">
                                   <label htmlFor={`reply-${reply.id}`} className="sr-only">Reply to {replyAuthor}</label>
                                   <textarea id={`reply-${reply.id}`} value={replyDrafts[reply.id] ?? ''} onChange={(event) => setReplyDrafts((current) => ({ ...current, [reply.id]: event.target.value }))} onKeyDown={handleComposerKeyDown} maxLength={2000} rows={2} placeholder={`Reply to ${replyAuthor}…`} className="w-full resize-y rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 text-sm outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
-                                  <div className="mt-1 flex justify-end"><button type="submit" disabled={Boolean(replySubmitting[reply.id]) || !(replyDrafts[reply.id] ?? '').trim()} className="inline-flex min-h-9 items-center rounded-full bg-[var(--md-sys-color-primary)] px-3 text-xs font-semibold text-white disabled:opacity-50">{replySubmitting[reply.id] ? 'Sending…' : 'Post reply'}</button></div>
+                                  <div className="mt-1 flex justify-end"><button type="submit" disabled={Boolean(replySubmitting[reply.id]) || !(replyDrafts[reply.id] ?? '').trim()} className="inline-flex min-h-9 items-center rounded-full bg-[var(--md-sys-color-primary)] px-3 text-xs font-semibold text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{replySubmitting[reply.id] ? 'Sending…' : 'Post reply'}</button></div>
                                 </div>
                               </form>
                                 </div>
@@ -1025,7 +1025,7 @@ export default function AnnouncementsPage() {
               <textarea id="report-comment-details" value={reportDetails} onChange={(event) => setReportDetails(event.target.value)} maxLength={350} rows={3} placeholder="Add context for the moderator…" className="mt-1.5 w-full resize-y rounded-xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 py-2.5 text-sm outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
               <div className="mt-4 flex justify-end gap-2">
                 <button type="button" onClick={() => setReportTarget(null)} disabled={reportSubmitting} className="min-h-10 rounded-full px-4 text-sm font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)]/[0.08] disabled:opacity-50">Cancel</button>
-                <button type="button" onClick={submitCommentReport} disabled={!reportReason || reportSubmitting} className="min-h-10 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-white disabled:opacity-50">{reportSubmitting ? 'Submitting…' : 'Submit report'}</button>
+                <button type="button" onClick={submitCommentReport} disabled={!reportReason || reportSubmitting} className="min-h-10 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{reportSubmitting ? 'Submitting…' : 'Submit report'}</button>
               </div>
             </Modal>
           </section>
