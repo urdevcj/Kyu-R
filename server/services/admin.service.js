@@ -1,5 +1,6 @@
 import * as adminRepository from '../repositories/admin.repository.js';
 import * as roleRepository  from '../repositories/role.repository.js';
+import * as profileRepository from '../repositories/profile.repository.js';
 import { Roles }            from '../utils/roles.js';
 import { AppError }         from '../middleware/errorHandler.js';
 import supabase from '../config/supabase.js';
@@ -73,6 +74,22 @@ export async function revokeRole(targetUserId, role, revokedBy) {
 
 export async function getUserRoles(targetUserId) {
   return roleRepository.findRolesByUserId(targetUserId);
+}
+
+export async function deleteUserGameHistory(targetUserId) {
+  const userId = String(targetUserId ?? '').trim();
+  if (!userId) throw new AppError('User ID is required.', 422);
+
+  const { data: profile, error: profileError } = await supabase
+    .from('users')
+    .select('id')
+    .eq('id', userId)
+    .maybeSingle();
+  if (profileError) throw profileError;
+  if (!profile) throw new AppError('User profile not found.', 404);
+
+  const deletedCount = await profileRepository.deleteQuizHistoryForUser(userId);
+  return { userId, deletedCount };
 }
 
 export async function deleteUserAccount(targetUserId, actorUserId) {
