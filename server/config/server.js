@@ -56,13 +56,13 @@ app.use(cors({
 }));
 app.use(preAuthLimiter);
 app.use(verifyAppCheck);
-app.use(express.json({ limit: '256kb', strict: true, inflate: false }));
 app.use(identifyRateLimitUser);
 app.use(generalLimiter);
 app.use('/api', (req, res, next) => {
   if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
   return mutationLimiter(req, res, next);
 });
+app.use(express.json({ limit: '256kb', strict: true, inflate: false }));
 
 app.use('/api/auth',        authRoutes);
 app.use('/api/users',       userRoutes);
