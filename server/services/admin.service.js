@@ -76,6 +76,30 @@ export async function getUserRoles(targetUserId) {
   return roleRepository.findRolesByUserId(targetUserId);
 }
 
+export async function deleteCompletedGameSession(targetSessionId) {
+  const sessionId = String(targetSessionId ?? '').trim();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)) {
+    throw new AppError('A valid game session ID is required.', 422);
+  }
+
+  try {
+    const result = await profileRepository.deleteCompletedGameSession(sessionId);
+    if (!result) throw new AppError('Game session not found.', 404);
+    return {
+      sessionId: result.deleted_session_id,
+      participantCount: Number(result.deleted_participant_count ?? 0),
+      deletedResultCount: Number(result.deleted_result_count ?? 0),
+      deletedHistoryCount: Number(result.deleted_history_count ?? 0),
+    };
+  } catch (error) {
+    if (error.code === 'P0001') {
+      const status = /not found|not present/i.test(error.message) ? 404 : 409;
+      throw new AppError(error.message, status);
+    }
+    throw error;
+  }
+}
+
 export async function deleteUserGameHistory(targetUserId) {
   const userId = String(targetUserId ?? '').trim();
   if (!userId) throw new AppError('User ID is required.', 422);
