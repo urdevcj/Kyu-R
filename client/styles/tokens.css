@@ -394,12 +394,12 @@
 
 
 /* Reusable Material 3 role utilities for gradual component migration. */
-  .md3-display-large { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: var(--md-sys-typescale-display-large-size); line-height: var(--md-sys-typescale-display-large-line-height); font-weight: 700; letter-spacing: -0.035em; }
-  .md3-display-medium { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: var(--md-sys-typescale-display-medium-size); line-height: var(--md-sys-typescale-display-medium-line-height); font-weight: 700; letter-spacing: -0.03em; }
-  .md3-display-small { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: var(--md-sys-typescale-display-small-size); line-height: var(--md-sys-typescale-display-small-line-height); font-weight: 700; letter-spacing: -0.025em; }
-  .md3-headline-large { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: var(--md-sys-typescale-headline-large-size); line-height: var(--md-sys-typescale-headline-large-line-height); font-weight: 700; letter-spacing: -0.025em; }
-  .md3-headline-medium { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: var(--md-sys-typescale-headline-medium-size); line-height: var(--md-sys-typescale-headline-medium-line-height); font-weight: 700; letter-spacing: -0.02em; }
-  .md3-headline-small { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: 700; }
+  .md3-display-large { font-family: var(--kyu-font-family); font-size: var(--md-sys-typescale-display-large-size); line-height: var(--md-sys-typescale-display-large-line-height); font-weight: 700; letter-spacing: -0.035em; }
+  .md3-display-medium { font-family: var(--kyu-font-family); font-size: var(--md-sys-typescale-display-medium-size); line-height: var(--md-sys-typescale-display-medium-line-height); font-weight: 700; letter-spacing: -0.03em; }
+  .md3-display-small { font-family: var(--kyu-font-family); font-size: var(--md-sys-typescale-display-small-size); line-height: var(--md-sys-typescale-display-small-line-height); font-weight: 700; letter-spacing: -0.025em; }
+  .md3-headline-large { font-family: var(--kyu-font-family); font-size: var(--md-sys-typescale-headline-large-size); line-height: var(--md-sys-typescale-headline-large-line-height); font-weight: 700; letter-spacing: -0.025em; }
+  .md3-headline-medium { font-family: var(--kyu-font-family); font-size: var(--md-sys-typescale-headline-medium-size); line-height: var(--md-sys-typescale-headline-medium-line-height); font-weight: 700; letter-spacing: -0.02em; }
+  .md3-headline-small { font-family: var(--kyu-font-family); font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: 700; }
   .md3-title-large { font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-weight: 600; }
   .md3-title-medium { font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: 600; }
   .md3-title-small { font-size: var(--md-sys-typescale-title-small-size); line-height: var(--md-sys-typescale-title-small-line-height); font-weight: 600; }
