@@ -65,7 +65,6 @@ export default function QuizHistoryList({
 
   const handleLongPressStart = (event) => {
     if (!canManageHistory || !targetUserId) return;
-    if (event.pointerType === "touch") event.preventDefault();
     clearPressTimer();
     pressTimer.current = window.setTimeout(showDeveloperMenu, 550);
   };
