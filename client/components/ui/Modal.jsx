@@ -208,10 +208,8 @@ const Modal = ({
         ref={overlayRef}
         onClick={handleOverlayClick}
         className={cn(
-          "fixed inset-0 z-50 flex items-end justify-center",
+          "fixed inset-0 z-[1000] flex items-center justify-center p-4 sm:p-6",
           "bg-black/45 backdrop-blur-[2px]",
-          // Center on tablet and above; bottom-sheet on mobile
-          "sm:items-center",
           // Entrance animation
           "kyu-modal-overlay"
         )}
@@ -222,12 +220,10 @@ const Modal = ({
           ref={panelRef}
           tabIndex={-1}
           className={cn(
-            "relative w-full overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] outline-none",
+            "relative flex max-h-[min(90dvh,48rem)] w-full flex-col overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] outline-none",
             "shadow-[0_24px_80px_-20px_rgba(0,0,0,0.38),0_8px_24px_-12px_rgba(0,0,0,0.18)]",
             // Dark mode
             "",
-            // Rounded on all sides on tablet and above
-            "sm:rounded-[var(--md-sys-shape-corner-extra-large)]",
             // Size cap
             sizeStyles[size],
             // Entrance animation — slides up on mobile, scales in on desktop
@@ -240,7 +236,7 @@ const Modal = ({
         >
           {/* Header */}
           {(title || !hideCloseButton) && (
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--md-sys-color-outline-variant)] px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--md-sys-color-outline-variant)] px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
               <div className="flex flex-col gap-1">
                 {title && (
                   <h2
@@ -292,7 +288,7 @@ const Modal = ({
           )}
 
           {/* Content */}
-          <div className={cn("px-5 pb-5 pt-5 sm:px-6 sm:pb-6", contentClassName)}>{children}</div>
+          <div className={cn("min-h-0 overflow-y-auto overscroll-contain px-5 pb-5 pt-5 sm:px-6 sm:pb-6", contentClassName)}>{children}</div>
         </div>
       </div>
     </div>,
