@@ -71,7 +71,7 @@ if role == 'Student' or role == 'Teacher' then
 end
 redis.call('SET', KEYS[1], ARGV[2])
 redis.call('SET', KEYS[3], ARGV[4])
-redis.call('SET', KEYS[4], ARGV[2])
+redis.call('SET', KEYS[4], ARGV[2], 'EX', 600)
 return cjson.encode({ ok = true })
 `;
 
@@ -489,8 +489,13 @@ return cjson.encode({ ok = true, room = room, player = player })
 const ROOM_MEMBERSHIP_CLAIM_SCRIPT = `
 local current = redis.call('GET', KEYS[1])
 if current and current ~= ARGV[1] then return 0 end
-redis.call('SET', KEYS[1], ARGV[1])
+redis.call('SET', KEYS[1], ARGV[1], 'EX', 600)
 return 1
+`;
+
+const ROOM_MEMBERSHIP_RENEW_SCRIPT = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('EXPIRE', KEYS[1], 600) end
+return 0
 `;
 
 const ROOM_MEMBERSHIP_RELEASE_SCRIPT = `
@@ -505,6 +510,10 @@ function roomMembershipKey(userId) {
 export async function claimRoomMembership(userId, roomCode) {
   const result = await redis.eval(ROOM_MEMBERSHIP_CLAIM_SCRIPT, [roomMembershipKey(userId)], [roomCode]);
   return Number(result) === 1;
+}
+
+export async function renewRoomMembership(userId, roomCode) {
+  return redis.eval(ROOM_MEMBERSHIP_RENEW_SCRIPT, [roomMembershipKey(userId)], [roomCode]);
 }
 
 export async function releaseRoomMembership(userId, roomCode) {
