@@ -45,6 +45,55 @@ export function initSocket(server) {
 
   ioInstance = io;
 
+  const quizRealtimeChannel = supabase.channel('kyu-r-quiz-events');
+  const relayQuizChange = async (table, payload) => {
+    const row = { ...(payload.old ?? {}), ...(payload.new ?? {}) };
+    let quizId = row.id;
+
+    if (table === 'questions') {
+      quizId = row.quiz_id;
+    } else if (table === 'quiz_languages') {
+      quizId = row.quiz_id;
+    } else if (table === 'answer_choices') {
+      const questionId = row.question_id;
+      if (!questionId) return;
+      const { data: question, error } = await supabase
+        .from('questions')
+        .select('quiz_id')
+        .eq('id', questionId)
+        .maybeSingle();
+
+      if (error) {
+        console.error('[quizzes] Could not resolve answer-choice change:', error.message);
+        return;
+      }
+      quizId = question?.quiz_id;
+    }
+
+    if (!quizId) return;
+    io.emit('quizzes:changed', {
+      quizId: String(quizId),
+      table,
+      event: payload.eventType,
+    });
+  };
+
+  for (const table of ['quizzes', 'questions', 'answer_choices', 'quiz_languages']) {
+    quizRealtimeChannel.on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table },
+      (payload) => relayQuizChange(table, payload)
+    );
+  }
+
+  quizRealtimeChannel.subscribe((status, error) => {
+    if (status === 'SUBSCRIBED') {
+      console.info('[quizzes] Quiz content realtime subscription active.');
+    } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+      console.error('[quizzes] Quiz content realtime subscription unavailable:', error?.message ?? status);
+    }
+  });
+
   supabase
     .channel('kyu-r-notification-events')
     .on(
