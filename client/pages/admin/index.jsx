@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAdminSettings } from "../../hooks/useAdminSettings";
+import { getActiveRoomCount } from "../../services/admin.service";
 import { useAuthStore } from "../../store";
 import { ROUTES } from "../../utils/constants";
 import { ADMIN_ROUTE_ACCESS, hasMinimumRole } from "../../utils/adminAccess";
@@ -24,12 +25,37 @@ const ADMIN_GROUPS = [
 
 export default function AdminOverviewPage() {
   const motionRef = useRef(null);
+  const [activeRoomCount, setActiveRoomCount] = useState(null);
+  const [activeRoomCountError, setActiveRoomCountError] = useState(false);
   const { platformSettings, roomCaps, finalDefenseEnabled, fetchSettings } = useAdminSettings();
   const { highestRole, profile } = useAuthStore();
 
   useEffect(() => {
     if (!platformSettings) fetchSettings();
   }, [platformSettings, fetchSettings]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const refreshActiveRoomCount = async () => {
+      try {
+        const count = await getActiveRoomCount();
+        if (!mounted) return;
+        setActiveRoomCount(count);
+        setActiveRoomCountError(false);
+      } catch {
+        if (mounted) setActiveRoomCountError(true);
+      }
+    };
+
+    refreshActiveRoomCount();
+    const interval = setInterval(refreshActiveRoomCount, 30_000);
+
+    return () => {
+      mounted = false;
+      clearInterval(interval);
+    };
+  }, []);
 
   const visibleShortcuts = ADMIN_SHORTCUTS.filter((item) => {
     const access = ADMIN_ROUTE_ACCESS.find((entry) => entry.href === item.href);
@@ -41,6 +67,7 @@ export default function AdminOverviewPage() {
     { label: "Final Defense Mode", value: finalDefenseEnabled ? "Enabled" : "Disabled", note: "Platform feature status", symbol: "FD", status: finalDefenseEnabled ? "active" : "inactive" },
     { label: "Student room cap", value: roomCaps?.studentCap != null ? String(roomCaps.studentCap) : "—", note: "Maximum active rooms", symbol: "ST" },
     { label: "Teacher room cap", value: roomCaps?.teacherCap != null ? String(roomCaps.teacherCap) : "—", symbol: "TC", note: "Maximum active rooms" },
+    { label: "Active rooms", value: activeRoomCount == null ? "—" : String(activeRoomCount), symbol: "AR", note: activeRoomCountError ? "Live count unavailable" : "Waiting or in progress" },
   ];
 
   useEffect(() => {
@@ -114,7 +141,7 @@ export default function AdminOverviewPage() {
           <span className="kyu-admin-section-meta">Current setup</span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {summaries.map((item, index) => (
             <article key={item.label} className="kyu-admin-metric" data-kyu-admin-reveal style={{ "--kyu-admin-order": index }}>
               <div className="flex items-start justify-between gap-3">
