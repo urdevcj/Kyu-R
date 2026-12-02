@@ -163,7 +163,7 @@ export default function GlobalLeaderboardPage() {
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">Leaderboard</h1>
           <p className="mt-1.5 max-w-xl text-sm leading-5 text-[var(--md-sys-color-on-surface-variant)]">
-            See how players rank through points earned in completed multiplayer games.
+            Ranked by points from multiplayer games.
           </p>
         </div>
         <div className="flex w-fit items-center gap-3 rounded-xl bg-[var(--md-sys-color-surface-container-low)] px-4 py-3">
@@ -222,7 +222,7 @@ export default function GlobalLeaderboardPage() {
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h2 id="top-players-heading" className="text-base font-bold text-[var(--md-sys-color-on-surface)]">Top players</h2>
-                  <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">Top three players</p>
+                  <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">Ranked by points</p>
                 </div>
                 <span className="rounded-lg bg-[var(--md-sys-color-surface-container)] px-2.5 py-1 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">TOP 3</span>
               </div>
