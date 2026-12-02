@@ -103,9 +103,9 @@ export default function ReviewPage() {
   const questions = session.questions.filter(
     (question) => question && typeof question === "object"
   );
-  const incorrectQuestions = questions.filter(
-    (question) => question.answeredCorrectly !== true
-  );
+  const incorrectQuestions = questions
+    .map((question, originalIndex) => ({ question, originalIndex }))
+    .filter(({ question }) => question.answeredCorrectly !== true);
 
   if (!incorrectQuestions.length) {
     return (
@@ -126,14 +126,18 @@ export default function ReviewPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-7 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-8">
-      <ReviewSessionHeader session={session} />
+      <ReviewSessionHeader
+        session={session}
+        incorrectCount={incorrectQuestions.length}
+        totalCount={questions.length}
+      />
 
       <div className="space-y-5">
-        {incorrectQuestions.map((question, index) => (
+        {incorrectQuestions.map(({ question, originalIndex }) => (
           <ReviewQuestionCard
-            key={question.id ?? `review-question-${index}`}
+            key={question.id ?? `review-question-${originalIndex}`}
             question={question}
-            index={index}
+            index={originalIndex}
             submittedChoiceId={question.submittedChoiceId}
           />
         ))}
