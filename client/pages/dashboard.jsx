@@ -68,7 +68,7 @@ export default function DashboardPage() {
     <div className="dashboard-motion mx-auto w-full max-w-[96rem] space-y-8 pb-6 sm:space-y-9">
       <section aria-labelledby="dashboard-welcome-title" className="dashboard-motion-item flex flex-col gap-2 border-b border-[var(--md-sys-color-outline-variant)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Your workspace</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Your space</p>
           <h2 id="dashboard-welcome-title" className="break-words text-2xl font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
             {displayNameLoading ? (
               <span aria-label="Loading display name" aria-busy="true" className="kyu-profile-skeleton inline-block h-[1em] w-36 translate-y-[0.08em] rounded-md align-baseline" />
@@ -89,7 +89,7 @@ export default function DashboardPage() {
           </span>
           <div className="min-w-0">
             <p className="text-sm font-semibold text-[var(--md-sys-color-on-tertiary-container)]">Scheduled access is currently closed</p>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-tertiary-container)]/85">Quiz sessions are unavailable outside the platform's scheduled access window. You can still browse available content.</p>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-tertiary-container)]/85">Sessions are closed right now. You can still browse quizzes.</p>
           </div>
         </div>
       )}
@@ -97,7 +97,7 @@ export default function DashboardPage() {
       <section aria-labelledby="dashboard-play-heading" className="dashboard-motion-item">
         <div className="mb-4 flex flex-col gap-1">
           <h2 id="dashboard-play-heading" className="text-lg font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl">Play together</h2>
-          <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Join an existing room or set one up for your group.</p>
+          <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Join a room or host your own.</p>
         </div>
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <article className="dashboard-play-card flex min-w-0 flex-col justify-between gap-5 rounded-2xl border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)] p-5 sm:flex-row sm:items-center sm:p-6">
@@ -107,7 +107,7 @@ export default function DashboardPage() {
               </span>
               <div className="min-w-0">
                 <h3 className="text-base font-semibold text-[var(--md-sys-color-on-primary-container)]">Join a game</h3>
-                <p className="mt-1 max-w-sm text-sm leading-relaxed text-[var(--md-sys-color-on-primary-container)]/80">Enter a room code or browse public rooms that are ready to play.</p>
+                <p className="mt-1 max-w-sm text-sm leading-relaxed text-[var(--md-sys-color-on-primary-container)]/80">Enter a room code or find a public room.</p>
               </div>
             </div>
             <button
@@ -127,7 +127,7 @@ export default function DashboardPage() {
               </span>
               <div className="min-w-0">
                 <h3 className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">Host a game</h3>
-                <p className="mt-1 max-w-sm text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">Choose a quiz and create a room for friends or classmates.</p>
+                <p className="mt-1 max-w-sm text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">Pick a quiz and invite others to play.</p>
               </div>
             </div>
             <Link
@@ -145,7 +145,7 @@ export default function DashboardPage() {
         <div className="mb-4 flex items-center justify-between gap-4">
           <div className="min-w-0">
             <h2 id="dashboard-shortcuts-heading" className="text-lg font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl">Quick access</h2>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">Your everyday tools, ready when you need them.</p>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">Your tools, all in one place.</p>
           </div>
           <button
             type="button"
@@ -170,21 +170,21 @@ export default function DashboardPage() {
               <Shortcut
                 href={ROUTES.CREATE}
                 title="Create a quiz"
-                description="Build a quiz of your own to share and play."
+                description="Create and share your own quiz."
                 icon={<Icon><path d="M12 5v14M5 12h14" /><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /></Icon>}
                 tabIndex={quickAccessOpen ? undefined : -1}
               />
               <Shortcut
                 href={ROUTES.LIBRARY}
                 title="Quiz library"
-                description="Browse published quizzes by topic and interest."
+                description="Find quizzes by topic."
                 icon={<Icon><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5v-11Z" /><path d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8M8 10h5" /></Icon>}
                 tabIndex={quickAccessOpen ? undefined : -1}
               />
               <Shortcut
                 href={ROUTES.PERFORMANCE}
                 title="Your performance"
-                description="Review your previous sessions and progress."
+                description="See your results and progress."
                 icon={<Icon><path d="M4 19V5M4 19h16" /><path d="m7 14 3-3 3 2 5-6" /></Icon>}
                 tabIndex={quickAccessOpen ? undefined : -1}
               />
@@ -196,7 +196,7 @@ export default function DashboardPage() {
       <section aria-labelledby="dashboard-quizzes-heading" className="dashboard-motion-item min-w-0">
         <SectionHeading
           title="Explore quizzes"
-          description="Discover a topic to try or revisit something you already know."
+          description="Find something new to learn."
           action={
             <Link
               href={ROUTES.LIBRARY}
