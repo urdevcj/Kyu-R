@@ -21,9 +21,13 @@ function ProfileHeaderSkeleton({ className }) {
     <section aria-label="Loading profile" aria-busy="true" className={cn("kyu-profile-header rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
       <span className="sr-only">Loading profile information</span>
       <div className="flex flex-col items-center gap-4 text-center">
+        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Account profile</span>
         <div className="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-surface-container-low)] p-1.5 sm:h-32 sm:w-32"><div className="kyu-profile-skeleton h-20 w-20 rounded-full sm:h-24 sm:w-24" /></div>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="kyu-profile-skeleton h-6 w-20 rounded-full" />
+          <div className="kyu-profile-skeleton h-6 w-20 rounded-full" />
+        </div>
         <div className="flex w-full flex-col items-center gap-3">
-          <div className="kyu-profile-skeleton h-3 w-20 rounded-full" />
           <div className="kyu-profile-skeleton h-7 w-2/3 max-w-64 rounded-lg" />
           <div className="kyu-profile-skeleton h-3.5 w-36 rounded-full" />
         </div>
@@ -33,25 +37,35 @@ function ProfileHeaderSkeleton({ className }) {
   );
 }
 
-export default function ProfileHeader({ user, role, highestRole, className, loading = false }) {
+export default function ProfileHeader({ user, role, roles = [], highestRole, className, loading = false }) {
   if (loading) return <ProfileHeaderSkeleton className={className} />;
   const { displayName, username, avatarUrl, bio, joinedAt, createdAt } = user ?? {};
   const memberSinceLabel = (joinedAt ?? createdAt) ? formatMemberSince(joinedAt ?? createdAt) : null;
   const resolvedRole = highestRole ?? role;
-  const roleConfig = ROLE_CONFIG[resolvedRole] ?? ROLE_CONFIG.Student;
+  const assignedRoles = [...new Set((Array.isArray(roles) ? roles : []).filter((value) => typeof value === "string" && value.trim()))];
+  const roleOrder = Object.keys(ROLE_CONFIG);
+  const visibleRoles = (assignedRoles.length ? assignedRoles : [resolvedRole ?? "Student"])
+    .sort((a, b) => {
+      const aIndex = roleOrder.indexOf(a);
+      const bIndex = roleOrder.indexOf(b);
+      return (aIndex < 0 ? roleOrder.length : aIndex) - (bIndex < 0 ? roleOrder.length : bIndex);
+    });
 
   return (
     <section aria-labelledby="profile-heading" className={cn("kyu-profile-header kyu-profile-header-skeleton rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
       <div className="flex min-w-0 flex-col items-center gap-4 text-center">
+        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Account profile</span>
         <div className="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-surface-container-low)] p-1.5 sm:h-32 sm:w-32">
           <Avatar src={avatarUrl} email={user?.email} googlePhotoUrl={user?.googlePhotoUrl} userId={user?.id} name={displayName ?? "Unknown"} size="2xl" shape="circle" className="h-20 w-20 rounded-full sm:h-24 sm:w-24" />
         </div>
+        <div aria-label="Account roles" className="flex w-full flex-wrap items-center justify-center gap-2">
+          {visibleRoles.map((assignedRole) => {
+            const roleConfig = ROLE_CONFIG[assignedRole] ?? { label: assignedRole, variant: "default" };
+            return <Badge key={assignedRole} variant={roleConfig.variant} style="subtle" size="md">{roleConfig.label}</Badge>;
+          })}
+        </div>
 
         <div className="flex w-full min-w-0 flex-col items-center">
-          <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Account profile</span>
-            <Badge variant={roleConfig.variant} style="subtle" size="md">{roleConfig.label}</Badge>
-          </div>
           <h1 id="profile-heading" className="break-words text-2xl font-bold leading-tight tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">{displayName ?? "Unknown"}</h1>
           <p className="mt-1 break-all text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">@{username ?? "unknown"}</p>
           {bio && <p className="mt-3 w-full max-w-2xl whitespace-pre-line break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{bio}</p>}
