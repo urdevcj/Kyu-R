@@ -131,7 +131,7 @@ export default function AnswerChoiceEditor({
                   ? "border-correct/50 bg-correct/5 dark:border-correct/40 dark:bg-correct/5"
                   : inputError
                     ? "border-error/40 bg-error/[0.03] dark:border-error/30"
-                    : "border-neutral-200/90 bg-white shadow-[0_0.125rem_0.625rem_rgb(20_20_40/0.03)] hover:border-[var(--color-brand)]/30 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-[var(--color-brand)]/35"
+                    : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-[var(--md-sys-elevation-level1)] hover:border-[var(--md-sys-color-primary)]/50 hover:bg-[var(--md-sys-color-surface-container-low)]"
               )}
             >
               <span
@@ -172,8 +172,8 @@ export default function AnswerChoiceEditor({
                     "flex h-9 w-9 items-center justify-center rounded-lg border transition-colors",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
                     choice.isCorrect
-                      ? "border-correct bg-correct text-white"
-                      : "border-neutral-200 bg-white text-neutral-400 hover:border-correct/60 hover:text-correct dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-500",
+                      ? "border-[var(--md-sys-color-success)] bg-[var(--md-sys-color-success)] text-[var(--md-sys-color-on-success)]"
+                      : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface-variant)] hover:border-[var(--md-sys-color-success)] hover:text-[var(--md-sys-color-success)]",
                     disabled && "cursor-not-allowed opacity-50"
                   )}
                 >
