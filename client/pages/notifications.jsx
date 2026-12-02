@@ -180,14 +180,14 @@ export default function NotificationsPage() {
             onClick={() => router.back()}
             aria-label="Go back"
             title="Go back"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)] transition-[color,background-color,transform] duration-200 hover:bg-[var(--md-sys-color-primary)] hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)] transition-[color,background-color,transform] duration-200 hover:bg-[var(--md-sys-color-primary)] hover:text-[var(--md-sys-color-on-primary)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
           >
             <BackIcon />
           </button>
         )}
         actions={(
           <button type="button" onClick={handleMarkAllRead} disabled={!unread.total || markingAll}
-            className="kyu-notifications-mark-all inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-white shadow-sm transition-all hover:brightness-105 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-45">
+            className="kyu-notifications-mark-all inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] shadow-sm transition-all hover:brightness-105 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-45">
             <CheckAllIcon />{markingAll ? 'Updating…' : 'Mark all as read'}
           </button>
         )}
