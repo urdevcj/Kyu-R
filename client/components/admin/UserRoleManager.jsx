@@ -12,7 +12,7 @@ import Spinner from "@/components/ui/Spinner";
 import RoleGrantModal from "@/components/admin/RoleGrantModal";
 import Modal from "@/components/ui/Modal";
 import { deleteUserAccount, deleteUserGameHistory } from "@/services/admin.service";
-import { useUiStore } from "@/store";
+import { useUiStore, useAuthStore } from "@/store";
 
 const ROLE_CONFIG = {
   [Roles.DEVELOPER]: { label: "Developer", variant: "error" },
@@ -23,7 +23,7 @@ const ROLE_CONFIG = {
 
 const GRANTABLE_ROLES = [Roles.RESEARCHER, Roles.TEACHER, Roles.DEVELOPER];
 
-function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onDeleteHistory }) {
+function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onDeleteHistory, canManageHistory }) {
   const [historyMenuOpen, setHistoryMenuOpen] = useState(false);
   const historyPressTimer = useRef(null);
   const clearHistoryPress = () => {
@@ -33,11 +33,13 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onDele
     }
   };
 
+  useEffect(() => () => clearHistoryPress(), []);
+
   return (
     <div
       className="relative flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--md-sys-color-surface-container)]"
-      onPointerDown={(event) => {
-        if (event.pointerType === "touch") event.preventDefault();
+      onPointerDown={() => {
+        if (!canManageHistory) return;
         clearHistoryPress();
         historyPressTimer.current = window.setTimeout(() => setHistoryMenuOpen(true), 600);
       }}
@@ -45,6 +47,7 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onDele
       onPointerLeave={clearHistoryPress}
       onPointerCancel={clearHistoryPress}
       onContextMenu={(event) => {
+        if (!canManageHistory) return;
         event.preventDefault();
         clearHistoryPress();
         setHistoryMenuOpen(true);
@@ -153,6 +156,8 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onDele
 
 export default function UserRoleManager({ className }) {
   const { addToast } = useToast();
+  const highestRole = useAuthStore((state) => state.highestRole);
+  const canManageHistory = highestRole === Roles.DEVELOPER;
   const openModal = useUiStore((state) => state.openModal);
 
   const [query, setQuery] = useState("");
@@ -220,6 +225,7 @@ export default function UserRoleManager({ className }) {
   }
 
   function handleDeleteHistory(user) {
+    if (!canManageHistory) return;
     openModal("confirm", {
       title: "Delete player's game history?",
       description: `This permanently removes every quiz-history entry belonging to ${user.displayName ?? user.username ?? "this player"}. Other players' records and completed game sessions will remain unchanged.`,
@@ -310,6 +316,7 @@ export default function UserRoleManager({ className }) {
                 onDelete={(user) => { setDeleteTarget(user); setDeleteConfirmation(""); }}
                 deleting={deleting}
                 onDeleteHistory={handleDeleteHistory}
+                canManageHistory={canManageHistory}
               />
             ))}
           </div>
