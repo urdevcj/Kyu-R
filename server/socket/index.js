@@ -329,13 +329,23 @@ export function initSocket(server) {
     socketSlotRenewal.unref?.();
 
     socket.join(`user:${socket.userId}`);
+    const typingAnnouncementIds = new Set();
     socket.on('announcements:commenting', (payload = {}) => {
       const announcementId = typeof payload.announcementId === 'string' ? payload.announcementId.trim() : '';
       if (!announcementId || announcementId.length > 128) return;
       if (payload.typing !== true) {
+        typingAnnouncementIds.delete(announcementId);
         stopCommentTyping(announcementId, socket.userId, socket.id);
         return;
       }
+
+      if (!typingAnnouncementIds.has(announcementId) && typingAnnouncementIds.size >= 3) {
+        socket.emit('security:rate_limited', {
+          message: 'You are already sending typing status for several discussions.',
+        });
+        return;
+      }
+      typingAnnouncementIds.add(announcementId);
 
       let users = commentTyping.get(announcementId);
       if (!users) {
@@ -350,6 +360,7 @@ export function initSocket(server) {
       const previousTimeout = sockets.get(socket.id);
       if (previousTimeout) clearTimeout(previousTimeout);
       sockets.set(socket.id, setTimeout(() => {
+        typingAnnouncementIds.delete(announcementId);
         stopCommentTyping(announcementId, socket.userId, socket.id);
       }, 6000));
       broadcastCommentTypingCount(announcementId);
@@ -366,6 +377,7 @@ export function initSocket(server) {
           stopCommentTyping(announcementId, socket.userId, socket.id);
         }
       }
+      typingAnnouncementIds.clear();
     });
 
     registerHandlers(socket, io);
