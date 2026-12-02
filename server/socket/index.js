@@ -5,7 +5,7 @@ import { registerHandlers } from './rooms.js';
 import { recoverActiveGames } from '../services/game.service.js';
 import * as roomService from '../services/room.service.js';
 import supabase from '../config/supabase.js';
-import { consumeRateLimit, claimSocketSlot, releaseSocketSlot, renewSocketSlot, renewGameplayLock } from '../utils/distributedRateLimit.js';
+import { consumeRateLimit, claimSocketSlot, releaseSocketSlot, renewConnectionLeases } from '../utils/distributedRateLimit.js';
 
 let ioInstance = null;
 const MAX_DEVICES_PER_USER = 2;
@@ -373,30 +373,28 @@ export function initSocket(server) {
     }
 
     const socketSlotRenewal = setInterval(() => {
-      Promise.all([
-        renewSocketSlot(socket.userId, socket.deviceId, socket.id),
-        socket.gameplayRoomCode
-          ? renewGameplayLock(socket.userId, socket.deviceId, socket.gameplayRoomCode)
-          : Promise.resolve(1),
-        socket.roomCode
-          ? roomService.renewRoomMembership(socket.userId, socket.roomCode)
-          : Promise.resolve(1),
-      ]).then(([socketRenewed, gameplayRenewed, roomMembershipRenewed]) => {
-        if (Number(socketRenewed) !== 1) {
+      renewConnectionLeases(
+        socket.userId,
+        socket.deviceId,
+        socket.id,
+        socket.gameplayRoomCode ?? '',
+        socket.roomCode ?? ''
+      ).then(({ socketRenewed, gameplayRenewed, roomMembershipRenewed }) => {
+        if (!socketRenewed) {
           socket.emit('security:connection_lease_lost', {
             message: 'Your device session could not be verified. Please reconnect.',
           });
           socket.disconnect(true);
           return;
         }
-        if (Number(gameplayRenewed) !== 1) {
+        if (!gameplayRenewed) {
           socket.emit('security:gameplay_device_lock_lost', {
             message: 'Your active game session could not be verified. Reconnect using the device that started this game.',
           });
           socket.disconnect(true);
           return;
         }
-        if (Number(roomMembershipRenewed) !== 1) {
+        if (!roomMembershipRenewed) {
           socket.emit('room:error', {
             message: 'Your room membership could not be verified. Rejoin the room to continue.',
             code: 'ROOM_MEMBERSHIP_LOST',
