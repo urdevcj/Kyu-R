@@ -123,9 +123,13 @@ if room.status ~= 'waiting' then
   return cjson.encode({ ok = false, reason = 'already_started' })
 end
 local count = 0
-for _ in pairs(room.players or {}) do count = count + 1 end
-if count == 0 then
-  return cjson.encode({ ok = false, reason = 'no_players' })
+for _, player in pairs(room.players or {}) do
+  if player.isConnected == true and player.isForfeited ~= true and player.leftAt == nil then
+    count = count + 1
+  end
+end
+if count < 2 then
+  return cjson.encode({ ok = false, reason = 'insufficient_players', playerCount = count, minPlayers = 2 })
 end
 room.status = 'in_progress'
 room.startedAt = tonumber(ARGV[2])
