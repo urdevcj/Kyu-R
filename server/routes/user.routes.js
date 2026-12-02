@@ -49,7 +49,6 @@ router.get(
 
 router.get(
   '/:userId',
-  authenticate,
   userController.getPublicProfile
 );
 
