@@ -7,6 +7,7 @@ import { useQuizLibrary } from "../../hooks/useQuizLibrary";
 import { getActiveSubjects } from "../../services/subject.service";
 import { getActiveLanguages } from "../../services/language.service";
 import { useUiStore } from "../../store";
+import { useSocket } from "../../hooks/useSocket";
 
 const SPARKLE_ICON = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" className="h-4 w-4">
@@ -20,6 +21,7 @@ export default function LibraryPage() {
   const [languages, setLanguages] = useState([]);
   const [subjectsLoading, setSubjectsLoading] = useState(true);
   const { toast } = useUiStore();
+  const { subscribe } = useSocket();
   const {
     quizzes,
     loading,
@@ -65,6 +67,23 @@ export default function LibraryPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    let timer = null;
+    let active = true;
+    const unsubscribe = subscribe("quizzes:changed", () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (active) fetchQuizzes({ page: 1 });
+      }, 180);
+    });
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [subscribe, fetchQuizzes]);
 
   const hasActiveCriteria = Boolean(
     filters.search ||
