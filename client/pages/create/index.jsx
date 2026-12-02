@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSocket } from "../../hooks/useSocket";
 import { useRouter } from "next/router";
 import QuizGrid from "../../components/quiz/QuizGrid";
 import QuizOwnerActions from "../../components/quiz/QuizOwnerActions";
@@ -11,6 +12,7 @@ export default function CreateIndexPage() {
   const [quizzes, setQuizzes] = useState([]);
   const [loading, setLoading] = useState(false);
   const { toast } = useUiStore();
+  const { subscribe } = useSocket();
 
   useEffect(() => {
     async function load() {
@@ -26,6 +28,28 @@ export default function CreateIndexPage() {
     }
     load();
   }, [toast]);
+
+  useEffect(() => {
+    let timer = null;
+    let active = true;
+    const unsubscribe = subscribe("quizzes:changed", () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(async () => {
+        try {
+          const data = await getMyQuizzes();
+          if (active) setQuizzes(Array.isArray(data) ? data : []);
+        } catch {
+          if (active) toast.error("Could not refresh your quizzes.");
+        }
+      }, 180);
+    });
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [subscribe, toast]);
 
   return (
     <div className="kyu-create-list-motion mx-auto w-full max-w-[90rem] min-w-0 space-y-6 sm:space-y-7">
