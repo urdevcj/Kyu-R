@@ -154,7 +154,7 @@ if current and string.sub(current, -string.len(suffix)) == suffix then return re
 return 0
 `;
 
-const GAMEPLAY_LOCK_TTL_SECONDS = 90;
+const GAMEPLAY_LOCK_TTL_SECONDS = 600;
 function gameplayLockKey(userId) {
   return 'security:gameplay-lock:v1:' + hashKey(userId);
 }
