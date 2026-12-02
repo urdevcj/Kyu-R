@@ -18,7 +18,7 @@ export default function NotFoundPage() {
 
         <Link
           href={ROUTES.DASHBOARD}
-          className="mt-6 inline-flex items-center px-5 py-2.5 rounded-[var(--radius-btn)] bg-[var(--md-sys-color-primary)] text-white text-sm font-medium hover:bg-[var(--md-sys-color-primary)] transition-colors touch-target"
+          className="mt-6 inline-flex items-center px-5 py-2.5 rounded-[var(--radius-btn)] bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-sm font-medium hover:brightness-105 active:brightness-95 transition-[filter] touch-target"
         >
           Back to Dashboard
         </Link>
