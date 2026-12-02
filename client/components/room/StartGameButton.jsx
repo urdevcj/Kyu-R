@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
-import { useRouter } from "next/router";
 import { startGame } from "@/services/room.service";
 import { useToast } from "@/hooks/useToast";
 import { useSocket } from "@/hooks/useSocket";
 import { SocketEvents } from "@/services/socketEvents";
-import { ROUTES } from "@/utils/constants";
 import { cn } from "@/utils/cn";
 
 const PLAY_ICON = (
@@ -45,12 +43,8 @@ export default function StartGameButton({
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const stopLoading = subscribe(SocketEvents.ROOM_ERROR, ({ message }) => {
+    const stopLoading = subscribe(SocketEvents.ROOM_ERROR, () => {
       setLoading(false);
-      addToast({
-        variant: "error",
-        message: message ?? "Failed to start the game. Please try again.",
-      });
     });
     const handleStarting = () => setLoading(false);
     const stopStarting = subscribe(SocketEvents.GAME_STARTING, handleStarting);
@@ -58,7 +52,7 @@ export default function StartGameButton({
       stopLoading();
       stopStarting();
     };
-  }, [subscribe, addToast]);
+  }, [subscribe]);
 
   const hasEnoughPlayers = playerCount >= minPlayers;
   const isDisabled = disabled || loading || !hasEnoughPlayers;
