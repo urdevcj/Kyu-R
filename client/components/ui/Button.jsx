@@ -5,7 +5,7 @@ import Spinner from "@/components/ui/Spinner";
 
 const variantStyles = {
   primary:
-    "bg-[var(--md-sys-color-primary)] text-white shadow-[var(--md-sys-elevation-level1)] hover:shadow-[var(--md-sys-elevation-level2)] active:shadow-none focus-visible:ring-[var(--md-sys-color-primary)] disabled:bg-[var(--md-sys-color-on-surface)] disabled:text-[var(--md-sys-color-surface)] disabled:opacity-[0.12] disabled:shadow-none",
+    "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-[var(--md-sys-elevation-level1)] hover:brightness-105 active:brightness-95 hover:shadow-[var(--md-sys-elevation-level2)] active:shadow-none focus-visible:ring-[var(--md-sys-color-primary)] disabled:bg-[var(--md-sys-color-on-surface)] disabled:text-[var(--md-sys-color-surface)] disabled:opacity-[0.12] disabled:shadow-none",
   secondary:
     "border border-[var(--md-sys-color-outline)] bg-transparent text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)]/[0.08] active:bg-[var(--md-sys-color-primary)]/[0.12] focus-visible:ring-[var(--md-sys-color-primary)] disabled:border-[var(--md-sys-color-on-surface)] disabled:text-[var(--md-sys-color-on-surface)] disabled:opacity-[0.38]",
   ghost:
