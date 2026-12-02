@@ -41,7 +41,7 @@ export function createRateLimiter({
   const windowSeconds = Math.max(1, Math.ceil(windowMs / 1000));
 
   return async function distributedRateLimiter(req, res, next) {
-    if (req.path === '/health' || req.path === '/ready') return next();
+    if (req.method === 'OPTIONS' || req.path === '/health' || req.path === '/ready') return next();
 
     const identity = keyBy === 'ip'
       ? `ip:${getRequestIp(req)}`
