@@ -25,6 +25,13 @@ export function reconnectHandler(socket, io) {
       await multiplayerAccessService.assertCanJoinMultiplayer(socket.userId);
 
       const room = await roomService.getRoomState(roomCode);
+      const membershipClaimed = await roomService.claimRoomMembership(socket.userId, roomCode);
+      if (!membershipClaimed) {
+        return socket.emit('room:error', {
+          message: 'This account is already in another multiplayer room on a different session. Leave that room first.',
+          code: 'ACCOUNT_ALREADY_IN_ROOM',
+        });
+      }
       const player = room.players?.[socket.userId];
 
       if (!player) {
