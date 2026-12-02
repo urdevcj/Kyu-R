@@ -36,7 +36,7 @@ export default function QuizDetailPage() {
       <div className="mx-auto flex min-h-[45vh] w-full max-w-3xl items-center justify-center rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4">
         <EmptyState
           title="Quiz not found"
-          description="This quiz may have been removed or is no longer available."
+          description="This quiz was removed or is unavailable."
           action={(
             <Link href="/library" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
               Back to Library
