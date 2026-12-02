@@ -56,10 +56,11 @@ export async function createAnnouncement(payload, userId) {
   return normalizeAnnouncement(row);
 }
 
-export async function updateAnnouncement(id, payload, userId) {
+export async function updateAnnouncement(id, payload, userId, role) {
   if (payload.expiresAt !== undefined) validateExpiry(payload.expiresAt);
   const existing = await announcementRepository.findAnnouncementById(id);
   if (!existing) throw new AppError('Announcement not found.', 404);
+  assertAnnouncementOwnership(existing, userId, role);
 
   const updates = {};
   if (payload.title !== undefined) updates.title = payload.title;
@@ -80,10 +81,17 @@ export async function updateAnnouncement(id, payload, userId) {
   return normalizeAnnouncement(row);
 }
 
-export async function deleteAnnouncement(id) {
+export async function deleteAnnouncement(id, userId, role) {
   const existing = await announcementRepository.findAnnouncementById(id);
   if (!existing) throw new AppError('Announcement not found.', 404);
+  assertAnnouncementOwnership(existing, userId, role);
   await announcementRepository.deleteAnnouncement(id);
+}
+
+function assertAnnouncementOwnership(announcement, userId, role) {
+  if (role !== 'Developer' && announcement.created_by !== userId) {
+    throw new AppError('You can only manage announcements you created.', 403);
+  }
 }
 
 export async function toggleAnnouncementHeart(announcementId, role, userId) {
