@@ -79,46 +79,61 @@ export function createRateLimiter({
 }
 
 const CLAIM_SOCKET_SLOT_SCRIPT = `
-local added = redis.call('SADD', KEYS[1], ARGV[1])
-local count = redis.call('SCARD', KEYS[1])
-if count > tonumber(ARGV[2]) then
-  if added == 1 then redis.call('SREM', KEYS[1], ARGV[1]) end
+local addedSocket = redis.call('SADD', KEYS[2], ARGV[2])
+redis.call('SADD', KEYS[1], ARGV[1])
+local deviceCount = redis.call('SCARD', KEYS[1])
+if deviceCount > tonumber(ARGV[3]) then
+  if addedSocket == 1 then redis.call('SREM', KEYS[2], ARGV[2]) end
+  if redis.call('SCARD', KEYS[2]) == 0 then
+    redis.call('SREM', KEYS[1], ARGV[1])
+    redis.call('DEL', KEYS[2])
+  end
   return -1
 end
-redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3]))
-return count
+redis.call('EXPIRE', KEYS[1], tonumber(ARGV[4]))
+redis.call('EXPIRE', KEYS[2], tonumber(ARGV[4]))
+return deviceCount
 `;
 
 const RELEASE_SOCKET_SLOT_SCRIPT = `
-redis.call('SREM', KEYS[1], ARGV[1])
-local count = redis.call('SCARD', KEYS[1])
-if count == 0 then
+redis.call('SREM', KEYS[2], ARGV[2])
+local remainingSockets = redis.call('SCARD', KEYS[2])
+if remainingSockets == 0 then
+  redis.call('DEL', KEYS[2])
+  redis.call('SREM', KEYS[1], ARGV[1])
+end
+local remainingDevices = redis.call('SCARD', KEYS[1])
+if remainingDevices == 0 then
   return redis.call('DEL', KEYS[1])
 end
-redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2]))
-return count
+redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3]))
+return remainingDevices
 `;
 
-export async function claimSocketSlot(userId, socketId, maxConnections = 5) {
-  const key = `security:socket-slots:${hashKey(userId)}`;
-  const result = await redis.eval(CLAIM_SOCKET_SLOT_SCRIPT, [key], [
+export async function claimSocketSlot(userId, deviceId, socketId, maxDevices = 2) {
+  const userKey = `security:device-slots:v2:${hashKey(userId)}`;
+  const deviceKey = `${userKey}:device:${hashKey(deviceId)}`;
+  const result = await redis.eval(CLAIM_SOCKET_SLOT_SCRIPT, [userKey, deviceKey], [
+    deviceId,
     socketId,
-    String(maxConnections),
+    String(maxDevices),
     '90',
   ]);
   return Number(result) >= 0;
 }
 
-export async function releaseSocketSlot(userId, socketId) {
-  const key = `security:socket-slots:${hashKey(userId)}`;
-  return redis.eval(RELEASE_SOCKET_SLOT_SCRIPT, [key], [socketId, '90']);
+export async function releaseSocketSlot(userId, deviceId, socketId) {
+  const userKey = `security:device-slots:v2:${hashKey(userId)}`;
+  const deviceKey = `${userKey}:device:${hashKey(deviceId)}`;
+  return redis.eval(RELEASE_SOCKET_SLOT_SCRIPT, [userKey, deviceKey], [deviceId, socketId, '90']);
 }
 
-export async function renewSocketSlot(userId, socketId) {
-  const key = `security:socket-slots:${hashKey(userId)}`;
+export async function renewSocketSlot(userId, deviceId, socketId) {
+  const userKey = `security:device-slots:v2:${hashKey(userId)}`;
+  const deviceKey = `${userKey}:device:${hashKey(deviceId)}`;
   return redis.eval(
-    `if redis.call('SISMEMBER', KEYS[1], ARGV[1]) == 1 then redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2])); return 1 end; return 0`,
-    [key],
+    `if redis.call('SISMEMBER', KEYS[2], ARGV[1]) == 1 then redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2])); redis.call('EXPIRE', KEYS[2], tonumber(ARGV[2])); return 1 end; return 0`,
+    [userKey, deviceKey],
     [socketId, '90']
   );
 }
