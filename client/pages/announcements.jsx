@@ -16,6 +16,7 @@ import {
   deleteAnnouncementComment,
 } from '../services/announcement.service';
 import { reportAnnouncementComment } from '../services/report.service';
+import { connectSocket, on as onSocket, off as offSocket } from '../services/socket.service';
 import { useAuthStore, useUiStore } from '../store';
 
 function formatRelativeTime(value, now = Date.now()) {
@@ -206,6 +207,7 @@ export default function AnnouncementsPage() {
   const heartMotionTimer = useRef(null);
   const heartLocks = useRef(new Set());
   const commentLoadLocks = useRef(new Set());
+  const commentRealtimeLocks = useRef(new Set());
   const commentSubmitLocks = useRef(new Set());
   const commentHeartLocks = useRef(new Set());
   const { toast } = useUiStore();
@@ -612,6 +614,64 @@ export default function AnnouncementsPage() {
     ? announcements.filter((item) => String(item.id) === discussionRouteId)
     : announcements;
   const activeComments = activeAnnouncement ? (commentsByAnnouncement[activeAnnouncement.id] ?? []) : [];
+
+  useEffect(() => {
+    if (!activeAnnouncement) return undefined;
+    const announcementId = activeAnnouncement.id;
+    const discussionIsVisible = isDiscussionPage || expandedComments === announcementId;
+    if (!discussionIsVisible || !loadedComments[announcementId]) return undefined;
+
+    let disposed = false;
+    const handleCommentChange = async (payload = {}) => {
+      if (disposed || payload.announcementId !== announcementId || commentRealtimeLocks.current.has(announcementId)) return;
+      commentRealtimeLocks.current.add(announcementId);
+      try {
+        const existing = commentsByAnnouncement[announcementId] ?? [];
+        const loadedRootCount = existing.filter((item) => !item.parentCommentId).length;
+        let page = await getAnnouncementComments(announcementId);
+        let refreshedComments = page.comments;
+        let pageState = { hasMore: page.hasMore, nextCursor: page.nextCursor };
+        let fetchedRoots = refreshedComments.filter((item) => !item.parentCommentId).length;
+        let pageCount = 0;
+
+        while (fetchedRoots < loadedRootCount && pageState.hasMore && pageCount < 100) {
+          page = await getAnnouncementComments(announcementId, pageState.nextCursor);
+          refreshedComments = [...page.comments, ...refreshedComments];
+          pageState = { hasMore: page.hasMore, nextCursor: page.nextCursor };
+          fetchedRoots += page.comments.filter((item) => !item.parentCommentId).length;
+          pageCount += 1;
+        }
+
+        if (disposed) return;
+        setCommentsByAnnouncement((current) => ({ ...current, [announcementId]: refreshedComments }));
+        setCommentPages((current) => ({ ...current, [announcementId]: pageState }));
+        setLoadedComments((current) => ({ ...current, [announcementId]: true }));
+        const latestAnnouncements = await getAnnouncements();
+        if (!disposed) setAnnouncements(latestAnnouncements);
+      } catch (requestError) {
+        console.warn('[announcements] Live discussion refresh failed:', requestError?.message ?? requestError);
+      } finally {
+        commentRealtimeLocks.current.delete(announcementId);
+      }
+    };
+
+    let registered = false;
+    const register = () => {
+      if (disposed || registered) return;
+      registered = true;
+      onSocket('announcements:comments:changed', handleCommentChange);
+    };
+
+    connectSocket().then(register).catch((error) => {
+      if (!disposed) console.warn('[announcements] Live discussion connection unavailable:', error?.message ?? error);
+    });
+
+    return () => {
+      disposed = true;
+      if (registered) offSocket('announcements:comments:changed', handleCommentChange);
+    };
+  }, [activeAnnouncement?.id, isDiscussionPage, expandedComments, loadedComments, commentsByAnnouncement]);
+
   const reportReasons = [
     { value: 'Spam or misleading', label: 'Spam or misleading', description: 'Unwanted or deceptive content' },
     { value: 'Harassment or bullying', label: 'Harassment or bullying', description: 'Targeted abuse or intimidation' },
