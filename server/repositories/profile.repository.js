@@ -55,3 +55,11 @@ export async function deleteQuizHistoryForUser(userId) {
   if (error) throw error;
   return count ?? 0;
 }
+
+export async function deleteCompletedGameSession(sessionId) {
+  const { data, error } = await supabase.rpc('delete_completed_game_session', {
+    p_session_id: sessionId,
+  });
+  if (error) throw error;
+  return data?.[0] ?? null;
+}
