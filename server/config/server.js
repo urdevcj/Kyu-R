@@ -1,7 +1,8 @@
 import express          from 'express';
 import cors             from 'cors';
 import helmet           from 'helmet';
-import { generalLimiter, mutationLimiter, preAuthLimiter } from '../middleware/rateLimiter.js';
+import { preAuthLimiter } from '../middleware/rateLimiter.js';
+import { consumeRateLimits, getRequestIp } from '../utils/distributedRateLimit.js';
 import { identifyRateLimitUser } from '../middleware/authenticate.js';
 import { verifyAppCheck } from '../middleware/appCheck.js';
 import { errorHandler }   from '../middleware/errorHandler.js';
@@ -57,10 +58,72 @@ app.use(cors({
 app.use(preAuthLimiter);
 app.use(verifyAppCheck);
 app.use(identifyRateLimitUser);
-app.use(generalLimiter);
-app.use('/api', (req, res, next) => {
-  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
-  return mutationLimiter(req, res, next);
+app.use(async (req, res, next) => {
+  if (req.method === 'OPTIONS' || req.path === '/health' || req.path === '/ready') {
+    return next();
+  }
+
+  const identity = req.rateLimitUserId
+    ? `user:${req.rateLimitUserId}`
+    : `ip:${getRequestIp(req)}`;
+  const policies = [{
+    name: 'general',
+    key: `http:general:${identity}`,
+    limit: 200,
+    windowSeconds: 300,
+  }];
+
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+    policies.push({
+      name: 'mutations',
+      key: `http:mutations:${identity}`,
+      limit: 60,
+      windowSeconds: 60,
+    });
+  }
+
+  if (
+    (req.method === 'POST' && req.path === '/api/auth/register') ||
+    (req.method === 'DELETE' && req.path === '/api/auth/me')
+  ) {
+    policies.push({
+      name: 'authentication',
+      key: `http:authentication:ip:${getRequestIp(req)}`,
+      limit: 60,
+      windowSeconds: 900,
+    });
+  }
+
+  try {
+    const results = await consumeRateLimits(policies);
+    const general = results[0];
+    res.setHeader('RateLimit-Limit', String(general.limit));
+    res.setHeader('RateLimit-Remaining', String(Math.max(0, general.limit - general.count)));
+
+    const blocked = results.find(result => !result.allowed);
+    if (blocked) {
+      res.setHeader('RateLimit-Reset', String(blocked.retryAfter));
+      res.setHeader('Retry-After', String(blocked.retryAfter));
+      return res.status(429).json({
+        code: 'RATE_LIMITED',
+        message: blocked.name === 'authentication'
+          ? 'Too many authentication attempts. Please wait before trying again.'
+          : blocked.name === 'mutations'
+            ? 'Too many changes in a short time. Please slow down and try again.'
+            : 'You are making requests too quickly. Please wait a moment and try again.',
+        retryAfter: blocked.retryAfter,
+      });
+    }
+
+    return next();
+  } catch (error) {
+    console.error('[security] Combined request rate limiter unavailable:', error?.message ?? error);
+    res.setHeader('Retry-After', '10');
+    return res.status(503).json({
+      code: 'RATE_LIMIT_UNAVAILABLE',
+      message: 'This service is temporarily protecting itself. Please try again shortly.',
+    });
+  }
 });
 app.use(express.json({ limit: '256kb', strict: true, inflate: false }));
 
