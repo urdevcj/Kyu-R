@@ -174,6 +174,17 @@ export default function NotificationsPage() {
       <PageHeader
         title="Notifications"
         description="Updates and conversations for you."
+        leading={(
+          <button
+            type="button"
+            onClick={() => router.back()}
+            aria-label="Go back"
+            title="Go back"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)] transition-[color,background-color,transform] duration-200 hover:bg-[var(--md-sys-color-primary)] hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+          >
+            <BackIcon />
+          </button>
+        )}
         actions={(
           <button type="button" onClick={handleMarkAllRead} disabled={!unread.total || markingAll}
             className="kyu-notifications-mark-all inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-white shadow-sm transition-all hover:brightness-105 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-45">
@@ -308,6 +319,9 @@ function EmptyState({ unreadOnly, activeFilter, onClear }) {
   );
 }
 
+function BackIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>;
+}
 function BellIcon() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg>;
 }
