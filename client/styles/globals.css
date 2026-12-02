@@ -5330,31 +5330,12 @@ body {
   font-family: var(--kyu-font-family);
 }
 
-/* Mobile fullscreen gutters: keep route content off the viewport edges while
-   allowing list surfaces to bleed through the gutters. */
+/* Mobile fullscreen gutters. */
 @media (max-width: 767px) {
-  :root:fullscreen .kyu-page-content {
-    padding-inline: 0.75rem;
-  }
-
-  :root:fullscreen .admin-workspace > main {
-    padding-inline: 0.75rem;
-  }
-
-  :root:fullscreen .kyu-auth-content {
-    padding-inline: 0.75rem;
-  }
-
+  :root:fullscreen .kyu-page-content,
+  :root:fullscreen .admin-workspace > main,
+  :root:fullscreen .kyu-auth-content,
   :root:fullscreen .game-screen {
     padding-inline: 0.75rem;
-  }
-
-  :root:fullscreen .kyu-page-content > :is(ul, ol, [role="list"]),
-  :root:fullscreen .admin-workspace > main :is(ul, ol, [role="list"]),
-  :root:fullscreen .kyu-auth-content :is(ul, ol, [role="list"]),
-  :root:fullscreen .game-screen :is(ul, ol, [role="list"]) {
-    width: calc(100% + 1.5rem);
-    max-width: none;
-    margin-inline: -0.75rem;
   }
 }
