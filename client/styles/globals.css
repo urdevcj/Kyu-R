@@ -5353,3 +5353,65 @@ body {
   color: var(--md-sys-color-primary);
   -webkit-text-fill-color: currentColor;
 }
+
+
+/* Global Kyu-R loading mark: transparent SVG with sequential draw-and-erase motion. */
+.kyu-global-loading-mark {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  color: var(--md-sys-color-on-surface, var(--color-text, #19172b));
+  overflow: visible;
+}
+
+.kyu-global-loading-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: kyu-global-loading-draw-erase 1.9s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+
+.kyu-global-loading-stroke-2 { animation-delay: 100ms; }
+.kyu-global-loading-stroke-3 { animation-delay: 200ms; }
+.kyu-global-loading-stroke-4 { animation-delay: 300ms; }
+
+.kyu-global-loading-dot {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kyu-global-loading-dot-appear 1.9s ease-in-out infinite;
+}
+
+.kyu-global-loading-dot-2 { animation-delay: 100ms; }
+.kyu-global-loading-dot-3 { animation-delay: 200ms; }
+.kyu-global-loading-dot-4 { animation-delay: 300ms; }
+
+@keyframes kyu-global-loading-draw-erase {
+  0% { stroke-dashoffset: 1; }
+  38% { stroke-dashoffset: 0; }
+  46% { stroke-dashoffset: 0; }
+  74% { stroke-dashoffset: 1; }
+  100% { stroke-dashoffset: 1; }
+}
+
+@keyframes kyu-global-loading-dot-appear {
+  0%, 24% { opacity: 0; transform: scale(.65); }
+  40%, 68% { opacity: 1; transform: scale(1); }
+  78%, 100% { opacity: 0; transform: scale(.65); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kyu-global-loading-stroke,
+  .kyu-global-loading-dot {
+    animation: none !important;
+  }
+  .kyu-global-loading-stroke { stroke-dashoffset: 0; }
+  .kyu-global-loading-dot { opacity: 1; transform: none; }
+}
+
+:root[data-reduced-motion="true"] .kyu-global-loading-stroke,
+:root[data-reduced-motion="true"] .kyu-global-loading-dot {
+  animation: none !important;
+}
+
+:root[data-reduced-motion="true"] .kyu-global-loading-stroke { stroke-dashoffset: 0; }
+:root[data-reduced-motion="true"] .kyu-global-loading-dot { opacity: 1; transform: none; }
