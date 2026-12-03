@@ -1,4 +1,7 @@
 import { Server } from 'socket.io';
+import { Redis } from 'ioredis';
+import { createAdapter } from '@socket.io/redis-adapter';
+import { registerRoomSocketCleanup } from './roomSocketCleanup.js';
 import admin, { getAuth } from '../config/firebase.js';
 import { getAppCheck } from 'firebase-admin/app-check';
 import { registerHandlers } from './rooms.js';
@@ -7,6 +10,74 @@ import supabase from '../config/supabase.js';
 import { consumeRateLimit, claimSocketSlot, releaseSocketSlot, renewConnectionLeases } from '../utils/distributedRateLimit.js';
 
 let ioInstance = null;
+let socketRedisClients = [];
+
+async function connectSocketRedis() {
+  const redisUrl = process.env.REDIS_URL?.trim();
+  if (!redisUrl) {
+    console.warn('[socket-redis] REDIS_URL is not configured; using the in-memory adapter. Cross-instance Socket.IO communication is disabled.');
+    return null;
+  }
+
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(redisUrl);
+  } catch {
+    throw new Error('REDIS_URL must be a valid Redis TCP connection URL.');
+  }
+
+  if (!['redis:', 'rediss:'].includes(parsedUrl.protocol)) {
+    throw new Error('REDIS_URL must use redis:// or rediss://.');
+  }
+
+  const clientOptions = {
+    lazyConnect: true,
+    maxRetriesPerRequest: null,
+    connectTimeout: 10_000,
+    keepAlive: 10_000,
+    retryStrategy(times) {
+      return Math.min(times * 250, 2_000);
+    },
+  };
+
+  const pubClient = new Redis(redisUrl, clientOptions);
+  const subClient = pubClient.duplicate();
+
+  for (const [name, client] of [['publisher', pubClient], ['subscriber', subClient]]) {
+    client.on('error', (error) => {
+      console.error(`[socket-redis:${name}] Connection error:`, error?.message ?? error);
+    });
+    client.on('reconnecting', (delay) => {
+      console.warn(`[socket-redis:${name}] Reconnecting in ${delay}ms.`);
+    });
+  }
+
+  try {
+    await Promise.all([pubClient.connect(), subClient.connect()]);
+  } catch (error) {
+    pubClient.disconnect();
+    subClient.disconnect();
+    throw new Error(`Could not connect the Socket.IO Redis adapter: ${error?.message ?? error}`);
+  }
+
+  socketRedisClients = [pubClient, subClient];
+  console.info('[socket-redis] Publisher and subscriber connections are ready.');
+  return { pubClient, subClient };
+}
+
+export async function closeSocketRedisClients() {
+  const clients = socketRedisClients;
+  socketRedisClients = [];
+
+  await Promise.allSettled(clients.map(async (client) => {
+    if (client.status === 'end') return;
+    try {
+      await client.quit();
+    } catch {
+      client.disconnect();
+    }
+  }));
+}
 const MAX_DEVICES_PER_USER = 1;
 const MAX_SOCKET_EVENTS_PER_WINDOW = 60;
 const SOCKET_EVENT_WINDOW_MS = 10_000;
@@ -22,7 +93,8 @@ export async function disconnectUserSockets(userId, payload = {}) {
   }
 }
 
-export function initSocket(server) {
+export async function initSocket(server) {
+  const redisClients = await connectSocketRedis();
   const allowedOrigins = [
     process.env.CLIENT_URL,
     process.env.CLIENT_ORIGIN,
@@ -50,6 +122,18 @@ export function initSocket(server) {
     },
   });
 
+  if (redisClients) {
+    io.adapter(createAdapter(redisClients.pubClient, redisClients.subClient, {
+      requestsTimeout: 5_000,
+      publishOnSpecificResponseChannel: true,
+    }));
+    io.clusterRedisAdapterEnabled = true;
+    console.info('[socket-redis] Socket.IO Redis adapter enabled.');
+  } else {
+    io.clusterRedisAdapterEnabled = false;
+  }
+
+  registerRoomSocketCleanup(io);
   ioInstance = io;
 
   const quizRealtimeChannel = supabase.channel('kyu-r-quiz-events');
