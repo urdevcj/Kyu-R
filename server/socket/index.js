@@ -84,7 +84,7 @@ const SOCKET_EVENT_WINDOW_MS = 10_000;
 
 export async function disconnectUserSockets(userId, payload = {}) {
   if (!ioInstance) return;
-  const sockets = await ioInstance.fetchSockets();
+  const sockets = await ioInstance.in(`user:${userId}`).fetchSockets();
   for (const socket of sockets) {
     if ((socket.data?.userId ?? socket.userId) !== userId) continue;
     socket.emit('account:terminated', payload);
