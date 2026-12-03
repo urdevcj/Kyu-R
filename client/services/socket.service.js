@@ -178,6 +178,7 @@ function attachConnectionDiagnostics(activeSocket) {
     const connectionType = hasConnectedBefore ? "reconnect" : "initial";
     hasConnectedBefore = true;
     setLeaderConnectionState(true);
+    broadcast({ type: "server-event", event: "connect", args: [] });
     console.info("[socket] Connected.", {
       connectionType,
       socketId: activeSocket.id,
@@ -188,6 +189,7 @@ function attachConnectionDiagnostics(activeSocket) {
   });
   activeSocket.on("disconnect", (reason, details) => {
     setLeaderConnectionState(false);
+    broadcast({ type: "server-event", event: "disconnect", args: [reason, details] });
     console.warn("[socket] Disconnected.", {
       reason,
       message: details?.message,
