@@ -18,6 +18,7 @@ let channel = null;
 let channelUserId = null;
 let isSocketLeader = false;
 let leaderConnected = false;
+let lastLeaderHeartbeatAt = 0;
 let leadershipRelease = null;
 let leadershipAttempt = null;
 let leadershipPoll = null;
@@ -98,7 +99,8 @@ function broadcast(message) {
 
 function setLeaderConnectionState(connected) {
   leaderConnected = connected;
-  broadcast({ type: "leader-status", connected, at: Date.now() });
+  lastLeaderHeartbeatAt = Date.now();
+  broadcast({ type: "leader-status", connected, at: lastLeaderHeartbeatAt });
 }
 
 function handleChannelMessage(message) {
@@ -109,6 +111,7 @@ function handleChannelMessage(message) {
   }
   if (message.type === "leader-status" && !isSocketLeader) {
     leaderConnected = message.connected === true;
+    lastLeaderHeartbeatAt = Date.now();
     return;
   }
   if (message.type === "emit-request" && isSocketLeader && socket?.connected && typeof message.event === "string") {
@@ -126,6 +129,7 @@ function setupTabChannel(userId) {
   channel = null;
   channelUserId = userId;
   leaderConnected = false;
+  lastLeaderHeartbeatAt = 0;
 
   if (typeof BroadcastChannel === "undefined") return false;
   try {
@@ -292,7 +296,14 @@ function startLeadershipAttempt(credentials, generation) {
 function startLeadershipPolling(credentials, generation) {
   if (leadershipPoll) clearInterval(leadershipPoll);
   leadershipPoll = setInterval(() => {
-    if (!isSocketLeader && !leaderConnected) startLeadershipAttempt(credentials, generation);
+    if (isSocketLeader) {
+      broadcast({ type: "leader-status", connected: socket?.connected === true, at: Date.now() });
+      return;
+    }
+    if (Date.now() - lastLeaderHeartbeatAt > TAB_LEADER_POLL_MS * 3) {
+      leaderConnected = false;
+      startLeadershipAttempt(credentials, generation);
+    }
   }, TAB_LEADER_POLL_MS);
 }
 
