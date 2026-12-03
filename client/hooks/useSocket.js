@@ -1,40 +1,15 @@
-import { useEffect, useCallback } from "react";
+import { useCallback } from "react";
 import {
-  connectSocket,
-  disconnectSocket,
   getSocket,
   emit,
   on,
   off,
 } from "../services/socket.service";
-import { useAuthStore } from "../store";
 
+// The application root owns the single shared Socket.IO connection.
+// Page hooks only subscribe to events and send requests; they must never
+// initialize or disconnect the account-wide connection.
 export function useSocket() {
-  const { isAuthenticated } = useAuthStore();
-  const isAuth = isAuthenticated();
-  useEffect(() => {
-    if (!isAuth) {
-      disconnectSocket();
-      return;
-    }
-
-    let mounted = true;
-
-    async function connect() {
-      try {
-        await connectSocket();
-      } catch (err) {
-        console.error("Socket connection failed:", err.message);
-      }
-    }
-
-    connect();
-
-    return () => {
-      mounted = false;
-    };
-  }, [isAuth]);
-
   const subscribe = useCallback((event, handler) => {
     on(event, handler);
     return () => off(event, handler);
