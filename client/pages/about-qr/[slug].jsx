@@ -1721,7 +1721,7 @@ function AboutUsContent() {
             Kyu-R brings quiz creation, individual practice, and shared quiz sessions into one interactive platform. It is being developed by a student research team as part of an academic Practical Research project.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface-container-low)]">
+            <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold !text-white transition-opacity hover:!text-white hover:opacity-90 active:!text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface-container-low)]">
               Meet the research team
             </Link>
             <Link href={ROUTES.ABOUT_US_PAGES.CONTENT_GUIDELINES} className="inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
