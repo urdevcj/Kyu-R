@@ -5,7 +5,7 @@ import * as gameService from '../../services/game.service.js';
 import { submitAnswerSchema } from '../../validators/answer.schema.js';
 import { isExpired } from '../../utils/timer.js';
 
-function emitToActiveRoomSocket(io, userId, event, payload) {
+async function emitToActiveRoomSocket(io, userId, event, payload) {
   // Every authenticated socket joins its private user room at connection time.
   // With one active device per account, this targets the account's active socket
   // without a distributed fetchSockets() lookup.
