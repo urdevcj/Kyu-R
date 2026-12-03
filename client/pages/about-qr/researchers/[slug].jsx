@@ -9,6 +9,23 @@ function hasItems(value) {
   return Array.isArray(value) && value.length > 0;
 }
 
+function formatLocalUpdatedAt(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const hours = date.getHours();
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const hour12 = hours % 12 || 12;
+  const period = hours < 12 ? "A.M." : "P.M.";
+
+  return `${year}-${month}-${day} ${String(hour12).padStart(2, "0")}:${minutes} ${period}`;
+}
+
+
 function ProfileSection({ title, children }) {
   return (
     <section className="mt-9 border-t border-[var(--md-sys-color-outline-variant)] pt-7">
@@ -194,7 +211,7 @@ export default function ResearcherProfilePage() {
 
           {researcher.updatedAt && (
             <p className="mt-9 border-t border-[var(--md-sys-color-outline-variant)] pt-4 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-              Profile updated: <time dateTime={researcher.updatedAt}>{researcher.updatedAt}</time>
+              Profile updated: <time dateTime={researcher.updatedAt}>{formatLocalUpdatedAt(researcher.updatedAt)}</time>
             </p>
           )}
         </div>
