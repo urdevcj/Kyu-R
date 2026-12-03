@@ -117,6 +117,7 @@ function CapRow({ definition, value, onChange, disabled }) {
 export default function RoomCapSettings({
   settings,
   onSettingsUpdated,
+  canManage = false,
   className,
 }) {
   const { addToast } = useToast();
@@ -184,11 +185,13 @@ export default function RoomCapSettings({
               definition={def}
               value={caps[def.key]}
               onChange={handleChange}
-              disabled={loading}
+              disabled={loading || !canManage}
             />
           </div>
         ))}
       </div>
+
+      {!canManage && <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Only Developer accounts can change room capacity settings.</p>}
 
       {error && <ErrorMessage variant="inline" message={error} />}
 
@@ -200,7 +203,7 @@ export default function RoomCapSettings({
             size="md"
             className="w-full sm:w-fit"
             onClick={handleReset}
-            disabled={loading}
+            disabled={loading || !canManage}
           >
             Discard
           </Button>
@@ -212,7 +215,7 @@ export default function RoomCapSettings({
           size="md"
           className="w-full sm:w-fit"
           loading={loading}
-          disabled={loading || !isDirty}
+          disabled={loading || !canManage || !isDirty}
           onClick={handleSave}
         >
           Save
