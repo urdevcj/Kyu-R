@@ -6,11 +6,22 @@ import { useAuthStore } from "../store";
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
 const CONNECT_TIMEOUT = 15000;
+const TAB_COORDINATION_CHANNEL = "kyu-r:socket:";
+const TAB_LOCK_NAME = "kyu-r:socket-owner:";
+const TAB_LEADER_POLL_MS = 2500;
 
 let socket = null;
 let socketUserId = null;
 let connectionPromise = null;
 let connectionGeneration = 0;
+let channel = null;
+let channelUserId = null;
+let isSocketLeader = false;
+let leaderConnected = false;
+let leadershipRelease = null;
+let leadershipAttempt = null;
+let leadershipPoll = null;
+let leaderSocketFacade = null;
 const eventHandlers = new Map();
 const DEVICE_ID_KEY = "kyu-r_device_id_v1";
 let volatileDeviceId = null;
@@ -67,9 +78,69 @@ function createSocketAuth(forceRefresh = false) {
   };
 }
 
+function dispatchLocal(event, args) {
+  for (const handler of eventHandlers.get(event) ?? []) {
+    try {
+      handler(...args);
+    } catch (error) {
+      console.error("[socket] Event handler failed:", { event, message: error?.message ?? error });
+    }
+  }
+}
+
+function broadcast(message) {
+  try {
+    channel?.postMessage(message);
+  } catch (error) {
+    console.warn("[socket] Could not relay a cross-tab message:", error?.message ?? error);
+  }
+}
+
+function setLeaderConnectionState(connected) {
+  leaderConnected = connected;
+  broadcast({ type: "leader-status", connected, at: Date.now() });
+}
+
+function handleChannelMessage(message) {
+  if (!message || typeof message !== "object") return;
+  if (message.type === "server-event" && !isSocketLeader && typeof message.event === "string" && Array.isArray(message.args)) {
+    dispatchLocal(message.event, message.args);
+    return;
+  }
+  if (message.type === "leader-status" && !isSocketLeader) {
+    leaderConnected = message.connected === true;
+    return;
+  }
+  if (message.type === "emit-request" && isSocketLeader && socket?.connected && typeof message.event === "string") {
+    socket.emit(message.event, message.data);
+    return;
+  }
+  if (message.type === "disconnect-request" && isSocketLeader) {
+    disconnectSocket();
+  }
+}
+
+function setupTabChannel(userId) {
+  if (channel && channelUserId === userId) return true;
+  channel?.close();
+  channel = null;
+  channelUserId = userId;
+  leaderConnected = false;
+
+  if (typeof BroadcastChannel === "undefined") return false;
+  try {
+    channel = new BroadcastChannel(TAB_COORDINATION_CHANNEL + userId);
+    channel.addEventListener("message", (event) => handleChannelMessage(event.data));
+    return true;
+  } catch (error) {
+    console.warn("[socket] Cross-tab messaging is unavailable:", error?.message ?? error);
+    channel = null;
+    return false;
+  }
+}
+
 function waitForConnection(activeSocket) {
   if (activeSocket.connected) return Promise.resolve(activeSocket);
-
   return new Promise((resolve, reject) => {
     let settled = false;
     const cleanup = () => {
@@ -86,7 +157,6 @@ function waitForConnection(activeSocket) {
     const timeout = setTimeout(() => {
       finish(reject, new Error("Socket connection timed out. Please try again."));
     }, CONNECT_TIMEOUT);
-
     activeSocket.once("connect", handleConnect);
     if (activeSocket.connected) handleConnect();
   });
@@ -100,19 +170,20 @@ function attachRegisteredHandlers(activeSocket) {
 
 function attachConnectionDiagnostics(activeSocket) {
   let hasConnectedBefore = false;
-
   activeSocket.on("connect", () => {
     const connectionType = hasConnectedBefore ? "reconnect" : "initial";
     hasConnectedBefore = true;
+    setLeaderConnectionState(true);
     console.info("[socket] Connected.", {
       connectionType,
       socketId: activeSocket.id,
       transport: activeSocket.io.engine?.transport?.name ?? "unknown",
       recovered: activeSocket.recovered,
+      tabRole: "leader",
     });
   });
-
   activeSocket.on("disconnect", (reason, details) => {
+    setLeaderConnectionState(false);
     console.warn("[socket] Disconnected.", {
       reason,
       message: details?.message,
@@ -120,7 +191,6 @@ function attachConnectionDiagnostics(activeSocket) {
       willReconnect: activeSocket.active,
     });
   });
-
   activeSocket.on("connect_error", (error) => {
     console.warn("[socket] Connection error.", {
       message: error.message,
@@ -128,21 +198,123 @@ function attachConnectionDiagnostics(activeSocket) {
       active: activeSocket.active,
     });
   });
+  activeSocket.io.on("reconnect_attempt", (attempt) => console.info("[socket] Reconnection attempt.", { attempt }));
+  activeSocket.io.on("reconnect", (attempt) => console.info("[socket] Manager reconnected.", { attempt }));
+  activeSocket.io.on("reconnect_error", (error) => console.warn("[socket] Reconnection error.", { message: error.message }));
+  activeSocket.io.on("reconnect_failed", () => console.error("[socket] Reconnection attempts exhausted."));
+}
 
-  activeSocket.io.on("reconnect_attempt", (attempt) => {
-    console.info("[socket] Reconnection attempt.", { attempt });
+function createLeaderSocket(credentials, generation) {
+  if (socket && socketUserId === credentials.userId) return socket;
+  if (socket) socket.disconnect();
+
+  const activeSocket = io(SOCKET_URL, {
+    auth: createSocketAuth(),
+    reconnection: true,
+    reconnectionAttempts: Infinity,
+    reconnectionDelay: 1000,
+    reconnectionDelayMax: 10000,
+    randomizationFactor: 0.5,
+  });
+  socket = activeSocket;
+  socketUserId = credentials.userId;
+  attachRegisteredHandlers(activeSocket);
+  attachConnectionDiagnostics(activeSocket);
+
+  activeSocket.onAny((event, ...args) => {
+    broadcast({ type: "server-event", event, args });
   });
 
-  activeSocket.io.on("reconnect", (attempt) => {
-    console.info("[socket] Manager reconnected.", { attempt });
+  let forcedRefreshAttempted = false;
+  activeSocket.on("connect", () => {
+    activeSocket.auth = createSocketAuth();
+    forcedRefreshAttempted = false;
   });
-
-  activeSocket.io.on("reconnect_error", (error) => {
-    console.warn("[socket] Reconnection error.", { message: error.message });
+  activeSocket.on("account:terminated", async (payload = {}) => {
+    try { await signOut(auth); } catch {}
+    useAuthStore.getState().clear();
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("kyu-r:account-terminated", {
+        detail: { message: payload.message ?? "Your account is no longer available. Please sign in again." },
+      }));
+    }
+    disconnectSocket();
   });
+  activeSocket.on("connect_error", async (error) => {
+    if (error.message !== "Invalid or expired token." || socket !== activeSocket || forcedRefreshAttempted) return;
+    forcedRefreshAttempted = true;
+    try {
+      const freshCredentials = await getCredentials(true);
+      if (socket !== activeSocket || generation !== connectionGeneration || freshCredentials.userId !== socketUserId) return;
+      activeSocket.auth = {
+        token: freshCredentials.token,
+        appCheckToken: freshCredentials.appCheckToken,
+        deviceId: freshCredentials.deviceId,
+      };
+      console.info("[socket] Retrying authentication with a force-refreshed Firebase ID token.");
+      activeSocket.connect();
+    } catch (refreshError) {
+      console.error("[socket] Firebase ID token refresh failed.", {
+        message: refreshError?.message ?? "Unknown token refresh error.",
+      });
+    }
+  });
+  return activeSocket;
+}
 
-  activeSocket.io.on("reconnect_failed", () => {
-    console.error("[socket] Reconnection attempts exhausted.");
+function startLeadershipAttempt(credentials, generation) {
+  if (leadershipAttempt || !navigator.locks?.request) return;
+  leadershipAttempt = navigator.locks.request(
+    TAB_LOCK_NAME + credentials.userId,
+    { mode: "exclusive", ifAvailable: true },
+    async (lock) => {
+      if (!lock || generation !== connectionGeneration) return;
+      isSocketLeader = true;
+      console.info("[socket] This tab owns the shared account connection.");
+      const activeSocket = createLeaderSocket(credentials, generation);
+      waitForConnection(activeSocket).catch((error) => {
+        console.warn("[socket] Leader connection is not ready yet:", error.message);
+      });
+      await new Promise((resolve) => {
+        leadershipRelease = resolve;
+      });
+      isSocketLeader = false;
+      setLeaderConnectionState(false);
+    }
+  ).catch((error) => {
+    console.warn("[socket] Could not acquire the cross-tab connection lock:", error?.message ?? error);
+  }).finally(() => {
+    leadershipAttempt = null;
+    leadershipRelease = null;
+  });
+}
+
+function startLeadershipPolling(credentials, generation) {
+  if (leadershipPoll) clearInterval(leadershipPoll);
+  leadershipPoll = setInterval(() => {
+    if (!isSocketLeader && !leaderConnected) startLeadershipAttempt(credentials, generation);
+  }, TAB_LEADER_POLL_MS);
+}
+
+function waitForSharedConnection(generation) {
+  return new Promise((resolve, reject) => {
+    const startedAt = Date.now();
+    const check = () => {
+      if (generation !== connectionGeneration) {
+        reject(new Error("Socket connection was cancelled."));
+        return;
+      }
+      if (leaderConnected) {
+        resolve(leaderSocketFacade);
+        return;
+      }
+      if (Date.now() - startedAt >= CONNECT_TIMEOUT) {
+        reject(new Error("The shared real-time connection timed out. Please try again."));
+        return;
+      }
+      setTimeout(check, 100);
+    };
+    check();
   });
 }
 
@@ -153,81 +325,24 @@ export async function connectSocket() {
   const generation = connectionGeneration;
   const attempt = (async () => {
     const credentials = await getCredentials();
-    if (generation !== connectionGeneration) {
-      throw new Error("Socket connection was cancelled.");
+    if (generation !== connectionGeneration) throw new Error("Socket connection was cancelled.");
+
+    const coordinated = setupTabChannel(credentials.userId) && Boolean(navigator.locks?.request);
+    if (!coordinated) {
+      isSocketLeader = true;
+      const activeSocket = createLeaderSocket(credentials, generation);
+      return waitForConnection(activeSocket);
     }
 
-    if (socket && socketUserId !== credentials.userId) {
-      socket.disconnect();
-      socket = null;
-      socketUserId = null;
-    }
+    leaderSocketFacade = {
+      get connected() { return leaderConnected; },
+      get id() { return null; },
+    };
+    startLeadershipAttempt(credentials, generation);
+    startLeadershipPolling(credentials, generation);
 
-    if (!socket) {
-      const activeSocket = io(SOCKET_URL, {
-        auth: createSocketAuth(),
-        // Keep Socket.IO's polling-first transport fallback before upgrading to WebSocket.
-        reconnection: true,
-        reconnectionAttempts: Infinity,
-        reconnectionDelay: 1000,
-        reconnectionDelayMax: 10000,
-        randomizationFactor: 0.5,
-      });
-
-      socket = activeSocket;
-      socketUserId = credentials.userId;
-      attachRegisteredHandlers(activeSocket);
-      attachConnectionDiagnostics(activeSocket);
-
-      let forcedRefreshAttempted = false;
-
-      activeSocket.on("connect", () => {
-        activeSocket.auth = createSocketAuth();
-        forcedRefreshAttempted = false;
-      });
-
-      activeSocket.on("account:terminated", async (payload = {}) => {
-        try { await signOut(auth); } catch {}
-        useAuthStore.getState().clear();
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent("kyu-r:account-terminated", {
-            detail: { message: payload.message ?? "Your account is no longer available. Please sign in again." },
-          }));
-        }
-        disconnectSocket();
-      });
-
-      activeSocket.on("connect_error", async (error) => {
-        if (
-          error.message !== "Invalid or expired token." ||
-          socket !== activeSocket ||
-          forcedRefreshAttempted
-        ) return;
-
-        forcedRefreshAttempted = true;
-        try {
-          const freshCredentials = await getCredentials(true);
-          if (
-            socket !== activeSocket ||
-            generation !== connectionGeneration ||
-            freshCredentials.userId !== socketUserId
-          ) return;
-
-          activeSocket.auth = { token: freshCredentials.token, appCheckToken: freshCredentials.appCheckToken, deviceId: freshCredentials.deviceId };
-          console.info("[socket] Retrying authentication with a force-refreshed Firebase ID token.");
-          activeSocket.connect();
-        } catch (refreshError) {
-          console.error("[socket] Firebase ID token refresh failed.", {
-            message: refreshError?.message ?? "Unknown token refresh error.",
-          });
-        }
-      });
-    }
-
-    if (generation !== connectionGeneration || socketUserId !== credentials.userId) {
-      throw new Error("Socket connection was cancelled.");
-    }
-    return waitForConnection(socket);
+    if (isSocketLeader && socket) return waitForConnection(socket);
+    return waitForSharedConnection(generation);
   })();
 
   connectionPromise = attempt;
@@ -241,39 +356,57 @@ export async function connectSocket() {
 export function disconnectSocket() {
   connectionGeneration += 1;
   connectionPromise = null;
-  if (!socket) return;
-  socket.disconnect();
-  socket = null;
-  socketUserId = null;
+  if (leadershipPoll) clearInterval(leadershipPoll);
+  leadershipPoll = null;
+
+  if (!isSocketLeader && channel) {
+    broadcast({ type: "disconnect-request" });
+  }
+  if (socket) {
+    socket.disconnect();
+    socket = null;
+    socketUserId = null;
+  }
+  setLeaderConnectionState(false);
+  if (leadershipRelease) leadershipRelease();
+  isSocketLeader = false;
 }
 
 export function getSocket() {
-  return socket;
+  return isSocketLeader ? socket : leaderSocketFacade;
 }
 
 export function isConnected() {
-  return socket?.connected ?? false;
+  return isSocketLeader ? (socket?.connected ?? false) : leaderConnected;
 }
 
 export function emit(event, data) {
-  if (!socket?.connected) {
-    console.warn("Socket not connected. Event not sent: " + event);
+  if (isSocketLeader) {
+    if (!socket?.connected) {
+      console.warn("Socket not connected. Event not sent: " + event);
+      return false;
+    }
+    socket.emit(event, data);
+    return true;
+  }
+  if (!leaderConnected || !channel) {
+    console.warn("Shared socket not connected. Event not sent: " + event);
     return false;
   }
-  socket.emit(event, data);
+  broadcast({ type: "emit-request", event, data });
   return true;
 }
 
 export function on(event, handler) {
   if (!eventHandlers.has(event)) eventHandlers.set(event, new Set());
   eventHandlers.get(event).add(handler);
-  socket?.on(event, handler);
+  if (isSocketLeader) socket?.on(event, handler);
 }
 
 export function off(event, handler) {
   eventHandlers.get(event)?.delete(handler);
   if (eventHandlers.get(event)?.size === 0) eventHandlers.delete(event);
-  socket?.off(event, handler);
+  if (isSocketLeader) socket?.off(event, handler);
 }
 
 export function once(event, handler) {
