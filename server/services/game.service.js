@@ -9,7 +9,7 @@ import { randomUUID }          from 'node:crypto';
 import { RECONNECT_WINDOW_MS } from '../utils/constants.js';
 import { claimGameplayLock, releaseGameplayLock } from '../utils/distributedRateLimit.js';
 
-async function emitToRoomPlayer(roomCode, userId, event, payload, io) {
+async function emitToRoomPlayer(userId, event, payload, io) {
   // Authenticated sockets join a private user room during connection setup.
   // Targeting that room avoids a distributed fetchSockets() query for one player.
   io.to(`user:${userId}`).emit(event, payload);
@@ -787,7 +787,6 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
     } else {
       setTimeout(() => {
         emitToRoomPlayer(
-          roomCode,
           userId,
           'normal:player_finished',
           { waitingForOthers: true },
