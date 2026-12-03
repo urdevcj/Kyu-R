@@ -9,6 +9,8 @@ const CONNECT_TIMEOUT = 15000;
 const TAB_COORDINATION_CHANNEL = "kyu-r:socket:";
 const TAB_LOCK_NAME = "kyu-r:socket-owner:";
 const TAB_LEADER_POLL_MS = 2500;
+const SHARED_REQUEST_DEDUPE_MS = 1200;
+const DEDUPED_SHARED_EVENTS = new Set(["room:join", "room:reconnect"]);
 
 let socket = null;
 let socketUserId = null;
@@ -24,6 +26,7 @@ let leadershipAttempt = null;
 let leadershipPoll = null;
 let leaderSocketFacade = null;
 const eventHandlers = new Map();
+const recentSharedRequests = new Map();
 const DEVICE_ID_KEY = "kyu-r_device_id_v1";
 let volatileDeviceId = null;
 
@@ -97,6 +100,27 @@ function broadcast(message) {
   }
 }
 
+function isDuplicateSharedRequest(event, data) {
+  if (!DEDUPED_SHARED_EVENTS.has(event)) return false;
+  let serialized;
+  try {
+    serialized = JSON.stringify(data ?? null);
+  } catch {
+    return false;
+  }
+  const key = event + ":" + serialized;
+  const now = Date.now();
+  const expiresAt = recentSharedRequests.get(key) ?? 0;
+  if (expiresAt > now) return true;
+  recentSharedRequests.set(key, now + SHARED_REQUEST_DEDUPE_MS);
+  if (recentSharedRequests.size > 100) {
+    for (const [requestKey, expiry] of recentSharedRequests) {
+      if (expiry <= now) recentSharedRequests.delete(requestKey);
+    }
+  }
+  return false;
+}
+
 function setLeaderConnectionState(connected) {
   leaderConnected = connected;
   lastLeaderHeartbeatAt = Date.now();
@@ -115,7 +139,9 @@ function handleChannelMessage(message) {
     return;
   }
   if (message.type === "emit-request" && isSocketLeader && socket?.connected && typeof message.event === "string") {
-    socket.emit(message.event, message.data);
+    if (!isDuplicateSharedRequest(message.event, message.data)) {
+      socket.emit(message.event, message.data);
+    }
     return;
   }
   if (message.type === "disconnect-request" && isSocketLeader) {
@@ -399,6 +425,7 @@ export function emit(event, data) {
       console.warn("Socket not connected. Event not sent: " + event);
       return false;
     }
+    if (isDuplicateSharedRequest(event, data)) return true;
     socket.emit(event, data);
     return true;
   }
