@@ -366,11 +366,13 @@ export async function connectSocket() {
     const credentials = await getCredentials();
     if (generation !== connectionGeneration) throw new Error("Socket connection was cancelled.");
 
-    const coordinated = setupTabChannel(credentials.userId) && Boolean(navigator.locks?.request);
-    if (!coordinated) {
-      isSocketLeader = true;
-      const activeSocket = createLeaderSocket(credentials, generation);
-      return waitForConnection(activeSocket);
+    const channelReady = setupTabChannel(credentials.userId);
+    const lockManagerAvailable = typeof navigator !== "undefined" && typeof navigator.locks?.request === "function";
+    if (!channelReady || !lockManagerAvailable) {
+      channel?.close();
+      channel = null;
+      channelUserId = null;
+      throw new Error("This browser cannot coordinate a shared Kyu-R connection across tabs. Update your browser to use real-time features.");
     }
 
     leaderSocketFacade = {
