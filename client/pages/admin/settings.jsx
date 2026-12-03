@@ -35,6 +35,7 @@ function SettingsSection({ id, number, title, description, children, className =
 export default function AdminSettingsPage() {
   const highestRole = useAuthStore((state) => state.highestRole);
   const canManage = highestRole === "Developer";
+  const canView = canManage || highestRole === "Researcher";
   const {
     roomCaps,
     scheduledAccess,
@@ -49,10 +50,11 @@ export default function AdminSettingsPage() {
   const [activeSection, setActiveSection] = useState("room-caps");
 
   useEffect(() => {
+    if (!canView) return;
     fetchRoomCaps();
     fetchScheduledAccess();
     fetchFinalDefenseStatus();
-  }, [fetchRoomCaps, fetchScheduledAccess, fetchFinalDefenseStatus]);
+  }, [canView, fetchRoomCaps, fetchScheduledAccess, fetchFinalDefenseStatus]);
 
   useEffect(() => {
     const root = document.querySelector(".kyu-admin-settings");
@@ -96,6 +98,15 @@ export default function AdminSettingsPage() {
     });
   }
 
+  if (!canView) {
+    return (
+      <div className="admin-page mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-6">
+        <h1 className="text-xl font-bold text-[var(--md-sys-color-on-surface)]">Administrator access required</h1>
+        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Platform settings are available to Developer and Researcher accounts.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="kyu-admin-settings admin-page mx-auto flex w-full min-w-0 max-w-7xl flex-col gap-5 pb-10 sm:gap-6">
       <header data-kyu-settings-reveal className="kyu-settings-heading min-w-0">
@@ -136,13 +147,13 @@ export default function AdminSettingsPage() {
 
         <main className="flex min-w-0 flex-col gap-4">
           <SettingsSection id="room-caps" number="01" title="Room capacity" description="Set the room limit for Student and Teacher accounts.">
-            <RoomCapSettings settings={roomCaps} onSettingsUpdated={saveRoomCaps} />
+            <RoomCapSettings settings={roomCaps} onSettingsUpdated={saveRoomCaps} canManage={canManage} />
           </SettingsSection>
           <SettingsSection id="room-question-minimum" number="02" title="Room question minimum" description="Set the minimum questions required to create a room.">
             <RoomQuestionMinimumSettings canManage={canManage} />
           </SettingsSection>
           <SettingsSection id="scheduled-access" number="03" title="Scheduled access" description="Set access hours and affected areas.">
-            <ScheduledAccessPanel settings={scheduledAccess} onSettingsUpdated={saveScheduledAccess} />
+            <ScheduledAccessPanel settings={scheduledAccess} onSettingsUpdated={saveScheduledAccess} canManage={canManage} />
           </SettingsSection>
           <SettingsSection id="final-defense" number="04" title="Final Defense mode" description="Limit access to panelists and approved testers.">
             <FinalDefenseToggle enabled={finalDefenseEnabled} onToggled={setFinalDefense} canManage={canManage} />
