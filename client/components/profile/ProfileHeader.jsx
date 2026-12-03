@@ -55,24 +55,16 @@ export default function ProfileHeader({ user, role, roles = [], highestRole, cla
     <section aria-labelledby="profile-heading" className={cn("kyu-profile-header kyu-profile-header-skeleton rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
       <div className="flex min-w-0 flex-col items-center gap-4 text-center">
         <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Account profile</span>
-        <div className="kyu-profile-avatar-frame relative mx-auto flex h-28 w-28 shrink-0 items-center justify-center sm:h-32 sm:w-32">
-          <Avatar src={avatarUrl} email={user?.email} googlePhotoUrl={user?.googlePhotoUrl} userId={user?.id} name={displayName ?? "Unknown"} size="2xl" shape="circle" className="relative z-10 h-20 w-20 rounded-full ring-2 ring-[var(--md-sys-color-surface)] sm:h-24 sm:w-24" />
-          <svg className="kyu-profile-avatar-frame-art pointer-events-none absolute inset-0 z-20 h-full w-full overflow-visible" viewBox="0 0 112 112" fill="none" aria-hidden="true">
-            <circle className="kyu-profile-avatar-frame-ring" cx="56" cy="56" r="53" pathLength="1" />
-            <circle className="kyu-profile-avatar-frame-inner" cx="56" cy="56" r="49" pathLength="1" />
-            <g className="kyu-profile-avatar-frame-marks">
-              <path d="M56 2 C56 7 61 8 64 12 C67 16 64 21 59 22 C54 23 51 20 52 16 C53 14 56 13 59 14" pathLength="1" />
-              <path d="M56 2 C56 7 61 8 64 12 C67 16 64 21 59 22 C54 23 51 20 52 16 C53 14 56 13 59 14" transform="rotate(90 56 56)" pathLength="1" />
-              <path d="M56 2 C56 7 61 8 64 12 C67 16 64 21 59 22 C54 23 51 20 52 16 C53 14 56 13 59 14" transform="rotate(180 56 56)" pathLength="1" />
-              <path d="M56 2 C56 7 61 8 64 12 C67 16 64 21 59 22 C54 23 51 20 52 16 C53 14 56 13 59 14" transform="rotate(270 56 56)" pathLength="1" />
-            </g>
-            <g className="kyu-profile-avatar-frame-dots">
-              <circle cx="56" cy="2.5" r="2.2" />
-              <circle cx="109.5" cy="56" r="2.2" />
-              <circle cx="56" cy="109.5" r="2.2" />
-              <circle cx="2.5" cy="56" r="2.2" />
-            </g>
-          </svg>
+        <div className="kyu-profile-avatar-frame relative mx-auto flex h-36 w-36 shrink-0 items-center justify-center sm:h-40 sm:w-40">
+          <Avatar src={avatarUrl} email={user?.email} googlePhotoUrl={user?.googlePhotoUrl} userId={user?.id} name={displayName ?? "Unknown"} size="2xl" shape="circle" className="relative z-10 h-24 w-24 rounded-full ring-2 ring-[var(--md-sys-color-surface)] sm:h-28 sm:w-28" />
+          <img
+            src="https://freesvg.org/img/1461532338.png"
+            alt=""
+            aria-hidden="true"
+            className="kyu-profile-astral-bloom pointer-events-none absolute inset-0 z-20 h-full w-full object-contain"
+            loading="eager"
+            decoding="async"
+          />
         </div>
         <div aria-label="Account roles" className="flex w-full flex-wrap items-center justify-center gap-2">
           {visibleRoles.map((assignedRole) => {
