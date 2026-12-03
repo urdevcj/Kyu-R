@@ -310,6 +310,8 @@ export default function DashboardPage() {
 
         .dashboard-expand-inner {
           min-height: 0;
+          /* Reserve room for shortcut hover movement and keyboard focus rings. */
+          padding: 6px;
           overflow: hidden;
           transform: translate3d(0, -5px, 0);
           transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
