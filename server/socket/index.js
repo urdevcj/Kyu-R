@@ -7,7 +7,7 @@ import supabase from '../config/supabase.js';
 import { consumeRateLimit, claimSocketSlot, releaseSocketSlot, renewConnectionLeases } from '../utils/distributedRateLimit.js';
 
 let ioInstance = null;
-const MAX_DEVICES_PER_USER = 2;
+const MAX_DEVICES_PER_USER = 1;
 const MAX_SOCKET_EVENTS_PER_WINDOW = 60;
 const SOCKET_EVENT_WINDOW_MS = 10_000;
 
@@ -355,7 +355,7 @@ export function initSocket(server) {
       const claimed = await claimSocketSlot(socket.userId, socket.deviceId, socket.id, MAX_DEVICES_PER_USER);
       if (!claimed) {
         socket.emit('security:connection_limit', {
-          message: 'This account is already active on two devices. Close another browser or device and try again.',
+          message: 'This account is already active on another device. Sign out there or wait for its session to expire before trying again.',
         });
         socket.disconnect(true);
         return;
