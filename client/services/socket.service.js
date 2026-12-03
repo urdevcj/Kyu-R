@@ -99,8 +99,14 @@ function attachRegisteredHandlers(activeSocket) {
 }
 
 function attachConnectionDiagnostics(activeSocket) {
+  let hasConnectedBefore = false;
+
   activeSocket.on("connect", () => {
+    const connectionType = hasConnectedBefore ? "reconnect" : "initial";
+    hasConnectedBefore = true;
     console.info("[socket] Connected.", {
+      connectionType,
+      socketId: activeSocket.id,
       transport: activeSocket.io.engine?.transport?.name ?? "unknown",
       recovered: activeSocket.recovered,
     });
@@ -128,7 +134,7 @@ function attachConnectionDiagnostics(activeSocket) {
   });
 
   activeSocket.io.on("reconnect", (attempt) => {
-    console.info("[socket] Reconnected.", { attempt });
+    console.info("[socket] Manager reconnected.", { attempt });
   });
 
   activeSocket.io.on("reconnect_error", (error) => {
