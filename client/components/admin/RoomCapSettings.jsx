@@ -143,7 +143,7 @@ export default function RoomCapSettings({
   }
 
   async function handleSave() {
-    if (!isDirty || loading) return;
+    if (!canManage || !isDirty || loading) return;
 
     setError(null);
     setLoading(true);
