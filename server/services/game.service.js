@@ -10,9 +10,9 @@ import { RECONNECT_WINDOW_MS } from '../utils/constants.js';
 import { claimGameplayLock, releaseGameplayLock } from '../utils/distributedRateLimit.js';
 
 async function emitToRoomPlayer(roomCode, userId, event, payload, io) {
-  const sockets = await io.in(roomCode).fetchSockets();
-  const activeSocket = sockets.find(candidate => candidate.userId === userId);
-  activeSocket?.emit(event, payload);
+  // Authenticated sockets join a private user room during connection setup.
+  // Targeting that room avoids a distributed fetchSockets() query for one player.
+  io.to(`user:${userId}`).emit(event, payload);
 }
 
 function logGameFailure(operation, error, metadata = {}) {
@@ -82,17 +82,8 @@ export function scheduleNormalQuestionStart(roomCode, userId, questionIndex, io,
       questionIndex,
       attempts: delays.length,
     });
-    io.in(roomCode).fetchSockets().then(sockets => {
-      const playerSocket = sockets.find(candidate => candidate.userId === userId);
-      playerSocket?.emit('room:error', {
-        message: 'Your next question is taking longer than expected. We are still trying to resume the session.',
-      });
-    }).catch(error => {
-      logGameFailure('normal_retry_failure_notification', error, {
-        roomCode,
-        userId,
-        questionIndex,
-      });
+    io.to(`user:${userId}`).emit('room:error', {
+      message: 'Your next question is taking longer than expected. We are still trying to resume the session.',
     });
     setTimeout(() => {
       sendNormalQuestion(roomCode, userId, questionIndex, io).catch(error => {
@@ -714,9 +705,7 @@ export async function sendNormalQuestion(roomCode, userId, questionIndex, io, kn
   });
   if (!questionUpdate.ok) return;
 
-  const sockets = await io.in(roomCode).fetchSockets();
-  const playerSocket = sockets.find(candidate => candidate.userId === userId);
-  playerSocket?.emit('normal:next_question', {
+  io.to(`user:${userId}`).emit('normal:next_question', {
     question: {
       ...question,
       choices: question.answer_choices ?? [],
@@ -783,9 +772,7 @@ async function expireNormalQuestion(roomCode, userId, questionId, startTime, io)
   if (!updateResult.ok) return;
   const updatedRoom = updateResult.room;
 
-  const sockets = await io.in(roomCode).fetchSockets();
-  const playerSocket = sockets.find(candidate => candidate.userId === userId);
-  playerSocket?.emit('normal:answer_result', {
+  io.to(`user:${userId}`).emit('normal:answer_result', {
     questionId,
     isCorrect: false,
     points: 0,
