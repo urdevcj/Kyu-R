@@ -222,7 +222,7 @@ export default function DateTimePicker({
 
   useEffect(() => {
     if (!timeOpen) return;
-    const initial = parts.time || "09:00";
+    const initial = parts.time || "00:00";
     setDraftTime(initial);
     const [rawHour, rawMinute] = initial.split(":").map(Number);
     setWheelHour(rawHour % 12 || 12);
