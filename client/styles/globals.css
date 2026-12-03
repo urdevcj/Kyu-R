@@ -4410,9 +4410,19 @@
   width: 100%;
   animation: kyu-notifications-workspace-in 420ms var(--kyu-notification-ease) both;
 }
-.kyu-notifications-motion > .kyu-page-header,
-.kyu-notifications-motion > header {
-  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+.kyu-notifications-motion > .kyu-notifications-header {
+  margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+.kyu-notifications-header h1 {
+  font-size: clamp(2rem, 3.5vw, 2.65rem);
+  font-weight: 820;
+  letter-spacing: -.055em;
+  line-height: 1.12;
+}
+.kyu-notifications-header p {
+  margin-top: .55rem;
+  font-size: .98rem;
+  line-height: 1.65;
 }
 .kyu-notifications-inbox {
   overflow: clip;
