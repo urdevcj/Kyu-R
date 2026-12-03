@@ -1,6 +1,6 @@
 import http from 'http';
 import app from './app.js';
-import { initSocket } from './socket/index.js';
+import { initSocket, closeSocketRedisClients } from './socket/index.js';
 
 const PORT = process.env.PORT || 4000;
 
@@ -11,20 +11,24 @@ server.keepAliveTimeout = 5_000;
 server.maxHeadersCount = 50;
 server.maxRequestsPerSocket = 1000;
 
-const io = initSocket(server);
+let io = null;
+let shuttingDown = false;
 
-server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+async function startServer() {
+  io = await initSocket(server);
 
-server.on('error', (error) => {
+  server.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+server.on('error', async (error) => {
   console.error('Server error:', error.message);
+  await closeSocketRedisClients();
   process.exit(1);
 });
 
-let shuttingDown = false;
-
-function shutdown(signal) {
+async function shutdown(signal) {
   if (shuttingDown) return;
   shuttingDown = true;
   console.log(`Received ${signal}; shutting down gracefully.`);
@@ -35,11 +39,25 @@ function shutdown(signal) {
   }, 10000);
   forceExit.unref();
 
-  io.close(() => {
+  if (!io) {
+    await closeSocketRedisClients();
+    clearTimeout(forceExit);
+    process.exit(0);
+    return;
+  }
+
+  io.close(async () => {
+    await closeSocketRedisClients();
     clearTimeout(forceExit);
     process.exit(0);
   });
 }
+
+startServer().catch(async (error) => {
+  console.error('Server startup failed:', error?.message ?? error);
+  await closeSocketRedisClients();
+  process.exit(1);
+});
 
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
