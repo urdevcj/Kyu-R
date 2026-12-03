@@ -154,7 +154,7 @@
   }
 
   a { color: var(--color-brand); text-decoration: none; }
-  a:hover { color: var(--color-brand-hover); }
+  a:not([class]):hover { color: var(--color-brand-hover); }
   button, [role="button"] { cursor: pointer; }
   button:disabled, [role="button"][aria-disabled="true"] { cursor: not-allowed; }
   :focus-visible { outline: 0.125rem solid var(--color-brand); outline-offset: 0.1875rem; }
