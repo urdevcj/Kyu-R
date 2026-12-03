@@ -46,7 +46,7 @@ export async function clearRoomSocketState(
   roomCode,
   { userId = null, clearGameplay = true, errorMessage = null } = {}
 ) {
-  if (typeof roomCode !== 'string' || !/^\\d{6}$/.test(roomCode)) {
+  if (typeof roomCode !== 'string' || !/^\d{6}$/.test(roomCode)) {
     throw new Error('A valid room code is required for socket cleanup.');
   }
 
