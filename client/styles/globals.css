@@ -4404,7 +4404,7 @@
 }
 
 
-/* Notifications: wider editorial-free inbox with readable density and deliberate hierarchy. */
+/* Notifications: a readable, spacious inbox with clear activity hierarchy. */
 .kyu-notifications-motion {
   --kyu-notification-ease: cubic-bezier(.22, 1, .36, 1);
   width: 100%;
@@ -4417,217 +4417,210 @@
 .kyu-notifications-inbox {
   overflow: clip;
   border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 1.15rem;
+  border-radius: 1.35rem;
   background: var(--md-sys-color-surface-container-lowest);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--md-sys-color-shadow) 5%, transparent);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--md-sys-color-shadow) 6%, transparent);
 }
 .kyu-notifications-toolbar {
-  min-height: 5.25rem;
-  padding: 1.15rem clamp(1rem, 2.5vw, 1.75rem);
+  min-height: 6rem;
+  padding: 1.35rem clamp(1.15rem, 3vw, 2rem);
 }
+.kyu-notifications-summary { gap: 1rem; }
 .kyu-notifications-summary-mark {
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: .85rem;
+  width: 3.15rem;
+  height: 3.15rem;
+  border: 0;
+  border-radius: 1rem;
+  color: var(--md-sys-color-on-primary-container);
+  background: var(--md-sys-color-primary-container);
 }
+.kyu-notifications-summary-mark svg { width: 1.35rem; height: 1.35rem; }
 .kyu-notifications-summary-label {
-  font-size: .62rem;
-  letter-spacing: .12em;
+  font-size: .72rem;
+  letter-spacing: .13em;
 }
 .kyu-notifications-summary-value {
-  font-size: .875rem;
+  margin-top: .2rem;
+  font-size: .98rem;
+  line-height: 1.45;
 }
-.kyu-notifications-summary-value strong {
-  font-size: 1.05rem;
-}
+.kyu-notifications-summary-value strong { font-size: 1.2rem; }
 .kyu-notifications-unread-toggle {
-  min-height: 2.75rem;
-  border-radius: .8rem;
-  padding: .55rem .9rem;
-  font-size: .78rem;
+  min-height: 2.9rem;
+  border-radius: .85rem;
+  padding: .65rem 1rem;
+  font-size: .86rem;
+}
+.kyu-notifications-unread-toggle svg { width: 1.05rem; height: 1.05rem; }
+.kyu-notifications-toggle-count,
+.kyu-notifications-tab-count {
+  min-width: 1.45rem;
+  min-height: 1.45rem;
+  border-radius: .48rem;
+  font-size: .72rem;
 }
 .kyu-notifications-filterbar {
-  min-height: 4.15rem;
-  padding-inline: clamp(1rem, 2.5vw, 1.75rem);
-}
-.kyu-notifications-tab {
-  min-height: 3.75rem;
-  padding-inline: 1rem;
-  font-size: .82rem;
-}
-.kyu-notifications-filter-context {
-  font-size: .72rem;
-}
-.kyu-notifications-list-panel {
-  min-height: 16rem;
-}
-.kyu-notifications-date-heading {
-  padding: 1.45rem clamp(1rem, 2.5vw, 1.75rem) .75rem;
-}
-.kyu-notifications-date-heading h3 {
-  font-size: .8rem;
-  font-weight: 800;
-  letter-spacing: -.01em;
-}
-.kyu-notifications-list {
-  padding-inline: clamp(.65rem, 1.6vw, 1.1rem);
-}
-.kyu-notification-row {
-  min-height: 6.25rem;
-  gap: 1rem;
-  padding: 1.1rem clamp(.5rem, 1.2vw, .9rem);
-  border-radius: .85rem;
-  transition: background-color 220ms ease, transform 260ms var(--kyu-notification-ease), border-color 220ms ease;
-}
-.kyu-notification-row:hover {
+  min-height: 4.5rem;
+  padding-inline: clamp(1.15rem, 3vw, 2rem);
   background: var(--md-sys-color-surface-container-low);
 }
-.kyu-notification-row:active:not(:disabled) {
-  transform: scale(.997);
+.kyu-notifications-tab {
+  min-height: 4.1rem;
+  gap: .6rem;
+  padding-inline: 1.1rem;
+  font-size: .9rem;
 }
-.kyu-notification-identity {
-  width: 3rem;
-  height: 3rem;
-  flex: 0 0 3rem;
+.kyu-notifications-tab::after { right: 1.1rem; left: 1.1rem; height: 3px; }
+.kyu-notifications-filter-context { font-size: .8rem; }
+.kyu-notifications-list-panel { min-height: 19rem; }
+.kyu-notifications-date-heading {
+  gap: .7rem;
+  padding: 1.65rem clamp(1.15rem, 3vw, 2rem) .85rem;
 }
-.kyu-notification-announcement-icon {
-  width: 3rem;
-  height: 3rem;
-  border-radius: .9rem;
-}
-.kyu-notification-copy {
-  gap: .32rem;
-}
-.kyu-notification-topline {
-  gap: .8rem;
-}
-.kyu-notification-title {
-  font-size: .875rem;
-  line-height: 1.45;
-}
-.kyu-notification-topline time {
-  flex: 0 0 auto;
+.kyu-notifications-date-heading h3 { font-size: .92rem; font-weight: 800; }
+.kyu-notifications-date-heading > span {
+  min-width: 1.4rem;
+  height: 1.4rem;
+  border-radius: .45rem;
   font-size: .7rem;
 }
+.kyu-notifications-list {
+  display: grid;
+  gap: .45rem;
+  padding: 0 clamp(.65rem, 1.5vw, 1.1rem) 1rem;
+}
+.kyu-notifications-list-item {
+  overflow: clip;
+  border: 1px solid transparent;
+  border-radius: 1rem;
+  background: var(--md-sys-color-surface);
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+.kyu-notifications-list-item:has(.kyu-notification-row.is-unread) {
+  border-color: color-mix(in srgb, var(--md-sys-color-primary) 20%, var(--md-sys-color-outline-variant));
+}
+.kyu-notification-row {
+  position: relative;
+  min-height: 7.15rem;
+  gap: 1.15rem;
+  padding: 1.25rem clamp(.85rem, 2vw, 1.35rem);
+  border-radius: .95rem;
+  transition: background-color 220ms ease, transform 260ms var(--kyu-notification-ease);
+}
+.kyu-notification-row:hover { background: var(--md-sys-color-surface-container-low); }
+.kyu-notification-row.is-unread {
+  background: color-mix(in srgb, var(--md-sys-color-primary-container) 34%, var(--md-sys-color-surface));
+}
+.kyu-notification-row.is-unread:hover {
+  background: color-mix(in srgb, var(--md-sys-color-primary-container) 48%, var(--md-sys-color-surface));
+}
+.kyu-notification-state {
+  width: .55rem;
+  height: .55rem;
+  margin: .55rem .05rem 0 0;
+}
+.kyu-notification-identity,
+.kyu-notification-announcement-icon {
+  width: 3.25rem;
+  height: 3.25rem;
+  flex: 0 0 3.25rem;
+}
+.kyu-notification-announcement-icon { border-radius: 1rem; }
+.kyu-notification-announcement-icon svg { width: 1.4rem; height: 1.4rem; }
+.kyu-notification-copy { gap: .38rem; }
+.kyu-notification-topline { align-items: center; gap: 1rem; }
+.kyu-notification-title {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: .94rem;
+  line-height: 1.5;
+}
+.kyu-notification-title strong { font-weight: 800; }
+.kyu-notification-row.is-unread .kyu-notification-title { color: var(--md-sys-color-on-surface); }
+.kyu-notification-topline time {
+  font-size: .78rem;
+  line-height: 1.4;
+}
 .kyu-notification-subject {
-  font-size: .9rem;
-  line-height: 1.45;
+  font-size: 1rem;
+  font-weight: 780;
+  line-height: 1.5;
 }
 .kyu-notification-message {
-  max-width: 78ch;
-  font-size: .8rem;
-  line-height: 1.55;
+  max-width: 82ch;
+  font-size: .88rem;
+  line-height: 1.65;
 }
 .kyu-notification-open {
-  width: 1.8rem;
-  min-height: 2.5rem;
+  width: 2.2rem;
+  min-height: 2.8rem;
 }
 .kyu-notifications-empty {
-  min-height: 25rem;
-  padding-block: 4rem;
+  min-height: 27rem;
+  padding-block: 4.5rem;
 }
 .kyu-notifications-empty > span {
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: 1.25rem;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 1.4rem;
 }
-.kyu-notifications-empty h3 {
-  font-size: 1.1rem;
-  letter-spacing: -.02em;
-}
-.kyu-notifications-empty p {
-  font-size: .875rem;
-}
+.kyu-notifications-empty h3 { font-size: 1.2rem; letter-spacing: -.02em; }
+.kyu-notifications-empty p { font-size: .95rem; line-height: 1.7; }
 .kyu-notifications-footer {
-  min-height: 3.25rem;
-  padding: .9rem clamp(1rem, 2.5vw, 1.75rem);
-  font-size: .72rem;
+  min-height: 3.6rem;
+  padding: 1rem clamp(1.15rem, 3vw, 2rem);
+  font-size: .8rem;
 }
-.kyu-notifications-skeleton {
-  padding: .75rem clamp(1rem, 2.5vw, 1.75rem) 1.5rem;
-}
-.kyu-notifications-skeleton-row {
-  min-height: 6.25rem;
-}
+.kyu-notifications-skeleton { padding: 1rem clamp(1.15rem, 3vw, 2rem) 1.5rem; }
+.kyu-notifications-skeleton-row { min-height: 7rem; gap: 1rem; padding: 1.2rem .5rem; }
+.kyu-notifications-skeleton-avatar { width: 3rem; height: 3rem; }
+.kyu-notifications-skeleton-copy { gap: .6rem; }
+.kyu-notifications-skeleton-copy i { height: .7rem; }
+.kyu-notifications-skeleton-copy b { height: .7rem; }
+.kyu-notifications-skeleton-copy em { height: .65rem; }
 @keyframes kyu-notifications-workspace-in {
   from { opacity: 0; transform: translate3d(0, 8px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @media (max-width: 767px) {
-  .kyu-notifications-toolbar {
-    align-items: center;
-    padding-block: .95rem;
-  }
-  .kyu-notifications-row,
-  .kyu-notification-row {
-    min-height: 5.75rem;
-  }
+  .kyu-notifications-toolbar { min-height: 5.5rem; padding-block: 1.05rem; }
+  .kyu-notifications-summary-mark { width: 2.85rem; height: 2.85rem; }
+  .kyu-notifications-filterbar { min-height: 4.15rem; }
+  .kyu-notifications-tab { min-height: 3.8rem; font-size: .84rem; }
+  .kyu-notification-row { min-height: 6.65rem; gap: .9rem; padding-block: 1.1rem; }
   .kyu-notification-identity,
-  .kyu-notification-announcement-icon {
-    width: 2.65rem;
-    height: 2.65rem;
-    flex-basis: 2.65rem;
-  }
-  .kyu-notification-title,
-  .kyu-notification-subject { font-size: .82rem; }
-  .kyu-notification-message { font-size: .75rem; }
+  .kyu-notification-announcement-icon { width: 2.85rem; height: 2.85rem; flex-basis: 2.85rem; }
+  .kyu-notification-title { font-size: .88rem; }
+  .kyu-notification-subject { font-size: .94rem; }
+  .kyu-notification-message { font-size: .83rem; }
 }
 @media (max-width: 520px) {
-  .kyu-notifications-inbox {
-    border-radius: .9rem;
-  }
-  .kyu-notifications-toolbar {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .kyu-notifications-unread-toggle {
-    align-self: flex-start;
-  }
-  .kyu-notifications-filterbar {
-    align-items: stretch;
-    flex-direction: column;
-    gap: .25rem;
-    padding-top: .35rem;
-  }
-  .kyu-notifications-tabs {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .kyu-notifications-tab {
-    flex: 1 1 0;
-    justify-content: center;
-    padding-inline: .4rem;
-    font-size: .72rem;
-  }
-  .kyu-notifications-filter-context {
-    align-self: flex-end;
-    padding-bottom: .45rem;
-  }
-  .kyu-notification-row {
-    gap: .65rem;
-    padding-block: .95rem;
-  }
-  .kyu-notification-topline {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: .12rem;
-  }
-  .kyu-notification-topline time {
-    order: 2;
-  }
+  .kyu-notifications-inbox { border-radius: 1rem; }
+  .kyu-notifications-toolbar { align-items: flex-start; flex-direction: column; gap: 1rem; padding: 1.1rem; }
+  .kyu-notifications-unread-toggle { align-self: flex-start; }
+  .kyu-notifications-filterbar { gap: .2rem; padding: .25rem .65rem 0; }
+  .kyu-notifications-tabs { width: 100%; justify-content: space-between; }
+  .kyu-notifications-tab { flex: 1 1 0; justify-content: center; padding-inline: .3rem; font-size: .78rem; }
+  .kyu-notifications-tab::after { right: .3rem; left: .3rem; }
+  .kyu-notifications-filter-context { align-self: flex-end; padding: 0 .25rem .55rem; font-size: .72rem; }
+  .kyu-notifications-date-heading { padding: 1.35rem 1rem .7rem; }
+  .kyu-notifications-list { gap: .4rem; padding-inline: .55rem; }
+  .kyu-notification-row { min-height: 6.5rem; gap: .7rem; padding: 1rem .65rem; }
+  .kyu-notification-state { width: .48rem; height: .48rem; margin-right: 0; }
+  .kyu-notification-identity,
+  .kyu-notification-announcement-icon { width: 2.55rem; height: 2.55rem; flex-basis: 2.55rem; }
+  .kyu-notification-topline { align-items: flex-start; flex-direction: column; gap: .12rem; }
+  .kyu-notification-title { font-size: .86rem; }
+  .kyu-notification-topline time { order: 2; font-size: .72rem; }
+  .kyu-notification-subject { font-size: .92rem; }
+  .kyu-notification-message { font-size: .81rem; line-height: 1.55; }
   .kyu-notification-open { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kyu-notifications-motion { animation: none !important; }
-  .kyu-notification-row { transition: none !important; }
+  .kyu-notifications-motion,
+  .kyu-notification-row { animation: none !important; transition: none !important; }
 }
-:root[data-reduced-motion="true"] .kyu-notifications-motion {
-  animation: none !important;
-}
-:root[data-reduced-motion="true"] .kyu-notification-row {
-  transition: none !important;
-}
-
+:root[data-reduced-motion="true"] .kyu-notifications-motion,
+:root[data-reduced-motion="true"] .kyu-notification-row { animation: none !important; transition: none !important; }
 
 /* Authentication: a product-led spatial layout with a compact, responsive form surface. */
 .kyu-auth-shell {
