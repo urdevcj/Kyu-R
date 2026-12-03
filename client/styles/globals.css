@@ -5417,35 +5417,56 @@ body {
 :root[data-reduced-motion="true"] .kyu-global-loading-dot { opacity: 1; transform: none; }
 
 
-/* Kyu-R Astral Bloom: CC0 ornamental artwork, profile page only. */
+/* Kyu-R geometric avatar frame: profile page only. */
 .kyu-profile-motion .kyu-profile-avatar-frame {
   isolation: isolate;
 }
-.kyu-profile-motion .kyu-profile-astral-bloom {
-  opacity: 0;
-  transform: scale(.86) rotate(-7deg);
-  filter: brightness(0) saturate(100%) invert(20%) sepia(24%) saturate(2038%) hue-rotate(224deg) brightness(91%) contrast(91%);
-  animation: kyu-profile-astral-bloom-enter 1.15s cubic-bezier(.2, .8, .2, 1) 120ms forwards,
-    kyu-profile-astral-bloom-glint 7s ease-in-out 1.5s infinite;
+.kyu-profile-motion .kyu-profile-geometric-frame {
+  --frame-ink: var(--md-sys-color-primary);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--frame-ink), var(--frame-ink)) 50% 0 / 1.5px 8px no-repeat,
+    linear-gradient(var(--frame-ink), var(--frame-ink)) 50% 100% / 1.5px 8px no-repeat,
+    linear-gradient(var(--frame-ink), var(--frame-ink)) 0 50% / 8px 1.5px no-repeat,
+    linear-gradient(var(--frame-ink), var(--frame-ink)) 100% 50% / 8px 1.5px no-repeat;
+  opacity: .94;
 }
-@keyframes kyu-profile-astral-bloom-enter {
-  0% { opacity: 0; transform: scale(.82) rotate(-9deg); }
-  72% { opacity: .96; transform: scale(1.035) rotate(1deg); }
-  100% { opacity: .9; transform: scale(1) rotate(0); }
+.kyu-profile-motion .kyu-profile-geometric-frame::before,
+.kyu-profile-motion .kyu-profile-geometric-frame::after {
+  position: absolute;
+  inset: 5px;
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
 }
-@keyframes kyu-profile-astral-bloom-glint {
-  0%, 82%, 100% { filter: brightness(0) saturate(100%) invert(20%) sepia(24%) saturate(2038%) hue-rotate(224deg) brightness(91%) contrast(91%); }
-  88% { filter: brightness(0) saturate(100%) invert(56%) sepia(17%) saturate(1114%) hue-rotate(215deg) brightness(103%) contrast(94%); }
+.kyu-profile-motion .kyu-profile-geometric-frame::before {
+  border: 1px solid color-mix(in srgb, var(--frame-ink) 58%, transparent);
+  box-shadow:
+    inset 0 0 0 4px transparent,
+    0 0 0 4px color-mix(in srgb, var(--frame-ink) 8%, transparent);
+}
+.kyu-profile-motion .kyu-profile-geometric-frame::after {
+  inset: 1px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 238deg,
+    color-mix(in srgb, var(--frame-ink) 12%, transparent) 258deg,
+    color-mix(in srgb, var(--frame-ink) 82%, white) 278deg,
+    color-mix(in srgb, var(--frame-ink) 12%, transparent) 296deg,
+    transparent 316deg 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+  animation: kyu-profile-frame-orbit 8s linear infinite;
+}
+@keyframes kyu-profile-frame-orbit {
+  to { transform: rotate(360deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kyu-profile-motion .kyu-profile-astral-bloom {
+  .kyu-profile-motion .kyu-profile-geometric-frame::after {
     animation: none;
-    opacity: .9;
-    transform: none;
   }
 }
-:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-astral-bloom {
+:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-geometric-frame::after {
   animation: none;
-  opacity: .9;
-  transform: none;
 }
