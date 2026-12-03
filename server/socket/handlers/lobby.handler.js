@@ -1,5 +1,6 @@
 import * as roomService from '../../services/room.service.js';
 import { updateLobbySchema } from '../../validators/room.schema.js';
+import { clearRoomSocketState } from '../roomSocketCleanup.js';
 
 export function lobbyHandler(socket, io) {
   socket.on('lobby:update_settings', async (data) => {
@@ -89,16 +90,10 @@ export function lobbyHandler(socket, io) {
         return socket.emit('room:error', { message: 'Player is no longer in this room.' });
       }
 
-      const roomSockets = await io.in(roomCode).fetchSockets();
-      for (const roomSocket of roomSockets) {
-        if (roomSocket.userId !== userId) continue;
-
-        roomSocket.leave(roomCode);
-        roomSocket.roomCode = null;
-        roomSocket.emit('room:error', {
-          message: 'You were removed from this room by the host.',
-        });
-      }
+      await clearRoomSocketState(io, roomCode, {
+        userId,
+        errorMessage: 'You were removed from this room by the host.',
+      });
 
       io.to(roomCode).emit('room:player_kicked', { userId, playerId: userId });
     } catch {
