@@ -5,10 +5,11 @@ import * as gameService from '../../services/game.service.js';
 import { submitAnswerSchema } from '../../validators/answer.schema.js';
 import { isExpired } from '../../utils/timer.js';
 
-async function emitToActiveRoomSocket(io, roomCode, userId, event, payload) {
-  const sockets = await io.in(roomCode).fetchSockets();
-  const activeSocket = sockets.find(candidate => candidate.userId === userId);
-  activeSocket?.emit(event, payload);
+function emitToActiveRoomSocket(io, userId, event, payload) {
+  // Every authenticated socket joins its private user room at connection time.
+  // With one active device per account, this targets the account's active socket
+  // without a distributed fetchSockets() lookup.
+  io.to(`user:${userId}`).emit(event, payload);
 }
 
 function rejectAnswer(socket, data, message, retryable = false) {
@@ -157,7 +158,6 @@ export function normalModeHandler(socket, io) {
           setTimeout(() => {
             emitToActiveRoomSocket(
               io,
-              roomCode,
               socket.userId,
               'normal:player_finished',
               { waitingForOthers: true }
