@@ -3,6 +3,41 @@ import * as userRepository from '../../repositories/user.repository.js';
 import * as multiplayerAccessService from '../../services/multiplayerAccess.service.js';
 import { resolveAvatarFallbacks } from '../../services/avatarFallback.service.js';
 
+async function buildRoomJoinedPayload(room, roomCode, userId) {
+  const updatedPlayers = room.players ?? {};
+  const playerProfiles = await userRepository.findUsersByIds(Object.keys(updatedPlayers));
+  const profileById = new Map(playerProfiles.map((item) => [String(item.id), item]));
+  const fallbacks = await resolveAvatarFallbacks(playerProfiles);
+  const players = Object.entries(updatedPlayers).map(([playerUserId, player]) => {
+    const currentProfile = profileById.get(String(playerUserId));
+    const fallback = fallbacks.get(String(playerUserId));
+    return {
+      ...player,
+      ...(currentProfile ? {
+        username: currentProfile.username,
+        displayName: currentProfile.display_name,
+        avatarUrl: currentProfile.avatar_url,
+      } : {}),
+      ...(fallback ?? {}),
+      userId: playerUserId,
+    };
+  });
+
+  return {
+    room: {
+      id: roomCode,
+      code: roomCode,
+      visibility: room.isPublic ? 'public' : 'private',
+      mode: room.mode,
+      playerLimit: room.playerLimit,
+      host: { userId: room.hostId },
+      locked: room.locked ?? false,
+    },
+    players,
+    isHost: room.hostId === userId,
+  };
+}
+
 export function joinHandler(socket, io) {
   socket.on('room:join', async (data) => {
     let membershipClaimed = false;
@@ -35,10 +70,18 @@ export function joinHandler(socket, io) {
         });
       }
 
-      if (room.players[socket.userId]) {
-        return socket.emit('room:error', {
-          message: 'You are already in this room.',
-        });
+      const existingPlayer = room.players?.[socket.userId];
+      if (existingPlayer) {
+        if (existingPlayer.socketId !== socket.id) {
+          return socket.emit('room:error', {
+            message: 'You are already in this room on another active session.',
+          });
+        }
+
+        socket.join(roomCode);
+        socket.roomCode = roomCode;
+        socket.emit('room:joined', await buildRoomJoinedPayload(room, roomCode, socket.userId));
+        return;
       }
 
       membershipClaimed = await roomService.claimRoomMembership(socket.userId, roomCode);
@@ -86,45 +129,13 @@ export function joinHandler(socket, io) {
         });
       }
       membershipClaimed = false;
-      const updatedPlayers = joinResult.room.players;
-
       socket.join(roomCode);
       socket.roomCode = roomCode;
 
-      const playerProfiles = await userRepository.findUsersByIds(Object.keys(updatedPlayers));
-      const profileById = new Map(playerProfiles.map((item) => [String(item.id), item]));
-      const fallbacks = await resolveAvatarFallbacks(playerProfiles);
-      const players = Object.entries(updatedPlayers).map(([userId, player]) => {
-        const currentProfile = profileById.get(String(userId));
-        const fallback = fallbacks.get(String(userId));
-        return {
-          ...player,
-          ...(currentProfile ? {
-            username: currentProfile.username,
-            displayName: currentProfile.display_name,
-            avatarUrl: currentProfile.avatar_url,
-          } : {}),
-          ...(fallback ?? {}),
-          userId,
-        };
-      });
-      const isHost = room.hostId === socket.userId;
+      const joinedPayload = await buildRoomJoinedPayload(joinResult.room, roomCode, socket.userId);
+      socket.emit('room:joined', joinedPayload);
 
-      socket.emit('room:joined', {
-        room: {
-          id: roomCode,
-          code: roomCode,
-          visibility: room.isPublic ? 'public' : 'private',
-          mode: room.mode,
-          playerLimit: room.playerLimit,
-          host: { userId: room.hostId },
-          locked: room.locked ?? false,
-        },
-        players,
-        isHost,
-      });
-
-      const joinedPlayer = players.find((player) => player.userId === socket.userId);
+      const joinedPlayer = joinedPayload.players.find((player) => player.userId === socket.userId);
       socket.to(roomCode).emit('room:player_joined', joinedPlayer);
     } catch (error) {
       if (membershipClaimed) {
