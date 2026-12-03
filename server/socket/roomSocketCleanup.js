@@ -58,9 +58,15 @@ export async function clearRoomSocketState(
   };
 
   if (io.clusterRedisAdapterEnabled) {
-    const responses = await io.serverSideEmitWithAck(ROOM_SOCKET_CLEANUP_EVENT, payload);
-    if (responses.some((response) => response?.ok !== true)) {
-      throw new Error('One or more Socket.IO instances could not clear their local room socket state.');
+    try {
+      const responses = await io.serverSideEmitWithAck(ROOM_SOCKET_CLEANUP_EVENT, payload);
+      if (responses.some((response) => response?.ok !== true)) {
+        throw new Error('One or more Socket.IO instances could not clear their local room socket state.');
+      }
+    } catch (error) {
+      await clearLocalRoomSocketState(io, payload);
+      console.error('[socket-cluster] Cluster room cleanup was incomplete; local sockets were cleared:', error?.message ?? error);
+      throw error;
     }
   }
 
