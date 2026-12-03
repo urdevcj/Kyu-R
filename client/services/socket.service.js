@@ -411,14 +411,19 @@ export function emit(event, data) {
 }
 
 export function on(event, handler) {
+  if (typeof handler !== "function") return;
   if (!eventHandlers.has(event)) eventHandlers.set(event, new Set());
-  eventHandlers.get(event).add(handler);
+  const handlers = eventHandlers.get(event);
+  if (handlers.has(handler)) return;
+  handlers.add(handler);
   if (isSocketLeader) socket?.on(event, handler);
 }
 
 export function off(event, handler) {
-  eventHandlers.get(event)?.delete(handler);
-  if (eventHandlers.get(event)?.size === 0) eventHandlers.delete(event);
+  const handlers = eventHandlers.get(event);
+  if (!handlers?.has(handler)) return;
+  handlers.delete(handler);
+  if (handlers.size === 0) eventHandlers.delete(event);
   if (isSocketLeader) socket?.off(event, handler);
 }
 
