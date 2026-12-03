@@ -172,6 +172,7 @@ export default function NotificationsPage() {
   return (
     <div className="kyu-notifications-page kyu-notifications-motion mx-auto w-full max-w-7xl px-[clamp(1rem,3vw,2.5rem)] pb-12">
       <PageHeader
+        className="kyu-notifications-header"
         title="Notifications"
         description="Updates and conversations for you."
         leading={(
