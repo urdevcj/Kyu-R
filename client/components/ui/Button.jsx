@@ -60,7 +60,7 @@ const Button = forwardRef(function Button(
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
         "focus-visible:ring-offset-[var(--md-sys-color-surface)]",
         // Disabled cursor
-        "disabled:cursor-not-allowed disabled:opacity-50",
+        "disabled:cursor-not-allowed",
         // TV / large display: bigger target
         "min-h-11",
         variantStyles[variant],
