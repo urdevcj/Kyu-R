@@ -8,6 +8,7 @@ import { retryWrite }         from '../utils/retryWrite.js';
 import { randomUUID }          from 'node:crypto';
 import { RECONNECT_WINDOW_MS } from '../utils/constants.js';
 import { claimGameplayLock, releaseGameplayLock } from '../utils/distributedRateLimit.js';
+import { removeRoomSockets } from '../socket/roomSocketCleanup.js';
 
 async function emitToRoomPlayer(userId, event, payload, io) {
   // Authenticated sockets join a private user room during connection setup.
@@ -187,11 +188,7 @@ async function closeEmptyRoom(roomCode, io) {
     message: 'The room was closed because all players left or disconnected.',
   });
 
-  const roomSockets = await io.in(roomCode).fetchSockets();
-  for (const roomSocket of roomSockets) {
-    roomSocket.leave(roomCode);
-    roomSocket.roomCode = null;
-  }
+  await removeRoomSockets(io, roomCode, { clearGameplay: true });
   return true;
 }
 
@@ -1104,10 +1101,5 @@ export async function endGame(roomCode, io) {
   });
 
   await Promise.allSettled(Object.keys(room.players ?? {}).map(userId => releaseGameplayLock(userId, roomCode)));
-  const roomSockets = await io.in(roomCode).fetchSockets();
-  for (const roomSocket of roomSockets) {
-    roomSocket.leave(roomCode);
-    roomSocket.roomCode = null;
-    roomSocket.gameplayRoomCode = null;
-  }
+  await removeRoomSockets(io, roomCode, { clearGameplay: true });
 }
