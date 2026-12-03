@@ -57,14 +57,7 @@ export default function ProfileHeader({ user, role, roles = [], highestRole, cla
         <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Account profile</span>
         <div className="kyu-profile-avatar-frame relative mx-auto flex h-36 w-36 shrink-0 items-center justify-center sm:h-40 sm:w-40">
           <Avatar src={avatarUrl} email={user?.email} googlePhotoUrl={user?.googlePhotoUrl} userId={user?.id} name={displayName ?? "Unknown"} size="2xl" shape="circle" className="relative z-10 h-24 w-24 rounded-full ring-2 ring-[var(--md-sys-color-surface)] sm:h-28 sm:w-28" />
-          <img
-            src="https://freesvg.org/img/1461532338.png"
-            alt=""
-            aria-hidden="true"
-            className="kyu-profile-astral-bloom pointer-events-none absolute inset-0 z-20 h-full w-full object-contain"
-            loading="eager"
-            decoding="async"
-          />
+          <span className="kyu-profile-geometric-frame pointer-events-none absolute inset-0 z-20" aria-hidden="true" />
         </div>
         <div aria-label="Account roles" className="flex w-full flex-wrap items-center justify-center gap-2">
           {visibleRoles.map((assignedRole) => {
