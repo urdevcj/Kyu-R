@@ -188,7 +188,9 @@ export default function AdminAnnouncementsPage() {
       status: form.status,
       isPinned: form.isPinned,
       commentsDisabled: form.commentsDisabled,
-      expiresAt: expiryEnabled && form.expiresAt ? new Date(form.expiresAt).toISOString() : null,
+      expiresAt: expiryEnabled && form.expiresAt
+        ? new Date(form.expiresAt.includes('T') ? form.expiresAt : `${form.expiresAt}T00:00`).toISOString()
+        : null,
     };
 
     try {

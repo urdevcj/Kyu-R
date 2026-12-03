@@ -39,7 +39,7 @@ function parseValue(value, mode) {
 function composeValue(date, time, mode) {
   if (mode === "date") return date;
   if (mode === "time") return time;
-  return date && time ? date + "T" + time : date || "";
+  return date ? date + "T" + (time || "00:00") : "";
 }
 
 function shiftMonth(date, amount) {
@@ -222,7 +222,7 @@ export default function DateTimePicker({
 
   useEffect(() => {
     if (!timeOpen) return;
-    const initial = parts.time || "09:00";
+    const initial = parts.time || "00:00";
     setDraftTime(initial);
     const [rawHour, rawMinute] = initial.split(":").map(Number);
     setWheelHour(rawHour % 12 || 12);
@@ -260,6 +260,11 @@ export default function DateTimePicker({
 
   function updateDate(nextDate) {
     if (readOnly || disabled) return;
+    if (mode === "datetime") {
+      setTimeOpen(false);
+      commit({ date: nextDate, time: nextDate ? (parts.time || "00:00") : "" });
+      return;
+    }
     commit({ ...parts, date: nextDate });
   }
 
@@ -360,14 +365,14 @@ export default function DateTimePicker({
               <button
                 id={timeId}
                 type="button"
-                disabled={disabled || readOnly}
+                disabled={disabled || readOnly || (mode === "datetime" && !parts.date)}
                 aria-haspopup="dialog"
                 aria-expanded={timeOpen}
                 aria-describedby={describedBy}
                 onClick={() => setTimeOpen(true)}
                 className="flex h-11 min-w-0 flex-1 items-center justify-between gap-2 bg-transparent text-left text-sm text-[var(--md-sys-color-on-surface)] outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed"
               >
-                <span className={parts.time ? "" : "text-[var(--md-sys-color-on-surface-variant)]"}>{parts.time || "Select time"}</span>
+                <span className={parts.date ? (parts.time ? "" : "text-[var(--md-sys-color-on-surface-variant)]") : "text-[var(--md-sys-color-on-surface-variant)]"}>{parts.date ? (parts.time || "00:00") : "Select a date first"}</span>
                 <span className="text-xs font-medium text-[var(--md-sys-color-primary)]">Choose</span>
               </button>
             </div>
