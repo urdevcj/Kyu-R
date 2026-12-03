@@ -76,7 +76,7 @@ export default function ScheduledAccessPanel({ settings, onSettingsUpdated, canM
             timeLabel="End time"
             value={endTime}
             onChange={setEndTime}
-            disabled={loading}
+            disabled={loading || !canManage}
             hint="Philippine Standard Time (UTC+08:00)."
           />
         </div>
