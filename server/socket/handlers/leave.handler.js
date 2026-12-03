@@ -2,6 +2,7 @@ import * as roomService from '../../services/room.service.js';
 import * as roleRepository from '../../repositories/role.repository.js';
 import * as gameService from '../../services/game.service.js';
 import { releaseGameplayLock } from '../../utils/distributedRateLimit.js';
+import { clearRoomSocketState } from '../roomSocketCleanup.js';
 
 async function finalizeNormalRoomIfComplete(roomCode, room, io) {
   if (room?.mode !== 'normal') return;
@@ -19,11 +20,7 @@ async function closeEmptyRoom(roomCode, io) {
     message: 'The room was closed because all players left or disconnected.',
   });
 
-  const roomSockets = await io.in(roomCode).fetchSockets();
-  for (const roomSocket of roomSockets) {
-    roomSocket.leave(roomCode);
-    roomSocket.roomCode = null;
-  }
+  await clearRoomSocketState(io, roomCode, { clearGameplay: true });
   return true;
 }
 
@@ -58,11 +55,7 @@ export function leaveHandler(socket, io) {
           message: 'The host has closed the room.',
         });
 
-        const roomSockets = await io.in(roomCode).fetchSockets();
-        for (const roomSocket of roomSockets) {
-          roomSocket.leave(roomCode);
-          roomSocket.roomCode = null;
-        }
+        await clearRoomSocketState(io, roomCode, { clearGameplay: true });
         return;
       }
 
@@ -83,12 +76,7 @@ export function leaveHandler(socket, io) {
           io.to(roomCode).emit('room:closed', {
             message: 'The host left and no connected players remain.',
           });
-          const roomSockets = await io.in(roomCode).fetchSockets();
-          for (const roomSocket of roomSockets) {
-            roomSocket.leave(roomCode);
-            roomSocket.roomCode = null;
-            roomSocket.gameplayRoomCode = null;
-          }
+          await clearRoomSocketState(io, roomCode, { clearGameplay: true });
           return;
         }
 
