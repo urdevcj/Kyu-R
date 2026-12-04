@@ -4,6 +4,7 @@ import { Server } from 'socket.io';
 import { verifyFirebaseIdToken } from './auth.js';
 import { verifyQuizPackage, verifyLanJoinTicket } from './quiz-package.js';
 import { RoomManager } from './room-manager.js';
+import { ResultUploader } from './result-uploader.js';
 
 const host = process.env.KYU_R_LAN_HOST ?? '0.0.0.0';
 const port = Number(process.env.KYU_R_LAN_PORT ?? 4174);
@@ -13,6 +14,11 @@ const allowedOrigins = new Set((process.env.KYU_R_LAN_ALLOWED_ORIGINS ?? '')
   .split(',').map(value => value.trim()).filter(Boolean));
 const rooms = new RoomManager();
 const userSockets = new Map();
+const hostTokens = new Map();
+const uploader = new ResultUploader({
+  apiUrl: process.env.KYU_R_API_URL,
+  directory: process.env.KYU_R_LAN_RESULT_DIR ?? './data/pending-results',
+});
 rooms.on('question-expired', payload => {
   io.to(payload.code).emit('game:question-expired', {
     questionId: payload.questionId,
@@ -43,7 +49,24 @@ rooms.on('player-finished', payload => {
   io.to(`user:${payload.userId}`).emit('normal:player-finished', { waitingForOthers: true });
 });
 rooms.on('finished', results => {
-  if (results) io.to(results.code).emit('game:finished', results);
+  if (!results) return;
+  io.to(results.code).emit('game:finished', results);
+  uploader.persist(results).then(async () => {
+    const token = hostTokens.get(results.hostId);
+    if (!token) {
+      io.to(results.code).emit('game:results-pending', { resultId: results.resultId });
+      return;
+    }
+    const saved = await uploader.flushForHost(results.hostId, token);
+    if (saved.some(result => result.resultId === results.resultId)) {
+      io.to(results.code).emit('game:results-persisted', { resultId: results.resultId });
+    } else {
+      io.to(results.code).emit('game:results-pending', { resultId: results.resultId });
+    }
+  }).catch(error => {
+    console.error('[lan-results] Could not queue or upload a completed result:', error?.message ?? error);
+    io.to(results.code).emit('game:results-pending', { resultId: results.resultId });
+  });
 });
 const server = http.createServer((req, res) => {
   if (req.url === '/health') {
@@ -78,7 +101,12 @@ io.use(async (socket, next) => {
 
 io.on('connection', socket => {
   const user = socket.data.user;
+  const firebaseIdToken = socket.handshake.auth?.token;
+  hostTokens.set(user.userId, firebaseIdToken);
   socket.join(`user:${user.userId}`);
+  uploader.flushForHost(user.userId, firebaseIdToken).catch(error => {
+    console.warn('[lan-results] Pending result retry failed:', error?.message ?? error);
+  });
   const sockets = userSockets.get(user.userId) ?? new Set();
   sockets.add(socket.id);
   userSockets.set(user.userId, sockets);
@@ -171,12 +199,23 @@ io.on('connection', socket => {
     activeSockets?.delete(socket.id);
     if (activeSockets?.size) return;
     userSockets.delete(user.userId);
+    hostTokens.delete(user.userId);
     const room = rooms.disconnectUser(user.userId);
     if (room) io.to(room.code).emit('room:state', room);
   });
 });
 
+const retryInterval = setInterval(() => {
+  for (const [userId, token] of hostTokens) {
+    uploader.flushForHost(userId, token).then(saved => {
+      for (const result of saved) io.to(result.code).emit('game:results-persisted', { resultId: result.resultId });
+    }).catch(error => console.warn('[lan-results] Background retry failed:', error?.message ?? error));
+  }
+}, 15_000);
+retryInterval.unref?.();
+
 const shutdown = () => {
+  clearInterval(retryInterval);
   rooms.closeAll();
   io.close(() => server.close(() => process.exit(0)));
 };
