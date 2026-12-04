@@ -327,3 +327,67 @@ test('Rush Mode refuses to expire a stale timer after the question has advanced'
   assert.equal(manager.getRoom(room.code).currentIndex, 1);
   manager.closeAll();
 });
+
+
+test('enforces the Developer-configured maximum of two active rooms per LAN server', () => {
+  const manager = new RoomManager();
+  manager.setConfig({
+    maxRooms: 2,
+    maxPlayersPerRoom: 20,
+    maxPlayersPerServer: 40,
+    allowNewRooms: true,
+    allowNewPlayers: true,
+  });
+  manager.createRoom(player('host-1'), quiz);
+  manager.createRoom(player('host-2'), quiz);
+  assert.equal(manager.getActiveRoomCount(), 2);
+  assert.throws(() => manager.createRoom(player('host-3'), quiz), /room limit/);
+  manager.closeAll();
+});
+
+test('enforces the total simultaneous player limit across all LAN rooms', () => {
+  const manager = new RoomManager();
+  manager.setConfig({
+    maxRooms: 2,
+    maxPlayersPerRoom: 20,
+    maxPlayersPerServer: 3,
+    allowNewRooms: true,
+    allowNewPlayers: true,
+  });
+  const first = manager.createRoom(player('host-1'), quiz);
+  manager.joinRoom(first.code, player('guest-1'));
+  manager.createRoom(player('host-2'), quiz);
+  assert.equal(manager.getActivePlayerCount(), 3);
+  assert.throws(() => manager.joinRoom(first.code, player('guest-2')), /server has reached its player limit/);
+  manager.closeAll();
+});
+
+test('disabling new rooms and players does not prevent existing players from reconnecting', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz);
+  manager.joinRoom(room.code, player('guest'));
+  manager.setConfig({
+    maxRooms: 2,
+    maxPlayersPerRoom: 20,
+    maxPlayersPerServer: 40,
+    allowNewRooms: false,
+    allowNewPlayers: false,
+  });
+  assert.throws(() => manager.createRoom(player('other-host'), quiz), /new LAN rooms are currently disabled/);
+  assert.throws(() => manager.joinRoom(room.code, player('new-guest')), /new players are currently disabled/);
+  manager.disconnectUser('guest');
+  assert.ok(manager.reconnectUser(room.code, player('guest')));
+  manager.closeAll();
+});
+
+test('rejects invalid LAN server capacity configuration', () => {
+  const manager = new RoomManager();
+  assert.throws(() => manager.setConfig({
+    maxRooms: 2,
+    maxPlayersPerRoom: 20,
+    maxPlayersPerServer: 41,
+    allowNewRooms: true,
+    allowNewPlayers: true,
+  }), /invalid LAN server configuration/);
+  manager.closeAll();
+});
