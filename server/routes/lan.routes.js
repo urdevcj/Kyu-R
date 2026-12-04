@@ -1,0 +1,16 @@
+import { Router } from 'express';
+import * as lanController from '../controllers/lan.controller.js';
+import { authenticate } from '../middleware/authenticate.js';
+import { authorize } from '../middleware/authorize.js';
+import { finalDefenseGuard } from '../middleware/finalDefenseGuard.js';
+import { scheduledAccess } from '../middleware/scheduledAccess.js';
+import { Roles } from '../utils/roles.js';
+
+const router = Router();
+const multiplayerRoles = [Roles.DEVELOPER, Roles.RESEARCHER, Roles.TEACHER, Roles.STUDENT];
+
+router.post('/quiz-packages', authenticate, authorize(...multiplayerRoles), finalDefenseGuard, scheduledAccess('multiplayer'), lanController.issueQuizPackage);
+router.post('/join-tickets', authenticate, authorize(...multiplayerRoles), finalDefenseGuard, scheduledAccess('multiplayer'), lanController.issueJoinTicket);
+router.post('/results', authenticate, lanController.ingestResults);
+
+export default router;
