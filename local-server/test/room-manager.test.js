@@ -104,3 +104,34 @@ test('rejects unsupported game modes', () => {
   assert.throws(() => manager.createRoom(player('host'), quiz, { mode: 'classic' }), /Unsupported game mode/);
   manager.closeAll();
 });
+
+
+test('Normal Mode progresses each player independently', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz, { mode: 'normal' });
+  manager.joinRoom(room.code, player('guest'));
+  const questions = [];
+  manager.on('question', payload => questions.push({ userId: payload.userId, id: payload.question.id }));
+  manager.startRoom(room.code, 'host');
+  manager.submitAnswer(room.code, 'host', 'q1', 'a');
+  assert.deepEqual(questions, [
+    { userId: 'host', id: 'q1' },
+    { userId: 'guest', id: 'q1' },
+    { userId: 'host', id: 'q2' },
+  ]);
+  manager.closeAll();
+});
+
+test('Normal Mode ends only after every connected player finishes', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz, { mode: 'normal' });
+  manager.joinRoom(room.code, player('guest'));
+  manager.startRoom(room.code, 'host');
+  manager.submitAnswer(room.code, 'host', 'q1', 'a');
+  manager.submitAnswer(room.code, 'host', 'q2', 'b');
+  assert.equal(manager.getRoom(room.code).status, 'playing');
+  manager.submitAnswer(room.code, 'guest', 'q1', 'a');
+  manager.submitAnswer(room.code, 'guest', 'q2', 'b');
+  assert.equal(manager.getRoom(room.code).status, 'finished');
+  manager.closeAll();
+});
