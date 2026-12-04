@@ -190,6 +190,8 @@ test('Rush timeout outcomes are retained in the final result envelope', () => {
     assert.equal(entry.incorrectCount, 2);
     assert.equal(entry.answerResults.q1.timedOut, true);
     assert.equal(entry.answerResults.q2.timedOut, true);
+    assert.equal(entry.answerResults.q1.timeLimitMs, room.questionDurationMs);
+    assert.equal(entry.answerResults.q2.timeLimitMs, room.questionDurationMs);
     assert.deepEqual(entry.submittedAnswers, {});
   }
   manager.closeAll();
