@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuthStore } from '../../store';
-import { getResultsByRoom } from '../../services/result.service';
 import {
   createLanRoom,
   joinLanRoom,
@@ -9,6 +8,7 @@ import {
   leaveLanRoom,
   subscribeLanEvent,
   refreshLanServerAuth,
+  getLanResults,
 } from '../../services/lanMultiplayer.service';
 
 export default function LanMultiplayerPage() {
@@ -94,7 +94,7 @@ export default function LanMultiplayerPage() {
         setQuestionState(null);
         setWaitingForOthers(false);
         refreshLanServerAuth().catch(() => {});
-        getResultsByRoom(result.code).then(() => setResultSaved(true)).catch(() => setResultSaved(false));
+        getLanResults(result.code).then(() => setResultSaved(true)).catch(() => setResultSaved(false));
       }),
       subscribeLanEvent('game:results-persisted', () => setResultSaved(true)),
       subscribeLanEvent('game:results-pending', () => setResultSaved(false)),
