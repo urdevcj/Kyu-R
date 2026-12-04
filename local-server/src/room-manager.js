@@ -474,6 +474,10 @@ export class RoomManager extends EventEmitter {
       this.#rooms.set(room.code, room);
       for (const player of room.players.values()) this.#scheduleDisconnectExpiry(room, player);
 
+      if (room.status === 'finished') {
+        this.emit('finished', this.getResults(room.code));
+        continue;
+      }
       if (room.status !== 'playing') continue;
       if (room.mode === 'rush') {
         const startedAt = Number(room.questionStartedAt);
