@@ -202,8 +202,15 @@ export async function ingestResults(uploaderId, result, { trustedServer = false 
     throw new AppError('This account is not authorized to upload results for this LAN room.', 403, 'LAN_RESULT_FORBIDDEN');
   }
 
-  if (!trustedServer && (!Array.isArray(result.rankings) || !result.rankings.some(player => player?.userId === uploaderId))) {
+  if (!Array.isArray(result.rankings) || result.rankings.length === 0
+    || new Set(result.rankings.map(player => player?.userId)).size !== result.rankings.length) {
+    throw new AppError('The LAN result participant list is invalid.', 422);
+  }
+  if (!trustedServer && !result.rankings.some(player => player?.userId === uploaderId)) {
     throw new AppError('Only a participant in this LAN match can submit its results.', 403, 'LAN_RESULT_FORBIDDEN');
+  }
+  if (!Array.isArray(result.questionIds) || result.questionIds.length === 0) {
+    throw new AppError('The LAN result question list is invalid.', 422);
   }
 
   const uniqueQuestions = [...new Set(result.questionIds)];
@@ -245,6 +252,10 @@ export async function ingestResults(uploaderId, result, { trustedServer = false 
       || !Number.isSafeInteger(player.correctCount) || player.correctCount < 0
       || !Number.isSafeInteger(player.incorrectCount) || player.incorrectCount < 0
       || !player.submittedAnswers || typeof player.submittedAnswers !== 'object' || Array.isArray(player.submittedAnswers)
+      || !Number.isSafeInteger(player.score) || player.score < 0
+      || !Number.isSafeInteger(player.correctCount) || player.correctCount < 0
+      || !Number.isSafeInteger(player.incorrectCount) || player.incorrectCount < 0
+      || player.correctCount + player.incorrectCount > uniqueQuestions.length
       || !Number.isFinite(player.finishedAt) || player.finishedAt < result.startedAt || player.finishedAt > result.finishedAt
       || !player.answerResults || typeof player.answerResults !== 'object' || Array.isArray(player.answerResults)
       || Object.keys(player.submittedAnswers).some(questionId => !uniqueQuestions.includes(questionId))
