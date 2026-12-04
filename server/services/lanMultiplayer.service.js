@@ -44,12 +44,75 @@ export function assertLanServerKey(value) {
   }
 }
 
-export async function issueQuizPackage(hostId, { quizId, mode = 'rush', playerLimit = 10 }) {
+const DEFAULT_LAN_SERVER_CONFIG = Object.freeze({
+  maxRooms: 2,
+  maxPlayersPerRoom: 20,
+  maxPlayersPerServer: 40,
+  allowNewRooms: true,
+  allowNewPlayers: true,
+});
+
+function normalizeLanServerConfig(row = {}) {
+  const config = {
+    maxRooms: Number(row.max_rooms ?? DEFAULT_LAN_SERVER_CONFIG.maxRooms),
+    maxPlayersPerRoom: Number(row.max_players_per_room ?? DEFAULT_LAN_SERVER_CONFIG.maxPlayersPerRoom),
+    maxPlayersPerServer: Number(row.max_players_per_server ?? DEFAULT_LAN_SERVER_CONFIG.maxPlayersPerServer),
+    allowNewRooms: row.allow_new_rooms ?? DEFAULT_LAN_SERVER_CONFIG.allowNewRooms,
+    allowNewPlayers: row.allow_new_players ?? DEFAULT_LAN_SERVER_CONFIG.allowNewPlayers,
+  };
+  if (!Number.isInteger(config.maxRooms) || config.maxRooms < 1 || config.maxRooms > 10
+    || !Number.isInteger(config.maxPlayersPerRoom) || config.maxPlayersPerRoom < 2 || config.maxPlayersPerRoom > 20
+    || !Number.isInteger(config.maxPlayersPerServer) || config.maxPlayersPerServer < 2 || config.maxPlayersPerServer > 200
+    || config.maxPlayersPerServer > config.maxRooms * config.maxPlayersPerRoom
+    || typeof config.allowNewRooms !== 'boolean' || typeof config.allowNewPlayers !== 'boolean') {
+    throw new AppError('The stored LAN server configuration is invalid.', 503, 'LAN_CONFIG_INVALID');
+  }
+  return config;
+}
+
+export async function getLanServerConfig() {
+  const { data, error } = await supabase.from('lan_server_config')
+    .select('max_rooms, max_players_per_room, max_players_per_server, allow_new_rooms, allow_new_players')
+    .eq('id', 1).maybeSingle();
+  if (error) throw error;
+  if (!data) return { ...DEFAULT_LAN_SERVER_CONFIG };
+  return normalizeLanServerConfig(data);
+}
+
+export async function updateLanServerConfig(input, updatedBy) {
+  const config = normalizeLanServerConfig({
+    max_rooms: input.maxRooms,
+    max_players_per_room: input.maxPlayersPerRoom,
+    max_players_per_server: input.maxPlayersPerServer,
+    allow_new_rooms: input.allowNewRooms,
+    allow_new_players: input.allowNewPlayers,
+  });
+  const row = {
+    id: 1,
+    max_rooms: config.maxRooms,
+    max_players_per_room: config.maxPlayersPerRoom,
+    max_players_per_server: config.maxPlayersPerServer,
+    allow_new_rooms: config.allowNewRooms,
+    allow_new_players: config.allowNewPlayers,
+    updated_by: updatedBy,
+    updated_at: new Date().toISOString(),
+  };
+  const { data, error } = await supabase.from('lan_server_config').upsert(row, { onConflict: 'id' })
+    .select('max_rooms, max_players_per_room, max_players_per_server, allow_new_rooms, allow_new_players, updated_at')
+    .single();
+  if (error) throw error;
+  return { ...normalizeLanServerConfig(data), updatedAt: data.updated_at };
+}
+
+export async function issueQuizPackage(hostId, { quizId, mode = 'rush', playerLimit }) {
   validateMode(mode);
   if (typeof quizId !== 'string' || quizId.length > 64) throw new AppError('A valid quiz ID is required.', 422);
-  if (!Number.isSafeInteger(playerLimit) || playerLimit < 2 || playerLimit > MAX_RESULT_PLAYERS) {
-    throw new AppError('Player limit must be between 2 and 50.', 422);
+  const serverConfig = await getLanServerConfig();
+  const requestedPlayerLimit = playerLimit == null ? serverConfig.maxPlayersPerRoom : playerLimit;
+  if (!Number.isSafeInteger(requestedPlayerLimit) || requestedPlayerLimit < 2 || requestedPlayerLimit > serverConfig.maxPlayersPerRoom) {
+    throw new AppError(`Player limit must be between 2 and ${serverConfig.maxPlayersPerRoom} under the current Developer settings.`, 422, 'LAN_PLAYER_LIMIT_INVALID');
   }
+  if (!serverConfig.allowNewRooms) throw new AppError('New LAN rooms are currently disabled by a Developer.', 403, 'LAN_ROOMS_DISABLED');
   await assertCanJoinMultiplayer(hostId);
 
   const { data: quiz, error: quizError } = await supabase
