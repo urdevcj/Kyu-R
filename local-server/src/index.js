@@ -178,7 +178,7 @@ io.on('connection', socket => {
     try {
       const result = rooms.submitAnswer(payload.code, user.userId, payload.questionId, payload.choiceId);
       ack({ ok: true, result });
-      io.to(`user:${user.userId}`).emit('game:score', { score: result.score, correct: result.correct });
+      io.to(`user:${user.userId}`).emit('game:score', { questionId: result.questionId, score: result.score, correct: result.correct });
       io.to(payload.code).emit('game:leaderboard', rooms.getLeaderboard(payload.code));
     } catch (error) {
       ack({ ok: false, error: error.message });
