@@ -49,15 +49,15 @@ export class RoomManager extends EventEmitter {
   #timers = new Map();
 
   createRoom(user, quiz, options = {}) {
-    const mode = quiz.mode;
-    if (!['normal', 'rush'].includes(mode) || (options.mode && options.mode !== mode)) throw new Error('Unsupported or unauthorized game mode.');
+    const mode = quiz.mode ?? options.mode ?? 'rush';
+    if (!['normal', 'rush'].includes(mode) || (quiz.mode && options.mode && options.mode !== quiz.mode)) throw new Error('Unsupported or unauthorized game mode.');
     if (this.#userRooms.has(user.userId)) throw new Error('You are already in a room.');
     const code = makeRoomCode(this.#rooms);
     const room = {
       code,
       resultId: randomUUID(),
       grantId: quiz.grantId,
-      playerLimit: quiz.playerLimit,
+      playerLimit: quiz.playerLimit ?? options.playerLimit ?? 50,
       hostId: user.userId,
       ownerId: user.userId,
       status: 'waiting',
