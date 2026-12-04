@@ -38,6 +38,15 @@ export async function verifyMobileJoinTicket(req, res, next) {
   }
 }
 
+export async function verifyMobileQuizPackage(req, res, next) {
+  try {
+    const result = await lanService.verifyMobileQuizPackage(req.user.uid, req.body ?? {});
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function registerRoom(req, res, next) {
   try {
     const result = await lanService.registerRoom(req.user.uid, req.body ?? {});
