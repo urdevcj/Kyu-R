@@ -15,7 +15,7 @@ export default function LanMultiplayerPage() {
   const [serverUrl, setServerUrl] = useState('');
   const [quizId, setQuizId] = useState('');
   const [mode, setMode] = useState('rush');
-  const [playerLimit, setPlayerLimit] = useState('10');
+  const [playerLimit, setPlayerLimit] = useState('20');
   const [roomCode, setRoomCode] = useState('');
   const [grantId, setGrantId] = useState('');
   const [room, setRoom] = useState(null);
@@ -221,7 +221,7 @@ export default function LanMultiplayerPage() {
               </label>
               <label className="block space-y-1.5 text-sm font-medium">
                 Player limit
-                <input type="number" min="2" max="50" value={playerLimit} onChange={(event) => setPlayerLimit(event.target.value)} className="min-h-11 w-full rounded-xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 font-normal" />
+                <input type="number" min="2" max="20" value={playerLimit} onChange={(event) => setPlayerLimit(event.target.value)} className="min-h-11 w-full rounded-xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 font-normal" />
               </label>
               <button type="button" disabled={busy || !serverUrl.trim() || !quizId.trim()} onClick={handleCreate} className="min-h-11 w-full rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{busy ? 'Connecting…' : 'Create LAN room'}</button>
             </div>
