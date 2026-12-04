@@ -172,6 +172,38 @@ test('reconnect reports an already-answered Rush question without exposing its a
   manager.closeAll();
 });
 
+test('finished results include a stable idempotency key and complete answer records', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz, { mode: 'normal' });
+  manager.joinRoom(room.code, player('guest'));
+  manager.startRoom(room.code, 'host');
+  manager.submitAnswer(room.code, 'host', 'q1', 'a');
+  manager.submitAnswer(room.code, 'host', 'q2', 'b');
+  manager.submitAnswer(room.code, 'guest', 'q1', 'wrong');
+  manager.submitAnswer(room.code, 'guest', 'q2', 'b');
+
+  const first = manager.getResults(room.code);
+  const second = manager.getResults(room.code);
+  assert.ok(first.resultId);
+  assert.equal(first.resultId, second.resultId);
+  assert.equal(first.code, room.code);
+  assert.equal(first.questionCount, 2);
+  assert.ok(first.startedAt);
+  assert.ok(first.finishedAt);
+  const host = first.rankings.find(entry => entry.userId === 'host');
+  const guest = first.rankings.find(entry => entry.userId === 'guest');
+  assert.equal(host.rank, 1);
+  assert.equal(host.correctCount, 2);
+  assert.equal(host.incorrectCount, 0);
+  assert.deepEqual(host.submittedAnswers, { q1: 'a', q2: 'b' });
+  assert.deepEqual(host.correctQuestions, ['q1', 'q2']);
+  assert.equal(guest.correctCount, 1);
+  assert.equal(guest.incorrectCount, 1);
+  assert.equal(guest.answerResults.q1.isCorrect, false);
+  assert.equal(guest.answerResults.q2.isCorrect, true);
+  manager.closeAll();
+});
+
 test('Rush timeout expires only the expected active question and advances once', () => {
   const manager = new RoomManager();
   const room = manager.createRoom(player('host'), quiz, { mode: 'rush' });
