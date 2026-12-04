@@ -3,6 +3,18 @@ import * as resultRepository  from '../repositories/result.repository.js';
 import { buildFinalRankings } from './scoring.service.js';
 import { retryWrite }         from '../utils/retryWrite.js';
 
+export async function saveLanGameResults(roomCode, room) {
+  if (!room?.resultId) throw new Error('A stable LAN result ID is required.');
+  const players = Object.fromEntries(Object.entries(room.players).map(([userId, player]) => [userId, {
+    ...player,
+    questionIds: room.questionIds,
+    answeredQuestions: player.answeredQuestions ?? [],
+    correctQuestions: player.correctQuestions ?? [],
+    submittedAnswers: player.submittedAnswers ?? {},
+  }]));
+  await saveGameResults(roomCode, { ...room, players });
+}
+
 export async function saveGameResults(roomCode, room) {
   const rankings = buildFinalRankings(room.players);
 
@@ -98,6 +110,7 @@ async function createSessionRecord(roomCode, room) {
     .from('game_sessions')
     .upsert({
       room_code:      roomCode,
+      lan_result_id:  room.resultId ?? null,
       host_id:        room.hostId,
       quiz_id:        room.quizId ?? null,
       mode:           room.mode,
@@ -114,7 +127,10 @@ async function createSessionRecord(roomCode, room) {
     .maybeSingle();
 
   if (error) throw error;
-  if (data) return data;
+  if (data) {
+    if (room.resultId && data.lan_result_id !== room.resultId) throw new Error('The room code is already associated with a different result.');
+    return data;
+  }
 
   // A retry or concurrent finalizer may have created this session already.
   // Never overwrite its status or ended_at when recovering the existing row.
@@ -125,6 +141,7 @@ async function createSessionRecord(roomCode, room) {
     .single();
 
   if (lookupError) throw lookupError;
+  if (room.resultId && existing.lan_result_id !== room.resultId) throw new Error('The room code is already associated with a different result.');
   return existing;
 }
 
