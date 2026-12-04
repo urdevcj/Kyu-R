@@ -45,7 +45,8 @@ export class RoomStateStore {
       }
       await rename(temporaryPath, this.#filePath);
     };
-    this.#writeQueue = this.#writeQueue.then(write);
-    return this.#writeQueue;
+    const nextWrite = this.#writeQueue.catch(() => {}).then(write);
+    this.#writeQueue = nextWrite;
+    return nextWrite;
   }
 }
