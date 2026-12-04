@@ -139,10 +139,12 @@ io.on('connection', socket => {
       }
       socket.join(room.code);
       ack({ ok: true, room });
+      socket.emit('room:created', { ok: true, room });
       io.to(room.code).emit('room:state', room);
     } catch (error) {
       if (room) rooms.closeRoom(room.code);
       ack({ ok: false, error: error.message });
+      socket.emit('room:created', { ok: false, error: error.message });
     }
   });
 
@@ -154,9 +156,11 @@ io.on('connection', socket => {
       const room = rooms.joinRoom(payload.code, user);
       socket.join(room.code);
       ack({ ok: true, room });
+      socket.emit('room:joined', { ok: true, room });
       io.to(room.code).emit('room:state', room);
     } catch (error) {
       ack({ ok: false, error: error.message });
+      socket.emit('room:joined', { ok: false, error: error.message });
     }
   });
 
