@@ -6,6 +6,16 @@ export async function getUserRoles(userId) { return api.get(`/admin/users/${user
 
 export async function getSettings() { return api.get('/admin/settings'); }
 
+export async function getLanServerConfig() {
+  const response = await api.get('/admin/settings/lan-server');
+  return response?.config ?? null;
+}
+
+export async function updateLanServerConfig(config) {
+  const response = await api.patch('/admin/settings/lan-server', config);
+  return response?.config ?? null;
+}
+
 export async function getActiveRoomCount() {
   const response = await api.get('/admin/rooms/active-count');
   return Number(response?.activeRooms ?? 0);
