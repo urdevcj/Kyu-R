@@ -105,7 +105,7 @@ export async function updateLanServerConfig(input = {}, updatedBy) {
   return { ...normalizeLanServerConfig(data), updatedAt: data.updated_at };
 }
 
-export async function issueQuizPackage(hostId, { quizId, mode = 'rush', playerLimit }) {
+export async function issueQuizPackage(hostId, { quizId, mode = 'rush', playerLimit }, { includeAnswerKey = true } = {}) {
   validateMode(mode);
   if (typeof quizId !== 'string' || quizId.length > 64) throw new AppError('A valid quiz ID is required.', 422);
   const serverConfig = await getLanServerConfig();
@@ -141,15 +141,18 @@ export async function issueQuizPackage(hostId, { quizId, mode = 'rush', playerLi
       || new Set(choices.map(choice => choice.id)).size !== choices.length) {
       throw new AppError('The quiz contains a question with invalid answer choices.', 422);
     }
-    return {
+    const question = {
       id: row.id,
       type: row.type,
       text: row.text,
-      explanation: row.explanation ?? null,
       difficulty: row.difficulty,
       choices,
-      correctChoiceId: correct[0].id,
     };
+    if (includeAnswerKey) {
+      question.explanation = row.explanation ?? null;
+      question.correctChoiceId = correct[0].id;
+    }
+    return question;
   });
 
   const now = Date.now();
