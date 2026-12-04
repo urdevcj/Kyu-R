@@ -55,6 +55,14 @@ io.use(async (socket, next) => {
 io.on('connection', socket => {
   const user = socket.data.user;
   socket.join(`user:${user.userId}`);
+  const reconnectingRoomCode = rooms.getUserRoom(user.userId);
+  if (reconnectingRoomCode) {
+    try {
+      const restoredRoom = rooms.reconnectUser(reconnectingRoomCode, user);
+      socket.join(reconnectingRoomCode);
+      io.to(reconnectingRoomCode).emit('room:state', restoredRoom);
+    } catch {}
+  }
 
   socket.on('room:create', async (payload = {}, ack = () => {}) => {
     try {
@@ -99,6 +107,7 @@ io.on('connection', socket => {
         playerCount: result.playerCount,
       });
       io.to(`user:${user.userId}`).emit('game:score', { score: result.score, correct: result.correct });
+      io.to(payload.code).emit('game:leaderboard', rooms.getLeaderboard(payload.code));
     } catch (error) {
       ack({ ok: false, error: error.message });
     }
