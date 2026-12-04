@@ -47,17 +47,64 @@ export class RoomManager extends EventEmitter {
   #rooms = new Map();
   #userRooms = new Map();
   #timers = new Map();
+  #config = {
+    maxRooms: 2,
+    maxPlayersPerRoom: 20,
+    maxPlayersPerServer: 40,
+    allowNewRooms: true,
+    allowNewPlayers: true,
+  };
+
+  setConfig(config = {}) {
+    const next = {
+      maxRooms: Number(config.maxRooms),
+      maxPlayersPerRoom: Number(config.maxPlayersPerRoom),
+      maxPlayersPerServer: Number(config.maxPlayersPerServer),
+      allowNewRooms: config.allowNewRooms,
+      allowNewPlayers: config.allowNewPlayers,
+    };
+    if (!Number.isInteger(next.maxRooms) || next.maxRooms < 1 || next.maxRooms > 10
+      || !Number.isInteger(next.maxPlayersPerRoom) || next.maxPlayersPerRoom < 2 || next.maxPlayersPerRoom > 20
+      || !Number.isInteger(next.maxPlayersPerServer) || next.maxPlayersPerServer < 2 || next.maxPlayersPerServer > 200
+      || next.maxPlayersPerServer > next.maxRooms * next.maxPlayersPerRoom
+      || typeof next.allowNewRooms !== 'boolean' || typeof next.allowNewPlayers !== 'boolean') {
+      throw new Error('The cloud returned an invalid LAN server configuration.');
+    }
+    this.#config = next;
+    return { ...this.#config };
+  }
+
+  getConfig() {
+    return { ...this.#config };
+  }
+
+  getActiveRoomCount() {
+    return [...this.#rooms.values()].filter(room => ['waiting', 'playing'].includes(room.status)).length;
+  }
+
+  getActivePlayerCount() {
+    return [...this.#rooms.values()]
+      .filter(room => ['waiting', 'playing'].includes(room.status))
+      .reduce((total, room) => total + room.players.size, 0);
+  }
 
   createRoom(user, quiz, options = {}) {
     const mode = quiz.mode ?? options.mode ?? 'rush';
     if (!['normal', 'rush'].includes(mode) || (quiz.mode && options.mode && options.mode !== quiz.mode)) throw new Error('Unsupported game mode or signed package mismatch.');
+    if (!this.#config.allowNewRooms) throw new Error('New LAN rooms are currently disabled by a Developer.');
+    if (this.getActiveRoomCount() >= this.#config.maxRooms) throw new Error('This LAN server has reached its room limit.');
+    if (this.getActivePlayerCount() >= this.#config.maxPlayersPerServer) throw new Error('This LAN server has reached its player limit.');
     if (this.#userRooms.has(user.userId)) throw new Error('You are already in a room.');
+    const requestedPlayerLimit = Number(quiz.playerLimit ?? options.playerLimit ?? this.#config.maxPlayersPerRoom);
+    if (!Number.isInteger(requestedPlayerLimit) || requestedPlayerLimit < 2 || requestedPlayerLimit > this.#config.maxPlayersPerRoom) {
+      throw new Error('The authorized room player limit exceeds the current Developer settings.');
+    }
     const code = makeRoomCode(this.#rooms);
     const room = {
       code,
       resultId: randomUUID(),
       grantId: quiz.grantId,
-      playerLimit: quiz.playerLimit ?? options.playerLimit ?? 50,
+      playerLimit: requestedPlayerLimit,
       hostId: user.userId,
       ownerId: user.userId,
       status: 'waiting',
@@ -79,7 +126,9 @@ export class RoomManager extends EventEmitter {
   joinRoom(code, user) {
     const room = this.#rooms.get(String(code));
     if (!room || room.status !== 'waiting') throw new Error('Room is unavailable.');
+    if (!this.#config.allowNewPlayers) throw new Error('New players are currently disabled by a Developer.');
     if (room.players.size >= room.playerLimit) throw new Error('This room is full.');
+    if (this.getActivePlayerCount() >= this.#config.maxPlayersPerServer) throw new Error('This LAN server has reached its player limit.');
     if (this.#userRooms.has(user.userId)) throw new Error('You are already in a room.');
     this.#addPlayer(room, user);
     return publicRoom(room);
