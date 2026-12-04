@@ -17,10 +17,10 @@ const allowedOrigins = new Set((process.env.KYU_R_LAN_ALLOWED_ORIGINS ?? '')
   .split(',').map(value => value.trim()).filter(Boolean));
 const rooms = new RoomManager();
 const userSockets = new Map();
-const hostTokens = new Map();
 const roomStore = new RoomStateStore(process.env.KYU_R_LAN_STATE_FILE ?? './data/rooms.json');
 const uploader = new ResultUploader({
   apiUrl: process.env.KYU_R_API_URL,
+  serverSecret: process.env.KYU_R_LAN_SERVER_SECRET,
   directory: process.env.KYU_R_LAN_RESULT_DIR ?? './data/pending-results',
 });
 rooms.on('question-expired', payload => {
@@ -56,11 +56,8 @@ rooms.on('finished', results => {
   if (!results) return;
   io.to(results.code).emit('game:finished', results);
   uploader.persist(results).then(async () => {
-    let persisted = false;
-    for (const [userId, token] of hostTokens) {
-      const saved = await uploader.flushForHost(userId, token);
-      if (saved.some(result => result.resultId === results.resultId)) persisted = true;
-    }
+    const saved = await uploader.flushPending();
+    const persisted = saved.some(result => result.resultId === results.resultId);
     io.to(results.code).emit(persisted ? 'game:results-persisted' : 'game:results-pending', { resultId: results.resultId });
   }).catch(error => {
     console.error('[lan-results] Could not queue or upload a completed result:', error?.message ?? error);
@@ -148,10 +145,8 @@ io.on('connection', socket => {
     next();
   });
   const user = socket.data.user;
-  const firebaseIdToken = socket.handshake.auth?.token;
-  hostTokens.set(user.userId, firebaseIdToken);
   socket.join(`user:${user.userId}`);
-  uploader.flushForHost(user.userId, firebaseIdToken).catch(error => {
+  uploader.flushPending().catch(error => {
     console.warn('[lan-results] Pending result retry failed:', error?.message ?? error);
   });
   const sockets = userSockets.get(user.userId) ?? new Set();
@@ -175,20 +170,6 @@ io.on('connection', socket => {
     }
   }
 
-  socket.on('auth:refresh', async (payload = {}, ack = () => {}) => {
-    try {
-      const refreshedUser = await verifyFirebaseIdToken(payload.token);
-      if (refreshedUser.userId !== user.userId) throw new Error('The refreshed token belongs to another account.');
-      hostTokens.set(user.userId, payload.token);
-      ack({ ok: true });
-      uploader.flushForHost(user.userId, payload.token).catch(error => {
-        console.warn('[lan-results] Refreshed-token upload retry failed:', error?.message ?? error);
-      });
-    } catch (error) {
-      ack({ ok: false, error: error.message });
-    }
-  });
-
   socket.on('room:create', async (payload = {}, ack = () => {}) => {
     let room;
     try {
@@ -199,6 +180,7 @@ io.on('connection', socket => {
         method: 'POST',
         headers: {
           authorization: `Bearer ${socket.handshake.auth?.token}`,
+          'x-firebase-appcheck': socket.handshake.auth?.appCheckToken,
           'x-kyu-r-lan-server-key': serverSecret,
           'content-type': 'application/json',
         },
@@ -219,7 +201,7 @@ io.on('connection', socket => {
       room = rooms.createRoom(user, quiz, { mode: quiz.mode });
       const response = await fetch(`${apiUrl}/api/lan/rooms/register`, {
         method: 'POST',
-        headers: { authorization: `Bearer ${socket.handshake.auth?.token}`, 'content-type': 'application/json' },
+        headers: { authorization: `Bearer ${socket.handshake.auth?.token}`, 'x-firebase-appcheck': socket.handshake.auth?.appCheckToken, 'content-type': 'application/json' },
         body: JSON.stringify({ grantId: quiz.grantId, roomCode: room.code }),
         signal: AbortSignal.timeout(10_000),
       });
@@ -295,7 +277,6 @@ io.on('connection', socket => {
     activeSockets?.delete(socket.id);
     if (activeSockets?.size) return;
     userSockets.delete(user.userId);
-    hostTokens.delete(user.userId);
     if (isShuttingDown) return;
     const room = rooms.disconnectUser(user.userId);
     scheduleRoomPersistence();
@@ -304,11 +285,9 @@ io.on('connection', socket => {
 });
 
 const retryInterval = setInterval(() => {
-  for (const [userId, token] of hostTokens) {
-    uploader.flushForHost(userId, token).then(saved => {
-      for (const result of saved) io.to(result.code).emit('game:results-persisted', { resultId: result.resultId });
-    }).catch(error => console.warn('[lan-results] Background retry failed:', error?.message ?? error));
-  }
+  uploader.flushPending().then(saved => {
+    for (const result of saved) io.to(result.code).emit('game:results-persisted', { resultId: result.resultId });
+  }).catch(error => console.warn('[lan-results] Background retry failed:', error?.message ?? error));
 }, 15_000);
 retryInterval.unref?.();
 
