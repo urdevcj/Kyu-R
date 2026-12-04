@@ -62,3 +62,14 @@ The browser sends intents, never score or game-state mutations. The server strip
 ## Capacity
 
 There is no arbitrary player-count constant in the local room registry. This does not mean unlimited capacity: the host machine, router, Wi-Fi airtime, and browser clients determine practical room size. Establish supported room sizes through load testing before production rollout.
+
+
+## Game-mode scoring foundation
+
+The local server accepts `normal` and `rush` room modes. Its scoring helpers mirror Kyu-R's existing server formulas and base points:
+
+- Base points: Easy 500, Medium 1,000, Hard 1,500, Expert 2,000.
+- Rush: base points multiplied by `0.7 + 0.3 × remaining-time ratio`.
+- Normal: base points multiplied by `0.7 + 0.3 × finish-position bonus`; a solo player receives full base points.
+
+The signed quiz package must include each question's difficulty. This is scoring parity groundwork, not yet full Normal/Rush gameplay parity: Normal Mode still needs independent per-player question progression and timers, while Rush Mode needs its complete shared-question lifecycle and timeout behavior. Those are separate integration tasks before production use.
