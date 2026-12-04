@@ -20,7 +20,7 @@ KYU_R_LAN_PORT=4174
 KYU_R_LAN_ALLOWED_ORIGINS=https://your-kyu-r-domain.example
 ```
 
-The public key is not a secret. Never put Firebase service-account credentials, Supabase service-role keys, or cloud database passwords in this local server.
+The public key is not a secret. Configure the matching `KYU_R_LAN_SIGNING_PRIVATE_KEY` only on the cloud API. Never put that private key, Firebase service-account credentials, Supabase service-role keys, or cloud database passwords in this local server.
 
 ## Run
 
@@ -31,7 +31,7 @@ npm test
 npm start
 ```
 
-The `/health` endpoint reports server availability and protocol version. Socket.IO connections require a Firebase ID token in `auth.token`.
+The `/health` endpoint reports server availability and protocol version. Socket.IO connections require a Firebase ID token in `auth.token`. Apply `database/migrations/20261204000100_add_lan_multiplayer_grants.sql` and configure the cloud signing key before issuing LAN quiz packages.
 
 ## Current protocol foundation
 
@@ -48,11 +48,11 @@ The in-memory room manager owns room membership, room codes, live state, scores,
 
 This foundation is not production-ready and does not yet replace existing Kyu-R multiplayer. In particular:
 
-1. The cloud backend does not yet issue the signed quiz-package envelope expected here. A matching cloud signer/API must be implemented before room creation can succeed.
+1. The cloud API now issues short-lived signed quiz packages and participant join tickets, registers each grant to one room code, and accepts authenticated result uploads. It uses the existing server-side Supabase service role; that credential never leaves the cloud API.
 2. The browser client does not yet discover or connect to this server.
 3. HTTPS-to-LAN browser connectivity needs a secure local transport and browser Local Network Access permission strategy. Do not deploy a plaintext local WebSocket endpoint for the HTTPS application without validating supported browser behavior and certificate trust.
 4. Cloud-side role/entitlement checks (including scheduled access and room-creation permissions) must issue a short-lived LAN authorization grant; Firebase authentication alone does not reproduce the existing Kyu-R authorization policy.
-5. Result persistence, retryable upload, room discovery/matchmaking, complete normal/rush mode parity, per-event abuse controls, and full protocol/load tests remain to be implemented.
+5. Completed results are atomically queued to local disk and retried while an authenticated participant is connected. Active-room state is still in memory, so a host-process crash during a live match can lose that unfinished match. Room discovery/matchmaking, client UI integration, per-event abuse controls, and full protocol/load tests remain.
 6. The current production Redis-backed Socket.IO path remains unchanged until the replacement passes parity and recovery testing.
 
 ## Security model
@@ -85,3 +85,14 @@ When an authenticated player reconnects within the 30-second grace period, the s
 A finished LAN match emits a stable `resultId` (UUID) that remains unchanged when the in-memory result is read again. The envelope includes room/quiz/mode metadata, start and finish timestamps, deterministic final ranks, per-player score totals, submitted choice IDs, correct-question IDs, answer outcomes, and timeout outcomes. This gives the cloud persistence layer a stable idempotency key and enough structured data to map into Kyu-R's existing session, result, answer, and player-question records.
 
 This is **not cloud persistence yet**. The LAN host must not receive Supabase service-role credentials, and an authenticated player's Firebase ID token alone is not authorization to write results for every other participant. A trusted cloud-issued room grant and a server-side result-ingestion endpoint are still required before these envelopes can be durably committed. The current LAN process also keeps rooms/results in memory, so a host-process crash can still lose an unuploaded result.
+
+
+## Cloud integration endpoints
+
+The cloud API exposes:
+- `POST /api/lan/quiz-packages` — authenticated host requests a published quiz package; cloud checks multiplayer access, stores a short-lived grant, and signs the complete question set.
+- `POST /api/lan/rooms/register` — binds that grant to the one six-digit room code created by the LAN server.
+- `POST /api/lan/join-tickets` — an authenticated participant receives a short-lived signed ticket bound to their account, grant, and room code.
+- `POST /api/lan/results` — a participant submits the finished result envelope. The cloud verifies grant ownership, participant membership, quiz/question/choice membership, answer correctness, score totals, and idempotent result identity before using the existing result persistence pipeline.
+
+The LAN process stores unsent finished result envelopes under `KYU_R_LAN_RESULT_DIR` with restrictive file permissions. It retries uploads when an authenticated participant reconnects and periodically while participant tokens are available. A successful upload removes the local queue file. Do not put the cloud private signing key or Supabase service-role key in this directory or on the LAN host.
