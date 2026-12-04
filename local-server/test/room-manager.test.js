@@ -137,6 +137,41 @@ test('Normal Mode ends only after every connected player finishes', () => {
 });
 
 
+test('reconnect restores a private, answer-key-free snapshot with remaining time', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz, { mode: 'normal', questionDurationMs: 20_000 });
+  manager.joinRoom(room.code, player('guest'));
+  manager.startRoom(room.code, 'host');
+  manager.submitAnswer(room.code, 'guest', 'q1', 'a');
+  manager.disconnectUser('guest');
+  manager.reconnectUser(room.code, player('guest'));
+  const snapshot = manager.getResumeState(room.code, 'guest');
+  assert.equal(snapshot.status, 'playing');
+  assert.equal(snapshot.mode, 'normal');
+  assert.equal(snapshot.player.currentIndex, 1);
+  assert.equal(snapshot.question.question.id, 'q2');
+  assert.equal(snapshot.question.question.correctChoiceId, undefined);
+  assert.equal(snapshot.question.answered, false);
+  assert.ok(snapshot.question.remainingMs > 0);
+  assert.ok(snapshot.question.remainingMs <= 20_000);
+  manager.closeAll();
+});
+
+test('reconnect reports an already-answered Rush question without exposing its answer key', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz, { mode: 'rush' });
+  manager.joinRoom(room.code, player('guest'));
+  manager.startRoom(room.code, 'host');
+  manager.submitAnswer(room.code, 'guest', 'q1', 'a');
+  manager.disconnectUser('guest');
+  manager.reconnectUser(room.code, player('guest'));
+  const snapshot = manager.getResumeState(room.code, 'guest');
+  assert.equal(snapshot.question.question.id, 'q1');
+  assert.equal(snapshot.question.answered, true);
+  assert.equal(snapshot.question.question.correctChoiceId, undefined);
+  manager.closeAll();
+});
+
 test('Rush timeout expires only the expected active question and advances once', () => {
   const manager = new RoomManager();
   const room = manager.createRoom(player('host'), quiz, { mode: 'rush' });
