@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import { calculateNormalScore, calculateRushScore } from './scoring.js';
 
@@ -53,12 +53,15 @@ export class RoomManager extends EventEmitter {
     const code = makeRoomCode(this.#rooms);
     const room = {
       code,
+      resultId: randomUUID(),
       ownerId: user.userId,
       status: 'waiting',
       mode,
       quiz,
       currentIndex: -1,
       questionStartedAt: null,
+      startedAt: null,
+      finishedAt: null,
       questionDurationMs: Math.min(Math.max(Number(options.questionDurationMs) || 20_000, 20_000), MAX_QUESTION_DURATION_MS),
       players: new Map(),
       createdAt: Date.now(),
@@ -86,7 +89,11 @@ export class RoomManager extends EventEmitter {
       disconnectedAt: null,
       score: 0,
       correctCount: 0,
+      incorrectCount: 0,
       answeredQuestions: new Set(),
+      submittedAnswers: {},
+      answerResults: {},
+      correctQuestions: [],
       finishedAt: null,
       currentIndex: 0,
       currentQuestionId: null,
@@ -149,6 +156,7 @@ export class RoomManager extends EventEmitter {
     const connectedPlayers = [...room.players.values()].filter(player => player.connected);
     if (connectedPlayers.length < 2) throw new Error('At least two connected players are required.');
     room.status = 'playing';
+    room.startedAt = Date.now();
     room.currentIndex = 0;
     if (room.mode === 'rush') {
       this.#startQuestionTimer(room);
@@ -175,6 +183,8 @@ export class RoomManager extends EventEmitter {
     if (typeof choiceId !== 'string' || choiceId.length > 128) throw new Error('Invalid answer choice.');
     const correct = choiceId === question.correctChoiceId;
     player.answeredQuestions.add(questionId);
+    player.submittedAnswers[questionId] = choiceId;
+    if (!correct) player.incorrectCount += 1;
     let points = 0;
     if (correct) {
       if (room.mode === 'rush') {
@@ -187,8 +197,10 @@ export class RoomManager extends EventEmitter {
         points = calculateNormalScore(question.difficulty, finishPosition, eligiblePlayers.length);
       }
       player.correctCount += 1;
+      player.correctQuestions.push(questionId);
       player.score += points;
     }
+    player.answerResults[questionId] = { isCorrect: correct, points, score: player.score, timedOut: false };
     const connectedPlayers = [...room.players.values()].filter(entry => entry.connected);
     const allAnswered = room.mode === 'rush' && connectedPlayers.length > 0
       && connectedPlayers.every(entry => entry.answeredQuestions.has(questionId));
@@ -251,6 +263,8 @@ export class RoomManager extends EventEmitter {
       const activePlayer = activeRoom?.players.get(player.userId);
       if (!activePlayer || activePlayer.finishedAt != null || activePlayer.currentQuestionId !== question.id) return;
       activePlayer.answeredQuestions.add(question.id);
+      activePlayer.incorrectCount += 1;
+      activePlayer.answerResults[question.id] = { isCorrect: false, points: 0, score: activePlayer.score, timedOut: true };
       this.#advanceNormalPlayer(activeRoom, activePlayer);
     }, room.questionDurationMs);
     timer.unref?.();
@@ -270,6 +284,8 @@ export class RoomManager extends EventEmitter {
     const eligible = [...room.players.values()].filter(player => player.connected);
     if (eligible.length && eligible.every(player => player.finishedAt != null)) {
       room.status = 'finished';
+      room.finishedAt = Date.now();
+      for (const player of room.players.values()) if (player.finishedAt == null) player.finishedAt = room.finishedAt;
       this.emit('finished', this.getResults(room.code));
     }
   }
@@ -289,6 +305,13 @@ export class RoomManager extends EventEmitter {
     const room = this.#rooms.get(String(code));
     if (!room || room.status !== 'playing' || room.mode !== 'rush'
       || room.currentIndex !== expectedIndex || room.quiz.questions[expectedIndex]?.id !== expectedQuestionId) return null;
+    for (const player of room.players.values()) {
+      if (player.connected && !player.answeredQuestions.has(expectedQuestionId)) {
+        player.answeredQuestions.add(expectedQuestionId);
+        player.incorrectCount += 1;
+        player.answerResults[expectedQuestionId] = { isCorrect: false, points: 0, score: player.score, timedOut: true };
+      }
+    }
     this.emit('question-expired', {
       code: room.code,
       questionId: expectedQuestionId,
@@ -309,6 +332,8 @@ export class RoomManager extends EventEmitter {
     room.currentIndex += 1;
     if (room.currentIndex >= room.quiz.questions.length) {
       room.status = 'finished';
+      room.finishedAt = Date.now();
+      for (const player of room.players.values()) if (player.finishedAt == null) player.finishedAt = room.finishedAt;
       clearTimeout(this.#timers.get(room.code));
       this.#timers.delete(room.code);
       this.emit('finished', this.getResults(code));
@@ -376,13 +401,34 @@ export class RoomManager extends EventEmitter {
   getResults(code) {
     const room = this.#rooms.get(String(code));
     if (!room || room.status !== 'finished') return null;
+    const rankings = [...room.players.values()]
+      .map(player => ({
+        userId: player.userId,
+        displayName: player.displayName,
+        score: player.score,
+        correctCount: player.correctCount,
+        incorrectCount: player.incorrectCount,
+        finishedAt: player.finishedAt ?? room.finishedAt,
+        answeredQuestions: [...player.answeredQuestions],
+        correctQuestions: [...player.correctQuestions],
+        submittedAnswers: { ...player.submittedAnswers },
+        answerResults: { ...player.answerResults },
+      }))
+      .sort((a, b) => b.score - a.score || b.correctCount - a.correctCount
+        || (a.finishedAt ?? Infinity) - (b.finishedAt ?? Infinity)
+        || String(a.userId).localeCompare(String(b.userId)))
+      .map((player, index) => ({ ...player, rank: index + 1 }));
+
     return {
+      resultId: room.resultId,
       code: room.code,
+      hostId: room.ownerId,
       quizId: room.quiz.quizId,
       mode: room.mode,
-      rankings: [...room.players.values()]
-        .map(player => ({ userId: player.userId, displayName: player.displayName, score: player.score, correctCount: player.correctCount }))
-        .sort((a, b) => b.score - a.score || b.correctCount - a.correctCount),
+      questionCount: room.quiz.questions.length,
+      startedAt: room.startedAt,
+      finishedAt: room.finishedAt,
+      rankings,
     };
   }
 
