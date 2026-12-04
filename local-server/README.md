@@ -78,3 +78,10 @@ The signed quiz package must include each question's difficulty. This is scoring
 ## Reconnection recovery
 
 When an authenticated player reconnects within the 30-second grace period, the server restores room membership and emits a private `game:resume` snapshot to that socket. The snapshot includes the player's score and progress, the current safe question (without its correct answer ID), whether that question was already answered, and the remaining server-authoritative time. Normal Mode resumes that player's own question; Rush Mode resumes the shared question and preserves the already-answered state. Reconnection does not reset a timer or allow a duplicate answer.
+
+
+## Result envelope and persistence boundary
+
+A finished LAN match emits a stable `resultId` (UUID) that remains unchanged when the in-memory result is read again. The envelope includes room/quiz/mode metadata, start and finish timestamps, deterministic final ranks, per-player score totals, submitted choice IDs, correct-question IDs, answer outcomes, and timeout outcomes. This gives the cloud persistence layer a stable idempotency key and enough structured data to map into Kyu-R's existing session, result, answer, and player-question records.
+
+This is **not cloud persistence yet**. The LAN host must not receive Supabase service-role credentials, and an authenticated player's Firebase ID token alone is not authorization to write results for every other participant. A trusted cloud-issued room grant and a server-side result-ingestion endpoint are still required before these envelopes can be durably committed. The current LAN process also keeps rooms/results in memory, so a host-process crash can still lose an unuploaded result.
