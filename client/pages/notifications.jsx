@@ -164,10 +164,6 @@ export default function NotificationsPage() {
     document.getElementById('notification-filter-' + FILTERS[nextIndex].id)?.focus();
   };
 
-  const activeUnreadCount = activeFilter === 'all'
-    ? unread.total
-    : unread[activeFilter === 'reply' ? 'replies' : 'announcements'];
-
   return (
     <main className="kyu-notifications-page mx-auto w-full max-w-5xl px-[clamp(1rem,3vw,2rem)] pb-12">
       <header className="kyu-notifications-heading">
