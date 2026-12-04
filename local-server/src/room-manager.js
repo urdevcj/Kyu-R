@@ -192,24 +192,24 @@ export class RoomManager extends EventEmitter {
     player.submittedAnswers[questionId] = choiceId;
     if (!correct) player.incorrectCount += 1;
     let points = 0;
+    let scoringContext = {};
     if (correct) {
       if (room.mode === 'rush') {
         const elapsed = Date.now() - room.questionStartedAt;
-        const remaining = Math.max(0, room.questionDurationMs - elapsed);
-        points = calculateRushScore(question.difficulty, remaining, room.questionDurationMs);
+        const remainingMs = Math.max(0, room.questionDurationMs - elapsed);
+        scoringContext = { remainingMs, timeLimitMs: room.questionDurationMs };
+        points = calculateRushScore(question.difficulty, remainingMs, room.questionDurationMs);
       } else {
         const eligiblePlayers = [...room.players.values()];
         const finishPosition = eligiblePlayers.filter(entry => entry.finishedAt != null).length + 1;
+        scoringContext = { finishPosition, totalPlayers: eligiblePlayers.length };
         points = calculateNormalScore(question.difficulty, finishPosition, eligiblePlayers.length);
       }
       player.correctCount += 1;
       player.correctQuestions.push(questionId);
       player.score += points;
     }
-    const scoringContext = room.mode === 'rush'
-      ? { remainingMs: Math.max(0, room.questionDurationMs - (Date.now() - room.questionStartedAt)), timeLimitMs: room.questionDurationMs }
-      : { finishPosition: [...room.players.values()].filter(entry => entry.finishedAt != null).length + 1, totalPlayers: room.players.size };
-    player.answerResults[questionId] = { isCorrect: correct, points, score: player.score, timedOut: false, ...(correct ? scoringContext : {}) };
+    player.answerResults[questionId] = { isCorrect: correct, points, score: player.score, timedOut: false, ...scoringContext };
     const connectedPlayers = [...room.players.values()].filter(entry => entry.connected);
     const allAnswered = room.mode === 'rush' && connectedPlayers.length > 0
       && connectedPlayers.every(entry => entry.answeredQuestions.has(questionId));
