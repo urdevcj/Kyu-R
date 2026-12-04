@@ -247,10 +247,29 @@ export async function ingestResults(hostId, result) {
         }
         if (correctness) {
           correctCount += 1;
-          const minimum = Math.floor((basePoints[question.difficulty] ?? 0) * 0.7);
-          if (points < minimum || points > basePoints[question.difficulty]) {
-            throw new AppError('The awarded score is outside the permitted scoring range.', 422);
+          const base = basePoints[question.difficulty] ?? 0;
+          let expectedPoints;
+          if (grant.mode === 'rush') {
+            const remainingMs = outcome.remainingMs;
+            const timeLimitMs = outcome.timeLimitMs;
+            if (!Number.isSafeInteger(remainingMs) || !Number.isSafeInteger(timeLimitMs)
+              || timeLimitMs < 20_000 || timeLimitMs > 300_000 || remainingMs < 0 || remainingMs > timeLimitMs) {
+              throw new AppError('Rush scoring timing data is invalid.', 422);
+            }
+            expectedPoints = Math.floor(base * (0.7 + 0.3 * (remainingMs / timeLimitMs)));
+          } else {
+            const finishPosition = outcome.finishPosition;
+            const totalPlayers = outcome.totalPlayers;
+            if (!Number.isSafeInteger(finishPosition) || !Number.isSafeInteger(totalPlayers)
+              || totalPlayers < 1 || totalPlayers > grant.player_limit
+              || finishPosition < 1 || finishPosition > totalPlayers) {
+              throw new AppError('Normal scoring position data is invalid.', 422);
+            }
+            expectedPoints = totalPlayers === 1
+              ? base
+              : Math.floor(base * (0.7 + 0.3 * ((totalPlayers - finishPosition) / (totalPlayers - 1))));
           }
+          if (points !== expectedPoints) throw new AppError('The awarded score does not match the authoritative scoring formula.', 422);
         } else {
           if (points !== 0) throw new AppError('Incorrect answers cannot award points.', 422);
           incorrectCount += 1;
