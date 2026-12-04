@@ -23,6 +23,34 @@ import researcherRoutes from '../routes/researcher.routes.js';
 import lanRoutes from '../routes/lan.routes.js';
 
 const app = express();
+const lanRequestWindows = new Map();
+
+function applyLanRequestLimit(req, res, next) {
+  const now = Date.now();
+  const identity = req.rateLimitUserId ? `user:${req.rateLimitUserId}` : `ip:${getRequestIp(req)}`;
+  const key = `${identity}:${req.method}`;
+  const windowMs = 60_000;
+  const limit = 60;
+  let state = lanRequestWindows.get(key);
+  if (!state || now - state.startedAt >= windowMs) {
+    state = { startedAt: now, count: 0 };
+    lanRequestWindows.set(key, state);
+  }
+  state.count += 1;
+  if (lanRequestWindows.size > 5000) {
+    for (const [entryKey, entry] of lanRequestWindows) {
+      if (now - entry.startedAt >= windowMs) lanRequestWindows.delete(entryKey);
+    }
+  }
+  res.setHeader('RateLimit-Limit', String(limit));
+  res.setHeader('RateLimit-Remaining', String(Math.max(0, limit - state.count)));
+  if (state.count > limit) {
+    const retryAfter = Math.max(1, Math.ceil((state.startedAt + windowMs - now) / 1000));
+    res.setHeader('Retry-After', String(retryAfter));
+    return res.status(429).json({ code: 'RATE_LIMITED', message: 'Too many LAN authorization or result requests. Please wait before trying again.', retryAfter });
+  }
+  return next();
+}
 
 // Render terminates the public connection at one trusted reverse-proxy hop.
 app.set('trust proxy', 1);
@@ -56,13 +84,15 @@ app.use(cors({
   credentials: true,
   optionsSuccessStatus: 204,
 }));
-app.use(preAuthLimiter);
+app.use((req, res, next) => req.path.startsWith('/api/lan/') ? next() : preAuthLimiter(req, res, next));
 app.use(verifyAppCheck);
 app.use(identifyRateLimitUser);
 app.use(async (req, res, next) => {
   if (req.method === 'OPTIONS' || req.path === '/health' || req.path === '/ready') {
     return next();
   }
+
+  if (req.path.startsWith('/api/lan/')) return applyLanRequestLimit(req, res, next);
 
   const identity = req.rateLimitUserId
     ? `user:${req.rateLimitUserId}`
