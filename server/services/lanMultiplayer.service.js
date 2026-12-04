@@ -35,7 +35,7 @@ function validateMode(mode) {
 
 export function assertLanServerKey(value) {
   const expected = process.env.KYU_R_LAN_SERVER_SECRET;
-  if (!expected) throw new AppError('LAN server authentication is not configured on the cloud API.', 503, 'LAN_SERVER_AUTH_UNAVAILABLE');
+  if (!expected || expected.length < 64) throw new AppError('LAN server authentication must be configured with a high-entropy 32-byte secret on the cloud API.', 503, 'LAN_SERVER_AUTH_UNAVAILABLE');
   if (typeof value !== 'string') throw new AppError('A registered LAN server is required to request quiz packages.', 403, 'LAN_SERVER_AUTH_REQUIRED');
   const expectedBytes = Buffer.from(expected);
   const suppliedBytes = Buffer.from(value);
