@@ -252,8 +252,8 @@ export class RoomManager extends EventEmitter {
       correct,
       points,
       score: player.score,
-      answeredCount: connectedPlayers.filter(entry => entry.answeredQuestions.has(questionId)).length,
-      playerCount: connectedPlayers.length,
+      answeredCount: activePlayers.filter(entry => entry.answeredQuestions.has(questionId)).length,
+      playerCount: activePlayers.length,
       allAnswered,
     };
     if (room.mode === 'rush') {
@@ -361,7 +361,7 @@ export class RoomManager extends EventEmitter {
     if (!room || room.status !== 'playing' || room.mode !== 'rush'
       || room.currentIndex !== expectedIndex || room.quiz.questions[expectedIndex]?.id !== expectedQuestionId) return null;
     const unansweredUserIds = [...room.players.values()]
-      .filter(player => player.connected && !player.answeredQuestions.has(expectedQuestionId))
+      .filter(player => !player.answeredQuestions.has(expectedQuestionId))
       .map(player => player.userId);
     this.emit('question-expired', {
       code: room.code,
