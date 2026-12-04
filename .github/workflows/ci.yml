@@ -62,3 +62,21 @@ jobs:
       - name: Check JavaScript syntax
         working-directory: server
         run: find . -path './node_modules' -prune -o -name '*.js' -print0 | xargs -0 -n1 node --check
+
+  lan-server-tests:
+    name: LAN server tests and syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+      - name: Install LAN server dependencies
+        working-directory: local-server
+        run: npm install --no-audit --no-fund
+      - name: Run LAN server tests
+        working-directory: local-server
+        run: npm test
+      - name: Check LAN server JavaScript syntax
+        working-directory: local-server
+        run: find src test -name '*.js' -print0 | xargs -0 -n1 node --check
