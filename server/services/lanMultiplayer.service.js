@@ -106,7 +106,7 @@ export async function issueQuizPackage(hostId, { quizId, mode = 'rush', playerLi
 }
 
 export async function registerRoom(hostId, { grantId, roomCode }) {
-  if (typeof grantId !== 'string' || typeof roomCode !== 'string' || !/^\\d{6}$/.test(roomCode)) {
+  if (typeof grantId !== 'string' || typeof roomCode !== 'string' || !/^\d{6}$/.test(roomCode)) {
     throw new AppError('A valid grant ID and room code are required.', 422);
   }
   const { data: grant, error } = await supabase.from('lan_room_grants')
@@ -135,7 +135,7 @@ export async function registerRoom(hostId, { grantId, roomCode }) {
 }
 
 export async function issueJoinTicket(userId, { grantId, roomCode }) {
-  if (typeof grantId !== 'string' || typeof roomCode !== 'string' || !/^\\d{6}$/.test(roomCode)) {
+  if (typeof grantId !== 'string' || typeof roomCode !== 'string' || !/^\d{6}$/.test(roomCode)) {
     throw new AppError('A valid room code and grant ID are required.', 422);
   }
   await assertCanJoinMultiplayer(userId);
@@ -168,7 +168,7 @@ function isUuid(value) {
 
 export async function ingestResults(hostId, result) {
   if (!result || !isUuid(result.resultId) || !isUuid(result.grantId)
-    || !/^\\d{6}$/.test(String(result.code ?? ''))
+    || !/^\d{6}$/.test(String(result.code ?? ''))
     || !Array.isArray(result.questionIds) || !Array.isArray(result.rankings)
     || result.questionIds.length < 1 || result.questionIds.length > MAX_RESULT_QUESTIONS
     || result.rankings.length < 1 || result.rankings.length > MAX_RESULT_PLAYERS) {
