@@ -106,10 +106,12 @@ export class RoomManager extends EventEmitter {
     if (!player) return null;
     player.connected = false;
     player.disconnectedAt = Date.now();
+    clearTimeout(this.#timers.get(`${code}:${userId}`));
     const timer = setTimeout(() => {
       const current = this.#rooms.get(code)?.players.get(userId);
       if (current && !current.connected && current.disconnectedAt === player.disconnectedAt) {
-        this.leaveRoom(code, userId);
+        const updatedRoom = this.leaveRoom(code, userId);
+        this.emit('player-left', { code, userId, room: updatedRoom });
       }
     }, RECONNECT_GRACE_MS);
     timer.unref?.();
@@ -135,7 +137,8 @@ export class RoomManager extends EventEmitter {
     const room = this.#rooms.get(String(code));
     if (!room || room.ownerId !== userId) throw new Error('Only the room owner can start the game.');
     if (room.status !== 'waiting') throw new Error('The game has already started.');
-    if (room.players.size < 2) throw new Error('At least two players are required.');
+    const connectedPlayers = [...room.players.values()].filter(player => player.connected);
+    if (connectedPlayers.length < 2) throw new Error('At least two connected players are required.');
     room.status = 'playing';
     room.currentIndex = 0;
     this.#startQuestionTimer(room);
@@ -157,17 +160,25 @@ export class RoomManager extends EventEmitter {
       player.correctCount += 1;
       player.score += Number.isFinite(question.points) ? Math.max(0, Math.min(question.points, 5000)) : 1000;
     }
-    const allAnswered = [...room.players.values()].filter(entry => entry.connected).every(entry => entry.answeredQuestions.has(questionId));
+    const connectedPlayers = [...room.players.values()].filter(entry => entry.connected);
+    const allAnswered = connectedPlayers.length > 0
+      && connectedPlayers.every(entry => entry.answeredQuestions.has(questionId));
     const result = {
       userId,
       questionId,
       accepted: true,
       correct,
       score: player.score,
-      answeredCount: [...room.players.values()].filter(entry => entry.answeredQuestions.has(questionId)).length,
-      playerCount: room.players.size,
+      answeredCount: connectedPlayers.filter(entry => entry.answeredQuestions.has(questionId)).length,
+      playerCount: connectedPlayers.length,
       allAnswered,
     };
+    this.emit('answer-count', {
+      code,
+      questionId,
+      answeredCount: result.answeredCount,
+      playerCount: result.playerCount,
+    });
     if (allAnswered) this.advanceQuestion(code);
     return result;
   }
