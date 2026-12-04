@@ -91,10 +91,10 @@ io.on('connection', socket => {
       try {
         const restoredRoom = rooms.reconnectUser(reconnectingRoomCode, user);
         io.to(reconnectingRoomCode).emit('room:state', restoredRoom);
-        socket.join(reconnectingRoomCode);
         socket.emit('game:resume', rooms.getResumeState(reconnectingRoomCode, user.userId));
       } catch {}
     }
+    socket.join(reconnectingRoomCode);
   }
 
   socket.on('room:create', (payload = {}, ack = () => {}) => {
