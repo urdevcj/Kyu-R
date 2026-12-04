@@ -485,6 +485,13 @@ export class RoomManager extends EventEmitter {
           disconnectedAt: now,
           answeredQuestions: new Set(Array.isArray(savedPlayer.answeredQuestions) ? savedPlayer.answeredQuestions : []),
         };
+        if (room.mode === 'normal' && room.status === 'playing') {
+          const order = player.questionOrder;
+          const validOrder = Array.isArray(order) && order.length === room.quiz.questions.length
+            && new Set(order).size === order.length
+            && order.every(index => Number.isInteger(index) && index >= 0 && index < room.quiz.questions.length);
+          if (!validOrder) player.questionOrder = room.quiz.questions.map((_, index) => index);
+        }
         room.players.set(player.userId, player);
         this.#userRooms.set(player.userId, room.code);
       }
