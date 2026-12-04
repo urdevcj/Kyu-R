@@ -312,7 +312,7 @@ const shutdown = async () => {
   } catch (error) {
     console.error('[lan-state] Final room snapshot failed:', error?.message ?? error);
   }
-  io.close(() => server.close(() => process.exit(0)));
+  io.close(() => process.exit(0));
 };
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
