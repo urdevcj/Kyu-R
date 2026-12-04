@@ -56,3 +56,27 @@ test('answer count resets for each question', () => {
   assert.equal(nextAnswer.answeredCount, 1);
   manager.closeAll();
 });
+
+
+test('requires two connected players before starting', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz);
+  manager.joinRoom(room.code, player('guest'));
+  manager.disconnectUser('guest');
+  assert.throws(() => manager.startRoom(room.code, 'host'), /two connected players/);
+  manager.closeAll();
+});
+
+test('emits answer count before advancing to the next question', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz);
+  manager.joinRoom(room.code, player('guest'));
+  manager.startRoom(room.code, 'host');
+  const events = [];
+  manager.on('answer-count', payload => events.push(`count:${payload.questionId}`));
+  manager.on('question', payload => events.push(`question:${payload.question.id}`));
+  manager.submitAnswer(room.code, 'host', 'q1', 'a');
+  manager.submitAnswer(room.code, 'guest', 'q1', 'a');
+  assert.deepEqual(events, ['count:q1', 'question:q2']);
+  manager.closeAll();
+});
