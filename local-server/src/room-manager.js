@@ -188,7 +188,15 @@ export class RoomManager extends EventEmitter {
       this.#startQuestionTimer(room);
       this.#emitQuestion(room);
     } else {
-      for (const player of connectedPlayers) this.#startNormalPlayerQuestion(room, player);
+      for (const player of room.players.values()) {
+        player.questionOrder = room.quiz.questions.map((_, index) => index);
+        for (let index = player.questionOrder.length - 1; index > 0; index--) {
+          const randomIndex = randomInt(0, index + 1);
+          [player.questionOrder[index], player.questionOrder[randomIndex]] = [player.questionOrder[randomIndex], player.questionOrder[index]];
+        }
+        player.currentIndex = 0;
+        this.#startNormalPlayerQuestion(room, player);
+      }
     }
     return this.getRoom(code);
   }
@@ -197,7 +205,10 @@ export class RoomManager extends EventEmitter {
     const room = this.#rooms.get(String(code));
     if (!room || room.status !== 'playing') throw new Error('The game is not active.');
     const player = room.players.get(userId);
-    const questionIndex = room.mode === 'normal' ? player?.currentIndex : room.currentIndex;
+    const questionPosition = room.mode === 'normal' ? player?.currentIndex : room.currentIndex;
+    const questionIndex = room.mode === 'normal'
+      ? (player?.questionOrder?.[questionPosition] ?? questionPosition)
+      : questionPosition;
     const question = room.quiz.questions[questionIndex];
     if (!player?.connected || player.finishedAt != null || !question || question.id !== questionId
       || (room.mode === 'normal' && player.currentQuestionId !== questionId)) throw new Error('This answer is not valid for the active question.');
@@ -259,21 +270,25 @@ export class RoomManager extends EventEmitter {
   }
 
   #emitQuestion(room, player = null) {
-    const questionIndex = player ? player.currentIndex : room.currentIndex;
+    const questionPosition = player ? player.currentIndex : room.currentIndex;
+    const questionIndex = player
+      ? (player.questionOrder?.[questionPosition] ?? questionPosition)
+      : questionPosition;
     const question = room.quiz.questions[questionIndex];
     if (!question) return;
     const { correctChoiceId, explanation, ...safeQuestion } = question;
     this.emit('question', {
       code: room.code,
       userId: player?.userId ?? null,
-      index: questionIndex,
+      index: questionPosition,
       total: room.quiz.questions.length,
       question: { ...safeQuestion, startedAt: player?.questionStartedAt ?? room.questionStartedAt, durationMs: room.questionDurationMs },
     });
   }
 
   #startNormalPlayerQuestion(room, player) {
-    const question = room.quiz.questions[player.currentIndex];
+    const questionIndex = player.questionOrder?.[player.currentIndex] ?? player.currentIndex;
+    const question = room.quiz.questions[questionIndex];
     if (!question) {
       player.currentQuestionId = null;
       player.finishedAt = Date.now();
@@ -419,7 +434,10 @@ export class RoomManager extends EventEmitter {
     if (room.status !== 'playing' || player.finishedAt != null) return state;
 
     const index = room.mode === 'normal' ? player.currentIndex : room.currentIndex;
-    const question = room.quiz.questions[index];
+    const questionIndex = room.mode === 'normal'
+      ? (player.questionOrder?.[index] ?? index)
+      : index;
+    const question = room.quiz.questions[questionIndex];
     if (!question) return state;
     const startedAt = room.mode === 'normal' ? player.questionStartedAt : room.questionStartedAt;
     const { correctChoiceId, explanation, ...safeQuestion } = question;
@@ -488,7 +506,8 @@ export class RoomManager extends EventEmitter {
       } else {
         for (const player of room.players.values()) {
           if (player.finishedAt != null) continue;
-          const question = room.quiz.questions[player.currentIndex];
+          const questionIndex = player.questionOrder?.[player.currentIndex] ?? player.currentIndex;
+          const question = room.quiz.questions[questionIndex];
           if (!question) {
             player.currentQuestionId = null;
             player.finishedAt = now;
@@ -528,6 +547,8 @@ export class RoomManager extends EventEmitter {
         correctQuestions: [...player.correctQuestions],
         submittedAnswers: { ...player.submittedAnswers },
         answerResults: { ...player.answerResults },
+        questionIds: player.questionOrder?.map(index => room.quiz.questions[index]?.id).filter(Boolean)
+          ?? room.quiz.questions.map(question => question.id),
       }))
       .sort((a, b) => b.score - a.score
         || (a.finishedAt ?? Infinity) - (b.finishedAt ?? Infinity)
