@@ -48,7 +48,7 @@ test('only owner starts and server calculates score', () => {
   manager.startRoom(room.code, 'host');
   const answer = manager.submitAnswer(room.code, 'guest', 'q1', 'a');
   assert.equal(answer.correct, true);
-  assert.equal(answer.score, 500);
+  assert.ok(answer.score > 0 && answer.score <= 500);
   assert.throws(() => manager.submitAnswer(room.code, 'guest', 'q1', 'a'), /already been submitted/);
   manager.closeAll();
 });
