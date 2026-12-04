@@ -55,10 +55,7 @@ rooms.on('finished', results => {
     let persisted = false;
     for (const [userId, token] of hostTokens) {
       const saved = await uploader.flushForHost(userId, token);
-      if (saved.some(result => result.resultId === results.resultId)) {
-        persisted = true;
-        break;
-      }
+      if (saved.some(result => result.resultId === results.resultId)) persisted = true;
     }
     io.to(results.code).emit(persisted ? 'game:results-persisted' : 'game:results-pending', { resultId: results.resultId });
   }).catch(error => {
