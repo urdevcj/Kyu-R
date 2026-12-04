@@ -441,7 +441,7 @@ export class RoomManager extends EventEmitter {
     }
     const now = Date.now();
     for (const savedRoom of snapshot.rooms) {
-      if (!savedRoom || !/^\\d{6}$/.test(savedRoom.code)
+      if (!savedRoom || !/^\d{6}$/.test(savedRoom.code)
         || !['waiting', 'playing', 'finished'].includes(savedRoom.status)
         || !['normal', 'rush'].includes(savedRoom.mode)
         || !savedRoom.quiz || !Array.isArray(savedRoom.quiz.questions)
