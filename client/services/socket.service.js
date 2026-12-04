@@ -8,6 +8,10 @@ const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
 let socketUrlOverride = null;
 
 function getSocketUrl() {
+  try {
+    const sharedEndpoint = typeof window !== 'undefined' ? window.localStorage.getItem('kyu-r:socket-endpoint:v1') : null;
+    if (sharedEndpoint) return sharedEndpoint;
+  } catch {}
   return socketUrlOverride || SOCKET_URL;
 }
 const CONNECT_TIMEOUT = 15000;
@@ -401,6 +405,7 @@ export async function connectSocket() {
 
 export function setSocketEndpoint(endpoint = null) {
   if (endpoint == null || endpoint === '') {
+    try { window.localStorage.removeItem('kyu-r:socket-endpoint:v1'); } catch {}
     if (socketUrlOverride !== null) disconnectSocket();
     socketUrlOverride = null;
     return;
@@ -419,6 +424,7 @@ export function setSocketEndpoint(endpoint = null) {
     throw new Error('Secure Kyu-R pages require an HTTPS/WSS LAN server endpoint. Plain HTTP LAN connections are blocked by browsers.');
   }
   const normalized = parsed.origin;
+  try { window.localStorage.setItem('kyu-r:socket-endpoint:v1', normalized); } catch {}
   if (socketUrlOverride !== normalized) {
     disconnectSocket();
     socketUrlOverride = normalized;
