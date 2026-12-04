@@ -275,7 +275,7 @@ export async function ingestResults(hostId, result) {
   const room = {
     resultId: result.resultId,
     grantId: result.grantId,
-    hostId,
+    hostId: result.hostId,
     quizId: grant.quiz_id,
     mode: grant.mode,
     isPublic: false,
