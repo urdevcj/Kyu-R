@@ -1,5 +1,7 @@
 import 'dotenv/config';
-import http from 'node:http';
+import { createServer as createHttpServer } from 'node:http';
+import { createServer as createHttpsServer } from 'node:https';
+import { readFileSync } from 'node:fs';
 import { Server } from 'socket.io';
 import { verifyFirebaseIdToken } from './auth.js';
 import { verifyQuizPackage, verifyLanJoinTicket } from './quiz-package.js';
@@ -63,7 +65,7 @@ rooms.on('finished', results => {
     io.to(results.code).emit('game:results-pending', { resultId: results.resultId });
   });
 });
-const server = http.createServer((req, res) => {
+const handleHttpRequest = (req, res) => {
   if (req.url === '/health') {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     res.end(JSON.stringify({ ok: true, service: 'kyu-r-lan-server', protocolVersion: 1 }));
@@ -71,9 +73,15 @@ const server = http.createServer((req, res) => {
   }
   res.writeHead(404);
   res.end();
-});
+};
+const tlsCertPath = process.env.KYU_R_LAN_TLS_CERT_FILE;
+const tlsKeyPath = process.env.KYU_R_LAN_TLS_KEY_FILE;
+if (Boolean(tlsCertPath) !== Boolean(tlsKeyPath)) throw new Error('Configure both KYU_R_LAN_TLS_CERT_FILE and KYU_R_LAN_TLS_KEY_FILE, or neither.');
+const server = tlsCertPath
+  ? createHttpsServer({ cert: readFileSync(tlsCertPath), key: readFileSync(tlsKeyPath) }, handleHttpRequest)
+  : createHttpServer(handleHttpRequest);
 const io = new Server(server, {
-  maxHttpBufferSize: 16 * 1024,
+  maxHttpBufferSize: 2_100_000,
   perMessageDeflate: false,
   cors: {
     origin(origin, callback) {
@@ -95,6 +103,18 @@ io.use(async (socket, next) => {
 });
 
 io.on('connection', socket => {
+  let eventWindowStartedAt = Date.now();
+  let eventCount = 0;
+  socket.use((packet, next) => {
+    const now = Date.now();
+    if (now - eventWindowStartedAt >= 10_000) {
+      eventWindowStartedAt = now;
+      eventCount = 0;
+    }
+    eventCount += 1;
+    if (eventCount > 60) return next(new Error('Too many LAN actions. Please slow down.'));
+    next();
+  });
   const user = socket.data.user;
   const firebaseIdToken = socket.handshake.auth?.token;
   hostTokens.set(user.userId, firebaseIdToken);
