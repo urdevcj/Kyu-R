@@ -13,6 +13,7 @@ router.post('/quiz-packages', authenticate, authorize(...multiplayerRoles), fina
 router.post('/rooms/register', authenticate, lanController.registerRoom);
 router.post('/join-tickets', authenticate, authorize(...multiplayerRoles), finalDefenseGuard, scheduledAccess('multiplayer'), lanController.issueJoinTicket);
 router.get('/results/:roomCode', authenticate, lanController.getResults);
+router.post('/results/server', lanController.ingestServerResults);
 router.post('/results', authenticate, lanController.ingestResults);
 
 export default router;
