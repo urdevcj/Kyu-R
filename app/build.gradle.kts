@@ -7,6 +7,7 @@ plugins {
 android {
     namespace = "com.urdevcj.kyur"
     compileSdk = 37
+    compileSdkExtension = 1
 
     defaultConfig {
         applicationId = "com.urdevcj.kyur"
