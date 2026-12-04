@@ -1,4 +1,4 @@
-import { createPrivateKey, randomUUID, sign, timingSafeEqual } from 'node:crypto';
+import { createPrivateKey, createPublicKey, randomUUID, sign, verify, timingSafeEqual } from 'node:crypto';
 import supabase from '../config/supabase.js';
 import * as questionRepository from '../repositories/question.repository.js';
 import { assertCanJoinMultiplayer } from './multiplayerAccess.service.js';
@@ -416,4 +416,89 @@ export async function ingestResults(uploaderId, result, { trustedServer = false 
   if (completionError) throw completionError;
   if (grant.result_id && grant.result_id !== result.resultId) throw new AppError('This LAN grant already has a different completed result.', 409);
   return { resultId: result.resultId, saved: true };
+}
+
+
+export async function getMobileBootstrap(userId) {
+  await assertCanJoinMultiplayer(userId);
+  const publicKey = createPublicKey(signingKey()).export({ type: 'spki', format: 'pem' });
+  return {
+    config: await getLanServerConfig(),
+    signingPublicKey: publicKey,
+  };
+}
+
+export async function verifyJoinTicket(hostId, { grantId, roomCode, joinTicket } = {}) {
+  await assertCanJoinMultiplayer(hostId);
+  if (typeof grantId !== 'string' || typeof roomCode !== 'string'
+    || !/^\\d{6}$/.test(roomCode)
+    || !joinTicket || typeof joinTicket.payload !== 'string'
+    || typeof joinTicket.signature !== 'string'
+    || joinTicket.payload.length > 16_384 || joinTicket.signature.length > 1024) {
+    throw new AppError('A valid LAN join ticket is required.', 422, 'LAN_JOIN_TICKET_INVALID');
+  }
+
+  let ticket;
+  try {
+    const bytes = Buffer.from(joinTicket.payload, 'base64');
+    const signature = Buffer.from(joinTicket.signature, 'base64');
+    const publicKey = createPublicKey(signingKey());
+    if (!verify(null, bytes, publicKey, signature)) {
+      throw new Error('Invalid signature');
+    }
+    ticket = JSON.parse(bytes.toString('utf8'));
+  } catch {
+    throw new AppError('The LAN join ticket signature is invalid.', 403, 'LAN_JOIN_TICKET_INVALID');
+  }
+
+  const now = Date.now();
+  if (ticket?.type !== 'kyur_lan_join'
+    || ticket.grantId !== grantId
+    || ticket.roomCode !== roomCode
+    || typeof ticket.userId !== 'string'
+    || !ticket.userId.trim()
+    || ticket.userId.length > 128
+    || ticket.userId === hostId
+    || !Number.isFinite(ticket.issuedAt)
+    || !Number.isFinite(ticket.expiresAt)
+    || ticket.expiresAt <= now
+    || ticket.issuedAt > now + 10_000
+    || ticket.expiresAt - ticket.issuedAt > JOIN_TICKET_TTL_MS + 5_000) {
+    throw new AppError('The LAN join ticket is invalid or expired.', 403, 'LAN_JOIN_TICKET_INVALID');
+  }
+
+  const { data: grant, error: grantError } = await supabase
+    .from('lan_room_grants')
+    .select('id, host_id, expires_at, room_code, completed_at, player_limit')
+    .eq('id', grantId)
+    .maybeSingle();
+  if (grantError) throw grantError;
+  if (!grant || grant.host_id !== hostId || grant.room_code !== roomCode
+    || grant.completed_at || new Date(grant.expires_at).getTime() <= now) {
+    throw new AppError('The LAN room is no longer accepting players.', 403, 'LAN_GRANT_INVALID');
+  }
+
+  await assertCanJoinMultiplayer(ticket.userId);
+  const { data: user, error: userError } = await supabase
+    .from('users')
+    .select('id, username, display_name, email, avatar_url')
+    .eq('id', ticket.userId)
+    .maybeSingle();
+  if (userError) throw userError;
+  if (!user || String(user.email ?? '').toLowerCase().endsWith('@deleted.invalid')) {
+    throw new AppError('This player account is no longer available.', 403, 'LAN_PLAYER_UNAVAILABLE');
+  }
+
+  return {
+    valid: true,
+    grantId,
+    roomCode,
+    expiresAt: ticket.expiresAt,
+    player: {
+      userId: user.id,
+      username: user.username ?? null,
+      displayName: user.display_name || user.username || 'Kyu-R player',
+      avatarUrl: user.avatar_url ?? null,
+    },
+  };
 }
