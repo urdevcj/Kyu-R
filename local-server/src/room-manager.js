@@ -218,6 +218,18 @@ export class RoomManager extends EventEmitter {
     return this.getRoom(code);
   }
 
+  getUserRoom(userId) {
+    return this.#userRooms.get(userId) ?? null;
+  }
+
+  getLeaderboard(code) {
+    const room = this.#rooms.get(String(code));
+    if (!room) return [];
+    return [...room.players.values()]
+      .map(player => ({ userId: player.userId, displayName: player.displayName, score: player.score, correctCount: player.correctCount }))
+      .sort((a, b) => b.score - a.score || b.correctCount - a.correctCount);
+  }
+
   getRoom(code) {
     const room = this.#rooms.get(String(code));
     return room ? publicRoom(room) : null;
