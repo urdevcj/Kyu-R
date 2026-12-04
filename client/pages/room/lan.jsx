@@ -8,6 +8,7 @@ import {
   submitLanAnswer,
   leaveLanRoom,
   subscribeLanEvent,
+  refreshLanServerAuth,
 } from '../../services/lanMultiplayer.service';
 
 export default function LanMultiplayerPage() {
@@ -92,6 +93,7 @@ export default function LanMultiplayerPage() {
         setFinalResult(result);
         setQuestionState(null);
         setWaitingForOthers(false);
+        refreshLanServerAuth().catch(() => {});
         getResultsByRoom(result.code).then(() => setResultSaved(true)).catch(() => setResultSaved(false));
       }),
       subscribeLanEvent('game:results-persisted', () => setResultSaved(true)),
