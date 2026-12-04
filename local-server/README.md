@@ -52,7 +52,7 @@ This is a substantial end-to-end LAN implementation, but it is not yet a product
 2. The browser has a dedicated `/room/lan` create/join/gameplay page linked from room creation. It requires the user to enter the LAN HTTPS origin and share both the room code and grant ID; automatic host discovery is not implemented.
 3. HTTPS-to-LAN requires a trusted TLS certificate matching the LAN hostname/IP and the browser's Local Network Access permission where prompted. The local process can terminate TLS itself or sit behind a trusted HTTPS reverse proxy.
 4. Completed results are queued to disk with restrictive file permissions and retried using authenticated participant sessions. Active room state and timers remain in memory; a host-process crash during a live match can lose the unfinished match. There is no active-room snapshot recovery yet.
-5. Socket events have a per-connection rate limit, but adversarial protocol tests, multi-process coordination, router isolation testing, load testing, and a supported hardware/network capacity target remain.
+5. LAN HTTP endpoints use a bounded process-local rate limiter rather than the Redis-backed global limiter, so LAN authorization, room registration, result upload, and result retrieval do not issue Redis commands. Socket events have a per-connection rate limit, but adversarial protocol tests, multi-process coordination, router isolation testing, load testing, and a supported hardware/network capacity target remain.
 6. The existing production Redis-backed multiplayer path remains unchanged. Do not remove or bypass it until LAN parity, deployment, recovery, and load tests pass.
 
 ## Security model
@@ -93,6 +93,7 @@ The cloud API exposes:
 - `POST /api/lan/quiz-packages` — authenticated host requests a published quiz package; cloud checks multiplayer access, stores a short-lived grant, and signs the complete question set.
 - `POST /api/lan/rooms/register` — binds that grant to the one six-digit room code created by the LAN server.
 - `POST /api/lan/join-tickets` — an authenticated participant receives a short-lived signed ticket bound to their account, grant, and room code.
-- `POST /api/lan/results` — a participant submits the finished result envelope. The cloud verifies grant ownership, participant membership, quiz/question/choice membership, answer correctness, score totals, and idempotent result identity before using the existing result persistence pipeline.
+- `POST /api/lan/results` — a participant submits the finished result envelope.
+- `GET /api/lan/results/:roomCode` — an authenticated participant reloads persisted LAN results. The cloud verifies grant ownership, participant membership, quiz/question/choice membership, answer correctness, score totals, and idempotent result identity before using the existing result persistence pipeline.
 
 The LAN process stores unsent finished result envelopes under `KYU_R_LAN_RESULT_DIR` with restrictive file permissions. It retries uploads when an authenticated participant reconnects and periodically while participant tokens are available. A successful upload removes the local queue file. Do not put the cloud private signing key or Supabase service-role key in this directory or on the LAN host.
