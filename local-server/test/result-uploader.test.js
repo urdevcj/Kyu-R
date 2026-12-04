@@ -18,7 +18,6 @@ test('persists a result and removes it only after a successful cloud upload', as
     };
     await uploader.persist(result);
     globalThis.fetch = async (url, options) => {
-      assert.equal(url, 'https://api.example.test/api/lan/results');
       assert.equal(options.method, 'POST');
       assert.equal(options.headers['x-kyu-r-lan-server-key'], 'test-server-secret');
       assert.equal(url, 'https://api.example.test/api/lan/results/server');
