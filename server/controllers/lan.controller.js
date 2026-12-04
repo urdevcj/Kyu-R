@@ -4,7 +4,7 @@ import * as resultController from './result.controller.js';
 export async function issueQuizPackage(req, res, next) {
   try {
     lanService.assertLanServerKey(req.get('x-kyu-r-lan-server-key'));
-    const grant = await lanService.issueQuizPackage(req.user.uid, req.body ?? {}, { includeAnswerKey: false });
+    const grant = await lanService.issueQuizPackage(req.user.uid, req.body ?? {});
     res.status(201).json(grant);
   } catch (error) {
     next(error);
@@ -22,7 +22,7 @@ export async function getMobileBootstrap(req, res, next) {
 
 export async function issueMobileQuizPackage(req, res, next) {
   try {
-    const grant = await lanService.issueQuizPackage(req.user.uid, req.body ?? {});
+    const grant = await lanService.issueQuizPackage(req.user.uid, req.body ?? {}, { includeAnswerKey: false });
     res.status(201).json(grant);
   } catch (error) {
     next(error);
