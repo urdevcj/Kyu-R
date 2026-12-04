@@ -7,7 +7,7 @@ export async function saveLanGameResults(roomCode, room) {
   if (!room?.resultId) throw new Error('A stable LAN result ID is required.');
   const players = Object.fromEntries(Object.entries(room.players).map(([userId, player]) => [userId, {
     ...player,
-    questionIds: room.questionIds,
+    questionIds: player.questionIds ?? room.questionIds,
     answeredQuestions: player.answeredQuestions ?? [],
     correctQuestions: player.correctQuestions ?? [],
     submittedAnswers: player.submittedAnswers ?? {},
