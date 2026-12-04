@@ -105,6 +105,35 @@ export async function issueQuizPackage(hostId, { quizId, mode = 'rush', playerLi
   };
 }
 
+export async function registerRoom(hostId, { grantId, roomCode }) {
+  if (typeof grantId !== 'string' || typeof roomCode !== 'string' || !/^\\d{6}$/.test(roomCode)) {
+    throw new AppError('A valid grant ID and room code are required.', 422);
+  }
+  const { data: grant, error } = await supabase.from('lan_room_grants')
+    .select('id, host_id, expires_at, room_code, completed_at')
+    .eq('id', grantId).maybeSingle();
+  if (error) throw error;
+  if (!grant || grant.host_id !== hostId || grant.completed_at || new Date(grant.expires_at).getTime() <= Date.now()) {
+    throw new AppError('This LAN room grant is invalid or expired.', 403, 'LAN_GRANT_INVALID');
+  }
+  if (grant.room_code && grant.room_code !== roomCode) {
+    throw new AppError('This authorization has already been used for another room.', 409, 'LAN_GRANT_ALREADY_USED');
+  }
+  if (!grant.room_code) {
+    const { data, error: updateError } = await supabase.from('lan_room_grants')
+      .update({ room_code: roomCode }).eq('id', grantId).eq('host_id', hostId)
+      .is('room_code', null).select('room_code').maybeSingle();
+    if (updateError) throw updateError;
+    if (!data) {
+      const { data: current, error: lookupError } = await supabase.from('lan_room_grants')
+        .select('room_code').eq('id', grantId).single();
+      if (lookupError) throw lookupError;
+      if (current.room_code !== roomCode) throw new AppError('This authorization was claimed by another room.', 409);
+    }
+  }
+  return { registered: true, roomCode };
+}
+
 export async function issueJoinTicket(userId, { grantId, roomCode }) {
   if (typeof grantId !== 'string' || typeof roomCode !== 'string' || !/^\\d{6}$/.test(roomCode)) {
     throw new AppError('A valid room code and grant ID are required.', 422);
@@ -112,11 +141,11 @@ export async function issueJoinTicket(userId, { grantId, roomCode }) {
   await assertCanJoinMultiplayer(userId);
   const { data: grant, error } = await supabase
     .from('lan_room_grants')
-    .select('id, quiz_id, mode, expires_at, player_limit, completed_at')
+    .select('id, quiz_id, mode, expires_at, player_limit, completed_at, room_code')
     .eq('id', grantId)
     .maybeSingle();
   if (error) throw error;
-  if (!grant || grant.completed_at || new Date(grant.expires_at).getTime() <= Date.now()) {
+  if (!grant || grant.completed_at || grant.room_code !== roomCode || new Date(grant.expires_at).getTime() <= Date.now()) {
     throw new AppError('This LAN room authorization has expired.', 404, 'LAN_GRANT_EXPIRED');
   }
 
@@ -148,11 +177,11 @@ export async function ingestResults(hostId, result) {
 
   const { data: grant, error: grantError } = await supabase
     .from('lan_room_grants')
-    .select('id, host_id, quiz_id, mode, player_limit, expires_at')
+    .select('id, host_id, quiz_id, mode, player_limit, expires_at, room_code')
     .eq('id', result.grantId)
     .maybeSingle();
   if (grantError) throw grantError;
-  if (!grant || grant.host_id !== hostId || grant.quiz_id !== result.quizId || grant.mode !== result.mode) {
+  if (!grant || grant.host_id !== hostId || grant.quiz_id !== result.quizId || grant.mode !== result.mode || grant.room_code !== result.code) {
     throw new AppError('This account is not authorized to upload results for this LAN room.', 403, 'LAN_RESULT_FORBIDDEN');
   }
 
