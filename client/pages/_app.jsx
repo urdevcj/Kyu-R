@@ -19,7 +19,7 @@ import AuthLayout from "../layouts/AuthLayout";
 import GameLayout from "../layouts/GameLayout";
 import AdminLayout from "../layouts/AdminLayout";
 import PageTransition from "../components/layout/PageTransition";
-import { connectSocket, disconnectSocket } from "../services/socket.service";
+import { disconnectSocket } from "../services/socket.service";
 import { useRoomNavigationGuard } from "../hooks/useRoomNavigationGuard";
 import { startNavigationHistory } from "../utils/navigationHistory";
 import { applyFontFamily, normalizeFontFamily } from "../utils/appearanceFonts";
@@ -207,15 +207,7 @@ export default function App({ Component, pageProps }) {
   }, [addToast, router]);
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      disconnectSocket();
-      return;
-    }
-    let active = true;
-    connectSocket().catch((error) => {
-      if (active) console.error("Socket connection failed:", error?.message ?? error);
-    });
-    return () => { active = false; };
+    if (!isAuthenticated) disconnectSocket();
   }, [isAuthenticated]);
 
   useEffect(() => {
