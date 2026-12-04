@@ -130,14 +130,14 @@ io.on('connection', socket => {
   if (reconnectingRoomCode) {
     const existingRoom = rooms.getRoom(reconnectingRoomCode);
     const existingPlayer = existingRoom?.players.find(player => player.userId === user.userId);
-    if (existingPlayer && !existingPlayer.connected) {
+    if (existingPlayer) {
       try {
-        const restoredRoom = rooms.reconnectUser(reconnectingRoomCode, user);
-        io.to(reconnectingRoomCode).emit('room:state', restoredRoom);
+        if (!existingPlayer.connected) rooms.reconnectUser(reconnectingRoomCode, user);
+        socket.join(reconnectingRoomCode);
+        socket.emit('room:state', rooms.getRoom(reconnectingRoomCode));
         socket.emit('game:resume', rooms.getResumeState(reconnectingRoomCode, user.userId));
       } catch {}
     }
-    socket.join(reconnectingRoomCode);
   }
 
   socket.on('room:create', async (payload = {}, ack = () => {}) => {
