@@ -217,6 +217,8 @@ export async function registerRoom(hostId, { grantId, roomCode }) {
     grant_id: grantId,
     user_id: hostId,
     role: 'host',
+    status: 'joined',
+    joined_at: new Date().toISOString(),
   }, { onConflict: 'grant_id,user_id' });
   if (hostPlayerError) throw hostPlayerError;
 
@@ -242,7 +244,8 @@ export async function issueJoinTicket(userId, { grantId, roomCode }) {
     grant_id: grantId,
     user_id: userId,
     role: 'player',
-  }, { onConflict: 'grant_id,user_id' });
+    status: 'pending',
+  }, { onConflict: 'grant_id,user_id', ignoreDuplicates: true });
   if (participantError) throw participantError;
 
   const now = Date.now();
@@ -521,6 +524,8 @@ export async function verifyJoinTicket(hostId, { grantId, roomCode, joinTicket }
     grant_id: grantId,
     user_id: user.id,
     role: 'player',
+    status: 'joined',
+    joined_at: new Date().toISOString(),
   }, { onConflict: 'grant_id,user_id' });
   if (participantError) throw participantError;
 
@@ -595,13 +600,13 @@ export async function verifyMobileQuizPackage(userId, { grantId, roomCode, quizP
 
   const { data: participant, error: participantError } = await supabase
     .from('lan_room_players')
-    .select('user_id')
+    .select('user_id, status')
     .eq('grant_id', grantId)
     .eq('user_id', userId)
     .maybeSingle();
   if (participantError) throw participantError;
-  if (!participant) {
-    throw new AppError('You are not registered as a participant in this LAN room.', 403, 'LAN_RESULT_FORBIDDEN');
+  if (!participant || participant.status !== 'joined') {
+    throw new AppError('The host has not admitted you to this LAN room.', 403, 'LAN_RESULT_FORBIDDEN');
   }
 
   return { quizPackage: payload };
