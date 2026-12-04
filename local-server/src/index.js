@@ -12,6 +12,15 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('KYU_R_
 const allowedOrigins = new Set((process.env.KYU_R_LAN_ALLOWED_ORIGINS ?? '')
   .split(',').map(value => value.trim()).filter(Boolean));
 const rooms = new RoomManager();
+rooms.on('question', payload => {
+  const room = rooms.getRoom(payload.code);
+  for (const player of room?.players ?? []) {
+    io.to(`user:${player.userId}`).emit('game:question', payload);
+  }
+});
+rooms.on('finished', results => {
+  if (results) io.to(results.code).emit('game:finished', results);
+});
 const server = http.createServer((req, res) => {
   if (req.url === '/health') {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
