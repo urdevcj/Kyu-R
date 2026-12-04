@@ -181,7 +181,7 @@ function isUuid(value) {
   return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
-export async function ingestResults(hostId, result) {
+export async function ingestResults(uploaderId, result, { trustedServer = false } = {}) {
   if (!result || !isUuid(result.resultId) || !isUuid(result.grantId)
     || !/^\d{6}$/.test(String(result.code ?? ''))
     || !Array.isArray(result.questionIds) || !Array.isArray(result.rankings)
@@ -202,7 +202,7 @@ export async function ingestResults(hostId, result) {
     throw new AppError('This account is not authorized to upload results for this LAN room.', 403, 'LAN_RESULT_FORBIDDEN');
   }
 
-  if (!Array.isArray(result.rankings) || !result.rankings.some(player => player?.userId === hostId)) {
+  if (!trustedServer && (!Array.isArray(result.rankings) || !result.rankings.some(player => player?.userId === uploaderId))) {
     throw new AppError('Only a participant in this LAN match can submit its results.', 403, 'LAN_RESULT_FORBIDDEN');
   }
 
