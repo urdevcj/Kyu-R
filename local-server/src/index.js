@@ -145,7 +145,7 @@ io.on('connection', socket => {
     try {
       const quiz = verifyQuizPackage(payload.quizPackage, user.userId);
       room = rooms.createRoom(user, quiz, { ...payload.options, mode: quiz.mode });
-      const apiUrl = process.env.KYU_R_API_URL?.replace(/\\/$/, '');
+      const apiUrl = process.env.KYU_R_API_URL?.endsWith('/') ? process.env.KYU_R_API_URL.slice(0, -1) : process.env.KYU_R_API_URL;
       if (!apiUrl) throw new Error('KYU_R_API_URL is required to register LAN rooms with the cloud API.');
       const response = await fetch(`${apiUrl}/api/lan/rooms/register`, {
         method: 'POST',
