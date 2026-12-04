@@ -1,0 +1,228 @@
+import { createPrivateKey, randomUUID, sign } from 'node:crypto';
+import supabase from '../config/supabase.js';
+import * as questionRepository from '../repositories/question.repository.js';
+import { assertCanJoinMultiplayer } from './multiplayerAccess.service.js';
+import * as resultService from './result.service.js';
+import { AppError } from '../middleware/errorHandler.js';
+
+const PACKAGE_TTL_MS = 10 * 60_000;
+const JOIN_TICKET_TTL_MS = 60_000;
+const MAX_RESULT_PLAYERS = 50;
+const MAX_RESULT_QUESTIONS = 500;
+const ALLOWED_MODES = new Set(['normal', 'rush']);
+
+function signingKey() {
+  const value = process.env.KYU_R_LAN_SIGNING_PRIVATE_KEY;
+  if (!value) throw new AppError('LAN signing is not configured on the cloud server.', 503, 'LAN_SIGNING_UNAVAILABLE');
+  const key = createPrivateKey(value.replace(/\\n/g, '\n'));
+  if (key.asymmetricKeyType !== 'ed25519') throw new AppError('LAN signing key must be Ed25519.', 503, 'LAN_SIGNING_INVALID');
+  return key;
+}
+
+function signedEnvelope(payload) {
+  const bytes = Buffer.from(JSON.stringify(payload));
+  return {
+    payload: bytes.toString('base64'),
+    signature: sign(null, bytes, signingKey()).toString('base64'),
+  };
+}
+
+function validateMode(mode) {
+  if (!ALLOWED_MODES.has(mode)) throw new AppError('Mode must be normal or rush.', 422);
+  return mode;
+}
+
+export async function issueQuizPackage(hostId, { quizId, mode = 'rush', playerLimit = 10 }) {
+  validateMode(mode);
+  if (typeof quizId !== 'string' || quizId.length > 64) throw new AppError('A valid quiz ID is required.', 422);
+  if (!Number.isSafeInteger(playerLimit) || playerLimit < 2 || playerLimit > MAX_RESULT_PLAYERS) {
+    throw new AppError('Player limit must be between 2 and 50.', 422);
+  }
+  await assertCanJoinMultiplayer(hostId);
+
+  const { data: quiz, error: quizError } = await supabase
+    .from('quizzes')
+    .select('id, owner_id, title, status')
+    .eq('id', quizId)
+    .maybeSingle();
+  if (quizError) throw quizError;
+  if (!quiz || quiz.status !== 'published') throw new AppError('Only published quizzes can be used for LAN multiplayer.', 404);
+
+  const rows = await questionRepository.findQuestionsByQuizId(quizId);
+  if (!rows.length || rows.length > MAX_RESULT_QUESTIONS) {
+    throw new AppError('The selected quiz must contain between 1 and 500 questions.', 422);
+  }
+
+  const questions = rows.map((row) => {
+    const choices = (row.answer_choices ?? [])
+      .slice()
+      .sort((a, b) => a.position - b.position)
+      .map((choice) => ({ id: choice.id, text: choice.text }));
+    const correct = (row.answer_choices ?? []).filter((choice) => choice.is_correct);
+    if (choices.length < 2 || correct.length !== 1) {
+      throw new AppError('The quiz contains a question with invalid answer choices.', 422);
+    }
+    return {
+      id: row.id,
+      type: row.type,
+      text: row.text,
+      explanation: row.explanation ?? null,
+      difficulty: row.difficulty,
+      choices,
+      correctChoiceId: correct[0].id,
+    };
+  });
+
+  const now = Date.now();
+  const grantId = randomUUID();
+  const expiresAt = now + PACKAGE_TTL_MS;
+  const { error: grantError } = await supabase.from('lan_room_grants').insert({
+    id: grantId,
+    host_id: hostId,
+    quiz_id: quizId,
+    mode,
+    player_limit: playerLimit,
+    expires_at: new Date(expiresAt).toISOString(),
+  });
+  if (grantError) throw grantError;
+
+  return {
+    grantId,
+    mode,
+    playerLimit,
+    quizPackage: signedEnvelope({
+      type: 'kyur_lan_quiz',
+      grantId,
+      hostId,
+      quizId,
+      title: quiz.title,
+      mode,
+      playerLimit,
+      issuedAt: now,
+      expiresAt,
+      questions,
+    }),
+  };
+}
+
+export async function issueJoinTicket(userId, { grantId, roomCode }) {
+  if (typeof grantId !== 'string' || typeof roomCode !== 'string' || !/^\\d{6}$/.test(roomCode)) {
+    throw new AppError('A valid room code and grant ID are required.', 422);
+  }
+  await assertCanJoinMultiplayer(userId);
+  const { data: grant, error } = await supabase
+    .from('lan_room_grants')
+    .select('id, quiz_id, mode, expires_at, player_limit, completed_at')
+    .eq('id', grantId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!grant || grant.completed_at || new Date(grant.expires_at).getTime() <= Date.now()) {
+    throw new AppError('This LAN room authorization has expired.', 404, 'LAN_GRANT_EXPIRED');
+  }
+
+  const now = Date.now();
+  return {
+    joinTicket: signedEnvelope({
+      type: 'kyur_lan_join',
+      grantId,
+      roomCode,
+      userId,
+      issuedAt: now,
+      expiresAt: now + JOIN_TICKET_TTL_MS,
+    }),
+  };
+}
+
+function isUuid(value) {
+  return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+export async function ingestResults(hostId, result) {
+  if (!result || !isUuid(result.resultId) || !isUuid(result.grantId)
+    || !/^\\d{6}$/.test(String(result.code ?? ''))
+    || !Array.isArray(result.questionIds) || !Array.isArray(result.rankings)
+    || result.questionIds.length < 1 || result.questionIds.length > MAX_RESULT_QUESTIONS
+    || result.rankings.length < 1 || result.rankings.length > MAX_RESULT_PLAYERS) {
+    throw new AppError('The LAN result payload is malformed.', 422);
+  }
+
+  const { data: grant, error: grantError } = await supabase
+    .from('lan_room_grants')
+    .select('id, host_id, quiz_id, mode, player_limit, expires_at')
+    .eq('id', result.grantId)
+    .maybeSingle();
+  if (grantError) throw grantError;
+  if (!grant || grant.host_id !== hostId || grant.quiz_id !== result.quizId || grant.mode !== result.mode) {
+    throw new AppError('This account is not authorized to upload results for this LAN room.', 403, 'LAN_RESULT_FORBIDDEN');
+  }
+
+  const uniqueQuestions = [...new Set(result.questionIds)];
+  if (uniqueQuestions.length !== result.questionIds.length) throw new AppError('Duplicate question IDs are not allowed.', 422);
+  const { data: questions, error: questionError } = await supabase
+    .from('questions')
+    .select('id, quiz_id, answer_choices ( id, is_correct )')
+    .in('id', uniqueQuestions);
+  if (questionError) throw questionError;
+  if ((questions ?? []).length !== uniqueQuestions.length || questions.some((question) => question.quiz_id !== grant.quiz_id)) {
+    throw new AppError('The result contains questions outside the authorized quiz.', 422);
+  }
+
+  const questionMap = new Map((questions ?? []).map((question) => [
+    question.id,
+    new Map((question.answer_choices ?? []).map((choice) => [choice.id, choice.is_correct])),
+  ]));
+  const seenUsers = new Set();
+  const normalizedRankings = result.rankings.map((player) => {
+    if (!player || typeof player.userId !== 'string' || player.userId.length > 128 || seenUsers.has(player.userId)
+      || !Number.isSafeInteger(player.score) || player.score < 0
+      || !Number.isSafeInteger(player.correctCount) || player.correctCount < 0
+      || !Number.isSafeInteger(player.incorrectCount) || player.incorrectCount < 0
+      || !player.submittedAnswers || typeof player.submittedAnswers !== 'object') {
+      throw new AppError('A player result is invalid.', 422);
+    }
+    seenUsers.add(player.userId);
+    let correctCount = 0;
+    let incorrectCount = 0;
+    for (const questionId of uniqueQuestions) {
+      const choiceId = player.submittedAnswers[questionId];
+      if (choiceId == null) continue;
+      const correctness = questionMap.get(questionId)?.get(choiceId);
+      if (correctness === undefined) throw new AppError('A submitted choice does not belong to its question.', 422);
+      if (correctness) correctCount += 1;
+      else incorrectCount += 1;
+    }
+    if (correctCount !== player.correctCount || incorrectCount > player.incorrectCount) {
+      throw new AppError('The submitted answer totals do not match the quiz answer key.', 422);
+    }
+    return {
+      ...player,
+      correctQuestions: uniqueQuestions.filter((questionId) => {
+        const choiceId = player.submittedAnswers[questionId];
+        return choiceId != null && questionMap.get(questionId)?.get(choiceId) === true;
+      }),
+      answeredQuestions: uniqueQuestions.filter((questionId) => player.submittedAnswers[questionId] != null
+        || player.answerResults?.[questionId]?.timedOut === true),
+    };
+  });
+
+  const room = {
+    resultId: result.resultId,
+    grantId: result.grantId,
+    hostId,
+    quizId: grant.quiz_id,
+    mode: grant.mode,
+    isPublic: false,
+    playerLimit: grant.player_limit,
+    questionIds: uniqueQuestions,
+    startedAt: result.startedAt,
+    players: Object.fromEntries(normalizedRankings.map((player) => [player.userId, {
+      ...player,
+      questionIds: uniqueQuestions,
+    }])),
+  };
+
+  await resultService.saveLanGameResults(result.code, room);
+  await supabase.from('lan_room_grants').update({ completed_at: new Date().toISOString(), room_code: result.code })
+    .eq('id', grant.id).is('completed_at', null);
+  return { resultId: result.resultId, saved: true };
+}
