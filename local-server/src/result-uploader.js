@@ -7,13 +7,13 @@ export class ResultUploader {
   #active = new Set();
 
   constructor({ apiUrl, directory = './data/pending-results' }) {
-    this.#apiUrl = apiUrl?.replace(/\\/$/, '') ?? '';
+    this.#apiUrl = apiUrl?.endsWith('/') ? apiUrl.slice(0, -1) : (apiUrl ?? '');
     this.#directory = path.resolve(directory);
   }
 
   async persist(result) {
     if (!result?.resultId) throw new Error('A stable result ID is required before queueing.');
-    await mkdir(this.#directory, { recursive: true });
+    await mkdir(this.#directory, { recursive: true, mode: 0o700 });
     const target = path.join(this.#directory, `${result.resultId}.json`);
     const temporary = `${target}.tmp`;
     await writeFile(temporary, JSON.stringify(result), { encoding: 'utf8', mode: 0o600 });
