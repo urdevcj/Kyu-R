@@ -293,7 +293,7 @@ export default function LanMultiplayerPage() {
         {finalResult && (
           <section className="space-y-4 rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
             <h2 className="text-2xl font-bold">Match complete</h2>
-            <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">{resultSaved === true ? 'Results saved to your Kyu-R account.' : 'Results are queued locally and will retry when a participant reconnects.'}</p>
+            <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">{resultSaved === true ? 'Results saved to your Kyu-R account.' : 'Results are queued locally and will retry automatically.'}</p>
             <ol className="space-y-2">{(finalResult.rankings ?? []).map((player) => <li key={player.userId} className="flex items-center justify-between rounded-xl border border-[var(--md-sys-color-outline-variant)] px-4 py-3"><span>#{player.rank} · {player.displayName}</span><strong className="tabular-nums">{player.score}</strong></li>)}</ol>
             <button type="button" onClick={handleLeave} className="min-h-11 rounded-full bg-[var(--md-sys-color-primary)] px-6 text-sm font-semibold text-[var(--md-sys-color-on-primary)]">Return to LAN setup</button>
           </section>
