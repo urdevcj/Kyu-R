@@ -1,82 +1,105 @@
 # Kyu-R LAN Multiplayer Architecture
 
-## Decision
+## Non-negotiable architecture
 
-Kyu-R will add an optional LAN-first multiplayer transport backed by a dedicated Node.js server on the same Wi-Fi network. The LAN server is authoritative for room state, timers, answer validation, scoring, and leaderboard updates. Kyu-R's existing cloud backend remains responsible for account authentication, quiz/question retrieval, and durable result persistence.
+Kyu-R multiplayer will use a dedicated Node.js server running on the same Wi-Fi network as the players. That local server is the sole authority for room management and live gameplay. Normal LAN gameplay must generate **zero Redis commands**.
 
-The existing cloud Socket.IO multiplayer path remains available as a fallback during rollout and for players who cannot reach a local server.
+The browser clients continue using the internet through the Wi-Fi router for Kyu-R authentication, quiz discovery, question retrieval, and completed-result persistence. Local multiplayer events travel between browsers and the LAN server over the local network.
 
-## Network model
+The old cloud Socket.IO + Redis room/gameplay path is retained only during migration. It must be removed after feature parity, persistence, security, and load tests pass; it is not the target architecture or a permanent fallback.
 
-- Browser clients connect to the LAN server over a local WebSocket connection.
-- The LAN server binds to the local network interface and advertises a discovery endpoint.
-- Internet traffic remains available through the Wi-Fi router. Quiz retrieval, sign-in, and result persistence continue to use the existing HTTPS API.
-- LAN gameplay events do not pass through Redis or the cloud Socket.IO server.
-- The browser must request Local Network Access permission from a user gesture. Supported Chromium browsers gate public-site connections to private IPs behind permission; supported Chromium browsers can permit ws:// connections to private IP literals after permission is granted.
-- Other browsers need feature detection and a graceful cloud fallback.
+## Responsibilities
 
-## Trust boundaries
+### Local authoritative server — no Redis
 
-1. Firebase ID tokens authenticate users; the LAN server verifies token signature, issuer, audience, and expiry. The server must not receive or embed Firebase service-account private keys.
-2. The browser must never be authoritative for scores, answer correctness, timers, room membership, or game phase.
-3. The LAN server must only accept a quiz package whose integrity and answer key can be verified as issued by Kyu-R's cloud backend. A host-supplied unsigned answer key is not trusted.
-4. The LAN server must not contain Supabase service-role credentials. Quiz packages and result uploads go through authenticated cloud endpoints.
-5. LAN room state is ephemeral and server-owned. Results are queued for idempotent cloud persistence; a room is not marked durably completed until the cloud confirms persistence.
-6. Room codes are not credentials. Joining requires a valid authenticated identity and a short-lived, room-scoped join authorization.
+All of the following move to the local server's in-memory room/game engine:
 
-## Runtime responsibilities
+- Room creation, room codes, room deletion, room lookup, and room lifecycle.
+- Public/private room visibility, room listing, Quick Join, and matchmaking.
+- Player join/leave, room membership, host ownership, ready state, and capacity enforcement.
+- Live presence, disconnect grace periods, reconnection, and player state.
+- Game phase, question progression, timers, answer submissions, validation, scoring, and leaderboard state.
+- Gameplay event fan-out and per-room synchronization.
+- In-process locks and duplicate/stale event protection.
 
-### LAN server
-- Discoverable local endpoint and health/version handshake.
-- Authenticate each connected player.
-- Create/join/leave rooms and enforce room capacity policy.
-- Fetch or verify signed quiz packages.
-- Own timers, game phases, answer validation, scoring, reconnect grace periods, and leaderboard state.
-- Rate-limit client actions and reject stale/duplicate answer submissions.
-- Persist completed results through the authenticated cloud API with idempotency keys.
-- Gracefully recover or close rooms on process shutdown.
+The room registry is process-local. It is intentionally not shared through Redis. If the local server process exits, active rooms end; durable results must already have been committed or safely queued for upload. There is no promise of unlimited capacity: hardware and Wi-Fi limits determine tested capacity, not an arbitrary product cap.
 
-### Cloud backend
-- Existing account authentication and authorization.
-- Quiz and question retrieval.
-- Issue signed, short-lived quiz packages containing question content, accepted answer identifiers, scoring rules, and quiz version.
-- Accept and validate signed LAN result submissions; persist game sessions, answers, history, and performance records.
-- Provide a cloud multiplayer fallback when LAN mode is unavailable.
+### Cloud backend — online services
 
-### Browser clients
-- Ask for local-network permission only after the player explicitly selects LAN mode.
-- Discover or accept a LAN server address, then connect.
-- Render authoritative state received from the LAN server.
-- Send intents (join, submit answer, ready), never authoritative score/state mutations.
-- Continue using cloud HTTPS APIs for browsing, authentication, and quiz discovery.
+- Firebase account authentication and authorization.
+- Quiz/question retrieval and quiz metadata.
+- Issue short-lived signed quiz packages containing the exact question set, accepted answer identifiers, scoring rules, and quiz version.
+- Verify and persist completed LAN results, answer history, and performance records using idempotency keys.
+- Existing profile, library, notification, and other non-gameplay application services.
 
-## Migration plan
+The LAN server verifies Firebase ID tokens using Google's public signing keys. It must never contain Firebase service-account private keys or Supabase service-role credentials. The cloud issuer signs quiz packages with Ed25519; the LAN server verifies the signature and expiry before trusting any answer key.
 
-### Phase 1 — Secure protocol and local server
-- Add a standalone cross-platform Node.js LAN server.
-- Add authenticated health/version and connection handshake.
-- Add local-network permission detection and explicit connection UI.
-- Add a server-issued, signed quiz-package contract in the cloud API.
-- Add protocol tests for authentication, room isolation, duplicate events, and malformed payloads.
+### Redis — non-gameplay infrastructure only
 
-### Phase 2 — Authoritative game engine
-- Port the current normal and rush game rules into a transport-independent game engine.
-- Use an in-memory room repository for LAN sessions; do not call Redis for per-event gameplay state.
-- Keep answer validation and scoring server-side.
-- Add reconnect handling, host-independent room ownership, and graceful server shutdown.
+Redis may remain for cloud-side distributed API rate limiting, security coordination, or measured caching. It must not be called for room management, matchmaking, live presence, game state, timers, answer processing, scoring, leaderboard updates, reconnects, or any other LAN gameplay event.
 
-### Phase 3 — Client integration
-- Add a transport adapter so the existing game UI can consume either LAN events or cloud Socket.IO events.
-- Preserve current game UI and event semantics where possible.
-- Prefer LAN when explicitly selected and reachable; fall back to cloud without silently switching an active game.
+## Network requirements
 
-### Phase 4 — Persistence and rollout
-- Add signed/idempotent result upload and retry queue.
-- Add load tests at increasing room sizes and record CPU, memory, network throughput, and event latency.
-- Roll out behind a feature flag; keep the existing multiplayer path until parity and recovery tests pass.
+- All devices join the same Wi-Fi/LAN and retain normal router internet access.
+- Local traffic between players and the LAN server stays on the local network.
+- Internet traffic continues to reach Kyu-R cloud APIs and ordinary websites.
+- The router must not enable AP/client isolation between players and the server.
+- The HTTPS browser application must be able to establish a secure connection to the local server. Validate browser Local Network Access permission, certificate trust, and mixed-content behavior on supported browsers before choosing the final transport and discovery mechanism.
+- Do not ship a plaintext local WebSocket endpoint to an HTTPS origin without verifying browser security behavior.
+- If local connectivity is unavailable, LAN multiplayer reports that the local server cannot be reached. The old cloud multiplayer path is migration-only, not an automatic hidden switch during an active LAN match.
 
-## Non-goals
+## Trust and protocol rules
 
-- No promise of unlimited players. Capacity is bounded by the LAN server hardware, Wi-Fi access point, and network quality; publish tested capacity rather than an arbitrary software cap.
-- No removal of Redis from unrelated backend responsibilities such as distributed rate limiting, account/session controls, or other cloud features.
-- No trust in the host browser for scoring or question answer keys.
+1. A room code is an identifier, never an authentication credential.
+2. Every player connection requires a valid Firebase ID token.
+3. Clients submit intents only. They cannot set score, correctness, timers, game phase, room membership, or leaderboard values.
+4. The server strips answer keys from all player-facing question payloads.
+5. The server accepts quiz packages only when their cloud signature and expiry are valid.
+6. Every answer is bound to the authenticated user, active room, active question, and one-time submission state.
+7. Completed results are uploaded through authenticated cloud APIs with idempotency keys and retried safely. The server does not report durable completion until the cloud confirms persistence.
+8. Reconnection restores the authenticated user's existing room membership; a new identity cannot claim another player's slot.
+
+## Migration stages
+
+### Stage 1 — Local server foundation
+- Standalone Node.js server with Firebase token verification.
+- In-memory room registry and authoritative game engine.
+- Signed quiz-package verification.
+- Protocol tests for authentication, room isolation, duplicate answers, and answer-key secrecy.
+
+### Stage 2 — Cloud contracts
+- Implement the cloud Ed25519 quiz-package signer and authenticated quiz-package endpoint.
+- Implement idempotent LAN result submission and persistence.
+- Keep service-role and signing private keys exclusively in cloud infrastructure.
+
+### Stage 3 — Browser integration
+- Add explicit LAN server discovery/address entry and secure local connection UX.
+- Handle browser Local Network Access permission and trusted local TLS.
+- Add a transport adapter so existing game UI consumes authoritative LAN events.
+- Port both normal and rush modes with feature parity.
+
+### Stage 4 — Remove legacy multiplayer Redis
+- Move create/join/list/Quick Join/close room APIs off Redis.
+- Remove Redis room records, capacity counters, membership indexes, gameplay locks, recovery leases, and socket lease renewals used solely by multiplayer.
+- Remove cloud Socket.IO gameplay handlers and Redis adapter once the LAN path passes parity and recovery testing.
+- Keep Redis only for unrelated cloud infrastructure that still demonstrates measurable need.
+
+### Stage 5 — Verification and rollout
+- Automated protocol, auth, reconnect, persistence, and adversarial tests.
+- Load test increasing room sizes and report measured CPU, memory, bandwidth, and latency.
+- Test across Windows/macOS/Linux hosts and supported mobile/desktop browsers.
+- Roll out behind a feature flag; do not remove the old path until the new one is proven.
+
+## Current implementation status
+
+The `local-server/` directory is an isolated foundation, not a production replacement yet. It includes Firebase ID-token verification, signed quiz-package verification, an in-memory room manager, initial Socket.IO room/answer events, and focused room-manager tests.
+
+Still required before real players can use it:
+- Cloud quiz-package signing and retrieval endpoint.
+- Browser secure local-network transport, permission handling, and server discovery.
+- Full question/round event parity for all existing game modes.
+- Durable idempotent result upload and recovery.
+- Client transport adapter and UI integration.
+- End-to-end, load, and cross-browser tests.
+
+Until those are complete, the existing production multiplayer and its Redis usage remain unchanged.
