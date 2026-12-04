@@ -97,3 +97,26 @@ The cloud API exposes:
 - `GET /api/lan/results/:roomCode` — an authenticated participant reloads persisted LAN results. The cloud verifies grant ownership, participant membership, quiz/question/choice membership, answer correctness, score totals, and idempotent result identity before using the existing result persistence pipeline.
 
 The LAN process stores active room snapshots under `KYU_R_LAN_STATE_FILE` and unsent finished result envelopes under `KYU_R_LAN_RESULT_DIR` with restrictive file permissions. The snapshot contains answer keys and must be protected as sensitive server data. It retries uploads when an authenticated participant reconnects and periodically while participant tokens are available. A successful upload removes the local queue file. Do not put the cloud private signing key or Supabase service-role key in this directory or on the LAN host.
+
+
+## Deployment configuration
+
+1. Apply `database/migrations/20261204000100_add_lan_multiplayer_grants.sql` to the Kyu-R Supabase project before deploying the cloud API.
+2. Generate an Ed25519 signing key pair:
+   ```sh
+   openssl genpkey -algorithm ED25519 -out lan-signing-private.pem
+   openssl pkey -in lan-signing-private.pem -pubout -out lan-signing-public.pem
+   ```
+   Put the private key in the cloud API environment as `KYU_R_LAN_SIGNING_PRIVATE_KEY`. Put only the public key in the LAN host's `KYU_R_QUIZ_PACKAGE_PUBLIC_KEY`.
+3. Generate a 32-byte shared server credential with `openssl rand -hex 32`. Set the same value as `KYU_R_LAN_SERVER_SECRET` on the cloud API and the managed LAN host. Keep it out of browser configuration and source control.
+4. Copy `.env.example` to `.env` inside `local-server`, set `FIREBASE_PROJECT_ID`, `KYU_R_API_URL`, the shared server credential, the public signing key, and the exact browser origin in `KYU_R_LAN_ALLOWED_ORIGINS`.
+5. Configure trusted HTTPS using a certificate with the LAN host's DNS name or private IP in its subject alternative names. Install the certificate authority on the player devices, or terminate TLS at a trusted reverse proxy and forward WebSocket upgrades to port 4174.
+6. Install and run the local server with Node.js 24.12 or later:
+   ```sh
+   cd local-server
+   npm install
+   npm test
+   npm start
+   ```
+
+The cloud API needs the signing private key and shared LAN-server credential, but **never** the Supabase service-role key on the LAN host. The local host needs only the Firebase project ID, cloud API URL, shared restricted LAN-server credential, signing public key, TLS material, and local state paths. The browser receives neither the private signing key nor the server credential nor the answer-key package.
