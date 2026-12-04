@@ -631,3 +631,29 @@ export async function verifyMobileQuizPackage(userId, { grantId, roomCode, quizP
 
   return { quizPackage: payload };
 }
+
+
+export async function closeMobileRoom(hostId, grantId) {
+  if (typeof grantId !== 'string' || !grantId.trim()) {
+    throw new AppError('A LAN grant ID is required.', 422, 'LAN_GRANT_INVALID');
+  }
+  const { data: grant, error: grantError } = await supabase
+    .from('lan_room_grants')
+    .select('id, host_id, completed_at')
+    .eq('id', grantId)
+    .maybeSingle();
+  if (grantError) throw grantError;
+  if (!grant || grant.host_id !== hostId) {
+    throw new AppError('This account cannot close that LAN room.', 403, 'LAN_GRANT_FORBIDDEN');
+  }
+  if (grant.completed_at) return { closed: true };
+
+  const { error: updateError } = await supabase
+    .from('lan_room_grants')
+    .update({ completed_at: new Date().toISOString() })
+    .eq('id', grantId)
+    .eq('host_id', hostId)
+    .is('completed_at', null);
+  if (updateError) throw updateError;
+  return { closed: true };
+}
