@@ -211,8 +211,9 @@ export class RoomManager extends EventEmitter {
     }
     player.answerResults[questionId] = { isCorrect: correct, points, score: player.score, timedOut: false, ...scoringContext };
     const connectedPlayers = [...room.players.values()].filter(entry => entry.connected);
-    const allAnswered = room.mode === 'rush' && connectedPlayers.length > 0
-      && connectedPlayers.every(entry => entry.answeredQuestions.has(questionId));
+    const allPlayers = [...room.players.values()];
+    const allAnswered = room.mode === 'rush' && allPlayers.length > 0
+      && allPlayers.every(entry => entry.answeredQuestions.has(questionId));
     const result = {
       userId,
       questionId,
@@ -241,7 +242,7 @@ export class RoomManager extends EventEmitter {
     const questionIndex = player ? player.currentIndex : room.currentIndex;
     const question = room.quiz.questions[questionIndex];
     if (!question) return;
-    const { correctChoiceId, ...safeQuestion } = question;
+    const { correctChoiceId, explanation, ...safeQuestion } = question;
     this.emit('question', {
       code: room.code,
       userId: player?.userId ?? null,
@@ -290,7 +291,7 @@ export class RoomManager extends EventEmitter {
   }
 
   #finishNormalRoomIfReady(room) {
-    const eligible = [...room.players.values()].filter(player => player.connected);
+    const eligible = [...room.players.values()];
     if (eligible.length && eligible.every(player => player.finishedAt != null)) {
       room.status = 'finished';
       room.finishedAt = Date.now();
