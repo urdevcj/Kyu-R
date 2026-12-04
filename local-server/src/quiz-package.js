@@ -29,10 +29,14 @@ export function verifyQuizPackage(envelope) {
     || quiz.expiresAt <= Date.now() || quiz.issuedAt > Date.now() + 30_000) {
     throw new Error('The signed quiz package is expired or not yet valid.');
   }
+  const questionIds = new Set();
+  const allowedDifficulties = new Set(['Easy', 'Medium', 'Hard', 'Expert']);
   for (const question of quiz.questions) {
-    if (!question || typeof question.id !== 'string' || typeof question.correctChoiceId !== 'string') {
-      throw new Error('The signed quiz package contains an invalid answer key.');
+    if (!question || typeof question.id !== 'string' || typeof question.correctChoiceId !== 'string'
+      || !allowedDifficulties.has(question.difficulty) || questionIds.has(question.id)) {
+      throw new Error('The signed quiz package contains invalid question or scoring data.');
     }
+    questionIds.add(question.id);
   }
   return Object.freeze(quiz);
 }
