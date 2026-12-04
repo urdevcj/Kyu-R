@@ -135,3 +135,34 @@ test('Normal Mode ends only after every connected player finishes', () => {
   assert.equal(manager.getRoom(room.code).status, 'finished');
   manager.closeAll();
 });
+
+
+test('Rush timeout expires only the expected active question and advances once', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz, { mode: 'rush' });
+  manager.joinRoom(room.code, player('guest'));
+  manager.startRoom(room.code, 'host');
+  const events = [];
+  manager.on('question-expired', payload => events.push(`expired:${payload.questionId}:${payload.unansweredUserIds.join(',')}`));
+  manager.on('question', payload => events.push(`question:${payload.question.id}`));
+  manager.submitAnswer(room.code, 'host', 'q1', 'a');
+  const next = manager.expireQuestion(room.code, 0, 'q1');
+  assert.equal(next.currentIndex, 1);
+  assert.deepEqual(events, ['expired:q1:guest', 'question:q2']);
+  assert.equal(manager.expireQuestion(room.code, 0, 'q1'), null);
+  assert.equal(manager.getRoom(room.code).currentIndex, 1);
+  manager.closeAll();
+});
+
+test('Rush Mode refuses to expire a stale timer after the question has advanced', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz, { mode: 'rush' });
+  manager.joinRoom(room.code, player('guest'));
+  manager.startRoom(room.code, 'host');
+  manager.submitAnswer(room.code, 'host', 'q1', 'a');
+  manager.submitAnswer(room.code, 'guest', 'q1', 'a');
+  assert.equal(manager.getRoom(room.code).currentIndex, 1);
+  assert.equal(manager.expireQuestion(room.code, 0, 'q1'), null);
+  assert.equal(manager.getRoom(room.code).currentIndex, 1);
+  manager.closeAll();
+});
