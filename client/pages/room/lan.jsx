@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuthStore } from '../../store';
 import {
   createLanRoom,
@@ -28,6 +28,7 @@ export default function LanMultiplayerPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [now, setNow] = useState(Date.now());
+  const activeQuestionIdRef = useRef(null);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 250);
@@ -45,6 +46,7 @@ export default function LanMultiplayerPage() {
       subscribeLanEvent('game:started', () => setError('')),
       subscribeLanEvent('game:question', (payload) => {
         if (payload.userId && payload.userId !== user?.uid) return;
+        activeQuestionIdRef.current = payload.question?.id ?? null;
         setQuestionState({ ...payload, remainingMs: payload.question?.durationMs ?? 20_000 });
         setSelectedChoiceId(null);
         setAnswered(false);
@@ -53,6 +55,7 @@ export default function LanMultiplayerPage() {
         setRoom(snapshot.room);
         setScore(snapshot.player?.score ?? 0);
         if (snapshot.question) {
+          activeQuestionIdRef.current = snapshot.question.question?.id ?? null;
           setQuestionState({
             code: snapshot.room?.code,
             index: snapshot.question.index,
@@ -62,12 +65,13 @@ export default function LanMultiplayerPage() {
           });
           setAnswered(snapshot.question.answered === true);
         } else {
+          activeQuestionIdRef.current = null;
           setQuestionState(null);
         }
       }),
       subscribeLanEvent('game:score', (payload) => {
         setScore(payload.score ?? 0);
-        if (questionState?.question?.id === payload.questionId) setAnswered(true);
+        if (activeQuestionIdRef.current === payload.questionId) setAnswered(true);
       }),
       subscribeLanEvent('game:leaderboard', (rows) => setLeaderboard(Array.isArray(rows) ? rows : [])),
       subscribeLanEvent('game:question-expired', (payload) => {
@@ -75,6 +79,7 @@ export default function LanMultiplayerPage() {
       }),
       subscribeLanEvent('normal:player-finished', () => setAnswered(true)),
       subscribeLanEvent('game:finished', (result) => {
+        activeQuestionIdRef.current = null;
         setFinalResult(result);
         setQuestionState(null);
       }),
