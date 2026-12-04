@@ -338,6 +338,35 @@ export class RoomManager extends EventEmitter {
       .sort((a, b) => b.score - a.score || b.correctCount - a.correctCount);
   }
 
+  getResumeState(code, userId) {
+    const room = this.#rooms.get(String(code));
+    const player = room?.players.get(userId);
+    if (!room || !player) throw new Error('Room membership was not found.');
+
+    const state = {
+      room: publicRoom(room),
+      mode: room.mode,
+      status: room.status,
+      player: { userId, score: player.score, correctCount: player.correctCount, currentIndex: player.currentIndex, finished: player.finishedAt != null },
+      question: null,
+    };
+    if (room.status !== 'playing' || player.finishedAt != null) return state;
+
+    const index = room.mode === 'normal' ? player.currentIndex : room.currentIndex;
+    const question = room.quiz.questions[index];
+    if (!question) return state;
+    const startedAt = room.mode === 'normal' ? player.questionStartedAt : room.questionStartedAt;
+    const { correctChoiceId, ...safeQuestion } = question;
+    state.question = {
+      index,
+      total: room.quiz.questions.length,
+      answered: player.answeredQuestions.has(question.id),
+      remainingMs: Math.max(0, startedAt + room.questionDurationMs - Date.now()),
+      question: { ...safeQuestion, startedAt, durationMs: room.questionDurationMs },
+    };
+    return state;
+  }
+
   getRoom(code) {
     const room = this.#rooms.get(String(code));
     return room ? publicRoom(room) : null;
