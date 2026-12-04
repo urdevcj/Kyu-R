@@ -256,6 +256,7 @@ io.on('connection', socket => {
       io.to(payload.code).emit('game:leaderboard', rooms.getLeaderboard(payload.code));
     } catch (error) {
       ack({ ok: false, error: error.message });
+      socket.emit('game:answer-rejected', { questionId: payload.questionId, message: error.message });
     }
   });
 
