@@ -44,16 +44,16 @@ The `/health` endpoint reports server availability and protocol version. Socket.
 
 The in-memory room manager owns room membership, room codes, live state, scores, and reconnect grace timers. It has no Redis dependency and does not call the cloud backend for per-event gameplay state.
 
-## Important incomplete integration work
+## Remaining production-readiness work
 
-This foundation is not production-ready and does not yet replace existing Kyu-R multiplayer. In particular:
+This is a substantial end-to-end LAN implementation, but it is not yet a production cutover:
 
-1. The cloud API now issues short-lived signed quiz packages and participant join tickets, registers each grant to one room code, and accepts authenticated result uploads. It uses the existing server-side Supabase service role; that credential never leaves the cloud API.
-2. The client now has a dedicated LAN multiplayer page at `/room/lan` with create/join/gameplay flows and signed ticket acquisition. Users must enter the LAN server HTTPS origin; automatic network discovery is not implemented.
-3. HTTPS-to-LAN browser connectivity requires a trusted TLS certificate and the browser's Local Network Access permission where prompted. Do not deploy a plaintext local WebSocket endpoint for the HTTPS application.
-4. Cloud-side role/entitlement checks (including scheduled access and room-creation permissions) must issue a short-lived LAN authorization grant; Firebase authentication alone does not reproduce the existing Kyu-R authorization policy.
-5. Completed results are atomically queued to local disk and retried while an authenticated participant is connected. Active-room state is still in memory, so a host-process crash during a live match can lose that unfinished match. Room discovery/matchmaking, client UI integration, per-event abuse controls, and full protocol/load tests remain.
-6. The current production Redis-backed Socket.IO path remains unchanged until the replacement passes parity and recovery testing.
+1. LAN quiz packages currently support one published quiz per room. The existing smart-random multi-quiz pool and cloud matchmaking/discovery are not yet supported on the LAN path.
+2. The browser has a dedicated `/room/lan` create/join/gameplay page linked from room creation. It requires the user to enter the LAN HTTPS origin and share both the room code and grant ID; automatic host discovery is not implemented.
+3. HTTPS-to-LAN requires a trusted TLS certificate matching the LAN hostname/IP and the browser's Local Network Access permission where prompted. The local process can terminate TLS itself or sit behind a trusted HTTPS reverse proxy.
+4. Completed results are queued to disk with restrictive file permissions and retried using authenticated participant sessions. Active room state and timers remain in memory; a host-process crash during a live match can lose the unfinished match. There is no active-room snapshot recovery yet.
+5. Socket events have a per-connection rate limit, but adversarial protocol tests, multi-process coordination, router isolation testing, load testing, and a supported hardware/network capacity target remain.
+6. The existing production Redis-backed multiplayer path remains unchanged. Do not remove or bypass it until LAN parity, deployment, recovery, and load tests pass.
 
 ## Security model
 
@@ -61,7 +61,7 @@ The browser sends intents, never score or game-state mutations. The server strip
 
 ## Capacity
 
-There is no arbitrary player-count constant in the local room registry. This does not mean unlimited capacity: the host machine, router, Wi-Fi airtime, and browser clients determine practical room size. Establish supported room sizes through load testing before production rollout.
+Cloud-issued room grants currently cap a room at 50 players. This is a protocol ceiling, not a tested capacity target: the host machine, router, Wi-Fi airtime, and browser clients determine practical room size. Establish supported room sizes through load testing before production rollout.
 
 
 ## Game-mode scoring foundation
@@ -72,7 +72,7 @@ The local server accepts `normal` and `rush` room modes. Its scoring helpers mir
 - Rush: base points multiplied by `0.7 + 0.3 × remaining-time ratio`.
 - Normal: base points multiplied by `0.7 + 0.3 × finish-position bonus`; a solo player receives full base points.
 
-The signed quiz package must include each question's difficulty. This is scoring parity groundwork, not yet full Normal/Rush gameplay parity: Normal Mode still needs independent per-player question progression and timers, while Rush Mode now has a server-owned shared timer, timeout event, unanswered-player reporting, and guarded question transitions. Browser presentation and full client/server integration are still outstanding. Those are separate integration tasks before production use.
+The cloud-signed quiz package includes difficulty, choices, and the correct choice ID. Normal Mode uses independent per-player progression and timers; Rush Mode uses a shared server-owned timer and guarded transitions. The cloud rechecks answer correctness and recomputes each awarded score from the recorded server timing or finish-position metadata before persistence.
 
 
 ## Reconnection recovery
