@@ -198,7 +198,7 @@ export class RoomManager extends EventEmitter {
         const remaining = Math.max(0, room.questionDurationMs - elapsed);
         points = calculateRushScore(question.difficulty, remaining, room.questionDurationMs);
       } else {
-        const eligiblePlayers = [...room.players.values()].filter(entry => entry.connected);
+        const eligiblePlayers = [...room.players.values()];
         const finishPosition = eligiblePlayers.filter(entry => entry.finishedAt != null).length + 1;
         points = calculateNormalScore(question.difficulty, finishPosition, eligiblePlayers.length);
       }
@@ -206,7 +206,10 @@ export class RoomManager extends EventEmitter {
       player.correctQuestions.push(questionId);
       player.score += points;
     }
-    player.answerResults[questionId] = { isCorrect: correct, points, score: player.score, timedOut: false };
+    const scoringContext = room.mode === 'rush'
+      ? { remainingMs: Math.max(0, room.questionDurationMs - (Date.now() - room.questionStartedAt)), timeLimitMs: room.questionDurationMs }
+      : { finishPosition: [...room.players.values()].filter(entry => entry.finishedAt != null).length + 1, totalPlayers: room.players.size };
+    player.answerResults[questionId] = { isCorrect: correct, points, score: player.score, timedOut: false, ...(correct ? scoringContext : {}) };
     const connectedPlayers = [...room.players.values()].filter(entry => entry.connected);
     const allAnswered = room.mode === 'rush' && connectedPlayers.length > 0
       && connectedPlayers.every(entry => entry.answeredQuestions.has(questionId));
@@ -270,7 +273,7 @@ export class RoomManager extends EventEmitter {
       if (!activePlayer || activePlayer.finishedAt != null || activePlayer.currentQuestionId !== question.id) return;
       activePlayer.answeredQuestions.add(question.id);
       activePlayer.incorrectCount += 1;
-      activePlayer.answerResults[question.id] = { isCorrect: false, points: 0, score: activePlayer.score, timedOut: true };
+      activePlayer.answerResults[question.id] = { isCorrect: false, points: 0, score: activePlayer.score, timedOut: true, timeLimitMs: room.questionDurationMs };
       this.#advanceNormalPlayer(activeRoom, activePlayer);
     }, room.questionDurationMs);
     timer.unref?.();
@@ -324,7 +327,7 @@ export class RoomManager extends EventEmitter {
       if (!player.answeredQuestions.has(expectedQuestionId)) {
         player.answeredQuestions.add(expectedQuestionId);
         player.incorrectCount += 1;
-        player.answerResults[expectedQuestionId] = { isCorrect: false, points: 0, score: player.score, timedOut: true };
+        player.answerResults[expectedQuestionId] = { isCorrect: false, points: 0, score: player.score, timedOut: true, timeLimitMs: room.questionDurationMs };
       }
     }
     return this.advanceQuestion(code, 'timeout');
