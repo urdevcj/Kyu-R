@@ -21,13 +21,8 @@ export async function verifyFirebaseIdToken(token) {
   if (typeof payload.sub !== 'string' || payload.sub.length === 0 || payload.sub.length > 128) {
     throw new Error('The Firebase token has no valid user identity.');
   }
-  if (payload.email && payload.email_verified !== true) {
-    throw new Error('Please verify your email address before playing.');
-  }
-
   return Object.freeze({
     userId: payload.sub,
-    email: typeof payload.email === 'string' ? payload.email : null,
     displayName: typeof payload.name === 'string' ? payload.name.slice(0, 80) : 'Player',
     picture: typeof payload.picture === 'string' ? payload.picture : null,
   });
