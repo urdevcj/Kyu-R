@@ -98,7 +98,7 @@ The cloud API exposes:
 - `POST /api/lan/results` — an authenticated participant fallback for result submission.
 - `GET /api/lan/results/:roomCode` — an authenticated participant reloads persisted LAN results. The cloud verifies grant ownership, participant membership, quiz/question/choice membership, answer correctness, score totals, and idempotent result identity before using the existing result persistence pipeline.
 
-The LAN process stores active room snapshots under `KYU_R_LAN_STATE_FILE` and unsent finished result envelopes under `KYU_R_LAN_RESULT_DIR` with restrictive file permissions. The snapshot contains answer keys and must be protected as sensitive server data. It retries uploads when an authenticated participant reconnects and periodically while participant tokens are available. A successful upload removes the local queue file. Do not put the cloud private signing key or Supabase service-role key in this directory or on the LAN host.
+The LAN process stores active room snapshots under `KYU_R_LAN_STATE_FILE` and unsent finished result envelopes under `KYU_R_LAN_RESULT_DIR` with restrictive file permissions. The snapshot contains answer keys and must be protected as sensitive server data. On Windows, after the first server start creates `data`, run `icacls .\\data /inheritance:r /grant:r "$($env:USERNAME):(OI)(CI)F"` in PowerShell (replace the account if running the server under a dedicated service user). It retries uploads when an authenticated participant reconnects and periodically while participant tokens are available. A successful upload removes the local queue file. Do not put the cloud private signing key or Supabase service-role key in this directory or on the LAN host.
 
 
 ## Deployment configuration
