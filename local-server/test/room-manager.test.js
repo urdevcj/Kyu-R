@@ -33,18 +33,15 @@ test('only owner starts and server calculates score', () => {
   manager.closeAll();
 });
 
-test('does not expose answer keys in player question payloads', () => {
+test('does not emit answer keys with player questions', () => {
   const manager = new RoomManager();
   const room = manager.createRoom(player('host'), quiz);
   manager.joinRoom(room.code, player('guest'));
-  manager.startRoom(room.code, 'host');
   let emittedQuestion;
   manager.once('question', payload => { emittedQuestion = payload.question; });
-  const secondRoom = manager.createRoom(player('other-host'), quiz);
-  manager.joinRoom(secondRoom.code, player('other-guest'));
-  manager.startRoom(secondRoom.code, 'other-host');
+  manager.startRoom(room.code, 'host');
+  assert.ok(emittedQuestion);
   assert.equal(emittedQuestion.correctChoiceId, undefined);
-  manager.closeRoom(room.code);
   manager.closeAll();
 });
 
