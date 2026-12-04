@@ -51,8 +51,9 @@ This foundation is not production-ready and does not yet replace existing Kyu-R 
 1. The cloud backend does not yet issue the signed quiz-package envelope expected here. A matching cloud signer/API must be implemented before room creation can succeed.
 2. The browser client does not yet discover or connect to this server.
 3. HTTPS-to-LAN browser connectivity needs a secure local transport and browser Local Network Access permission strategy. Do not deploy a plaintext local WebSocket endpoint for the HTTPS application without validating supported browser behavior and certificate trust.
-4. Result persistence, retryable upload, reconnect identity binding, room discovery/matchmaking, complete normal/rush mode parity, and full protocol/load tests remain to be implemented.
-5. The current production Redis-backed Socket.IO path remains unchanged until the replacement passes parity and recovery testing.
+4. Cloud-side role/entitlement checks (including scheduled access and room-creation permissions) must issue a short-lived LAN authorization grant; Firebase authentication alone does not reproduce the existing Kyu-R authorization policy.
+5. Result persistence, retryable upload, room discovery/matchmaking, complete normal/rush mode parity, per-event abuse controls, and full protocol/load tests remain to be implemented.
+6. The current production Redis-backed Socket.IO path remains unchanged until the replacement passes parity and recovery testing.
 
 ## Security model
 
