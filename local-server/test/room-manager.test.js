@@ -38,7 +38,24 @@ test('does not expose answer keys in player question payloads', () => {
   const room = manager.createRoom(player('host'), quiz);
   manager.joinRoom(room.code, player('guest'));
   manager.startRoom(room.code, 'host');
-  const question = manager.getCurrentQuestionForPlayer(room.code, 'guest');
-  assert.equal(question.correctChoiceId, undefined);
+  let emittedQuestion;
+  manager.once('question', payload => { emittedQuestion = payload.question; });
+  const secondRoom = manager.createRoom(player('other-host'), quiz);
+  manager.joinRoom(secondRoom.code, player('other-guest'));
+  manager.startRoom(secondRoom.code, 'other-host');
+  assert.equal(emittedQuestion.correctChoiceId, undefined);
+  manager.closeRoom(room.code);
+  manager.closeAll();
+});
+
+test('answer count resets for each question', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz);
+  manager.joinRoom(room.code, player('guest'));
+  manager.startRoom(room.code, 'host');
+  manager.submitAnswer(room.code, 'host', 'q1', 'a');
+  manager.submitAnswer(room.code, 'guest', 'q1', 'a');
+  const nextAnswer = manager.submitAnswer(room.code, 'host', 'q2', 'b');
+  assert.equal(nextAnswer.answeredCount, 1);
   manager.closeAll();
 });
