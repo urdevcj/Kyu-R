@@ -571,6 +571,7 @@ export async function verifyMobileQuizPackage(userId, { grantId, roomCode, quizP
     || payload.expiresAt <= now
     || payload.issuedAt > now + 30_000
     || payload.expiresAt - payload.issuedAt > PACKAGE_TTL_MS + 5_000
+    || !Number.isSafeInteger(payload.playerLimit)
     || !Array.isArray(payload.questions)
     || payload.questions.length < 1
     || payload.questions.length > MAX_RESULT_QUESTIONS
@@ -580,13 +581,15 @@ export async function verifyMobileQuizPackage(userId, { grantId, roomCode, quizP
 
   const { data: grant, error: grantError } = await supabase
     .from('lan_room_grants')
-    .select('id, host_id, quiz_id, mode, expires_at, room_code, completed_at')
+    .select('id, host_id, quiz_id, mode, player_limit, expires_at, room_code, completed_at')
     .eq('id', grantId)
     .maybeSingle();
   if (grantError) throw grantError;
   if (!grant || grant.host_id !== payload.hostId || grant.quiz_id !== payload.quizId
-    || grant.mode !== payload.mode || grant.room_code !== roomCode || grant.completed_at
-    || new Date(grant.expires_at).getTime() <= now) {
+    || grant.mode !== payload.mode || grant.player_limit !== payload.playerLimit
+    || grant.room_code !== roomCode || grant.completed_at
+    || new Date(grant.expires_at).getTime() <= now
+    || Math.abs(new Date(grant.expires_at).getTime() - payload.expiresAt) > 1_000) {
     throw new AppError('This signed quiz package does not belong to the active room.', 403, 'LAN_QUIZ_PACKAGE_INVALID');
   }
 
