@@ -9,7 +9,7 @@ create or replace function public.create_lan_room_grant(
   p_grant_id uuid,
   p_host_id text,
   p_quiz_id uuid,
-  p_mode text,
+  p_mode public.game_mode,
   p_player_limit integer,
   p_expires_at timestamptz,
   p_max_rooms integer
@@ -54,7 +54,7 @@ begin
 end;
 $$;
 
-revoke all on function public.create_lan_room_grant(uuid, text, uuid, text, integer, timestamptz, integer)
+revoke all on function public.create_lan_room_grant(uuid, text, uuid, public.game_mode, integer, timestamptz, integer)
   from public, anon, authenticated;
 grant execute on function public.create_lan_room_grant(uuid, text, uuid, text, integer, timestamptz, integer)
   to service_role;
