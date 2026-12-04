@@ -117,8 +117,20 @@ export class RoomManager extends EventEmitter {
       const nextOwner = [...room.players.values()].filter(p => p.connected).sort((a, b) => a.joinedAt - b.joinedAt)[0];
       room.ownerId = nextOwner?.userId ?? null;
     }
-    if (room.players.size === 0) this.closeRoom(room.code);
-    return room.players.size ? publicRoom(room) : null;
+    if (room.players.size === 0) {
+      this.closeRoom(room.code);
+      return null;
+    }
+    if (room.status === 'playing' && room.mode === 'normal') {
+      this.#finishNormalRoomIfReady(room);
+    } else if (room.status === 'playing' && room.mode === 'rush') {
+      const activeQuestion = room.quiz.questions[room.currentIndex];
+      const remainingPlayers = [...room.players.values()];
+      if (activeQuestion && remainingPlayers.every(player => player.answeredQuestions.has(activeQuestion.id))) {
+        this.advanceQuestion(code, 'player-left');
+      }
+    }
+    return publicRoom(room);
   }
 
   disconnectUser(userId) {
