@@ -20,7 +20,7 @@ KYU_R_LAN_PORT=4174
 KYU_R_LAN_ALLOWED_ORIGINS=https://your-kyu-r-domain.example
 ```
 
-The public key is not a secret. Configure the matching `KYU_R_LAN_SIGNING_PRIVATE_KEY` only on the cloud API. Never put that private key, Firebase service-account credentials, Supabase service-role keys, or cloud database passwords in this local server.
+The TLS certificate and key are optional when a trusted HTTPS reverse proxy terminates TLS in front of this process. If the LAN server terminates TLS itself, configure both file paths. Use a certificate whose subject alternative name matches the LAN hostname/IP and install its issuing CA on every client device; browsers will otherwise reject the connection. The public signing key is not a secret. Configure the matching `KYU_R_LAN_SIGNING_PRIVATE_KEY` only on the cloud API. Never put that private key, Firebase service-account credentials, Supabase service-role keys, or cloud database passwords in this local server.
 
 ## Run
 
@@ -49,8 +49,8 @@ The in-memory room manager owns room membership, room codes, live state, scores,
 This foundation is not production-ready and does not yet replace existing Kyu-R multiplayer. In particular:
 
 1. The cloud API now issues short-lived signed quiz packages and participant join tickets, registers each grant to one room code, and accepts authenticated result uploads. It uses the existing server-side Supabase service role; that credential never leaves the cloud API.
-2. The browser client does not yet discover or connect to this server.
-3. HTTPS-to-LAN browser connectivity needs a secure local transport and browser Local Network Access permission strategy. Do not deploy a plaintext local WebSocket endpoint for the HTTPS application without validating supported browser behavior and certificate trust.
+2. The client now has a dedicated LAN multiplayer page at `/room/lan` with create/join/gameplay flows and signed ticket acquisition. Users must enter the LAN server HTTPS origin; automatic network discovery is not implemented.
+3. HTTPS-to-LAN browser connectivity requires a trusted TLS certificate and the browser's Local Network Access permission where prompted. Do not deploy a plaintext local WebSocket endpoint for the HTTPS application.
 4. Cloud-side role/entitlement checks (including scheduled access and room-creation permissions) must issue a short-lived LAN authorization grant; Firebase authentication alone does not reproduce the existing Kyu-R authorization policy.
 5. Completed results are atomically queued to local disk and retried while an authenticated participant is connected. Active-room state is still in memory, so a host-process crash during a live match can lose that unfinished match. Room discovery/matchmaking, client UI integration, per-event abuse controls, and full protocol/load tests remain.
 6. The current production Redis-backed Socket.IO path remains unchanged until the replacement passes parity and recovery testing.
@@ -84,7 +84,7 @@ When an authenticated player reconnects within the 30-second grace period, the s
 
 A finished LAN match emits a stable `resultId` (UUID) that remains unchanged when the in-memory result is read again. The envelope includes room/quiz/mode metadata, start and finish timestamps, deterministic final ranks, per-player score totals, submitted choice IDs, correct-question IDs, answer outcomes, and timeout outcomes. This gives the cloud persistence layer a stable idempotency key and enough structured data to map into Kyu-R's existing session, result, answer, and player-question records.
 
-This is **not cloud persistence yet**. The LAN host must not receive Supabase service-role credentials, and an authenticated player's Firebase ID token alone is not authorization to write results for every other participant. A trusted cloud-issued room grant and a server-side result-ingestion endpoint are still required before these envelopes can be durably committed. The current LAN process also keeps rooms/results in memory, so a host-process crash can still lose an unuploaded result.
+The cloud result-ingestion endpoint now accepts these envelopes after checking the registered grant, participant identity, quiz/question/choice membership, answer correctness, and the exact Normal/Rush scoring formula. The LAN host never receives database credentials. Finished result envelopes are queued to disk and retried; active room state remains in memory, so a host-process crash during a live match can still lose the unfinished game.
 
 
 ## Cloud integration endpoints
