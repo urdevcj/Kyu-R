@@ -177,6 +177,24 @@ test('restores a persisted active room without resetting player progress or ques
   restored.closeAll();
 });
 
+test('Rush timeout outcomes are retained in the final result envelope', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz, { mode: 'rush' });
+  manager.joinRoom(room.code, player('guest'));
+  manager.startRoom(room.code, 'host');
+  manager.expireQuestion(room.code, 0, 'q1');
+  manager.expireQuestion(room.code, 1, 'q2');
+  const result = manager.getResults(room.code);
+  assert.ok(result);
+  for (const entry of result.rankings) {
+    assert.equal(entry.incorrectCount, 2);
+    assert.equal(entry.answerResults.q1.timedOut, true);
+    assert.equal(entry.answerResults.q2.timedOut, true);
+    assert.deepEqual(entry.submittedAnswers, {});
+  }
+  manager.closeAll();
+});
+
 test('reconnect restores a private, answer-key-free snapshot with remaining time', () => {
   const manager = new RoomManager();
   const room = manager.createRoom(player('host'), quiz, { mode: 'normal', questionDurationMs: 20_000 });
