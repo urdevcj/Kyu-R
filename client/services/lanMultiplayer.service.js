@@ -30,7 +30,7 @@ export async function connectLanServer(serverUrl) {
 
 export async function createLanRoom({ serverUrl, quizId, mode = 'rush', playerLimit = 10 }) {
   await connectLanServer(serverUrl);
-  const response = await waitForResponse('room:created', () => emit('room:create', { quizId, mode, playerLimit }));
+  const response = await waitForResponse('room:created', () => emit('room:create', { quizId, mode, playerLimit }), 45_000);
   return response.room;
 }
 
