@@ -33,6 +33,23 @@ test('persists a result and removes it only after a successful cloud upload', as
   }
 });
 
+test('moves permanently rejected result envelopes out of the automatic retry queue', async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'kyur-lan-results-'));
+  const originalFetch = globalThis.fetch;
+  try {
+    const uploader = new ResultUploader({ apiUrl: 'https://api.example.test', serverSecret: 'test-server-secret', directory });
+    await uploader.persist({ resultId: 'e6d9c7f8-1f14-4b25-a94e-b8c6d18f0d10', hostId: 'host-user', rankings: [{ userId: 'host-user' }] });
+    globalThis.fetch = async () => ({ ok: false, status: 422 });
+    const saved = await uploader.flushPending();
+    assert.equal(saved.length, 0);
+    assert.deepEqual(await readdir(directory), ['rejected']);
+    assert.deepEqual(await readdir(path.join(directory, 'rejected')), ['e6d9c7f8-1f14-4b25-a94e-b8c6d18f0d10.json']);
+  } finally {
+    globalThis.fetch = originalFetch;
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test('keeps pending results when the cloud upload fails', async () => {
   const directory = await mkdtemp(path.join(tmpdir(), 'kyur-lan-results-'));
   const originalFetch = globalThis.fetch;
