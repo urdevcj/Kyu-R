@@ -41,3 +41,13 @@ export async function ingestResults(req, res, next) {
 export async function getResults(req, res, next) {
   return resultController.getResultsByRoom(req, res, next);
 }
+
+export async function ingestServerResults(req, res, next) {
+  try {
+    lanService.assertLanServerKey(req.get('x-kyu-r-lan-server-key'));
+    const result = await lanService.ingestResults(req.body?.hostId, req.body, { trustedServer: true });
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
