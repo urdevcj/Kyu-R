@@ -537,3 +537,69 @@ export async function verifyJoinTicket(hostId, { grantId, roomCode, joinTicket }
     },
   };
 }
+
+
+export async function verifyMobileQuizPackage(userId, { grantId, roomCode, quizPackage } = {}) {
+  await assertCanJoinMultiplayer(userId);
+  if (typeof grantId !== 'string' || typeof roomCode !== 'string'
+    || !/^\\d{6}$/.test(roomCode)
+    || !quizPackage || typeof quizPackage.payload !== 'string'
+    || typeof quizPackage.signature !== 'string'
+    || quizPackage.payload.length > 2_000_000 || quizPackage.signature.length > 1024) {
+    throw new AppError('A valid signed mobile quiz package is required.', 422, 'LAN_QUIZ_PACKAGE_INVALID');
+  }
+
+  let payload;
+  try {
+    const bytes = Buffer.from(quizPackage.payload, 'base64');
+    const signature = Buffer.from(quizPackage.signature, 'base64');
+    const publicKey = createPublicKey(signingKey());
+    if (!verify(null, bytes, publicKey, signature)) throw new Error('Invalid signature');
+    payload = JSON.parse(bytes.toString('utf8'));
+  } catch {
+    throw new AppError('The mobile quiz package signature is invalid.', 403, 'LAN_QUIZ_PACKAGE_INVALID');
+  }
+
+  const now = Date.now();
+  if (payload?.type !== 'kyur_lan_quiz'
+    || payload.grantId !== grantId
+    || typeof payload.hostId !== 'string'
+    || typeof payload.quizId !== 'string'
+    || !['normal', 'rush'].includes(payload.mode)
+    || !Number.isFinite(payload.issuedAt)
+    || !Number.isFinite(payload.expiresAt)
+    || payload.expiresAt <= now
+    || payload.issuedAt > now + 30_000
+    || payload.expiresAt - payload.issuedAt > PACKAGE_TTL_MS + 5_000
+    || !Array.isArray(payload.questions)
+    || payload.questions.length < 1
+    || payload.questions.length > MAX_RESULT_QUESTIONS
+    || payload.questions.some(question => question?.correctChoiceId !== undefined || question?.explanation !== undefined)) {
+    throw new AppError('The mobile quiz package is invalid, expired, or contains protected answer data.', 403, 'LAN_QUIZ_PACKAGE_INVALID');
+  }
+
+  const { data: grant, error: grantError } = await supabase
+    .from('lan_room_grants')
+    .select('id, host_id, quiz_id, mode, expires_at, room_code, completed_at')
+    .eq('id', grantId)
+    .maybeSingle();
+  if (grantError) throw grantError;
+  if (!grant || grant.host_id !== payload.hostId || grant.quiz_id !== payload.quizId
+    || grant.mode !== payload.mode || grant.room_code !== roomCode || grant.completed_at
+    || new Date(grant.expires_at).getTime() <= now) {
+    throw new AppError('This signed quiz package does not belong to the active room.', 403, 'LAN_QUIZ_PACKAGE_INVALID');
+  }
+
+  const { data: participant, error: participantError } = await supabase
+    .from('lan_room_players')
+    .select('user_id')
+    .eq('grant_id', grantId)
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (participantError) throw participantError;
+  if (!participant) {
+    throw new AppError('You are not registered as a participant in this LAN room.', 403, 'LAN_RESULT_FORBIDDEN');
+  }
+
+  return { quizPackage: payload };
+}
