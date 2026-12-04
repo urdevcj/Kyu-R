@@ -67,7 +67,7 @@ export class RoomManager extends EventEmitter {
       questionStartedAt: null,
       startedAt: null,
       finishedAt: null,
-      questionDurationMs: Math.min(Math.max(Number(options.questionDurationMs) || 20_000, 20_000), MAX_QUESTION_DURATION_MS),
+      questionDurationMs: Math.min(Math.max(Number(options.questionDurationMs) || 30_000, 20_000), MAX_QUESTION_DURATION_MS),
       players: new Map(),
       createdAt: Date.now(),
     };
