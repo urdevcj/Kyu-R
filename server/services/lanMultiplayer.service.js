@@ -197,7 +197,8 @@ export async function ingestResults(hostId, result) {
     .maybeSingle();
   if (grantError) throw grantError;
   if (!grant || grant.host_id !== result.hostId || grant.quiz_id !== result.quizId || grant.mode !== result.mode || grant.room_code !== result.code
-    || (grant.result_id && grant.result_id !== result.resultId)) {
+    || (grant.result_id && grant.result_id !== result.resultId)
+    || (grant.completed_at && grant.result_id !== result.resultId)) {
     throw new AppError('This account is not authorized to upload results for this LAN room.', 403, 'LAN_RESULT_FORBIDDEN');
   }
 
@@ -244,6 +245,7 @@ export async function ingestResults(hostId, result) {
       || !Number.isSafeInteger(player.correctCount) || player.correctCount < 0
       || !Number.isSafeInteger(player.incorrectCount) || player.incorrectCount < 0
       || !player.submittedAnswers || typeof player.submittedAnswers !== 'object' || Array.isArray(player.submittedAnswers)
+      || !Number.isFinite(player.finishedAt) || player.finishedAt < result.startedAt || player.finishedAt > result.finishedAt
       || !player.answerResults || typeof player.answerResults !== 'object' || Array.isArray(player.answerResults)
       || Object.keys(player.submittedAnswers).some(questionId => !uniqueQuestions.includes(questionId))
       || Object.keys(player.answerResults).some(questionId => !uniqueQuestions.includes(questionId))) {
@@ -265,8 +267,8 @@ export async function ingestResults(hostId, result) {
         if (outcome.timedOut === true) {
           if (outcome.isCorrect !== false || points !== 0) throw new AppError('Timeout records cannot award points.', 422);
           incorrectCount += 1;
-        } else if (points !== 0 || outcome.isCorrect === true) {
-          throw new AppError('An unanswered question cannot award points.', 422);
+        } else {
+          throw new AppError('Every completed-match question must have an answer or a timeout record.', 422);
         }
       } else {
         const correctness = questionMap.get(questionId)?.get(choiceId);
