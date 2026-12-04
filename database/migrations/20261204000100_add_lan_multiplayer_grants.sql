@@ -19,9 +19,16 @@ create index if not exists lan_room_grants_host_expiry_idx
   on public.lan_room_grants(host_id, expires_at desc);
 
 alter table public.lan_room_grants enable row level security;
+grant select, insert, update on public.lan_room_grants to service_role;
 
 alter table public.game_sessions
   add column if not exists lan_result_id uuid;
+
+alter table public.lan_room_grants
+  add column if not exists result_id uuid;
+
+create unique index if not exists lan_room_grants_result_id_uidx
+  on public.lan_room_grants(result_id) where result_id is not null;
 
 create unique index if not exists game_sessions_lan_result_id_uidx
   on public.game_sessions(lan_result_id)
