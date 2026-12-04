@@ -1,4 +1,4 @@
-import { createPrivateKey, randomUUID, sign } from 'node:crypto';
+import { createPrivateKey, randomUUID, sign, timingSafeEqual } from 'node:crypto';
 import supabase from '../config/supabase.js';
 import * as questionRepository from '../repositories/question.repository.js';
 import { assertCanJoinMultiplayer } from './multiplayerAccess.service.js';
@@ -31,6 +31,17 @@ function signedEnvelope(payload) {
 function validateMode(mode) {
   if (!ALLOWED_MODES.has(mode)) throw new AppError('Mode must be normal or rush.', 422);
   return mode;
+}
+
+export function assertLanServerKey(value) {
+  const expected = process.env.KYU_R_LAN_SERVER_SECRET;
+  if (!expected) throw new AppError('LAN server authentication is not configured on the cloud API.', 503, 'LAN_SERVER_AUTH_UNAVAILABLE');
+  if (typeof value !== 'string') throw new AppError('A registered LAN server is required to request quiz packages.', 403, 'LAN_SERVER_AUTH_REQUIRED');
+  const expectedBytes = Buffer.from(expected);
+  const suppliedBytes = Buffer.from(value);
+  if (expectedBytes.length !== suppliedBytes.length || !timingSafeEqual(expectedBytes, suppliedBytes)) {
+    throw new AppError('The LAN server credential is invalid.', 403, 'LAN_SERVER_AUTH_INVALID');
+  }
 }
 
 export async function issueQuizPackage(hostId, { quizId, mode = 'rush', playerLimit = 10 }) {
