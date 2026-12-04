@@ -220,7 +220,7 @@ export class RoomManager extends EventEmitter {
       userId: player?.userId ?? null,
       index: questionIndex,
       total: room.quiz.questions.length,
-      question: { ...safeQuestion, startedAt: room.questionStartedAt, durationMs: room.questionDurationMs },
+      question: { ...safeQuestion, startedAt: player?.questionStartedAt ?? room.questionStartedAt, durationMs: room.questionDurationMs },
     });
   }
 
