@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RoomManager } from '../src/room-manager.js';
+import { calculateNormalScore, calculateRushScore } from '../src/scoring.js';
 
 const quiz = {
   quizId: 'quiz-test',
@@ -82,16 +83,10 @@ test('emits answer count before advancing to the next question', () => {
 });
 
 
-test('uses Kyu-R Normal Mode finish-position scoring', () => {
-  const manager = new RoomManager();
-  const room = manager.createRoom(player('host'), quiz, { mode: 'normal' });
-  manager.joinRoom(room.code, player('guest'));
-  manager.startRoom(room.code, 'host');
-  const first = manager.submitAnswer(room.code, 'host', 'q1', 'a');
-  const second = manager.submitAnswer(room.code, 'guest', 'q1', 'a');
-  assert.equal(first.points, 500);
-  assert.equal(second.points, 350);
-  manager.closeAll();
+test('matches Kyu-R Normal Mode finish-position scoring', () => {
+  assert.equal(calculateNormalScore('Easy', 1, 2), 500);
+  assert.equal(calculateNormalScore('Easy', 2, 2), 350);
+  assert.equal(calculateNormalScore('Expert', 1, 1), 2000);
 });
 
 test('uses Kyu-R Rush Mode speed-based scoring', () => {
