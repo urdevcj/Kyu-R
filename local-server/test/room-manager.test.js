@@ -6,7 +6,7 @@ import { calculateNormalScore, calculateRushScore } from '../src/scoring.js';
 const quiz = {
   quizId: 'quiz-test',
   questions: [
-    { id: 'q1', correctChoiceId: 'a', difficulty: 'Easy' },
+    { id: 'q1', correctChoiceId: 'a', difficulty: 'Easy', explanation: 'Hidden explanation' },
     { id: 'q2', correctChoiceId: 'b', difficulty: 'Medium' },
   ],
 };
@@ -18,6 +18,25 @@ test('creates rooms and prevents one account joining multiple rooms', () => {
   const room = manager.createRoom(player('host'), quiz);
   assert.equal(room.players.length, 1);
   assert.throws(() => manager.createRoom(player('host'), quiz), /already in a room/);
+  manager.closeAll();
+});
+
+test('enforces the player limit embedded in the room authorization', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz, { playerLimit: 2 });
+  manager.joinRoom(room.code, player('guest'));
+  assert.throws(() => manager.joinRoom(room.code, player('third')), /room is full/);
+  manager.closeAll();
+});
+
+test('reconnect snapshots never expose correct answers or explanations', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz, { mode: 'rush' });
+  manager.joinRoom(room.code, player('guest'));
+  manager.startRoom(room.code, 'host');
+  const snapshot = manager.getResumeState(room.code, 'host');
+  assert.equal(snapshot.question.question.correctChoiceId, undefined);
+  assert.equal(snapshot.question.question.explanation, undefined);
   manager.closeAll();
 });
 
@@ -43,6 +62,7 @@ test('does not emit answer keys with player questions', () => {
   manager.startRoom(room.code, 'host');
   assert.ok(emittedQuestion);
   assert.equal(emittedQuestion.correctChoiceId, undefined);
+  assert.equal(emittedQuestion.explanation, undefined);
   manager.closeAll();
 });
 
