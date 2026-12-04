@@ -50,7 +50,7 @@ export class RoomManager extends EventEmitter {
 
   createRoom(user, quiz, options = {}) {
     const mode = quiz.mode ?? options.mode ?? 'rush';
-    if (!['normal', 'rush'].includes(mode) || (quiz.mode && options.mode && options.mode !== quiz.mode)) throw new Error('Unsupported or unauthorized game mode.');
+    if (!['normal', 'rush'].includes(mode) || (quiz.mode && options.mode && options.mode !== quiz.mode)) throw new Error('Unsupported game mode or signed package mismatch.');
     if (this.#userRooms.has(user.userId)) throw new Error('You are already in a room.');
     const code = makeRoomCode(this.#rooms);
     const room = {
