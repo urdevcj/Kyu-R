@@ -12,6 +12,18 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('KYU_R_
 const allowedOrigins = new Set((process.env.KYU_R_LAN_ALLOWED_ORIGINS ?? '')
   .split(',').map(value => value.trim()).filter(Boolean));
 const rooms = new RoomManager();
+const userSockets = new Map();
+rooms.on('answer-count', payload => {
+  io.to(payload.code).emit('game:answer-count', {
+    questionId: payload.questionId,
+    answeredCount: payload.answeredCount,
+    playerCount: payload.playerCount,
+  });
+});
+rooms.on('player-left', ({ code, userId, room }) => {
+  if (room) io.to(code).emit('room:state', room);
+  else io.to(code).emit('room:closed', { code, userId });
+});
 rooms.on('question', payload => {
   const room = rooms.getRoom(payload.code);
   for (const player of room?.players ?? []) {
@@ -55,13 +67,21 @@ io.use(async (socket, next) => {
 io.on('connection', socket => {
   const user = socket.data.user;
   socket.join(`user:${user.userId}`);
+  const sockets = userSockets.get(user.userId) ?? new Set();
+  sockets.add(socket.id);
+  userSockets.set(user.userId, sockets);
+
   const reconnectingRoomCode = rooms.getUserRoom(user.userId);
   if (reconnectingRoomCode) {
-    try {
-      const restoredRoom = rooms.reconnectUser(reconnectingRoomCode, user);
-      socket.join(reconnectingRoomCode);
-      io.to(reconnectingRoomCode).emit('room:state', restoredRoom);
-    } catch {}
+    const existingRoom = rooms.getRoom(reconnectingRoomCode);
+    const existingPlayer = existingRoom?.players.find(player => player.userId === user.userId);
+    if (existingPlayer && !existingPlayer.connected) {
+      try {
+        const restoredRoom = rooms.reconnectUser(reconnectingRoomCode, user);
+        io.to(reconnectingRoomCode).emit('room:state', restoredRoom);
+      } catch {}
+    }
+    socket.join(reconnectingRoomCode);
   }
 
   socket.on('room:create', (payload = {}, ack = () => {}) => {
@@ -101,11 +121,6 @@ io.on('connection', socket => {
     try {
       const result = rooms.submitAnswer(payload.code, user.userId, payload.questionId, payload.choiceId);
       ack({ ok: true, result });
-      io.to(payload.code).emit('game:answer-count', {
-        questionId: result.questionId,
-        answeredCount: result.answeredCount,
-        playerCount: result.playerCount,
-      });
       io.to(`user:${user.userId}`).emit('game:score', { score: result.score, correct: result.correct });
       io.to(payload.code).emit('game:leaderboard', rooms.getLeaderboard(payload.code));
     } catch (error) {
@@ -115,13 +130,17 @@ io.on('connection', socket => {
 
   socket.on('room:leave', (payload = {}, ack = () => {}) => {
     const room = rooms.leaveRoom(payload.code, user.userId);
-    socket.leave(String(payload.code));
+    io.in(`user:${user.userId}`).socketsLeave(String(payload.code));
     ack({ ok: true, room });
     if (room) io.to(String(payload.code)).emit('room:state', room);
     else io.to(String(payload.code)).emit('room:player-left', { userId: user.userId });
   });
 
   socket.on('disconnect', () => {
+    const activeSockets = userSockets.get(user.userId);
+    activeSockets?.delete(socket.id);
+    if (activeSockets?.size) return;
+    userSockets.delete(user.userId);
     const room = rooms.disconnectUser(user.userId);
     if (room) io.to(room.code).emit('room:state', room);
   });
