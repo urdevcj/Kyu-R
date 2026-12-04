@@ -159,7 +159,7 @@ export async function issueQuizPackage(hostId, { quizId, mode = 'rush', playerLi
     host_id: hostId,
     quiz_id: quizId,
     mode,
-    player_limit: playerLimit,
+    player_limit: requestedPlayerLimit,
     expires_at: new Date(expiresAt).toISOString(),
   });
   if (grantError) throw grantError;
@@ -167,7 +167,7 @@ export async function issueQuizPackage(hostId, { quizId, mode = 'rush', playerLi
   return {
     grantId,
     mode,
-    playerLimit,
+    playerLimit: requestedPlayerLimit,
     quizPackage: signedEnvelope({
       type: 'kyur_lan_quiz',
       grantId,
@@ -175,7 +175,7 @@ export async function issueQuizPackage(hostId, { quizId, mode = 'rush', playerLi
       quizId,
       title: quiz.title,
       mode,
-      playerLimit,
+      playerLimit: requestedPlayerLimit,
       issuedAt: now,
       expiresAt,
       questions,
