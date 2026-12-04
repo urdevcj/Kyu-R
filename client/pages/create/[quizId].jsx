@@ -169,48 +169,6 @@ export default function QuizEditorPage() {
     loadPage();
   }, [router.isReady, quizId, loadPage]);
 
-  useEffect(() => {
-    if (!router.isReady || !quiz?.id) return undefined;
-    let timer = null;
-    const unsubscribe = subscribe("quizzes:changed", (event = {}) => {
-      if (String(event.quizId) !== String(quiz.id)) return;
-      if (hasUnsavedChanges || savingMeta || savingQuestion || publishLoading) {
-        pendingRealtimeRefresh.current = true;
-        return;
-      }
-
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => loadPage(), 180);
-    });
-
-    return () => {
-      window.clearTimeout(timer);
-      unsubscribe();
-    };
-  }, [
-    router.isReady,
-    quiz?.id,
-    hasUnsavedChanges,
-    savingMeta,
-    savingQuestion,
-    publishLoading,
-    subscribe,
-    loadPage,
-  ]);
-
-  useEffect(() => {
-    if (
-      !quiz?.id ||
-      !pendingRealtimeRefresh.current ||
-      hasUnsavedChanges ||
-      savingMeta ||
-      savingQuestion ||
-      publishLoading
-    ) return;
-
-    pendingRealtimeRefresh.current = false;
-    loadPage();
-  }, [quiz?.id, hasUnsavedChanges, savingMeta, savingQuestion, publishLoading, loadPage]);
 
   function updateQuestionAt(index, updated) {
     setQuestions((current) => current.map((item, i) => i === index ? updated : item));
