@@ -128,17 +128,25 @@ export class RoomManager extends EventEmitter {
     if (!player) return null;
     player.connected = false;
     player.disconnectedAt = Date.now();
-    clearTimeout(this.#timers.get(`${code}:${userId}`));
-    const timer = setTimeout(() => {
-      const current = this.#rooms.get(code)?.players.get(userId);
-      if (current && !current.connected && current.disconnectedAt === player.disconnectedAt) {
-        const updatedRoom = this.leaveRoom(code, userId);
-        this.emit('player-left', { code, userId, room: updatedRoom });
-      }
-    }, RECONNECT_GRACE_MS);
-    timer.unref?.();
-    this.#timers.set(`${code}:${userId}`, timer);
+    this.#scheduleDisconnectExpiry(room, player);
     return publicRoom(room);
+  }
+
+  #scheduleDisconnectExpiry(room, player) {
+    const key = `${room.code}:${player.userId}`;
+    clearTimeout(this.#timers.get(key));
+    const disconnectedAt = player.disconnectedAt ?? Date.now();
+    const remaining = Math.max(0, RECONNECT_GRACE_MS - (Date.now() - disconnectedAt));
+    const timer = setTimeout(() => {
+      const currentRoom = this.#rooms.get(room.code);
+      const currentPlayer = currentRoom?.players.get(player.userId);
+      if (currentPlayer && !currentPlayer.connected && currentPlayer.disconnectedAt === disconnectedAt) {
+        const updatedRoom = this.leaveRoom(room.code, player.userId);
+        this.emit('player-left', { code: room.code, userId: player.userId, room: updatedRoom });
+      }
+    }, remaining);
+    timer.unref?.();
+    this.#timers.set(key, timer);
   }
 
   reconnectUser(code, user) {
@@ -268,17 +276,7 @@ export class RoomManager extends EventEmitter {
     clearTimeout(this.#timers.get(key));
     player.currentQuestionId = question.id;
     player.questionStartedAt = Date.now();
-    const timer = setTimeout(() => {
-      const activeRoom = this.#rooms.get(room.code);
-      const activePlayer = activeRoom?.players.get(player.userId);
-      if (!activePlayer || activePlayer.finishedAt != null || activePlayer.currentQuestionId !== question.id) return;
-      activePlayer.answeredQuestions.add(question.id);
-      activePlayer.incorrectCount += 1;
-      activePlayer.answerResults[question.id] = { isCorrect: false, points: 0, score: activePlayer.score, timedOut: true, timeLimitMs: room.questionDurationMs };
-      this.#advanceNormalPlayer(activeRoom, activePlayer);
-    }, room.questionDurationMs);
-    timer.unref?.();
-    this.#timers.set(key, timer);
+    this.#scheduleNormalTimeout(room, player, question, room.questionDurationMs);
     this.#emitQuestion(room, player);
   }
 
@@ -306,9 +304,29 @@ export class RoomManager extends EventEmitter {
     room.questionStartedAt = Date.now();
     const expectedIndex = room.currentIndex;
     const expectedQuestionId = room.quiz.questions[expectedIndex]?.id;
-    const timer = setTimeout(() => this.expireQuestion(room.code, expectedIndex, expectedQuestionId), room.questionDurationMs);
+    this.#scheduleRushTimeout(room, room.questionDurationMs, expectedIndex, expectedQuestionId);
+  }
+
+  #scheduleRushTimeout(room, delay, expectedIndex = room.currentIndex, expectedQuestionId = room.quiz.questions[expectedIndex]?.id) {
+    const timer = setTimeout(() => this.expireQuestion(room.code, expectedIndex, expectedQuestionId), Math.max(0, delay));
     timer.unref?.();
     this.#timers.set(room.code, timer);
+  }
+
+  #scheduleNormalTimeout(room, player, question, delay) {
+    const key = `normal:${room.code}:${player.userId}`;
+    clearTimeout(this.#timers.get(key));
+    const timer = setTimeout(() => {
+      const activeRoom = this.#rooms.get(room.code);
+      const activePlayer = activeRoom?.players.get(player.userId);
+      if (!activePlayer || activePlayer.finishedAt != null || activePlayer.currentQuestionId !== question.id) return;
+      activePlayer.answeredQuestions.add(question.id);
+      activePlayer.incorrectCount += 1;
+      activePlayer.answerResults[question.id] = { isCorrect: false, points: 0, score: activePlayer.score, timedOut: true, timeLimitMs: room.questionDurationMs };
+      this.#advanceNormalPlayer(activeRoom, activePlayer);
+    }, Math.max(0, delay));
+    timer.unref?.();
+    this.#timers.set(key, timer);
   }
 
   expireQuestion(code, expectedIndex, expectedQuestionId) {
@@ -401,6 +419,76 @@ export class RoomManager extends EventEmitter {
       question: { ...safeQuestion, startedAt, durationMs: room.questionDurationMs },
     };
     return state;
+  }
+
+  exportSnapshot() {
+    return {
+      version: 1,
+      savedAt: Date.now(),
+      rooms: [...this.#rooms.values()].map(room => ({
+        ...room,
+        players: [...room.players.values()].map(player => ({
+          ...player,
+          answeredQuestions: [...player.answeredQuestions],
+        })),
+      })),
+    };
+  }
+
+  restoreSnapshot(snapshot) {
+    if (!snapshot || snapshot.version !== 1 || !Array.isArray(snapshot.rooms)) {
+      throw new Error('The persisted LAN room snapshot is invalid.');
+    }
+    const now = Date.now();
+    for (const savedRoom of snapshot.rooms) {
+      if (!savedRoom || !/^\\d{6}$/.test(savedRoom.code)
+        || !['waiting', 'playing', 'finished'].includes(savedRoom.status)
+        || !['normal', 'rush'].includes(savedRoom.mode)
+        || !savedRoom.quiz || !Array.isArray(savedRoom.quiz.questions)
+        || !Array.isArray(savedRoom.players)) continue;
+      const room = { ...savedRoom, players: new Map() };
+      for (const savedPlayer of savedRoom.players) {
+        if (!savedPlayer || typeof savedPlayer.userId !== 'string' || this.#userRooms.has(savedPlayer.userId)) continue;
+        const player = {
+          ...savedPlayer,
+          connected: false,
+          disconnectedAt: now,
+          answeredQuestions: new Set(Array.isArray(savedPlayer.answeredQuestions) ? savedPlayer.answeredQuestions : []),
+        };
+        room.players.set(player.userId, player);
+        this.#userRooms.set(player.userId, room.code);
+      }
+      if (room.players.size === 0) continue;
+      this.#rooms.set(room.code, room);
+      for (const player of room.players.values()) this.#scheduleDisconnectExpiry(room, player);
+
+      if (room.status !== 'playing') continue;
+      if (room.mode === 'rush') {
+        const startedAt = Number(room.questionStartedAt);
+        const remaining = Number.isFinite(startedAt)
+          ? Math.max(0, startedAt + room.questionDurationMs - now)
+          : 0;
+        this.#scheduleRushTimeout(room, remaining);
+      } else {
+        for (const player of room.players.values()) {
+          if (player.finishedAt != null) continue;
+          const question = room.quiz.questions[player.currentIndex];
+          if (!question) {
+            player.currentQuestionId = null;
+            player.finishedAt = now;
+            continue;
+          }
+          player.currentQuestionId = question.id;
+          const startedAt = Number(player.questionStartedAt);
+          const remaining = Number.isFinite(startedAt)
+            ? Math.max(0, startedAt + room.questionDurationMs - now)
+            : 0;
+          this.#scheduleNormalTimeout(room, player, question, remaining);
+        }
+        this.#finishNormalRoomIfReady(room);
+      }
+    }
+    return this.#rooms.size;
   }
 
   getRoom(code) {
