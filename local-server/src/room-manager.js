@@ -88,6 +88,9 @@ export class RoomManager extends EventEmitter {
       correctCount: 0,
       answeredQuestions: new Set(),
       finishedAt: null,
+      currentIndex: 0,
+      currentQuestionId: null,
+      questionStartedAt: null,
     });
     this.#userRooms.set(user.userId, room.code);
   }
@@ -147,8 +150,12 @@ export class RoomManager extends EventEmitter {
     if (connectedPlayers.length < 2) throw new Error('At least two connected players are required.');
     room.status = 'playing';
     room.currentIndex = 0;
-    this.#startQuestionTimer(room);
-    this.#emitQuestion(room);
+    if (room.mode === 'rush') {
+      this.#startQuestionTimer(room);
+      this.#emitQuestion(room);
+    } else {
+      for (const player of connectedPlayers) this.#startNormalPlayerQuestion(room, player);
+    }
     return this.getRoom(code);
   }
 
@@ -156,8 +163,10 @@ export class RoomManager extends EventEmitter {
     const room = this.#rooms.get(String(code));
     if (!room || room.status !== 'playing') throw new Error('The game is not active.');
     const player = room.players.get(userId);
-    const question = room.quiz.questions[room.currentIndex];
-    if (!player?.connected || !question || question.id !== questionId) throw new Error('This answer is not valid for the active question.');
+    const questionIndex = room.mode === 'normal' ? player?.currentIndex : room.currentIndex;
+    const question = room.quiz.questions[questionIndex];
+    if (!player?.connected || player.finishedAt != null || !question || question.id !== questionId
+      || (room.mode === 'normal' && player.currentQuestionId !== questionId)) throw new Error('This answer is not valid for the active question.');
     if (player.answeredQuestions.has(questionId)) throw new Error('An answer has already been submitted.');
     if (typeof choiceId !== 'string' || choiceId.length > 128) throw new Error('Invalid answer choice.');
     const correct = choiceId === question.correctChoiceId;
@@ -177,7 +186,7 @@ export class RoomManager extends EventEmitter {
       player.score += points;
     }
     const connectedPlayers = [...room.players.values()].filter(entry => entry.connected);
-    const allAnswered = connectedPlayers.length > 0
+    const allAnswered = room.mode === 'rush' && connectedPlayers.length > 0
       && connectedPlayers.every(entry => entry.answeredQuestions.has(questionId));
     const result = {
       userId,
@@ -196,20 +205,67 @@ export class RoomManager extends EventEmitter {
       answeredCount: result.answeredCount,
       playerCount: result.playerCount,
     });
-    if (allAnswered) this.advanceQuestion(code);
+    if (room.mode === 'normal') this.#advanceNormalPlayer(room, player);
+    else if (allAnswered) this.advanceQuestion(code);
     return result;
   }
 
-  #emitQuestion(room) {
-    const question = room.quiz.questions[room.currentIndex];
+  #emitQuestion(room, player = null) {
+    const questionIndex = player ? player.currentIndex : room.currentIndex;
+    const question = room.quiz.questions[questionIndex];
     if (!question) return;
     const { correctChoiceId, ...safeQuestion } = question;
     this.emit('question', {
       code: room.code,
-      index: room.currentIndex,
+      userId: player?.userId ?? null,
+      index: questionIndex,
       total: room.quiz.questions.length,
       question: { ...safeQuestion, startedAt: room.questionStartedAt, durationMs: room.questionDurationMs },
     });
+  }
+
+  #startNormalPlayerQuestion(room, player) {
+    const question = room.quiz.questions[player.currentIndex];
+    if (!question) {
+      player.currentQuestionId = null;
+      player.finishedAt = Date.now();
+      const key = `normal:${room.code}:${player.userId}`;
+      clearTimeout(this.#timers.get(key));
+      this.#timers.delete(key);
+      this.emit('player-finished', { code: room.code, userId: player.userId });
+      this.#finishNormalRoomIfReady(room);
+      return;
+    }
+    const key = `normal:${room.code}:${player.userId}`;
+    clearTimeout(this.#timers.get(key));
+    player.currentQuestionId = question.id;
+    player.questionStartedAt = Date.now();
+    const timer = setTimeout(() => {
+      const activeRoom = this.#rooms.get(room.code);
+      const activePlayer = activeRoom?.players.get(player.userId);
+      if (!activePlayer || activePlayer.finishedAt != null || activePlayer.currentQuestionId !== question.id) return;
+      activePlayer.answeredQuestions.add(question.id);
+      this.#advanceNormalPlayer(activeRoom, activePlayer);
+    }, room.questionDurationMs);
+    timer.unref?.();
+    this.#timers.set(key, timer);
+    this.#emitQuestion(room, player);
+  }
+
+  #advanceNormalPlayer(room, player) {
+    const key = `normal:${room.code}:${player.userId}`;
+    clearTimeout(this.#timers.get(key));
+    this.#timers.delete(key);
+    player.currentIndex += 1;
+    this.#startNormalPlayerQuestion(room, player);
+  }
+
+  #finishNormalRoomIfReady(room) {
+    const eligible = [...room.players.values()].filter(player => player.connected);
+    if (eligible.length && eligible.every(player => player.finishedAt != null)) {
+      room.status = 'finished';
+      this.emit('finished', this.getResults(room.code));
+    }
   }
 
   #startQuestionTimer(room) {
@@ -277,6 +333,9 @@ export class RoomManager extends EventEmitter {
       const timerKey = `${code}:${player.userId}`;
       clearTimeout(this.#timers.get(timerKey));
       this.#timers.delete(timerKey);
+      const normalTimerKey = `normal:${code}:${player.userId}`;
+      clearTimeout(this.#timers.get(normalTimerKey));
+      this.#timers.delete(normalTimerKey);
       this.#userRooms.delete(player.userId);
     }
     this.#rooms.delete(room.code);
