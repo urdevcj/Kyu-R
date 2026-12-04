@@ -305,21 +305,22 @@ export class RoomManager extends EventEmitter {
     const room = this.#rooms.get(String(code));
     if (!room || room.status !== 'playing' || room.mode !== 'rush'
       || room.currentIndex !== expectedIndex || room.quiz.questions[expectedIndex]?.id !== expectedQuestionId) return null;
+    const unansweredUserIds = [...room.players.values()]
+      .filter(player => player.connected && !player.answeredQuestions.has(expectedQuestionId))
+      .map(player => player.userId);
+    this.emit('question-expired', {
+      code: room.code,
+      questionId: expectedQuestionId,
+      index: expectedIndex,
+      unansweredUserIds,
+    });
     for (const player of room.players.values()) {
-      if (player.connected && !player.answeredQuestions.has(expectedQuestionId)) {
+      if (!player.answeredQuestions.has(expectedQuestionId)) {
         player.answeredQuestions.add(expectedQuestionId);
         player.incorrectCount += 1;
         player.answerResults[expectedQuestionId] = { isCorrect: false, points: 0, score: player.score, timedOut: true };
       }
     }
-    this.emit('question-expired', {
-      code: room.code,
-      questionId: expectedQuestionId,
-      index: expectedIndex,
-      unansweredUserIds: [...room.players.values()]
-        .filter(player => player.connected && !player.answeredQuestions.has(expectedQuestionId))
-        .map(player => player.userId),
-    });
     return this.advanceQuestion(code, 'timeout');
   }
 
