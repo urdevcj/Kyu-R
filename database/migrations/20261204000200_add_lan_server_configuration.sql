@@ -13,6 +13,13 @@ create table if not exists public.lan_server_config (
     check (max_players_per_server <= max_rooms * max_players_per_room)
 );
 
+alter table public.lan_room_grants
+  drop constraint if exists lan_room_grants_player_limit_check;
+
+alter table public.lan_room_grants
+  add constraint lan_room_grants_player_limit_check
+  check (player_limit between 2 and 20);
+
 insert into public.lan_server_config (id)
 values (1)
 on conflict (id) do nothing;
