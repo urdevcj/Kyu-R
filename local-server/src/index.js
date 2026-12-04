@@ -291,6 +291,10 @@ const retryInterval = setInterval(() => {
 }, 15_000);
 retryInterval.unref?.();
 
+uploader.flushPending().then(saved => {
+  if (saved.length) console.info(`[lan-results] Uploaded ${saved.length} pending result(s) from the previous process.`);
+}).catch(error => console.warn('[lan-results] Startup upload retry failed:', error?.message ?? error));
+
 const shutdown = async () => {
   if (isShuttingDown) return;
   isShuttingDown = true;
