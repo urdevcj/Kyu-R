@@ -8,6 +8,8 @@ This is the dedicated authoritative LAN multiplayer server and browser integrati
 - A Firebase project ID.
 - An Ed25519 public key matching the cloud service that signs quiz packages.
 
+For complete host setup instructions, including **Windows** and **Android (Termux)** and phone-hotspot configurations, see [Platform setup](./PLATFORM-SETUP.md).
+
 ## Configuration
 
 Create a local `.env` file (do not commit it):
