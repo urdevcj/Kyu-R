@@ -167,6 +167,10 @@ export class RoomManager extends EventEmitter {
     const question = room.quiz.questions[questionIndex];
     if (!player?.connected || player.finishedAt != null || !question || question.id !== questionId
       || (room.mode === 'normal' && player.currentQuestionId !== questionId)) throw new Error('This answer is not valid for the active question.');
+    const startedAt = room.mode === 'normal' ? player.questionStartedAt : room.questionStartedAt;
+    if (!Number.isFinite(startedAt) || Date.now() >= startedAt + room.questionDurationMs) {
+      throw new Error('The time for this question has expired.');
+    }
     if (player.answeredQuestions.has(questionId)) throw new Error('An answer has already been submitted.');
     if (typeof choiceId !== 'string' || choiceId.length > 128) throw new Error('Invalid answer choice.');
     const correct = choiceId === question.correctChoiceId;
@@ -199,12 +203,14 @@ export class RoomManager extends EventEmitter {
       playerCount: connectedPlayers.length,
       allAnswered,
     };
-    this.emit('answer-count', {
-      code,
-      questionId,
-      answeredCount: result.answeredCount,
-      playerCount: result.playerCount,
-    });
+    if (room.mode === 'rush') {
+      this.emit('answer-count', {
+        code,
+        questionId,
+        answeredCount: result.answeredCount,
+        playerCount: result.playerCount,
+      });
+    }
     if (room.mode === 'normal') this.#advanceNormalPlayer(room, player);
     else if (allAnswered) this.advanceQuestion(code);
     return result;
