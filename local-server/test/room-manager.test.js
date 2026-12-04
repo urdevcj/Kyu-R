@@ -373,8 +373,8 @@ test('disabling new rooms and players does not prevent existing players from rec
     allowNewRooms: false,
     allowNewPlayers: false,
   });
-  assert.throws(() => manager.createRoom(player('other-host'), quiz), /new LAN rooms are currently disabled/);
-  assert.throws(() => manager.joinRoom(room.code, player('new-guest')), /new players are currently disabled/);
+  assert.throws(() => manager.createRoom(player('other-host'), quiz), /new LAN rooms are currently disabled/i);
+  assert.throws(() => manager.joinRoom(room.code, player('new-guest')), /new players are currently disabled/i);
   manager.disconnectUser('guest');
   assert.ok(manager.reconnectUser(room.code, player('guest')));
   manager.closeAll();
