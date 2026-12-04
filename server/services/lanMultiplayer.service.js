@@ -21,6 +21,7 @@ function signingKey() {
 
 function signedEnvelope(payload) {
   const bytes = Buffer.from(JSON.stringify(payload));
+  if (bytes.length > 1_500_000) throw new AppError('This quiz package is too large for a LAN room. Reduce its question count or content size.', 413, 'LAN_PACKAGE_TOO_LARGE');
   return {
     payload: bytes.toString('base64'),
     signature: sign(null, bytes, signingKey()).toString('base64'),
@@ -53,13 +54,16 @@ export async function issueQuizPackage(hostId, { quizId, mode = 'rush', playerLi
     throw new AppError('The selected quiz must contain between 1 and 500 questions.', 422);
   }
 
+  const allowedDifficulties = new Set(['Easy', 'Medium', 'Hard', 'Expert']);
   const questions = rows.map((row) => {
     const choices = (row.answer_choices ?? [])
       .slice()
       .sort((a, b) => a.position - b.position)
       .map((choice) => ({ id: choice.id, text: choice.text }));
     const correct = (row.answer_choices ?? []).filter((choice) => choice.is_correct);
-    if (choices.length < 2 || correct.length !== 1) {
+    if (typeof row.text !== 'string' || !allowedDifficulties.has(row.difficulty)
+      || choices.length < 2 || choices.length > 8 || correct.length !== 1
+      || new Set(choices.map(choice => choice.id)).size !== choices.length) {
       throw new AppError('The quiz contains a question with invalid answer choices.', 422);
     }
     return {
