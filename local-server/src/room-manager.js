@@ -164,7 +164,7 @@ export class RoomManager extends EventEmitter {
       accepted: true,
       correct,
       score: player.score,
-      answeredCount: [...room.players.values()].filter(entry => entry.answers.has(questionId)).length,
+      answeredCount: [...room.players.values()].filter(entry => entry.answeredQuestions.has(questionId)).length,
       playerCount: room.players.size,
       allAnswered,
     };
