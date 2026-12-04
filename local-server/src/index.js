@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import http from 'node:http';
 import { Server } from 'socket.io';
 import { verifyFirebaseIdToken } from './auth.js';
