@@ -79,6 +79,7 @@ export class RoomManager extends EventEmitter {
   joinRoom(code, user) {
     const room = this.#rooms.get(String(code));
     if (!room || room.status !== 'waiting') throw new Error('Room is unavailable.');
+    if (room.players.size >= room.playerLimit) throw new Error('This room is full.');
     if (this.#userRooms.has(user.userId)) throw new Error('You are already in a room.');
     this.#addPlayer(room, user);
     return publicRoom(room);
