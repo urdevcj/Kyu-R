@@ -102,13 +102,6 @@ for (const event of ['question', 'answer-count', 'question-expired', 'question-a
   rooms.on(event, scheduleRoomPersistence);
 }
 
-const persistedRoomState = await roomStore.load();
-if (persistedRoomState) {
-  const restoredCount = rooms.restoreSnapshot(persistedRoomState);
-  console.info(`[lan-state] Restored ${restoredCount} room(s) from disk.`);
-  scheduleRoomPersistence();
-}
-
 const server = tlsCertPath
   ? createHttpsServer({ cert: readFileSync(tlsCertPath), key: readFileSync(tlsKeyPath) }, handleHttpRequest)
   : createHttpServer(handleHttpRequest);
@@ -123,6 +116,13 @@ const io = new Server(server, {
     credentials: false,
   },
 });
+
+const persistedRoomState = await roomStore.load();
+if (persistedRoomState) {
+  const restoredCount = rooms.restoreSnapshot(persistedRoomState);
+  console.info(`[lan-state] Restored ${restoredCount} room(s) from disk.`);
+  scheduleRoomPersistence();
+}
 
 io.use(async (socket, next) => {
   try {
