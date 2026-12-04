@@ -23,7 +23,7 @@ export class ResultUploader {
 
   async flushForHost(hostId, firebaseIdToken) {
     if (!this.#apiUrl || !hostId || !firebaseIdToken) return [];
-    await mkdir(this.#directory, { recursive: true });
+    await mkdir(this.#directory, { recursive: true, mode: 0o700 });
     const files = await readdir(this.#directory);
     const saved = [];
 
