@@ -79,13 +79,14 @@ export async function getLanServerConfig() {
   return normalizeLanServerConfig(data);
 }
 
-export async function updateLanServerConfig(input, updatedBy) {
+export async function updateLanServerConfig(input = {}, updatedBy) {
+  const current = await getLanServerConfig();
   const config = normalizeLanServerConfig({
-    max_rooms: input.maxRooms,
-    max_players_per_room: input.maxPlayersPerRoom,
-    max_players_per_server: input.maxPlayersPerServer,
-    allow_new_rooms: input.allowNewRooms,
-    allow_new_players: input.allowNewPlayers,
+    max_rooms: input.maxRooms ?? current.maxRooms,
+    max_players_per_room: input.maxPlayersPerRoom ?? current.maxPlayersPerRoom,
+    max_players_per_server: input.maxPlayersPerServer ?? current.maxPlayersPerServer,
+    allow_new_rooms: input.allowNewRooms ?? current.allowNewRooms,
+    allow_new_players: input.allowNewPlayers ?? current.allowNewPlayers,
   });
   const row = {
     id: 1,
