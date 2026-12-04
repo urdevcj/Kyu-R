@@ -25,10 +25,15 @@ rooms.on('player-left', ({ code, userId, room }) => {
   else io.to(code).emit('room:closed', { code, userId });
 });
 rooms.on('question', payload => {
-  const room = rooms.getRoom(payload.code);
-  for (const player of room?.players ?? []) {
-    io.to(`user:${player.userId}`).emit('game:question', payload);
+  if (payload.userId) {
+    io.to(`user:${payload.userId}`).emit('game:question', payload);
+    return;
   }
+  const room = rooms.getRoom(payload.code);
+  for (const player of room?.players ?? []) io.to(`user:${player.userId}`).emit('game:question', payload);
+});
+rooms.on('player-finished', payload => {
+  io.to(`user:${payload.userId}`).emit('normal:player-finished', { waitingForOthers: true });
 });
 rooms.on('finished', results => {
   if (results) io.to(results.code).emit('game:finished', results);
