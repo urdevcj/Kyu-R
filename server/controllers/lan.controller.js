@@ -1,4 +1,5 @@
 import * as lanService from '../services/lanMultiplayer.service.js';
+import * as resultController from './result.controller.js';
 
 export async function issueQuizPackage(req, res, next) {
   try {
@@ -34,4 +35,8 @@ export async function ingestResults(req, res, next) {
   } catch (error) {
     next(error);
   }
+}
+
+export async function getResults(req, res, next) {
+  return resultController.getResultsByRoom(req, res, next);
 }
