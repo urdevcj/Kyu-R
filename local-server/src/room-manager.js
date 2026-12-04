@@ -29,6 +29,8 @@ function publicPlayer(player) {
 function publicRoom(room) {
   return {
     code: room.code,
+    grantId: room.grantId,
+    playerLimit: room.playerLimit,
     ownerId: room.ownerId,
     status: room.status,
     mode: room.mode,
@@ -47,13 +49,15 @@ export class RoomManager extends EventEmitter {
   #timers = new Map();
 
   createRoom(user, quiz, options = {}) {
-    const mode = options.mode ?? 'rush';
-    if (!['normal', 'rush'].includes(mode)) throw new Error('Unsupported game mode.');
+    const mode = quiz.mode;
+    if (!['normal', 'rush'].includes(mode) || (options.mode && options.mode !== mode)) throw new Error('Unsupported or unauthorized game mode.');
     if (this.#userRooms.has(user.userId)) throw new Error('You are already in a room.');
     const code = makeRoomCode(this.#rooms);
     const room = {
       code,
       resultId: randomUUID(),
+      grantId: quiz.grantId,
+      playerLimit: quiz.playerLimit,
       ownerId: user.userId,
       status: 'waiting',
       mode,
@@ -425,6 +429,9 @@ export class RoomManager extends EventEmitter {
       code: room.code,
       hostId: room.ownerId,
       quizId: room.quiz.quizId,
+      grantId: room.grantId,
+      playerLimit: room.playerLimit,
+      questionIds: room.quiz.questions.map(question => question.id),
       mode: room.mode,
       questionCount: room.quiz.questions.length,
       startedAt: room.startedAt,
