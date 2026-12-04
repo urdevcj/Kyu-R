@@ -158,14 +158,18 @@ export async function issueQuizPackage(hostId, { quizId, mode = 'rush', playerLi
   const now = Date.now();
   const grantId = randomUUID();
   const expiresAt = now + PACKAGE_TTL_MS;
-  const { error: grantError } = await supabase.from('lan_room_grants').insert({
-    id: grantId,
-    host_id: hostId,
-    quiz_id: quizId,
-    mode,
-    player_limit: requestedPlayerLimit,
-    expires_at: new Date(expiresAt).toISOString(),
+  const { error: grantError } = await supabase.rpc('create_lan_room_grant', {
+    p_grant_id: grantId,
+    p_host_id: hostId,
+    p_quiz_id: quizId,
+    p_mode: mode,
+    p_player_limit: requestedPlayerLimit,
+    p_expires_at: new Date(expiresAt).toISOString(),
+    p_max_rooms: serverConfig.maxRooms,
   });
+  if (grantError?.message?.includes('LAN_ROOM_LIMIT_REACHED')) {
+    throw new AppError('This host has reached the current Developer room limit.', 409, 'LAN_ROOM_LIMIT_REACHED');
+  }
   if (grantError) throw grantError;
 
   return {
@@ -507,6 +511,46 @@ export async function verifyJoinTicket(hostId, { grantId, roomCode, joinTicket }
   if (!grant || grant.host_id !== hostId || grant.room_code !== roomCode
     || grant.completed_at || new Date(grant.expires_at).getTime() <= now) {
     throw new AppError('The LAN room is no longer accepting players.', 403, 'LAN_GRANT_INVALID');
+  }
+
+  const serverConfig = await getLanServerConfig();
+  if (!serverConfig.allowNewPlayers) {
+    throw new AppError('New LAN players are currently disabled by a Developer.', 403, 'LAN_PLAYERS_DISABLED');
+  }
+  const { data: activeGrants, error: activeGrantsError } = await supabase
+    .from('lan_room_grants')
+    .select('id')
+    .eq('host_id', hostId)
+    .is('completed_at', null)
+    .gt('expires_at', new Date(now).toISOString());
+  if (activeGrantsError) throw activeGrantsError;
+  const activeGrantIds = (activeGrants ?? []).map(item => item.id);
+  if (!activeGrantIds.includes(grantId)) {
+    throw new AppError('This LAN room is no longer active.', 403, 'LAN_GRANT_INVALID');
+  }
+
+  const { data: roomPlayers, error: roomPlayersError } = await supabase
+    .from('lan_room_players')
+    .select('user_id')
+    .eq('grant_id', grantId)
+    .eq('status', 'joined');
+  if (roomPlayersError) throw roomPlayersError;
+  const alreadyJoined = (roomPlayers ?? []).some(player => player.user_id === ticket.userId);
+
+  const { data: allPlayers, error: allPlayersError } = await supabase
+    .from('lan_room_players')
+    .select('grant_id, user_id')
+    .in('grant_id', activeGrantIds)
+    .eq('status', 'joined');
+  if (allPlayersError) throw allPlayersError;
+  if ((allPlayers ?? []).some(player => player.user_id === ticket.userId && player.grant_id !== grantId)) {
+    throw new AppError('This account is already participating in another room on this host.', 409, 'LAN_PLAYER_ALREADY_IN_ROOM');
+  }
+  if (!alreadyJoined && roomPlayers.length >= grant.player_limit) {
+    throw new AppError('This LAN room has reached its player limit.', 409, 'LAN_ROOM_FULL');
+  }
+  if (!alreadyJoined && allPlayers.length >= serverConfig.maxPlayersPerServer) {
+    throw new AppError('This LAN host has reached its total player limit.', 409, 'LAN_SERVER_FULL');
   }
 
   await assertCanJoinMultiplayer(ticket.userId);
