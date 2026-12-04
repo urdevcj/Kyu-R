@@ -1,5 +1,10 @@
 begin;
 
+drop index if exists public.lan_room_grants_room_code_uidx;
+create unique index if not exists lan_room_grants_room_code_uidx
+  on public.lan_room_grants(room_code)
+  where room_code is not null and completed_at is null;
+
 create or replace function public.create_lan_room_grant(
   p_grant_id uuid,
   p_host_id text,
@@ -22,6 +27,11 @@ begin
   end if;
 
   perform pg_advisory_xact_lock(hashtext(p_host_id)::bigint);
+
+  update public.lan_room_grants
+     set completed_at = now()
+   where completed_at is null
+     and expires_at <= now();
 
   select count(*)::integer
     into active_room_count
