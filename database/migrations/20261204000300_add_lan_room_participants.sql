@@ -4,7 +4,8 @@ create table if not exists public.lan_room_players (
   grant_id uuid not null references public.lan_room_grants(id) on delete cascade,
   user_id text not null references public.users(id) on delete cascade,
   role text not null check (role in ('host', 'player')),
-  joined_at timestamptz not null default now(),
+  status text not null default 'pending' check (status in ('pending', 'joined')),
+  joined_at timestamptz,
   primary key (grant_id, user_id)
 );
 
