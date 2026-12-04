@@ -76,3 +76,8 @@ export async function refreshLanServerAuth() {
   const token = await auth.currentUser.getIdToken(true);
   return emit('auth:refresh', { token });
 }
+
+export async function getLanResults(roomCode) {
+  const data = await api.get(`/lan/results/${encodeURIComponent(roomCode)}`);
+  return data?.result ?? data;
+}
