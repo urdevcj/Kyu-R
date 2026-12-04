@@ -306,6 +306,7 @@ export default function NotificationsPage() {
       </section>
     </main>
   );
+}
 
 function EmptyState({ unreadOnly, activeFilter, onClear }) {
   const isFiltered = unreadOnly || activeFilter !== 'all';
