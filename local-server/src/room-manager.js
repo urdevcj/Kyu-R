@@ -81,7 +81,7 @@ export class RoomManager extends EventEmitter {
       disconnectedAt: null,
       score: 0,
       correctCount: 0,
-      answers: new Map(),
+      answeredQuestions: new Set(),
     });
     this.#userRooms.set(user.userId, room.code);
   }
@@ -149,15 +149,15 @@ export class RoomManager extends EventEmitter {
     const player = room.players.get(userId);
     const question = room.quiz.questions[room.currentIndex];
     if (!player?.connected || !question || question.id !== questionId) throw new Error('This answer is not valid for the active question.');
-    if (player.answers.has(questionId)) throw new Error('An answer has already been submitted.');
+    if (player.answeredQuestions.has(questionId)) throw new Error('An answer has already been submitted.');
     if (typeof choiceId !== 'string' || choiceId.length > 128) throw new Error('Invalid answer choice.');
     const correct = choiceId === question.correctChoiceId;
-    player.answers.set(questionId, { choiceId, correct, submittedAt: Date.now() });
+    player.answeredQuestions.add(questionId);
     if (correct) {
       player.correctCount += 1;
       player.score += Number.isFinite(question.points) ? Math.max(0, Math.min(question.points, 5000)) : 1000;
     }
-    const allAnswered = [...room.players.values()].filter(entry => entry.connected).every(entry => entry.answers.has(questionId));
+    const allAnswered = [...room.players.values()].filter(entry => entry.connected).every(entry => entry.answeredQuestions.has(questionId));
     const result = {
       userId,
       questionId,
