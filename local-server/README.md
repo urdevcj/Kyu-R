@@ -73,3 +73,8 @@ The local server accepts `normal` and `rush` room modes. Its scoring helpers mir
 - Normal: base points multiplied by `0.7 + 0.3 × finish-position bonus`; a solo player receives full base points.
 
 The signed quiz package must include each question's difficulty. This is scoring parity groundwork, not yet full Normal/Rush gameplay parity: Normal Mode still needs independent per-player question progression and timers, while Rush Mode now has a server-owned shared timer, timeout event, unanswered-player reporting, and guarded question transitions. Browser presentation and full client/server integration are still outstanding. Those are separate integration tasks before production use.
+
+
+## Reconnection recovery
+
+When an authenticated player reconnects within the 30-second grace period, the server restores room membership and emits a private `game:resume` snapshot to that socket. The snapshot includes the player's score and progress, the current safe question (without its correct answer ID), whether that question was already answered, and the remaining server-authoritative time. Normal Mode resumes that player's own question; Rush Mode resumes the shared question and preserves the already-answered state. Reconnection does not reset a timer or allow a duplicate answer.
