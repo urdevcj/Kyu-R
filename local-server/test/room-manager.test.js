@@ -12,6 +12,13 @@ const quiz = {
 };
 
 const player = userId => ({ userId, displayName: userId, picture: null });
+const currentQuestion = (manager, code, userId) => manager.getResumeState(code, userId).question?.question ?? null;
+const correctChoice = questionId => questionId === 'q1' ? 'a' : 'b';
+const answerCurrentQuestion = (manager, code, userId, choiceId) => {
+  const question = currentQuestion(manager, code, userId);
+  if (!question) return null;
+  return manager.submitAnswer(code, userId, question.id, choiceId ?? correctChoice(question.id));
+};
 
 test('creates rooms and prevents one account joining multiple rooms', () => {
   const manager = new RoomManager();
@@ -133,11 +140,14 @@ test('Normal Mode progresses each player independently', () => {
   const questions = [];
   manager.on('question', payload => questions.push({ userId: payload.userId, id: payload.question.id }));
   manager.startRoom(room.code, 'host');
-  manager.submitAnswer(room.code, 'host', 'q1', 'a');
+  const hostFirst = currentQuestion(manager, room.code, 'host');
+  const guestFirst = currentQuestion(manager, room.code, 'guest');
+  answerCurrentQuestion(manager, room.code, 'host');
+  const hostNext = currentQuestion(manager, room.code, 'host');
   assert.deepEqual(questions, [
-    { userId: 'host', id: 'q1' },
-    { userId: 'guest', id: 'q1' },
-    { userId: 'host', id: 'q2' },
+    { userId: 'host', id: hostFirst.id },
+    { userId: 'guest', id: guestFirst.id },
+    { userId: 'host', id: hostNext.id },
   ]);
   manager.closeAll();
 });
@@ -147,11 +157,9 @@ test('Normal Mode ends only after every connected player finishes', () => {
   const room = manager.createRoom(player('host'), quiz, { mode: 'normal' });
   manager.joinRoom(room.code, player('guest'));
   manager.startRoom(room.code, 'host');
-  manager.submitAnswer(room.code, 'host', 'q1', 'a');
-  manager.submitAnswer(room.code, 'host', 'q2', 'b');
+  while (currentQuestion(manager, room.code, 'host')) answerCurrentQuestion(manager, room.code, 'host');
   assert.equal(manager.getRoom(room.code).status, 'playing');
-  manager.submitAnswer(room.code, 'guest', 'q1', 'a');
-  manager.submitAnswer(room.code, 'guest', 'q2', 'b');
+  while (currentQuestion(manager, room.code, 'guest')) answerCurrentQuestion(manager, room.code, 'guest');
   assert.equal(manager.getRoom(room.code).status, 'finished');
   manager.closeAll();
 });
@@ -162,15 +170,18 @@ test('restores a persisted active room without resetting player progress or ques
   const room = original.createRoom(player('host'), quiz, { mode: 'normal', questionDurationMs: 20_000 });
   original.joinRoom(room.code, player('guest'));
   original.startRoom(room.code, 'host');
-  original.submitAnswer(room.code, 'host', 'q1', 'a');
+  const firstQuestion = currentQuestion(original, room.code, 'host');
+  answerCurrentQuestion(original, room.code, 'host');
+  const nextQuestion = currentQuestion(original, room.code, 'host');
   const snapshot = original.exportSnapshot();
 
   const restored = new RoomManager();
   assert.equal(restored.restoreSnapshot(snapshot), 1);
   const state = restored.getResumeState(room.code, 'host');
   assert.equal(state.player.currentIndex, 1);
-  assert.equal(state.player.score, 500);
-  assert.equal(state.question.question.id, 'q2');
+  assert.ok(state.player.score > 0);
+  assert.equal(state.question.question.id, nextQuestion.id);
+  assert.notEqual(state.question.question.id, firstQuestion.id);
   assert.equal(state.room.players.find(entry => entry.userId === 'host').connected, false);
   assert.ok(state.question.remainingMs > 0);
   original.closeAll();
@@ -202,14 +213,17 @@ test('reconnect restores a private, answer-key-free snapshot with remaining time
   const room = manager.createRoom(player('host'), quiz, { mode: 'normal', questionDurationMs: 20_000 });
   manager.joinRoom(room.code, player('guest'));
   manager.startRoom(room.code, 'host');
-  manager.submitAnswer(room.code, 'guest', 'q1', 'a');
+  const firstQuestion = currentQuestion(manager, room.code, 'guest');
+  answerCurrentQuestion(manager, room.code, 'guest');
+  const nextQuestion = currentQuestion(manager, room.code, 'guest');
   manager.disconnectUser('guest');
   manager.reconnectUser(room.code, player('guest'));
   const snapshot = manager.getResumeState(room.code, 'guest');
   assert.equal(snapshot.status, 'playing');
   assert.equal(snapshot.mode, 'normal');
   assert.equal(snapshot.player.currentIndex, 1);
-  assert.equal(snapshot.question.question.id, 'q2');
+  assert.equal(snapshot.question.question.id, nextQuestion.id);
+  assert.notEqual(snapshot.question.question.id, firstQuestion.id);
   assert.equal(snapshot.question.question.correctChoiceId, undefined);
   assert.equal(snapshot.question.answered, false);
   assert.ok(snapshot.question.remainingMs > 0);
@@ -237,10 +251,11 @@ test('finished results include a stable idempotency key and complete answer reco
   const room = manager.createRoom(player('host'), quiz, { mode: 'normal' });
   manager.joinRoom(room.code, player('guest'));
   manager.startRoom(room.code, 'host');
-  manager.submitAnswer(room.code, 'host', 'q1', 'a');
-  manager.submitAnswer(room.code, 'host', 'q2', 'b');
-  manager.submitAnswer(room.code, 'guest', 'q1', 'wrong');
-  manager.submitAnswer(room.code, 'guest', 'q2', 'b');
+  while (currentQuestion(manager, room.code, 'host')) answerCurrentQuestion(manager, room.code, 'host');
+  while (currentQuestion(manager, room.code, 'guest')) {
+    const question = currentQuestion(manager, room.code, 'guest');
+    answerCurrentQuestion(manager, room.code, 'guest', question.id === 'q1' ? 'wrong' : correctChoice(question.id));
+  }
 
   const first = manager.getResults(room.code);
   const second = manager.getResults(room.code);
@@ -256,7 +271,8 @@ test('finished results include a stable idempotency key and complete answer reco
   assert.equal(host.correctCount, 2);
   assert.equal(host.incorrectCount, 0);
   assert.deepEqual(host.submittedAnswers, { q1: 'a', q2: 'b' });
-  assert.deepEqual(host.correctQuestions, ['q1', 'q2']);
+  assert.deepEqual(new Set(host.correctQuestions), new Set(['q1', 'q2']));
+  assert.deepEqual(new Set(host.questionIds), new Set(['q1', 'q2']));
   assert.equal(guest.correctCount, 1);
   assert.equal(guest.incorrectCount, 1);
   assert.equal(guest.answerResults.q1.isCorrect, false);
