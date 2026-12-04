@@ -1,0 +1,120 @@
+import http from 'node:http';
+import { Server } from 'socket.io';
+import { verifyFirebaseIdToken } from './auth.js';
+import { verifyQuizPackage } from './quiz-package.js';
+import { RoomManager } from './room-manager.js';
+
+const host = process.env.KYU_R_LAN_HOST ?? '0.0.0.0';
+const port = Number(process.env.KYU_R_LAN_PORT ?? 4174);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('KYU_R_LAN_PORT must be a valid TCP port.');
+
+const allowedOrigins = new Set((process.env.KYU_R_LAN_ALLOWED_ORIGINS ?? '')
+  .split(',').map(value => value.trim()).filter(Boolean));
+const rooms = new RoomManager();
+const server = http.createServer((req, res) => {
+  if (req.url === '/health') {
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    res.end(JSON.stringify({ ok: true, service: 'kyu-r-lan-server', protocolVersion: 1 }));
+    return;
+  }
+  res.writeHead(404);
+  res.end();
+});
+const io = new Server(server, {
+  maxHttpBufferSize: 16 * 1024,
+  perMessageDeflate: false,
+  cors: {
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+      return callback(null, false);
+    },
+    credentials: false,
+  },
+});
+
+io.use(async (socket, next) => {
+  try {
+    const user = await verifyFirebaseIdToken(socket.handshake.auth?.token);
+    socket.data.user = user;
+    next();
+  } catch {
+    next(new Error('Authentication failed.'));
+  }
+});
+
+io.on('connection', socket => {
+  const user = socket.data.user;
+  socket.join(`user:${user.userId}`);
+
+  socket.on('room:create', async (payload = {}, ack = () => {}) => {
+    try {
+      const quiz = verifyQuizPackage(payload.quizPackage);
+      const room = rooms.createRoom(user, quiz, payload.options);
+      socket.join(room.code);
+      ack({ ok: true, room });
+      io.to(room.code).emit('room:state', room);
+    } catch (error) {
+      ack({ ok: false, error: error.message });
+    }
+  });
+
+  socket.on('room:join', (payload = {}, ack = () => {}) => {
+    try {
+      const room = rooms.joinRoom(payload.code, user);
+      socket.join(room.code);
+      ack({ ok: true, room });
+      io.to(room.code).emit('room:state', room);
+    } catch (error) {
+      ack({ ok: false, error: error.message });
+    }
+  });
+
+  socket.on('room:start', (payload = {}, ack = () => {}) => {
+    try {
+      const room = rooms.startRoom(payload.code, user.userId);
+      ack({ ok: true, room });
+      io.to(room.code).emit('game:started', room);
+    } catch (error) {
+      ack({ ok: false, error: error.message });
+    }
+  });
+
+  socket.on('answer:submit', (payload = {}, ack = () => {}) => {
+    try {
+      const result = rooms.submitAnswer(payload.code, user.userId, payload.questionId, payload.choiceId);
+      ack({ ok: true, result });
+      io.to(payload.code).emit('game:answer-count', {
+        questionId: result.questionId,
+        answeredCount: result.answeredCount,
+        playerCount: result.playerCount,
+      });
+      io.to(`user:${user.userId}`).emit('game:score', { score: result.score, correct: result.correct });
+    } catch (error) {
+      ack({ ok: false, error: error.message });
+    }
+  });
+
+  socket.on('room:leave', (payload = {}, ack = () => {}) => {
+    const room = rooms.leaveRoom(payload.code, user.userId);
+    socket.leave(String(payload.code));
+    ack({ ok: true, room });
+    if (room) io.to(String(payload.code)).emit('room:state', room);
+    else io.to(String(payload.code)).emit('room:player-left', { userId: user.userId });
+  });
+
+  socket.on('disconnect', () => {
+    const room = rooms.disconnectUser(user.userId);
+    if (room) io.to(room.code).emit('room:state', room);
+  });
+});
+
+const shutdown = () => {
+  rooms.closeAll();
+  io.close(() => server.close(() => process.exit(0)));
+};
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
+
+server.listen(port, host, () => {
+  console.log(`Kyu-R LAN server listening on ${host}:${port}`);
+});
