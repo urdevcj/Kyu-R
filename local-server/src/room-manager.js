@@ -1,4 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto';
+import { EventEmitter } from 'node:events';
 
 const ROOM_CODE_LENGTH = 6;
 const RECONNECT_GRACE_MS = 30_000;
@@ -39,10 +40,14 @@ function publicRoom(room) {
   };
 }
 
-export class RoomManager {
+export class RoomManager extends EventEmitter {
   #rooms = new Map();
   #userRooms = new Map();
   #timers = new Map();
+
+  constructor() {
+    super();
+  }
 
   createRoom(user, quiz, options = {}) {
     if (this.#userRooms.has(user.userId)) throw new Error('You are already in a room.');
@@ -142,6 +147,7 @@ export class RoomManager {
     room.status = 'playing';
     room.currentIndex = 0;
     this.#startQuestionTimer(room);
+    this.#emitQuestion(room);
     return this.getRoom(code);
   }
 
@@ -159,7 +165,8 @@ export class RoomManager {
       player.correctCount += 1;
       player.score += Number.isFinite(question.points) ? Math.max(0, Math.min(question.points, 5000)) : 1000;
     }
-    return {
+    const allAnswered = [...room.players.values()].filter(entry => entry.connected).every(entry => entry.answers.has(questionId));
+    const result = {
       userId,
       questionId,
       accepted: true,
@@ -167,7 +174,22 @@ export class RoomManager {
       score: player.score,
       answeredCount: player.answers.size,
       playerCount: room.players.size,
+      allAnswered,
     };
+    if (allAnswered) this.advanceQuestion(code);
+    return result;
+  }
+
+  #emitQuestion(room) {
+    const question = room.quiz.questions[room.currentIndex];
+    if (!question) return;
+    const { correctChoiceId, ...safeQuestion } = question;
+    this.emit('question', {
+      code: room.code,
+      index: room.currentIndex,
+      total: room.quiz.questions.length,
+      question: { ...safeQuestion, startedAt: room.questionStartedAt, durationMs: room.questionDurationMs },
+    });
   }
 
   #startQuestionTimer(room) {
@@ -188,8 +210,10 @@ export class RoomManager {
       room.finishedAt = Date.now();
       clearTimeout(this.#timers.get(room.code));
       this.#timers.delete(room.code);
+      this.emit('finished', this.getResults(code));
     } else {
       this.#startQuestionTimer(room);
+      this.#emitQuestion(room);
     }
     return this.getRoom(code);
   }
