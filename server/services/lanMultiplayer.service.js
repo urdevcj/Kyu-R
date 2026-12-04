@@ -177,11 +177,12 @@ export async function ingestResults(hostId, result) {
 
   const { data: grant, error: grantError } = await supabase
     .from('lan_room_grants')
-    .select('id, host_id, quiz_id, mode, player_limit, expires_at, room_code')
+    .select('id, host_id, quiz_id, mode, player_limit, expires_at, room_code, completed_at, result_id')
     .eq('id', result.grantId)
     .maybeSingle();
   if (grantError) throw grantError;
-  if (!grant || grant.host_id !== result.hostId || grant.quiz_id !== result.quizId || grant.mode !== result.mode || grant.room_code !== result.code) {
+  if (!grant || grant.host_id !== result.hostId || grant.quiz_id !== result.quizId || grant.mode !== result.mode || grant.room_code !== result.code
+    || (grant.result_id && grant.result_id !== result.resultId)) {
     throw new AppError('This account is not authorized to upload results for this LAN room.', 403, 'LAN_RESULT_FORBIDDEN');
   }
 
@@ -190,7 +191,17 @@ export async function ingestResults(hostId, result) {
   }
 
   const uniqueQuestions = [...new Set(result.questionIds)];
-  if (uniqueQuestions.length !== result.questionIds.length) throw new AppError('Duplicate question IDs are not allowed.', 422);
+  if (uniqueQuestions.length !== result.questionIds.length || result.questionCount !== uniqueQuestions.length) {
+    throw new AppError('The result question list is invalid.', 422);
+  }
+  const { data: expectedQuestions, error: expectedQuestionError } = await supabase
+    .from('questions').select('id').eq('quiz_id', grant.quiz_id).order('position', { ascending: true });
+  if (expectedQuestionError) throw expectedQuestionError;
+  const expectedQuestionIds = (expectedQuestions ?? []).map(question => question.id);
+  if (expectedQuestionIds.length !== uniqueQuestions.length
+    || expectedQuestionIds.some(questionId => !uniqueQuestions.includes(questionId))) {
+    throw new AppError('The result must include the complete authorized quiz question set.', 422);
+  }
   const { data: questions, error: questionError } = await supabase
     .from('questions')
     .select('id, quiz_id, difficulty, answer_choices ( id, is_correct )')
@@ -200,6 +211,7 @@ export async function ingestResults(hostId, result) {
     throw new AppError('The result contains questions outside the authorized quiz.', 422);
   }
 
+  const questionById = new Map((questions ?? []).map(question => [question.id, question]));
   const questionMap = new Map((questions ?? []).map((question) => [
     question.id,
     new Map((question.answer_choices ?? []).map((choice) => [choice.id, choice.is_correct])),
@@ -217,7 +229,9 @@ export async function ingestResults(hostId, result) {
       || !Number.isSafeInteger(player.correctCount) || player.correctCount < 0
       || !Number.isSafeInteger(player.incorrectCount) || player.incorrectCount < 0
       || !player.submittedAnswers || typeof player.submittedAnswers !== 'object' || Array.isArray(player.submittedAnswers)
-      || !player.answerResults || typeof player.answerResults !== 'object' || Array.isArray(player.answerResults)) {
+      || !player.answerResults || typeof player.answerResults !== 'object' || Array.isArray(player.answerResults)
+      || Object.keys(player.submittedAnswers).some(questionId => !uniqueQuestions.includes(questionId))
+      || Object.keys(player.answerResults).some(questionId => !uniqueQuestions.includes(questionId))) {
       throw new AppError('A player result is invalid.', 422);
     }
     seenUsers.add(player.userId);
@@ -227,7 +241,7 @@ export async function ingestResults(hostId, result) {
     for (const questionId of uniqueQuestions) {
       const choiceId = player.submittedAnswers[questionId];
       const outcome = player.answerResults[questionId];
-      const question = questions.find(entry => entry.id === questionId);
+      const question = questionById.get(questionId);
       const points = outcome?.points;
       if (!outcome || !Number.isSafeInteger(points) || points < 0) {
         throw new AppError('A per-question result record is missing or invalid.', 422);
@@ -309,7 +323,8 @@ export async function ingestResults(hostId, result) {
 
   await resultService.saveLanGameResults(result.code, room);
   const { error: completionError } = await supabase.from('lan_room_grants')
-    .update({ completed_at: new Date().toISOString() }).eq('id', grant.id).is('completed_at', null);
+    .update({ completed_at: new Date().toISOString(), result_id: result.resultId }).eq('id', grant.id).is('completed_at', null);
   if (completionError) throw completionError;
+  if (grant.result_id && grant.result_id !== result.resultId) throw new AppError('This LAN grant already has a different completed result.', 409);
   return { resultId: result.resultId, saved: true };
 }
