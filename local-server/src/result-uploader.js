@@ -44,12 +44,11 @@ export class ResultUploader {
           body: JSON.stringify(result),
           signal: AbortSignal.timeout(15_000),
         });
-        if (!response.ok) {
-          const detail = await response.text().catch(() => '');
-          throw new Error(`Result upload failed (${response.status}): ${detail.slice(0, 300)}`);
-        }
+        if (!response.ok) continue;
         await unlink(filepath);
         saved.push(result);
+      } catch {
+        continue;
       } finally {
         this.#active.delete(filepath);
       }
