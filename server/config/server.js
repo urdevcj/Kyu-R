@@ -126,7 +126,7 @@ app.use(async (req, res, next) => {
     });
   }
 });
-app.use(express.json({ limit: '256kb', strict: true, inflate: false }));
+app.use(express.json({ limit: '8mb', strict: true, inflate: false }));
 
 app.use('/api/auth',        authRoutes);
 app.use('/api/users',       userRoutes);
