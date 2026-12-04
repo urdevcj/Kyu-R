@@ -10,6 +10,9 @@ const router = Router();
 const multiplayerRoles = [Roles.DEVELOPER, Roles.RESEARCHER, Roles.TEACHER, Roles.STUDENT];
 
 router.post('/quiz-packages', authenticate, authorize(...multiplayerRoles), finalDefenseGuard, scheduledAccess('multiplayer'), lanController.issueQuizPackage);
+router.get('/mobile/bootstrap', authenticate, authorize(...multiplayerRoles), lanController.getMobileBootstrap);
+router.post('/mobile/quiz-packages', authenticate, authorize(...multiplayerRoles), finalDefenseGuard, scheduledAccess('multiplayer'), lanController.issueMobileQuizPackage);
+router.post('/mobile/verify-join-ticket', authenticate, authorize(...multiplayerRoles), finalDefenseGuard, scheduledAccess('multiplayer'), lanController.verifyMobileJoinTicket);
 router.get('/config', lanController.getServerConfig);
 router.post('/rooms/register', authenticate, lanController.registerRoom);
 router.post('/join-tickets', authenticate, authorize(...multiplayerRoles), finalDefenseGuard, scheduledAccess('multiplayer'), lanController.issueJoinTicket);
