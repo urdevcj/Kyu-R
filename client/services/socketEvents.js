@@ -45,6 +45,7 @@ export const SocketEvents = {
   LAN_GAME_QUESTION: "game:question",
   LAN_GAME_RESUME: "game:resume",
   LAN_GAME_SCORE: "game:score",
+  LAN_GAME_ANSWER_REJECTED: "game:answer-rejected",
   LAN_GAME_LEADERBOARD: "game:leaderboard",
   LAN_GAME_RESULTS_PENDING: "game:results-pending",
   LAN_GAME_RESULTS_PERSISTED: "game:results-persisted",
