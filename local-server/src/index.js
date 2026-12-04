@@ -23,6 +23,22 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('KYU_R_
 const allowedOrigins = new Set((process.env.KYU_R_LAN_ALLOWED_ORIGINS ?? '')
   .split(',').map(value => value.trim()).filter(Boolean));
 const rooms = new RoomManager();
+const apiUrl = process.env.KYU_R_API_URL.replace(/\/$/, '');
+const CONFIG_REFRESH_MS = 30_000;
+let configRefreshTimer = null;
+
+async function refreshServerConfig() {
+  const response = await fetch(`${apiUrl}/api/lan/config`, {
+    headers: { 'x-kyu-r-lan-server-key': process.env.KYU_R_LAN_SERVER_SECRET },
+    signal: AbortSignal.timeout(8_000),
+  });
+  if (!response.ok) throw new Error(`Cloud LAN configuration request failed (${response.status}).`);
+  const config = await response.json();
+  rooms.setConfig(config);
+  console.info('[lan-config] Applied Developer settings:', config);
+  return config;
+}
+
 const userSockets = new Map();
 const roomStore = new RoomStateStore(process.env.KYU_R_LAN_STATE_FILE ?? './data/rooms.json');
 const uploader = new ResultUploader({
@@ -120,6 +136,18 @@ const io = new Server(server, {
     credentials: false,
   },
 });
+
+try {
+  await refreshServerConfig();
+} catch (error) {
+  console.warn('[lan-config] Could not fetch cloud settings; retaining the last valid/default configuration:', error?.message ?? error);
+}
+configRefreshTimer = setInterval(() => {
+  refreshServerConfig().catch(error => {
+    console.warn('[lan-config] Refresh failed; retaining the last valid configuration:', error?.message ?? error);
+  });
+}, CONFIG_REFRESH_MS);
+configRefreshTimer.unref?.();
 
 const persistedRoomState = await roomStore.load();
 if (persistedRoomState) {
@@ -306,6 +334,7 @@ const shutdown = async () => {
   if (isShuttingDown) return;
   isShuttingDown = true;
   clearInterval(retryInterval);
+  if (configRefreshTimer) clearInterval(configRefreshTimer);
   if (persistenceTimer) clearTimeout(persistenceTimer);
   try {
     await persistRoomState();
