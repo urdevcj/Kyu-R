@@ -5,11 +5,9 @@ import QuizDetail from "../../components/quiz/QuizDetail";
 import { useQuizLibrary } from "../../hooks/useQuizLibrary";
 import Spinner from "../../components/ui/Spinner";
 import EmptyState from "../../components/ui/EmptyState";
-import { useSocket } from "../../hooks/useSocket";
 
 export default function QuizDetailPage() {
   const router = useRouter();
-  const { subscribe } = useSocket();
   const { quizId } = router.query;
   const {
     selectedQuiz,
@@ -25,24 +23,6 @@ export default function QuizDetailPage() {
     return () => clearSelectedQuiz();
   }, [router.isReady, quizId, fetchQuizDetail, clearSelectedQuiz]);
 
-  useEffect(() => {
-    if (!router.isReady || typeof quizId !== "string") return undefined;
-    let timer = null;
-    let active = true;
-    const unsubscribe = subscribe("quizzes:changed", (event = {}) => {
-      if (String(event.quizId) !== String(quizId)) return;
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        if (active) fetchQuizDetail(quizId);
-      }, 180);
-    });
-
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-      unsubscribe();
-    };
-  }, [router.isReady, quizId, subscribe, fetchQuizDetail]);
 
   if (!router.isReady || loading) {
     return (

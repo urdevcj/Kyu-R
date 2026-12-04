@@ -13,7 +13,6 @@ import { getQuestionsByQuiz, createQuestion, updateQuestion, deleteQuestion, reo
 import { getActiveSubjects } from "../../services/subject.service";
 import { getAllLanguages } from "../../services/language.service";
 import { useUiStore } from "../../store";
-import { useSocket } from "../../hooks/useSocket";
 import { QUIZ_CONSTRAINTS } from "../../utils/constants";
 
 const NEW_QUIZ_SLUG = "new";
@@ -84,7 +83,6 @@ export default function QuizEditorPage() {
   const quizId = Array.isArray(rawQuizId) ? rawQuizId[0] : rawQuizId;
   const isNewRoute = quizId === NEW_QUIZ_SLUG;
   const { toast } = useUiStore();
-  const { subscribe } = useSocket();
 
   const [quiz, setQuiz] = useState(null);
   const isNew = isNewRoute && !quiz?.id;
@@ -102,7 +100,6 @@ export default function QuizEditorPage() {
   const [publishLoading, setPublishLoading] = useState(false);
   const [saveState, setSaveState] = useState("idle");
   const [publishError, setPublishError] = useState(null);
-  const pendingRealtimeRefresh = useRef(false);
 
   const activeQuestion = selectedIndex >= 0 ? questions[selectedIndex] ?? null : null;
   const questionValidation = useMemo(() => {
@@ -172,48 +169,6 @@ export default function QuizEditorPage() {
     loadPage();
   }, [router.isReady, quizId, loadPage]);
 
-  useEffect(() => {
-    if (!router.isReady || !quiz?.id) return undefined;
-    let timer = null;
-    const unsubscribe = subscribe("quizzes:changed", (event = {}) => {
-      if (String(event.quizId) !== String(quiz.id)) return;
-      if (hasUnsavedChanges || savingMeta || savingQuestion || publishLoading) {
-        pendingRealtimeRefresh.current = true;
-        return;
-      }
-
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => loadPage(), 180);
-    });
-
-    return () => {
-      window.clearTimeout(timer);
-      unsubscribe();
-    };
-  }, [
-    router.isReady,
-    quiz?.id,
-    hasUnsavedChanges,
-    savingMeta,
-    savingQuestion,
-    publishLoading,
-    subscribe,
-    loadPage,
-  ]);
-
-  useEffect(() => {
-    if (
-      !quiz?.id ||
-      !pendingRealtimeRefresh.current ||
-      hasUnsavedChanges ||
-      savingMeta ||
-      savingQuestion ||
-      publishLoading
-    ) return;
-
-    pendingRealtimeRefresh.current = false;
-    loadPage();
-  }, [quiz?.id, hasUnsavedChanges, savingMeta, savingQuestion, publishLoading, loadPage]);
 
   function updateQuestionAt(index, updated) {
     setQuestions((current) => current.map((item, i) => i === index ? updated : item));

@@ -136,184 +136,7 @@ export async function initSocket(server) {
   registerRoomSocketCleanup(io);
   ioInstance = io;
 
-  const quizRealtimeChannel = supabase.channel('kyu-r-quiz-events');
-  const relayQuizChange = async (table, payload) => {
-    const row = { ...(payload.old ?? {}), ...(payload.new ?? {}) };
-    let quizId = row.id;
-
-    if (table === 'questions') {
-      quizId = row.quiz_id;
-    } else if (table === 'quiz_languages') {
-      quizId = row.quiz_id;
-    } else if (table === 'answer_choices') {
-      const questionId = row.question_id;
-      if (!questionId) return;
-      const { data: question, error } = await supabase
-        .from('questions')
-        .select('quiz_id')
-        .eq('id', questionId)
-        .maybeSingle();
-
-      if (error) {
-        console.error('[quizzes] Could not resolve answer-choice change:', error.message);
-        return;
-      }
-      quizId = question?.quiz_id;
-    }
-
-    if (!quizId) return;
-    io.emit('quizzes:changed', {
-      quizId: String(quizId),
-      table,
-      event: payload.eventType,
-    });
-  };
-
-  for (const table of ['quizzes', 'questions', 'answer_choices', 'quiz_languages']) {
-    quizRealtimeChannel.on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table },
-      (payload) => relayQuizChange(table, payload)
-    );
-  }
-
-  quizRealtimeChannel.subscribe((status, error) => {
-    if (status === 'SUBSCRIBED') {
-      console.info('[quizzes] Quiz content realtime subscription active.');
-    } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-      console.error('[quizzes] Quiz content realtime subscription unavailable:', error?.message ?? status);
-    }
-  });
-
-  supabase
-    .channel('kyu-r-notification-events')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'notifications' },
-      (payload) => {
-        const notification = payload.new ?? payload.old;
-        const recipientId = notification?.recipient_user_id;
-        if (!recipientId) return;
-        io.to(`user:${recipientId}`).emit('notifications:changed', {
-          event: payload.eventType,
-        });
-      }
-    )
-    .subscribe((status, error) => {
-      if (status === 'SUBSCRIBED') {
-        console.info('[notifications] Realtime subscription active.');
-      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        console.error('[notifications] Realtime subscription unavailable:', error?.message ?? status);
-      }
-    });
-
-  supabase
-    .channel('kyu-r-announcement-events')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'announcements' },
-      (payload) => {
-        const announcement = payload.new ?? payload.old;
-        if (!announcement?.id) return;
-        io.emit('announcements:changed', {
-          announcementId: String(announcement.id),
-          event: payload.eventType,
-        });
-      }
-    )
-    .subscribe((status, error) => {
-      if (status === 'SUBSCRIBED') {
-        console.info('[announcements] Announcement realtime subscription active.');
-      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        console.error('[announcements] Announcement realtime subscription unavailable:', error?.message ?? status);
-      }
-    });
-
-  supabase
-    .channel('kyu-r-announcement-heart-events')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'announcement_hearts' },
-      (payload) => {
-        const heart = payload.new ?? payload.old;
-        if (!heart?.announcement_id) return;
-        io.emit('announcements:changed', {
-          announcementId: String(heart.announcement_id),
-          event: `HEART_${payload.eventType}`,
-        });
-      }
-    )
-    .subscribe((status, error) => {
-      if (status === 'SUBSCRIBED') {
-        console.info('[announcements] Announcement heart realtime subscription active.');
-      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        console.error('[announcements] Announcement heart realtime subscription unavailable:', error?.message ?? status);
-      }
-    });
-
-  supabase
-    .channel('kyu-r-announcement-comment-events')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'announcement_comments' },
-      (payload) => {
-        const comment = { ...(payload.old ?? {}), ...(payload.new ?? {}) };
-        if (!comment?.announcement_id) return;
-        io.emit('announcements:comments:changed', {
-          announcementId: comment.announcement_id,
-          commentId: comment.id ? String(comment.id) : null,
-          userId: comment.user_id ? String(comment.user_id) : null,
-          event: payload.eventType,
-          parentCommentId: comment.parent_comment_id ?? null,
-          deletedAt: comment.deleted_at ?? null,
-        });
-      }
-    )
-    .subscribe((status, error) => {
-      if (status === 'SUBSCRIBED') {
-        console.info('[announcements] Comment realtime subscription active.');
-      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        console.error('[announcements] Comment realtime subscription unavailable:', error?.message ?? status);
-      }
-    });
-
-  supabase
-    .channel('kyu-r-announcement-comment-heart-events')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'announcement_comment_hearts' },
-      async (payload) => {
-        const heart = { ...(payload.old ?? {}), ...(payload.new ?? {}) };
-        const commentId = heart?.comment_id;
-        if (!commentId) return;
-
-        const { data: comment, error } = await supabase
-          .from('announcement_comments')
-          .select('announcement_id')
-          .eq('id', commentId)
-          .maybeSingle();
-
-        if (error) {
-          console.error('[announcements] Could not resolve comment reaction event:', error.message);
-          return;
-        }
-        if (!comment?.announcement_id) return;
-
-        io.emit('announcements:comments:changed', {
-          announcementId: comment.announcement_id,
-          commentId,
-          userId: heart.user_id ? String(heart.user_id) : null,
-          event: `HEART_${payload.eventType}`,
-        });
-      }
-    )
-    .subscribe((status, error) => {
-      if (status === 'SUBSCRIBED') {
-        console.info('[announcements] Comment reaction realtime subscription active.');
-      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        console.error('[announcements] Comment reaction realtime subscription unavailable:', error?.message ?? status);
-      }
-    });
+  // Supabase realtime relays for non-gameplay app data are intentionally disabled.
 
   io.use(async (socket, next) => {
     const token = socket.handshake.auth?.token;
@@ -391,28 +214,6 @@ export async function initSocket(server) {
   recoverActiveGames(io).catch((error) => {
     console.error('[game-recovery] Startup recovery failed:', error);
   });
-
-  const commentTyping = new Map();
-  const broadcastCommentTypingCount = (announcementId) => {
-    const users = commentTyping.get(announcementId);
-    const activeUserIds = users ? [...users.keys()] : [];
-    for (const recipient of io.sockets.sockets.values()) {
-      recipient.emit('announcements:commenting:changed', {
-        announcementId,
-        count: Math.max(0, activeUserIds.length - (activeUserIds.includes(recipient.userId) ? 1 : 0)),
-      });
-    }
-  };
-  const stopCommentTyping = (announcementId, userId, socketId) => {
-    const users = commentTyping.get(announcementId);
-    const sockets = users?.get(userId);
-    const timeout = sockets?.get(socketId);
-    if (timeout) clearTimeout(timeout);
-    sockets?.delete(socketId);
-    if (sockets?.size === 0) users.delete(userId);
-    if (users?.size === 0) commentTyping.delete(announcementId);
-    broadcastCommentTypingCount(announcementId);
-  };
 
   io.on('connection', async (socket) => {
     let eventWindowStartedAt = Date.now();
@@ -492,55 +293,12 @@ export async function initSocket(server) {
     socketSlotRenewal.unref?.();
 
     socket.join(`user:${socket.userId}`);
-    const typingAnnouncementIds = new Set();
-    socket.on('announcements:commenting', (payload = {}) => {
-      const announcementId = typeof payload.announcementId === 'string' ? payload.announcementId.trim() : '';
-      if (!announcementId || announcementId.length > 128) return;
-      if (payload.typing !== true) {
-        typingAnnouncementIds.delete(announcementId);
-        stopCommentTyping(announcementId, socket.userId, socket.id);
-        return;
-      }
-
-      if (!typingAnnouncementIds.has(announcementId) && typingAnnouncementIds.size >= 3) {
-        socket.emit('security:rate_limited', {
-          message: 'You are already sending typing status for several discussions.',
-        });
-        return;
-      }
-      typingAnnouncementIds.add(announcementId);
-
-      let users = commentTyping.get(announcementId);
-      if (!users) {
-        users = new Map();
-        commentTyping.set(announcementId, users);
-      }
-      let sockets = users.get(socket.userId);
-      if (!sockets) {
-        sockets = new Map();
-        users.set(socket.userId, sockets);
-      }
-      const previousTimeout = sockets.get(socket.id);
-      if (previousTimeout) clearTimeout(previousTimeout);
-      sockets.set(socket.id, setTimeout(() => {
-        typingAnnouncementIds.delete(announcementId);
-        stopCommentTyping(announcementId, socket.userId, socket.id);
-      }, 6000));
-      broadcastCommentTypingCount(announcementId);
-    });
-
     socket.on('disconnect', () => {
       clearInterval(socketSlotRenewal);
       releaseSocketSlot(socket.userId, socket.deviceId, socket.id).catch((error) => {
         console.error('[security] Could not release a Socket.IO connection slot:', error?.message ?? error);
       });
 
-      for (const [announcementId, users] of commentTyping) {
-        if (users.get(socket.userId)?.has(socket.id)) {
-          stopCommentTyping(announcementId, socket.userId, socket.id);
-        }
-      }
-      typingAnnouncementIds.clear();
     });
 
     registerHandlers(socket, io);

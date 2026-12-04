@@ -5,7 +5,6 @@ import TopBar from "./TopBar";
 import { useAuth } from "../../hooks/useAuth";
 import { useAuthStore } from "../../store";
 import { getNotifications } from "../../services/notification.service";
-import { on, off } from "../../services/socket.service";
 import { cn } from "../../utils/cn";
 
 const FOCUSABLE_SELECTOR = [
@@ -207,17 +206,8 @@ export default function AppShell({ children }) {
         console.warn("[notifications] Could not refresh unread count:", error?.message ?? error);
       }
     };
-    const handleRealtimeChange = () => refreshUnreadCount();
     refreshUnreadCount();
-    on("notifications:changed", handleRealtimeChange);
-    const interval = window.setInterval(refreshUnreadCount, 60000);
-    window.addEventListener("focus", refreshUnreadCount);
-    return () => {
-      mounted = false;
-      off("notifications:changed", handleRealtimeChange);
-      window.clearInterval(interval);
-      window.removeEventListener("focus", refreshUnreadCount);
-    };
+    return () => { mounted = false; };
   }, [isAuthenticated]);
 
   useEffect(() => {
