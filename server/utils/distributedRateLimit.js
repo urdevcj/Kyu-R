@@ -23,8 +23,6 @@ for index, key in ipairs(KEYS) do
   local ttl = 0
   if count > tonumber(ARGV[argIndex + 2]) then
     ttl = redis.call('TTL', key)
-    results[index] = { count, ttl }
-    return results
   end
   results[index] = { count, ttl }
 end
