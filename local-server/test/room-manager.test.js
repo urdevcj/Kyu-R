@@ -5,8 +5,8 @@ import { RoomManager } from '../src/room-manager.js';
 const quiz = {
   quizId: 'quiz-test',
   questions: [
-    { id: 'q1', correctChoiceId: 'a', points: 100 },
-    { id: 'q2', correctChoiceId: 'b', points: 200 },
+    { id: 'q1', correctChoiceId: 'a', difficulty: 'Easy' },
+    { id: 'q2', correctChoiceId: 'b', difficulty: 'Medium' },
   ],
 };
 
@@ -28,7 +28,7 @@ test('only owner starts and server calculates score', () => {
   manager.startRoom(room.code, 'host');
   const answer = manager.submitAnswer(room.code, 'guest', 'q1', 'a');
   assert.equal(answer.correct, true);
-  assert.equal(answer.score, 100);
+  assert.equal(answer.score, 500);
   assert.throws(() => manager.submitAnswer(room.code, 'guest', 'q1', 'a'), /already been submitted/);
   manager.closeAll();
 });
@@ -78,5 +78,34 @@ test('emits answer count before advancing to the next question', () => {
   manager.submitAnswer(room.code, 'host', 'q1', 'a');
   manager.submitAnswer(room.code, 'guest', 'q1', 'a');
   assert.deepEqual(events, ['count:q1', 'question:q2']);
+  manager.closeAll();
+});
+
+
+test('uses Kyu-R Normal Mode finish-position scoring', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz, { mode: 'normal' });
+  manager.joinRoom(room.code, player('guest'));
+  manager.startRoom(room.code, 'host');
+  const first = manager.submitAnswer(room.code, 'host', 'q1', 'a');
+  const second = manager.submitAnswer(room.code, 'guest', 'q1', 'a');
+  assert.equal(first.points, 500);
+  assert.equal(second.points, 350);
+  manager.closeAll();
+});
+
+test('uses Kyu-R Rush Mode speed-based scoring', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz, { mode: 'rush', questionDurationMs: 20_000 });
+  manager.joinRoom(room.code, player('guest'));
+  manager.startRoom(room.code, 'host');
+  const answer = manager.submitAnswer(room.code, 'host', 'q1', 'a');
+  assert.ok(answer.points >= 350 && answer.points <= 500);
+  manager.closeAll();
+});
+
+test('rejects unsupported game modes', () => {
+  const manager = new RoomManager();
+  assert.throws(() => manager.createRoom(player('host'), quiz, { mode: 'classic' }), /Unsupported game mode/);
   manager.closeAll();
 });
