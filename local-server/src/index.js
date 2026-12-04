@@ -9,6 +9,13 @@ import { RoomManager } from './room-manager.js';
 import { ResultUploader } from './result-uploader.js';
 import { RoomStateStore } from './room-state-store.js';
 
+if (!process.env.KYU_R_API_URL) throw new Error('KYU_R_API_URL is required.');
+if (!/^[a-f0-9]{64}$/i.test(process.env.KYU_R_LAN_SERVER_SECRET ?? '')) {
+  throw new Error('KYU_R_LAN_SERVER_SECRET must be a 32-byte hexadecimal secret shared with the cloud API.');
+}
+if (!process.env.KYU_R_QUIZ_PACKAGE_PUBLIC_KEY) throw new Error('KYU_R_QUIZ_PACKAGE_PUBLIC_KEY is required.');
+
+
 const host = process.env.KYU_R_LAN_HOST ?? '0.0.0.0';
 const port = Number(process.env.KYU_R_LAN_PORT ?? 4174);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('KYU_R_LAN_PORT must be a valid TCP port.');
