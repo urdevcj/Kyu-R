@@ -45,7 +45,14 @@ export class ResultUploader {
           body: JSON.stringify(result),
           signal: AbortSignal.timeout(15_000),
         });
-        if (!response.ok) continue;
+        if (!response.ok) {
+          if (response.status >= 400 && response.status < 500 && response.status !== 408 && response.status !== 425 && response.status !== 429) {
+            const rejectedDirectory = path.join(this.#directory, 'rejected');
+            await mkdir(rejectedDirectory, { recursive: true, mode: 0o700 });
+            await rename(filepath, path.join(rejectedDirectory, filename));
+          }
+          continue;
+        }
         await unlink(filepath);
         saved.push(result);
       } catch {
