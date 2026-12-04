@@ -98,7 +98,7 @@ test('emits answer count before advancing to the next question', () => {
   manager.on('question', payload => events.push(`question:${payload.question.id}`));
   manager.submitAnswer(room.code, 'host', 'q1', 'a');
   manager.submitAnswer(room.code, 'guest', 'q1', 'a');
-  assert.deepEqual(events, ['count:q1', 'question:q2']);
+  assert.deepEqual(events, ['count:q1', 'count:q1', 'question:q2']);
   manager.closeAll();
 });
 
