@@ -75,6 +75,12 @@ export default function LanMultiplayerPage() {
           setQuestionState(null);
         }
       }),
+      subscribeLanEvent('game:answer-rejected', (payload) => {
+        if (activeQuestionIdRef.current !== payload.questionId) return;
+        setAnswered(false);
+        setSelectedChoiceId(null);
+        setError(payload.message ?? 'Your answer was not accepted.');
+      }),
       subscribeLanEvent('game:score', (payload) => {
         setScore(payload.score ?? 0);
         if (activeQuestionIdRef.current === payload.questionId) setAnswered(true);
