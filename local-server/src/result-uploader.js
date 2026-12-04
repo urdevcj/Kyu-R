@@ -34,7 +34,7 @@ export class ResultUploader {
       this.#active.add(filepath);
       try {
         const result = JSON.parse(await readFile(filepath, 'utf8'));
-        if (result.hostId !== hostId) continue;
+        if (result.hostId !== hostId && !result.rankings?.some(player => player.userId === hostId)) continue;
         const response = await fetch(`${this.#apiUrl}/api/lan/results`, {
           method: 'POST',
           headers: {
