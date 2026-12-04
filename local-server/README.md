@@ -20,7 +20,7 @@ KYU_R_LAN_PORT=4174
 KYU_R_LAN_ALLOWED_ORIGINS=https://your-kyu-r-domain.example
 ```
 
-The TLS certificate and key are optional when a trusted HTTPS reverse proxy terminates TLS in front of this process. If the LAN server terminates TLS itself, configure both file paths. Use a certificate whose subject alternative name matches the LAN hostname/IP and install its issuing CA on every client device; browsers will otherwise reject the connection. The public signing key is not a secret. Configure the matching `KYU_R_LAN_SIGNING_PRIVATE_KEY` only on the cloud API. Never put that private key, Firebase service-account credentials, Supabase service-role keys, or cloud database passwords in this local server.
+`KYU_R_LAN_SERVER_SECRET` must match the cloud API's secret and is used only by this local server to fetch the signed quiz package; the browser never receives the package or answer keys. Generate a high-entropy secret and provision it to the cloud API and the managed LAN host out of band. It is not a Firebase service-account or Supabase service-role credential. The TLS certificate and key are optional when a trusted HTTPS reverse proxy terminates TLS in front of this process. If the LAN server terminates TLS itself, configure both file paths. Use a certificate whose subject alternative name matches the LAN hostname/IP and install its issuing CA on every client device; browsers will otherwise reject the connection. The public signing key is not a secret. Configure the matching `KYU_R_LAN_SIGNING_PRIVATE_KEY` only on the cloud API. Never put that private key, Firebase service-account credentials, Supabase service-role keys, or cloud database passwords in this local server.
 
 ## Run
 
@@ -49,7 +49,7 @@ The in-memory room manager owns room membership, room codes, live state, scores,
 This is a substantial end-to-end LAN implementation, but it is not yet a production cutover:
 
 1. LAN quiz packages currently support one published quiz per room. The existing smart-random multi-quiz pool and cloud matchmaking/discovery are not yet supported on the LAN path.
-2. The browser has a dedicated `/room/lan` create/join/gameplay page linked from room creation. It requires the user to enter the LAN HTTPS origin and share both the room code and grant ID; automatic host discovery is not implemented.
+2. The browser has a dedicated `/room/lan` create/join/gameplay page linked from room creation. The host browser sends only the quiz ID and room settings; the LAN process fetches the answer-key package directly from the cloud API. It requires the user to enter the LAN HTTPS origin and share both the room code and grant ID; automatic host discovery is not implemented.
 3. HTTPS-to-LAN requires a trusted TLS certificate matching the LAN hostname/IP and the browser's Local Network Access permission where prompted. The local process can terminate TLS itself or sit behind a trusted HTTPS reverse proxy. The room-state snapshot is written atomically with owner-only file permissions; its parent directory is created with owner-only permissions.
 4. Completed results are queued to disk with restrictive file permissions and retried using authenticated participant sessions. Active room state and authoritative timer deadlines are atomically snapshotted to a local file and restored after a process restart. Players are restored as disconnected and receive the normal reconnect grace window. A sudden disk failure or a crash before the next snapshot write can still lose the latest few hundred milliseconds of state.
 5. LAN HTTP endpoints use a bounded process-local rate limiter rather than the Redis-backed global limiter, so LAN authorization, room registration, result upload, and result retrieval do not issue Redis commands. Socket events have a per-connection rate limit, but adversarial protocol tests, multi-process coordination, router isolation testing, load testing, and a supported hardware/network capacity target remain.
@@ -90,7 +90,7 @@ The cloud result-ingestion endpoint now accepts these envelopes after checking t
 ## Cloud integration endpoints
 
 The cloud API exposes:
-- `POST /api/lan/quiz-packages` — authenticated host requests a published quiz package; cloud checks multiplayer access, stores a short-lived grant, and signs the complete question set.
+- `POST /api/lan/quiz-packages` — the authenticated local server requests a published quiz package using the shared LAN-server credential; cloud checks multiplayer access, stores a short-lived grant, and signs the complete question set. The browser client does not receive the signed package or correct answer IDs.
 - `POST /api/lan/rooms/register` — binds that grant to the one six-digit room code created by the LAN server.
 - `POST /api/lan/join-tickets` — an authenticated participant receives a short-lived signed ticket bound to their account, grant, and room code.
 - `POST /api/lan/results` — a participant submits the finished result envelope.
