@@ -788,7 +788,7 @@ export default function AnnouncementsPage() {
         </div>
       ) : (
         <div className="kyu-announcement-feed">
-          {visibleAnnouncements.map((announcement, index) => {}
+          {visibleAnnouncements.map((announcement, index) => {
             const isCommentsOpen = expandedComments === announcement.id;
             const audience = announcement.audience === 'all' ? 'Everyone' : announcement.audience === 'teachers' ? 'Teachers' : 'Students';
 
