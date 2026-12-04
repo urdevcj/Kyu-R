@@ -92,14 +92,14 @@ Redis may remain for cloud-side distributed API rate limiting, security coordina
 
 ## Current implementation status
 
-The `local-server/` directory is an isolated foundation, not a production replacement yet. It includes Firebase ID-token verification, signed quiz-package verification, an in-memory room manager, initial Socket.IO room/answer events, and focused room-manager tests.
+The feature branch includes the dedicated local Node.js server, Firebase ID-token verification, signed cloud quiz packages and join tickets, authoritative room/gameplay handling for Normal and Rush modes, browser create/join/gameplay integration, reconnect and disk recovery, and idempotent cloud result persistence. The local gameplay path does not use Redis. The existing production Redis-backed multiplayer path remains unchanged during migration.
 
-Still required before real players can use it:
-- Cloud quiz-package signing and retrieval endpoint.
-- Browser secure local-network transport, permission handling, and server discovery.
-- Full question/round event parity for all existing game modes.
-- Durable idempotent result upload and recovery.
-- Client transport adapter and UI integration.
-- End-to-end, load, and cross-browser tests.
+LAN capacity defaults to 2 active rooms, 20 players per room, and 40 simultaneous players per server. Developer settings are stored in Supabase and exposed through Developer-only administration routes and the Platform settings page. Local servers refresh settings every 30 seconds, cache the last valid configuration on disk, and enforce limits in the authoritative room manager. New settings apply to newly created rooms; existing rooms retain their original limits.
 
-Until those are complete, the existing production multiplayer and its Redis usage remain unchanged.
+Still required before production rollout:
+- Apply both LAN migrations and configure cloud/local secrets after the feature branch is merged and deployed.
+- Validate trusted HTTPS/WSS, browser Local Network Access permissions, router/AP isolation, and multi-device connectivity on supported browsers.
+- Load test on intended host hardware and Wi-Fi networks; the configured maximum is not a benchmark result.
+- Complete adversarial protocol, recovery, and cross-browser verification.
+
+Until those rollout checks pass, keep the existing production multiplayer path available and do not treat this PR as a production cutover.
