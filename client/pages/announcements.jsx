@@ -1,7 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import PageHeader from '../components/layout/PageHeader';
 import Badge from '../components/ui/Badge';
 import Avatar from '../components/ui/Avatar';
 import Selection from '../components/ui/Selection';
@@ -746,33 +745,21 @@ export default function AnnouncementsPage() {
     <div
       ref={isDiscussionPage ? discussionScrollRef : null}
       onScroll={isDiscussionPage ? (event) => setShowDiscussionScrollTop(event.currentTarget.scrollTop > 360) : undefined}
-      className={isDiscussionPage ? "kyu-discussion-scroll block h-[100dvh] w-full overflow-y-auto overscroll-y-contain px-3 py-3 sm:px-6 sm:py-4" : "mx-auto w-full max-w-4xl space-y-[clamp(1rem,2.5vw,1.5rem)] pb-8"}
+      className={isDiscussionPage ? "kyu-discussion-scroll block h-[100dvh] w-full overflow-y-auto overscroll-y-contain px-3 py-3 sm:px-6 sm:py-4" : "kyu-announcements-page mx-auto w-full max-w-4xl pb-10"}
     >
-      {!isDiscussionPage && !hasAnnouncementDeepLink && <PageHeader
-        title="Announcements"
-        description="Updates from the Kyu-R community."
-        actions={
-          <button
-            type="button"
-            onClick={loadAnnouncements}
-            disabled={loading}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-4 text-sm font-medium text-[var(--md-sys-color-primary)] transition-[color,background-color,transform] duration-200 hover:bg-[var(--md-sys-color-primary)]/[0.08] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 disabled:opacity-50"
-          >
+      {!isDiscussionPage && !hasAnnouncementDeepLink && (
+        <header className="kyu-announcements-heading">
+          <div className="min-w-0">
+            <p className="kyu-announcements-kicker">KYU-R / COMMUNITY</p>
+            <h1>Announcements</h1>
+            <p className="kyu-announcements-description">The latest updates, notices, and important information from the Kyu-R team.</p>
+          </div>
+          <button type="button" onClick={loadAnnouncements} disabled={loading} className="kyu-announcements-refresh" aria-label="Refresh announcements">
             <RefreshIcon />
-            Refresh
+            <span>Refresh</span>
           </button>
-        }
-      />}
-
-      {!isDiscussionPage && !hasAnnouncementDeepLink && <div className="flex min-w-0 items-center gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-4 sm:px-5">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
-          <AnnouncementIcon />
-        </div>
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Community updates</p>
-          <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">News and reminders from the team.</p>
-        </div>
-      </div>}
+        </header>
+      )}
 
       {!isDiscussionPage && (loading ? (
         <div className="kyu-announcement-loading space-y-4" aria-label="Loading announcements">
@@ -800,8 +787,8 @@ export default function AnnouncementsPage() {
           <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--md-sys-color-on-surface-variant)]">New updates will appear here.</p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {visibleAnnouncements.map((announcement, index) => {
+        <div className="kyu-announcement-feed">
+          {visibleAnnouncements.map((announcement, index) => {}
             const isCommentsOpen = expandedComments === announcement.id;
             const audience = announcement.audience === 'all' ? 'Everyone' : announcement.audience === 'teachers' ? 'Teachers' : 'Students';
 
@@ -815,7 +802,7 @@ export default function AnnouncementsPage() {
                     ? 'kyu-announcement-post'
                     : 'none',
                 }}
-                className="kyu-feed-enter kyu-announcement-card kyu-social-post group relative min-w-0 overflow-clip rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-[var(--md-sys-elevation-level1)] transition-[box-shadow,transform] duration-300 hover:shadow-[var(--md-sys-elevation-level2)]"
+                className="kyu-feed-enter kyu-announcement-card kyu-social-post group relative min-w-0"
               >
                 {heartMotion?.id === announcement.id && (
                   <div key={heartMotion.key} className={`kyu-heart-burst kyu-heart-burst--${heartMotion.type}`} aria-hidden="true">
@@ -833,7 +820,7 @@ export default function AnnouncementsPage() {
                     <i className="kyu-heart-drain-drop" />
                   </div>
                 )}
-                <div className="p-4 sm:p-5">
+                <div className="kyu-announcement-card-main">
                   <div className="flex items-start gap-3">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
                       <AnnouncementIcon />
@@ -870,21 +857,21 @@ export default function AnnouncementsPage() {
                     )}
                   </div>
 
-                <div className="mx-4 border-t border-[var(--md-sys-color-outline-variant)] sm:mx-5" />
-                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm text-[var(--md-sys-color-on-surface-variant)] sm:px-5">
+                <div className="kyu-announcement-divider" />
+                <div className="kyu-announcement-reaction-summary">
                   <div className="flex min-w-0 items-center gap-2">
                     {Number(announcement.heartCount ?? 0) > 0 && (
                       <span className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-white"><HeartMiniIcon /></span>
                     )}
-                    <span>{Number(announcement.heartCount ?? 0) > 0 ? <><AnimatedNumber value={announcement.heartCount} /> {Number(announcement.heartCount) === 1 ? 'like' : 'likes'}</> : 'Be the first to react'}</span>
+                    <span>{Number(announcement.heartCount ?? 0) > 0 ? <>{Number(announcement.heartCount ?? 0).toLocaleString()} {Number(announcement.heartCount) === 1 ? 'like' : 'likes'}</> : 'Be the first to react'}</span>
                   </div>
                   <button type="button" onClick={() => openDiscussion(announcement.id, hasAnnouncementDeepLink ? 'linked' : 'feed')} className="shrink-0 rounded-md transition-colors hover:bg-[var(--md-sys-color-primary)] hover:text-[var(--md-sys-color-on-primary)] active:bg-[var(--md-sys-color-primary)]/90 active:text-[var(--md-sys-color-on-primary)]">
-                    <AnimatedNumber value={announcement.commentCount ?? 0} /> {Number(announcement.commentCount ?? 0) === 1 ? 'comment' : 'comments'}
+                    {Number(announcement.commentCount ?? 0).toLocaleString()} {Number(announcement.commentCount ?? 0) === 1 ? 'comment' : 'comments'}
                   </button>
                 </div>
 
-                <div className="mx-4 border-t border-[var(--md-sys-color-outline-variant)] sm:mx-5" />
-                <div className="grid grid-cols-2 gap-2 px-3 py-2 sm:px-4">
+                <div className="kyu-announcement-divider" />
+                <div className="kyu-announcement-actions">
                   <button
                     type="button"
                     onClick={() => handleHeart(announcement)}
@@ -941,9 +928,9 @@ export default function AnnouncementsPage() {
               {isDiscussionPage ? <button type="button" onClick={returnFromDiscussion} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><BackIcon /> Back to announcements</button> : <button data-dialog-close type="button" onClick={() => { closeDiscussion(); setReportTarget(null); }} aria-label="Close comments" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><CloseIcon /></button>}
             </header>
 
-            <div className="kyu-discussion-post-summary kyu-discussion-context border-b border-[var(--md-sys-color-outline-variant)] px-3 py-4 sm:px-4 sm:py-5">
-              <div className="flex items-center gap-2.5">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><AnnouncementIcon /></div>
+            <div className="kyu-discussion-post-summary kyu-discussion-context">
+              <div className="kyu-discussion-author">
+                <div className="kyu-discussion-author-mark"><AnnouncementIcon /></div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-bold">Kyu-R Team</span>
