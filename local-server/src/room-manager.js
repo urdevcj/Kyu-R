@@ -58,6 +58,7 @@ export class RoomManager extends EventEmitter {
       resultId: randomUUID(),
       grantId: quiz.grantId,
       playerLimit: quiz.playerLimit,
+      hostId: user.userId,
       ownerId: user.userId,
       status: 'waiting',
       mode,
@@ -427,7 +428,7 @@ export class RoomManager extends EventEmitter {
     return {
       resultId: room.resultId,
       code: room.code,
-      hostId: room.ownerId,
+      hostId: room.hostId,
       quizId: room.quiz.quizId,
       grantId: room.grantId,
       playerLimit: room.playerLimit,
