@@ -21,6 +21,7 @@ export default function LanMultiplayerPage() {
   const [questionState, setQuestionState] = useState(null);
   const [selectedChoiceId, setSelectedChoiceId] = useState(null);
   const [answered, setAnswered] = useState(false);
+  const [waitingForOthers, setWaitingForOthers] = useState(false);
   const [score, setScore] = useState(0);
   const [leaderboard, setLeaderboard] = useState([]);
   const [finalResult, setFinalResult] = useState(null);
@@ -50,10 +51,13 @@ export default function LanMultiplayerPage() {
         setQuestionState({ ...payload, remainingMs: payload.question?.durationMs ?? 20_000 });
         setSelectedChoiceId(null);
         setAnswered(false);
+        setWaitingForOthers(false);
       }),
       subscribeLanEvent('game:resume', (snapshot) => {
         setRoom(snapshot.room);
         setScore(snapshot.player?.score ?? 0);
+        setLeaderboard((snapshot.room?.players ?? []).map(player => ({ userId: player.userId, displayName: player.displayName, score: player.score, correctCount: player.correctCount })));
+        setWaitingForOthers(snapshot.player?.finished === true);
         if (snapshot.question) {
           activeQuestionIdRef.current = snapshot.question.question?.id ?? null;
           setQuestionState({
@@ -77,11 +81,16 @@ export default function LanMultiplayerPage() {
       subscribeLanEvent('game:question-expired', (payload) => {
         if (payload.unansweredUserIds?.includes(user?.uid)) setAnswered(true);
       }),
-      subscribeLanEvent('normal:player-finished', () => setAnswered(true)),
+      subscribeLanEvent('normal:player-finished', () => {
+        setAnswered(true);
+        setQuestionState(null);
+        setWaitingForOthers(true);
+      }),
       subscribeLanEvent('game:finished', (result) => {
         activeQuestionIdRef.current = null;
         setFinalResult(result);
         setQuestionState(null);
+        setWaitingForOthers(false);
       }),
       subscribeLanEvent('game:results-persisted', () => setResultSaved(true)),
       subscribeLanEvent('game:results-pending', () => setResultSaved(false)),
@@ -241,6 +250,13 @@ export default function LanMultiplayerPage() {
                 </ul>
                 {isHost && <button type="button" disabled={busy || (room.players?.length ?? 0) < 2} onClick={handleStart} className="min-h-11 rounded-full bg-[var(--md-sys-color-primary)] px-6 text-sm font-semibold text-[var(--md-sys-color-on-primary)] disabled:opacity-50">Start game</button>}
                 {!isHost && <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Waiting for the host to start the match.</p>}
+              </div>
+            )}
+            {waitingForOthers && !finalResult && (
+              <div className="rounded-2xl bg-[var(--md-sys-color-surface-container)] p-6 text-center">
+                <h2 className="text-xl font-bold">You're all done</h2>
+                <p className="mt-2 text-sm text-[var(--md-sys-color-on-surface-variant)]">Your answers are locked. Waiting for the other players to finish.</p>
+                <p className="mt-3 text-sm font-semibold tabular-nums">Your score: {score}</p>
               </div>
             )}
             {activeQuestion && (
