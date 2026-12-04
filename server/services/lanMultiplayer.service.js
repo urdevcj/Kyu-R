@@ -193,7 +193,7 @@ export async function ingestResults(hostId, result) {
   if (uniqueQuestions.length !== result.questionIds.length) throw new AppError('Duplicate question IDs are not allowed.', 422);
   const { data: questions, error: questionError } = await supabase
     .from('questions')
-    .select('id, quiz_id, answer_choices ( id, is_correct )')
+    .select('id, quiz_id, difficulty, answer_choices ( id, is_correct )')
     .in('id', uniqueQuestions);
   if (questionError) throw questionError;
   if ((questions ?? []).length !== uniqueQuestions.length || questions.some((question) => question.quiz_id !== grant.quiz_id)) {
@@ -205,27 +205,61 @@ export async function ingestResults(hostId, result) {
     new Map((question.answer_choices ?? []).map((choice) => [choice.id, choice.is_correct])),
   ]));
   const seenUsers = new Set();
+  if (result.rankings.length > grant.player_limit || result.hostId !== grant.host_id
+    || !Number.isFinite(result.startedAt) || !Number.isFinite(result.finishedAt)
+    || result.finishedAt < result.startedAt) {
+    throw new AppError('The LAN match metadata is invalid.', 422);
+  }
+  const basePoints = { Easy: 500, Medium: 1000, Hard: 1500, Expert: 2000 };
   const normalizedRankings = result.rankings.map((player) => {
     if (!player || typeof player.userId !== 'string' || player.userId.length > 128 || seenUsers.has(player.userId)
       || !Number.isSafeInteger(player.score) || player.score < 0
       || !Number.isSafeInteger(player.correctCount) || player.correctCount < 0
       || !Number.isSafeInteger(player.incorrectCount) || player.incorrectCount < 0
-      || !player.submittedAnswers || typeof player.submittedAnswers !== 'object') {
+      || !player.submittedAnswers || typeof player.submittedAnswers !== 'object' || Array.isArray(player.submittedAnswers)
+      || !player.answerResults || typeof player.answerResults !== 'object' || Array.isArray(player.answerResults)) {
       throw new AppError('A player result is invalid.', 422);
     }
     seenUsers.add(player.userId);
     let correctCount = 0;
     let incorrectCount = 0;
+    let totalScore = 0;
     for (const questionId of uniqueQuestions) {
       const choiceId = player.submittedAnswers[questionId];
-      if (choiceId == null) continue;
-      const correctness = questionMap.get(questionId)?.get(choiceId);
-      if (correctness === undefined) throw new AppError('A submitted choice does not belong to its question.', 422);
-      if (correctness) correctCount += 1;
-      else incorrectCount += 1;
+      const outcome = player.answerResults[questionId];
+      const question = questions.find(entry => entry.id === questionId);
+      const points = outcome?.points;
+      if (!outcome || !Number.isSafeInteger(points) || points < 0) {
+        throw new AppError('A per-question result record is missing or invalid.', 422);
+      }
+      if (choiceId == null) {
+        if (outcome.timedOut === true) {
+          if (outcome.isCorrect !== false || points !== 0) throw new AppError('Timeout records cannot award points.', 422);
+          incorrectCount += 1;
+        } else if (points !== 0 || outcome.isCorrect === true) {
+          throw new AppError('An unanswered question cannot award points.', 422);
+        }
+      } else {
+        const correctness = questionMap.get(questionId)?.get(choiceId);
+        if (correctness === undefined) throw new AppError('A submitted choice does not belong to its question.', 422);
+        if (outcome.isCorrect !== correctness || outcome.timedOut === true) {
+          throw new AppError('The answer outcome does not match the quiz answer key.', 422);
+        }
+        if (correctness) {
+          correctCount += 1;
+          const minimum = Math.floor((basePoints[question.difficulty] ?? 0) * 0.7);
+          if (points < minimum || points > basePoints[question.difficulty]) {
+            throw new AppError('The awarded score is outside the permitted scoring range.', 422);
+          }
+        } else {
+          if (points !== 0) throw new AppError('Incorrect answers cannot award points.', 422);
+          incorrectCount += 1;
+        }
+      }
+      totalScore += points;
     }
-    if (correctCount !== player.correctCount || incorrectCount > player.incorrectCount) {
-      throw new AppError('The submitted answer totals do not match the quiz answer key.', 422);
+    if (correctCount !== player.correctCount || incorrectCount !== player.incorrectCount || totalScore !== player.score) {
+      throw new AppError('The submitted score totals do not match the individual answer records.', 422);
     }
     return {
       ...player,
@@ -255,7 +289,8 @@ export async function ingestResults(hostId, result) {
   };
 
   await resultService.saveLanGameResults(result.code, room);
-  await supabase.from('lan_room_grants').update({ completed_at: new Date().toISOString(), room_code: result.code })
-    .eq('id', grant.id).is('completed_at', null);
+  const { error: completionError } = await supabase.from('lan_room_grants')
+    .update({ completed_at: new Date().toISOString() }).eq('id', grant.id).is('completed_at', null);
+  if (completionError) throw completionError;
   return { resultId: result.resultId, saved: true };
 }
