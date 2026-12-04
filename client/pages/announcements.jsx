@@ -886,7 +886,6 @@ export default function AnnouncementsPage() {
               </form>
               )}
 
-              </div>
               {commentPages[activeAnnouncement.id]?.hasMore && (
                 <div className="flex justify-center pt-4">
                   <button type="button" onClick={() => loadMoreComments(activeAnnouncement.id)} disabled={Boolean(commentLoading[activeAnnouncement.id])} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] px-4 text-sm font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)]/[0.08] disabled:opacity-50">{commentLoading[activeAnnouncement.id] ? 'Loading…' : 'Load more comments'}</button>
