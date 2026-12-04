@@ -136,6 +136,8 @@ io.on('connection', socket => {
         socket.join(reconnectingRoomCode);
         socket.emit('room:state', rooms.getRoom(reconnectingRoomCode));
         socket.emit('game:resume', rooms.getResumeState(reconnectingRoomCode, user.userId));
+        const restoredState = rooms.getRoom(reconnectingRoomCode);
+        if (restoredState?.status === 'finished') socket.emit('game:finished', rooms.getResults(reconnectingRoomCode));
       } catch {}
     }
   }
