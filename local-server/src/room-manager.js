@@ -392,7 +392,7 @@ export class RoomManager extends EventEmitter {
     const question = room.quiz.questions[index];
     if (!question) return state;
     const startedAt = room.mode === 'normal' ? player.questionStartedAt : room.questionStartedAt;
-    const { correctChoiceId, ...safeQuestion } = question;
+    const { correctChoiceId, explanation, ...safeQuestion } = question;
     state.question = {
       index,
       total: room.quiz.questions.length,
