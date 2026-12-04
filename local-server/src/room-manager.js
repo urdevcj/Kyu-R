@@ -212,7 +212,7 @@ export class RoomManager extends EventEmitter {
       });
     }
     if (room.mode === 'normal') this.#advanceNormalPlayer(room, player);
-    else if (allAnswered) this.advanceQuestion(code);
+    else if (allAnswered) this.advanceQuestion(code, 'all-answered');
     return result;
   }
 
@@ -278,14 +278,34 @@ export class RoomManager extends EventEmitter {
     const previous = this.#timers.get(room.code);
     clearTimeout(previous);
     room.questionStartedAt = Date.now();
-    const timer = setTimeout(() => this.advanceQuestion(room.code), room.questionDurationMs);
+    const expectedIndex = room.currentIndex;
+    const expectedQuestionId = room.quiz.questions[expectedIndex]?.id;
+    const timer = setTimeout(() => this.expireQuestion(room.code, expectedIndex, expectedQuestionId), room.questionDurationMs);
     timer.unref?.();
     this.#timers.set(room.code, timer);
   }
 
-  advanceQuestion(code) {
+  expireQuestion(code, expectedIndex, expectedQuestionId) {
     const room = this.#rooms.get(String(code));
-    if (!room || room.status !== 'playing') return null;
+    if (!room || room.status !== 'playing' || room.mode !== 'rush'
+      || room.currentIndex !== expectedIndex || room.quiz.questions[expectedIndex]?.id !== expectedQuestionId) return null;
+    this.emit('question-expired', {
+      code: room.code,
+      questionId: expectedQuestionId,
+      index: expectedIndex,
+      unansweredUserIds: [...room.players.values()]
+        .filter(player => player.connected && !player.answeredQuestions.has(expectedQuestionId))
+        .map(player => player.userId),
+    });
+    return this.advanceQuestion(code, 'timeout');
+  }
+
+  advanceQuestion(code, reason = 'manual') {
+    const room = this.#rooms.get(String(code));
+    if (!room || room.status !== 'playing' || room.mode !== 'rush') return null;
+    clearTimeout(this.#timers.get(room.code));
+    this.#timers.delete(room.code);
+    const previousQuestion = room.quiz.questions[room.currentIndex];
     room.currentIndex += 1;
     if (room.currentIndex >= room.quiz.questions.length) {
       room.status = 'finished';
@@ -296,6 +316,13 @@ export class RoomManager extends EventEmitter {
       this.#startQuestionTimer(room);
       this.#emitQuestion(room);
     }
+    this.emit('question-advanced', {
+      code: room.code,
+      previousQuestionId: previousQuestion?.id ?? null,
+      reason,
+      currentIndex: room.currentIndex,
+      status: room.status,
+    });
     return this.getRoom(code);
   }
 
