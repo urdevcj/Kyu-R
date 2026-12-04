@@ -12,6 +12,9 @@ create table if not exists public.lan_room_grants (
   created_at timestamptz not null default now()
 );
 
+create unique index if not exists lan_room_grants_room_code_uidx
+  on public.lan_room_grants(room_code) where room_code is not null;
+
 create index if not exists lan_room_grants_host_expiry_idx
   on public.lan_room_grants(host_id, expires_at desc);
 
