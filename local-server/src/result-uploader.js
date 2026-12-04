@@ -4,10 +4,12 @@ import path from 'node:path';
 export class ResultUploader {
   #directory;
   #apiUrl;
+  #serverSecret;
   #active = new Set();
 
-  constructor({ apiUrl, directory = './data/pending-results' }) {
+  constructor({ apiUrl, serverSecret, directory = './data/pending-results' }) {
     this.#apiUrl = apiUrl?.endsWith('/') ? apiUrl.slice(0, -1) : (apiUrl ?? '');
+    this.#serverSecret = serverSecret ?? '';
     this.#directory = path.resolve(directory);
   }
 
@@ -21,8 +23,8 @@ export class ResultUploader {
     return target;
   }
 
-  async flushForHost(hostId, firebaseIdToken) {
-    if (!this.#apiUrl || !hostId || !firebaseIdToken) return [];
+  async flushPending() {
+    if (!this.#apiUrl || !this.#serverSecret) return [];
     await mkdir(this.#directory, { recursive: true, mode: 0o700 });
     const files = await readdir(this.#directory);
     const saved = [];
@@ -34,11 +36,10 @@ export class ResultUploader {
       this.#active.add(filepath);
       try {
         const result = JSON.parse(await readFile(filepath, 'utf8'));
-        if (result.hostId !== hostId && !result.rankings?.some(player => player.userId === hostId)) continue;
-        const response = await fetch(`${this.#apiUrl}/api/lan/results`, {
+        const response = await fetch(`${this.#apiUrl}/api/lan/results/server`, {
           method: 'POST',
           headers: {
-            authorization: `Bearer ${firebaseIdToken}`,
+            'x-kyu-r-lan-server-key': this.#serverSecret,
             'content-type': 'application/json',
           },
           body: JSON.stringify(result),
