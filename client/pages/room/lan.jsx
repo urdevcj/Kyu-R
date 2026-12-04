@@ -53,6 +53,7 @@ export default function LanMultiplayerPage() {
         setSelectedChoiceId(null);
         setAnswered(false);
         setWaitingForOthers(false);
+        setError('');
       }),
       subscribeLanEvent('game:resume', (snapshot) => {
         setRoom(snapshot.room);
