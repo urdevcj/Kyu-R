@@ -1,6 +1,6 @@
-# Kyu-R LAN Server (foundation)
+# Kyu-R LAN Server
 
-This is the first isolated implementation slice for Kyu-R's authoritative LAN multiplayer target. It is deliberately not wired into the production browser client or existing cloud Socket.IO server yet.
+This is the dedicated authoritative LAN multiplayer server and browser integration for Kyu-R. It is a separate local gameplay path; the existing production Redis-backed multiplayer path remains unchanged during migration.
 
 ## Requirements
 
@@ -20,7 +20,7 @@ KYU_R_LAN_PORT=4174
 KYU_R_LAN_ALLOWED_ORIGINS=https://your-kyu-r-domain.example
 ```
 
-`KYU_R_LAN_SERVER_SECRET` must match the cloud API's secret and is used only by this local server to fetch the signed quiz package; the browser never receives the package or answer keys. Generate a high-entropy secret and provision it to the cloud API and the managed LAN host out of band. It is not a Firebase service-account or Supabase service-role credential. The TLS certificate and key are optional when a trusted HTTPS reverse proxy terminates TLS in front of this process. If the LAN server terminates TLS itself, configure both file paths. Use a certificate whose subject alternative name matches the LAN hostname/IP and install its issuing CA on every client device; browsers will otherwise reject the connection. The public signing key is not a secret. Configure the matching `KYU_R_LAN_SIGNING_PRIVATE_KEY` only on the cloud API. Never put that private key, Firebase service-account credentials, Supabase service-role keys, or cloud database passwords in this local server.
+`KYU_R_API_URL` must point to the Kyu-R cloud API. `KYU_R_LAN_SERVER_SECRET` must match the cloud API's secret and is used only by this local server for quiz-package delivery, configuration refresh, and result upload; the browser never receives the secret, signed package, or answer keys. The server fetches Developer-managed capacity settings every 30 seconds and caches the last valid configuration in `local-server/data/server-config.json` so it can retain that configuration across a temporary cloud outage or process restart. Generate a high-entropy secret and provision it to the cloud API and the managed LAN host out of band. It is not a Firebase service-account or Supabase service-role credential. The TLS certificate and key are optional when a trusted HTTPS reverse proxy terminates TLS in front of this process. If the LAN server terminates TLS itself, configure both file paths. Use a certificate whose subject alternative name matches the LAN hostname/IP and install its issuing CA on every client device; browsers will otherwise reject the connection. The public signing key is not a secret. Configure the matching `KYU_R_LAN_SIGNING_PRIVATE_KEY` only on the cloud API. Never put that private key, Firebase service-account credentials, Supabase service-role keys, or cloud database passwords in this local server.
 
 ## Run
 
@@ -31,7 +31,7 @@ npm test
 npm start
 ```
 
-The `/health` endpoint reports server availability and protocol version. Socket.IO connections require a Firebase ID token in `auth.token`. Apply `database/migrations/20261204000100_add_lan_multiplayer_grants.sql` and configure the cloud signing key before issuing LAN quiz packages.
+The `/health` endpoint reports server availability and protocol version. Socket.IO connections require a Firebase ID token in `auth.token`. Apply both `database/migrations/20261204000100_add_lan_multiplayer_grants.sql` and `database/migrations/20261204000200_add_lan_server_configuration.sql` before issuing LAN quiz packages. The second migration adds the online Developer-editable capacity configuration and tightens grants to a maximum of 20 players per room.
 
 ## Current protocol foundation
 
@@ -61,7 +61,7 @@ The browser sends intents, never score or game-state mutations. The server strip
 
 ## Capacity
 
-Cloud-issued room grants currently cap a room at 50 players. This is a protocol ceiling, not a tested capacity target: the host machine, router, Wi-Fi airtime, and browser clients determine practical room size. Establish supported room sizes through load testing before production rollout.
+Default limits are 2 active rooms per LAN server, 20 players per room, and 40 simultaneous players per LAN server. Developers can edit these values in Administration → Platform settings → LAN multiplayer. New settings apply to newly created rooms; existing rooms retain the limits with which they were created. Developers can also disable creation of new rooms or admission of new players without interrupting existing players' reconnects. The server enforces every limit locally; the browser's controls are not trusted. These are product limits, not a claim that every host/router can sustain the maximum: perform load tests on the intended host hardware and Wi-Fi network before production rollout.
 
 
 ## Game-mode scoring foundation
