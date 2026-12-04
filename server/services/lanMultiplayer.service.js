@@ -202,17 +202,12 @@ export async function ingestResults(uploaderId, result, { trustedServer = false 
     throw new AppError('This account is not authorized to upload results for this LAN room.', 403, 'LAN_RESULT_FORBIDDEN');
   }
 
-  if (!Array.isArray(result.rankings) || result.rankings.length === 0
-    || new Set(result.rankings.map(player => player?.userId)).size !== result.rankings.length) {
+  if (new Set(result.rankings.map(player => player?.userId)).size !== result.rankings.length) {
     throw new AppError('The LAN result participant list is invalid.', 422);
   }
   if (!trustedServer && !result.rankings.some(player => player?.userId === uploaderId)) {
     throw new AppError('Only a participant in this LAN match can submit its results.', 403, 'LAN_RESULT_FORBIDDEN');
   }
-  if (!Array.isArray(result.questionIds) || result.questionIds.length === 0) {
-    throw new AppError('The LAN result question list is invalid.', 422);
-  }
-
   const uniqueQuestions = [...new Set(result.questionIds)];
   if (uniqueQuestions.length !== result.questionIds.length || result.questionCount !== uniqueQuestions.length) {
     throw new AppError('The result question list is invalid.', 422);
@@ -252,10 +247,6 @@ export async function ingestResults(uploaderId, result, { trustedServer = false 
       || !Number.isSafeInteger(player.correctCount) || player.correctCount < 0
       || !Number.isSafeInteger(player.incorrectCount) || player.incorrectCount < 0
       || !player.submittedAnswers || typeof player.submittedAnswers !== 'object' || Array.isArray(player.submittedAnswers)
-      || !Number.isSafeInteger(player.score) || player.score < 0
-      || !Number.isSafeInteger(player.correctCount) || player.correctCount < 0
-      || !Number.isSafeInteger(player.incorrectCount) || player.incorrectCount < 0
-      || player.correctCount + player.incorrectCount > uniqueQuestions.length
       || !Number.isFinite(player.finishedAt) || player.finishedAt < result.startedAt || player.finishedAt > result.finishedAt
       || !player.answerResults || typeof player.answerResults !== 'object' || Array.isArray(player.answerResults)
       || Object.keys(player.submittedAnswers).some(questionId => !uniqueQuestions.includes(questionId))
@@ -276,7 +267,8 @@ export async function ingestResults(uploaderId, result, { trustedServer = false 
       }
       if (choiceId == null) {
         if (outcome.timedOut === true) {
-          if (outcome.isCorrect !== false || points !== 0) throw new AppError('Timeout records cannot award points.', 422);
+          if (outcome.isCorrect !== false || points !== 0 || !Number.isSafeInteger(outcome.timeLimitMs)
+            || outcome.timeLimitMs < 20_000 || outcome.timeLimitMs > 300_000) throw new AppError('Timeout records cannot award points.', 422);
           incorrectCount += 1;
         } else {
           throw new AppError('Every completed-match question must have an answer or a timeout record.', 422);
@@ -284,7 +276,7 @@ export async function ingestResults(uploaderId, result, { trustedServer = false 
       } else {
         const correctness = questionMap.get(questionId)?.get(choiceId);
         if (correctness === undefined) throw new AppError('A submitted choice does not belong to its question.', 422);
-        if (outcome.isCorrect !== correctness || outcome.timedOut === true) {
+        if (outcome.isCorrect !== correctness || outcome.timedOut !== false) {
           throw new AppError('The answer outcome does not match the quiz answer key.', 422);
         }
         if (correctness) {
@@ -319,7 +311,8 @@ export async function ingestResults(uploaderId, result, { trustedServer = false 
       }
       totalScore += points;
     }
-    if (correctCount !== player.correctCount || incorrectCount !== player.incorrectCount || totalScore !== player.score) {
+    if (correctCount + incorrectCount !== uniqueQuestions.length
+      || correctCount !== player.correctCount || incorrectCount !== player.incorrectCount || totalScore !== player.score) {
       throw new AppError('The submitted score totals do not match the individual answer records.', 422);
     }
     return {
