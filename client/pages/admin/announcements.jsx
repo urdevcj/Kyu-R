@@ -8,7 +8,6 @@ import DateTimePicker from '../../components/ui/DateTimePicker';
 import { useModal } from '../../hooks/useModal';
 import { AnnouncementRichText, AnnouncementRichTextEditor } from '../../components/announcements/AnnouncementRichText';
 import { useUiStore, useAuthStore } from '../../store';
-import { connectSocket, on as onSocket, off as offSocket } from '../../services/socket.service';
 import {
   createAnnouncement,
   deleteAnnouncement,
