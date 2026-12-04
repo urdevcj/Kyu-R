@@ -1,5 +1,4 @@
 import api from './api';
-import { auth } from '../config/firebase';
 import { connectSocket, disconnectSocket, emit, on, off, setSocketEndpoint } from './socket.service';
 
 function waitForResponse(event, send, timeoutMs = 15_000) {
@@ -64,13 +63,6 @@ export function subscribeLanEvent(event, handler) {
 export function disconnectLanServer() {
   disconnectSocket();
   setSocketEndpoint(null);
-}
-
-export async function refreshLanServerAuth() {
-  await auth.authStateReady();
-  if (!auth.currentUser) return false;
-  const token = await auth.currentUser.getIdToken(true);
-  return emit('auth:refresh', { token });
 }
 
 export async function getLanResults(roomCode) {
