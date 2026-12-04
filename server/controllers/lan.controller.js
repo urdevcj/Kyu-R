@@ -51,3 +51,13 @@ export async function ingestServerResults(req, res, next) {
     next(error);
   }
 }
+
+export async function getServerConfig(req, res, next) {
+  try {
+    lanService.assertLanServerKey(req.get('x-kyu-r-lan-server-key'));
+    const config = await lanService.getLanServerConfig();
+    res.status(200).json(config);
+  } catch (error) {
+    next(error);
+  }
+}
