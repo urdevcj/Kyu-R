@@ -16,7 +16,6 @@ import {
   deleteAnnouncementComment,
 } from '../services/announcement.service';
 import { reportAnnouncementComment } from '../services/report.service';
-import { connectSocket, emit as emitSocket, on as onSocket, off as offSocket } from '../services/socket.service';
 import { useAuthStore, useUiStore } from '../store';
 
 function formatRelativeTime(value, now = Date.now()) {
@@ -248,7 +247,6 @@ export default function AnnouncementsPage() {
   reportTargetRef.current = reportTarget;
   const { user: currentUser, highestRole } = useAuthStore();
   const [commentDrafts, setCommentDrafts] = useState({});
-  const [remoteCommentingCount, setRemoteCommentingCount] = useState(0);
   const [replyDrafts, setReplyDrafts] = useState({});
   const [replyOpen, setReplyOpen] = useState({});
   const [replySubmitting, setReplySubmitting] = useState({});
@@ -260,8 +258,6 @@ export default function AnnouncementsPage() {
   const heartMotionTimer = useRef(null);
   const heartLocks = useRef(new Set());
   const commentLoadLocks = useRef(new Set());
-  const commentRealtimeLocks = useRef(new Set());
-  const commentRealtimePending = useRef(new Set());
   const commentSubmitLocks = useRef(new Set());
   const commentHeartLocks = useRef(new Set());
   const commentHeartEventSuppressions = useRef(new Map());
@@ -328,59 +324,6 @@ export default function AnnouncementsPage() {
 
   useEffect(() => { loadAnnouncements(); }, [loadAnnouncements]);
 
-  useEffect(() => {
-    let disposed = false;
-    let registered = false;
-    const handleAnnouncementChange = async () => {
-      if (disposed) return;
-      try {
-        const updatedAnnouncements = await getAnnouncements();
-        if (!disposed) setAnnouncements(updatedAnnouncements);
-      } catch (error) {
-        if (!disposed) console.warn('[announcements] Could not refresh live announcement data:', error?.message ?? error);
-      }
-    };
-    const register = () => {
-      if (disposed || registered) return;
-      registered = true;
-      onSocket('announcements:changed', handleAnnouncementChange);
-    };
-
-    connectSocket().then(register).catch((error) => {
-      if (!disposed) console.warn('[announcements] Live announcement connection unavailable:', error?.message ?? error);
-    });
-
-    return () => {
-      disposed = true;
-      if (registered) offSocket('announcements:changed', handleAnnouncementChange);
-    };
-  }, [loadAnnouncements]);
-
-  useEffect(() => {
-    let disposed = false;
-    let registered = false;
-    const handleDiscussionChange = async (payload = {}) => {
-      if (disposed || (typeof payload.event === 'string' && payload.event.startsWith('HEART_'))) return;
-      try {
-        const updatedAnnouncements = await getAnnouncements();
-        if (!disposed) setAnnouncements(updatedAnnouncements);
-      } catch (requestError) {
-        if (!disposed) console.warn('[announcements] Could not refresh announcement counts:', requestError?.message ?? requestError);
-      }
-    };
-    const register = () => {
-      if (disposed || registered) return;
-      registered = true;
-      onSocket('announcements:comments:changed', handleDiscussionChange);
-    };
-    connectSocket().then(register).catch((connectionError) => {
-      if (!disposed) console.warn('[announcements] Live comment count connection unavailable:', connectionError?.message ?? connectionError);
-    });
-    return () => {
-      disposed = true;
-      if (registered) offSocket('announcements:comments:changed', handleDiscussionChange);
-    };
-  }, []);
 
 
   const handleHeart = async (announcement) => {
@@ -786,168 +729,9 @@ export default function AnnouncementsPage() {
     )
   );
 
-  useEffect(() => {
-    if (!activeAnnouncementId || !hasActiveCommentDraft || activeAnnouncement?.commentsDisabled) return undefined;
-    let disposed = false;
-    let heartbeat = null;
-    const announceTyping = () => emitSocket('announcements:commenting', {
-      announcementId: activeAnnouncementId,
-      typing: true,
-    });
-
-    connectSocket().then(() => {
-      if (disposed) return;
-      announceTyping();
-      heartbeat = window.setInterval(announceTyping, 2000);
-    }).catch((requestError) => {
-      if (!disposed) console.warn('[announcements] Typing indicator unavailable:', requestError?.message ?? requestError);
-    });
-
-    return () => {
-      disposed = true;
-      window.clearInterval(heartbeat);
-      emitSocket('announcements:commenting', {
-        announcementId: activeAnnouncementId,
-        typing: false,
-      });
-    };
-  }, [activeAnnouncementId, hasActiveCommentDraft, activeAnnouncement?.commentsDisabled]);
-
-  useEffect(() => {
-    if (!activeAnnouncementId) {
-      setRemoteCommentingCount(0);
-      return undefined;
-    }
-    let disposed = false;
-    const handleCommentingChange = (payload = {}) => {
-      if (payload.announcementId !== activeAnnouncementId) return;
-      setRemoteCommentingCount(Math.max(0, Number(payload.count) || 0));
-    };
-    onSocket('announcements:commenting:changed', handleCommentingChange);
-    connectSocket().catch((requestError) => {
-      if (!disposed) console.warn('[announcements] Typing indicator listener unavailable:', requestError?.message ?? requestError);
-    });
-    return () => {
-      disposed = true;
-      offSocket('announcements:commenting:changed', handleCommentingChange);
-      setRemoteCommentingCount(0);
-    };
-  }, [activeAnnouncementId]);
 
 
-  useEffect(() => {
-    if (!activeAnnouncement) return undefined;
-    const announcementId = activeAnnouncement.id;
-    const discussionIsVisible = isDiscussionPage || expandedComments === announcementId;
-    if (!discussionIsVisible || !loadedComments[announcementId]) return undefined;
 
-    let disposed = false;
-    const refreshDiscussion = async () => {
-      if (disposed) return;
-      try {
-        const existing = commentsByAnnouncement[announcementId] ?? [];
-        const loadedRootCount = existing.filter((item) => !item.parentCommentId).length;
-        let page = await getAnnouncementComments(announcementId);
-        let refreshedComments = page.comments;
-        let pageState = { hasMore: page.hasMore, nextCursor: page.nextCursor };
-        let fetchedRoots = refreshedComments.filter((item) => !item.parentCommentId).length;
-        let pageCount = 0;
-
-        while (fetchedRoots < loadedRootCount && pageState.hasMore && pageCount < 100) {
-          page = await getAnnouncementComments(announcementId, pageState.nextCursor);
-          refreshedComments = [...page.comments, ...refreshedComments];
-          pageState = { hasMore: page.hasMore, nextCursor: page.nextCursor };
-          fetchedRoots += page.comments.filter((item) => !item.parentCommentId).length;
-          pageCount += 1;
-        }
-
-        if (disposed) return;
-        setCommentsByAnnouncement((current) => ({ ...current, [announcementId]: refreshedComments }));
-        setCommentPages((current) => ({ ...current, [announcementId]: pageState }));
-        setLoadedComments((current) => ({ ...current, [announcementId]: true }));
-        const latestAnnouncements = await getAnnouncements();
-        if (!disposed) setAnnouncements(latestAnnouncements);
-      } catch (requestError) {
-        console.warn('[announcements] Live discussion refresh failed:', requestError?.message ?? requestError);
-      }
-    };
-
-    const handleCommentChange = async (payload = {}) => {
-      if (disposed || payload.announcementId !== announcementId) return;
-
-      if (payload.commentId && (payload.event === 'DELETE' || (payload.event === 'UPDATE' && payload.deletedAt))) {
-        setCommentsByAnnouncement((current) => ({
-          ...current,
-          [announcementId]: payload.event === 'DELETE'
-            ? (current[announcementId] ?? []).filter((item) => String(item.id) !== String(payload.commentId))
-            : (current[announcementId] ?? []).map((item) => String(item.id) === String(payload.commentId)
-              ? { ...item, body: null, isDeleted: true, author: null, heartCount: 0, hasHearted: false, authorHasHearted: false }
-              : item),
-        }));
-        return;
-      }
-
-      if (typeof payload.event === 'string' && payload.event.startsWith('HEART_') && payload.commentId) {
-        const isOwnReaction = payload.userId && String(payload.userId) === String(currentUser?.uid ?? currentUser?.id ?? '');
-        const suppressionKey = `${payload.commentId}:${payload.event}`;
-        const suppressionTimer = isOwnReaction ? commentHeartEventSuppressions.current.get(suppressionKey) : null;
-        if (suppressionTimer) {
-          window.clearTimeout(suppressionTimer);
-          commentHeartEventSuppressions.current.delete(suppressionKey);
-          return;
-        }
-
-        const delta = payload.event === 'HEART_INSERT' ? 1 : payload.event === 'HEART_DELETE' ? -1 : 0;
-        if (delta !== 0) {
-          setCommentsByAnnouncement((current) => ({
-            ...current,
-            [announcementId]: (current[announcementId] ?? []).map((item) => item.id === payload.commentId
-              ? {
-                  ...item,
-                  heartCount: Math.max(0, Number(item.heartCount ?? 0) + delta),
-                  ...(payload.userId && String(item.userId) === String(payload.userId)
-                    ? { authorHasHearted: payload.event === 'HEART_INSERT' }
-                    : {}),
-                  ...(isOwnReaction ? { hasHearted: payload.event === 'HEART_INSERT' } : {}),
-                }
-              : item),
-          }));
-        }
-        return;
-      }
-
-      if (commentRealtimeLocks.current.has(announcementId)) {
-        commentRealtimePending.current.add(announcementId);
-        return;
-      }
-
-      commentRealtimeLocks.current.add(announcementId);
-      try {
-        do {
-          commentRealtimePending.current.delete(announcementId);
-          await refreshDiscussion();
-        } while (!disposed && commentRealtimePending.current.has(announcementId));
-      } finally {
-        commentRealtimeLocks.current.delete(announcementId);
-      }
-    };
-
-    let registered = false;
-    const register = () => {
-      if (disposed || registered) return;
-      registered = true;
-      onSocket('announcements:comments:changed', handleCommentChange);
-    };
-
-    connectSocket().then(register).catch((error) => {
-      if (!disposed) console.warn('[announcements] Live discussion connection unavailable:', error?.message ?? error);
-    });
-
-    return () => {
-      disposed = true;
-      if (registered) offSocket('announcements:comments:changed', handleCommentChange);
-    };
-  }, [activeAnnouncement?.id, isDiscussionPage, expandedComments, loadedComments, commentsByAnnouncement, currentUser?.uid]);
 
   const reportReasons = [
     { value: 'Spam or misleading', label: 'Spam or misleading', description: 'Unwanted or deceptive content' },
