@@ -6,6 +6,10 @@ export const SocketEvents = {
 
   // room — client emits
   JOIN_ROOM: "room:join",
+  LAN_ROOM_CREATE: "room:create",
+  LAN_ROOM_JOIN: "room:join",
+  LAN_ROOM_START: "room:start",
+  LAN_ROOM_LEAVE: "room:leave",
   LEAVE_ROOM: "room:leave",
   KICK_PLAYER: "lobby:kick_player",
 
@@ -35,6 +39,15 @@ export const SocketEvents = {
   ANSWER_REJECTED: "game:answer_rejected",
   LEADERBOARD_UPDATE: "game:leaderboard_update",
   GAME_FINISHED: "game:finished",
+  LAN_ROOM_CREATED: "room:created",
+  LAN_ROOM_JOINED: "room:joined",
+  LAN_ROOM_STATE: "room:state",
+  LAN_GAME_QUESTION: "game:question",
+  LAN_GAME_RESUME: "game:resume",
+  LAN_GAME_SCORE: "game:score",
+  LAN_GAME_LEADERBOARD: "game:leaderboard",
+  LAN_GAME_RESULTS_PENDING: "game:results-pending",
+  LAN_GAME_RESULTS_PERSISTED: "game:results-persisted",
 
   // normal mode
   NORMAL_SUBMIT_ANSWER: "normal:submit_answer",
