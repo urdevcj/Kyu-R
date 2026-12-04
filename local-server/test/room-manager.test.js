@@ -152,7 +152,7 @@ test('Normal Mode progresses each player independently', () => {
   manager.closeAll();
 });
 
-test('Normal Mode ends only after every connected player finishes', () => {
+test('Normal Mode waits for every remaining player to finish or forfeit', () => {
   const manager = new RoomManager();
   const room = manager.createRoom(player('host'), quiz, { mode: 'normal' });
   manager.joinRoom(room.code, player('guest'));
@@ -164,6 +164,24 @@ test('Normal Mode ends only after every connected player finishes', () => {
   manager.closeAll();
 });
 
+
+test('a disconnected unfinished Normal Mode player cannot produce an incomplete final result', () => {
+  const manager = new RoomManager();
+  const room = manager.createRoom(player('host'), quiz, { mode: 'normal' });
+  manager.joinRoom(room.code, player('guest'));
+  manager.startRoom(room.code, 'host');
+  while (currentQuestion(manager, room.code, 'host')) answerCurrentQuestion(manager, room.code, 'host');
+  manager.disconnectUser('guest');
+  assert.equal(manager.getRoom(room.code).status, 'playing');
+  manager.leaveRoom(room.code, 'guest');
+  assert.equal(manager.getRoom(room.code).status, 'finished');
+  const result = manager.getResults(room.code);
+  assert.equal(result.rankings.length, 1);
+  assert.equal(result.rankings[0].userId, 'host');
+  assert.equal(result.rankings[0].answerResults.q1.isCorrect, true);
+  assert.equal(result.rankings[0].answerResults.q2.isCorrect, true);
+  manager.closeAll();
+});
 
 test('restores a persisted active room without resetting player progress or question timers', () => {
   const original = new RoomManager();
