@@ -401,7 +401,7 @@ export class RoomManager extends EventEmitter {
     if (!room) return [];
     return [...room.players.values()]
       .map(player => ({ userId: player.userId, displayName: player.displayName, score: player.score, correctCount: player.correctCount }))
-      .sort((a, b) => b.score - a.score || b.correctCount - a.correctCount);
+      .sort((a, b) => b.score - a.score);
   }
 
   getResumeState(code, userId) {
@@ -529,7 +529,7 @@ export class RoomManager extends EventEmitter {
         submittedAnswers: { ...player.submittedAnswers },
         answerResults: { ...player.answerResults },
       }))
-      .sort((a, b) => b.score - a.score || b.correctCount - a.correctCount
+      .sort((a, b) => b.score - a.score
         || (a.finishedAt ?? Infinity) - (b.finishedAt ?? Infinity)
         || String(a.userId).localeCompare(String(b.userId)))
       .map((player, index) => ({ ...player, rank: index + 1 }));
