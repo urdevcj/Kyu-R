@@ -246,6 +246,10 @@ export async function ingestResults(uploaderId, result, { trustedServer = false 
       || !Number.isSafeInteger(player.score) || player.score < 0
       || !Number.isSafeInteger(player.correctCount) || player.correctCount < 0
       || !Number.isSafeInteger(player.incorrectCount) || player.incorrectCount < 0
+      || !Array.isArray(player.questionIds) || player.questionIds.length !== uniqueQuestions.length
+      || new Set(player.questionIds).size !== uniqueQuestions.length
+      || player.questionIds.some(questionId => !uniqueQuestions.includes(questionId))
+      || (result.mode === 'rush' && player.questionIds.some((questionId, index) => questionId !== uniqueQuestions[index]))
       || !player.submittedAnswers || typeof player.submittedAnswers !== 'object' || Array.isArray(player.submittedAnswers)
       || !Number.isFinite(player.finishedAt) || player.finishedAt < result.startedAt || player.finishedAt > result.finishedAt
       || !player.answerResults || typeof player.answerResults !== 'object' || Array.isArray(player.answerResults)
