@@ -5,6 +5,15 @@ import { signOut } from "firebase/auth";
 import { useAuthStore } from "../store";
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
+let socketUrlOverride = null;
+
+function getSocketUrl() {
+  try {
+    const sharedEndpoint = typeof window !== 'undefined' ? window.localStorage.getItem('kyu-r:socket-endpoint:v1') : null;
+    if (sharedEndpoint) return sharedEndpoint;
+  } catch {}
+  return socketUrlOverride || SOCKET_URL;
+}
 const CONNECT_TIMEOUT = 15000;
 const TAB_COORDINATION_CHANNEL = "kyu-r:socket:";
 const TAB_LOCK_NAME = "kyu-r:socket-owner:";
@@ -240,7 +249,7 @@ function createLeaderSocket(credentials, generation) {
   if (socket && socketUserId === credentials.userId) return socket;
   if (socket) socket.disconnect();
 
-  const activeSocket = io(SOCKET_URL, {
+  const activeSocket = io(getSocketUrl(), {
     auth: createSocketAuth(),
     reconnection: true,
     reconnectionAttempts: Infinity,
@@ -358,7 +367,7 @@ function waitForSharedConnection(generation) {
 }
 
 export async function connectSocket() {
-  if (!SOCKET_URL) throw new Error("Missing NEXT_PUBLIC_SOCKET_URL environment variable.");
+  if (!getSocketUrl()) throw new Error("Missing NEXT_PUBLIC_SOCKET_URL environment variable.");
   if (connectionPromise) return connectionPromise;
 
   const generation = connectionGeneration;
@@ -391,6 +400,34 @@ export async function connectSocket() {
     return await attempt;
   } finally {
     if (connectionPromise === attempt) connectionPromise = null;
+  }
+}
+
+export function setSocketEndpoint(endpoint = null) {
+  if (endpoint == null || endpoint === '') {
+    try { window.localStorage.removeItem('kyu-r:socket-endpoint:v1'); } catch {}
+    if (socketUrlOverride !== null) disconnectSocket();
+    socketUrlOverride = null;
+    return;
+  }
+  let parsed;
+  try {
+    parsed = new URL(endpoint);
+  } catch {
+    throw new Error('Enter a complete LAN server URL, including http:// or https://.');
+  }
+  if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password
+    || parsed.pathname !== '/' || parsed.search || parsed.hash) {
+    throw new Error('The LAN server URL must be a plain HTTP(S) origin without credentials or a path.');
+  }
+  if (typeof window !== 'undefined' && window.location.protocol === 'https:' && parsed.protocol !== 'https:') {
+    throw new Error('Secure Kyu-R pages require an HTTPS/WSS LAN server endpoint. Plain HTTP LAN connections are blocked by browsers.');
+  }
+  const normalized = parsed.origin;
+  try { window.localStorage.setItem('kyu-r:socket-endpoint:v1', normalized); } catch {}
+  if (socketUrlOverride !== normalized) {
+    disconnectSocket();
+    socketUrlOverride = normalized;
   }
 }
 

@@ -7,11 +7,20 @@ import supabase from '../config/supabase.js';
 import firebaseApp from '../config/firebase.js';
 import { getAuth } from 'firebase-admin/auth';
 import { disconnectUserSockets } from '../socket/index.js';
+import * as lanMultiplayerService from './lanMultiplayer.service.js';
 
 const firebaseAuth = getAuth(firebaseApp);
 
 export async function getSettings() {
   return adminRepository.findAllSettings();
+}
+
+export async function getLanServerConfig() {
+  return lanMultiplayerService.getLanServerConfig();
+}
+
+export async function updateLanServerConfig(payload, updatedBy) {
+  return lanMultiplayerService.updateLanServerConfig(payload, updatedBy);
 }
 
 export async function getActiveRoomCount() {

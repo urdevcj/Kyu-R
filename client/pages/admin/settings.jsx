@@ -3,6 +3,7 @@ import RoomCapSettings from "../../components/admin/RoomCapSettings";
 import RoomQuestionMinimumSettings from "../../components/admin/RoomQuestionMinimumSettings";
 import ScheduledAccessPanel from "../../components/admin/ScheduledAccessPanel";
 import FinalDefenseToggle from "../../components/admin/FinalDefenseToggle";
+import LanServerSettings from "../../components/admin/LanServerSettings";
 import { useAdminSettings } from "../../hooks/useAdminSettings";
 import { useAuthStore } from "../../store";
 
@@ -11,6 +12,7 @@ const SETTINGS_SECTIONS = [
   { id: "room-question-minimum", number: "02", label: "Question minimum", short: "Question pool", detail: "Room creation threshold" },
   { id: "scheduled-access", number: "03", label: "Scheduled access", short: "Access schedule", detail: "Daily availability window" },
   { id: "final-defense", number: "04", label: "Final Defense", short: "Defense mode", detail: "Restricted access mode" },
+  { id: "lan-server", number: "05", label: "LAN multiplayer", short: "LAN capacity", detail: "Local server limits" },
 ];
 
 function StatusMark({ active = false, neutral = false }) {
@@ -157,6 +159,9 @@ export default function AdminSettingsPage() {
           </SettingsSection>
           <SettingsSection id="final-defense" number="04" title="Final Defense mode" description="Limit access to panelists and approved testers.">
             <FinalDefenseToggle enabled={finalDefenseEnabled} onToggled={setFinalDefense} canManage={canManage} />
+          </SettingsSection>
+          <SettingsSection id="lan-server" number="05" title="LAN multiplayer capacity" description="Configure the room and player limits enforced by each dedicated local server.">
+            <LanServerSettings canManage={canManage} />
           </SettingsSection>
         </main>
       </div>

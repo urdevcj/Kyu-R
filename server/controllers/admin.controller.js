@@ -13,6 +13,24 @@ export async function getSettings(req, res, next) {
 }
 
 
+export async function getLanServerConfig(req, res, next) {
+  try {
+    const config = await adminService.getLanServerConfig();
+    res.status(200).json({ config });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function updateLanServerConfig(req, res, next) {
+  try {
+    const config = await adminService.updateLanServerConfig(req.body, req.user.uid);
+    res.status(200).json({ config });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function getActiveRoomCount(req, res, next) {
   try {
     const activeRooms = await adminService.getActiveRoomCount();

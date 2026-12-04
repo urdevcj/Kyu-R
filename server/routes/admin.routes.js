@@ -67,6 +67,18 @@ router.get(
 );
 
 router.get(
+  '/settings/lan-server',
+  ...requireAdmin,
+  adminController.getLanServerConfig
+);
+
+router.patch(
+  '/settings/lan-server',
+  ...requireDeveloper,
+  adminController.updateLanServerConfig
+);
+
+router.get(
   '/settings',
   ...requireAdmin,
   adminController.getSettings

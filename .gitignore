@@ -30,3 +30,7 @@ coverage/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local multiplayer server state and TLS material
+local-server/data/
+local-server/certs/

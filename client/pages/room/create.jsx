@@ -1,3 +1,4 @@
+import Link from "next/link";
 import CreateRoomForm from "../../components/room/CreateRoomForm";
 
 const STEPS = [
@@ -112,6 +113,12 @@ export default function CreateRoomPage() {
                 <StepItem key={step.number} {...step} last={index === STEPS.length - 1} />
               ))}
             </ol>
+          </section>
+
+          <section className="rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4">
+            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Playing on the same Wi-Fi?</p>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">Use a dedicated local server for multiplayer gameplay, with cloud sign-in and result saving.</p>
+            <Link href="/room/lan" className="mt-3 inline-flex min-h-10 items-center rounded-full bg-[var(--md-sys-color-secondary-container)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-secondary-container)]">Open LAN multiplayer</Link>
           </section>
 
           <section className="flex items-start gap-3 rounded-[var(--md-sys-shape-corner-large)] bg-[var(--md-sys-color-tertiary-container)] p-4 text-[var(--md-sys-color-on-tertiary-container)]">
