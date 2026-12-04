@@ -1,7 +1,6 @@
 import express          from 'express';
 import cors             from 'cors';
 import helmet           from 'helmet';
-import { preAuthLimiter } from '../middleware/rateLimiter.js';
 import { consumeRateLimits, getRequestIp } from '../utils/distributedRateLimit.js';
 import { identifyRateLimitUser } from '../middleware/authenticate.js';
 import { verifyAppCheck } from '../middleware/appCheck.js';
@@ -55,7 +54,6 @@ app.use(cors({
   credentials: true,
   optionsSuccessStatus: 204,
 }));
-app.use(preAuthLimiter);
 app.use(verifyAppCheck);
 app.use(identifyRateLimitUser);
 app.use(async (req, res, next) => {
@@ -67,6 +65,11 @@ app.use(async (req, res, next) => {
     ? `user:${req.rateLimitUserId}`
     : `ip:${getRequestIp(req)}`;
   const policies = [{
+    name: 'pre-auth-ip',
+    key: `http:pre-auth-ip:ip:${getRequestIp(req)}`,
+    limit: 3000,
+    windowSeconds: 300,
+  }, {
     name: 'general',
     key: `http:general:${identity}`,
     limit: 200,
@@ -96,7 +99,7 @@ app.use(async (req, res, next) => {
 
   try {
     const results = await consumeRateLimits(policies);
-    const general = results[0];
+    const general = results.find(result => result.name === 'general');
     res.setHeader('RateLimit-Limit', String(general.limit));
     res.setHeader('RateLimit-Remaining', String(Math.max(0, general.limit - general.count)));
 
@@ -110,7 +113,9 @@ app.use(async (req, res, next) => {
           ? 'Too many authentication attempts. Please wait before trying again.'
           : blocked.name === 'mutations'
             ? 'Too many changes in a short time. Please slow down and try again.'
-            : 'You are making requests too quickly. Please wait a moment and try again.',
+            : blocked.name === 'pre-auth-ip'
+              ? 'Too many requests from this network. Please wait before trying again.'
+              : 'You are making requests too quickly. Please wait a moment and try again.',
         retryAfter: blocked.retryAfter,
       });
     }
