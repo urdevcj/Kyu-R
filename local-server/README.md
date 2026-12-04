@@ -57,7 +57,7 @@ This is a substantial end-to-end LAN implementation, but it is not yet a product
 
 ## Security model
 
-The browser sends intents, never score or game-state mutations. The server strips answer keys from player question payloads. Quiz answer keys are accepted only inside a package signed by the cloud issuer's Ed25519 key. Each connection is authenticated with a Firebase ID token. Room codes are identifiers, not authentication credentials.
+The browser sends intents, never score or game-state mutations. The server strips answer keys and explanations from player question payloads. Quiz answer keys are fetched directly by the LAN host and accepted only inside a package signed by the cloud issuer's Ed25519 key; the browser never receives that package. Each player connection is authenticated with a Firebase ID token. A separate 32-byte shared LAN-server credential authenticates server-to-cloud quiz delivery and result upload; it must never be sent to the browser or confused with a Firebase service-account or Supabase service-role key. Room codes are identifiers, not authentication credentials.
 
 ## Capacity
 
@@ -84,7 +84,7 @@ When an authenticated player reconnects within the 30-second grace period, the s
 
 A finished LAN match emits a stable `resultId` (UUID) that remains unchanged when the in-memory result is read again. The envelope includes room/quiz/mode metadata, start and finish timestamps, deterministic final ranks, per-player score totals, submitted choice IDs, correct-question IDs, answer outcomes, and timeout outcomes. This gives the cloud persistence layer a stable idempotency key and enough structured data to map into Kyu-R's existing session, result, answer, and player-question records.
 
-The cloud result-ingestion endpoint now accepts these envelopes after checking the registered grant, participant identity, quiz/question/choice membership, answer correctness, and the exact Normal/Rush scoring formula. The LAN host never receives database credentials. Finished result envelopes are queued to disk and retried; active room state remains in memory, so a host-process crash during a live match can still lose the unfinished game.
+The cloud result-ingestion endpoint accepts these envelopes from the trusted LAN host after checking the registered grant and original host ownership, participant records, complete quiz/question/choice membership, answer correctness, and the exact Normal/Rush scoring formula. The LAN host never receives database credentials. Finished result envelopes are queued to disk and retried at startup and periodically. Active room state and timer deadlines are also atomically snapshotted to disk and restored after a host-process restart.
 
 
 ## Cloud integration endpoints
@@ -94,6 +94,7 @@ The cloud API exposes:
 - `POST /api/lan/rooms/register` — binds that grant to the one six-digit room code created by the LAN server.
 - `POST /api/lan/join-tickets` — an authenticated participant receives a short-lived signed ticket bound to their account, grant, and room code.
 - `POST /api/lan/results/server` — the LAN host uploads queued result envelopes using the restricted shared server credential; this path is idempotent and does not require a connected player token.
+- `POST /api/lan/results` — authenticated participant fallback for submitting a result envelope.
 - `POST /api/lan/results` — an authenticated participant fallback for result submission.
 - `GET /api/lan/results/:roomCode` — an authenticated participant reloads persisted LAN results. The cloud verifies grant ownership, participant membership, quiz/question/choice membership, answer correctness, score totals, and idempotent result identity before using the existing result persistence pipeline.
 
