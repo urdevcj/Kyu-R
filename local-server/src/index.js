@@ -13,6 +13,13 @@ const allowedOrigins = new Set((process.env.KYU_R_LAN_ALLOWED_ORIGINS ?? '')
   .split(',').map(value => value.trim()).filter(Boolean));
 const rooms = new RoomManager();
 const userSockets = new Map();
+rooms.on('question-expired', payload => {
+  io.to(payload.code).emit('game:question-expired', {
+    questionId: payload.questionId,
+    index: payload.index,
+    unansweredUserIds: payload.unansweredUserIds,
+  });
+});
 rooms.on('answer-count', payload => {
   io.to(payload.code).emit('game:answer-count', {
     questionId: payload.questionId,
