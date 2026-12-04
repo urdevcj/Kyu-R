@@ -30,12 +30,8 @@ export async function connectLanServer(serverUrl) {
 
 export async function createLanRoom({ serverUrl, quizId, mode = 'rush', playerLimit = 10 }) {
   await connectLanServer(serverUrl);
-  const grant = await api.post('/lan/quiz-packages', { quizId, mode, playerLimit });
-  const response = await waitForResponse('room:created', () => emit('room:create', {
-    quizPackage: grant.quizPackage,
-    options: { mode: grant.mode, playerLimit: grant.playerLimit },
-  }));
-  return { ...response.room, grantId: grant.grantId };
+  const response = await waitForResponse('room:created', () => emit('room:create', { quizId, mode, playerLimit }));
+  return response.room;
 }
 
 export async function joinLanRoom({ serverUrl, roomCode, grantId }) {
