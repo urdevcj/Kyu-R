@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { EventEmitter } from 'node:events';
+import { calculateNormalScore, calculateRushScore } from './scoring.js';
 
 const ROOM_CODE_LENGTH = 6;
 const RECONNECT_GRACE_MS = 30_000;
@@ -30,6 +31,7 @@ function publicRoom(room) {
     code: room.code,
     ownerId: room.ownerId,
     status: room.status,
+    mode: room.mode,
     quizId: room.quiz.quizId,
     quizTitle: room.quiz.title ?? 'Quiz',
     questionCount: room.quiz.questions.length,
@@ -45,12 +47,15 @@ export class RoomManager extends EventEmitter {
   #timers = new Map();
 
   createRoom(user, quiz, options = {}) {
+    const mode = options.mode ?? 'rush';
+    if (!['normal', 'rush'].includes(mode)) throw new Error('Unsupported game mode.');
     if (this.#userRooms.has(user.userId)) throw new Error('You are already in a room.');
     const code = makeRoomCode(this.#rooms);
     const room = {
       code,
       ownerId: user.userId,
       status: 'waiting',
+      mode,
       quiz,
       currentIndex: -1,
       questionStartedAt: null,
@@ -82,6 +87,7 @@ export class RoomManager extends EventEmitter {
       score: 0,
       correctCount: 0,
       answeredQuestions: new Set(),
+      finishedAt: null,
     });
     this.#userRooms.set(user.userId, room.code);
   }
@@ -156,9 +162,19 @@ export class RoomManager extends EventEmitter {
     if (typeof choiceId !== 'string' || choiceId.length > 128) throw new Error('Invalid answer choice.');
     const correct = choiceId === question.correctChoiceId;
     player.answeredQuestions.add(questionId);
+    let points = 0;
     if (correct) {
+      if (room.mode === 'rush') {
+        const elapsed = Date.now() - room.questionStartedAt;
+        const remaining = Math.max(0, room.questionDurationMs - elapsed);
+        points = calculateRushScore(question.difficulty, remaining, room.questionDurationMs);
+      } else {
+        const eligiblePlayers = [...room.players.values()].filter(entry => entry.connected);
+        const finishPosition = eligiblePlayers.filter(entry => entry.finishedAt != null).length + 1;
+        points = calculateNormalScore(question.difficulty, finishPosition, eligiblePlayers.length);
+      }
       player.correctCount += 1;
-      player.score += Number.isFinite(question.points) ? Math.max(0, Math.min(question.points, 5000)) : 1000;
+      player.score += points;
     }
     const connectedPlayers = [...room.players.values()].filter(entry => entry.connected);
     const allAnswered = connectedPlayers.length > 0
@@ -168,6 +184,7 @@ export class RoomManager extends EventEmitter {
       questionId,
       accepted: true,
       correct,
+      points,
       score: player.score,
       answeredCount: connectedPlayers.filter(entry => entry.answeredQuestions.has(questionId)).length,
       playerCount: connectedPlayers.length,
@@ -244,6 +261,7 @@ export class RoomManager extends EventEmitter {
     return {
       code: room.code,
       quizId: room.quiz.quizId,
+      mode: room.mode,
       rankings: [...room.players.values()]
         .map(player => ({ userId: player.userId, displayName: player.displayName, score: player.score, correctCount: player.correctCount }))
         .sort((a, b) => b.score - a.score || b.correctCount - a.correctCount),
