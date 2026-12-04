@@ -213,6 +213,13 @@ export async function registerRoom(hostId, { grantId, roomCode }) {
       if (current.room_code !== roomCode) throw new AppError('This authorization was claimed by another room.', 409);
     }
   }
+  const { error: hostPlayerError } = await supabase.from('lan_room_players').upsert({
+    grant_id: grantId,
+    user_id: hostId,
+    role: 'host',
+  }, { onConflict: 'grant_id,user_id' });
+  if (hostPlayerError) throw hostPlayerError;
+
   return { registered: true, roomCode };
 }
 
@@ -230,6 +237,13 @@ export async function issueJoinTicket(userId, { grantId, roomCode }) {
   if (!grant || grant.completed_at || grant.room_code !== roomCode || new Date(grant.expires_at).getTime() <= Date.now()) {
     throw new AppError('This LAN room authorization has expired.', 404, 'LAN_GRANT_EXPIRED');
   }
+
+  const { error: participantError } = await supabase.from('lan_room_players').upsert({
+    grant_id: grantId,
+    user_id: userId,
+    role: 'player',
+  }, { onConflict: 'grant_id,user_id' });
+  if (participantError) throw participantError;
 
   const now = Date.now();
   return {
@@ -267,6 +281,17 @@ export async function ingestResults(uploaderId, result, { trustedServer = false 
     || (grant.result_id && grant.result_id !== result.resultId)
     || (grant.completed_at && grant.result_id !== result.resultId)) {
     throw new AppError('This account is not authorized to upload results for this LAN room.', 403, 'LAN_RESULT_FORBIDDEN');
+  }
+
+  const { data: admittedPlayers, error: admittedPlayersError } = await supabase
+    .from('lan_room_players')
+    .select('user_id')
+    .eq('grant_id', result.grantId);
+  if (admittedPlayersError) throw admittedPlayersError;
+  const admittedUserIds = new Set((admittedPlayers ?? []).map(player => player.user_id));
+  if (!admittedUserIds.has(grant.host_id)
+    || result.rankings.some(player => !admittedUserIds.has(player?.userId))) {
+    throw new AppError('The result contains an account that was not registered for this LAN room.', 403, 'LAN_RESULT_PARTICIPANT_FORBIDDEN');
   }
 
   if (new Set(result.rankings.map(player => player?.userId)).size !== result.rankings.length) {
@@ -491,6 +516,13 @@ export async function verifyJoinTicket(hostId, { grantId, roomCode, joinTicket }
   if (!user || String(user.email ?? '').toLowerCase().endsWith('@deleted.invalid')) {
     throw new AppError('This player account is no longer available.', 403, 'LAN_PLAYER_UNAVAILABLE');
   }
+
+  const { error: participantError } = await supabase.from('lan_room_players').upsert({
+    grant_id: grantId,
+    user_id: user.id,
+    role: 'player',
+  }, { onConflict: 'grant_id,user_id' });
+  if (participantError) throw participantError;
 
   return {
     valid: true,
