@@ -157,6 +157,7 @@ app.use(async (req, res, next) => {
   }
 });
 app.use('/api/lan/results/server', express.json({ limit: '8mb', strict: true, inflate: false }));
+app.use('/api/lan/mobile/verify-quiz-package', express.json({ limit: '8mb', strict: true, inflate: false }));
 app.use(express.json({ limit: '256kb', strict: true, inflate: false }));
 
 app.use('/api/auth',        authRoutes);
