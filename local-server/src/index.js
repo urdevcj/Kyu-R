@@ -7,6 +7,7 @@ import { verifyFirebaseIdToken } from './auth.js';
 import { verifyQuizPackage, verifyLanJoinTicket } from './quiz-package.js';
 import { RoomManager } from './room-manager.js';
 import { ResultUploader } from './result-uploader.js';
+import { RoomStateStore } from './room-state-store.js';
 
 const host = process.env.KYU_R_LAN_HOST ?? '0.0.0.0';
 const port = Number(process.env.KYU_R_LAN_PORT ?? 4174);
@@ -17,6 +18,7 @@ const allowedOrigins = new Set((process.env.KYU_R_LAN_ALLOWED_ORIGINS ?? '')
 const rooms = new RoomManager();
 const userSockets = new Map();
 const hostTokens = new Map();
+const roomStore = new RoomStateStore(process.env.KYU_R_LAN_STATE_FILE ?? './data/rooms.json');
 const uploader = new ResultUploader({
   apiUrl: process.env.KYU_R_API_URL,
   directory: process.env.KYU_R_LAN_RESULT_DIR ?? './data/pending-results',
@@ -77,6 +79,36 @@ const handleHttpRequest = (req, res) => {
 const tlsCertPath = process.env.KYU_R_LAN_TLS_CERT_FILE;
 const tlsKeyPath = process.env.KYU_R_LAN_TLS_KEY_FILE;
 if (Boolean(tlsCertPath) !== Boolean(tlsKeyPath)) throw new Error('Configure both KYU_R_LAN_TLS_CERT_FILE and KYU_R_LAN_TLS_KEY_FILE, or neither.');
+let persistenceTimer = null;
+let persistenceChain = Promise.resolve();
+let isShuttingDown = false;
+
+function persistRoomState() {
+  const snapshot = rooms.exportSnapshot();
+  persistenceChain = persistenceChain.catch(() => {}).then(() => roomStore.save(snapshot));
+  return persistenceChain;
+}
+
+function scheduleRoomPersistence() {
+  if (persistenceTimer) clearTimeout(persistenceTimer);
+  persistenceTimer = setTimeout(() => {
+    persistenceTimer = null;
+    persistRoomState().catch(error => console.error('[lan-state] Snapshot write failed:', error?.message ?? error));
+  }, 200);
+  persistenceTimer.unref?.();
+}
+
+for (const event of ['question', 'answer-count', 'question-expired', 'question-advanced', 'player-finished', 'player-left', 'finished']) {
+  rooms.on(event, scheduleRoomPersistence);
+}
+
+const persistedRoomState = await roomStore.load();
+if (persistedRoomState) {
+  const restoredCount = rooms.restoreSnapshot(persistedRoomState);
+  console.info(`[lan-state] Restored ${restoredCount} room(s) from disk.`);
+  scheduleRoomPersistence();
+}
+
 const server = tlsCertPath
   ? createHttpsServer({ cert: readFileSync(tlsCertPath), key: readFileSync(tlsKeyPath) }, handleHttpRequest)
   : createHttpServer(handleHttpRequest);
@@ -136,6 +168,7 @@ io.on('connection', socket => {
         socket.join(reconnectingRoomCode);
         socket.emit('room:state', rooms.getRoom(reconnectingRoomCode));
         socket.emit('game:resume', rooms.getResumeState(reconnectingRoomCode, user.userId));
+        scheduleRoomPersistence();
         const restoredState = rooms.getRoom(reconnectingRoomCode);
         if (restoredState?.status === 'finished') socket.emit('game:finished', rooms.getResults(reconnectingRoomCode));
       } catch {}
@@ -174,11 +207,13 @@ io.on('connection', socket => {
         throw new Error(body.message ?? 'The cloud service rejected this room authorization.');
       }
       socket.join(room.code);
+      scheduleRoomPersistence();
       ack({ ok: true, room });
       socket.emit('room:created', { ok: true, room });
       io.to(room.code).emit('room:state', room);
     } catch (error) {
       if (room) rooms.closeRoom(room.code);
+      scheduleRoomPersistence();
       ack({ ok: false, error: error.message });
       socket.emit('room:created', { ok: false, error: error.message });
     }
@@ -191,6 +226,7 @@ io.on('connection', socket => {
       verifyLanJoinTicket(payload.joinTicket, user.userId, payload.code, currentRoom.grantId);
       const room = rooms.joinRoom(payload.code, user);
       socket.join(room.code);
+      scheduleRoomPersistence();
       ack({ ok: true, room });
       socket.emit('room:joined', { ok: true, room });
       io.to(room.code).emit('room:state', room);
@@ -203,6 +239,7 @@ io.on('connection', socket => {
   socket.on('room:start', (payload = {}, ack = () => {}) => {
     try {
       const room = rooms.startRoom(payload.code, user.userId);
+      scheduleRoomPersistence();
       ack({ ok: true, room });
       io.to(room.code).emit('game:started', room);
     } catch (error) {
@@ -213,6 +250,7 @@ io.on('connection', socket => {
   socket.on('answer:submit', (payload = {}, ack = () => {}) => {
     try {
       const result = rooms.submitAnswer(payload.code, user.userId, payload.questionId, payload.choiceId);
+      scheduleRoomPersistence();
       ack({ ok: true, result });
       io.to(`user:${user.userId}`).emit('game:score', { questionId: result.questionId, score: result.score, correct: result.correct });
       io.to(payload.code).emit('game:leaderboard', rooms.getLeaderboard(payload.code));
@@ -223,6 +261,7 @@ io.on('connection', socket => {
 
   socket.on('room:leave', (payload = {}, ack = () => {}) => {
     const room = rooms.leaveRoom(payload.code, user.userId);
+    scheduleRoomPersistence();
     io.in(`user:${user.userId}`).socketsLeave(String(payload.code));
     ack({ ok: true, room });
     if (room) io.to(String(payload.code)).emit('room:state', room);
@@ -235,7 +274,9 @@ io.on('connection', socket => {
     if (activeSockets?.size) return;
     userSockets.delete(user.userId);
     hostTokens.delete(user.userId);
+    if (isShuttingDown) return;
     const room = rooms.disconnectUser(user.userId);
+    scheduleRoomPersistence();
     if (room) io.to(room.code).emit('room:state', room);
   });
 });
@@ -249,9 +290,16 @@ const retryInterval = setInterval(() => {
 }, 15_000);
 retryInterval.unref?.();
 
-const shutdown = () => {
+const shutdown = async () => {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
   clearInterval(retryInterval);
-  rooms.closeAll();
+  if (persistenceTimer) clearTimeout(persistenceTimer);
+  try {
+    await persistRoomState();
+  } catch (error) {
+    console.error('[lan-state] Final room snapshot failed:', error?.message ?? error);
+  }
   io.close(() => server.close(() => process.exit(0)));
 };
 process.on('SIGINT', shutdown);
