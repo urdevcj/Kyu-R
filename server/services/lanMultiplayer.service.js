@@ -199,7 +199,7 @@ export async function ingestResults(hostId, result) {
   if (expectedQuestionError) throw expectedQuestionError;
   const expectedQuestionIds = (expectedQuestions ?? []).map(question => question.id);
   if (expectedQuestionIds.length !== uniqueQuestions.length
-    || expectedQuestionIds.some(questionId => !uniqueQuestions.includes(questionId))) {
+    || expectedQuestionIds.some((questionId, index) => questionId !== uniqueQuestions[index])) {
     throw new AppError('The result must include the complete authorized quiz question set.', 422);
   }
   const { data: questions, error: questionError } = await supabase
