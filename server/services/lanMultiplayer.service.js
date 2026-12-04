@@ -181,8 +181,12 @@ export async function ingestResults(hostId, result) {
     .eq('id', result.grantId)
     .maybeSingle();
   if (grantError) throw grantError;
-  if (!grant || grant.host_id !== hostId || grant.quiz_id !== result.quizId || grant.mode !== result.mode || grant.room_code !== result.code) {
+  if (!grant || grant.host_id !== result.hostId || grant.quiz_id !== result.quizId || grant.mode !== result.mode || grant.room_code !== result.code) {
     throw new AppError('This account is not authorized to upload results for this LAN room.', 403, 'LAN_RESULT_FORBIDDEN');
+  }
+
+  if (!Array.isArray(result.rankings) || !result.rankings.some(player => player?.userId === hostId)) {
+    throw new AppError('Only a participant in this LAN match can submit its results.', 403, 'LAN_RESULT_FORBIDDEN');
   }
 
   const uniqueQuestions = [...new Set(result.questionIds)];
