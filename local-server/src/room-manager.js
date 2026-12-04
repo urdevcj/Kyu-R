@@ -1,4 +1,4 @@
-import { randomInt, randomUUID } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 
 const ROOM_CODE_LENGTH = 6;
@@ -30,7 +30,6 @@ function publicRoom(room) {
     code: room.code,
     ownerId: room.ownerId,
     status: room.status,
-    mode: room.mode,
     quizId: room.quiz.quizId,
     quizTitle: room.quiz.title ?? 'Quiz',
     questionCount: room.quiz.questions.length,
@@ -45,26 +44,19 @@ export class RoomManager extends EventEmitter {
   #userRooms = new Map();
   #timers = new Map();
 
-  constructor() {
-    super();
-  }
-
   createRoom(user, quiz, options = {}) {
     if (this.#userRooms.has(user.userId)) throw new Error('You are already in a room.');
     const code = makeRoomCode(this.#rooms);
     const room = {
-      id: randomUUID(),
       code,
       ownerId: user.userId,
       status: 'waiting',
-      mode: options.mode === 'normal' ? 'normal' : 'rush',
       quiz,
       currentIndex: -1,
       questionStartedAt: null,
       questionDurationMs: Math.min(Math.max(Number(options.questionDurationMs) || 20_000, 5_000), MAX_QUESTION_DURATION_MS),
       players: new Map(),
       createdAt: Date.now(),
-      finishedAt: null,
     };
     this.#rooms.set(code, room);
     this.#addPlayer(room, user);
@@ -172,7 +164,7 @@ export class RoomManager extends EventEmitter {
       accepted: true,
       correct,
       score: player.score,
-      answeredCount: player.answers.size,
+      answeredCount: [...room.players.values()].filter(entry => entry.answers.has(questionId)).length,
       playerCount: room.players.size,
       allAnswered,
     };
@@ -207,7 +199,6 @@ export class RoomManager extends EventEmitter {
     room.currentIndex += 1;
     if (room.currentIndex >= room.quiz.questions.length) {
       room.status = 'finished';
-      room.finishedAt = Date.now();
       clearTimeout(this.#timers.get(room.code));
       this.#timers.delete(room.code);
       this.emit('finished', this.getResults(code));
@@ -235,14 +226,6 @@ export class RoomManager extends EventEmitter {
     return room ? publicRoom(room) : null;
   }
 
-  getCurrentQuestionForPlayer(code, userId) {
-    const room = this.#rooms.get(String(code));
-    if (!room || room.status !== 'playing' || !room.players.has(userId)) return null;
-    const question = room.quiz.questions[room.currentIndex];
-    if (!question) return null;
-    const { correctChoiceId, ...safeQuestion } = question;
-    return { ...safeQuestion, startedAt: room.questionStartedAt, durationMs: room.questionDurationMs };
-  }
 
   getResults(code) {
     const room = this.#rooms.get(String(code));
