@@ -10,6 +10,7 @@ const router = Router();
 const multiplayerRoles = [Roles.DEVELOPER, Roles.RESEARCHER, Roles.TEACHER, Roles.STUDENT];
 
 router.post('/quiz-packages', authenticate, authorize(...multiplayerRoles), finalDefenseGuard, scheduledAccess('multiplayer'), lanController.issueQuizPackage);
+router.get('/config', lanController.getServerConfig);
 router.post('/rooms/register', authenticate, lanController.registerRoom);
 router.post('/join-tickets', authenticate, authorize(...multiplayerRoles), finalDefenseGuard, scheduledAccess('multiplayer'), lanController.issueJoinTicket);
 router.get('/results/:roomCode', authenticate, lanController.getResults);
