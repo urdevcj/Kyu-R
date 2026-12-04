@@ -56,6 +56,11 @@ jobs:
       - name: Install server dependencies
         working-directory: server
         run: npm ci --no-audit --no-fund
+      - name: Verify patched websocket-driver version
+        working-directory: server
+        run: |
+          node -e "const version = require('./node_modules/websocket-driver/package.json').version; if (version !== '0.8.3') process.exit(1); console.log(version)"
+          npm view websocket-driver@0.8.3 dist.integrity
       - name: Audit server dependencies
         working-directory: server
         run: npm audit --audit-level=high
