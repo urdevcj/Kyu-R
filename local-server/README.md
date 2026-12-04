@@ -1,0 +1,63 @@
+# Kyu-R LAN Server (foundation)
+
+This is the first isolated implementation slice for Kyu-R's authoritative LAN multiplayer target. It is deliberately not wired into the production browser client or existing cloud Socket.IO server yet.
+
+## Requirements
+
+- Node.js 24.12 or newer.
+- A Firebase project ID.
+- An Ed25519 public key matching the cloud service that signs quiz packages.
+
+## Configuration
+
+Create a local `.env` file (do not commit it):
+
+```dotenv
+FIREBASE_PROJECT_ID=your-firebase-project-id
+KYU_R_QUIZ_PACKAGE_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----"
+KYU_R_LAN_HOST=0.0.0.0
+KYU_R_LAN_PORT=4174
+KYU_R_LAN_ALLOWED_ORIGINS=https://your-kyu-r-domain.example
+```
+
+The public key is not a secret. Never put Firebase service-account credentials, Supabase service-role keys, or cloud database passwords in this local server.
+
+## Run
+
+```sh
+cd local-server
+npm install
+npm test
+npm start
+```
+
+The `/health` endpoint reports server availability and protocol version. Socket.IO connections require a Firebase ID token in `auth.token`.
+
+## Current protocol foundation
+
+- `room:create`: requires a signed quiz package envelope.
+- `room:join`: joins a waiting room.
+- `room:start`: only the room owner can start.
+- `answer:submit`: server checks the active question, rejects duplicate submissions, and calculates score.
+- `room:leave`: removes a player.
+- Firebase ID tokens are verified against Google's public signing keys; no service-account private key is required.
+
+The in-memory room manager owns room membership, room codes, live state, scores, and reconnect grace timers. It has no Redis dependency and does not call the cloud backend for per-event gameplay state.
+
+## Important incomplete integration work
+
+This foundation is not production-ready and does not yet replace existing Kyu-R multiplayer. In particular:
+
+1. The cloud backend does not yet issue the signed quiz-package envelope expected here. A matching cloud signer/API must be implemented before room creation can succeed.
+2. The browser client does not yet discover or connect to this server.
+3. HTTPS-to-LAN browser connectivity needs a secure local transport and browser Local Network Access permission strategy. Do not deploy a plaintext local WebSocket endpoint for the HTTPS application without validating supported browser behavior and certificate trust.
+4. Result persistence, retryable upload, reconnect identity binding, room discovery/matchmaking, complete normal/rush mode parity, and full protocol/load tests remain to be implemented.
+5. The current production Redis-backed Socket.IO path remains unchanged until the replacement passes parity and recovery testing.
+
+## Security model
+
+The browser sends intents, never score or game-state mutations. The server strips answer keys from player question payloads. Quiz answer keys are accepted only inside a package signed by the cloud issuer's Ed25519 key. Each connection is authenticated with a Firebase ID token. Room codes are identifiers, not authentication credentials.
+
+## Capacity
+
+There is no arbitrary player-count constant in the local room registry. This does not mean unlimited capacity: the host machine, router, Wi-Fi airtime, and browser clients determine practical room size. Establish supported room sizes through load testing before production rollout.
