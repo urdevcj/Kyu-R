@@ -142,6 +142,20 @@ io.on('connection', socket => {
     }
   }
 
+  socket.on('auth:refresh', async (payload = {}, ack = () => {}) => {
+    try {
+      const refreshedUser = await verifyFirebaseIdToken(payload.token);
+      if (refreshedUser.userId !== user.userId) throw new Error('The refreshed token belongs to another account.');
+      hostTokens.set(user.userId, payload.token);
+      ack({ ok: true });
+      uploader.flushForHost(user.userId, payload.token).catch(error => {
+        console.warn('[lan-results] Refreshed-token upload retry failed:', error?.message ?? error);
+      });
+    } catch (error) {
+      ack({ ok: false, error: error.message });
+    }
+  });
+
   socket.on('room:create', async (payload = {}, ack = () => {}) => {
     let room;
     try {
