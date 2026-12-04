@@ -1,0 +1,28 @@
+import * as lanService from '../services/lanMultiplayer.service.js';
+
+export async function issueQuizPackage(req, res, next) {
+  try {
+    const grant = await lanService.issueQuizPackage(req.user.uid, req.body ?? {});
+    res.status(201).json(grant);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function issueJoinTicket(req, res, next) {
+  try {
+    const ticket = await lanService.issueJoinTicket(req.user.uid, req.body ?? {});
+    res.status(200).json(ticket);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function ingestResults(req, res, next) {
+  try {
+    const result = await lanService.ingestResults(req.user.uid, req.body);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
