@@ -157,6 +157,26 @@ test('Normal Mode ends only after every connected player finishes', () => {
 });
 
 
+test('restores a persisted active room without resetting player progress or question timers', () => {
+  const original = new RoomManager();
+  const room = original.createRoom(player('host'), quiz, { mode: 'normal', questionDurationMs: 20_000 });
+  original.joinRoom(room.code, player('guest'));
+  original.startRoom(room.code, 'host');
+  original.submitAnswer(room.code, 'host', 'q1', 'a');
+  const snapshot = original.exportSnapshot();
+
+  const restored = new RoomManager();
+  assert.equal(restored.restoreSnapshot(snapshot), 1);
+  const state = restored.getResumeState(room.code, 'host');
+  assert.equal(state.player.currentIndex, 1);
+  assert.equal(state.player.score, 500);
+  assert.equal(state.question.question.id, 'q2');
+  assert.equal(state.room.players.find(entry => entry.userId === 'host').connected, false);
+  assert.ok(state.question.remainingMs > 0);
+  original.closeAll();
+  restored.closeAll();
+});
+
 test('reconnect restores a private, answer-key-free snapshot with remaining time', () => {
   const manager = new RoomManager();
   const room = manager.createRoom(player('host'), quiz, { mode: 'normal', questionDurationMs: 20_000 });
