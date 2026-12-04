@@ -192,10 +192,31 @@ io.on('connection', socket => {
   socket.on('room:create', async (payload = {}, ack = () => {}) => {
     let room;
     try {
-      const quiz = verifyQuizPackage(payload.quizPackage, user.userId);
-      room = rooms.createRoom(user, quiz, { ...payload.options, mode: quiz.mode });
       const apiUrl = process.env.KYU_R_API_URL?.endsWith('/') ? process.env.KYU_R_API_URL.slice(0, -1) : process.env.KYU_R_API_URL;
-      if (!apiUrl) throw new Error('KYU_R_API_URL is required to register LAN rooms with the cloud API.');
+      const serverSecret = process.env.KYU_R_LAN_SERVER_SECRET;
+      if (!apiUrl || !serverSecret) throw new Error('KYU_R_API_URL and KYU_R_LAN_SERVER_SECRET are required for cloud-authorized LAN rooms.');
+      const packageResponse = await fetch(`${apiUrl}/api/lan/quiz-packages`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${socket.handshake.auth?.token}`,
+          'x-kyu-r-lan-server-key': serverSecret,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          quizId: payload.quizId,
+          mode: payload.mode,
+          playerLimit: payload.playerLimit,
+        }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!packageResponse.ok) {
+        const body = await packageResponse.json().catch(() => ({}));
+        throw new Error(body.message ?? 'The cloud service rejected this quiz authorization.');
+      }
+      const grant = await packageResponse.json();
+      const quiz = verifyQuizPackage(grant.quizPackage, user.userId);
+      if (grant.grantId !== quiz.grantId) throw new Error('The cloud grant does not match the signed quiz package.');
+      room = rooms.createRoom(user, quiz, { mode: quiz.mode });
       const response = await fetch(`${apiUrl}/api/lan/rooms/register`, {
         method: 'POST',
         headers: { authorization: `Bearer ${socket.handshake.auth?.token}`, 'content-type': 'application/json' },
