@@ -2,7 +2,7 @@ import 'dotenv/config';
 import http from 'node:http';
 import { Server } from 'socket.io';
 import { verifyFirebaseIdToken } from './auth.js';
-import { verifyQuizPackage } from './quiz-package.js';
+import { verifyQuizPackage, verifyLanJoinTicket } from './quiz-package.js';
 import { RoomManager } from './room-manager.js';
 
 const host = process.env.KYU_R_LAN_HOST ?? '0.0.0.0';
@@ -97,20 +97,37 @@ io.on('connection', socket => {
     socket.join(reconnectingRoomCode);
   }
 
-  socket.on('room:create', (payload = {}, ack = () => {}) => {
+  socket.on('room:create', async (payload = {}, ack = () => {}) => {
+    let room;
     try {
-      const quiz = verifyQuizPackage(payload.quizPackage);
-      const room = rooms.createRoom(user, quiz, payload.options);
+      const quiz = verifyQuizPackage(payload.quizPackage, user.userId);
+      room = rooms.createRoom(user, quiz, { ...payload.options, mode: quiz.mode });
+      const apiUrl = process.env.KYU_R_API_URL?.replace(/\\/$/, '');
+      if (!apiUrl) throw new Error('KYU_R_API_URL is required to register LAN rooms with the cloud API.');
+      const response = await fetch(`${apiUrl}/api/lan/rooms/register`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${socket.handshake.auth?.token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ grantId: quiz.grantId, roomCode: room.code }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.message ?? 'The cloud service rejected this room authorization.');
+      }
       socket.join(room.code);
       ack({ ok: true, room });
       io.to(room.code).emit('room:state', room);
     } catch (error) {
+      if (room) rooms.closeRoom(room.code);
       ack({ ok: false, error: error.message });
     }
   });
 
   socket.on('room:join', (payload = {}, ack = () => {}) => {
     try {
+      const currentRoom = rooms.getRoom(payload.code);
+      if (!currentRoom) throw new Error('Room is unavailable.');
+      verifyLanJoinTicket(payload.joinTicket, user.userId, payload.code, currentRoom.grantId);
       const room = rooms.joinRoom(payload.code, user);
       socket.join(room.code);
       ack({ ok: true, room });
