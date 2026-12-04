@@ -52,17 +52,15 @@ rooms.on('finished', results => {
   if (!results) return;
   io.to(results.code).emit('game:finished', results);
   uploader.persist(results).then(async () => {
-    const token = hostTokens.get(results.hostId);
-    if (!token) {
-      io.to(results.code).emit('game:results-pending', { resultId: results.resultId });
-      return;
+    let persisted = false;
+    for (const [userId, token] of hostTokens) {
+      const saved = await uploader.flushForHost(userId, token);
+      if (saved.some(result => result.resultId === results.resultId)) {
+        persisted = true;
+        break;
+      }
     }
-    const saved = await uploader.flushForHost(results.hostId, token);
-    if (saved.some(result => result.resultId === results.resultId)) {
-      io.to(results.code).emit('game:results-persisted', { resultId: results.resultId });
-    } else {
-      io.to(results.code).emit('game:results-pending', { resultId: results.resultId });
-    }
+    io.to(results.code).emit(persisted ? 'game:results-persisted' : 'game:results-pending', { resultId: results.resultId });
   }).catch(error => {
     console.error('[lan-results] Could not queue or upload a completed result:', error?.message ?? error);
     io.to(results.code).emit('game:results-pending', { resultId: results.resultId });
