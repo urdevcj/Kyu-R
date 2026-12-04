@@ -241,7 +241,6 @@ export class RoomManager extends EventEmitter {
       player.score += points;
     }
     player.answerResults[questionId] = { isCorrect: correct, points, score: player.score, timedOut: false, ...scoringContext };
-    const connectedPlayers = [...room.players.values()].filter(entry => entry.connected);
     const allPlayers = [...room.players.values()];
     const allAnswered = room.mode === 'rush' && allPlayers.length > 0
       && allPlayers.every(entry => entry.answeredQuestions.has(questionId));
@@ -252,8 +251,8 @@ export class RoomManager extends EventEmitter {
       correct,
       points,
       score: player.score,
-      answeredCount: activePlayers.filter(entry => entry.answeredQuestions.has(questionId)).length,
-      playerCount: activePlayers.length,
+      answeredCount: allPlayers.filter(entry => entry.answeredQuestions.has(questionId)).length,
+      playerCount: allPlayers.length,
       allAnswered,
     };
     if (room.mode === 'rush') {
