@@ -64,7 +64,7 @@ io.on('connection', socket => {
     } catch {}
   }
 
-  socket.on('room:create', async (payload = {}, ack = () => {}) => {
+  socket.on('room:create', (payload = {}, ack = () => {}) => {
     try {
       const quiz = verifyQuizPackage(payload.quizPackage);
       const room = rooms.createRoom(user, quiz, payload.options);
