@@ -1,7 +1,8 @@
 import 'dotenv/config';
 import { createServer as createHttpServer } from 'node:http';
 import { createServer as createHttpsServer } from 'node:https';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { Server } from 'socket.io';
 import { verifyFirebaseIdToken } from './auth.js';
 import { verifyQuizPackage, verifyLanJoinTicket } from './quiz-package.js';
@@ -25,7 +26,23 @@ const allowedOrigins = new Set((process.env.KYU_R_LAN_ALLOWED_ORIGINS ?? '')
 const rooms = new RoomManager();
 const apiUrl = process.env.KYU_R_API_URL.replace(/\/$/, '');
 const CONFIG_REFRESH_MS = 30_000;
+const configCacheFile = process.env.KYU_R_LAN_CONFIG_FILE ?? './data/server-config.json';
 let configRefreshTimer = null;
+
+function loadCachedServerConfig() {
+  try {
+    const cached = JSON.parse(readFileSync(configCacheFile, 'utf8'));
+    rooms.setConfig(cached);
+    console.info('[lan-config] Loaded the last valid cached Developer settings.');
+  } catch (error) {
+    if (error?.code !== 'ENOENT') console.warn('[lan-config] Cached settings were invalid; using safe defaults:', error?.message ?? error);
+  }
+}
+
+function cacheServerConfig(config) {
+  mkdirSync(dirname(configCacheFile), { recursive: true });
+  writeFileSync(configCacheFile, JSON.stringify(config), { mode: 0o600 });
+}
 
 async function refreshServerConfig() {
   const response = await fetch(`${apiUrl}/api/lan/config`, {
@@ -34,8 +51,9 @@ async function refreshServerConfig() {
   });
   if (!response.ok) throw new Error(`Cloud LAN configuration request failed (${response.status}).`);
   const config = await response.json();
-  rooms.setConfig(config);
-  console.info('[lan-config] Applied Developer settings:', config);
+  const applied = rooms.setConfig(config);
+  cacheServerConfig(applied);
+  console.info('[lan-config] Applied Developer settings:', applied);
   return config;
 }
 
@@ -137,6 +155,7 @@ const io = new Server(server, {
   },
 });
 
+loadCachedServerConfig();
 try {
   await refreshServerConfig();
 } catch (error) {
