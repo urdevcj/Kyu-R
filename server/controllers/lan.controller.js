@@ -47,6 +47,15 @@ export async function verifyMobileQuizPackage(req, res, next) {
   }
 }
 
+export async function closeMobileRoom(req, res, next) {
+  try {
+    const result = await lanService.closeMobileRoom(req.user.uid, req.body?.grantId);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function registerRoom(req, res, next) {
   try {
     const result = await lanService.registerRoom(req.user.uid, req.body ?? {});
