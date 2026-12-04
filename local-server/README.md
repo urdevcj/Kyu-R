@@ -72,4 +72,4 @@ The local server accepts `normal` and `rush` room modes. Its scoring helpers mir
 - Rush: base points multiplied by `0.7 + 0.3 × remaining-time ratio`.
 - Normal: base points multiplied by `0.7 + 0.3 × finish-position bonus`; a solo player receives full base points.
 
-The signed quiz package must include each question's difficulty. This is scoring parity groundwork, not yet full Normal/Rush gameplay parity: Normal Mode still needs independent per-player question progression and timers, while Rush Mode needs its complete shared-question lifecycle and timeout behavior. Those are separate integration tasks before production use.
+The signed quiz package must include each question's difficulty. This is scoring parity groundwork, not yet full Normal/Rush gameplay parity: Normal Mode still needs independent per-player question progression and timers, while Rush Mode now has a server-owned shared timer, timeout event, unanswered-player reporting, and guarded question transitions. Browser presentation and full client/server integration are still outstanding. Those are separate integration tasks before production use.
