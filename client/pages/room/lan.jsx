@@ -67,8 +67,7 @@ export default function LanMultiplayerPage() {
       }),
       subscribeLanEvent('game:score', (payload) => {
         setScore(payload.score ?? 0);
-        setAnswered(true);
-        setSelectedChoiceId((current) => current);
+        if (questionState?.question?.id === payload.questionId) setAnswered(true);
       }),
       subscribeLanEvent('game:leaderboard', (rows) => setLeaderboard(Array.isArray(rows) ? rows : [])),
       subscribeLanEvent('game:question-expired', (payload) => {
