@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import KyuIcon from "@/components/icons";
 import { searchUsers } from "@/services/user.service";
 import { grantRole, revokeRole, deleteUserAccount, deleteUserGameHistory, getUserGameHistory, deleteCompletedGameSession } from "@/services/admin.service";
 import { useToast } from "@/hooks/useToast";
@@ -76,9 +77,7 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onHist
                   {revoking === `${user.id}:${role}` ? (
                     <Spinner size="xs" color="neutral" />
                   ) : (
-                    <svg viewBox="0 0 20 20" fill="currentColor" className="h-3 w-3" aria-hidden="true">
-                      <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22z" />
-                    </svg>
+                    <KyuIcon name="close" className="h-3 w-3" />
                   )}
                 </button>
               )}
@@ -102,7 +101,7 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onHist
             size="md"
             onClick={() => onDelete(user)}
             disabled={Boolean(deleting)}
-            leftIcon={<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M3.5 5.5h13m-11.5 0 .7 11h8.6l.7-11M8 5.5V3.7h4v1.8m-3 3v5m2-5v5" /></svg>}
+            leftIcon={<KyuIcon name="trash" className="h-4 w-4" />}
           >
             Delete account
           </Button>
