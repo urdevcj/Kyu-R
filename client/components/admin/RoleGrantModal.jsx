@@ -76,8 +76,9 @@ function RoleOption({ role, config, isSelected, onSelect }) {
       </p>
 
       {isSelected && (
-        <span className="rounded-[var(--md-sys-shape-corner-small)] bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-2 text-xs font-medium text-[var(--md-sys-color-on-tertiary-container)]">
-          ⚠ {config.consequence}
+        <span className="flex items-start gap-2 rounded-[var(--md-sys-shape-corner-small)] bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-2 text-xs font-medium text-[var(--md-sys-color-on-tertiary-container)]">
+          <KyuIcon name="warning" className="mt-0.5 size-4 shrink-0" />
+          <span>{config.consequence}</span>
         </span>
       )}
     </button>
