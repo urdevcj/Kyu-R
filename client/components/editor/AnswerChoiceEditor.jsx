@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import KyuIcon from "@/components/icons";
 import { cn } from "@/utils/cn";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
