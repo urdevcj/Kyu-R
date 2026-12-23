@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import KyuIcon from "@/components/icons";
 import { cn } from "@/utils/cn";
 import ReportItem from "@/components/admin/ReportItem";
 
 function SearchIcon() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path strokeLinecap="round" d="m16 16 4.2 4.2" /></svg>;
+  return <KyuIcon name="search" className="h-4 w-4" />;
 }
 
 function FlagIcon() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M4 21V4m0 1 3.2-1a9 9 0 0 1 5.8.7l.2.1a9 9 0 0 0 5.8.6l1-.3v10l-1 .3a9 9 0 0 1-5.8-.6l-.2-.1a9 9 0 0 0-5.8-.7L4 15" /></svg>;
+  return <KyuIcon name="flag" className="h-5 w-5" />;
 }
 
 export default function ReportQueue({
