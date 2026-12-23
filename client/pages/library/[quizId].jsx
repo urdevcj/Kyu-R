@@ -6,10 +6,15 @@ import { useQuizLibrary } from "../../hooks/useQuizLibrary";
 import Spinner from "../../components/ui/Spinner";
 import EmptyState from "../../components/ui/EmptyState";
 import { KyuIcon } from "../../components/icons";
+import { ROUTES } from "../../utils/constants";
 
 export default function QuizDetailPage() {
   const router = useRouter();
   const { quizId } = router.query;
+  const rawReturnTo = Array.isArray(router.query.from) ? router.query.from[0] : router.query.from;
+  const libraryHref = typeof rawReturnTo === "string" && /^\/library(?:[/?#]|$)/.test(rawReturnTo)
+    ? rawReturnTo
+    : ROUTES.LIBRARY;
   const {
     selectedQuiz,
     loading,
@@ -40,7 +45,7 @@ export default function QuizDetailPage() {
           title="Quiz not found"
           description="This quiz was removed or is unavailable."
           action={(
-            <Link href="/library" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition hover:brightness-105 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
+            <Link href={libraryHref} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition hover:brightness-105 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
               Back to Library
             </Link>
           )}
@@ -64,7 +69,7 @@ export default function QuizDetailPage() {
         onPlay={() => router.push(`/solo/${selectedQuiz.id}`)}
         onDeleted={() => {
           clearSelectedQuiz();
-          router.push("/library");
+          router.push(libraryHref);
         }}
         onStatusChange={updateSelectedQuiz}
       />
