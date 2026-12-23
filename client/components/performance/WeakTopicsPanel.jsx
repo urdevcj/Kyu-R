@@ -92,7 +92,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
       )}
 
       <p className="text-[11px] leading-relaxed text-[var(--color-text-muted)]">
-        These are the subjects to review returned by your existing performance summary. Scores may change as you complete more quizzes.
+        These are your three lowest-scoring subjects with at least five recorded answers. Scores may change as you complete more quizzes.
       </p>
     </section>
   );
