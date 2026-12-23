@@ -1,4 +1,5 @@
 import { useState } from "react";
+import KyuIcon from "@/components/icons";
 import { reportQuiz } from "@/services/report.service";
 import { useToast } from "@/hooks/useToast";
 import { useModal } from "@/hooks/useModal";
@@ -71,13 +72,7 @@ export default function ReportQuizModal() {
       {submitted ? (
         <div className="flex flex-col items-center gap-4 py-4 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-correct/10 text-correct">
-            <svg viewBox="0 0 20 20" fill="currentColor" className="h-6 w-6" aria-hidden="true">
-              <path
-                fillRule="evenodd"
-                d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5z"
-                clipRule="evenodd"
-              />
-            </svg>
+            <KyuIcon name="checkCircle" className="h-6 w-6" />
           </span>
           <div className="flex flex-col gap-1">
             <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
