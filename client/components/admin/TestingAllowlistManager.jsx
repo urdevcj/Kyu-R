@@ -1,4 +1,5 @@
 import { useState } from "react";
+import KyuIcon from "@/components/icons";
 import { searchUsers } from "@/services/user.service";
 import {
   addToTestingAllowlist,
@@ -16,53 +17,13 @@ import EmptyState from "@/components/ui/EmptyState";
 import Modal from "@/components/ui/Modal";
 import Input from "@/components/ui/Input";
 
-const ALLOWLIST_ICON = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.5}
-    className="h-10 w-10"
-    aria-hidden="true"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"
-    />
-  </svg>
-);
+const ALLOWLIST_ICON = <KyuIcon name="checkCircle" className="h-10 w-10" />;
 
-const ADD_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-    <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5z" />
-  </svg>
-);
+const ADD_ICON = <KyuIcon name="userAdd" className="h-4 w-4" />;
 
-const SEARCH_ICON = (
-  <svg
-    viewBox="0 0 20 20"
-    fill="currentColor"
-    className="h-4 w-4 text-[var(--md-sys-color-on-surface-variant)]"
-    aria-hidden="true"
-  >
-    <path
-      fillRule="evenodd"
-      d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
+const SEARCH_ICON = <KyuIcon name="search" className="h-4 w-4 text-[var(--md-sys-color-on-surface-variant)]" />;
 
-const CHECK_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4 shrink-0" aria-hidden="true">
-    <path
-      fillRule="evenodd"
-      d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
+const CHECK_ICON = <KyuIcon name="check" className="h-4 w-4 shrink-0" />;
 
 function AllowlistRow({ entry, onRemove, removing, canManage }) {
   const isRemoving = removing === entry.userId;

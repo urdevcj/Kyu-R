@@ -72,7 +72,7 @@ module.exports = {
         },
       },
       fontFamily: {
-        display: ["var(--kyu-font-family)"],
+        display: ["var(--kyu-brand-font-family)"],
         body: ["var(--kyu-font-family)"],
       },
       fontSize: {

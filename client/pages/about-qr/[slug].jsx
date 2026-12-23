@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ROUTES } from "../../utils/constants";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getPublicResearchers } from "../../services/researcher.service";
+import { KyuIcon } from "@/components/icons";
 
 
 function useAboutViewportReveal(containerRef, enabled = true, selector = "section, article, header, [data-kyu-info-reveal]") {
@@ -130,7 +131,7 @@ function ResearchersDirectory() {
                       <img src={researcher.account.avatarUrl} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
                     ) : (
                       <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-7 w-7"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+                        <KyuIcon name="user" className="h-7 w-7" />
                       </span>
                     )}
                     <span className="min-w-0 flex-1">
@@ -144,7 +145,7 @@ function ResearchersDirectory() {
                         </span>
                       )}
                     </span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="mt-1 h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--md-sys-color-primary)] motion-reduce:transition-none" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                    <KyuIcon name="chevronRight" className="mt-1 h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--md-sys-color-primary)] motion-reduce:transition-none" />
                   </Link>
                 </li>
               ))}
@@ -159,7 +160,7 @@ function ResearchersDirectory() {
       ) : (
         <div className="mt-6 rounded-2xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-5 py-10 text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-6 w-6" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6m-3-3h6" /></svg>
+            <KyuIcon name="userAdd" className="h-6 w-6" />
           </span>
           <h2 className="mt-4 text-base font-semibold">Researcher profiles are being prepared</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
@@ -1679,25 +1680,25 @@ function AboutUsContent() {
       number: "01",
       title: "Create quizzes",
       description: "Prepare questions and answer choices, organize a topic, and build a quiz that others can take.",
-      icon: <><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /><path d="M14 6l4 4" /></>,
+      iconName: "create",
     },
     {
       number: "02",
       title: "Practice independently",
       description: "Answer available quizzes at your own pace and use each attempt as a chance to check what you remember.",
-      icon: <><path d="M12 3v18" /><path d="M5 8h14" /><path d="M7 8l-3 6h6L7 8Z" /><path d="m17 8-3 6h6l-3-6Z" /></>,
+      iconName: "quiz",
     },
     {
       number: "03",
       title: "Play together",
       description: "Bring participants into multiplayer quiz rooms and choose between the available Normal and Rush modes.",
-      icon: <><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1" /><path d="M17 11a3 3 0 1 0-1-5.8" /><path d="M17 14a5 5 0 0 1 4 5v1" /></>,
+      iconName: "users",
     },
     {
       number: "04",
       title: "Review your activity",
       description: "Look back at available quiz history and performance information to reflect on previous attempts.",
-      icon: <><path d="M3 3v5h5" /><path d="M3.5 8A9 9 0 1 1 3 13" /><path d="M12 7v5l3 2" /></>,
+      iconName: "performance",
     },
   ];
 
@@ -1766,7 +1767,7 @@ function AboutUsContent() {
             <div key={feature.number} data-kyu-reveal className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 transition-colors hover:bg-[var(--md-sys-color-surface-container)] sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">{feature.icon}</svg>
+                  <KyuIcon name={feature.iconName} className="h-5 w-5" />
                 </span>
                 <span className="text-xs font-semibold tabular-nums text-[var(--md-sys-color-on-surface-variant)]">{feature.number}</span>
               </div>
@@ -1865,7 +1866,7 @@ function AboutUsContent() {
           </div>
           <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-[var(--md-sys-color-outline)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container-high)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:self-center">
             Meet the researchers
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            <KyuIcon name="arrowRight" className="h-4 w-4" />
           </Link>
         </div>
       </section>
@@ -1887,7 +1888,7 @@ function AboutUsContent() {
                 <span className="block text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{label}</span>
                 <span className="mt-1 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{description}</span>
               </span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--md-sys-color-primary)]" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+              <KyuIcon name="chevronRight" className="h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--md-sys-color-primary)]" />
             </Link>
           ))}
         </div>
@@ -2055,9 +2056,7 @@ function LicensesContent() {
         <div className="mt-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 sm:p-4">
           <label htmlFor="license-search" className="mb-2 block text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">Find a package or license</label>
           <div className="relative">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)]" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" /><path d="m16 16 4 4" />
-            </svg>
+            <KyuIcon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)]" />
             <input id="license-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search packages, e.g. React or MIT" className="min-h-11 w-full rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] py-2 pl-10 pr-3 text-sm text-[var(--md-sys-color-on-surface)] outline-none transition focus:border-[var(--md-sys-color-primary)] focus:ring-2 focus:ring-[var(--md-sys-color-primary)]/20" />
           </div>
           <div className="mt-3 flex flex-wrap gap-2" aria-label="Filter package type">
@@ -2205,9 +2204,7 @@ export default function AboutInformationPage({ slug }) {
             href={ROUTES.ABOUT_US}
             className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors duration-200 hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
-              <path d="m15 18-6-6 6-6M9 12h11" />
-            </svg>
+            <KyuIcon name="arrowBack" className="h-4 w-4" />
             About Kyu-R
           </Link>
 

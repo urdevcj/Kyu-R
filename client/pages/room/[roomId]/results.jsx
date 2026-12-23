@@ -5,6 +5,7 @@ import ScoreSummaryCard from "../../../components/results/ScoreSummaryCard";
 import SmartReviewPrompt from "../../../components/results/SmartReviewPrompt";
 import ReplayButton from "../../../components/results/ReplayButton";
 import Spinner from "../../../components/ui/Spinner";
+import KyuIcon from "../../../components/icons";
 import { useLeaderboardStore, useAuthStore, useUiStore } from "../../../store";
 import { getResultsByRoom } from "../../../services/result.service";
 
@@ -84,15 +85,15 @@ export default function ResultsPage() {
       <main className="mx-auto w-full max-w-6xl space-y-6 sm:space-y-8">
         <header className="relative overflow-hidden rounded-[2rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-8 text-center shadow-sm sm:px-10 sm:py-10">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" />
-          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-2xl text-white shadow-[0_0.5rem_1rem_color-mix(in_srgb,var(--md-sys-color-primary)_20%,transparent)]" aria-hidden="true">🏁</span>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--md-sys-color-primary)]">Match complete</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-4xl">Game over</h1>
+          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-[0_0.5rem_1rem_color-mix(in_srgb,var(--md-sys-color-primary)_20%,transparent)]"><KyuIcon name="trophy" className="h-7 w-7" /></span>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--md-sys-color-primary)]">SESSION RESULTS</p>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-4xl">Match complete</h1>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
             The session has ended. Here’s the saved final scoreboard and your performance summary.
           </p>
           {myEntry && (
             <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-4 py-2 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
-              <span aria-hidden="true">{myEntry.rank === 1 ? "🏆" : "✨"}</span>
+              <KyuIcon name={myEntry.rank === 1 ? "trophy" : "sparkles"} className="h-4 w-4 text-[var(--md-sys-color-primary)]" />
               You finished <span className="text-[var(--md-sys-color-primary)]">#{myEntry.rank}</span>
             </div>
           )}
@@ -124,7 +125,7 @@ export default function ResultsPage() {
             <FinalLeaderboard players={finalRankings} currentUserId={user?.uid} />
           ) : (
             <div className="py-8 text-center sm:py-12">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--md-sys-color-surface-container)] text-xl" aria-hidden="true">📊</span>
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-primary)]"><KyuIcon name="chart" className="h-6 w-6" /></span>
               <h2 className="mt-4 text-lg font-bold text-[var(--md-sys-color-on-surface)]">
                 {loadError ? "Results are unavailable" : "No final rankings available"}
               </h2>

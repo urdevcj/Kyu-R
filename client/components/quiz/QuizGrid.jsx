@@ -2,40 +2,10 @@ import { cn } from "@/utils/cn";
 import QuizCard from "@/components/quiz/QuizCard";
 import Spinner from "@/components/ui/Spinner";
 import EmptyState from "@/components/ui/EmptyState";
+import { KyuIcon } from "@/components/icons";
 
-const SEARCH_ICON = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.5}
-    className="h-10 w-10"
-    aria-hidden="true"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607z"
-    />
-  </svg>
-);
-
-const GRID_ICON = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.5}
-    className="h-10 w-10"
-    aria-hidden="true"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25zM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25z"
-    />
-  </svg>
-);
+const SEARCH_ICON = <KyuIcon name="search" className="h-5 w-5" />;
+const GRID_ICON = <KyuIcon name="grid" className="h-5 w-5" />;
 
 const EMPTY_CONFIGS = {
   search: {
@@ -65,6 +35,7 @@ export default function QuizGrid({
   renderActions,
   columns,
   className,
+  returnTo,
 }) {
   if (loading && (!Array.isArray(quizzes) || quizzes.length === 0)) {
     return (
@@ -101,7 +72,7 @@ export default function QuizGrid({
     >
       {quizzes.map((quiz) => (
         <li key={quiz.id} className="flex flex-col gap-3">
-          <QuizCard quiz={quiz} className="h-full" />
+          <QuizCard quiz={quiz} className="h-full" returnTo={returnTo} />
           {typeof renderActions === "function" ? renderActions(quiz) : null}
         </li>
       ))}

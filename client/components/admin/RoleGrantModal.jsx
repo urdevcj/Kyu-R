@@ -1,4 +1,5 @@
 import { useState } from "react";
+import KyuIcon from "@/components/icons";
 import { grantRole } from "@/services/admin.service";
 import { useToast } from "@/hooks/useToast";
 import { Roles } from "@/utils/roles";
@@ -66,7 +67,7 @@ function RoleOption({ role, config, isSelected, onSelect }) {
           )}
           aria-hidden="true"
         >
-          {isSelected && <svg viewBox="0 0 20 20" className="size-3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 10 3.2 3.2L15 6.5" /></svg>}
+          {isSelected && <KyuIcon name="check" className="size-3" />}
         </span>
       </div>
 
@@ -75,8 +76,9 @@ function RoleOption({ role, config, isSelected, onSelect }) {
       </p>
 
       {isSelected && (
-        <span className="rounded-[var(--md-sys-shape-corner-small)] bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-2 text-xs font-medium text-[var(--md-sys-color-on-tertiary-container)]">
-          ⚠ {config.consequence}
+        <span className="flex items-start gap-2 rounded-[var(--md-sys-shape-corner-small)] bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-2 text-xs font-medium text-[var(--md-sys-color-on-tertiary-container)]">
+          <KyuIcon name="warning" className="mt-0.5 size-4 shrink-0" />
+          <span>{config.consequence}</span>
         </span>
       )}
     </button>

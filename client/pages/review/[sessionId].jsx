@@ -132,16 +132,30 @@ export default function ReviewPage() {
         totalCount={questions.length}
       />
 
-      <div className="space-y-5">
-        {incorrectQuestions.map(({ question, originalIndex }) => (
-          <ReviewQuestionCard
-            key={question.id ?? `review-question-${originalIndex}`}
-            question={question}
-            index={originalIndex}
-            submittedChoiceId={question.submittedChoiceId}
-          />
-        ))}
-      </div>
+      <section aria-labelledby="review-questions-heading" className="space-y-4">
+        <div className="flex flex-col gap-1">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">
+            Questions to revisit
+          </p>
+          <h2 id="review-questions-heading" className="font-display text-xl font-bold text-[var(--md-sys-color-on-surface)] sm:text-2xl">
+            Review your answers
+          </h2>
+          <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+            Compare what you chose with the correct answer and its explanation.
+          </p>
+        </div>
+        <ol className="space-y-4">
+          {incorrectQuestions.map(({ question, originalIndex }) => (
+            <li key={question.id ?? `review-question-${originalIndex}`} className="list-none">
+              <ReviewQuestionCard
+                question={question}
+                index={originalIndex}
+                submittedChoiceId={question.submittedChoiceId}
+              />
+            </li>
+          ))}
+        </ol>
+      </section>
 
       <Link
         href={HISTORY_PATH}

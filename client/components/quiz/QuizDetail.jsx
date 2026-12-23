@@ -1,4 +1,5 @@
 import useAuthStore from "@/store/authStore";
+import KyuIcon from "@/components/icons";
 import { formatRelativeTime, formatCount } from "@/utils/formatters";
 import { cn } from "@/utils/cn";
 import Avatar from "@/components/ui/Avatar";
@@ -8,11 +9,7 @@ import SubjectTag from "@/components/ui/SubjectTag";
 import QuizOwnerActions from "@/components/quiz/QuizOwnerActions";
 import QuizStatusBadge from "@/components/quiz/QuizStatusBadge";
 
-const PlayIcon = () => (
-  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="h-4 w-4">
-    <path d="M5.75 4.75v10.5a.75.75 0 0 0 1.13.65l8.75-5.25a.75.75 0 0 0 0-1.3L6.88 4.1a.75.75 0 0 0-1.13.65Z" />
-  </svg>
-);
+const PlayIcon = () => <KyuIcon name="play" className="h-4 w-4" />;
 
 const normalizeDifficulty = (value) => {
   if (typeof value !== "string" || !value.trim()) return "Unknown";
@@ -45,11 +42,11 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
   const creatorName = owner?.displayName ?? "Unknown creator";
   const isOwner = user?.id === owner?.id;
   const stats = [
-    { label: "Questions", value: formatCount(questionCount, "question"), mark: "Q" },
-    { label: "Plays", value: formatCount(playCount, "play"), mark: "↗" },
-    { label: "Created", value: formatRelativeTime(createdAt), mark: "＋" },
+    { label: "Questions", value: formatCount(questionCount, "question"), mark: <KyuIcon name="quiz" className="h-4 w-4" /> },
+    { label: "Plays", value: formatCount(playCount, "play"), mark: <KyuIcon name="play" className="h-4 w-4" /> },
+    { label: "Created", value: formatRelativeTime(createdAt), mark: <KyuIcon name="calendar" className="h-4 w-4" /> },
     ...(updatedAt && updatedAt !== createdAt
-      ? [{ label: "Updated", value: formatRelativeTime(updatedAt), mark: "↻" }]
+      ? [{ label: "Updated", value: formatRelativeTime(updatedAt), mark: <KyuIcon name="refresh" className="h-4 w-4" /> }]
       : []),
   ];
 
@@ -149,9 +146,7 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
           <button type="button" onClick={onPlay} className="kyu-quiz-detail-play">
             <span className="kyu-quiz-detail-play-icon"><PlayIcon /></span>
             <span>Play this quiz</span>
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="h-4 w-4">
-              <path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <KyuIcon name="chevronRight" className="h-4 w-4" />
           </button>
         ) : (
           <div className="kyu-quiz-detail-unavailable">

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import KyuIcon from "@/components/icons";
 import { cn } from "@/utils/cn";
 import { useAuthStore } from "@/store";
 
@@ -89,10 +90,7 @@ const Avatar = ({
       role="img"
     >
       {isDeletedAccount ? (
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-1/2 w-1/2" stroke="currentColor" strokeWidth="1.8">
-          <circle cx="12" cy="12" r="9" />
-          <path d="m9 9 6 6m0-6-6 6" strokeLinecap="round" />
-        </svg>
+        <KyuIcon name="error" className="h-1/2 w-1/2" />
       ) : imageSrc ? (
         <img
           src={imageSrc}

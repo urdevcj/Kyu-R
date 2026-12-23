@@ -3,7 +3,8 @@ import { useRouter } from "next/router";
 import QuestionDisplay from "../../components/game/QuestionDisplay";
 import AnswerGrid from "../../components/game/AnswerGrid";
 import GameTimer from "../../components/game/GameTimer";
-import QuestionResultBanner from "../../components/game/QuestionResultBanner";
+import AnswerResultOverlay from "../../components/game/AnswerResultOverlay";
+import KyuIcon from "../../components/icons";
 import Spinner from "../../components/ui/Spinner";
 import EmptyState from "../../components/ui/EmptyState";
 import { getQuizById, getQuestionsByQuizId } from "../../services/quiz.service";
@@ -125,7 +126,9 @@ export default function SoloPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--md-sys-color-surface)] px-4 py-10">
         <div className="w-full max-w-md space-y-5 rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-7 text-center shadow-[0_0.75rem_2.5rem_rgb(20_20_40/0.07)] sm:p-9">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-gradient text-2xl font-bold text-white shadow-lg" aria-hidden="true">✓</div>
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-lg" aria-hidden="true">
+            <KyuIcon name="checkCircle" className="h-8 w-8" />
+          </div>
           <h1 className="font-display text-2xl font-bold text-[var(--md-sys-color-on-surface)]">Quiz complete</h1>
           <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Solo results aren't saved. Play multiplayer to track progress.</p>
           <button type="button" onClick={() => router.push("/library")} className="w-full rounded-[var(--radius-btn)] bg-brand-gradient px-5 py-3 text-sm font-semibold text-[var(--md-sys-color-on-primary)] shadow-md transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">Back to Library</button>
@@ -171,12 +174,20 @@ export default function SoloPage() {
           onSelect={handleSelect}
         /></div>
         {submitted && (
+          <AnswerResultOverlay
+            result={result}
+            correctAnswerText={correctChoice?.text}
+            explanation={currentQuestion.explanation}
+            visible
+            className="w-full"
+          />
+        )}
+        {submitted && (
           <button type="button" onClick={handleNext} className="solo-next-action min-h-14 w-full rounded-full bg-[var(--md-sys-color-primary)] px-6 py-4 font-semibold text-[var(--md-sys-color-on-primary)] shadow-sm transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 touch-target sm:ml-auto sm:w-auto sm:min-w-56">
             {index + 1 >= questions.length ? "Finish" : "Next Question"}
           </button>
         )}
       </main>
-      <QuestionResultBanner result={result} visible={Boolean(result)} />
     </div>
   );
 }

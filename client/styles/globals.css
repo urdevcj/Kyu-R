@@ -5306,9 +5306,10 @@
 }
 
 
-/* Global typography preference. Plus Jakarta Sans remains the Kyu-R brand default. */
+/* Readable UI font plus a distinctive Kyu-R display face. */
 :root {
   --kyu-font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --kyu-brand-font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 :root[data-font-family="inter"] {
   --kyu-font-family: 'Inter', system-ui, sans-serif;
@@ -5607,3 +5608,9 @@ body {
   .kyu-announcement-reaction-summary { font-size:.74rem; }
   .kyu-discussion-post-summary { padding:1.15rem; }
 }
+
+
+/* Use the brand display face for brand-led text while honoring global font accessibility settings. */
+.kyu-auth-brand { font-family: var(--kyu-brand-font-family); }
+:root[data-font-mode="global"] .font-display,
+:root[data-font-mode="global"] .kyu-auth-brand { font-family: var(--kyu-font-family); }

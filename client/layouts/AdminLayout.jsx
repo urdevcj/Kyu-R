@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { KyuIcon } from "@/components/icons";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import AdminNavigation from "../components/layout/AdminLayout";
@@ -91,7 +92,7 @@ export default function AdminLayout({ children }) {
             </div>
             <Avatar src={profile?.avatarUrl} name={displayName} size="md" isCurrentUser className="size-10" />
             <Link href={ROUTES.DASHBOARD} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-4 text-xs font-semibold text-[var(--md-sys-color-on-secondary-container)] transition-colors hover:bg-[var(--md-sys-color-secondary)]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 sm:text-sm">
-              <svg viewBox="0 0 24 24" className="size-[1.125rem]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8"/><path d="M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+              <KyuIcon name="externalLink" className="size-[1.125rem]" />
               <span className="hidden sm:inline">Back to app</span>
               <span className="sm:hidden">App</span>
             </Link>

@@ -1,4 +1,5 @@
 import { cn } from "@/utils/cn";
+import KyuIcon from "@/components/icons";
 
 const variantStyles = {
   // Neutral — generic status labels, room visibility, quiz state
@@ -129,20 +130,7 @@ const Badge = ({
             "transition-colors duration-100"
           )}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 12 12"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            aria-hidden="true"
-            className={
-              size === "sm" ? "h-2.5 w-2.5" : size === "lg" ? "h-3.5 w-3.5" : "h-3 w-3"
-            }
-          >
-            <path d="M2 2l8 8M10 2L2 10" />
-          </svg>
+          <KyuIcon name="close" className={size === "sm" ? "h-2.5 w-2.5" : size === "lg" ? "h-3.5 w-3.5" : "h-3 w-3"} />
         </button>
       )}
     </span>

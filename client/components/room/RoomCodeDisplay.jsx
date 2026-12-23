@@ -1,27 +1,16 @@
 import { useState } from "react";
+import KyuIcon from "@/components/icons";
 import { cn } from "@/utils/cn";
 import { useToast } from "@/hooks/useToast";
 
-const COPY_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-    <path d="M7 3.5A1.5 1.5 0 0 1 8.5 2h3.879a1.5 1.5 0 0 1 1.06.44l3.122 3.12A1.5 1.5 0 0 1 17 6.622V12.5a1.5 1.5 0 0 1-1.5 1.5h-1v-3.379a3 3 0 0 0-.879-2.121L10.5 5.379A3 3 0 0 0 8.379 4.5H7v-1z" />
-    <path d="M4.5 6A1.5 1.5 0 0 0 3 7.5v9A1.5 1.5 0 0 0 4.5 18h7a1.5 1.5 0 0 0 1.5-1.5v-5.879a1.5 1.5 0 0 0-.44-1.06L9.44 6.439A1.5 1.5 0 0 0 8.378 6H4.5z" />
-  </svg>
-);
+const COPY_ICON = <KyuIcon name="copy" className="h-4 w-4" />;
 
-const CHECK_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-    <path
-      fillRule="evenodd"
-      d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
+const CHECK_ICON = <KyuIcon name="check" className="h-4 w-4" />;
 
-export default function RoomCodeDisplay({ code, size = "default", className }) {
+export default function RoomCodeDisplay({ code, size = "default", inviteHref, className }) {
   const { addToast } = useToast();
   const [copied, setCopied] = useState(false);
+  const [inviteCopied, setInviteCopied] = useState(false);
 
   async function handleCopy() {
     if (copied) return;
@@ -35,6 +24,22 @@ export default function RoomCodeDisplay({ code, size = "default", className }) {
       addToast({
         variant: "info",
         message: `Room code: ${code}`,
+      });
+    }
+  }
+
+  async function handleCopyInvite() {
+    if (!inviteHref || typeof window === "undefined") return;
+
+    const inviteUrl = new URL(inviteHref, window.location.origin).toString();
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setInviteCopied(true);
+      setTimeout(() => setInviteCopied(false), 2000);
+    } catch {
+      addToast({
+        variant: "info",
+        message: `Invite link: ${inviteUrl}`,
       });
     }
   }
@@ -102,8 +107,25 @@ export default function RoomCodeDisplay({ code, size = "default", className }) {
             : "opacity-0 select-none"
         )}
       >
-        Copied to clipboard
+        Copied room code
       </span>
+
+      {inviteHref && (
+        <div className="mt-1 flex flex-col items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleCopyInvite}
+            aria-label={inviteCopied ? "Invite link copied" : "Copy invite link"}
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-4 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+          >
+            {inviteCopied ? CHECK_ICON : COPY_ICON}
+            {inviteCopied ? "Invite link copied" : "Copy invite link"}
+          </button>
+          <p aria-live="polite" className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+            {inviteCopied ? "Ready to share." : "Send this link to invite a player directly."}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import KyuIcon from "@/components/icons";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import PageHeader from "../../components/layout/PageHeader";
@@ -108,7 +109,7 @@ export default function SettingsPage() {
 
   return (
     <div className="kyu-settings-motion mx-auto w-full max-w-3xl space-y-7 pb-8">
-      <div className="kyu-settings-header"><PageHeader title="Account Settings" description="Update your display name and preferences." /></div>
+      <div className="kyu-settings-header"><PageHeader title="Account Settings" description="Update your display name and preferences." leading={<span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><KyuIcon name="settings" className="size-5" /></span>} /></div>
       {profile ? (
         <AccountSettingsForm user={profile} />
       ) : !profileRequestSettled || loading ? (
@@ -136,7 +137,7 @@ export default function SettingsPage() {
             <h2 className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">About Kyu-R</h2>
             <p className="mt-1 text-sm leading-5 text-[var(--md-sys-color-on-surface-variant)]">About the platform.</p>
           </div>
-          <span aria-hidden="true" className="text-lg text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--md-sys-color-primary)]">→</span>
+          <KyuIcon name="chevronRight" className="size-5 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-[var(--md-sys-color-primary)]" />
         </Link>
       </section>
 
@@ -168,21 +169,11 @@ export default function SettingsPage() {
 }
 
 function AboutIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.7 1.4-1.7 2.7M12 17h.01" />
-    </svg>
-  );
+  return <KyuIcon name="info" className="h-5 w-5" />;
 }
 
 function LogoutIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
-      <path d="M10 17l5-5-5-5M15 12H3" />
-      <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
-    </svg>
-  );
+  return <KyuIcon name="logout" className="h-4 w-4" />;
 }
 
 SettingsPage.layout = "main";

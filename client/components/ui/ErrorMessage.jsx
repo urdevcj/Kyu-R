@@ -1,4 +1,5 @@
 import { cn } from "@/utils/cn";
+import KyuIcon from "@/components/icons";
 
 const variantStyles = {
   // Inline field error — sits beneath a form input
@@ -23,38 +24,9 @@ const variantStyles = {
   },
 };
 
-const FieldErrorIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 16 16"
-    fill="currentColor"
-    aria-hidden="true"
-    className="h-3.5 w-3.5 shrink-0"
-  >
-    <path
-      fillRule="evenodd"
-      d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8zm7.25-3.75a.75.75 0 011.5 0v4a.75.75 0 01-1.5 0v-4zm.75 7a1 1 0 100-2 1 1 0 000 2z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
+const FieldErrorIcon = () => <KyuIcon name="error" className="h-3.5 w-3.5 shrink-0" />;
 
-const BannerErrorIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 16 16"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.75"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-    className="h-4 w-4 shrink-0"
-  >
-    <circle cx="8" cy="8" r="6" />
-    <path d="M8 5v3.5M8 11v.5" />
-  </svg>
-);
+const BannerErrorIcon = () => <KyuIcon name="error" className="h-4 w-4 shrink-0" />;
 
 const ErrorMessage = ({
   message,
@@ -134,18 +106,7 @@ const ErrorMessage = ({
             "dark:text-red-500 dark:hover:text-red-300 dark:hover:bg-red-900"
           )}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            aria-hidden="true"
-            className="h-3.5 w-3.5"
-          >
-            <path d="M3 3l10 10M13 3L3 13" />
-          </svg>
+          <KyuIcon name="close" className="h-3.5 w-3.5" />
         </button>
       )}
     </div>

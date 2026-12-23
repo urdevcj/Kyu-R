@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import KyuIcon from "../../components/icons";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import QuizMetaForm from "../../components/editor/QuizMetaForm";
@@ -421,6 +422,41 @@ export default function QuizEditorPage() {
 
   const status = quiz?.status ?? "draft";
   const canEdit = status !== "published";
+  const questionsReady = questions.length > 0 && !hasQuestionErrors && !hasUnsavedQuestions;
+  const activeStep = !metaReady ? "details" : !questionsReady ? "questions" : status !== "published" ? "publish" : null;
+  const progressSteps = [
+    {
+      key: "details",
+      number: "01",
+      title: "Quiz details",
+      description: metaReady
+        ? "Your title, subject, level, and language are saved."
+        : quiz?.id
+          ? "Review and save the details learners will see."
+          : "Start with a title, subject, level, and language.",
+      complete: metaReady,
+    },
+    {
+      key: "questions",
+      number: "02",
+      title: "Questions",
+      description: questionsReady
+        ? "Your questions are saved and ready to publish."
+        : quiz?.id
+          ? "Add questions and save each valid answer set."
+          : "Save quiz details to unlock question editing.",
+      complete: questionsReady,
+    },
+    {
+      key: "publish",
+      number: "03",
+      title: "Publish",
+      description: status === "published"
+        ? "Your quiz is published and available to learners."
+        : "Review the checklist, then publish when you are ready.",
+      complete: status === "published",
+    },
+  ];
 
   return (
     <div className="kyu-create-editor-motion mx-auto w-full max-w-[96rem] min-w-0 space-y-5 pb-8">
@@ -429,9 +465,7 @@ export default function QuizEditorPage() {
           href="/create"
           className="inline-flex min-h-9 w-fit items-center gap-2 rounded-lg pr-2 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
         >
-          <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-            <path fillRule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.56l3.22 3.22a.75.75 0 1 1-1.06 1.06l-4.5-4.5a.75.75 0 0 1 0-1.06l4.5-4.5a.75.75 0 1 1 1.06 1.06l-3.22 3.22h10.69A.75.75 0 0 1 17 10Z" clipRule="evenodd" />
-          </svg>
+          <KyuIcon name="chevronLeft" className="h-4 w-4" />
           My quizzes
         </Link>
 
@@ -455,6 +489,56 @@ export default function QuizEditorPage() {
           )}
         </div>
       </header>
+
+      <nav aria-label="Quiz creation progress">
+        <ol className="grid gap-3 md:grid-cols-3">
+          {progressSteps.map((step) => {
+            const active = activeStep === step.key;
+            const state = step.complete ? "Complete" : active ? "In progress" : "Up next";
+            return (
+              <li
+                key={step.key}
+                aria-current={active ? "step" : undefined}
+                className={`rounded-[var(--md-sys-shape-corner-large)] border p-4 transition-colors sm:p-5 ${
+                  step.complete
+                    ? "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]"
+                    : active
+                      ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)]"
+                      : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span
+                    aria-hidden="true"
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums ${
+                      step.complete
+                        ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+                        : active
+                          ? "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]"
+                          : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
+                    }`}
+                  >
+                    {step.complete ? <KyuIcon name="check" className="h-4 w-4" /> : step.number}
+                  </span>
+                  <span className={`text-xs font-semibold uppercase tracking-[0.08em] ${
+                    active
+                      ? "text-[var(--md-sys-color-primary)]"
+                      : "text-[var(--md-sys-color-on-surface-variant)]"
+                  }`}>
+                    {state}
+                  </span>
+                </div>
+                <h2 className="mt-3 font-display text-base font-bold text-[var(--md-sys-color-on-surface)]">
+                  {step.title}
+                </h2>
+                <p className="mt-1 text-sm leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+                  {step.description}
+                </p>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
 
       <section aria-label="Quiz editor workspace" className="kyu-create-editor-workspace min-w-0 space-y-4">
         <EditorToolbar
@@ -561,9 +645,7 @@ export default function QuizEditorPage() {
             ) : (
               <div className="flex min-h-[17.5rem] flex-col items-center justify-center gap-2 px-2 py-10 text-center sm:min-h-[32rem]">
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-6 w-6">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 7h8M8 12h8M8 17h5M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
-                  </svg>
+                  <KyuIcon name="quiz" className="h-6 w-6" />
                 </span>
                 <h2 className="mt-2 text-base font-semibold text-[var(--md-sys-color-on-surface)]">
                   {quiz?.id ? "Choose a question to edit" : "Your editing space is ready"}

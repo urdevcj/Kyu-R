@@ -4,19 +4,20 @@ import { useAuthStore } from "../../store";
 import { ROUTES } from "../../utils/constants";
 import { cn } from "../../utils/cn";
 import BrandMark from "../ui/BrandMark";
+import { KyuIcon } from "../icons";
 
 const NAV_ITEMS = [
-  { label: "Dashboard", href: ROUTES.DASHBOARD, icon: HomeIcon },
-  { label: "Announcements", href: ROUTES.ANNOUNCEMENTS, icon: AnnouncementIcon },
-  { label: "Library", href: ROUTES.LIBRARY, icon: BookIcon },
-  { label: "Create", href: ROUTES.CREATE, icon: PlusIcon },
-  { label: "Performance", href: ROUTES.PERFORMANCE, icon: ChartIcon },
-  { label: "Leaderboard", href: ROUTES.LEADERBOARD, icon: TrophyIcon },
-  { label: "Profile", href: ROUTES.PROFILE, icon: UserIcon },
+  { label: "Dashboard", href: ROUTES.DASHBOARD, icon: "home" },
+  { label: "Announcements", href: ROUTES.ANNOUNCEMENTS, icon: "megaphone" },
+  { label: "Library", href: ROUTES.LIBRARY, icon: "openBook" },
+  { label: "Create", href: ROUTES.CREATE, icon: "create" },
+  { label: "Performance", href: ROUTES.PERFORMANCE, icon: "performance" },
+  { label: "Leaderboard", href: ROUTES.LEADERBOARD, icon: "trophy" },
+  { label: "Profile", href: ROUTES.PROFILE, icon: "user" },
 ];
 
 const ADMIN_ITEMS = [
-  { label: "Admin", href: ROUTES.ADMIN, icon: ShieldIcon },
+  { label: "Admin", href: ROUTES.ADMIN, icon: "shield" },
 ];
 
 export default function Sidebar({
@@ -37,7 +38,7 @@ export default function Sidebar({
     return router.pathname === href || router.pathname.startsWith(`${href}/`);
   };
 
-  const renderNavItem = ({ label, href, icon: Icon }) => {
+  const renderNavItem = ({ label, href, icon }) => {
     const active = isActive(href);
 
     return (
@@ -54,7 +55,7 @@ export default function Sidebar({
               : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
           )}
         >
-          <Icon className="h-5 w-5 shrink-0" />
+          <KyuIcon name={icon} className="h-5 w-5 shrink-0" />
           <span className="min-w-0 truncate whitespace-nowrap">{label}</span>
         </Link>
       </li>
@@ -112,76 +113,3 @@ export default function Sidebar({
   );
 }
 
-function AnnouncementIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m3 11 18-5v12L3 13v-2Z" />
-      <path d="M6.5 14.1 8 20h4l-2.1-5.1M21 9v6" />
-    </svg>
-  );
-}
-
-function HomeIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="m3 12 2-2m0 0 7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11 2 2m-2-2v10a1 1 0 0 1-1 1h-3m-6 0a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1m-6 0h6" />
-    </svg>
-  );
-}
-
-function BookIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
-    </svg>
-  );
-}
-
-function PlusIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-    </svg>
-  );
-}
-
-function ChartIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
-    </svg>
-  );
-}
-
-function TrophyIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" />
-      <path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4" />
-    </svg>
-  );
-}
-
-function UserIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-    </svg>
-  );
-}
-
-function ShieldIcon({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
-      <path d="m6 6 12 12M18 6 6 18" />
-    </svg>
-  );
-}

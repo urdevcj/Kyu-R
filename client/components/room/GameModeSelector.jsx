@@ -1,4 +1,5 @@
 import { GAME_MODES } from "@/utils/constants";
+import KyuIcon from "@/components/icons";
 import { cn } from "@/utils/cn";
 
 const MODE_CONFIG = {
@@ -6,35 +7,13 @@ const MODE_CONFIG = {
     label: "Rush",
     description:
       "Everyone answers the same question at the same time. Server controls the pace.",
-    icon: (
-      <svg
-        viewBox="0 0 20 20"
-        fill="currentColor"
-        className="h-5 w-5"
-        aria-hidden="true"
-      >
-        <path
-          fillRule="evenodd"
-          d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm.75-13a.75.75 0 0 0-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 0 0 0-1.5h-3.25V5z"
-          clipRule="evenodd"
-        />
-      </svg>
-    ),
+    icon: <KyuIcon name="clock" className="h-5 w-5" />,
   },
   [GAME_MODES.NORMAL]: {
     label: "Normal",
     description:
       "Players race through questions independently in their own randomized order.",
-    icon: (
-      <svg
-        viewBox="0 0 20 20"
-        fill="currentColor"
-        className="h-5 w-5"
-        aria-hidden="true"
-      >
-        <path d="M10 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM1.49 15.326a.78.78 0 0 1-.358-.442 3 3 0 0 1 4.308-3.516 6.484 6.484 0 0 0-1.905 3.959c-.023.222-.014.442.025.654a4.97 4.97 0 0 1-2.07-.655zM16.44 15.98a4.97 4.97 0 0 0 2.07-.654.78.78 0 0 0 .357-.442 3 3 0 0 0-4.308-3.517 6.484 6.484 0 0 1 1.907 3.96 2.32 2.32 0 0 1-.026.654zM18 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM5.304 16.19a.844.844 0 0 1-.277-.71 5 5 0 0 1 9.947 0 .843.843 0 0 1-.277.71A6.975 6.975 0 0 1 10 18a6.974 6.974 0 0 1-4.696-1.81z" />
-      </svg>
-    ),
+    icon: <KyuIcon name="users" className="h-5 w-5" />,
   },
 };
 

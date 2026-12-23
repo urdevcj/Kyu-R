@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import KyuIcon from "@/components/icons";
 import { createSubject, toggleSubjectActive } from "@/services/subject.service";
 import { useToast } from "@/hooks/useToast";
 import { cn } from "@/utils/cn";
@@ -8,14 +9,14 @@ import Spinner from "@/components/ui/Spinner";
 import EmptyState from "@/components/ui/EmptyState";
 import SubjectForm from "@/components/admin/SubjectForm";
 
-const ADD_ICON = <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5z" /></svg>;
+const ADD_ICON = <KyuIcon name="add" className="h-4 w-4" />;
 
 function SubjectRow({ subject, onToggle, toggling }) {
   const busy = toggling === subject.id;
   return (
     <article data-kyu-catalog-row className="kyu-catalog-row">
       <div className="kyu-catalog-row-main">
-        <span className="kyu-catalog-row-symbol" aria-hidden="true">S</span>
+        <span className="kyu-catalog-row-symbol" aria-hidden="true"><KyuIcon name="book" className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{subject.name}</p>
           <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
@@ -124,7 +125,7 @@ export default function SubjectManager({ subjects = [], loading = false, onSubje
 
         <div className="kyu-catalog-toolbar">
           <label className="kyu-catalog-search">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" /><path d="m13.2 13.2 4 4" strokeLinecap="round" /></svg>
+            <KyuIcon name="search" className="h-4 w-4" />
             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search subjects..." aria-label="Search subjects" />
           </label>
           <div className="kyu-catalog-filters" role="group" aria-label="Filter subjects">

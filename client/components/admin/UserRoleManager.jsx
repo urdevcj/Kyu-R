@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import KyuIcon from "@/components/icons";
 import { searchUsers } from "@/services/user.service";
 import { grantRole, revokeRole, deleteUserAccount, deleteUserGameHistory, getUserGameHistory, deleteCompletedGameSession } from "@/services/admin.service";
 import { useToast } from "@/hooks/useToast";
@@ -25,90 +26,90 @@ const GRANTABLE_ROLES = [Roles.RESEARCHER, Roles.TEACHER, Roles.DEVELOPER];
 
 function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onHistoryActions, canManageHistory }) {
   return (
-    <div
-      className="relative flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--md-sys-color-surface-container)]"
-
-    >
-      <Avatar
-        src={user.avatarUrl}
-        googlePhotoUrl={user.googlePhotoUrl}
-        name={user.displayName ?? "Unknown"}
-        size="sm"
-      />
-
-      <div className="flex flex-1 flex-col gap-0.5 min-w-0">
-        <span className="truncate text-sm font-medium text-[var(--md-sys-color-on-surface)]">
-          {user.displayName ?? "Unknown"}
-        </span>
-        <span className="truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">
-          @{user.username ?? "unknown"}
-        </span>
-      </div>
-
-      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
-        {user.roles?.map((role) => {
-          const config = ROLE_CONFIG[role];
-          if (!config) return null;
-
-          const isRevocable =
-            role !== Roles.STUDENT && role !== Roles.DEVELOPER;
-
-          return (
-            <div key={role} className="flex items-center gap-1">
-              <Badge variant={config.variant} style="subtle" size="sm">
-                {config.label}
-              </Badge>
-
-              {isRevocable && (
-                <button
-                  type="button"
-                  onClick={() => onRevoke(user.id, role)}
-                  disabled={revoking === `${user.id}:${role}`}
-                  aria-label={`Revoke ${config.label} from ${user.displayName ?? "user"}`}
-                  className={cn(
-                    "flex h-4 w-4 items-center justify-center rounded-full text-neutral-400 transition-colors",
-                    "hover:bg-error/10 hover:text-error",
-                    "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus-ring-color)]",
-                    "dark:text-neutral-500 dark:hover:bg-error/10 dark:hover:text-error",
-                    revoking === `${user.id}:${role}` && "cursor-not-allowed opacity-40"
-                  )}
-                >
-                  {revoking === `${user.id}:${role}` ? (
-                    <Spinner size="xs" color="neutral" />
-                  ) : (
-                    <svg viewBox="0 0 20 20" fill="currentColor" className="h-3 w-3" aria-hidden="true">
-                      <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22z" />
-                    </svg>
-                  )}
-                </button>
-              )}
-            </div>
-          );
-        })}
-
-        {canManageHistory && <Button type="button" variant="secondary" size="md" onClick={() => onHistoryActions(user)}>History</Button>}
-        <Button
-          type="button"
-          variant="ghost"
+    <article className="relative min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 transition-[border-color,background-color,box-shadow] hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container-low)] hover:shadow-sm sm:p-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <Avatar
+          src={user.avatarUrl}
+          googlePhotoUrl={user.googlePhotoUrl}
+          name={user.displayName ?? "Unknown"}
           size="md"
-          onClick={() => onGrant(user)}
-        >
-          + Role
-        </Button>
-        {!user.roles?.includes(Roles.DEVELOPER) && (
-          <Button
-            type="button"
-            variant="destructive-ghost"
-            size="md"
-            onClick={() => onDelete(user)}
-            disabled={Boolean(deleting)}
-            leftIcon={<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M3.5 5.5h13m-11.5 0 .7 11h8.6l.7-11M8 5.5V3.7h4v1.8m-3 3v5m2-5v5" /></svg>}
-          >
-            Delete account
-          </Button>
-        )}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
+            {user.displayName ?? "Unknown"}
+          </span>
+          <span className="truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">
+            @{user.username ?? "unknown"}
+          </span>
+        </div>
       </div>
-    </div>
+
+      <div className="mt-3 flex min-w-0 flex-col gap-3 border-t border-[var(--md-sys-color-outline-variant)] pt-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <span className="text-[0.625rem] font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-on-surface-variant)]">Roles</span>
+          {user.roles?.map((role) => {
+            const config = ROLE_CONFIG[role];
+            if (!config) return null;
+
+            const isRevocable =
+              role !== Roles.STUDENT && role !== Roles.DEVELOPER;
+
+            return (
+              <span key={role} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-1.5">
+                <Badge variant={config.variant} style="subtle" size="sm">
+                  {config.label}
+                </Badge>
+
+                {isRevocable && (
+                  <button
+                    type="button"
+                    onClick={() => onRevoke(user.id, role)}
+                    disabled={revoking === `${user.id}:${role}`}
+                    aria-label={`Revoke ${config.label} from ${user.displayName ?? "user"}`}
+                    className={cn(
+                      "flex size-7 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors",
+                      "hover:bg-[var(--md-sys-color-error)]/10 hover:text-[var(--md-sys-color-error)]",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-error)]",
+                      revoking === `${user.id}:${role}` && "cursor-not-allowed opacity-40"
+                    )}
+                  >
+                    {revoking === `${user.id}:${role}` ? (
+                      <Spinner size="xs" color="neutral" />
+                    ) : (
+                      <KyuIcon name="close" className="size-4" />
+                    )}
+                  </button>
+                )}
+              </span>
+            );
+          })}
+        </div>
+
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-end">
+          {canManageHistory && (
+            <Button type="button" variant="secondary" size="md" onClick={() => onHistoryActions(user)} leftIcon={<KyuIcon name="clock" className="size-4" />} className="w-full sm:w-auto">
+              History
+            </Button>
+          )}
+          <Button type="button" variant="primary" size="md" onClick={() => onGrant(user)} leftIcon={<KyuIcon name="add" className="size-4" />} className="w-full sm:w-auto">
+            Add role
+          </Button>
+          {!user.roles?.includes(Roles.DEVELOPER) && (
+            <Button
+              type="button"
+              variant="destructive-ghost"
+              size="md"
+              onClick={() => onDelete(user)}
+              disabled={Boolean(deleting)}
+              leftIcon={<KyuIcon name="trash" className="size-4" />}
+              className="w-full sm:w-auto"
+            >
+              Delete account
+            </Button>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -262,62 +263,73 @@ export default function UserRoleManager({ className, canManageHistory: canManage
 
   return (
     <>
-      <div
+      <section
+        aria-labelledby="user-role-manager-title"
         className={cn(
-          "flex flex-col gap-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5",
-          "",
+          "flex min-w-0 flex-col gap-5 rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-[var(--md-sys-elevation-level1)] sm:p-5",
           className
         )}
       >
-        <div className="flex flex-col gap-1">
-          <span className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
-            User role management
+        <div className="flex items-start gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]" aria-hidden="true">
+            <KyuIcon name="users" className="size-5" />
           </span>
-          <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-            Search for a user to view or modify their roles. Use the History action to manage a player's game records.
-          </p>
+          <div className="min-w-0">
+            <h3 id="user-role-manager-title" className="font-display text-base font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+              Find an account
+            </h3>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+              Search by name or username to review account roles and available management actions.
+            </p>
+          </div>
         </div>
 
-        <div className="relative">
-          <Input
-            id="user-search"
-            type="search"
-            value={query}
-            onChange={handleQueryChange}
-            placeholder="Search by name or username..."
-            fullWidth
-          />
-          {searching && (
-            <span className="absolute right-3 top-1/2 -translate-y-1/2">
-              <Spinner size="xs" color="neutral" />
-            </span>
-          )}
-        </div>
+        <Input
+          id="user-search"
+          type="search"
+          label="Search accounts"
+          hint="Enter a name or username."
+          value={query}
+          onChange={handleQueryChange}
+          placeholder="Search by name or username"
+          leftIcon={<KyuIcon name="search" className="size-4" />}
+          rightIcon={searching ? <Spinner size="xs" color="neutral" /> : undefined}
+          fullWidth
+        />
+
+        {query.trim() && !searching && (
+          <p role="status" className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+            {results.length} {results.length === 1 ? "account found" : "accounts found"}
+          </p>
+        )}
 
         {results.length > 0 && (
-          <div className="flex flex-col divide-y divide-[var(--md-sys-color-outline-variant)]">
+          <div role="list" aria-label="User search results" className="flex min-w-0 flex-col gap-2.5">
             {results.map((user) => (
-              <UserRow
-                key={user.id}
-                user={user}
-                onGrant={setGrantTarget}
-                onRevoke={handleRevoke}
-                revoking={revoking}
-                onDelete={(user) => { setDeleteTarget(user); setDeleteConfirmation(""); }}
-                deleting={deleting}
-                onHistoryActions={setHistoryActionsTarget}
-                canManageHistory={canManageHistory}
-              />
+              <div role="listitem" key={user.id}>
+                <UserRow
+                  user={user}
+                  onGrant={setGrantTarget}
+                  onRevoke={handleRevoke}
+                  revoking={revoking}
+                  onDelete={(user) => { setDeleteTarget(user); setDeleteConfirmation(""); }}
+                  deleting={deleting}
+                  onHistoryActions={setHistoryActionsTarget}
+                  canManageHistory={canManageHistory}
+                />
+              </div>
             ))}
           </div>
         )}
 
         {!searching && query.trim() && results.length === 0 && (
-          <p className="text-center text-sm text-[var(--md-sys-color-on-surface-variant)] py-4">
-            No users found for "{query}".
-          </p>
+          <div role="status" className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-4 py-8 text-center">
+            <KyuIcon name="search" className="size-6 text-[var(--md-sys-color-on-surface-variant)]" aria-hidden="true" />
+            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">No matching accounts</p>
+            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Check the name or username and try another search.</p>
+          </div>
         )}
-      </div>
+      </section>
 
       <Modal isOpen={Boolean(historyActionsTarget)} onClose={() => setHistoryActionsTarget(null)} title="Player history actions" description={historyActionsTarget ? "Choose an action for " + (historyActionsTarget.displayName ?? historyActionsTarget.username ?? "this player") + "." : ""} size="sm">
         <div className="flex flex-col gap-2">

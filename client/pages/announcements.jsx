@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import { KyuIcon } from '../components/icons';
 import Badge from '../components/ui/Badge';
 import Avatar from '../components/ui/Avatar';
 import Selection from '../components/ui/Selection';
@@ -666,7 +667,7 @@ export default function AnnouncementsPage() {
         <header className="kyu-announcements-heading">
           <div className="min-w-0">
             <p className="kyu-announcements-kicker">KYU-R / COMMUNITY</p>
-            <h1>Announcements</h1>
+            <h1 className="flex items-center gap-2"><KyuIcon name="megaphone" className="size-6 shrink-0" />Announcements</h1>
             <p className="kyu-announcements-description">The latest updates, notices, and important information from the Kyu-R team.</p>
           </div>
           <button type="button" onClick={loadAnnouncements} disabled={loading} className="kyu-announcements-refresh" aria-label="Refresh announcements">
@@ -837,7 +838,7 @@ export default function AnnouncementsPage() {
           >
             <header className="kyu-discussion-header flex shrink-0 items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-3 py-3 sm:px-4">
               <div className="min-w-0">
-                <h2 id="announcement-comments-title" className="text-lg font-bold tracking-tight">Discussion</h2>
+                <h2 id="announcement-comments-title" className="flex items-center gap-2 text-lg font-bold tracking-tight"><KyuIcon name="message" className="size-5 shrink-0 text-[var(--md-sys-color-primary)]" />Discussion</h2>
                 <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{Number(activeAnnouncement.commentCount ?? 0).toLocaleString()} comments</p>
               </div>
               {isDiscussionPage ? <button type="button" onClick={returnFromDiscussion} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><BackIcon /> Back to announcements</button> : <button data-dialog-close type="button" onClick={() => { closeDiscussion(); setReportTarget(null); }} aria-label="Close comments" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><CloseIcon /></button>}
@@ -943,25 +944,21 @@ export default function AnnouncementsPage() {
 
 AnnouncementsPage.layout = 'main';
 
-function UpIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>; }
-function BackIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12" /></svg>; }
-function CloseIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="size-5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>; }
-function MoreIcon() { return <svg viewBox="0 0 24 24" fill="currentColor" className="size-5" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>; }
-function TrashIcon() { return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true"><path d="M3 5h14M8 5V3h4v2m3 0-.7 12H5.7L5 5m3 3v6m4-6v6" /></svg>; }
-function FlagIcon() { return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true"><path d="M4 18V3m0 1c5-3 7 3 12 0v9c-5 3-7-3-12 0" /></svg>; }
-function LoadingIcon() { return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className="size-4 animate-spin" aria-hidden="true"><circle cx="10" cy="10" r="7" opacity=".25" /><path d="M17 10a7 7 0 0 0-7-7" strokeLinecap="round" /></svg>; }
-function AnnouncementIcon() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M4 11V7a2 2 0 0 1 2-2h3l8-3v20l-8-3H6a2 2 0 0 1-2-2v-3" /><path d="M9 19v2a2 2 0 0 0 2 2h1M18 9a3 3 0 0 1 0 6" /></svg>;
-}
-function HeartIcon({ filled }) {
-  return <svg viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" className={`kyu-instagram-heart h-[1.25rem] w-[1.25rem] ${filled ? 'is-liked' : ''}`} aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z" /></svg>;
-}
-function HeartMiniIcon() { return <svg viewBox="0 0 16 16" fill="currentColor" className="h-3 w-3" aria-hidden="true"><path d="M8 14s-6-3.7-6-8a3.3 3.3 0 0 1 6-1.9A3.3 3.3 0 0 1 14 6c0 4.3-6 8-6 8Z" /></svg>; }
-function CommentIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-[1.125rem] w-[1.125rem]" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" /></svg>; }
-function RefreshIcon() { return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-4 w-4" aria-hidden="true"><path d="M16.5 7.5A6.5 6.5 0 0 0 5 5L3.5 6.5M3.5 6.5V3.5m0 3h3M3.5 12.5A6.5 6.5 0 0 0 15 15l1.5-1.5m0 0v3m0-3h-3" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
-function VerifiedIcon() { return <svg viewBox="0 0 16 16" fill="currentColor" className="h-3 w-3" aria-hidden="true"><path d="m8 1 1.5 1 1.8-.1.8 1.6 1.6.8-.1 1.8 1 1.5-1 1.5.1 1.8-1.6.8-.8 1.6-1.8-.1-1.5 1-1.5-1-1.8.1-.8-1.6-1.6-.8.1-1.8-1-1.5 1-1.5-.1-1.8 1.6-.8.8-1.6 1.8.1L8 1Z" /><path d="m5 8 2 2 4-4" fill="none" stroke="white" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
-function GlobeIcon() { return <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" className="h-3 w-3" aria-hidden="true"><circle cx="8" cy="8" r="6" /><path d="M2 8h12M8 2a10 10 0 0 1 0 12M8 2a10 10 0 0 0 0 12" /></svg>; }
-function PinIcon() { return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true"><path d="m12.5 2 5 5-3 1-3.5 3.5-1 5-2-2-2-2-2-2 5-1L12.5 6l0-4Z" /><path d="m3 17 5-5" /></svg>; }
-function ClockIcon() { return <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" className="h-3 w-3" aria-hidden="true"><circle cx="8" cy="8" r="6" /><path d="M8 4.5V8l2.5 1.5" strokeLinecap="round" /></svg>; }
-function UserIcon() { return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-4 w-4" aria-hidden="true"><circle cx="10" cy="6.5" r="3" /><path d="M3.5 17a6.5 6.5 0 0 1 13 0" strokeLinecap="round" /></svg>; }
-function SendIcon() { return <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true"><path d="m14 2-5 12-2.5-5.5L1 6l13-4Z" /><path d="M6.5 8.5 14 2" /></svg>; }
+function UpIcon() { return <KyuIcon name="chevronUp" className="size-5" />; }
+function BackIcon() { return <KyuIcon name="arrowBack" className="size-4" />; }
+function CloseIcon() { return <KyuIcon name="close" className="size-5" />; }
+function MoreIcon() { return <KyuIcon name="more" className="size-5" />; }
+function TrashIcon() { return <KyuIcon name="trash" className="size-4" />; }
+function FlagIcon() { return <KyuIcon name="flag" className="size-4" />; }
+function LoadingIcon() { return <KyuIcon name="loading" className="size-4 animate-spin" />; }
+function AnnouncementIcon() { return <KyuIcon name="megaphone" className="h-5 w-5" />; }
+function HeartIcon({ filled }) { return <KyuIcon name={filled ? "heartFilled" : "heart"} className={`kyu-instagram-heart h-[1.25rem] w-[1.25rem] ${filled ? "is-liked" : ""}`} />; }
+function HeartMiniIcon() { return <KyuIcon name="heartFilled" className="h-3 w-3" />; }
+function CommentIcon() { return <KyuIcon name="message" className="h-[1.125rem] w-[1.125rem]" />; }
+function RefreshIcon() { return <KyuIcon name="refresh" className="h-4 w-4" />; }
+function VerifiedIcon() { return <KyuIcon name="verified" className="h-3 w-3" />; }
+function GlobeIcon() { return <KyuIcon name="globe" className="h-3 w-3" />; }
+function PinIcon() { return <KyuIcon name="pin" className="h-4 w-4" />; }
+function ClockIcon() { return <KyuIcon name="clock" className="h-3 w-3" />; }
+function UserIcon() { return <KyuIcon name="user" className="h-4 w-4" />; }
+function SendIcon() { return <KyuIcon name="send" className="h-3.5 w-3.5" />; }

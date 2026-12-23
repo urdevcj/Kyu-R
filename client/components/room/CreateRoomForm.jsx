@@ -1,4 +1,5 @@
 import { useState } from "react";
+import KyuIcon from "@/components/icons";
 import { useRouter } from "next/router";
 import { createRoom } from "@/services/room.service";
 import { ROUTES, GAME_MODES } from "@/utils/constants";
@@ -176,9 +177,7 @@ export default function CreateRoomForm({ className }) {
           className="order-1 min-h-12 w-full shrink-0 sm:order-2 sm:w-auto sm:min-w-48"
         >
           Create room
-          <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
-            <path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <KyuIcon name="chevronRight" className="h-4 w-4" />
         </Button>
       </div>
     </form>

@@ -4,7 +4,7 @@ import { ROUTES } from "@/utils/constants";
 import useAuthStore from "@/store/authStore";
 import { ADMIN_ROUTE_ACCESS, hasMinimumRole } from "@/utils/adminAccess";
 import { cn } from "@/utils/cn";
-import SettingsGearIcon from "@/components/ui/SettingsGearIcon";
+import { KyuIcon } from "@/components/icons";
 
 const NAV_ITEMS = [
   { label: "Overview", href: ROUTES.ADMIN, icon: "grid" },
@@ -15,30 +15,8 @@ const NAV_ITEMS = [
   { label: "Settings", href: ROUTES.ADMIN_SETTINGS, icon: "settings" },
   { label: "Reports", href: ROUTES.ADMIN_REPORTS, icon: "flag" },
   { label: "Research", href: ROUTES.ADMIN_RESEARCH, icon: "chart" },
-  { label: "My Researcher Profile", href: ROUTES.ADMIN_RESEARCHERS, icon: "users" },
+  { label: "My Researcher Profile", href: ROUTES.ADMIN_RESEARCHERS, icon: "researcher" },
 ];
-const ICON_PATHS = {
-  grid: <><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></>,
-  megaphone: <><path d="m3 11 18-6v14L3 13z"/><path d="m7 14 2 6h4l-2-7"/></>,
-  users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>,
-  book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></>,
-  globe: <><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></>,
-  flag: <><path d="M4 22V4"/><path d="M4 4c7-5 9 5 16 0v12c-7 5-9-5-16 0"/></>,
-  chart: <><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/></>,
-};
-
-function NavIcon({ name }) {
-  if (name === "settings") {
-    return <SettingsGearIcon className="size-[1.125rem] shrink-0" strokeWidth={1.7} />;
-  }
-
-  return (
-    <svg viewBox="0 0 24 24" className="size-[1.125rem] shrink-0" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {ICON_PATHS[name]}
-    </svg>
-  );
-}
-
 export default function AdminNav({ className }) {
   const router = useRouter();
   const highestRole = useAuthStore((state) => state.highestRole);
@@ -67,7 +45,7 @@ export default function AdminNav({ className }) {
                       : "text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
                   )}
                 >
-                  <NavIcon name={item.icon} />
+                  <KyuIcon name={item.icon} className="size-[1.125rem] shrink-0" />
                   <span>{item.label}</span>
                 </Link>
               </li>

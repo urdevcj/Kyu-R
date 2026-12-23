@@ -5,16 +5,17 @@ import { getActiveRoomCount } from "../../services/admin.service";
 import { useAuthStore } from "../../store";
 import { ROUTES } from "../../utils/constants";
 import { ADMIN_ROUTE_ACCESS, hasMinimumRole } from "../../utils/adminAccess";
+import { KyuIcon } from "../../components/icons";
 
 const ADMIN_SHORTCUTS = [
-  { label: "Announcements", description: "Publish updates for students and teachers.", href: ROUTES.ADMIN_ANNOUNCEMENTS, symbol: "A" },
-  { label: "Users", description: "Manage roles, panelists, and testing access.", href: ROUTES.ADMIN_USERS, symbol: "U" },
-  { label: "Subjects", description: "Maintain quiz subject categories.", href: ROUTES.ADMIN_SUBJECTS, symbol: "S" },
-  { label: "Languages", description: "Manage supported quiz languages.", href: ROUTES.ADMIN_LANGUAGES, symbol: "L" },
-  { label: "Platform settings", description: "Configure room caps and access controls.", href: ROUTES.ADMIN_SETTINGS, symbol: "P" },
-  { label: "Reports", description: "Review community-submitted reports.", href: ROUTES.ADMIN_REPORTS, symbol: "R" },
-  { label: "Research", description: "Explore aggregated participant performance.", href: ROUTES.ADMIN_RESEARCH, symbol: "D" },
-  { label: "Researchers", description: "Create and manage public researcher profiles.", href: ROUTES.ADMIN_RESEARCHERS, symbol: "R" },
+  { label: "Announcements", description: "Publish updates for students and teachers.", href: ROUTES.ADMIN_ANNOUNCEMENTS, icon: "megaphone" },
+  { label: "Users", description: "Manage roles, panelists, and testing access.", href: ROUTES.ADMIN_USERS, icon: "users" },
+  { label: "Subjects", description: "Maintain quiz subject categories.", href: ROUTES.ADMIN_SUBJECTS, icon: "book" },
+  { label: "Languages", description: "Manage supported quiz languages.", href: ROUTES.ADMIN_LANGUAGES, icon: "globe" },
+  { label: "Platform settings", description: "Configure room caps and access controls.", href: ROUTES.ADMIN_SETTINGS, icon: "settings" },
+  { label: "Reports", description: "Review community-submitted reports.", href: ROUTES.ADMIN_REPORTS, icon: "flag" },
+  { label: "Research", description: "Explore aggregated participant performance.", href: ROUTES.ADMIN_RESEARCH, icon: "chart" },
+  { label: "Researchers", description: "Create and manage public researcher profiles.", href: ROUTES.ADMIN_RESEARCHERS, icon: "researcher" },
 ];
 
 const ADMIN_GROUPS = [
@@ -190,12 +191,12 @@ export default function AdminOverviewPage() {
                     data-kyu-admin-reveal
                     style={{ "--kyu-admin-order": index }}
                   >
-                    <span aria-hidden="true" className="kyu-admin-tool-symbol">{item.symbol}</span>
+                    <span aria-hidden="true" className="kyu-admin-tool-symbol"><KyuIcon name={item.icon} className="size-5" /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{item.label}</span>
                       <span className="mt-1 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{item.description}</span>
                     </span>
-                    <span aria-hidden="true" className="kyu-admin-tool-arrow">↗</span>
+                    <span aria-hidden="true" className="kyu-admin-tool-arrow"><KyuIcon name="arrowRight" className="size-4" /></span>
                   </Link>
                 ))}
               </div>

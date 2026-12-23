@@ -1,4 +1,5 @@
 import { cn } from "@/utils/cn";
+import KyuIcon from "@/components/icons";
 import Badge from "@/components/ui/Badge";
 
 // Difficulty tiers match the scoring constants exactly.
@@ -6,59 +7,19 @@ import Badge from "@/components/ui/Badge";
 const difficultyConfig = {
   Easy: {
     variant: "success",
-    icon: (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 12 12"
-        fill="currentColor"
-        aria-hidden="true"
-        className="h-full w-full"
-      >
-        <circle cx="6" cy="6" r="4" />
-      </svg>
-    ),
+    icon: <KyuIcon name="difficultyEasy" className="h-full w-full" />,
   },
   Medium: {
     variant: "info",
-    icon: (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 12 12"
-        fill="currentColor"
-        aria-hidden="true"
-        className="h-full w-full"
-      >
-        <circle cx="6" cy="6" r="4" />
-      </svg>
-    ),
+    icon: <KyuIcon name="difficultyMedium" className="h-full w-full" />,
   },
   Hard: {
     variant: "warning",
-    icon: (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 12 12"
-        fill="currentColor"
-        aria-hidden="true"
-        className="h-full w-full"
-      >
-        <circle cx="6" cy="6" r="4" />
-      </svg>
-    ),
+    icon: <KyuIcon name="difficultyHard" className="h-full w-full" />,
   },
   Expert: {
     variant: "error",
-    icon: (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 12 12"
-        fill="currentColor"
-        aria-hidden="true"
-        className="h-full w-full"
-      >
-        <circle cx="6" cy="6" r="4" />
-      </svg>
-    ),
+    icon: <KyuIcon name="difficultyExpert" className="h-full w-full" />,
   },
 };
 

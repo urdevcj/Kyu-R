@@ -17,6 +17,7 @@ import { useSocket } from "../../../hooks/useSocket";
 import { useGameStore, useRoomStore, useAuthStore } from "../../../store";
 import { GAME_PHASE } from "../../../utils/constants";
 import { SocketEvents } from "../../../services/socketEvents";
+import KyuIcon from "../../../components/icons";
 
 export default function GamePage() {
   const router = useRouter();
@@ -44,6 +45,9 @@ export default function GamePage() {
   const { players } = useRoomStore();
   const { user } = useAuthStore();
   const waitingForOthers = useGameStore((state) => state.waitingForOthers);
+  const correctAnswerText = currentQuestion?.choices?.find(
+    (choice) => choice.id === questionResult?.correctChoiceId
+  )?.text;
 
   useEffect(() => {
     if (phase === GAME_PHASE.FINISHED && roomId) {
@@ -72,7 +76,9 @@ export default function GamePage() {
     return (
       <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-6 bg-[var(--md-sys-color-surface)] px-4 py-10 sm:px-6">
         <div className="w-full max-w-lg space-y-2 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-2xl" aria-hidden="true">✓</span>
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]" aria-hidden="true">
+            <KyuIcon name="checkCircle" className="h-7 w-7" />
+          </span>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--md-sys-color-primary)]">Question completed</p>
           <h1 className="text-2xl font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">You're all done!</h1>
           <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Waiting for the other players to finish.</p>
@@ -81,6 +87,8 @@ export default function GamePage() {
           <AnswerResultOverlay
             result={answerFeedback.result}
             pointsEarned={answerFeedback.pointsEarned}
+            correctAnswerText={correctAnswerText}
+            explanation={currentQuestion?.explanation}
             visible
             className="w-full max-w-lg"
           />
@@ -106,6 +114,8 @@ export default function GamePage() {
             <AnswerResultOverlay
               result={answerFeedback.result}
               pointsEarned={answerFeedback.pointsEarned}
+              correctAnswerText={correctAnswerText}
+              explanation={currentQuestion?.explanation}
               visible
             />
             <DisconnectedOverlay visible={!isConnected} />
@@ -229,6 +239,8 @@ export default function GamePage() {
       <AnswerResultOverlay
         result={answerFeedback?.result}
         pointsEarned={answerFeedback?.pointsEarned}
+        correctAnswerText={correctAnswerText}
+        explanation={currentQuestion?.explanation}
         visible={Boolean(answerFeedback)}
         className="mx-auto mb-6 w-[calc(100%-2rem)] max-w-3xl"
       />

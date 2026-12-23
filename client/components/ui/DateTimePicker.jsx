@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useId } from "react";
+import KyuIcon from "@/components/icons";
 import { cn } from "@/utils/cn";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
@@ -76,15 +77,8 @@ function getCalendarDays(monthDate) {
 }
 
 function CalendarIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
-      <rect x="3.75" y="5.25" width="16.5" height="15" rx="2.25" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M8 3.75v3M16 3.75v3M4 9.25h16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
+  return <KyuIcon name="calendar" className="h-5 w-5" />;
 }
-
 
 function TimeWheelColumn({ idPrefix, label, items, value, onChange, ariaLabel }) {
   const scrollRef = useRef(null);
@@ -142,14 +136,8 @@ function TimeWheelColumn({ idPrefix, label, items, value, onChange, ariaLabel })
 }
 
 function ClockIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
-      <circle cx="12" cy="12" r="8.25" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M12 7.5v4.75l3.25 1.9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+  return <KyuIcon name="clock" className="h-5 w-5" />;
 }
-
 /**
  * Shared Material 3 date/time field.
  * datetime: YYYY-MM-DDTHH:mm; date: YYYY-MM-DD; time: HH:mm.
@@ -403,7 +391,7 @@ export default function DateTimePicker({
                 aria-label="Previous month"
                 disabled={shiftMonth(visibleMonth, -1) < calendarMinMonth}
                                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-30">
-                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true"><path d="m14.5 5-7 7 7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <KyuIcon name="chevronLeft" className="h-5 w-5" />
               </button>
               <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
                 <span className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">{new Intl.DateTimeFormat(undefined, { month: "long" }).format(visibleMonth)}</span>
@@ -415,13 +403,13 @@ export default function DateTimePicker({
                   className="inline-flex h-10 min-w-[6.5rem] items-center justify-center gap-1 rounded-lg border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 text-sm font-semibold tabular-nums text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
                 >
                   {visibleMonth.getFullYear()}
-                  <svg viewBox="0 0 20 20" className={cn("h-4 w-4 transition-transform", yearPickerOpen && "rotate-180")} fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  <KyuIcon name="chevronDown" className={cn("h-4 w-4 transition-transform", yearPickerOpen && "rotate-180")} />
                 </button>
               </div>
               <button type="button" onClick={() => setVisibleMonth((current) => shiftMonth(current, 1))} aria-label="Next month"
                 disabled={shiftMonth(visibleMonth, 1) > calendarMaxMonth}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-30">
-                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true"><path d="m9.5 5 7 7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <KyuIcon name="chevronRight" className="h-5 w-5" />
               </button>
             </div>
 

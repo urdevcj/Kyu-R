@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import KyuIcon from "@/components/icons";
 import { useRouter } from "next/router";
 import { getPreviousInAppRoute, getSmartFallback } from "../../utils/navigationHistory";
 import { cn } from "../../utils/cn";
@@ -35,9 +36,7 @@ export default function SmartBackButton({ className, fallback }) {
         className
       )}
     >
-      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M19 12H5M12 19l-7-7 7-7" />
-      </svg>
+      <KyuIcon name="chevronLeft" className="size-5" />
     </button>
   );
 }

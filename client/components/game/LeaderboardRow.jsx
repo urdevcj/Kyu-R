@@ -1,4 +1,5 @@
 import { cn } from "@/utils/cn";
+import KyuIcon from "@/components/icons";
 import { formatScore } from "@/utils/formatters";
 import Avatar from "@/components/ui/Avatar";
 
@@ -8,15 +9,7 @@ const RANK_STYLES = {
   3: "text-neutral-400 dark:text-neutral-500 font-semibold",
 };
 
-const CROWN_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
-    <path
-      fillRule="evenodd"
-      d="M10 2c-.69 0-1.346.223-1.894.606L4.75 5.25l-1.636-.818a.75.75 0 0 0-.993 1.023l2 4a.75.75 0 0 0 .67.415h.959l1.25 5H13l1.25-5h.959a.75.75 0 0 0 .67-.415l2-4a.75.75 0 0 0-.993-1.023L15.25 5.25l-3.356-2.644A3 3 0 0 0 10 2zM4 10.75l-.25 1h12.5l-.25-1H4z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
+const CROWN_ICON = <KyuIcon name="trophy" className="h-3.5 w-3.5" />;
 
 export default function LeaderboardRow({
   player,

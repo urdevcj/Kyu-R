@@ -1,23 +1,8 @@
 import Link from "next/link";
+import KyuIcon from "@/components/icons";
 import { ROUTES } from "@/utils/constants";
 import { formatRelativeTime, formatCount } from "@/utils/formatters";
 import { cn } from "@/utils/cn";
-
-const BACK_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-    <path
-      fillRule="evenodd"
-      d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
-
-const REVIEW_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4 shrink-0" aria-hidden="true">
-    <path d="M10.75 16.82A7.462 7.462 0 0 1 10 17c-.25 0-.498-.013-.74-.039l.74-7.154V16.82zM10 2a8 8 0 1 0 0 16A8 8 0 0 0 10 2zM6.07 5.995A6.447 6.447 0 0 1 10 4.5c1.077 0 2.096.264 2.988.733L10 13.927 6.07 5.995z" />
-  </svg>
-);
 
 export default function ReviewSessionHeader({
   session,
@@ -25,72 +10,69 @@ export default function ReviewSessionHeader({
   totalCount,
   className,
 }) {
-  const {
-    quizTitle,
-    playedAt,
-    gameMode,
-  } = session;
-
-  const hasBack = true;
+  const { quizTitle, playedAt, gameMode } = session;
 
   return (
-    <div className={cn("flex flex-col gap-5", className)}>
-      {/* Back navigation */}
+    <div className={cn("flex flex-col gap-4", className)}>
       <Link
         href={ROUTES.HISTORY}
-        className={cn(
-          "flex w-fit items-center gap-1.5 text-sm text-neutral-500 transition-colors",
-          "hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-50",
-          "focus-visible:outline-none focus-visible:underline"
-        )}
+        className="inline-flex min-h-10 w-fit items-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:border-[var(--md-sys-color-primary)]/40 hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
       >
-        {BACK_ICON}
+        <KyuIcon name="chevronLeft" className="h-4 w-4" />
         Back to history
       </Link>
 
-      {/* Header content */}
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <span className="text-brand">{REVIEW_ICON}</span>
-            <span className="text-xs font-semibold uppercase tracking-wide text-brand dark:text-brand/80">
+      <header className="relative overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" aria-hidden="true" />
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--md-sys-color-on-primary-container)]">
+              <KyuIcon name="review" className="h-4 w-4" />
               Smart Review
-            </span>
+            </div>
+            <h1 className="break-words font-display text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
+              {quizTitle ?? "Quiz review"}
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+              Revisit the questions you missed, compare your answer, and read why the correct one works.
+            </p>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-3xl">
-            {quizTitle ?? "Quiz Review"}
-          </h1>
-        </div>
-
-        {/* Session meta */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-neutral-200/80 bg-neutral-50/80 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900/70">
-          {playedAt && (
-            <span className="text-sm text-neutral-500 dark:text-neutral-400">
-              Played {formatRelativeTime(playedAt)}
-            </span>
-          )}
-
-          {gameMode && (
-            <span className="text-sm capitalize text-neutral-500 dark:text-neutral-400">
-              {gameMode} mode
-            </span>
-          )}
-
-          {incorrectCount != null && totalCount != null && (
-            <span className="text-sm text-neutral-500 dark:text-neutral-400">
-              <span className="font-semibold text-error">
+          {incorrectCount != null && (
+            <div className="flex w-fit shrink-0 items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-4 py-3">
+              <span className="font-display text-3xl font-bold tabular-nums text-[var(--md-sys-color-primary)]">
                 {incorrectCount}
-              </span>{" "}
-              of{" "}
-              <span className="font-semibold text-neutral-900 dark:text-neutral-50">
-                {totalCount}
-              </span>{" "}
-              {totalCount === 1 ? "question" : "questions"} to review
-            </span>
+              </span>
+              <span className="max-w-20 text-xs font-semibold leading-4 text-[var(--md-sys-color-on-surface-variant)]">
+                {incorrectCount === 1 ? "question to review" : "questions to review"}
+              </span>
+            </div>
           )}
         </div>
-      </div>
+
+        <dl className="mt-5 grid gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 sm:grid-cols-3">
+          {playedAt && (
+            <div className="rounded-xl bg-[var(--md-sys-color-surface)] px-3 py-2.5">
+              <dt className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">Played</dt>
+              <dd className="mt-1 text-sm font-medium text-[var(--md-sys-color-on-surface)]">{formatRelativeTime(playedAt)}</dd>
+            </div>
+          )}
+          {gameMode && (
+            <div className="rounded-xl bg-[var(--md-sys-color-surface)] px-3 py-2.5">
+              <dt className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">Mode</dt>
+              <dd className="mt-1 text-sm font-medium capitalize text-[var(--md-sys-color-on-surface)]">{gameMode}</dd>
+            </div>
+          )}
+          {incorrectCount != null && totalCount != null && (
+            <div className="rounded-xl bg-[var(--md-sys-color-surface)] px-3 py-2.5">
+              <dt className="text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">Review coverage</dt>
+              <dd className="mt-1 text-sm font-medium text-[var(--md-sys-color-on-surface)]">
+                {formatCount(incorrectCount, "question")} of {formatCount(totalCount, "question")}
+              </dd>
+            </div>
+          )}
+        </dl>
+      </header>
     </div>
   );
 }

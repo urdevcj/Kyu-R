@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import KyuIcon from "@/components/icons";
 import { updateMyProfile } from "../../services/user.service";
 
 export default function PrivacySettings({ profileVisibility = "public" }) {
@@ -99,14 +100,14 @@ function VisibilityOption({ selected, disabled, onClick, title, description, ico
 }
 
 function PrivacyIcon() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z" /><path d="m9 12 2 2 4-4" /></svg>;
+  return <KyuIcon name="shield" className="h-5 w-5" />;
 }
 function GlobeIcon() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" /></svg>;
+  return <KyuIcon name="globe" className="h-4 w-4" />;
 }
 function LockIcon() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 1 1 8 0v3" /></svg>;
+  return <KyuIcon name="lock" className="h-4 w-4" />;
 }
 function CheckIcon() {
-  return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true"><path d="m4 10 4 4 8-8" /></svg>;
+  return <KyuIcon name="check" className="h-4 w-4" />;
 }

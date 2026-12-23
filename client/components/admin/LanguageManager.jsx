@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import KyuIcon from "@/components/icons";
 import { createLanguage, updateLanguage } from "@/services/language.service";
 import { useToast } from "@/hooks/useToast";
 import { cn } from "@/utils/cn";
@@ -13,7 +14,7 @@ function LanguageRow({ language, onToggle, toggling }) {
   return (
     <article data-kyu-catalog-row className="kyu-catalog-row">
       <div className="kyu-catalog-row-main">
-        <span className="kyu-catalog-row-symbol kyu-catalog-language-symbol" aria-hidden="true">文</span>
+        <span className="kyu-catalog-row-symbol kyu-catalog-language-symbol" aria-hidden="true"><KyuIcon name="globe" className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{language.name}</p>
           <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Record ID <span className="font-mono">{language.id}</span></p>
@@ -116,7 +117,7 @@ export default function LanguageManager({ languages = [], loading = false, onLan
 
         <div className="kyu-catalog-toolbar">
           <label className="kyu-catalog-search">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" /><path d="m13.2 13.2 4 4" strokeLinecap="round" /></svg>
+            <KyuIcon name="search" className="h-4 w-4" />
             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search languages or IDs..." aria-label="Search languages" />
           </label>
           <div className="kyu-catalog-filters" role="group" aria-label="Filter languages">

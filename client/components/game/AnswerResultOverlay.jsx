@@ -1,35 +1,12 @@
 import { cn } from "@/utils/cn";
+import KyuIcon from "@/components/icons";
 import { formatScore } from "@/utils/formatters";
 
-const CORRECT_ICON = (
-  <svg viewBox="0 0 24 24" fill="currentColor" className="h-10 w-10" aria-hidden="true">
-    <path
-      fillRule="evenodd"
-      d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
+const CORRECT_ICON = <KyuIcon name="checkCircle" className="h-10 w-10" />;
 
-const INCORRECT_ICON = (
-  <svg viewBox="0 0 24 24" fill="currentColor" className="h-10 w-10" aria-hidden="true">
-    <path
-      fillRule="evenodd"
-      d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
+const INCORRECT_ICON = <KyuIcon name="error" className="h-10 w-10" />;
 
-const TIMEOUT_ICON = (
-  <svg viewBox="0 0 24 24" fill="currentColor" className="h-10 w-10" aria-hidden="true">
-    <path
-      fillRule="evenodd"
-      d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 6a.75.75 0 0 0-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 0 0 0-1.5h-3.75V6z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
+const TIMEOUT_ICON = <KyuIcon name="clock" className="h-10 w-10" />;
 
 const RESULT_CONFIG = {
   correct: {
@@ -62,6 +39,7 @@ export default function AnswerResultOverlay({
   result,
   pointsEarned,
   correctAnswerText,
+  explanation,
   visible,
   className,
 }) {
@@ -74,11 +52,11 @@ export default function AnswerResultOverlay({
   return (
     <div
       role="status"
-      aria-live="assertive"
-      aria-label={`${config.label}${showPoints ? `. You earned ${pointsEarned} points.` : ""}`}
+      aria-live="polite"
+      aria-atomic="true"
       className={cn(
-        "flex flex-col items-center gap-3 rounded-xl border p-5 text-center",
-        "animate-fade-in",
+        "flex flex-col items-center gap-3 rounded-2xl border p-4 text-center sm:p-5",
+        "motion-safe:animate-fade-in",
         config.bg,
         config.border,
         className
@@ -99,13 +77,24 @@ export default function AnswerResultOverlay({
       </div>
 
       {showCorrectAnswer && (
-        <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-medium uppercase tracking-wide text-neutral-400 dark:text-neutral-500">
+        <div className="flex w-full flex-col gap-1 rounded-xl border border-correct/25 bg-correct/5 px-4 py-3 text-left dark:border-correct/20 dark:bg-correct/10">
+          <span className="text-xs font-semibold uppercase tracking-wide text-correct">
             Correct answer
           </span>
-          <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+          <span className="text-sm font-medium leading-relaxed text-[var(--md-sys-color-on-surface)]">
             {correctAnswerText}
           </span>
+        </div>
+      )}
+
+      {explanation?.trim() && (
+        <div className="flex w-full flex-col gap-1 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-4 py-3 text-left">
+          <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
+            Why
+          </span>
+          <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+            {explanation}
+          </p>
         </div>
       )}
     </div>

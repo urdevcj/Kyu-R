@@ -1,53 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
+import { KyuIcon } from "@/components/icons";
 
 const VARIANTS = {
-  success: {
-    label: "Success",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
-        <path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-    accent: "bg-[var(--md-sys-color-success)]",
-    iconStyle: "bg-[var(--md-sys-color-success-container)] text-[var(--md-sys-color-on-success-container)]",
-    progress: "bg-[var(--md-sys-color-success)]",
-  },
-  error: {
-    label: "Something went wrong",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
-        <path d="M12 8v5m0 3.5v.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-    accent: "bg-[var(--md-sys-color-error)]",
-    iconStyle: "bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]",
-    progress: "bg-[var(--md-sys-color-error)]",
-  },
-  warning: {
-    label: "Heads up",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
-        <path d="M12 8v5m0 3.5v.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-    accent: "bg-[var(--md-sys-color-warning)]",
-    iconStyle: "bg-[var(--md-sys-color-warning-container)] text-[var(--md-sys-color-on-warning-container)]",
-    progress: "bg-[var(--md-sys-color-warning)]",
-  },
-  info: {
-    label: "Information",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
-        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
-        <path d="M12 11v5m0-8v.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    ),
-    accent: "bg-[var(--md-sys-color-primary)]",
-    iconStyle: "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]",
-    progress: "bg-[var(--md-sys-color-primary)]",
-  },
+  success: { label: "Success", icon: <KyuIcon name="checkCircle" />, accent: "bg-[var(--md-sys-color-success)]", iconStyle: "bg-[var(--md-sys-color-success-container)] text-[var(--md-sys-color-on-success-container)]", progress: "bg-[var(--md-sys-color-success)]" },
+  error: { label: "Something went wrong", icon: <KyuIcon name="error" />, accent: "bg-[var(--md-sys-color-error)]", iconStyle: "bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]", progress: "bg-[var(--md-sys-color-error)]" },
+  warning: { label: "Heads up", icon: <KyuIcon name="warning" />, accent: "bg-[var(--md-sys-color-warning)]", iconStyle: "bg-[var(--md-sys-color-warning-container)] text-[var(--md-sys-color-on-warning-container)]", progress: "bg-[var(--md-sys-color-warning)]" },
+  info: { label: "Information", icon: <KyuIcon name="info" />, accent: "bg-[var(--md-sys-color-primary)]", iconStyle: "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]", progress: "bg-[var(--md-sys-color-primary)]" },
 };
 
 function ToastItem({ id, type = "info", variant, title, message, duration = 4000, onDismiss }) {
@@ -139,9 +99,7 @@ function ToastItem({ id, type = "info", variant, title, message, duration = 4000
           aria-label="Dismiss notification"
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-primary-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface-container-high)]"
         >
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="h-4 w-4">
-            <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
+          <KyuIcon name="close" className="h-4 w-4" />
         </button>
       </div>
 

@@ -1,34 +1,8 @@
 import Link from "next/link";
+import KyuIcon from "@/components/icons";
 import { ROUTES } from "@/utils/constants";
 import { cn } from "@/utils/cn";
 import Button from "@/components/ui/Button";
-
-const REVIEW_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-    <path
-      fillRule="evenodd"
-      d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm.75-11.25a.75.75 0 0 0-1.5 0v4.59L7.3 9.24a.75.75 0 0 0-1.1 1.02l3 3.25a.75.75 0 0 0 1.1 0l3-3.25a.75.75 0 1 0-1.1-1.02l-1.95 2.1V6.75z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
-
-const LIGHTBULB_ICON = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.5}
-    className="h-8 w-8"
-    aria-hidden="true"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M12 18v-5.25m0 0a6.01 6.01 0 0 0 1.5-.189m-1.5.189a6.01 6.01 0 0 1-1.5-.189m3.75 7.478a12.06 12.06 0 0 1-4.5 0m3.75 2.383a14.406 14.406 0 0 1-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 1 0-7.517 0c.85.493 1.509 1.333 1.509 2.316V18"
-    />
-  </svg>
-);
 
 export default function SmartReviewPrompt({
   sessionId,
@@ -47,7 +21,7 @@ export default function SmartReviewPrompt({
     >
       <div className="flex items-start gap-3">
         <span className="mt-0.5 shrink-0 text-[var(--md-sys-color-primary)]">
-          {LIGHTBULB_ICON}
+          <KyuIcon name="lightbulb" className="h-8 w-8" />
         </span>
 
         <div className="flex flex-col gap-1">
@@ -55,13 +29,13 @@ export default function SmartReviewPrompt({
             Review your mistakes
           </span>
           <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-300">
-            You got{" "}
-            <span className="font-semibold text-error">
+            You have{" "}
+            <span className="font-semibold text-[var(--md-sys-color-primary)]">
               {incorrectCount}{" "}
               {incorrectCount === 1 ? "question" : "questions"}
             </span>{" "}
-            wrong. Smart Review will walk you through each one with the
-            correct answer and explanation.
+            to review. Smart Review shows the correct answer and explanation for
+            each one.
           </p>
         </div>
       </div>
@@ -72,7 +46,7 @@ export default function SmartReviewPrompt({
           variant="primary"
           size="md"
           fullWidth
-          leftIcon={REVIEW_ICON}
+          leftIcon={<KyuIcon name="review" className="h-4 w-4" />}
         >
           Start Smart Review
         </Button>

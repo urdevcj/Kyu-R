@@ -2,20 +2,22 @@ import { useEffect, useMemo, useRef } from "react";
 import { cn } from "@/utils/cn";
 import { formatCount, formatRelativeTime } from "@/utils/formatters";
 import EmptyState from "@/components/ui/EmptyState";
+import { KyuIcon } from "@/components/icons";
 
-const RESEARCH_ICON = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-10 w-10" aria-hidden="true">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5m.75-9 3-3 2.148 2.148A12.061 12.061 0 0 1 16.5 7.605" />
-  </svg>
-);
+const RESEARCH_ICON = <KyuIcon name="researcher" className="h-10 w-10" />;
 
 const number = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
 const accuracyTone = (value) => value >= 80 ? "is-strong" : value >= 50 ? "is-mid" : "is-low";
 
-function Metric({ label, value, detail, index }) {
+function Metric({ icon, label, value, detail, index }) {
   return (
     <div className="kyu-research-metric" data-kyu-research-reveal style={{ "--research-order": index }}>
-      <span className="kyu-research-metric-label">{label}</span>
+      <div className="flex items-center justify-between gap-2">
+        <span className="kyu-research-metric-label">{label}</span>
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]" aria-hidden="true">
+          <KyuIcon name={icon} className="size-4" />
+        </span>
+      </div>
       <strong className="kyu-research-metric-value">{value}</strong>
       {detail && <span className="kyu-research-metric-detail">{detail}</span>}
     </div>
@@ -105,7 +107,7 @@ export default function ResearcherDashboard({ data, loading = false, error = fal
   if (error) {
     return (
       <div className="kyu-research-empty">
-        <div className="kyu-research-empty-mark"><span>!</span></div>
+        <div className="kyu-research-empty-mark" aria-hidden="true"><KyuIcon name="error" className="size-5" /></div>
         <h2>Research data unavailable</h2>
         <p>The overview could not be loaded. Refresh the page to try again.</p>
       </div>
@@ -118,10 +120,10 @@ export default function ResearcherDashboard({ data, loading = false, error = fal
   return (
     <div ref={rootRef} className={cn("kyu-admin-research-dashboard", className)}>
       <section className="kyu-research-metrics" aria-label="Research metrics">
-        <Metric label="Participants" value={formatCount(number(data.totalParticipants), "participant")} detail="Unique participants" index={0} />
-        <Metric label="Completed sessions" value={formatCount(number(data.totalSessions), "session")} detail="All-time total" index={1} />
-        <Metric label="Average accuracy" value={`${number(data.averageAccuracy)}%`} detail="Weighted across answers" index={2} />
-        <Metric label="Questions answered" value={formatCount(number(data.totalQuestionsAnswered), "question")} detail="Recorded responses" index={3} />
+        <Metric icon="users" label="Participants" value={formatCount(number(data.totalParticipants), "participant")} detail="Unique participants" index={0} />
+        <Metric icon="checkAll" label="Completed sessions" value={formatCount(number(data.totalSessions), "session")} detail="All-time total" index={1} />
+        <Metric icon="performance" label="Average accuracy" value={`${number(data.averageAccuracy)}%`} detail="Weighted across answers" index={2} />
+        <Metric icon="quiz" label="Questions answered" value={formatCount(number(data.totalQuestionsAnswered), "question")} detail="Recorded responses" index={3} />
       </section>
 
       <div className="kyu-research-analysis-grid">
@@ -129,7 +131,7 @@ export default function ResearcherDashboard({ data, loading = false, error = fal
           <header className="kyu-research-panel-heading" data-kyu-research-reveal>
             <div>
               <span className="kyu-research-kicker">SUBJECT ANALYSIS</span>
-              <h2 id="research-subject-heading">Accuracy by subject</h2>
+              <h2 id="research-subject-heading" className="flex items-center gap-2"><KyuIcon name="chart" className="size-4 shrink-0 text-[var(--md-sys-color-primary)]" />Accuracy by subject</h2>
               <p>Compare average performance across subjects.</p>
             </div>
             <span className="kyu-research-panel-count">{subjects.length} {subjects.length === 1 ? "subject" : "subjects"}</span>
@@ -146,7 +148,7 @@ export default function ResearcherDashboard({ data, loading = false, error = fal
           <header className="kyu-research-panel-heading" data-kyu-research-reveal>
             <div>
               <span className="kyu-research-kicker">SESSION ACTIVITY</span>
-              <h2 id="research-sessions-heading">Recent completed sessions</h2>
+              <h2 id="research-sessions-heading" className="flex items-center gap-2"><KyuIcon name="clock" className="size-4 shrink-0 text-[var(--md-sys-color-primary)]" />Recent completed sessions</h2>
               <p>A snapshot of the latest completed quiz sessions.</p>
             </div>
             <span className="kyu-research-panel-count">{sessions.length} / 10</span>

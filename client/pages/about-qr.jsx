@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Head from "next/head";
 import { ROUTES } from "../utils/constants";
+import { KyuIcon } from "../components/icons";
 
 const FEATURED_LINK = {
   label: "About Us",
@@ -51,21 +52,7 @@ const POLICY_LINKS = [
 ];
 
 function AboutIcon({ name, className = "h-5 w-5" }) {
-  const paths = {
-    info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>,
-    users: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
-    shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
-    file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></>,
-    heart: <><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" /></>,
-    book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" /></>,
-    scale: <><path d="m16 16 3-8 3 8a5 5 0 0 1-6 0ZM2 16l3-8 3 8a5 5 0 0 1-6 0Z" /><path d="M12 3v18M5 8h14M8 21h8" /></>,
-  };
-
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      {paths[name]}
-    </svg>
-  );
+  return <KyuIcon name={name} className={className} />;
 }
 
 function DirectoryLink({ item }) {
@@ -81,9 +68,7 @@ function DirectoryLink({ item }) {
         <span className="block text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{item.label}</span>
         <span className="mt-1 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{item.description}</span>
       </span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="kyu-about-link-arrow h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--md-sys-color-primary)] motion-reduce:transition-none" aria-hidden="true">
-        <path d="m9 18 6-6-6-6" />
-      </svg>
+      <KyuIcon name="chevronRight" className="kyu-about-link-arrow h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--md-sys-color-primary)] motion-reduce:transition-none" />
     </Link>
   );
 }
@@ -121,9 +106,7 @@ export default function AboutUsPage() {
             href={ROUTES.PROFILE_SETTINGS}
             className="kyu-about-back inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors duration-200 hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] motion-reduce:transition-none"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
-              <path d="m15 18-6-6 6-6M9 12h11" />
-            </svg>
+            <KyuIcon name="arrowBack" className="h-4 w-4" />
             Back to settings
           </Link>
 
@@ -158,9 +141,7 @@ export default function AboutUsPage() {
               </span>
               <span className="kyu-about-featured-action inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-[filter,transform] duration-200 group-hover:brightness-105 group-hover:translate-x-0.5 sm:self-center motion-reduce:transition-none">
                 Explore About Us
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
-                  <path d="M5 12h14m-6-6 6 6-6 6" />
-                </svg>
+                <KyuIcon name="arrowRight" className="h-4 w-4" />
               </span>
             </Link>
           </section>

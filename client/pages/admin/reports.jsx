@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import ReportQueue from "../../components/admin/ReportQueue";
+import { KyuIcon } from "../../components/icons";
 import { getReportQueue, resolveReport } from "../../services/report.service";
 import { useUiStore } from "../../store";
 
 const STATUSES = ["pending", "reviewed", "dismissed", "actioned"];
+const STATUS_ICONS = { pending: "clock", reviewed: "checkCircle", dismissed: "close", actioned: "verified" };
 
 export default function AdminReportsPage() {
   const [reports, setReports] = useState([]);
@@ -71,7 +73,7 @@ export default function AdminReportsPage() {
 
       <nav className="kyu-reports-status-nav" aria-label="Report status">
         <div className="kyu-reports-status-track" role="group" aria-label="Filter reports by status">
-          {STATUSES.map((status, index) => (
+          {STATUSES.map((status) => (
             <button
               key={status}
               type="button"
@@ -79,7 +81,7 @@ export default function AdminReportsPage() {
               aria-pressed={filter === status}
               onClick={() => setFilter(status)}
             >
-              <span className="kyu-reports-status-index">0{index + 1}</span>
+              <span className="kyu-reports-status-index" aria-hidden="true"><KyuIcon name={STATUS_ICONS[status]} className="size-4" /></span>
               <span>{status}</span>
               {filter === status && <span className="kyu-reports-status-indicator" />}
             </button>

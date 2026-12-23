@@ -1,4 +1,5 @@
 import { useEffect, useRef, useId, useState } from "react";
+import KyuIcon from "@/components/icons";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 
@@ -269,19 +270,7 @@ const Modal = ({
                     !dismissable && "cursor-not-allowed opacity-30"
                   )}
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                    className="h-4 w-4"
-                  >
-                    <path d="M3 3l10 10M13 3L3 13" />
-                  </svg>
+                  <KyuIcon name="close" className="h-4 w-4" />
                 </button>
               )}
             </div>

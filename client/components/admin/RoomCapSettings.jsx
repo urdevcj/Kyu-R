@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import KyuIcon from "@/components/icons";
 import { useToast } from "@/hooks/useToast";
 import { Roles } from "@/utils/roles";
 import { cn } from "@/utils/cn";
@@ -69,13 +70,7 @@ function CapRow({ definition, value, onChange, disabled }) {
               (disabled || atMin) && "cursor-not-allowed opacity-40"
             )}
           >
-            <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-              <path
-                fillRule="evenodd"
-                d="M4 10a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H4.75A.75.75 0 0 1 4 10z"
-                clipRule="evenodd"
-              />
-            </svg>
+            <KyuIcon name="minus" className="h-4 w-4" />
           </button>
 
           <Input
@@ -104,9 +99,7 @@ function CapRow({ definition, value, onChange, disabled }) {
               (disabled || atMax) && "cursor-not-allowed opacity-40"
             )}
           >
-            <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-              <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5z" />
-            </svg>
+            <KyuIcon name="add" className="h-4 w-4" />
           </button>
         </div>
       </div>
