@@ -115,6 +115,15 @@ export async function revokeRole(req, res, next) {
   }
 }
 
+export async function replaceRole(req, res, next) {
+  try {
+    await adminService.replaceRole(req.body.userId, req.body.fromRole, req.body.toRole, req.user.uid);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function deleteUserAccount(req, res, next) {
   try {
     if (req.body?.confirmation !== 'DELETE') {

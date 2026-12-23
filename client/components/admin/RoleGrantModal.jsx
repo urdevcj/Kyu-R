@@ -1,6 +1,6 @@
 import { useState } from "react";
 import KyuIcon from "@/components/icons";
-import { grantRole } from "@/services/admin.service";
+import { grantRole, replaceRole } from "@/services/admin.service";
 import { useToast } from "@/hooks/useToast";
 import { Roles } from "@/utils/roles";
 import { cn } from "@/utils/cn";
@@ -26,9 +26,9 @@ const ROLE_CONFIG = {
   [Roles.DEVELOPER]: {
     label: "Developer",
     description:
-      "Full admin access. Adds Researcher and adds Student unless the account already holds Teacher.",
+      "Full admin access. Developer cannot be combined with Teacher; use a confirmed role replacement when needed.",
     variant: "error",
-    consequence: "Grants full platform access while preserving an existing Teacher role.",
+    consequence: "Adds Developer access with its Researcher and Student inheritance.",
   },
 };
 
@@ -101,17 +101,25 @@ export default function RoleGrantModal({
     onClose();
   }
 
+  const replacesTeacher = selectedRole === Roles.DEVELOPER && user.roles?.includes(Roles.TEACHER) && !user.roles?.includes(Roles.DEVELOPER);
+
   async function handleGrant() {
     if (!selectedRole || loading) return;
 
     setLoading(true);
     try {
-      await grantRole(user.id, selectedRole);
+      if (replacesTeacher) {
+        await replaceRole(user.id, Roles.TEACHER, Roles.DEVELOPER);
+      } else {
+        await grantRole(user.id, selectedRole);
+      }
       addToast({
         variant: "success",
-        message: `${ROLE_CONFIG[selectedRole]?.label ?? selectedRole} granted to ${user.displayName ?? "user"}.`,
+        message: replacesTeacher
+          ? `Teacher replaced with Developer for ${user.displayName ?? "user"}.`
+          : `${ROLE_CONFIG[selectedRole]?.label ?? selectedRole} granted to ${user.displayName ?? "user"}.`,
       });
-      onSuccess(user.id, selectedRole);
+      onSuccess(user.id, selectedRole, replacesTeacher ? Roles.TEACHER : null);
       handleClose();
     } catch (err) {
       addToast({
@@ -124,15 +132,17 @@ export default function RoleGrantModal({
   }
 
   const availableRoles = grantableRoles.filter(
-    (role) => !user.roles?.includes(role)
+    (role) => !user.roles?.includes(role) || (role === Roles.DEVELOPER && user.roles?.includes(Roles.TEACHER) && !user.roles?.includes(Roles.DEVELOPER))
   );
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="Grant role"
-      description={`Select a role to grant to ${user.displayName ?? "this user"}.`}
+      title={replacesTeacher ? "Replace role" : "Grant role"}
+      description={replacesTeacher
+        ? `Confirm replacing Teacher with Developer for ${user.displayName ?? "this user"}. The change is applied atomically.`
+        : `Select a role to grant to ${user.displayName ?? "this user"}.`}
       size="sm"
     >
       <div className="flex flex-col gap-4">
@@ -165,11 +175,14 @@ export default function RoleGrantModal({
               const config = ROLE_CONFIG[role];
               if (!config) return null;
 
+              const optionConfig = role === Roles.DEVELOPER && user.roles?.includes(Roles.TEACHER) && !user.roles?.includes(Roles.DEVELOPER)
+                ? { ...config, consequence: "Atomically replaces Teacher with Developer and grants its inherited Researcher and Student access." }
+                : config;
               return (
                 <RoleOption
                   key={role}
                   role={role}
-                  config={config}
+                  config={optionConfig}
                   isSelected={selectedRole === role}
                   onSelect={setSelectedRole}
                 />
@@ -200,7 +213,7 @@ export default function RoleGrantModal({
             loading={loading}
             disabled={loading || !selectedRole || availableRoles.length === 0}
           >
-            Grant role
+            {replacesTeacher ? "Replace Teacher with Developer" : "Grant role"}
           </Button>
         </div>
       </div>

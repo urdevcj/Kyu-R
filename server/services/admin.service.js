@@ -60,7 +60,7 @@ export async function grantRole(targetUserId, role, grantedBy) {
     if (error.code === 'P0001') {
       const status = /current Developer actor/i.test(error.message) ? 403
         : /user not found/i.test(error.message) ? 404
-        : /already holds/i.test(error.message) ? 409 : 422;
+        : /already holds|Developer and Teacher|Panelist|role conflict/i.test(error.message) ? 409 : 422;
       throw new AppError(error.message, status);
     }
     throw error;
@@ -74,7 +74,22 @@ export async function revokeRole(targetUserId, role, revokedBy) {
     if (error.code === 'P0001') {
       const status = /current Developer actor/i.test(error.message) ? 403
         : /user not found|does not hold/i.test(error.message) ? 404
-        : /last Developer/i.test(error.message) ? 409 : 422;
+        : /last Developer|last assigned role|inherited role|Panelist|role conflict|Resolve the Developer/i.test(error.message) ? 409 : 422;
+      throw new AppError(error.message, status);
+    }
+    throw error;
+  }
+}
+
+export async function replaceRole(targetUserId, fromRole, toRole, replacedBy) {
+  try {
+    await roleRepository.replaceRole(targetUserId, fromRole, toRole, replacedBy);
+  } catch (error) {
+    if (error.code === 'P0001') {
+      const status = /current Developer actor/i.test(error.message) ? 403
+        : /user not found|does not hold/i.test(error.message) ? 404
+        : /last Developer|already holds|already assigned|Panelist|role conflict|cannot coexist/i.test(error.message) ? 409
+        : 422;
       throw new AppError(error.message, status);
     }
     throw error;

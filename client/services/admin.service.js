@@ -2,6 +2,7 @@ import api from './api';
 
 export async function grantRole(userId, role) { return api.post('/admin/users/roles/grant', { userId, role }); }
 export async function revokeRole(userId, role) { return api.post('/admin/users/roles/revoke', { userId, role }); }
+export async function replaceRole(userId, fromRole, toRole) { return api.post('/admin/users/roles/replace', { userId, fromRole, toRole }); }
 export async function getUserRoles(userId) { return api.get(`/admin/users/${userId}/roles`); }
 
 export async function getSettings() { return api.get('/admin/settings'); }
