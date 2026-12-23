@@ -24,9 +24,9 @@ const variantStyles = {
   },
 };
 
-const FieldErrorIcon = () => <KyuIcon name="warning" className="h-3.5 w-3.5 shrink-0" />;
+const FieldErrorIcon = () => <KyuIcon name="error" className="h-3.5 w-3.5 shrink-0" />;
 
-const BannerErrorIcon = () => <KyuIcon name="warning" className="h-4 w-4 shrink-0" />;
+const BannerErrorIcon = () => <KyuIcon name="error" className="h-4 w-4 shrink-0" />;
 
 const ErrorMessage = ({
   message,
@@ -106,18 +106,7 @@ const ErrorMessage = ({
             "dark:text-red-500 dark:hover:text-red-300 dark:hover:bg-red-900"
           )}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            aria-hidden="true"
-            className="h-3.5 w-3.5"
-          >
-            <path d="M3 3l10 10M13 3L3 13" />
-          </svg>
+          <KyuIcon name="close" className="h-3.5 w-3.5" />
         </button>
       )}
     </div>
