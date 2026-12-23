@@ -1,20 +1,13 @@
 import { cn } from "@/utils/cn";
+import KyuIcon from "@/components/icons";
 import Avatar from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
 import Spinner from "@/components/ui/Spinner";
 import Badge from "@/components/ui/Badge";
 
-const INVITE_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-    <path d="M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM2.615 16.428a1.224 1.224 0 0 1-.569-1.175 6.002 6.002 0 0 1 11.908 0c.058.467-.172.92-.57 1.174A9.953 9.953 0 0 1 8 18a9.953 9.953 0 0 1-5.385-1.572zM16.25 5.75a.75.75 0 0 0-1.5 0v2h-2a.75.75 0 0 0 0 1.5h2v2a.75.75 0 0 0 1.5 0v-2h2a.75.75 0 0 0 0-1.5h-2v-2z" />
-  </svg>
-);
+const INVITE_ICON = <KyuIcon name="userAdd" className="h-4 w-4" />;
 
-const REMOVE_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-    <path d="M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM2.615 16.428a1.224 1.224 0 0 1-.569-1.175 6.002 6.002 0 0 1 11.908 0c.058.467-.172.92-.57 1.174A9.953 9.953 0 0 1 8 18a9.953 9.953 0 0 1-5.385-1.572zM13.5 10.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm-1.5 3.5a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5h-1.5a.75.75 0 0 1-.75-.75z" />
-  </svg>
-);
+const REMOVE_ICON = <KyuIcon name="userRemove" className="h-4 w-4" />;
 
 const ROLE_CONFIG = {
   owner: { label: "Owner", variant: "default" },
