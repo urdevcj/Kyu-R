@@ -50,7 +50,7 @@ export default function DashboardPage() {
   const personalDataReady = Boolean(userIdentity && performanceOwnerId === userIdentity);
   const personalSummary = personalDataReady ? summary : null;
   const personalWeakTopics = personalDataReady ? weakTopics : [];
-  const performancePending = Boolean(userIdentity) && (!personalDataReady || performanceLoading);
+  const performancePending = authLoading || (Boolean(userIdentity) && (!personalDataReady || performanceLoading));
   const databaseDisplayName = profile?.display_name || profile?.displayName;
   const displayName = databaseDisplayName || user?.displayName || "there";
   const displayNameLoading = authLoading && !databaseDisplayName;
@@ -236,11 +236,18 @@ export default function DashboardPage() {
             </div>
           )}
           {practiceFocus && !recommendedQuizLoading && !recommendedQuizzes[0] && (
-            <p className="mt-4 rounded-xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-4 py-3 text-sm text-[var(--md-sys-color-on-surface-variant)]">
-              {recommendationFailed
-                ? "We could not load a suggested quiz right now."
-                : `No published quiz is available for ${practiceSubjectName} yet.`}
-            </p>
+            <div className="mt-4 rounded-xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-4 py-3">
+              <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">
+                {recommendationFailed
+                  ? "We could not load a suggested quiz right now."
+                  : practiceSubjectId
+                    ? `No published quiz is available for ${practiceSubjectName} yet.`
+                    : `Look for ${practiceSubjectName} in the library.`}
+              </p>
+              <Link href={ROUTES.LIBRARY} className="mt-2 inline-flex min-h-9 items-center gap-2 text-sm font-semibold text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+                Browse quizzes <KyuIcon name="arrowRight" className="h-4 w-4" />
+              </Link>
+            </div>
           )}
           {!practiceFocus && (
             <Link href={ROUTES.LIBRARY} className="mt-auto inline-flex min-h-10 w-fit items-center gap-2 pt-4 text-sm font-semibold text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
