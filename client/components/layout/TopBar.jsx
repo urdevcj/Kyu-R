@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import { ROUTES } from "../../utils/constants";
 import { cn } from "../../utils/cn";
-import SettingsGearIcon from "../ui/SettingsGearIcon";
+import { KyuIcon } from "../icons";
 
 const PAGE_CONTEXT = [
   { matches: (path) => path === ROUTES.DASHBOARD, title: "Dashboard" },
@@ -63,7 +63,7 @@ export default function TopBar({
           title={toggleLabel}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-transparent text-[var(--color-text-muted)] transition-[color,background-color,border-color,transform] duration-200 hover:border-[var(--color-border)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] active:scale-[0.96] active:bg-[var(--color-brand-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] md:hidden"
         >
-          {isMobileSidebarOpen ? <CloseIcon /> : <MenuIcon />}
+          {isMobileSidebarOpen ? <KyuIcon name="close" /> : <KyuIcon name="menu" />}
         </button>
 
 
@@ -84,7 +84,7 @@ export default function TopBar({
             unreadCount={unreadCount}
           >
             <span className="relative inline-flex">
-              <BellIcon />
+              <KyuIcon name="bell" className="h-6 w-6" />
               {unreadCount > 0 && <span className="absolute -right-2 -top-2 inline-flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full border-2 border-[var(--color-bg)] bg-[var(--md-sys-color-error)] px-1 text-[0.625rem] font-bold leading-none text-[var(--md-sys-color-on-error)] tabular-nums" aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span>}
             </span>
           </TopBarLink>
@@ -93,7 +93,7 @@ export default function TopBar({
             label="Settings"
             active={pathname === ROUTES.PROFILE_SETTINGS}
           >
-            <SettingsGearIcon className="h-6 w-6" strokeWidth={1.8} />
+            <KyuIcon name="settings" className="h-6 w-6" />
           </TopBarLink>
         </nav>
       </div>
@@ -120,30 +120,4 @@ function TopBarLink({ href, label, active, children, className, unreadCount = 0 
     </Link>
   );
 }
-
-function MenuIcon() {
-  return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
-      <path d="M4 6h16M4 12h16M4 18h16" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
-      <path d="m6 6 12 12M18 6 6 18" />
-    </svg>
-  );
-}
-
-function BellIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
-      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-      <path d="M10 21h4" />
-    </svg>
-  );
-}
-
 
