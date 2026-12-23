@@ -41,6 +41,9 @@ const ICONS = {
   connectionLost: <><path d="m3 3 18 18M8.6 8.6A5 5 0 0 0 6 13M15.4 8.6A5 5 0 0 1 18 13M12 6V3M12 20v-2"/><path d="M9 17h6"/></>,
   trend: <><path d="M3 18 9 12l4 3 8-9"/><path d="M15 6h6v6"/></>,
   flame: <><path d="M13 3c.7 3-2.3 4.3-1.4 6.2.5 1.1 1.8 1.2 2.5.3.6-.8.5-1.8.4-2.5 2.6 1.8 4.2 4.2 4.2 7a6.7 6.7 0 0 1-13.4 0c0-2.4 1.3-4.7 3.7-6.6-.1 2.4 0 3.3.8 3.8C10.6 8.4 13.7 7.1 13 3Z"/></>
+  medalGold: <><path d="M8 3h8l2 5-2 3H8L6 8l2-5Z"/><path d="m8 11-2 10 6-3 6 3-2-10"/><path d="m12 5 .8 1.5 1.7.2-1.2 1.2.3 1.7L12 8.8l-1.6.8.3-1.7-1.2-1.2 1.7-.2L12 5Z"/></>,
+  medalSilver: <><path d="M7 3h10l2 5-3 4H8L5 8l2-5Z"/><path d="m8 12-2 9 6-3 6 3-2-9"/><path d="M9 7h6M10 9h4"/></>,
+  medalBronze: <><path d="M8 3h8l3 5-3 4H8L5 8l3-5Z"/><path d="m8 12-2 9 6-3 6 3-2-9"/><path d="m12 6 1.7 1.7L12 9.4l-1.7-1.7L12 6Z"/></>
 };
 export function KyuIcon({ name, className = "h-5 w-5", strokeWidth = 1.8, title, ariaLabel }) {
   const content = ICONS[name];
