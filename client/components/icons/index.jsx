@@ -51,6 +51,10 @@ const ICONS = {
   lock: <><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></>,
   star: <path d="m12 3 2.6 5.4 5.9.9-4.25 4.2 1 5.9L12 16.6l-5.25 2.8 1-5.9L3.5 9.3l5.9-.9L12 3Z"/>,
   userRemove: <><circle cx="9" cy="8" r="4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 11v6m-3-3h6"/></>
+  eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
+  upload: <><path d="M12 15V3m-5 5 5-5 5 5"/><path d="M4 14v5h16v-5"/></>,
+  unpublish: <><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 14v5h16v-5"/></>,
+  trash: <><path d="M4 7h16M10 11v6m4-6v6"/><path d="M6 7l1 14h10l1-14M9 7V4h6v3"/></>
 };
 export function KyuIcon({ name, className = "h-5 w-5", strokeWidth = 1.8, title, ariaLabel }) {
   const content = ICONS[name];
