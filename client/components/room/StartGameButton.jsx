@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useRouter } from "next/router";
 import KyuIcon from "@/components/icons";
 import { startGame } from "@/services/room.service";
 import { useToast } from "@/hooks/useToast";
@@ -18,7 +17,6 @@ export default function StartGameButton({
   disabled = false,
   className,
 }) {
-  const router = useRouter();
   const { addToast } = useToast();
   const { subscribe, send } = useSocket();
   const [loading, setLoading] = useState(false);
