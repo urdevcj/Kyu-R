@@ -1,4 +1,5 @@
 import { useState } from "react";
+import KyuIcon from "@/components/icons";
 import { grantRole } from "@/services/admin.service";
 import { useToast } from "@/hooks/useToast";
 import { Roles } from "@/utils/roles";
@@ -66,7 +67,7 @@ function RoleOption({ role, config, isSelected, onSelect }) {
           )}
           aria-hidden="true"
         >
-          {isSelected && <svg viewBox="0 0 20 20" className="size-3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 10 3.2 3.2L15 6.5" /></svg>}
+          {isSelected && <KyuIcon name="check" className="size-3" />}
         </span>
       </div>
 
