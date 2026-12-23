@@ -42,11 +42,11 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
   const creatorName = owner?.displayName ?? "Unknown creator";
   const isOwner = user?.id === owner?.id;
   const stats = [
-    { label: "Questions", value: formatCount(questionCount, "question"), mark: "Q" },
-    { label: "Plays", value: formatCount(playCount, "play"), mark: "↗" },
-    { label: "Created", value: formatRelativeTime(createdAt), mark: "＋" },
+    { label: "Questions", value: formatCount(questionCount, "question"), mark: <KyuIcon name="quiz" className="h-4 w-4" /> },
+    { label: "Plays", value: formatCount(playCount, "play"), mark: <KyuIcon name="play" className="h-4 w-4" /> },
+    { label: "Created", value: formatRelativeTime(createdAt), mark: <KyuIcon name="calendar" className="h-4 w-4" /> },
     ...(updatedAt && updatedAt !== createdAt
-      ? [{ label: "Updated", value: formatRelativeTime(updatedAt), mark: "↻" }]
+      ? [{ label: "Updated", value: formatRelativeTime(updatedAt), mark: <KyuIcon name="refresh" className="h-4 w-4" /> }]
       : []),
   ];
 
