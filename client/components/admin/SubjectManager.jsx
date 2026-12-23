@@ -16,7 +16,7 @@ function SubjectRow({ subject, onToggle, toggling }) {
   return (
     <article data-kyu-catalog-row className="kyu-catalog-row">
       <div className="kyu-catalog-row-main">
-        <span className="kyu-catalog-row-symbol" aria-hidden="true">S</span>
+        <span className="kyu-catalog-row-symbol" aria-hidden="true"><KyuIcon name="book" className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{subject.name}</p>
           <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
