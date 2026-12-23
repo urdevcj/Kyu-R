@@ -146,9 +146,7 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
           <button type="button" onClick={onPlay} className="kyu-quiz-detail-play">
             <span className="kyu-quiz-detail-play-icon"><PlayIcon /></span>
             <span>Play this quiz</span>
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="h-4 w-4">
-              <path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <KyuIcon name="chevronRight" className="h-4 w-4" />
           </button>
         ) : (
           <div className="kyu-quiz-detail-unavailable">
