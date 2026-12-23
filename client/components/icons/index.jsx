@@ -55,6 +55,12 @@ const ICONS = {
   upload: <><path d="M12 15V3m-5 5 5-5 5 5"/><path d="M4 14v5h16v-5"/></>,
   unpublish: <><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 14v5h16v-5"/></>,
   trash: <><path d="M4 7h16M10 11v6m4-6v6"/><path d="M6 7l1 14h10l1-14M9 7V4h6v3"/></>
+  chevronDown: <path d="m5 9 7 7 7-7"/>,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h.01m4-.01h.01m4 0h.01M8 18h.01"/></>,
+  difficultyEasy: <><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></>,
+  difficultyMedium: <><circle cx="6" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="2" fill="currentColor" stroke="none"/></>,
+  difficultyHard: <><path d="m12 3 9 9-9 9-9-9 9-9Z"/><path d="M8 12h8m-4-4v8"/></>,
+  difficultyExpert: <><path d="m12 2 2.4 6.1L21 9l-4.9 4.1 1.4 6.7-5.5-3.6-5.5 3.6 1.4-6.7L3 9l6.6-.9L12 2Z"/><path d="m12 7 1.2 2.5 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4L12 7Z"/></>
 };
 export function KyuIcon({ name, className = "h-5 w-5", strokeWidth = 1.8, title, ariaLabel }) {
   const content = ICONS[name];
