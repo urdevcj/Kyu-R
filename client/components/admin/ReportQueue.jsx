@@ -80,7 +80,7 @@ export default function ReportQueue({
           <SearchIcon />
           <span className="sr-only">Search this report queue</span>
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search this queue" type="search" />
-          {search && <button type="button" onClick={() => setSearch("")} aria-label="Clear search">×</button>}
+          {search && <button type="button" onClick={() => setSearch("")} aria-label="Clear search"><KyuIcon name="close" className="size-4" /></button>}
         </label>
       </div>
 
