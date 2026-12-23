@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import ResearcherDashboard from "../../components/admin/ResearcherDashboard";
+import { KyuIcon } from "../../components/icons";
 import { getResearchSummary } from "../../services/performance.service";
 import { useUiStore } from "../../store";
 
@@ -29,7 +30,7 @@ export default function AdminResearchPage() {
       <header className="kyu-research-heading" data-kyu-research-reveal>
         <div>
           <span className="kyu-research-eyebrow">RESEARCH / PERFORMANCE DATA</span>
-          <h1>Research Overview</h1>
+          <h1 className="flex items-center gap-2"><KyuIcon name="researcher" className="size-6 shrink-0" />Research Overview</h1>
           <p>View learning trends across participants.</p>
         </div>
         <div className={`kyu-research-status ${loading ? "is-loading" : error ? "is-error" : "is-ready"}`} role="status">
