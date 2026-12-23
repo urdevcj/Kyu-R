@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useAuthStore } from "../store";
-import { usePerformance } from "../hooks/usePerformance";
+import { useAuthStore, useUiStore } from "../store";
+import { getMyPerformance, getMyWeakTopics } from "../services/performance.service";
 import { getPublishedQuizzes } from "../services/quiz.service";
 import { KyuIcon } from "../components/icons";
 import QuizGrid from "../components/quiz/QuizGrid";
@@ -33,7 +33,11 @@ function WorkspaceAction({ href, title, description, icon }) {
 
 export default function DashboardPage() {
   const { openModal } = useModal();
-  const { summary, weakTopics, loading: performanceLoading, fetchSummary, fetchWeakTopics } = usePerformance();
+  const { toast } = useUiStore();
+  const [summary, setSummary] = useState(null);
+  const [weakTopics, setWeakTopics] = useState([]);
+  const [performanceLoading, setPerformanceLoading] = useState(false);
+  const [performanceOwnerId, setPerformanceOwnerId] = useState(null);
   const [recommendedQuizzes, setRecommendedQuizzes] = useState([]);
   const [recommendedQuizLoading, setRecommendedQuizLoading] = useState(false);
   const [recommendationFailed, setRecommendationFailed] = useState(false);
@@ -42,10 +46,15 @@ export default function DashboardPage() {
   const profile = useAuthStore((state) => state.profile);
   const user = useAuthStore((state) => state.user);
   const authLoading = useAuthStore((state) => state.loading);
+  const userIdentity = user?.uid || user?.id || null;
+  const personalDataReady = Boolean(userIdentity && performanceOwnerId === userIdentity);
+  const personalSummary = personalDataReady ? summary : null;
+  const personalWeakTopics = personalDataReady ? weakTopics : [];
+  const performancePending = Boolean(userIdentity) && (!personalDataReady || performanceLoading);
   const databaseDisplayName = profile?.display_name || profile?.displayName;
   const displayName = databaseDisplayName || user?.displayName || "there";
   const displayNameLoading = authLoading && !databaseDisplayName;
-  const practiceFocus = (Array.isArray(weakTopics) ? weakTopics.slice() : [])
+  const practiceFocus = (Array.isArray(personalWeakTopics) ? personalWeakTopics.slice() : [])
     .filter((topic) => topic && topic.accuracy != null && topic.accuracy !== "" && Number.isFinite(Number(topic.accuracy)))
     .sort((left, right) => Number(left.accuracy) - Number(right.accuracy))[0] ?? null;
   const practiceSubjectId = practiceFocus?.subjectId;
@@ -54,9 +63,9 @@ export default function DashboardPage() {
   const practiceAccuracyLabel = practiceAccuracy == null
     ? null
     : `${practiceAccuracy.toFixed(practiceAccuracy % 1 === 0 ? 0 : 1)}%`;
-  const totalAnswered = Number(summary?.totalAnswered) || 0;
-  const totalCorrect = Number(summary?.totalCorrect) || 0;
-  const rawAccuracy = summary?.accuracy == null ? null : Number(summary.accuracy);
+  const totalAnswered = Number(personalSummary?.totalAnswered) || 0;
+  const totalCorrect = Number(personalSummary?.totalCorrect) || 0;
+  const rawAccuracy = personalSummary?.accuracy == null ? null : Number(personalSummary.accuracy);
   const progressAccuracy = rawAccuracy == null || !Number.isFinite(rawAccuracy)
     ? "—"
     : `${rawAccuracy.toFixed(rawAccuracy % 1 === 0 ? 0 : 1)}%`;
@@ -94,10 +103,43 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    if (!user) return;
-    fetchSummary();
-    fetchWeakTopics();
-  }, [user, fetchSummary, fetchWeakTopics]);
+    let active = true;
+    setSummary(null);
+    setWeakTopics([]);
+    setPerformanceOwnerId(null);
+
+    if (!userIdentity) {
+      setPerformanceLoading(false);
+      return () => { active = false; };
+    }
+
+    setPerformanceLoading(true);
+    Promise.allSettled([getMyPerformance(), getMyWeakTopics()])
+      .then(([summaryResult, topicsResult]) => {
+        if (!active) return;
+        if (summaryResult.status === "fulfilled") {
+          const data = summaryResult.value;
+          setSummary(data?.performance ?? data);
+        } else {
+          setSummary(null);
+          toast?.error?.("Could not load your progress summary.");
+        }
+        if (topicsResult.status === "fulfilled") {
+          setWeakTopics(Array.isArray(topicsResult.value?.topics) ? topicsResult.value.topics : []);
+        } else {
+          setWeakTopics([]);
+          toast?.error?.("Could not load a practice topic suggestion.");
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setPerformanceOwnerId(userIdentity);
+          setPerformanceLoading(false);
+        }
+      });
+
+    return () => { active = false; };
+  }, [userIdentity, toast]);
 
   return (
     <div className="dashboard-md3 mx-auto w-full max-w-[96rem] space-y-10 pb-10 sm:space-y-12">
@@ -169,7 +211,7 @@ export default function DashboardPage() {
                 Your recent results suggest revisiting <strong className="text-[var(--md-sys-color-on-surface)]">{practiceSubjectName}</strong>.
               </p>
               <p className="mt-2 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
-                Recorded accuracy: <strong className="tabular-nums text-[var(--md-sys-color-on-surface)]">{practiceAccuracyLabel}</strong>. This is a practice prompt based on your results, not a measure of your ability.
+                Recorded accuracy: <strong className="tabular-nums text-[var(--md-sys-color-on-surface)]">{practiceAccuracyLabel}</strong>. Based on at least five recorded answers for this subject. Treat this as a practice prompt, not a measure of your ability.
               </p>
             </div>
           ) : (
@@ -207,7 +249,7 @@ export default function DashboardPage() {
           )}
         </article>
 
-        <article aria-labelledby="dashboard-progress-heading" aria-busy={performanceLoading} className="flex min-w-0 flex-col rounded-[1.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-6">
+        <article aria-labelledby="dashboard-progress-heading" aria-busy={performancePending} className="flex min-w-0 flex-col rounded-[1.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-6">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
               <KyuIcon name="performance" className="h-5 w-5" />
@@ -218,7 +260,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {performanceLoading ? (
+          {performancePending ? (
             <p role="status" className="mt-5 text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading your progress…</p>
           ) : totalAnswered > 0 ? (
             <dl className="mt-5 grid grid-cols-2 gap-3">
