@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { cn } from "@/utils/cn";
 import KyuIcon from "@/components/icons";
+import { ROUTES } from "@/utils/constants";
 import ProgressBar from "@/components/ui/ProgressBar";
 import SubjectTag from "@/components/ui/SubjectTag";
 
@@ -23,10 +25,10 @@ export default function WeakTopicsPanel({ topics = [], className }) {
         </span>
         <div className="min-w-0 flex-1">
           <h3 id="weak-topics-heading" className="text-sm font-bold text-[var(--color-text)]">
-            Subjects to review
+            Start with these subjects
           </h3>
           <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-muted)]">
-            Lowest recorded subject accuracy, ordered from lowest to highest. Each subject has at least five recorded answers.
+            Lower recorded accuracy, ordered from lowest to highest. Each subject has at least five recorded answers.
           </p>
         </div>
         {sorted.length > 0 && (
@@ -60,16 +62,25 @@ export default function WeakTopicsPanel({ topics = [], className }) {
 
                 <div className="mt-3">
                   <div className="kyu-performance-progress-track">
-                  <ProgressBar
-                    value={accuracy}
-                    max={100}
-                    size="sm"
-                    variant="brand"
-                    ariaLabel={`${subject}: ${accuracy}% accuracy`}
-                  />
+                    <ProgressBar
+                      value={accuracy}
+                      max={100}
+                      size="sm"
+                      variant="brand"
+                      ariaLabel={`${subject}: ${accuracy}% accuracy`}
+                    />
                   </div>
                 </div>
 
+                <Link
+                  href={topic.subjectId != null
+                    ? { pathname: ROUTES.LIBRARY, query: { subject: String(topic.subjectId) } }
+                    : ROUTES.LIBRARY}
+                  className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+                >
+                  {topic.subjectId != null ? "Practice this subject" : "Explore quizzes"}
+                  <KyuIcon name="chevronRight" className="h-4 w-4" />
+                </Link>
               </li>
             );
           })}
@@ -81,7 +92,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
       )}
 
       <p className="text-[11px] leading-relaxed text-[var(--color-text-muted)]">
-        These are your three lowest-scoring subjects with at least five recorded answers. Scores may change as you complete more quizzes.
+        These are the subjects to review returned by your existing performance summary. Scores may change as you complete more quizzes.
       </p>
     </section>
   );
