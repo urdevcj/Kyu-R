@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { cn } from "@/utils/cn";
 import KyuIcon from "@/components/icons";
+import { ROUTES } from "@/utils/constants";
 import InsightCard from "@/components/performance/InsightCard";
 import SubjectAccuracyChart from "@/components/performance/SubjectAccuracyChart";
 import ImprovementTrendChart from "@/components/performance/ImprovementTrendChart";
@@ -7,19 +9,51 @@ import WeakTopicsPanel from "@/components/performance/WeakTopicsPanel";
 import Spinner from "@/components/ui/Spinner";
 import EmptyState from "@/components/ui/EmptyState";
 
-function MetricCard({ label, value, detail, accent = false }) {
+function MetricCard({ label, value, detail, icon, accent = false }) {
   return (
-    <article className="kyu-performance-metric min-w-0 bg-[var(--md-sys-color-surface-container-low)] px-3 py-4 sm:px-5 sm:py-5">
-      <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-        {label}
-      </p>
+    <article
+      className={cn(
+        "kyu-performance-metric min-w-0 rounded-2xl border p-4 sm:p-5",
+        accent
+          ? "border-[var(--md-sys-color-primary)]/30 bg-[var(--md-sys-color-primary-container)]"
+          : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]"
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <p className={cn(
+          "text-xs font-semibold",
+          accent
+            ? "text-[var(--md-sys-color-on-primary-container)]"
+            : "text-[var(--md-sys-color-on-surface-variant)]"
+        )}>
+          {label}
+        </p>
+        <span
+          className={cn(
+            "flex size-9 shrink-0 items-center justify-center rounded-xl",
+            accent
+              ? "bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-primary)]"
+              : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
+          )}
+          aria-hidden="true"
+        >
+          <KyuIcon name={icon} className="h-4 w-4" />
+        </span>
+      </div>
       <p className={cn(
-        "mt-2 text-2xl font-bold tracking-tight tabular-nums sm:text-3xl",
-        accent ? "text-[var(--md-sys-color-primary)]" : "text-[var(--md-sys-color-on-surface)]"
+        "mt-3 font-display text-2xl font-bold tracking-tight tabular-nums sm:text-3xl",
+        accent
+          ? "text-[var(--md-sys-color-on-primary-container)]"
+          : "text-[var(--md-sys-color-on-surface)]"
       )}>
         {value}
       </p>
-      <p className="mt-1 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+      <p className={cn(
+        "mt-1 text-xs leading-relaxed",
+        accent
+          ? "text-[var(--md-sys-color-on-primary-container)]/80"
+          : "text-[var(--md-sys-color-on-surface-variant)]"
+      )}>
         {detail}
       </p>
     </article>
@@ -81,9 +115,17 @@ export default function PerformanceDashboard({
     return (
       <div className="kyu-performance-empty rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-8">
         <EmptyState
-          icon=<KyuIcon name="chart" className="h-10 w-10" />
+          icon={<KyuIcon name="chart" className="h-10 w-10" />}
           title="Your performance data will appear here"
           description="Complete quiz sessions to start building your learning record. Your accuracy, subject breakdown, progress trend, and review priorities will appear as results are recorded."
+          action={(
+            <Link
+              href={ROUTES.LIBRARY}
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+            >
+              Explore quizzes
+            </Link>
+          )}
           size="md"
         />
       </div>
@@ -114,27 +156,31 @@ export default function PerformanceDashboard({
           </p>
         </div>
 
-        <div className="kyu-performance-metrics-grid grid min-w-0 grid-cols-2 overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-outline-variant)] gap-px xl:grid-cols-4">
+        <div className="kyu-performance-metrics-grid grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <MetricCard
             label="Overall accuracy"
             value={accuracyValue}
             detail="Correct answers as a share of all answers"
+            icon="chart"
             accent
           />
           <MetricCard
             label="Questions answered"
             value={totalAnswered.toLocaleString()}
             detail="Across your recorded subjects"
+            icon="quiz"
           />
           <MetricCard
             label="Correct answers"
             value={totalCorrect.toLocaleString()}
             detail="Answers recorded as correct"
+            icon="checkCircle"
           />
           <MetricCard
             label="Subjects tracked"
             value={subjectAccuracy.length.toLocaleString()}
             detail="Subjects with performance records"
+            icon="grid"
           />
         </div>
       </section>
