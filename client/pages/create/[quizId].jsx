@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import KyuIcon from "../../components/icons";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import QuizMetaForm from "../../components/editor/QuizMetaForm";
@@ -429,9 +430,7 @@ export default function QuizEditorPage() {
           href="/create"
           className="inline-flex min-h-9 w-fit items-center gap-2 rounded-lg pr-2 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
         >
-          <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-            <path fillRule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.56l3.22 3.22a.75.75 0 1 1-1.06 1.06l-4.5-4.5a.75.75 0 0 1 0-1.06l4.5-4.5a.75.75 0 1 1 1.06 1.06l-3.22 3.22h10.69A.75.75 0 0 1 17 10Z" clipRule="evenodd" />
-          </svg>
+          <KyuIcon name="chevronLeft" className="h-4 w-4" />
           My quizzes
         </Link>
 
@@ -561,9 +560,7 @@ export default function QuizEditorPage() {
             ) : (
               <div className="flex min-h-[17.5rem] flex-col items-center justify-center gap-2 px-2 py-10 text-center sm:min-h-[32rem]">
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-6 w-6">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 7h8M8 12h8M8 17h5M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
-                  </svg>
+                  <KyuIcon name="quiz" className="h-6 w-6" />
                 </span>
                 <h2 className="mt-2 text-base font-semibold text-[var(--md-sys-color-on-surface)]">
                   {quiz?.id ? "Choose a question to edit" : "Your editing space is ready"}
