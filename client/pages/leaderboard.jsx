@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import KyuIcon from "@/components/icons";
 import Link from "next/link";
 import Avatar from "../components/ui/Avatar";
 import Spinner from "../components/ui/Spinner";
@@ -8,12 +9,7 @@ import { formatCount, formatRank } from "../utils/formatters";
 const PAGE_SIZE = 25;
 
 function TrophyIcon({ className = "h-5 w-5" }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" />
-      <path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 0-4 4" />
-    </svg>
-  );
+  return <KyuIcon name="trophy" className={className} />;
 }
 
 function RankMark({ rank }) {
