@@ -1,35 +1,12 @@
 import { cn } from "@/utils/cn";
+import KyuIcon from "@/components/icons";
 import { formatScore } from "@/utils/formatters";
 
-const CORRECT_ICON = (
-  <svg viewBox="0 0 24 24" fill="currentColor" className="h-10 w-10" aria-hidden="true">
-    <path
-      fillRule="evenodd"
-      d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
+const CORRECT_ICON = <KyuIcon name="checkCircle" className="h-10 w-10" />;
 
-const INCORRECT_ICON = (
-  <svg viewBox="0 0 24 24" fill="currentColor" className="h-10 w-10" aria-hidden="true">
-    <path
-      fillRule="evenodd"
-      d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
+const INCORRECT_ICON = <KyuIcon name="error" className="h-10 w-10" />;
 
-const TIMEOUT_ICON = (
-  <svg viewBox="0 0 24 24" fill="currentColor" className="h-10 w-10" aria-hidden="true">
-    <path
-      fillRule="evenodd"
-      d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 6a.75.75 0 0 0-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 0 0 0-1.5h-3.75V6z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
+const TIMEOUT_ICON = <KyuIcon name="clock" className="h-10 w-10" />;
 
 const RESULT_CONFIG = {
   correct: {
