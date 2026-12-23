@@ -1,4 +1,5 @@
 import { cn } from "@/utils/cn";
+import KyuIcon from "@/components/icons";
 import { formatScore } from "@/utils/formatters";
 import Avatar from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
@@ -8,12 +9,6 @@ const MEDAL_CONFIG = {
   2: { emoji: "🥈", label: "Second place", ringColor: "ring-neutral-400/50", bg: "bg-neutral-50 dark:bg-neutral-800/50" },
   3: { emoji: "🥉", label: "Third place", ringColor: "ring-orange-400/50", bg: "bg-orange-50/50 dark:bg-orange-900/10" },
 };
-
-const SHARE_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-    <path d="M13 4.5a2.5 2.5 0 1 1 .702 1.737L6.97 9.604a2.518 2.518 0 0 1 0 .792l6.733 3.367a2.5 2.5 0 1 1-.671 1.341l-6.733-3.367a2.5 2.5 0 1 1 0-3.475l6.733-3.366A2.52 2.52 0 0 1 13 4.5z" />
-  </svg>
-);
 
 function PodiumCard({ player, rank, isCurrentUser }) {
   const medal = MEDAL_CONFIG[rank];
@@ -86,7 +81,7 @@ export default function FinalLeaderboard({ players, currentUserId, onShare, clas
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{sorted.length} {sorted.length === 1 ? "player" : "players"} in this match</p>
         </div>
         {onShare && (
-          <Button type="button" variant="ghost" size="sm" leftIcon={SHARE_ICON} onClick={onShare}>
+          <Button type="button" variant="ghost" size="sm" leftIcon={<KyuIcon name="share" className="h-4 w-4" />} onClick={onShare}>
             Share
           </Button>
         )}
