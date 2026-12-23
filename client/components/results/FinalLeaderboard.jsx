@@ -18,7 +18,6 @@ function PodiumCard({ player, rank, isCurrentUser }) {
       aria-label={`${medal.label}: ${player.displayName ?? "Unknown"} with ${player.score} points`}
       className={cn(
         "flex min-w-0 flex-col items-center gap-2 rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] p-3 text-center shadow-sm sm:p-5",
-        "" ,
         medal.bg,
         isCurrentUser && "ring-2 ring-[color-mix(in_srgb,var(--md-sys-color-primary)_55%,transparent)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]",
         rank === 1 && "sm:-translate-y-3 sm:pb-7"
