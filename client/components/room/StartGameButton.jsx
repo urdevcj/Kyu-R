@@ -1,34 +1,15 @@
 import { useEffect, useState } from "react";
+import { useRouter } from "next/router";
+import KyuIcon from "@/components/icons";
 import { startGame } from "@/services/room.service";
 import { useToast } from "@/hooks/useToast";
 import { useSocket } from "@/hooks/useSocket";
 import { SocketEvents } from "@/services/socketEvents";
 import { cn } from "@/utils/cn";
 
-const PLAY_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5" aria-hidden="true">
-    <path d="M6.3 2.84A1.5 1.5 0 0 0 4 4.11v11.78a1.5 1.5 0 0 0 2.3 1.27l9.344-5.891a1.5 1.5 0 0 0 0-2.538L6.3 2.84z" />
-  </svg>
-);
+const PLAY_ICON = <KyuIcon name="play" className="h-5 w-5" />;
 
-const SPINNER_ICON = (
-  <svg
-    viewBox="0 0 20 20"
-    fill="none"
-    className="h-5 w-5 animate-spin"
-    aria-hidden="true"
-  >
-    <circle
-      cx="10"
-      cy="10"
-      r="7"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeDasharray="10 34"
-    />
-  </svg>
-);
+const SPINNER_ICON = <KyuIcon name="refresh" className="h-5 w-5 animate-spin" />;
 
 export default function StartGameButton({
   roomId,
