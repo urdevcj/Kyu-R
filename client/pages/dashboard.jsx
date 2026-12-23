@@ -1,166 +1,338 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useAuthStore } from "../store";
+import { useAuthStore, useUiStore } from "../store";
+import { getMyPerformance, getMyWeakTopics } from "../services/performance.service";
+import { getPublishedQuizzes } from "../services/quiz.service";
+import { KyuIcon } from "../components/icons";
 import QuizGrid from "../components/quiz/QuizGrid";
+import Button from "../components/ui/Button";
 import { useModal } from "../hooks/useModal";
 import { useQuizLibrary } from "../hooks/useQuizLibrary";
 import { useScheduledAccess } from "../hooks/useScheduledAccess";
 import { ROUTES } from "../utils/constants";
 
-function Icon({ children, className = "h-5 w-5" }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      {children}
-    </svg>
-  );
-}
-
-function ArrowIcon() {
-  return <Icon className="h-4 w-4"><path d="M5 12h14m-6-6 6 6-6 6" /></Icon>;
-}
-
-function WorkspaceAction({ href, number, title, description, icon }) {
+function WorkspaceAction({ href, title, description, icon }) {
   return (
     <Link
       href={href}
-      className="dashboard-action group relative flex min-h-[9.5rem] flex-col justify-between overflow-hidden border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-5 transition-colors hover:border-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:p-6"
+      className="dashboard-workspace-action group flex min-h-[10.5rem] flex-col justify-between rounded-[1.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-5 transition-colors hover:bg-[var(--md-sys-color-surface-container-low)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:p-6"
     >
       <div className="flex items-start justify-between gap-4">
-        <span className="flex h-10 w-10 items-center justify-center bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
           {icon}
         </span>
-        <span className="font-mono text-xs text-[var(--md-sys-color-on-surface-variant)]">{number}</span>
+        <span className="mt-1 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-1"><KyuIcon name="arrowRight" className="h-4 w-4" /></span>
       </div>
-      <div className="mt-7 flex items-end justify-between gap-3">
-        <span className="min-w-0">
-          <span className="block text-base font-semibold tracking-tight text-[var(--md-sys-color-on-surface)]">{title}</span>
-          <span className="mt-1 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{description}</span>
-        </span>
-        <span className="shrink-0 text-[var(--md-sys-color-primary)] transition-transform group-hover:translate-x-1"><ArrowIcon /></span>
-      </div>
+      <span className="mt-7 block">
+        <span className="block text-base font-semibold tracking-normal text-[var(--md-sys-color-on-surface)]">{title}</span>
+        <span className="mt-1 block text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{description}</span>
+      </span>
     </Link>
   );
 }
 
 export default function DashboardPage() {
   const { openModal } = useModal();
+  const { toast } = useUiStore();
+  const [summary, setSummary] = useState(null);
+  const [weakTopics, setWeakTopics] = useState([]);
+  const [performanceLoading, setPerformanceLoading] = useState(false);
+  const [performanceOwnerId, setPerformanceOwnerId] = useState(null);
+  const [recommendedQuizzes, setRecommendedQuizzes] = useState([]);
+  const [recommendedQuizLoading, setRecommendedQuizLoading] = useState(false);
+  const [recommendationFailed, setRecommendationFailed] = useState(false);
   const { quizzes, loading, fetchQuizzes } = useQuizLibrary();
   const { allowed, checked } = useScheduledAccess();
   const profile = useAuthStore((state) => state.profile);
   const user = useAuthStore((state) => state.user);
   const authLoading = useAuthStore((state) => state.loading);
+  const userIdentity = user?.uid || user?.id || null;
+  const personalDataReady = Boolean(userIdentity && performanceOwnerId === userIdentity);
+  const personalSummary = personalDataReady ? summary : null;
+  const personalWeakTopics = personalDataReady ? weakTopics : [];
+  const performancePending = authLoading || (Boolean(userIdentity) && (!personalDataReady || performanceLoading));
   const databaseDisplayName = profile?.display_name || profile?.displayName;
   const displayName = databaseDisplayName || user?.displayName || "there";
   const displayNameLoading = authLoading && !databaseDisplayName;
+  const practiceFocus = (Array.isArray(personalWeakTopics) ? personalWeakTopics.slice() : [])
+    .filter((topic) => topic && topic.accuracy != null && topic.accuracy !== "" && Number.isFinite(Number(topic.accuracy)))
+    .sort((left, right) => Number(left.accuracy) - Number(right.accuracy))[0] ?? null;
+  const practiceSubjectId = practiceFocus?.subjectId;
+  const practiceSubjectName = practiceFocus?.subjectName || practiceFocus?.subject || "this subject";
+  const practiceAccuracy = practiceFocus ? Number(practiceFocus.accuracy) : null;
+  const practiceAccuracyLabel = practiceAccuracy == null
+    ? null
+    : `${practiceAccuracy.toFixed(practiceAccuracy % 1 === 0 ? 0 : 1)}%`;
+  const totalAnswered = Number(personalSummary?.totalAnswered) || 0;
+  const totalCorrect = Number(personalSummary?.totalCorrect) || 0;
+  const rawAccuracy = personalSummary?.accuracy == null ? null : Number(personalSummary.accuracy);
+  const progressAccuracy = rawAccuracy == null || !Number.isFinite(rawAccuracy)
+    ? "—"
+    : `${rawAccuracy.toFixed(rawAccuracy % 1 === 0 ? 0 : 1)}%`;
+
+  useEffect(() => {
+    let active = true;
+    if (!practiceSubjectId) {
+      setRecommendedQuizzes([]);
+      setRecommendedQuizLoading(false);
+      setRecommendationFailed(false);
+      return () => { active = false; };
+    }
+
+    setRecommendedQuizLoading(true);
+    setRecommendationFailed(false);
+    getPublishedQuizzes({ subject: practiceSubjectId, page: 1, limit: 3 })
+      .then((result) => {
+        if (active) setRecommendedQuizzes(Array.isArray(result?.quizzes) ? result.quizzes : []);
+      })
+      .catch(() => {
+        if (active) {
+          setRecommendedQuizzes([]);
+          setRecommendationFailed(true);
+        }
+      })
+      .finally(() => {
+        if (active) setRecommendedQuizLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [practiceSubjectId]);
 
   useEffect(() => {
     fetchQuizzes({ limit: 8, page: 1 });
   }, []);
 
-  return (
-    <div className="dashboard-v2 mx-auto w-full max-w-[96rem] pb-10">
-      <section className="dashboard-hero relative isolate overflow-hidden bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
-        <div className="dashboard-hero-pattern pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
-        <div className="grid min-h-[19rem] lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.48fr)]">
-          <div className="flex flex-col justify-between p-6 sm:p-9 lg:p-10">
-            <div>
-              <p className="mb-5 flex items-center gap-2 text-[0.68rem] font-bold uppercase tracking-[0.2em] opacity-75">
-                <span className="h-1.5 w-1.5 bg-current" />
-                Your Kyu-R space
-              </p>
-              <h1 className="max-w-2xl break-words text-4xl font-semibold leading-[1.05] tracking-[-0.055em] sm:text-5xl lg:text-[3.65rem]">
-                {displayNameLoading ? (
-                  <span aria-label="Loading display name" aria-busy="true" className="kyu-profile-skeleton inline-block h-[0.9em] w-40 translate-y-[0.04em] rounded-md align-baseline" />
-                ) : (
-                  <>Welcome back, <span className="underline decoration-[var(--md-sys-color-primary)] decoration-[0.12em] underline-offset-[0.16em]">{displayName}</span></>
-                )}
-              </h1>
-              <p className="mt-5 max-w-lg text-sm leading-7 opacity-80 sm:text-base">
-                Make something worth playing. Find a quiz, challenge your friends, or build one of your own.
-              </p>
-            </div>
-            <p className="mt-9 text-[0.65rem] font-semibold uppercase tracking-[0.18em] opacity-60">Learn together. Play smarter.</p>
-          </div>
+  useEffect(() => {
+    let active = true;
+    setSummary(null);
+    setWeakTopics([]);
+    setPerformanceOwnerId(null);
 
-          <div className="dashboard-play-panel relative flex flex-col justify-between bg-[var(--md-sys-color-primary)] p-6 text-[var(--md-sys-color-on-primary)] sm:p-8 lg:p-9">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-[0.68rem] font-bold uppercase tracking-[0.18em] opacity-75">Ready to play?</span>
-              <span className="font-mono text-xs opacity-65">01 / PLAY</span>
+    if (!userIdentity) {
+      setPerformanceLoading(false);
+      return () => { active = false; };
+    }
+
+    setPerformanceLoading(true);
+    Promise.allSettled([getMyPerformance(), getMyWeakTopics()])
+      .then(([summaryResult, topicsResult]) => {
+        if (!active) return;
+        if (summaryResult.status === "fulfilled") {
+          const data = summaryResult.value;
+          setSummary(data?.performance ?? data);
+        } else {
+          setSummary(null);
+          toast?.error?.("Could not load your progress summary.");
+        }
+        if (topicsResult.status === "fulfilled") {
+          setWeakTopics(Array.isArray(topicsResult.value?.topics) ? topicsResult.value.topics : []);
+        } else {
+          setWeakTopics([]);
+          toast?.error?.("Could not load a practice topic suggestion.");
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setPerformanceOwnerId(userIdentity);
+          setPerformanceLoading(false);
+        }
+      });
+
+    return () => { active = false; };
+  }, [userIdentity, toast]);
+
+  return (
+    <div className="dashboard-md3 mx-auto w-full max-w-[96rem] space-y-10 pb-10 sm:space-y-12">
+      <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.62fr)] lg:items-stretch">
+        <div className="flex flex-col justify-center rounded-[1.75rem] bg-[var(--md-sys-color-surface-container-low)] px-6 py-8 sm:px-9 sm:py-10">
+          <p className="mb-3 text-sm font-medium text-[var(--md-sys-color-primary)]">Your learning space</p>
+          <h1 className="max-w-3xl text-3xl font-semibold leading-tight tracking-[-0.035em] text-[var(--md-sys-color-on-surface)] sm:text-4xl">
+            {displayNameLoading ? (
+              <span aria-label="Loading display name" aria-busy="true" className="kyu-profile-skeleton inline-block h-[0.9em] w-40 translate-y-[0.04em] rounded-md align-baseline" />
+            ) : (
+              <>Welcome back, {displayName}.</>
+            )}
+          </h1>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base sm:leading-7">
+            Pick up where you left off, explore a new topic, or create a quiz to share with others.
+          </p>
+        </div>
+
+        <div className="flex flex-col justify-between gap-6 rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-6 sm:p-7">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
+              <KyuIcon name="play" className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">Join a game</h2>
+              <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Have a room code?</p>
             </div>
-            <div className="py-8">
-              <div className="mb-5 flex h-12 w-12 items-center justify-center border border-[color-mix(in_srgb,var(--md-sys-color-on-primary)_35%,transparent)]">
-                <Icon className="h-6 w-6"><path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none" /></Icon>
-              </div>
-              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Jump into a game.</h2>
-              <p className="mt-2 max-w-xs text-sm leading-6 opacity-75">Got a room code? Join your friends and get started.</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => openModal("quickJoin")}
-              className="inline-flex min-h-12 w-full items-center justify-between gap-4 bg-[var(--md-sys-color-on-primary)] px-4 py-3 text-left text-sm font-bold text-[var(--md-sys-color-primary)] transition-[filter,transform] hover:brightness-95 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-on-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-primary)]"
-            >
-              Join a game <ArrowIcon />
-            </button>
           </div>
+          <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+            Enter a room and learn together with friends or classmates.
+          </p>
+          <Button
+            variant="primary"
+            size="lg"
+            fullWidth
+            rightIcon={<KyuIcon name="arrowRight" className="h-4 w-4" />}
+            onClick={() => openModal("quickJoin")}
+          >
+            Enter room code
+          </Button>
         </div>
       </section>
 
       {checked && !allowed && (
-        <div role="status" className="mt-6 flex items-start gap-3 border-l-2 border-[var(--md-sys-color-tertiary)] bg-[var(--md-sys-color-tertiary-container)]/45 px-4 py-3">
-          <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--md-sys-color-on-tertiary-container)]">
-            <path d="M12 9v4m0 3h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
-          </Icon>
+        <div role="status" className="flex items-start gap-3 rounded-2xl bg-[var(--md-sys-color-tertiary-container)] px-4 py-3.5 text-[var(--md-sys-color-on-tertiary-container)]">
+          <KyuIcon name="warning" className="mt-0.5 h-5 w-5 shrink-0" />
           <div>
-            <p className="text-sm font-semibold text-[var(--md-sys-color-on-tertiary-container)]">Access window closed</p>
-            <p className="mt-0.5 text-sm text-[var(--md-sys-color-on-tertiary-container)]/85">You can still browse quizzes.</p>
+            <p className="text-sm font-semibold">Access window closed</p>
+            <p className="mt-0.5 text-sm opacity-85">You can still browse quizzes.</p>
           </div>
         </div>
       )}
 
-      <section aria-labelledby="dashboard-workspace-heading" className="pt-10 sm:pt-12">
+      <section aria-label="Your next practice and progress" className="grid gap-4 lg:grid-cols-2">
+        <article aria-labelledby="dashboard-practice-heading" className="flex min-w-0 flex-col rounded-[1.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-5 sm:p-6">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
+              <KyuIcon name="lightbulb" className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">Suggested next step</p>
+              <h2 id="dashboard-practice-heading" className="mt-1 text-lg font-semibold text-[var(--md-sys-color-on-surface)]">Practice a topic</h2>
+            </div>
+          </div>
+
+          {practiceFocus ? (
+            <div className="mt-5">
+              <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+                Your recent results suggest revisiting <strong className="text-[var(--md-sys-color-on-surface)]">{practiceSubjectName}</strong>.
+              </p>
+              <p className="mt-2 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+                Recorded accuracy: <strong className="tabular-nums text-[var(--md-sys-color-on-surface)]">{practiceAccuracyLabel}</strong>. Based on at least five recorded answers for this subject. Treat this as a practice prompt, not a measure of your ability.
+              </p>
+            </div>
+          ) : (
+            <p className="mt-5 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+              Complete a few quiz questions to get a topic suggestion from your own recorded results. You can explore quizzes now.
+            </p>
+          )}
+
+          {practiceFocus && recommendedQuizLoading && (
+            <p role="status" className="mt-4 text-sm text-[var(--md-sys-color-on-surface-variant)]">Looking for a published quiz in this subject…</p>
+          )}
+          {practiceFocus && !recommendedQuizLoading && recommendedQuizzes[0] && (
+            <div className="mt-4 rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-4">
+              <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">Suggested quiz</p>
+              <p className="mt-1 line-clamp-2 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{recommendedQuizzes[0].title || "Untitled quiz"}</p>
+              <Link
+                href={ROUTES.QUIZ_DETAIL(recommendedQuizzes[0].id)}
+                className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+              >
+                View quiz <KyuIcon name="arrowRight" className="h-4 w-4" />
+              </Link>
+            </div>
+          )}
+          {practiceFocus && !recommendedQuizLoading && !recommendedQuizzes[0] && (
+            <div className="mt-4 rounded-xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-4 py-3">
+              <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">
+                {recommendationFailed
+                  ? "We could not load a suggested quiz right now."
+                  : practiceSubjectId
+                    ? `No published quiz is available for ${practiceSubjectName} yet.`
+                    : `Look for ${practiceSubjectName} in the library.`}
+              </p>
+              <Link href={ROUTES.LIBRARY} className="mt-2 inline-flex min-h-9 items-center gap-2 text-sm font-semibold text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+                Browse quizzes <KyuIcon name="arrowRight" className="h-4 w-4" />
+              </Link>
+            </div>
+          )}
+          {!practiceFocus && (
+            <Link href={ROUTES.LIBRARY} className="mt-auto inline-flex min-h-10 w-fit items-center gap-2 pt-4 text-sm font-semibold text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+              Explore quizzes <KyuIcon name="arrowRight" className="h-4 w-4" />
+            </Link>
+          )}
+        </article>
+
+        <article aria-labelledby="dashboard-progress-heading" aria-busy={performancePending} className="flex min-w-0 flex-col rounded-[1.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-6">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
+              <KyuIcon name="performance" className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">Your learning</p>
+              <h2 id="dashboard-progress-heading" className="mt-1 text-lg font-semibold text-[var(--md-sys-color-on-surface)]">Progress snapshot</h2>
+            </div>
+          </div>
+
+          {performancePending ? (
+            <p role="status" className="mt-5 text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading your progress…</p>
+          ) : totalAnswered > 0 ? (
+            <dl className="mt-5 grid grid-cols-2 gap-3">
+              <div className="rounded-xl bg-[var(--md-sys-color-surface)] p-4">
+                <dt className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Overall accuracy</dt>
+                <dd className="mt-1 text-2xl font-bold tabular-nums text-[var(--md-sys-color-primary)]">{progressAccuracy}</dd>
+              </div>
+              <div className="rounded-xl bg-[var(--md-sys-color-surface)] p-4">
+                <dt className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Answers recorded</dt>
+                <dd className="mt-1 text-2xl font-bold tabular-nums text-[var(--md-sys-color-on-surface)]">{totalAnswered.toLocaleString()}</dd>
+              </div>
+              <p className="col-span-full text-xs text-[var(--md-sys-color-on-surface-variant)]">{totalCorrect.toLocaleString()} correct answers in your recorded sessions.</p>
+            </dl>
+          ) : (
+            <p className="mt-5 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+              Your progress will appear after quiz answers are recorded.
+            </p>
+          )}
+
+          <Link href={ROUTES.PERFORMANCE} className="mt-auto inline-flex min-h-10 w-fit items-center gap-2 pt-4 text-sm font-semibold text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+            View performance <KyuIcon name="arrowRight" className="h-4 w-4" />
+          </Link>
+        </article>
+      </section>
+
+      <section aria-labelledby="dashboard-workspace-heading">
         <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <p className="mb-2 text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[var(--md-sys-color-primary)]">Make your move / 02</p>
-            <h2 id="dashboard-workspace-heading" className="text-2xl font-semibold tracking-[-0.04em] text-[var(--md-sys-color-on-surface)] sm:text-3xl">Your workspace</h2>
+            <h2 id="dashboard-workspace-heading" className="text-2xl font-semibold tracking-[-0.025em] text-[var(--md-sys-color-on-surface)]">Your workspace</h2>
+            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Tools to create, discover, and keep track of your learning.</p>
           </div>
-          <Link href={ROUTES.ROOM_CREATE} className="inline-flex min-h-10 items-center gap-2 self-start text-sm font-semibold text-[var(--md-sys-color-primary)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:self-auto">
-            Host a game <ArrowIcon />
+          <Link href={ROUTES.ROOM_CREATE} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:self-auto">
+            Host a game <KyuIcon name="arrowRight" className="h-4 w-4" />
           </Link>
         </div>
-        <div className="grid border-l border-t border-[var(--md-sys-color-outline-variant)] sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <WorkspaceAction
             href={ROUTES.CREATE}
-            number="A / CREATE"
-            title="Build a quiz"
-            description="Turn what you know into a challenge."
-            icon={<Icon><path d="M12 5v14M5 12h14" /></Icon>}
+            title="Create a quiz"
+            description="Build a quiz from what you're learning."
+            icon={<KyuIcon name="create" className="h-6 w-6" />}
           />
           <WorkspaceAction
             href={ROUTES.LIBRARY}
-            number="B / DISCOVER"
-            title="Browse the library"
-            description="Find a topic and test your knowledge."
-            icon={<Icon><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5v-11Z" /><path d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8M8 10h5" /></Icon>}
+            title="Quiz library"
+            description="Browse topics and find something new to learn."
+            icon={<KyuIcon name="book" className="h-6 w-6" />}
           />
           <WorkspaceAction
             href={ROUTES.PERFORMANCE}
-            number="C / PROGRESS"
-            title="See your progress"
-            description="Look back at your results and growth."
-            icon={<Icon><path d="M4 19V5M4 19h16" /><path d="m7 14 3-3 3 2 5-6" /></Icon>}
+            title="Your progress"
+            description="Review your results and see how you're improving."
+            icon={<KyuIcon name="performance" className="h-6 w-6" />}
           />
         </div>
       </section>
 
-      <section aria-labelledby="dashboard-quizzes-heading" className="pt-11 sm:pt-14">
-        <div className="mb-6 flex flex-col gap-3 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <section aria-labelledby="dashboard-quizzes-heading">
+        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="mb-2 text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[var(--md-sys-color-primary)]">Find your next challenge / 03</p>
-            <h2 id="dashboard-quizzes-heading" className="text-2xl font-semibold tracking-[-0.04em] text-[var(--md-sys-color-on-surface)] sm:text-3xl">Explore quizzes</h2>
-            <p className="mt-2 text-sm text-[var(--md-sys-color-on-surface-variant)]">A new topic is one good question away.</p>
+            <h2 id="dashboard-quizzes-heading" className="text-2xl font-semibold tracking-[-0.025em] text-[var(--md-sys-color-on-surface)]">Explore quizzes</h2>
+            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Find a topic that interests you and give it a try.</p>
           </div>
-          <Link href={ROUTES.LIBRARY} className="inline-flex min-h-10 items-center gap-2 self-start text-sm font-semibold text-[var(--md-sys-color-primary)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:self-auto">
-            See all quizzes <ArrowIcon />
+          <Link href={ROUTES.LIBRARY} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:self-auto">
+            View all quizzes <KyuIcon name="arrowRight" className="h-4 w-4" />
           </Link>
         </div>
         <QuizGrid
@@ -173,30 +345,17 @@ export default function DashboardPage() {
       </section>
 
       <style jsx global>{`
-        .dashboard-v2 { animation: dashboard-v2-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-        .dashboard-hero-pattern {
-          background-image: linear-gradient(color-mix(in srgb,var(--md-sys-color-on-primary-container) 5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--md-sys-color-on-primary-container) 5%,transparent) 1px,transparent 1px);
-          background-size: 34px 34px;
-          mask-image: linear-gradient(110deg,#000 0%,#000 40%,transparent 88%);
-        }
-        .dashboard-play-panel::before {
-          position:absolute; inset:0 auto 0 0; width:3px; content:""; background:var(--md-sys-color-on-primary); opacity:.35;
-        }
-        .dashboard-action { border-top:0; border-left:0; }
-        .dashboard-action:focus-visible { position:relative; z-index:1; }
+        .dashboard-md3 { color:var(--md-sys-color-on-surface); }
+        .dashboard-workspace-action:focus-visible { position:relative; z-index:1; }
         .dashboard-quiz-grid article { transition:border-color 180ms ease,background-color 180ms ease; }
         @media (hover:hover) and (pointer:fine) {
           .dashboard-quiz-grid article:hover { border-color:var(--md-sys-color-outline); }
         }
-        @keyframes dashboard-v2-enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
         @media (prefers-reduced-motion:reduce) {
-          .dashboard-v2,.dashboard-action,.dashboard-quiz-grid article { animation:none!important; transition:none!important; }
+          .dashboard-workspace-action,.dashboard-quiz-grid article { transition:none!important; }
         }
-        :root[data-reduced-motion="true"] .dashboard-v2,:root[data-reduced-motion="true"] .dashboard-action,:root[data-reduced-motion="true"] .dashboard-quiz-grid article { animation:none!important; transition:none!important; }
-        @media (max-width:639px) {
-          .dashboard-hero h1 { font-size:clamp(2.35rem,11vw,3.2rem); }
-          .dashboard-action { min-height:8.75rem; padding:1.1rem; }
-        }
+        :root[data-reduced-motion="true"] .dashboard-workspace-action,
+        :root[data-reduced-motion="true"] .dashboard-quiz-grid article { transition:none!important; }
       `}</style>
     </div>
   );
