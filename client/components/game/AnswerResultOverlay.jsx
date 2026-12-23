@@ -39,6 +39,7 @@ export default function AnswerResultOverlay({
   result,
   pointsEarned,
   correctAnswerText,
+  explanation,
   visible,
   className,
 }) {
@@ -51,11 +52,11 @@ export default function AnswerResultOverlay({
   return (
     <div
       role="status"
-      aria-live="assertive"
-      aria-label={`${config.label}${showPoints ? `. You earned ${pointsEarned} points.` : ""}`}
+      aria-live="polite"
+      aria-atomic="true"
       className={cn(
-        "flex flex-col items-center gap-3 rounded-xl border p-5 text-center",
-        "animate-fade-in",
+        "flex flex-col items-center gap-3 rounded-2xl border p-4 text-center sm:p-5",
+        "motion-safe:animate-fade-in",
         config.bg,
         config.border,
         className
@@ -76,13 +77,24 @@ export default function AnswerResultOverlay({
       </div>
 
       {showCorrectAnswer && (
-        <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-medium uppercase tracking-wide text-neutral-400 dark:text-neutral-500">
+        <div className="flex w-full flex-col gap-1 rounded-xl border border-correct/25 bg-correct/5 px-4 py-3 text-left dark:border-correct/20 dark:bg-correct/10">
+          <span className="text-xs font-semibold uppercase tracking-wide text-correct">
             Correct answer
           </span>
-          <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+          <span className="text-sm font-medium leading-relaxed text-[var(--md-sys-color-on-surface)]">
             {correctAnswerText}
           </span>
+        </div>
+      )}
+
+      {explanation?.trim() && (
+        <div className="flex w-full flex-col gap-1 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-4 py-3 text-left">
+          <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
+            Why
+          </span>
+          <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+            {explanation}
+          </p>
         </div>
       )}
     </div>
