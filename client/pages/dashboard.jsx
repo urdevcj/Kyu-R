@@ -1,24 +1,15 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "../store";
+import { usePerformance } from "../hooks/usePerformance";
+import { getPublishedQuizzes } from "../services/quiz.service";
+import { KyuIcon } from "../components/icons";
 import QuizGrid from "../components/quiz/QuizGrid";
 import Button from "../components/ui/Button";
 import { useModal } from "../hooks/useModal";
 import { useQuizLibrary } from "../hooks/useQuizLibrary";
 import { useScheduledAccess } from "../hooks/useScheduledAccess";
 import { ROUTES } from "../utils/constants";
-
-function Icon({ children, className = "h-5 w-5" }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      {children}
-    </svg>
-  );
-}
-
-function ArrowIcon() {
-  return <Icon className="h-4 w-4"><path d="M5 12h14m-6-6 6 6-6 6" /></Icon>;
-}
 
 function WorkspaceAction({ href, title, description, icon }) {
   return (
@@ -30,7 +21,7 @@ function WorkspaceAction({ href, title, description, icon }) {
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
           {icon}
         </span>
-        <span className="mt-1 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-1"><ArrowIcon /></span>
+        <span className="mt-1 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-1"><KyuIcon name="arrowRight" className="h-4 w-4" /></span>
       </div>
       <span className="mt-7 block">
         <span className="block text-base font-semibold tracking-normal text-[var(--md-sys-color-on-surface)]">{title}</span>
@@ -42,6 +33,10 @@ function WorkspaceAction({ href, title, description, icon }) {
 
 export default function DashboardPage() {
   const { openModal } = useModal();
+  const { summary, weakTopics, loading: performanceLoading, fetchSummary, fetchWeakTopics } = usePerformance();
+  const [recommendedQuizzes, setRecommendedQuizzes] = useState([]);
+  const [recommendedQuizLoading, setRecommendedQuizLoading] = useState(false);
+  const [recommendationFailed, setRecommendationFailed] = useState(false);
   const { quizzes, loading, fetchQuizzes } = useQuizLibrary();
   const { allowed, checked } = useScheduledAccess();
   const profile = useAuthStore((state) => state.profile);
@@ -50,10 +45,59 @@ export default function DashboardPage() {
   const databaseDisplayName = profile?.display_name || profile?.displayName;
   const displayName = databaseDisplayName || user?.displayName || "there";
   const displayNameLoading = authLoading && !databaseDisplayName;
+  const practiceFocus = (Array.isArray(weakTopics) ? weakTopics.slice() : [])
+    .filter((topic) => topic && topic.accuracy != null && topic.accuracy !== "" && Number.isFinite(Number(topic.accuracy)))
+    .sort((left, right) => Number(left.accuracy) - Number(right.accuracy))[0] ?? null;
+  const practiceSubjectId = practiceFocus?.subjectId;
+  const practiceSubjectName = practiceFocus?.subjectName || practiceFocus?.subject || "this subject";
+  const practiceAccuracy = practiceFocus ? Number(practiceFocus.accuracy) : null;
+  const practiceAccuracyLabel = practiceAccuracy == null
+    ? null
+    : `${practiceAccuracy.toFixed(practiceAccuracy % 1 === 0 ? 0 : 1)}%`;
+  const totalAnswered = Number(summary?.totalAnswered) || 0;
+  const totalCorrect = Number(summary?.totalCorrect) || 0;
+  const rawAccuracy = summary?.accuracy == null ? null : Number(summary.accuracy);
+  const progressAccuracy = rawAccuracy == null || !Number.isFinite(rawAccuracy)
+    ? "—"
+    : `${rawAccuracy.toFixed(rawAccuracy % 1 === 0 ? 0 : 1)}%`;
+
+  useEffect(() => {
+    let active = true;
+    if (!practiceSubjectId) {
+      setRecommendedQuizzes([]);
+      setRecommendedQuizLoading(false);
+      setRecommendationFailed(false);
+      return () => { active = false; };
+    }
+
+    setRecommendedQuizLoading(true);
+    setRecommendationFailed(false);
+    getPublishedQuizzes({ subject: practiceSubjectId, page: 1, limit: 3 })
+      .then((result) => {
+        if (active) setRecommendedQuizzes(Array.isArray(result?.quizzes) ? result.quizzes : []);
+      })
+      .catch(() => {
+        if (active) {
+          setRecommendedQuizzes([]);
+          setRecommendationFailed(true);
+        }
+      })
+      .finally(() => {
+        if (active) setRecommendedQuizLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [practiceSubjectId]);
 
   useEffect(() => {
     fetchQuizzes({ limit: 8, page: 1 });
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    fetchSummary();
+    fetchWeakTopics();
+  }, [user, fetchSummary, fetchWeakTopics]);
 
   return (
     <div className="dashboard-md3 mx-auto w-full max-w-[96rem] space-y-10 pb-10 sm:space-y-12">
@@ -75,7 +119,7 @@ export default function DashboardPage() {
         <div className="flex flex-col justify-between gap-6 rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-6 sm:p-7">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
-              <Icon className="h-5 w-5"><path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none" /></Icon>
+              <KyuIcon name="play" className="h-5 w-5" />
             </span>
             <div>
               <h2 className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">Join a game</h2>
@@ -89,7 +133,7 @@ export default function DashboardPage() {
             variant="primary"
             size="lg"
             fullWidth
-            rightIcon={<ArrowIcon />}
+            rightIcon={<KyuIcon name="arrowRight" className="h-4 w-4" />}
             onClick={() => openModal("quickJoin")}
           >
             Enter room code
@@ -99,15 +143,106 @@ export default function DashboardPage() {
 
       {checked && !allowed && (
         <div role="status" className="flex items-start gap-3 rounded-2xl bg-[var(--md-sys-color-tertiary-container)] px-4 py-3.5 text-[var(--md-sys-color-on-tertiary-container)]">
-          <Icon className="mt-0.5 h-5 w-5 shrink-0">
-            <path d="M12 9v4m0 3h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
-          </Icon>
+          <KyuIcon name="warning" className="mt-0.5 h-5 w-5 shrink-0" />
           <div>
             <p className="text-sm font-semibold">Access window closed</p>
             <p className="mt-0.5 text-sm opacity-85">You can still browse quizzes.</p>
           </div>
         </div>
       )}
+
+      <section aria-label="Your next practice and progress" className="grid gap-4 lg:grid-cols-2">
+        <article aria-labelledby="dashboard-practice-heading" className="flex min-w-0 flex-col rounded-[1.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-5 sm:p-6">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
+              <KyuIcon name="lightbulb" className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">Suggested next step</p>
+              <h2 id="dashboard-practice-heading" className="mt-1 text-lg font-semibold text-[var(--md-sys-color-on-surface)]">Practice a topic</h2>
+            </div>
+          </div>
+
+          {practiceFocus ? (
+            <div className="mt-5">
+              <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+                Your recent results suggest revisiting <strong className="text-[var(--md-sys-color-on-surface)]">{practiceSubjectName}</strong>.
+              </p>
+              <p className="mt-2 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+                Recorded accuracy: <strong className="tabular-nums text-[var(--md-sys-color-on-surface)]">{practiceAccuracyLabel}</strong>. This is a practice prompt based on your results, not a measure of your ability.
+              </p>
+            </div>
+          ) : (
+            <p className="mt-5 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+              Complete a few quiz questions to get a topic suggestion from your own recorded results. You can explore quizzes now.
+            </p>
+          )}
+
+          {practiceFocus && recommendedQuizLoading && (
+            <p role="status" className="mt-4 text-sm text-[var(--md-sys-color-on-surface-variant)]">Looking for a published quiz in this subject…</p>
+          )}
+          {practiceFocus && !recommendedQuizLoading && recommendedQuizzes[0] && (
+            <div className="mt-4 rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-4">
+              <p className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">Suggested quiz</p>
+              <p className="mt-1 line-clamp-2 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{recommendedQuizzes[0].title || "Untitled quiz"}</p>
+              <Link
+                href={ROUTES.QUIZ_DETAIL(recommendedQuizzes[0].id)}
+                className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+              >
+                View quiz <KyuIcon name="arrowRight" className="h-4 w-4" />
+              </Link>
+            </div>
+          )}
+          {practiceFocus && !recommendedQuizLoading && !recommendedQuizzes[0] && (
+            <p className="mt-4 rounded-xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-4 py-3 text-sm text-[var(--md-sys-color-on-surface-variant)]">
+              {recommendationFailed
+                ? "We could not load a suggested quiz right now."
+                : `No published quiz is available for ${practiceSubjectName} yet.`}
+            </p>
+          )}
+          {!practiceFocus && (
+            <Link href={ROUTES.LIBRARY} className="mt-auto inline-flex min-h-10 w-fit items-center gap-2 pt-4 text-sm font-semibold text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+              Explore quizzes <KyuIcon name="arrowRight" className="h-4 w-4" />
+            </Link>
+          )}
+        </article>
+
+        <article aria-labelledby="dashboard-progress-heading" aria-busy={performanceLoading} className="flex min-w-0 flex-col rounded-[1.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-6">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
+              <KyuIcon name="performance" className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">Your learning</p>
+              <h2 id="dashboard-progress-heading" className="mt-1 text-lg font-semibold text-[var(--md-sys-color-on-surface)]">Progress snapshot</h2>
+            </div>
+          </div>
+
+          {performanceLoading ? (
+            <p role="status" className="mt-5 text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading your progress…</p>
+          ) : totalAnswered > 0 ? (
+            <dl className="mt-5 grid grid-cols-2 gap-3">
+              <div className="rounded-xl bg-[var(--md-sys-color-surface)] p-4">
+                <dt className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Overall accuracy</dt>
+                <dd className="mt-1 text-2xl font-bold tabular-nums text-[var(--md-sys-color-primary)]">{progressAccuracy}</dd>
+              </div>
+              <div className="rounded-xl bg-[var(--md-sys-color-surface)] p-4">
+                <dt className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Answers recorded</dt>
+                <dd className="mt-1 text-2xl font-bold tabular-nums text-[var(--md-sys-color-on-surface)]">{totalAnswered.toLocaleString()}</dd>
+              </div>
+              <p className="col-span-full text-xs text-[var(--md-sys-color-on-surface-variant)]">{totalCorrect.toLocaleString()} correct answers in your recorded sessions.</p>
+            </dl>
+          ) : (
+            <p className="mt-5 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+              Your progress will appear after quiz answers are recorded.
+            </p>
+          )}
+
+          <Link href={ROUTES.PERFORMANCE} className="mt-auto inline-flex min-h-10 w-fit items-center gap-2 pt-4 text-sm font-semibold text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+            View performance <KyuIcon name="arrowRight" className="h-4 w-4" />
+          </Link>
+        </article>
+      </section>
 
       <section aria-labelledby="dashboard-workspace-heading">
         <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -116,7 +251,7 @@ export default function DashboardPage() {
             <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Tools to create, discover, and keep track of your learning.</p>
           </div>
           <Link href={ROUTES.ROOM_CREATE} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:self-auto">
-            Host a game <ArrowIcon />
+            Host a game <KyuIcon name="arrowRight" className="h-4 w-4" />
           </Link>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -124,19 +259,19 @@ export default function DashboardPage() {
             href={ROUTES.CREATE}
             title="Create a quiz"
             description="Build a quiz from what you're learning."
-            icon={<Icon className="h-6 w-6"><path d="M12 5v14M5 12h14" /></Icon>}
+            icon={<KyuIcon name="create" className="h-6 w-6" />}
           />
           <WorkspaceAction
             href={ROUTES.LIBRARY}
             title="Quiz library"
             description="Browse topics and find something new to learn."
-            icon={<Icon className="h-6 w-6"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5v-11Z" /><path d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8M8 10h5" /></Icon>}
+            icon={<KyuIcon name="book" className="h-6 w-6" />}
           />
           <WorkspaceAction
             href={ROUTES.PERFORMANCE}
             title="Your progress"
             description="Review your results and see how you're improving."
-            icon={<Icon className="h-6 w-6"><path d="M4 19V5M4 19h16" /><path d="m7 14 3-3 3 2 5-6" /></Icon>}
+            icon={<KyuIcon name="performance" className="h-6 w-6" />}
           />
         </div>
       </section>
@@ -148,7 +283,7 @@ export default function DashboardPage() {
             <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Find a topic that interests you and give it a try.</p>
           </div>
           <Link href={ROUTES.LIBRARY} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:self-auto">
-            View all quizzes <ArrowIcon />
+            View all quizzes <KyuIcon name="arrowRight" className="h-4 w-4" />
           </Link>
         </div>
         <QuizGrid
