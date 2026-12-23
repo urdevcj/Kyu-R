@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import KyuIcon from "@/components/icons";
 import RoomCapSettings from "../../components/admin/RoomCapSettings";
 import RoomQuestionMinimumSettings from "../../components/admin/RoomQuestionMinimumSettings";
 import ScheduledAccessPanel from "../../components/admin/ScheduledAccessPanel";
@@ -140,7 +141,7 @@ export default function AdminSettingsPage() {
               <button key={section.id} type="button" onClick={() => navigateToSection(section.id)} aria-current={activeSection === section.id ? "location" : undefined} className="kyu-settings-nav-item">
                 <span className="kyu-settings-nav-number">{section.number}</span>
                 <span className="min-w-0 text-left"><span className="kyu-settings-nav-title">{section.label}</span><span className="kyu-settings-nav-detail">{section.detail}</span></span>
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <KyuIcon name="chevronRight" className="h-4 w-4" />
               </button>
             ))}
           </div>
