@@ -1,20 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import KyuIcon from "@/components/icons";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-const ChevronIcon = () => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
-    <path d="M4 6l4 4 4-4" />
-  </svg>
-);
+const ChevronIcon = () => <KyuIcon name="chevronDown" className="h-4 w-4" />;
 
-const CheckIcon = () => (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-    <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143z" clipRule="evenodd" />
-  </svg>
-);
+const CheckIcon = () => <KyuIcon name="check" className="h-4 w-4" />;
 
 function normalizeOptions(options) {
   return (Array.isArray(options) ? options : []).map((option) => {
@@ -290,7 +283,7 @@ export default function Selection({
             onClick={clearSelection}
             className="absolute right-10 top-1/2 z-10 flex size-8 -translate-y-1/2 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
           >
-            <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="m6 6 8 8M14 6l-8 8" /></svg>
+            <KyuIcon name="close" className="size-4" />
           </button>
         )}
       </div>
@@ -306,7 +299,7 @@ export default function Selection({
         >
           {searchable && (
             <div className="relative mb-2 shrink-0">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)]" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
+              <KyuIcon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)]" />
               <input
                 ref={searchRef}
                 type="search"
