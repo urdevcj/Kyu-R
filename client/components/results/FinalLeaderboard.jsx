@@ -3,11 +3,12 @@ import KyuIcon from "@/components/icons";
 import { formatScore } from "@/utils/formatters";
 import Avatar from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
+import KyuIcon from "@/components/icons";
 
 const MEDAL_CONFIG = {
-  1: { emoji: "🥇", label: "First place", ringColor: "ring-warning/50", bg: "bg-warning/5 dark:bg-warning/10" },
-  2: { emoji: "🥈", label: "Second place", ringColor: "ring-neutral-400/50", bg: "bg-neutral-50 dark:bg-neutral-800/50" },
-  3: { emoji: "🥉", label: "Third place", ringColor: "ring-orange-400/50", bg: "bg-orange-50/50 dark:bg-orange-900/10" },
+  1: { icon: "medalGold", iconColor: "text-amber-500", label: "First place", ringColor: "ring-warning/50", bg: "bg-warning/5 dark:bg-warning/10" },
+  2: { icon: "medalSilver", iconColor: "text-slate-400", label: "Second place", ringColor: "ring-neutral-400/50", bg: "bg-neutral-50 dark:bg-neutral-800/50" },
+  3: { icon: "medalBronze", iconColor: "text-orange-700 dark:text-orange-400", label: "Third place", ringColor: "ring-orange-400/50", bg: "bg-orange-50/50 dark:bg-orange-900/10" },
 };
 
 function PodiumCard({ player, rank, isCurrentUser }) {
@@ -24,7 +25,7 @@ function PodiumCard({ player, rank, isCurrentUser }) {
         rank === 1 && "sm:-translate-y-3 sm:pb-7"
       )}
     >
-      <span className="text-2xl sm:text-3xl" aria-hidden="true">{medal.emoji}</span>
+      <KyuIcon name={medal.icon} className={cn("h-8 w-8", medal.iconColor)} />
       <div className={cn("rounded-full ring-4", medal.ringColor)}>
         <Avatar src={player.avatarUrl} googlePhotoUrl={player.googlePhotoUrl} name={player.displayName ?? "Unknown"} size="lg" />
       </div>
