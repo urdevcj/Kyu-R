@@ -1,4 +1,5 @@
 import useAuthStore from "@/store/authStore";
+import KyuIcon from "@/components/icons";
 import { formatRelativeTime, formatCount } from "@/utils/formatters";
 import { cn } from "@/utils/cn";
 import Avatar from "@/components/ui/Avatar";
@@ -8,11 +9,7 @@ import SubjectTag from "@/components/ui/SubjectTag";
 import QuizOwnerActions from "@/components/quiz/QuizOwnerActions";
 import QuizStatusBadge from "@/components/quiz/QuizStatusBadge";
 
-const PlayIcon = () => (
-  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="h-4 w-4">
-    <path d="M5.75 4.75v10.5a.75.75 0 0 0 1.13.65l8.75-5.25a.75.75 0 0 0 0-1.3L6.88 4.1a.75.75 0 0 0-1.13.65Z" />
-  </svg>
-);
+const PlayIcon = () => <KyuIcon name="play" className="h-4 w-4" />;
 
 const normalizeDifficulty = (value) => {
   if (typeof value !== "string" || !value.trim()) return "Unknown";
