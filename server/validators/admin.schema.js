@@ -65,3 +65,12 @@ export const revokeRoleSchema = z.object({
     errorMap: () => ({ message: 'Role must be Developer, Researcher, Teacher, or Student.' }),
   }),
 }).strict();
+
+export const replaceRoleSchema = z.object({
+  userId: z.string().min(1, 'User ID is required.'),
+  fromRole: z.enum(['Developer', 'Researcher', 'Teacher', 'Student']),
+  toRole: z.enum(['Developer', 'Researcher', 'Teacher', 'Student']),
+}).strict().refine(
+  data => data.fromRole !== data.toRole,
+  { message: 'Choose a different role to replace the current role.' }
+);

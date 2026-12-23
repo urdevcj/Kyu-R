@@ -16,6 +16,7 @@ import {
   updateFinalDefenseModeSchema,
   grantRoleSchema,
   revokeRoleSchema,
+  replaceRoleSchema,
 } from '../validators/admin.schema.js';
 import {
   assignPanelistSchema,
@@ -34,29 +35,34 @@ const requireDeveloper = [
   authorize(Roles.DEVELOPER),
 ];
 
+const requireAnnouncementAdmin = [
+  authenticate,
+  authorize(Roles.DEVELOPER, Roles.RESEARCHER, Roles.TEACHER),
+];
+
 router.get(
   '/announcements',
-  ...requireAdmin,
+  ...requireAnnouncementAdmin,
   announcementController.getAllAnnouncements
 );
 
 router.post(
   '/announcements',
-  ...requireAdmin,
+  ...requireAnnouncementAdmin,
   validateBody(createAnnouncementSchema),
   announcementController.createAnnouncement
 );
 
 router.patch(
   '/announcements/:announcementId',
-  ...requireAdmin,
+  ...requireAnnouncementAdmin,
   validateBody(updateAnnouncementSchema),
   announcementController.updateAnnouncement
 );
 
 router.delete(
   '/announcements/:announcementId',
-  ...requireAdmin,
+  ...requireAnnouncementAdmin,
   announcementController.deleteAnnouncement
 );
 
@@ -68,7 +74,7 @@ router.get(
 
 router.get(
   '/settings/lan-server',
-  ...requireAdmin,
+  ...requireDeveloper,
   adminController.getLanServerConfig
 );
 
@@ -80,19 +86,19 @@ router.patch(
 
 router.get(
   '/settings',
-  ...requireAdmin,
+  ...requireDeveloper,
   adminController.getSettings
 );
 
 router.get(
   '/settings/scheduled-access',
-  ...requireAdmin,
+  ...requireDeveloper,
   adminController.getScheduledAccess
 );
 
 router.get(
   '/settings/final-defense-mode',
-  ...requireAdmin,
+  ...requireDeveloper,
   adminController.getFinalDefenseMode
 );
 
@@ -125,6 +131,12 @@ router.patch(
 );
 
 router.get(
+  '/users/search',
+  ...requireDeveloper,
+  adminController.searchUsers
+);
+
+router.get(
   '/users/:userId/history',
   ...requireDeveloper,
   adminController.getUserGameHistory
@@ -150,7 +162,7 @@ router.delete(
 
 router.get(
   '/users/:userId/roles',
-  ...requireAdmin,
+  ...requireDeveloper,
   adminController.getUserRoles
 );
 
@@ -168,9 +180,16 @@ router.post(
   adminController.revokeRole
 );
 
+router.post(
+  '/users/roles/replace',
+  ...requireDeveloper,
+  validateBody(replaceRoleSchema),
+  adminController.replaceRole
+);
+
 router.get(
   '/panelists',
-  ...requireAdmin,
+  ...requireDeveloper,
   adminController.getPanelists
 );
 
@@ -190,7 +209,7 @@ router.post(
 
 router.get(
   '/allowlist',
-  ...requireAdmin,
+  ...requireDeveloper,
   adminController.getAllowlist
 );
 

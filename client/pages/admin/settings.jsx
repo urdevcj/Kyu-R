@@ -38,7 +38,6 @@ function SettingsSection({ id, number, title, description, children, className =
 export default function AdminSettingsPage() {
   const highestRole = useAuthStore((state) => state.highestRole);
   const canManage = highestRole === "Developer";
-  const canView = canManage || highestRole === "Researcher";
   const {
     roomCaps,
     scheduledAccess,
@@ -53,11 +52,11 @@ export default function AdminSettingsPage() {
   const [activeSection, setActiveSection] = useState("room-caps");
 
   useEffect(() => {
-    if (!canView) return;
+    if (!canManage) return;
     fetchRoomCaps();
     fetchScheduledAccess();
     fetchFinalDefenseStatus();
-  }, [canView, fetchRoomCaps, fetchScheduledAccess, fetchFinalDefenseStatus]);
+  }, [canManage, fetchRoomCaps, fetchScheduledAccess, fetchFinalDefenseStatus]);
 
   useEffect(() => {
     const root = document.querySelector(".kyu-admin-settings");
@@ -101,11 +100,11 @@ export default function AdminSettingsPage() {
     });
   }
 
-  if (!canView) {
+  if (!canManage) {
     return (
       <div className="admin-page mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-6">
         <h1 className="text-xl font-bold text-[var(--md-sys-color-on-surface)]">Administrator access required</h1>
-        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Platform settings are available to Developer and Researcher accounts.</p>
+        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Platform settings and limits are available only to Developer accounts.</p>
       </div>
     );
   }
@@ -125,12 +124,7 @@ export default function AdminSettingsPage() {
             <span className="kyu-settings-access-chip"><StatusMark active={Boolean(finalDefenseEnabled)} />Defense {finalDefenseEnabled ? "active" : "inactive"}</span>
           </div>
         </div>
-        {!canManage && (
-          <div role="note" className="kyu-settings-permission-note mt-4">
-            <span className="kyu-settings-note-icon" aria-hidden="true">i</span>
-            <div><p className="font-semibold text-[var(--md-sys-color-on-surface)]">View-only account</p><p className="mt-0.5">You can view settings. Only Developer accounts can change them.</p></div>
-          </div>
-        )}
+        
       </header>
 
       <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[205px_minmax(0,1fr)] xl:gap-6">

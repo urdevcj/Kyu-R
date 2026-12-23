@@ -115,6 +115,15 @@ export async function revokeRole(req, res, next) {
   }
 }
 
+export async function replaceRole(req, res, next) {
+  try {
+    await adminService.replaceRole(req.body.userId, req.body.fromRole, req.body.toRole, req.user.uid);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function deleteUserAccount(req, res, next) {
   try {
     if (req.body?.confirmation !== 'DELETE') {
@@ -149,6 +158,15 @@ export async function deleteUserGameHistory(req, res, next) {
   try {
     const result = await adminService.deleteUserGameHistory(req.params.userId);
     res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function searchUsers(req, res, next) {
+  try {
+    const users = await adminService.searchUsers(req.query.q);
+    res.status(200).json({ users });
   } catch (error) {
     next(error);
   }

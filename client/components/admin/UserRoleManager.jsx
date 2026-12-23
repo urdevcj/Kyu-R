@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import KyuIcon from "@/components/icons";
-import { searchUsers } from "@/services/user.service";
-import { grantRole, revokeRole, deleteUserAccount, deleteUserGameHistory, getUserGameHistory, deleteCompletedGameSession } from "@/services/admin.service";
+import { searchUsers, grantRole, revokeRole, deleteUserAccount, deleteUserGameHistory, getUserGameHistory, deleteCompletedGameSession } from "@/services/admin.service";
 import { useToast } from "@/hooks/useToast";
 import { Roles } from "@/utils/roles";
 import { cn } from "@/utils/cn";
@@ -20,11 +19,25 @@ const ROLE_CONFIG = {
   [Roles.RESEARCHER]: { label: "Researcher", variant: "brand" },
   [Roles.TEACHER]: { label: "Teacher", variant: "success" },
   [Roles.STUDENT]: { label: "Student", variant: "default" },
+  Panelist: { label: "Panelist", variant: "default" },
 };
 
 const GRANTABLE_ROLES = [Roles.RESEARCHER, Roles.TEACHER, Roles.DEVELOPER];
 
 function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onHistoryActions, canManageHistory }) {
+  const roleSet = new Set(user.roles ?? []);
+  const inheritedRoles = new Set();
+  if (roleSet.has(Roles.DEVELOPER)) {
+    inheritedRoles.add(Roles.RESEARCHER);
+    inheritedRoles.add(Roles.STUDENT);
+  } else if (roleSet.has(Roles.RESEARCHER)) {
+    inheritedRoles.add(Roles.STUDENT);
+  }
+  const directlyAssignedCoreRoleCount = [Roles.DEVELOPER, Roles.RESEARCHER, Roles.TEACHER, Roles.STUDENT]
+    .filter((role) => roleSet.has(role) && !inheritedRoles.has(role)).length;
+  const hasInvalidRoleCombination = roleSet.has(Roles.DEVELOPER) && roleSet.has(Roles.TEACHER);
+  const displayRoles = [...new Set([...roleSet, ...inheritedRoles])];
+
   return (
     <article className="relative min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 transition-[border-color,background-color,box-shadow] hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container-low)] hover:shadow-sm sm:p-4">
       <div className="flex min-w-0 items-center gap-3">
@@ -47,18 +60,25 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onHist
       <div className="mt-3 flex min-w-0 flex-col gap-3 border-t border-[var(--md-sys-color-outline-variant)] pt-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="text-[0.625rem] font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-on-surface-variant)]">Roles</span>
-          {user.roles?.map((role) => {
+          {displayRoles.map((role) => {
             const config = ROLE_CONFIG[role];
             if (!config) return null;
 
+            const isInherited = inheritedRoles.has(role);
             const isRevocable =
-              role !== Roles.STUDENT && role !== Roles.DEVELOPER;
+              [Roles.RESEARCHER, Roles.TEACHER].includes(role) &&
+              !isInherited &&
+              directlyAssignedCoreRoleCount > 1 &&
+              !(role === Roles.TEACHER && roleSet.has("Panelist"));
 
             return (
               <span key={role} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-1.5">
                 <Badge variant={config.variant} style="subtle" size="sm">
                   {config.label}
                 </Badge>
+                <span className="px-1 text-[.55rem] font-bold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">
+                  {isInherited ? "Inherited" : "Assigned"}
+                </span>
 
                 {isRevocable && (
                   <button
@@ -84,6 +104,11 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onHist
             );
           })}
         </div>
+        {hasInvalidRoleCombination && (
+          <p role="alert" className="rounded-xl border border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error)]/[0.06] px-3 py-2 text-xs text-[var(--md-sys-color-error)]">
+            Developer and Teacher cannot be combined. Review the assigned roles and remove the conflicting role explicitly.
+          </p>
+        )}
 
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-end">
           {canManageHistory && (
@@ -167,24 +192,36 @@ export default function UserRoleManager({ className, canManageHistory: canManage
     }, 300);
   }
 
-  async function handleRevoke(userId, role) {
-    const key = `${userId}:${role}`;
-    setRevoking(key);
-    try {
-      await revokeRole(userId, role);
-      setResults((prev) =>
-        prev.map((u) =>
-          u.id === userId
-            ? { ...u, roles: u.roles.filter((r) => r !== role) }
-            : u
-        )
-      );
-      addToast({ variant: "info", message: `${ROLE_CONFIG[role]?.label ?? role} role revoked.` });
-    } catch (err) {
-      addToast({ variant: "error", message: err.message ?? "Failed to revoke role." });
-    } finally {
-      setRevoking(null);
-    }
+  function handleRevoke(userId, role) {
+    const target = results.find((user) => user.id === userId);
+    if (!target) return;
+    const label = ROLE_CONFIG[role]?.label ?? role;
+    openModal("confirm", {
+      title: `Remove ${label} role?`,
+      description: `Remove ${label} access from ${target.displayName ?? target.username ?? "this account"}? An account must keep at least one assigned role.${role === Roles.TEACHER ? " Panelist access must be removed first." : ""}`,
+      confirmLabel: "Remove role",
+      confirmVariant: "destructive",
+      onConfirm: async () => {
+        const key = `${userId}:${role}`;
+        setRevoking(key);
+        try {
+          await revokeRole(userId, role);
+          setResults((prev) =>
+            prev.map((u) =>
+              u.id === userId
+                ? { ...u, roles: (u.roles ?? []).filter((currentRole) => currentRole !== role) }
+                : u
+            )
+          );
+          useUiStore.getState().closeModal();
+          addToast({ variant: "info", message: `${label} role revoked.` });
+        } catch (err) {
+          addToast({ variant: "error", message: err.message ?? "Failed to revoke role." });
+        } finally {
+          setRevoking(null);
+        }
+      },
+    });
   }
 
   function handleDeleteHistory(user) {
@@ -250,13 +287,22 @@ export default function UserRoleManager({ className, canManageHistory: canManage
     }
   }
 
-  function handleGrantSuccess(userId, role) {
+  function handleGrantSuccess(userId, role, replacedRole = null) {
     setResults((prev) =>
-      prev.map((u) =>
-        u.id === userId
-          ? { ...u, roles: [...new Set([...(u.roles ?? []), role])] }
-          : u
-      )
+      prev.map((u) => {
+        if (u.id !== userId) return u;
+        const nextRoles = new Set((u.roles ?? []).filter((currentRole) => currentRole !== replacedRole));
+        if (role === Roles.TEACHER) nextRoles.delete(Roles.STUDENT);
+        if (role === Roles.STUDENT) nextRoles.delete(Roles.TEACHER);
+        if (role === Roles.DEVELOPER) {
+          nextRoles.add(Roles.RESEARCHER);
+          nextRoles.add(Roles.STUDENT);
+        } else if (role === Roles.RESEARCHER && !nextRoles.has(Roles.TEACHER)) {
+          nextRoles.add(Roles.STUDENT);
+        }
+        nextRoles.add(role);
+        return { ...u, roles: [...nextRoles] };
+      })
     );
     setGrantTarget(null);
   }

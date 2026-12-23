@@ -30,6 +30,16 @@ export async function changeRole(userId, role, action, grantedBy = null) {
   if (error) throw error;
 }
 
+export async function replaceRole(userId, fromRole, toRole, replacedBy) {
+  const { error } = await supabase.rpc('admin_replace_user_role', {
+    p_user_id: userId,
+    p_from_role: fromRole,
+    p_to_role: toRole,
+    p_replaced_by: replacedBy,
+  });
+  if (error) throw error;
+}
+
 export async function assignRole(userId, role, grantedBy = null) {
   return changeRole(userId, role, 'grant', grantedBy);
 }

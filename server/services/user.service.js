@@ -100,15 +100,24 @@ export async function getUserPublicProfile(userId) {
   };
 }
 
-export async function searchUsers(query) {
-  const users = await userRepository.searchUsersByUsername(query);
+export async function searchUsers(query, { includeRoles = false } = {}) {
+  const normalized = String(query ?? '').trim();
+  if (!normalized) return [];
+  if (normalized.length > 100) {
+    throw new AppError('Search query cannot exceed 100 characters.', 422);
+  }
+
+  const users = await userRepository.searchUsersByUsername(normalized);
   const fallbacks = await resolveAvatarFallbacks(users);
-  return Promise.all(users.map(async (user) => ({
-    id: user.id,
-    username: user.username,
-    displayName: user.display_name,
-    avatarUrl: user.avatar_url,
-    googlePhotoUrl: fallbacks.get(String(user.id))?.googlePhotoUrl ?? null,
-    roles: await roleRepository.findRoleNamesByUserId(user.id),
-  })));
+  return Promise.all(users.map(async (user) => {
+    const result = {
+      id: user.id,
+      username: user.username,
+      displayName: user.display_name,
+      avatarUrl: user.avatar_url,
+      googlePhotoUrl: fallbacks.get(String(user.id))?.googlePhotoUrl ?? null,
+    };
+    if (includeRoles) result.roles = await roleRepository.findRoleNamesByUserId(user.id);
+    return result;
+  }));
 }

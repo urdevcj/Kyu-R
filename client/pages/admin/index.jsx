@@ -30,10 +30,11 @@ export default function AdminOverviewPage() {
   const [activeRoomCountError, setActiveRoomCountError] = useState(false);
   const { platformSettings, roomCaps, finalDefenseEnabled, fetchSettings } = useAdminSettings();
   const { highestRole, profile } = useAuthStore();
+  const canViewPlatformSettings = highestRole === "Developer";
 
   useEffect(() => {
-    if (!platformSettings) fetchSettings();
-  }, [platformSettings, fetchSettings]);
+    if (canViewPlatformSettings && !platformSettings) fetchSettings();
+  }, [canViewPlatformSettings, platformSettings, fetchSettings]);
 
   useEffect(() => {
     let mounted = true;
@@ -65,9 +66,11 @@ export default function AdminOverviewPage() {
 
   const summaries = [
     { label: "Your role", value: highestRole ?? "—", note: "Current access level", symbol: "ID" },
-    { label: "Final Defense Mode", value: finalDefenseEnabled ? "Enabled" : "Disabled", note: "Platform feature status", symbol: "FD", status: finalDefenseEnabled ? "active" : "inactive" },
-    { label: "Student room cap", value: roomCaps?.studentCap != null ? String(roomCaps.studentCap) : "—", note: "Maximum active rooms", symbol: "ST" },
-    { label: "Teacher room cap", value: roomCaps?.teacherCap != null ? String(roomCaps.teacherCap) : "—", symbol: "TC", note: "Maximum active rooms" },
+    ...(canViewPlatformSettings ? [
+      { label: "Final Defense Mode", value: finalDefenseEnabled ? "Enabled" : "Disabled", note: "Platform feature status", symbol: "FD", status: finalDefenseEnabled ? "active" : "inactive" },
+      { label: "Student room cap", value: roomCaps?.studentCap != null ? String(roomCaps.studentCap) : "—", note: "Maximum active rooms", symbol: "ST" },
+      { label: "Teacher room cap", value: roomCaps?.teacherCap != null ? String(roomCaps.teacherCap) : "—", symbol: "TC", note: "Maximum active rooms" },
+    ] : []),
     { label: "Active rooms", value: activeRoomCount == null ? "—" : String(activeRoomCount), symbol: "AR", note: activeRoomCountError ? "Live count unavailable" : "Waiting or in progress" },
   ];
 
@@ -157,7 +160,7 @@ export default function AdminOverviewPage() {
             </article>
           ))}
         </div>
-        {!platformSettings && (
+        {canViewPlatformSettings && !platformSettings && (
           <p role="status" className="flex items-center gap-2 px-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
             <span className="kyu-admin-loading-dot" aria-hidden="true" />
             Loading platform configuration…
