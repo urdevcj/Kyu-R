@@ -19,70 +19,64 @@ export default function ReviewQuestionCard({
     explanation,
   } = question;
 
-  const correctChoice = answerChoices?.find((c) => c.isCorrect);
+  const correctChoice = answerChoices?.find((choice) => choice.isCorrect);
   const submittedChoice = answerChoices?.find(
-    (c) => c.id === submittedChoiceId
+    (choice) => choice.id === submittedChoiceId
   );
 
-  // A null submittedChoice means the player timed out without answering.
   const hasNoRecordedAnswer = submittedChoiceId == null;
   const wasCorrect =
     !hasNoRecordedAnswer && submittedChoiceId === correctChoice?.id;
 
   return (
     <article
+      aria-labelledby={`review-question-${index + 1}-prompt`}
       className={cn(
-        "flex flex-col gap-5 rounded-2xl border border-neutral-200/90 bg-white p-5 shadow-[0_0.375rem_1.375rem_rgb(20_20_40/0.045)] sm:p-6",
-        "dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none",
+        "flex flex-col gap-5 rounded-[1.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] p-4 shadow-[0_0.375rem_1.375rem_rgb(20_20_40/0.045)] sm:gap-6 sm:p-6",
         className
       )}
     >
-      {/* Question number and meta */}
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 pb-3 dark:border-neutral-800">
-          <span className="text-xs font-semibold uppercase tracking-wide text-neutral-400 dark:text-neutral-500">
-            Question {index + 1}
+      <header className="flex flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <span className="text-xs font-bold uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">
+            Question {String(index + 1).padStart(2, "0")}
           </span>
-
-          <div className="flex items-center gap-1.5">
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {subject && <SubjectTag subject={subject} size="sm" />}
             {difficulty && <DifficultyBadge difficulty={difficulty} size="sm" />}
           </div>
         </div>
 
-        {/* Result label */}
         <span
           className={cn(
-            "text-xs font-semibold",
-            wasCorrect
-              ? "text-correct"
-              : hasNoRecordedAnswer
-              ? "text-neutral-400 dark:text-neutral-500"
-              : "text-error"
+            "inline-flex min-h-8 w-fit shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold",
+            hasNoRecordedAnswer
+              ? "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
+              : "bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]"
           )}
         >
-          {wasCorrect ? "Correct" : hasNoRecordedAnswer ? "No answer recorded" : "Incorrect"}
+          <KyuIcon name={hasNoRecordedAnswer ? "clock" : "error"} className="h-4 w-4" />
+          {hasNoRecordedAnswer ? "No answer recorded" : "Incorrect"}
         </span>
-      </div>
+      </header>
 
-      {/* Question text */}
-      <p className="text-base font-semibold leading-relaxed text-neutral-900 dark:text-neutral-50 sm:text-lg">
+      <h2
+        id={`review-question-${index + 1}-prompt`}
+        className="font-display text-lg font-semibold leading-relaxed text-[var(--md-sys-color-on-surface)] sm:text-xl"
+      >
         {text}
-      </p>
+      </h2>
 
-      {/* Answer diff */}
       {!wasCorrect && (
         <ReviewAnswerDiff
           submittedChoice={submittedChoice}
           correctChoice={correctChoice}
           didTimeout={hasNoRecordedAnswer}
+          className="sm:grid sm:grid-cols-2"
         />
       )}
 
-      {/* Explanation */}
-      {explanation && (
-        <ReviewExplanation explanation={explanation} />
-      )}
+      {explanation && <ReviewExplanation explanation={explanation} />}
     </article>
   );
 }
