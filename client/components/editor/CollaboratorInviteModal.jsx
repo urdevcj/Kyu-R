@@ -1,4 +1,5 @@
 import { useState } from "react";
+import KyuIcon from "@/components/icons";
 import { searchUsers } from "@/services/user.service";
 import { inviteCollaborator } from "@/services/collaboration.service";
 import { useToast } from "@/hooks/useToast";
@@ -9,30 +10,9 @@ import Avatar from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
 import Spinner from "@/components/ui/Spinner";
 
-const SEARCH_ICON = (
-  <svg
-    viewBox="0 0 20 20"
-    fill="currentColor"
-    className="h-4 w-4 text-neutral-400 dark:text-neutral-500"
-    aria-hidden="true"
-  >
-    <path
-      fillRule="evenodd"
-      d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
+const SEARCH_ICON = <KyuIcon name="search" className="h-4 w-4 text-neutral-400 dark:text-neutral-500" />;
 
-const CHECK_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-    <path
-      fillRule="evenodd"
-      d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
+const CHECK_ICON = <KyuIcon name="check" className="h-4 w-4" />;
 
 function UserResult({ user, isAlreadyCollaborator, onInvite, inviting }) {
   const isInviting = inviting === user.id;
