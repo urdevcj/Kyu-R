@@ -87,7 +87,7 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onHist
 
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-end">
           {canManageHistory && (
-            <Button type="button" variant="secondary" size="md" onClick={() => onHistoryActions(user)} className="w-full sm:w-auto">
+            <Button type="button" variant="secondary" size="md" onClick={() => onHistoryActions(user)} leftIcon={<KyuIcon name="clock" className="size-4" />} className="w-full sm:w-auto">
               History
             </Button>
           )}
