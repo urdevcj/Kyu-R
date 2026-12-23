@@ -1,13 +1,9 @@
 import { cn } from "@/utils/cn";
+import KyuIcon from "@/components/icons";
 import Button from "@/components/ui/Button";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 
-const PUBLISH_ICON = (
-  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
-    <path d="M10 11V2.75M6.9 5.85 10 2.75l3.1 3.1" />
-    <path d="M4.25 9.75v5A1.75 1.75 0 0 0 6 16.5h8a1.75 1.75 0 0 0 1.75-1.75v-5M7 12.25h6" />
-  </svg>
-);
+const PUBLISH_ICON = <KyuIcon name="upload" className="h-4 w-4" />;
 
 export default function PublishControls({
   status,
