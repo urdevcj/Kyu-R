@@ -79,8 +79,8 @@ export default function LobbyPage() {
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
               {isHost
-                ? "Share your room code with everyone you want to play with. You can start the game when you're ready."
-                : "You're all set. Share the room code with friends and get ready for the game."}
+                ? "Share the invite link or room code with your players. Start the game when everyone is ready."
+                : "You’re in. Share the invite link or room code with friends and get ready for the game."}
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
               <div className="inline-flex min-w-0 items-center gap-2.5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] px-3.5 py-3 transition-colors duration-300 hover:bg-[var(--md-sys-color-surface-container-high)]">
@@ -102,10 +102,13 @@ export default function LobbyPage() {
 
           <div className="min-w-0 rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)]/90 p-5 text-center shadow-[0_0.75rem_2rem_rgb(20_20_40/0.07)] backdrop-blur-xl transition-transform duration-500 motion-safe:hover:-translate-y-1 sm:p-6">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--md-sys-color-on-surface-variant)]">
-              Invite players with this code
+              Invite players
             </p>
             <div className="mt-3">
-              <RoomCodeDisplay code={roomCode} />
+              <RoomCodeDisplay
+                code={roomCode}
+                inviteHref={`/room/${encodeURIComponent(String(Array.isArray(roomId) ? roomId[0] : roomId))}/lobby`}
+              />
             </div>
             <p className="mt-3 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
               {visibility === "public"
