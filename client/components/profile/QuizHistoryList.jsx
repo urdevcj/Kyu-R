@@ -1,4 +1,5 @@
 import { useState } from "react";
+import KyuIcon from "@/components/icons";
 import { cn } from "@/utils/cn";
 import { useUiStore } from "@/store";
 import QuizHistoryItem from "@/components/profile/QuizHistoryItem";
@@ -7,23 +8,11 @@ import EmptyState from "@/components/ui/EmptyState";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 
-const HISTORY_ICON = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-10 w-10" aria-hidden="true">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
-  </svg>
-);
+const HISTORY_ICON = <KyuIcon name="clock" className="h-10 w-10" />;
 
-const LOAD_MORE_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-    <path fillRule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06z" clipRule="evenodd" />
-  </svg>
-);
+const LOAD_MORE_ICON = <KyuIcon name="chevronDown" className="h-4 w-4" />;
 
-const DELETE_ICON = (
-  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4 shrink-0" aria-hidden="true">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M3.5 5.5h13M8 5.5V3.75h4V5.5m-6.5 0 .7 10.1a1.5 1.5 0 0 0 1.5 1.4h4.6a1.5 1.5 0 0 0 1.5-1.4l.7-10.1M8.25 8.5v5.5m3.5-5.5v5.5" />
-  </svg>
-);
+const DELETE_ICON = <KyuIcon name="trash" className="h-4 w-4 shrink-0" />;
 
 export default function QuizHistoryList({
   sessions,
