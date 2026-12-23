@@ -12,7 +12,7 @@ export default function QuizDetailPage() {
   const router = useRouter();
   const { quizId } = router.query;
   const rawReturnTo = Array.isArray(router.query.from) ? router.query.from[0] : router.query.from;
-  const libraryHref = typeof rawReturnTo === "string" && /^\/library(?:[/?#]|$)/.test(rawReturnTo)
+  const libraryHref = typeof rawReturnTo === "string" && /^\/library(?:\?[^#]*)?(?:#.*)?$/.test(rawReturnTo)
     ? rawReturnTo
     : ROUTES.LIBRARY;
   const {
