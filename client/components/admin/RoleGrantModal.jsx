@@ -101,7 +101,8 @@ export default function RoleGrantModal({
     onClose();
   }
 
-  const replacesTeacher = selectedRole === Roles.DEVELOPER && user.roles?.includes(Roles.TEACHER) && !user.roles?.includes(Roles.DEVELOPER);
+  const canReplaceTeacherWithDeveloper = user.roles?.includes(Roles.TEACHER) && !user.roles?.includes(Roles.DEVELOPER) && !user.roles?.includes("Panelist");
+  const replacesTeacher = selectedRole === Roles.DEVELOPER && canReplaceTeacherWithDeveloper;
 
   async function handleGrant() {
     if (!selectedRole || loading) return;
@@ -132,7 +133,7 @@ export default function RoleGrantModal({
   }
 
   const availableRoles = grantableRoles.filter(
-    (role) => !user.roles?.includes(role) || (role === Roles.DEVELOPER && user.roles?.includes(Roles.TEACHER) && !user.roles?.includes(Roles.DEVELOPER))
+    (role) => !user.roles?.includes(role) || (role === Roles.DEVELOPER && canReplaceTeacherWithDeveloper)
   );
 
   return (
@@ -175,7 +176,7 @@ export default function RoleGrantModal({
               const config = ROLE_CONFIG[role];
               if (!config) return null;
 
-              const optionConfig = role === Roles.DEVELOPER && user.roles?.includes(Roles.TEACHER) && !user.roles?.includes(Roles.DEVELOPER)
+              const optionConfig = role === Roles.DEVELOPER && canReplaceTeacherWithDeveloper
                 ? { ...config, consequence: "Atomically replaces Teacher with Developer and grants its inherited Researcher and Student access." }
                 : config;
               return (
@@ -189,6 +190,12 @@ export default function RoleGrantModal({
               );
             })}
           </div>
+        )}
+
+        {user.roles?.includes(Roles.TEACHER) && user.roles?.includes("Panelist") && !user.roles?.includes(Roles.DEVELOPER) && (
+          <p role="note" className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-2 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+            Remove Panelist access using its separate Admin control before replacing Teacher with Developer.
+          </p>
         )}
 
         {/* Footer */}

@@ -198,7 +198,7 @@ export default function UserRoleManager({ className, canManageHistory: canManage
     const label = ROLE_CONFIG[role]?.label ?? role;
     openModal("confirm", {
       title: `Remove ${label} role?`,
-      description: `Remove ${label} access from ${target.displayName ?? target.username ?? "this account"}? An account must keep at least one assigned role. Panelist access must be removed before Teacher access.`,
+      description: `Remove ${label} access from ${target.displayName ?? target.username ?? "this account"}? An account must keep at least one assigned role.${role === Roles.TEACHER ? " Panelist access must be removed first." : ""}`,
       confirmLabel: "Remove role",
       confirmVariant: "destructive",
       onConfirm: async () => {

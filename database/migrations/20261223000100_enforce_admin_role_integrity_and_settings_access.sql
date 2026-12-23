@@ -67,7 +67,7 @@ BEGIN
     FROM public.user_roles
     WHERE user_id = p_user_id;
 
-    IF v_has_teacher AND v_has_developer AND p_role NOT IN ('Developer', 'Teacher', 'Panelist') THEN
+    IF v_has_teacher AND v_has_developer AND p_role NOT IN ('Developer', 'Teacher') THEN
       RAISE EXCEPTION 'Resolve the Developer and Teacher role conflict before changing other roles.';
     END IF;
 
@@ -135,7 +135,7 @@ BEGIN
   FROM public.user_roles
   WHERE user_id = p_user_id;
 
-  IF v_has_teacher AND v_has_developer AND p_role NOT IN ('Developer', 'Teacher') THEN
+  IF v_has_teacher AND v_has_developer AND p_role NOT IN ('Developer', 'Teacher', 'Panelist') THEN
     RAISE EXCEPTION 'Resolve the Developer and Teacher role conflict before changing other roles.';
   END IF;
 
