@@ -1,4 +1,5 @@
 import { cn } from "@/utils/cn";
+import KyuIcon from "@/components/icons";
 import Button from "@/components/ui/Button";
 import DraftSaveIndicator from "@/components/editor/DraftSaveIndicator";
 import QuizStatusBadge from "@/components/quiz/QuizStatusBadge";
