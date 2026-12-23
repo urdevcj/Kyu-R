@@ -29,9 +29,11 @@ export default function PlayerList({
         <div>
           <h3 className="text-sm font-bold text-[var(--color-text)]">Player list</h3>
           <p aria-live="polite" aria-atomic="true" className="mt-0.5 text-xs text-[var(--color-text-muted)]">
-            {readinessKnown
-              ? `${readyCount} ready · ${waitingCount} waiting`
-              : "Live room participants"}
+            {readinessKnownCount === 0
+              ? "Live room participants"
+              : unreportedCount > 0
+                ? `${readyCount} ready · ${waitingCount} waiting · ${unreportedCount} unreported`
+                : `${readyCount} ready · ${waitingCount} waiting`}
           </p>
         </div>
         <span className="rounded-lg bg-[var(--color-brand-light)] px-2.5 py-1.5 text-xs font-bold tabular-nums text-[var(--color-brand)]">
