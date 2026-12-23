@@ -1,4 +1,5 @@
 import Link from "next/link";
+import KyuIcon from "@/components/icons";
 import { cn } from "@/utils/cn";
 import Avatar from "@/components/ui/Avatar";
 import Badge from "@/components/ui/Badge";
@@ -72,9 +73,7 @@ export default function ProfileHeader({ user, role, roles = [], highestRole, cla
           {bio && <p className="mt-3 w-full max-w-2xl whitespace-pre-line break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{bio}</p>}
           {memberSinceLabel && (
             <p className="mt-3 inline-flex items-center justify-center gap-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
-                <rect x="3" y="4.5" width="14" height="12" rx="2" /><path d="M6.5 2.5v4M13.5 2.5v4M3 8h14" />
-              </svg>
+              <KyuIcon name="calendar" className="h-4 w-4" />
               Member since {memberSinceLabel}
             </p>
           )}
@@ -82,9 +81,7 @@ export default function ProfileHeader({ user, role, roles = [], highestRole, cla
 
         <div className="flex w-full justify-center">
           <Link href="/profile/settings" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-[opacity,transform] duration-200 hover:opacity-90 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 sm:w-auto">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
-              <path d="M11.5 3.5H4.75A1.75 1.75 0 0 0 3 5.25v10A1.75 1.75 0 0 0 4.75 17h10a1.75 1.75 0 0 0 1.75-1.75V8.5" /><path d="m9 11 7.75-7.75a1.06 1.06 0 0 1 1.5 1.5L10.5 12.5 8 13l1-2Z" />
-            </svg>
+            <KyuIcon name="create" className="h-4 w-4" />
             Edit profile
           </Link>
         </div>
