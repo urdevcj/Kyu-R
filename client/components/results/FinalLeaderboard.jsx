@@ -3,7 +3,6 @@ import KyuIcon from "@/components/icons";
 import { formatScore } from "@/utils/formatters";
 import Avatar from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
-import KyuIcon from "@/components/icons";
 
 const MEDAL_CONFIG = {
   1: { icon: "medalGold", iconColor: "text-amber-500", label: "First place", ringColor: "ring-warning/50", bg: "bg-warning/5 dark:bg-warning/10" },
