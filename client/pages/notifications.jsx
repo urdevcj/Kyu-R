@@ -151,7 +151,7 @@ export default function NotificationsPage() {
       <header className="kyu-notifications-heading">
         <div>
           <p className="kyu-notifications-eyebrow">YOUR ACTIVITY</p>
-          <h1>Notifications</h1>
+          <h1 className="flex items-center gap-2"><KyuIcon name="bell" className="size-6 shrink-0" />Notifications</h1>
           <p className="kyu-notifications-description">Announcements and replies that need your attention.</p>
         </div>
         <button
