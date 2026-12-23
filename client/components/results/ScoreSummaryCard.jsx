@@ -63,7 +63,8 @@ export default function ScoreSummaryCard({
         className
       )}
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" aria-hidden="true" />\n      {/* Quiz info */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" aria-hidden="true" />
+      {/* Quiz info */}
       {(quizTitle || gameMode) && (
         <div className="flex flex-col gap-0.5">
           {quizTitle && (
