@@ -422,6 +422,41 @@ export default function QuizEditorPage() {
 
   const status = quiz?.status ?? "draft";
   const canEdit = status !== "published";
+  const questionsReady = questions.length > 0 && !hasQuestionErrors && !hasUnsavedQuestions;
+  const activeStep = !metaReady ? "details" : !questionsReady ? "questions" : status !== "published" ? "publish" : null;
+  const progressSteps = [
+    {
+      key: "details",
+      number: "01",
+      title: "Quiz details",
+      description: metaReady
+        ? "Your title, subject, level, and language are saved."
+        : quiz?.id
+          ? "Review and save the details learners will see."
+          : "Start with a title, subject, level, and language.",
+      complete: metaReady,
+    },
+    {
+      key: "questions",
+      number: "02",
+      title: "Questions",
+      description: questionsReady
+        ? "Your questions are saved and ready to publish."
+        : quiz?.id
+          ? "Add questions and save each valid answer set."
+          : "Save quiz details to unlock question editing.",
+      complete: questionsReady,
+    },
+    {
+      key: "publish",
+      number: "03",
+      title: "Publish",
+      description: status === "published"
+        ? "Your quiz is published and available to learners."
+        : "Review the checklist, then publish when you are ready.",
+      complete: status === "published",
+    },
+  ];
 
   return (
     <div className="kyu-create-editor-motion mx-auto w-full max-w-[96rem] min-w-0 space-y-5 pb-8">
@@ -454,6 +489,56 @@ export default function QuizEditorPage() {
           )}
         </div>
       </header>
+
+      <nav aria-label="Quiz creation progress">
+        <ol className="grid gap-3 md:grid-cols-3">
+          {progressSteps.map((step) => {
+            const active = activeStep === step.key;
+            const state = step.complete ? "Complete" : active ? "In progress" : "Up next";
+            return (
+              <li
+                key={step.key}
+                aria-current={active ? "step" : undefined}
+                className={`rounded-[var(--md-sys-shape-corner-large)] border p-4 transition-colors sm:p-5 ${
+                  step.complete
+                    ? "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]"
+                    : active
+                      ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)]"
+                      : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span
+                    aria-hidden="true"
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums ${
+                      step.complete
+                        ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+                        : active
+                          ? "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]"
+                          : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
+                    }`}
+                  >
+                    {step.complete ? <KyuIcon name="check" className="h-4 w-4" /> : step.number}
+                  </span>
+                  <span className={`text-xs font-semibold uppercase tracking-[0.08em] ${
+                    active
+                      ? "text-[var(--md-sys-color-primary)]"
+                      : "text-[var(--md-sys-color-on-surface-variant)]"
+                  }`}>
+                    {state}
+                  </span>
+                </div>
+                <h2 className="mt-3 font-display text-base font-bold text-[var(--md-sys-color-on-surface)]">
+                  {step.title}
+                </h2>
+                <p className="mt-1 text-sm leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+                  {step.description}
+                </p>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
 
       <section aria-label="Quiz editor workspace" className="kyu-create-editor-workspace min-w-0 space-y-4">
         <EditorToolbar
