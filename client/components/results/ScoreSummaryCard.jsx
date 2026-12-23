@@ -1,41 +1,25 @@
 import { cn } from "@/utils/cn";
+import KyuIcon from "@/components/icons";
 import { formatScore } from "@/utils/formatters";
 
-const STAT_CONFIG = [
-  {
-    key: "score",
-    label: "Final score",
-    format: (v) => formatScore(v),
-    color: "bg-clip-text text-transparent bg-brand-gradient",
-  },
-  {
-    key: "rank",
-    label: "Rank",
-    format: (v, ctx) =>
-      ctx.totalPlayers != null ? `#${v} of ${ctx.totalPlayers}` : `#${v}`,
-    color: (v) => (v === 1 ? "text-warning dark:text-warning/90" : "text-neutral-900 dark:text-neutral-50"),
-  },
-  {
-    key: "accuracy",
-    label: "Accuracy",
-    format: (v) => `${v}%`,
-    color: (v) =>
-      v >= 80
-        ? "text-correct dark:text-correct/90"
-        : v >= 50
-        ? "text-neutral-900 dark:text-neutral-50"
-        : "text-error dark:text-error/90",
-  },
-  {
-    key: "correctCount",
-    label: "Correct",
-    format: (v, ctx) =>
-      ctx.totalQuestions != null
-        ? `${v} / ${ctx.totalQuestions}`
-        : String(v),
-    color: "text-neutral-900 dark:text-neutral-50",
-  },
-];
+function MetricTile({ label, value, detail, children }) {
+  return (
+    <div className="min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5">
+      <span className="block text-xs font-semibold uppercase tracking-[0.08em] text-[var(--md-sys-color-on-surface-variant)]">
+        {label}
+      </span>
+      <strong className="mt-2 block text-2xl font-bold tabular-nums text-[var(--md-sys-color-on-surface)] sm:text-3xl">
+        {value}
+      </strong>
+      {detail && (
+        <span className="mt-1 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+          {detail}
+        </span>
+      )}
+      {children}
+    </div>
+  );
+}
 
 export default function ScoreSummaryCard({
   score,
@@ -47,68 +31,80 @@ export default function ScoreSummaryCard({
   gameMode,
   className,
 }) {
-  const accuracy =
-    totalQuestions > 0
-      ? Math.round((correctCount / totalQuestions) * 100)
-      : 0;
-
-  const ctx = { totalPlayers, totalQuestions };
-
-  const values = { score, rank, accuracy, correctCount };
+  const accuracy = totalQuestions > 0 && correctCount != null
+    ? Math.round((correctCount / totalQuestions) * 100)
+    : null;
 
   return (
-    <div
+    <section
+      aria-label="Your match summary"
       className={cn(
-        "relative flex flex-col gap-5 overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7",
+        "flex flex-col gap-4 rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:gap-5 sm:p-6",
         className
       )}
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" aria-hidden="true" />
-      {/* Quiz info */}
-      {(quizTitle || gameMode) && (
-        <div className="flex flex-col gap-0.5">
-          {quizTitle && (
-            <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50 leading-snug">
-              {quizTitle}
-            </span>
+      <div className="flex flex-col gap-4 rounded-2xl bg-[var(--md-sys-color-primary-container)] p-5 text-[var(--md-sys-color-on-primary-container)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="min-w-0">
+          <span className="text-xs font-bold uppercase tracking-[0.12em]">Final score</span>
+          {score != null && (
+            <strong className="mt-1 block font-display text-4xl font-bold tabular-nums tracking-tight sm:text-5xl">
+              {formatScore(score)}
+            </strong>
           )}
-          {gameMode && (
-            <span className="text-xs text-neutral-400 dark:text-neutral-500 capitalize">
-              {gameMode} mode
-            </span>
+          {(quizTitle || gameMode) && (
+            <p className="mt-2 truncate text-sm font-medium">
+              {[quizTitle, gameMode ? `${gameMode} mode` : null].filter(Boolean).join(" · ")}
+            </p>
           )}
         </div>
-      )}
 
-      {/* Stats grid */}
-      <div className="grid grid-cols-2 gap-x-5 gap-y-6 rounded-2xl bg-[var(--md-sys-color-surface-container)] p-4 sm:p-6">
-        {STAT_CONFIG.map((stat) => {
-          const value = values[stat.key];
-          if (value == null) return null;
-
-          const formatted = stat.format(value, ctx);
-          const colorClass =
-            typeof stat.color === "function"
-              ? stat.color(value)
-              : stat.color;
-
-          return (
-            <div key={stat.key} className="flex flex-col gap-0.5">
-              <span className="text-xs font-medium tracking-wide text-[var(--md-sys-color-on-surface-variant)]">
-                {stat.label}
-              </span>
-              <span
-                className={cn(
-                  "text-2xl font-bold tabular-nums leading-none text-[var(--md-sys-color-on-surface)] sm:text-3xl",
-                  colorClass
-                )}
-              >
-                {formatted}
-              </span>
-            </div>
-          );
-        })}
+        {rank != null && (
+          <div className="flex w-fit items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-4 py-3 text-[var(--md-sys-color-on-surface)]">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]" aria-hidden="true">
+              <KyuIcon name="trophy" className="h-5 w-5" />
+            </span>
+            <span>
+              <span className="block text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">Final rank</span>
+              <strong className="mt-0.5 block text-lg font-bold tabular-nums">
+                #{rank}{totalPlayers != null ? ` of ${totalPlayers}` : ""}
+              </strong>
+            </span>
+          </div>
+        )}
       </div>
-    </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        {accuracy != null && (
+          <MetricTile
+            label="Answer accuracy"
+            value={`${accuracy}%`}
+            detail={`${correctCount} of ${totalQuestions} answers correct`}
+          >
+            <div
+              role="progressbar"
+              aria-label="Answer accuracy"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={accuracy}
+              aria-valuetext={`${accuracy}% accuracy`}
+              className="mt-4 h-2 overflow-hidden rounded-full bg-[var(--md-sys-color-surface-container-high)]"
+            >
+              <div
+                className="h-full rounded-full bg-[var(--md-sys-color-primary)] transition-[width]"
+                style={{ width: `${accuracy}%` }}
+              />
+            </div>
+          </MetricTile>
+        )}
+
+        {correctCount != null && (
+          <MetricTile
+            label="Correct answers"
+            value={totalQuestions != null ? `${correctCount} / ${totalQuestions}` : String(correctCount)}
+            detail="Questions answered correctly"
+          />
+        )}
+      </div>
+    </section>
   );
 }
