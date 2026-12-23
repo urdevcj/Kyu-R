@@ -1,4 +1,5 @@
 import { useState } from "react";
+import KyuIcon from "@/components/icons";
 import { useRouter } from "next/router";
 import { publishQuiz, unpublishQuiz, deleteQuiz } from "@/services/quiz.service";
 import { useToast } from "@/hooks/useToast";
