@@ -109,7 +109,7 @@ export default function SettingsPage() {
 
   return (
     <div className="kyu-settings-motion mx-auto w-full max-w-3xl space-y-7 pb-8">
-      <div className="kyu-settings-header"><PageHeader title="Account Settings" description="Update your display name and preferences." /></div>
+      <div className="kyu-settings-header"><PageHeader title="Account Settings" description="Update your display name and preferences." leading={<span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><KyuIcon name="settings" className="size-5" /></span>} /></div>
       {profile ? (
         <AccountSettingsForm user={profile} />
       ) : !profileRequestSettled || loading ? (
