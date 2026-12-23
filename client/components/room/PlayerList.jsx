@@ -12,6 +12,9 @@ export default function PlayerList({
 }) {
   const playerCount = players?.length ?? 0;
   const capacity = playerLimit > 0 ? Math.min((playerCount / playerLimit) * 100, 100) : 0;
+  const readinessKnown = (players ?? []).some((player) => player?.isReady !== undefined && player?.isReady !== null);
+  const readyCount = (players ?? []).filter((player) => player?.isReady === true).length;
+  const waitingCount = Math.max(playerCount - readyCount, 0);
 
   return (
     <section
@@ -24,7 +27,11 @@ export default function PlayerList({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-[var(--color-text)]">Player list</h3>
-          <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">Live room participants</p>
+          <p aria-live="polite" aria-atomic="true" className="mt-0.5 text-xs text-[var(--color-text-muted)]">
+            {readinessKnown
+              ? `${readyCount} ready · ${waitingCount} waiting`
+              : "Live room participants"}
+          </p>
         </div>
         <span className="rounded-lg bg-[var(--color-brand-light)] px-2.5 py-1.5 text-xs font-bold tabular-nums text-[var(--color-brand)]">
           {playerCount}{playerLimit != null ? ` / ${playerLimit}` : ""}
