@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/router";
 import Link from "next/link";
 import QuizGrid from "../../components/quiz/QuizGrid";
 import QuizFilters from "../../components/quiz/QuizFilters";
@@ -8,10 +9,53 @@ import { getActiveSubjects } from "../../services/subject.service";
 import { getActiveLanguages } from "../../services/language.service";
 import { useUiStore } from "../../store";
 import { KyuIcon } from "../../components/icons";
+import { ROUTES } from "../../utils/constants";
 
-const SPARKLE_ICON = <KyuIcon name="sparkles" className="h-4 w-4" />;
 
+
+function firstQueryValue(value) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function parseLibraryQuery(query = {}) {
+  const languageValues = Array.isArray(query.languageIds)
+    ? query.languageIds
+    : query.languageIds == null
+      ? []
+      : [query.languageIds];
+
+  return {
+    subject: String(firstQueryValue(query.subject) ?? ""),
+    languageIds: languageValues.map(Number).filter((id) => Number.isSafeInteger(id) && id > 0),
+    difficulty: String(firstQueryValue(query.difficulty) ?? ""),
+    search: String(firstQueryValue(query.search) ?? ""),
+    sort: String(firstQueryValue(query.sort) || "popular"),
+  };
+}
+
+function buildLibraryQuery(filters = {}) {
+  const query = {};
+  if (filters.subject) query.subject = String(filters.subject);
+  if ((filters.languageIds ?? []).length) query.languageIds = filters.languageIds.map(String);
+  if (filters.difficulty) query.difficulty = String(filters.difficulty);
+  if (filters.search) query.search = String(filters.search);
+  if (filters.sort && filters.sort !== "popular") query.sort = String(filters.sort);
+  return query;
+}
+
+function buildLibraryHref(filters = {}) {
+  const query = new URLSearchParams();
+  const values = buildLibraryQuery(filters);
+  for (const [key, value] of Object.entries(values)) {
+    if (Array.isArray(value)) value.forEach((item) => query.append(key, item));
+    else query.set(key, value);
+  }
+  const queryString = query.toString();
+  return queryString ? ROUTES.LIBRARY + "?" + queryString : ROUTES.LIBRARY;
+}
 export default function LibraryPage() {
+  const router = useRouter();
+  const initializedFromRoute = useRef(false);
   const [subjects, setSubjects] = useState([]);
   const [languages, setLanguages] = useState([]);
   const [subjectsLoading, setSubjectsLoading] = useState(true);
@@ -34,7 +78,6 @@ export default function LibraryPage() {
     let active = true;
 
     async function loadLibraryData() {
-      fetchQuizzes({ page: 1 });
       setSubjectsLoading(true);
       try {
         const [result, languageResult] = await Promise.all([
@@ -63,6 +106,11 @@ export default function LibraryPage() {
   }, []);
 
 
+  useEffect(() => {
+    if (!router.isReady || initializedFromRoute.current) return;
+    initializedFromRoute.current = true;
+    fetchQuizzes({ ...parseLibraryQuery(router.query), page: 1 });
+  }, [router.isReady, router.query, fetchQuizzes]);
   const hasActiveCriteria = Boolean(
     filters.search ||
     filters.subject ||
@@ -71,6 +119,24 @@ export default function LibraryPage() {
     (filters.sort && filters.sort !== "popular")
   );
 
+  function replaceLibraryRoute(nextFilters) {
+    router.replace(buildLibraryHref(nextFilters), undefined, { shallow: true, scroll: false }).catch(() => {});
+  }
+
+  function handleFilter(key, value) {
+    applyFilter(key, value);
+    replaceLibraryRoute({ ...filters, [key]: value });
+  }
+
+  function handleSearch(value) {
+    search(value);
+    replaceLibraryRoute({ ...filters, search: value });
+  }
+
+  function handleResetFilters() {
+    resetFilters();
+    replaceLibraryRoute({});
+  }
   return (
     <div className="kyu-library-motion mx-auto w-full max-w-[90rem] space-y-6 sm:space-y-7">
       <header className="kyu-library-header flex flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-center sm:justify-between">
@@ -78,13 +144,16 @@ export default function LibraryPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">
             Community catalog
           </p>
-          <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">
-            Find a quiz to play.
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-4xl">
+            Explore quizzes
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+            Find a topic to practise, compare challenge levels, and open a quiz when you are ready.
           </p>
         </div>
 
         <Link
-          href="/create"
+          href={ROUTES.CREATE}
           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-medium text-[var(--md-sys-color-on-primary)] transition-[filter,box-shadow] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 sm:self-auto"
         >
           <KyuIcon name="plus" className="h-4 w-4" />
@@ -98,11 +167,11 @@ export default function LibraryPage() {
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="md3-title-large text-[var(--md-sys-color-on-surface)]">
-              Find a quiz
-            </h1>
+            <h2 className="md3-title-large text-[var(--md-sys-color-on-surface)]">
+              Search and filter
+            </h2>
             <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-              Search by title or filter by topic.
+              Search by title, then narrow results by subject, language, or difficulty.
             </p>
           </div>
           {hasActiveCriteria && (
@@ -115,8 +184,8 @@ export default function LibraryPage() {
         <div className="flex flex-col gap-4">
           <QuizSearchBar
             value={filters.search}
-            onChange={(value) => search(value)}
-            onClear={() => search("")}
+            onChange={handleSearch}
+            onClear={() => handleSearch("")}
             className="w-full"
           />
           <div className="border-t border-[var(--md-sys-color-outline-variant)] pt-4">
@@ -125,8 +194,8 @@ export default function LibraryPage() {
               subjects={subjects}
               languages={languages}
               loading={subjectsLoading || loading}
-              onFilter={applyFilter}
-              onReset={resetFilters}
+              onFilter={handleFilter}
+              onReset={handleResetFilters}
               className="w-full"
             />
           </div>
@@ -138,7 +207,7 @@ export default function LibraryPage() {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <h2 className="md3-title-large text-[var(--md-sys-color-on-surface)]">
-                Community quizzes
+                Published quizzes
               </h2>
               {Number.isFinite(total) && (
                 <span className="rounded-full bg-[var(--md-sys-color-surface-container-high)] px-2.5 py-1 text-xs font-semibold tabular-nums text-[var(--md-sys-color-on-surface-variant)]">
@@ -161,7 +230,7 @@ export default function LibraryPage() {
           {hasActiveCriteria && (
             <button
               type="button"
-              onClick={resetFilters}
+              onClick={handleResetFilters}
               disabled={loading}
               className="min-h-9 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -179,6 +248,7 @@ export default function LibraryPage() {
             ? "No quizzes match your search or filters. Try changing a keyword or clearing some filters."
             : undefined}
           className="kyu-library-grid"
+          returnTo={buildLibraryHref(filters)}
         />
 
         {hasMore && (
