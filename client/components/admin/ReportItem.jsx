@@ -18,10 +18,10 @@ const REASON_LABELS = {
 };
 
 const STATUS_CONFIG = {
-  pending: { label: "Pending", variant: "warning" },
-  reviewed: { label: "Reviewed", variant: "success" },
-  actioned: { label: "Actioned", variant: "success" },
-  dismissed: { label: "Dismissed", variant: "default" },
+  pending: { label: "Pending", variant: "warning", icon: "clock" },
+  reviewed: { label: "Reviewed", variant: "success", icon: "checkCircle" },
+  actioned: { label: "Actioned", variant: "success", icon: "verified" },
+  dismissed: { label: "Dismissed", variant: "default", icon: "close" },
 };
 
 function ChevronIcon({ expanded }) {
@@ -114,7 +114,7 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
           </span>
         </span>
         <span className="kyu-report-case-side">
-          <Badge variant={statusConfig.variant} style="subtle" size="sm">{statusConfig.label}</Badge>
+          <Badge variant={statusConfig.variant} style="subtle" size="sm"><span className="inline-flex items-center gap-1.5"><KyuIcon name={statusConfig.icon} className="size-3.5" />{statusConfig.label}</span></Badge>
           <span className="kyu-report-case-chevron"><ChevronIcon expanded={expanded} /></span>
         </span>
       </button>
@@ -150,9 +150,9 @@ export default function ReportItem({ report, onResolved, onDismiss, onMarkReview
           <div className="kyu-report-actions">
             <span className="kyu-report-actions-note">CASE ACTIONS</span>
             <div className="kyu-report-actions-buttons">
-              <Button type="button" variant="ghost" size="md" onClick={handleDismiss} loading={loading === "dismiss"} disabled={!!loading}>Dismiss</Button>
-              <Button type="button" variant="secondary" size="md" onClick={handleMarkReviewed} loading={loading === "review"} disabled={!!loading}>Mark reviewed</Button>
-              {quiz?.id && <Button type="button" variant="destructive-ghost" size="md" onClick={handleRemoveQuiz} loading={loading === "remove"} disabled={!!loading}>Remove quiz</Button>}
+              <Button type="button" variant="ghost" size="md" onClick={handleDismiss} loading={loading === "dismiss"} disabled={!!loading} leftIcon={<KyuIcon name="close" className="size-4" />}>Dismiss</Button>
+              <Button type="button" variant="secondary" size="md" onClick={handleMarkReviewed} loading={loading === "review"} disabled={!!loading} leftIcon={<KyuIcon name="checkCircle" className="size-4" />}>Mark reviewed</Button>
+              {quiz?.id && <Button type="button" variant="destructive-ghost" size="md" onClick={handleRemoveQuiz} loading={loading === "remove"} disabled={!!loading} leftIcon={<KyuIcon name="trash" className="size-4" />}>Remove quiz</Button>}
             </div>
           </div>
         )}
