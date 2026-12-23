@@ -5306,9 +5306,10 @@
 }
 
 
-/* Global typography preference. Space Grotesk remains the Kyu-R brand default. */
+/* Readable UI font plus a distinctive Kyu-R display face. */
 :root {
-  --kyu-font-family: 'Space Grotesk', system-ui, sans-serif;
+  --kyu-font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --kyu-brand-font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 :root[data-font-family="inter"] {
   --kyu-font-family: 'Inter', system-ui, sans-serif;

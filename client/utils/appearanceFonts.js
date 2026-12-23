@@ -1,10 +1,10 @@
 export const FONT_FAMILIES = [
   {
     value: "brand",
-    label: "Space Grotesk",
+    label: "Plus Jakarta Sans",
     description: "Kyu-R brand font · Modern sans-serif",
-    cssFamily: "'Space Grotesk', system-ui, sans-serif",
-    googleFamily: "Space+Grotesk",
+    cssFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+    googleFamily: "Plus+Jakarta+Sans",
     weights: "400;500;600;700;800",
   },
   {
