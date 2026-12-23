@@ -667,7 +667,7 @@ export default function AnnouncementsPage() {
         <header className="kyu-announcements-heading">
           <div className="min-w-0">
             <p className="kyu-announcements-kicker">KYU-R / COMMUNITY</p>
-            <h1>Announcements</h1>
+            <h1 className="flex items-center gap-2"><KyuIcon name="megaphone" className="size-6 shrink-0" />Announcements</h1>
             <p className="kyu-announcements-description">The latest updates, notices, and important information from the Kyu-R team.</p>
           </div>
           <button type="button" onClick={loadAnnouncements} disabled={loading} className="kyu-announcements-refresh" aria-label="Refresh announcements">
@@ -838,7 +838,7 @@ export default function AnnouncementsPage() {
           >
             <header className="kyu-discussion-header flex shrink-0 items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-3 py-3 sm:px-4">
               <div className="min-w-0">
-                <h2 id="announcement-comments-title" className="text-lg font-bold tracking-tight">Discussion</h2>
+                <h2 id="announcement-comments-title" className="flex items-center gap-2 text-lg font-bold tracking-tight"><KyuIcon name="message" className="size-5 shrink-0 text-[var(--md-sys-color-primary)]" />Discussion</h2>
                 <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{Number(activeAnnouncement.commentCount ?? 0).toLocaleString()} comments</p>
               </div>
               {isDiscussionPage ? <button type="button" onClick={returnFromDiscussion} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><BackIcon /> Back to announcements</button> : <button data-dialog-close type="button" onClick={() => { closeDiscussion(); setReportTarget(null); }} aria-label="Close comments" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><CloseIcon /></button>}
