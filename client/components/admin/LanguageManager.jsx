@@ -14,7 +14,7 @@ function LanguageRow({ language, onToggle, toggling }) {
   return (
     <article data-kyu-catalog-row className="kyu-catalog-row">
       <div className="kyu-catalog-row-main">
-        <span className="kyu-catalog-row-symbol kyu-catalog-language-symbol" aria-hidden="true">文</span>
+        <span className="kyu-catalog-row-symbol kyu-catalog-language-symbol" aria-hidden="true"><KyuIcon name="globe" className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{language.name}</p>
           <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Record ID <span className="font-mono">{language.id}</span></p>
