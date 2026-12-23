@@ -163,6 +163,15 @@ export async function deleteUserGameHistory(req, res, next) {
   }
 }
 
+export async function searchUsers(req, res, next) {
+  try {
+    const users = await adminService.searchUsers(req.query.q);
+    res.status(200).json({ users });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function getUserRoles(req, res, next) {
   try {
     const roles = await adminService.getUserRoles(req.params.userId);

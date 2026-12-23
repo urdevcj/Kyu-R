@@ -1,5 +1,6 @@
 import * as adminRepository from '../repositories/admin.repository.js';
 import * as roleRepository  from '../repositories/role.repository.js';
+import * as userService from './user.service.js';
 import * as profileRepository from '../repositories/profile.repository.js';
 import { Roles }            from '../utils/roles.js';
 import { AppError }         from '../middleware/errorHandler.js';
@@ -94,6 +95,10 @@ export async function replaceRole(targetUserId, fromRole, toRole, replacedBy) {
     }
     throw error;
   }
+}
+
+export async function searchUsers(query) {
+  return userService.searchUsers(query, { includeRoles: true });
 }
 
 export async function getUserRoles(targetUserId) {

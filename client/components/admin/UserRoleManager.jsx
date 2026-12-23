@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import KyuIcon from "@/components/icons";
-import { searchUsers } from "@/services/user.service";
-import { grantRole, revokeRole, deleteUserAccount, deleteUserGameHistory, getUserGameHistory, deleteCompletedGameSession } from "@/services/admin.service";
+import { searchUsers, grantRole, revokeRole, deleteUserAccount, deleteUserGameHistory, getUserGameHistory, deleteCompletedGameSession } from "@/services/admin.service";
 import { useToast } from "@/hooks/useToast";
 import { Roles } from "@/utils/roles";
 import { cn } from "@/utils/cn";

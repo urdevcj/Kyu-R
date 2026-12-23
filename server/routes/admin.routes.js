@@ -131,6 +131,12 @@ router.patch(
 );
 
 router.get(
+  '/users/search',
+  ...requireDeveloper,
+  adminController.searchUsers
+);
+
+router.get(
   '/users/:userId/history',
   ...requireDeveloper,
   adminController.getUserGameHistory
