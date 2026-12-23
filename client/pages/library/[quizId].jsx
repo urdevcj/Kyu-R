@@ -57,7 +57,7 @@ export default function QuizDetailPage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-5 sm:space-y-6">
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm">
-        <Link href="/library" className="rounded-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+        <Link href={libraryHref} className="rounded-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
           Community library
         </Link>
         <KyuIcon name="chevronRight" className="h-3.5 w-3.5 text-[var(--md-sys-color-on-surface-variant)]" />
