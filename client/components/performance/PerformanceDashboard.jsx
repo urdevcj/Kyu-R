@@ -204,6 +204,18 @@ export default function PerformanceDashboard({
         </section>
       )}
 
+      {weakTopics.length > 0 && (
+        <section aria-labelledby="performance-review-heading" className="kyu-performance-review">
+          <SectionHeading
+            id="performance-review-heading"
+            eyebrow="Practice priorities"
+            title="Recommended practice"
+            description="Start with subjects where your recorded accuracy is lowest. Each recommendation needs at least five answers and can change as you practice."
+          />
+          <WeakTopicsPanel topics={weakTopics} />
+        </section>
+      )}
+
       {(subjectAccuracy.length > 0 || trend.length > 0) && (
         <section aria-labelledby="performance-analysis-heading" className="kyu-performance-analysis">
           <SectionHeading
@@ -213,25 +225,9 @@ export default function PerformanceDashboard({
             description="Compare accuracy across subjects and follow how your results change from week to week."
           />
           <div className="kyu-performance-charts-grid grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-2 xl:gap-5">
-            {subjectAccuracy.length > 0 && (
-              <SubjectAccuracyChart data={subjectAccuracy} />
-            )}
-            {trend.length > 0 && (
-              <ImprovementTrendChart data={trend} />
-            )}
+            <SubjectAccuracyChart data={subjectAccuracy} />
+            <ImprovementTrendChart data={trend} />
           </div>
-        </section>
-      )}
-
-      {weakTopics.length > 0 && (
-        <section aria-labelledby="performance-review-heading" className="kyu-performance-review">
-          <SectionHeading
-            id="performance-review-heading"
-            eyebrow="Practice priorities"
-            title="Subjects to review"
-            description="Start with the subjects where your recorded accuracy is lowest. These are useful practice signals, not permanent labels."
-          />
-          <WeakTopicsPanel topics={weakTopics} />
         </section>
       )}
     </div>
