@@ -7,13 +7,9 @@ import { useQuizLibrary } from "../../hooks/useQuizLibrary";
 import { getActiveSubjects } from "../../services/subject.service";
 import { getActiveLanguages } from "../../services/language.service";
 import { useUiStore } from "../../store";
+import { KyuIcon } from "../../components/icons";
 
-const SPARKLE_ICON = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" className="h-4 w-4">
-    <path strokeLinecap="round" strokeLinejoin="round" d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" />
-  </svg>
-);
+const SPARKLE_ICON = <KyuIcon name="sparkles" className="h-4 w-4" />;
 
 export default function LibraryPage() {
   const [subjects, setSubjects] = useState([]);
@@ -91,9 +87,7 @@ export default function LibraryPage() {
           href="/create"
           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-medium text-[var(--md-sys-color-on-primary)] transition-[filter,box-shadow] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 sm:self-auto"
         >
-          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="h-4 w-4">
-            <path fillRule="evenodd" d="M10 3a.75.75 0 0 1 .75.75v5.5h5.5a.75.75 0 0 1 0 1.5h-5.5v5.5a.75.75 0 0 1-1.5 0v-5.5h-5.5a.75.75 0 0 1 0-1.5h5.5v-5.5A.75.75 0 0 1 10 3Z" clipRule="evenodd" />
-          </svg>
+          <KyuIcon name="plus" className="h-4 w-4" />
           Create a quiz
         </Link>
       </header>

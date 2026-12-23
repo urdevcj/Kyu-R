@@ -98,9 +98,7 @@ export default function CreateRoomPage() {
         <aside className="grid min-w-0 gap-4 lg:sticky lg:top-6">
           <section className="rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-5 sm:p-6">
             <div className="mb-5 flex size-11 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
-              <svg viewBox="0 0 24 24" fill="none" className="size-6" aria-hidden="true">
-                <path d="M12 3v18m9-9H3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
+              <KyuIcon name="plus" className="size-6" />
             </div>
             <h2 className="font-display text-lg font-semibold text-[var(--md-sys-color-on-surface)]">
               How it works
@@ -122,10 +120,7 @@ export default function CreateRoomPage() {
           </section>
 
           <section className="flex items-start gap-3 rounded-[var(--md-sys-shape-corner-large)] bg-[var(--md-sys-color-tertiary-container)] p-4 text-[var(--md-sys-color-on-tertiary-container)]">
-            <svg viewBox="0 0 24 24" fill="none" className="mt-0.5 size-5 shrink-0" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.7" />
-              <path d="M12 11v5m0-8h.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-            </svg>
+            <KyuIcon name="info" className="mt-0.5 size-5 shrink-0" />
             <div className="min-w-0">
               <p className="text-sm font-semibold">Public or private?</p>
               <p className="mt-1 text-sm leading-relaxed opacity-90">

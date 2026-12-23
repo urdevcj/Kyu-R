@@ -5608,3 +5608,9 @@ body {
   .kyu-announcement-reaction-summary { font-size:.74rem; }
   .kyu-discussion-post-summary { padding:1.15rem; }
 }
+
+
+/* Use the brand display face for brand-led text while honoring global font accessibility settings. */
+.kyu-auth-brand { font-family: var(--kyu-brand-font-family); }
+:root[data-font-mode="global"] .font-display,
+:root[data-font-mode="global"] .kyu-auth-brand { font-family: var(--kyu-font-family); }

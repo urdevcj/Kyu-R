@@ -26,6 +26,11 @@ const ICONS = {
   error: <><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></>,
   warning: <><path d="M10.3 3.8 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L14 3.8a2 2 0 0 0-3.7 0Z"/><path d="M12 9v4m0 3h.01"/></>,
   info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></>
+  search: <><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></>,
+  quiz: <><path d="M5 3h9l5 5v13H5V3Z"/><path d="M14 3v5h5M8 11h6M8 14h2"/><path d="M14 17a2 2 0 1 1 3-1.7c0 1.2-1.5 1.3-1.5 2.4m0 2h.01"/></>,
+  play: <><path d="M6 4.8v14.4a1 1 0 0 0 1.5.86l11-7.2a1 1 0 0 0 0-1.72l-11-7.2A1 1 0 0 0 6 4.8Z"/></>,
+  sparkles: <><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></>,
+  plus: <><circle cx="12" cy="12" r="9"/><path d="M12 7v10m-5-5h10"/></>
 };
 export function KyuIcon({ name, className = "h-5 w-5", strokeWidth = 1.8, title, ariaLabel }) {
   const content = ICONS[name];
