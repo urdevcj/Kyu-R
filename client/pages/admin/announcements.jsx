@@ -5,6 +5,7 @@ import Input from '../../components/ui/Input';
 import Selection from '../../components/ui/Selection';
 import Checkbox from '../../components/ui/Checkbox';
 import DateTimePicker from '../../components/ui/DateTimePicker';
+import { KyuIcon } from '../../components/icons';
 import { useModal } from '../../hooks/useModal';
 import { AnnouncementRichText, AnnouncementRichTextEditor } from '../../components/announcements/AnnouncementRichText';
 import { useUiStore, useAuthStore } from '../../store';
@@ -239,7 +240,7 @@ export default function AdminAnnouncementsPage() {
         <div className="min-w-0">
           <p className="kyu-announcement-eyebrow">ADMINISTRATION / CONTENT</p>
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">Announcements</h1>
+            <h1 className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl"><KyuIcon name="megaphone" className="size-6 shrink-0 text-[var(--md-sys-color-primary)]" />Announcements</h1>
             <span className="kyu-announcement-live-indicator"><span />Publishing console</span>
           </div>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Publish updates for students and teachers.</p>
@@ -326,7 +327,7 @@ export default function AdminAnnouncementsPage() {
 
           <div className="kyu-announcement-composer-actions">
             {editingId && <Button type="button" variant="ghost" size="md" className="w-full sm:w-fit" onClick={resetForm}>Cancel edit</Button>}
-            <Button type="submit" size="md" className="w-full sm:w-fit" loading={saving} disabled={saving || !form.title.trim() || !form.body.trim()}>{editingId ? 'Save changes' : form.status === 'published' ? 'Publish announcement' : 'Save draft'}</Button>
+            <Button type="submit" size="md" className="w-full sm:w-fit" loading={saving} disabled={saving || !form.title.trim() || !form.body.trim()} leftIcon={<KyuIcon name={editingId ? "checkCircle" : form.status === "published" ? "megaphone" : "file"} className="size-4" />}>{editingId ? 'Save changes' : form.status === 'published' ? 'Publish announcement' : 'Save draft'}</Button>
           </div>
         </div>
       </form>
@@ -351,7 +352,7 @@ export default function AdminAnnouncementsPage() {
           </div>
         ) : filteredItems.length === 0 ? (
           <div className="kyu-admin-announcement-empty" data-kyu-announcement-reveal>
-            <span className="kyu-announcement-empty-mark" aria-hidden="true">—</span>
+            <span className="kyu-announcement-empty-mark" aria-hidden="true"><KyuIcon name="megaphone" className="size-5" /></span>
             <h3 className="mt-3 font-semibold text-[var(--md-sys-color-on-surface)]">No announcements here</h3>
             <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">No {filter === 'all' ? '' : filter + ' '}announcements yet.</p>
           </div>
@@ -362,10 +363,15 @@ export default function AdminAnnouncementsPage() {
                 <div className="kyu-announcement-record-main">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant={item.status === 'published' ? 'success' : item.status === 'draft' ? 'warning' : 'default'}>{item.status}</Badge>
+                      <Badge variant={item.status === 'published' ? 'success' : item.status === 'draft' ? 'warning' : 'default'}>
+                        <span className="inline-flex items-center gap-1.5">
+                          <KyuIcon name={item.status === 'published' ? 'checkCircle' : item.status === 'draft' ? 'file' : 'archive'} className="size-3.5" />
+                          {item.status}
+                        </span>
+                      </Badge>
                       <Badge variant="info">{item.audience === 'all' ? 'Everyone' : item.audience === 'teachers' ? 'Teachers' : 'Students'}</Badge>
-                      {item.isPinned && <Badge variant="warning">Pinned</Badge>}
-                      {item.commentsDisabled && <Badge variant="warning">Comments disabled</Badge>}
+                      {item.isPinned && <Badge variant="warning"><span className="inline-flex items-center gap-1.5"><KyuIcon name="pin" className="size-3.5" />Pinned</span></Badge>}
+                      {item.commentsDisabled && <Badge variant="warning"><span className="inline-flex items-center gap-1.5"><KyuIcon name="message" className="size-3.5" />Comments disabled</span></Badge>}
                     </div>
                     <h3 className="mt-2 break-words text-base font-semibold tracking-tight text-[var(--md-sys-color-on-surface)]">{item.title}</h3>
                     <AnnouncementRichText html={item.body} className="mt-1 line-clamp-3 break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]" />
@@ -373,12 +379,12 @@ export default function AdminAnnouncementsPage() {
                   </div>
                   <div className="kyu-announcement-record-actions">
                     {canManageAnnouncement(item) ? <>
-                      <Button type="button" variant="secondary" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => startEditing(item)}>Edit</Button>
-                      {item.status !== 'published' && <Button type="button" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'published')}>Publish</Button>}
-                      {item.status === 'published' && <Button type="button" variant="secondary" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'archived')}>Archive</Button>}
-                      {item.status === 'archived' && <Button type="button" variant="secondary" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'draft')}>Restore</Button>}
-                      <Button type="button" variant="destructive-ghost" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleDelete(item)}>Delete</Button>
-                    </> : <span className="self-center text-xs text-[var(--md-sys-color-on-surface-variant)]">Created by another manager</span>}
+                      <Button type="button" variant="secondary" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => startEditing(item)} leftIcon={<KyuIcon name="create" className="size-4" />}>Edit</Button>
+                      {item.status !== 'published' && <Button type="button" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'published')} leftIcon={<KyuIcon name="megaphone" className="size-4" />}>Publish</Button>}
+                      {item.status === 'published' && <Button type="button" variant="secondary" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'archived')} leftIcon={<KyuIcon name="archive" className="size-4" />}>Archive</Button>}
+                      {item.status === 'archived' && <Button type="button" variant="secondary" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'draft')} leftIcon={<KyuIcon name="refresh" className="size-4" />}>Restore</Button>}
+                      <Button type="button" variant="destructive-ghost" size="md" className="min-w-0" disabled={busyItemIds.has(item.id)} onClick={() => handleDelete(item)} leftIcon={<KyuIcon name="trash" className="size-4" />}>Delete</Button>
+                    </> : <span className="inline-flex items-center gap-1.5 self-center text-xs text-[var(--md-sys-color-on-surface-variant)]"><KyuIcon name="lock" className="size-3.5" />Created by another manager</span>}
                   </div>
                 </div>
               </article>
