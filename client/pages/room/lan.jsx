@@ -18,6 +18,7 @@ export default function LanMultiplayerPage() {
   const [mode, setMode] = useState('rush');
   const [playerLimit, setPlayerLimit] = useState('20');
   const [roomCode, setRoomCode] = useState('');
+  const [inviteCopied, setInviteCopied] = useState(false);
   const [grantId, setGrantId] = useState('');
   const [room, setRoom] = useState(null);
   const [questionState, setQuestionState] = useState(null);
@@ -182,6 +183,24 @@ export default function LanMultiplayerPage() {
     setResultSaved(null);
     setLeaderboard([]);
     setError('');
+    setInviteCopied(false);
+  }
+
+  async function handleCopyInvite() {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable.');
+      const inviteText = [
+        'Join my Kyu-R LAN room',
+        'Server: ' + serverUrl.trim(),
+        'Room code: ' + (room?.code ?? roomCode),
+        'Authorization ID: ' + (room?.grantId ?? grantId),
+      ].join(String.fromCharCode(10));
+      await navigator.clipboard.writeText(inviteText);
+      setInviteCopied(true);
+      window.setTimeout(() => setInviteCopied(false), 2000);
+    } catch {
+      setError('Clipboard access is unavailable. Select the room code and authorization ID to share them.');
+    }
   }
 
   const isHost = room?.ownerId === user?.uid;
@@ -256,7 +275,7 @@ export default function LanMultiplayerPage() {
               </div>
               <button type="button" onClick={handleLeave} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)]"><KyuIcon name="close" className="size-4" />Leave room</button>
             </div>
-            {isHost && <div className="flex items-start gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4"><span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><KyuIcon name="shield" className="size-5" /></span><div className="min-w-0"><strong className="text-sm">Share the room authorization ID</strong><p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">Players need this along with the room code to join.</p><p className="mt-2 break-all rounded-lg bg-[var(--md-sys-color-surface-container-low)] px-3 py-2 font-mono text-xs select-all">{room.grantId ?? grantId}</p></div></div>
+            {isHost && <div className="flex items-start gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4"><span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><KyuIcon name="shield" className="size-5" /></span><div className="min-w-0"><strong className="text-sm">Share the room authorization ID</strong><p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">Players need this along with the room code to join.</p><p className="mt-2 break-all rounded-lg bg-[var(--md-sys-color-surface-container-low)] px-3 py-2 font-mono text-xs select-all">{room.grantId ?? grantId}</p><button type="button" onClick={handleCopyInvite} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-xs font-bold text-[var(--md-sys-color-on-primary)] transition-transform hover:brightness-95 active:scale-[.99]">{inviteCopied ? <KyuIcon name="check" className="size-4" /> : <KyuIcon name="copy" className="size-4" />}{inviteCopied ? "Invite details copied" : "Copy invite details"}</button></div></div>}
             {!activeQuestion && room.status === 'waiting' && (
               <div className="space-y-4">
                 <h2 className="flex items-center gap-2 font-display text-lg font-bold"><KyuIcon name="users" className="size-5 text-[var(--md-sys-color-primary)]" />Players <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-2.5 py-1 text-xs font-bold tabular-nums text-[var(--md-sys-color-on-secondary-container)]">{room.players?.length ?? 0}/{room.playerLimit}</span></h2>
