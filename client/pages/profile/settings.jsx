@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import KyuIcon from "@/components/icons";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import PageHeader from "../../components/layout/PageHeader";
@@ -168,21 +169,11 @@ export default function SettingsPage() {
 }
 
 function AboutIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.7 1.4-1.7 2.7M12 17h.01" />
-    </svg>
-  );
+  return <KyuIcon name="info" className="h-5 w-5" />;
 }
 
 function LogoutIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
-      <path d="M10 17l5-5-5-5M15 12H3" />
-      <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
-    </svg>
-  );
+  return <KyuIcon name="logout" className="h-4 w-4" />;
 }
 
 SettingsPage.layout = "main";
