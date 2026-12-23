@@ -30,7 +30,17 @@ const ICONS = {
   quiz: <><path d="M5 3h9l5 5v13H5V3Z"/><path d="M14 3v5h5M8 11h6M8 14h2"/><path d="M14 17a2 2 0 1 1 3-1.7c0 1.2-1.5 1.3-1.5 2.4m0 2h.01"/></>,
   play: <><path d="M6 4.8v14.4a1 1 0 0 0 1.5.86l11-7.2a1 1 0 0 0 0-1.72l-11-7.2A1 1 0 0 0 6 4.8Z"/></>,
   sparkles: <><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></>,
-  plus: <><circle cx="12" cy="12" r="9"/><path d="M12 7v10m-5-5h10"/></>
+  plus: <><circle cx="12" cy="12" r="9"/><path d="M12 7v10m-5-5h10"/></>,
+  lightbulb: <><path d="M9 18h6m-5 4h4M12 3a7 7 0 0 0-4 12.75c.62.4 1 1.04 1 1.75h6c0-.71.38-1.35 1-1.75A7 7 0 0 0 12 3Z"/><path d="M9 9.5a3 3 0 0 1 3-3"/></>,
+  review: <><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h7M8 15h4"/><path d="m14 17 1.5 1.5L19 15"/></>,
+  share: <><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.5m-7.6 7.4 7.6 4.5"/></>,
+  replay: <><path d="M20 8V4l-2 2a8 8 0 1 0 2 8"/><path d="M20 4h-4"/></>,
+  chevronLeft: <path d="m15 5-7 7 7 7"/>,
+  clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>,
+  refresh: <><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></>,
+  connectionLost: <><path d="m3 3 18 18M8.6 8.6A5 5 0 0 0 6 13M15.4 8.6A5 5 0 0 1 18 13M12 6V3M12 20v-2"/><path d="M9 17h6"/></>,
+  trend: <><path d="M3 18 9 12l4 3 8-9"/><path d="M15 6h6v6"/></>,
+  flame: <><path d="M13 3c.7 3-2.3 4.3-1.4 6.2.5 1.1 1.8 1.2 2.5.3.6-.8.5-1.8.4-2.5 2.6 1.8 4.2 4.2 4.2 7a6.7 6.7 0 0 1-13.4 0c0-2.4 1.3-4.7 3.7-6.6-.1 2.4 0 3.3.8 3.8C10.6 8.4 13.7 7.1 13 3Z"/></>
 };
 export function KyuIcon({ name, className = "h-5 w-5", strokeWidth = 1.8, title, ariaLabel }) {
   const content = ICONS[name];
