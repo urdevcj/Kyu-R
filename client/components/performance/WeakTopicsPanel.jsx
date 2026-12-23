@@ -1,12 +1,7 @@
 import { cn } from "@/utils/cn";
+import KyuIcon from "@/components/icons";
 import ProgressBar from "@/components/ui/ProgressBar";
 import SubjectTag from "@/components/ui/SubjectTag";
-
-const REVIEW_ICON = (
-  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-5 w-5" aria-hidden="true">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M10 6.5v4m0 3h.01M8.3 3.4 2.7 13a2 2 0 0 0 1.7 3h11.2a2 2 0 0 0 1.7-3L11.7 3.4a2 2 0 0 0-3.4 0Z" />
-  </svg>
-);
 
 export default function WeakTopicsPanel({ topics = [], className }) {
   const sorted = (Array.isArray(topics) ? topics : [])
@@ -24,7 +19,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
     >
       <div className="flex items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand)]/10 text-[var(--color-brand)]">
-          {REVIEW_ICON}
+          <KyuIcon name="review" className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
           <h3 id="weak-topics-heading" className="text-sm font-bold text-[var(--color-text)]">
