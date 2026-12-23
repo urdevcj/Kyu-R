@@ -40,27 +40,27 @@ const ICONS = {
   refresh: <><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></>,
   connectionLost: <><path d="m3 3 18 18M8.6 8.6A5 5 0 0 0 6 13M15.4 8.6A5 5 0 0 1 18 13M12 6V3M12 20v-2"/><path d="M9 17h6"/></>,
   trend: <><path d="M3 18 9 12l4 3 8-9"/><path d="M15 6h6v6"/></>,
-  flame: <><path d="M13 3c.7 3-2.3 4.3-1.4 6.2.5 1.1 1.8 1.2 2.5.3.6-.8.5-1.8.4-2.5 2.6 1.8 4.2 4.2 4.2 7a6.7 6.7 0 0 1-13.4 0c0-2.4 1.3-4.7 3.7-6.6-.1 2.4 0 3.3.8 3.8C10.6 8.4 13.7 7.1 13 3Z"/></>
+  flame: <><path d="M13 3c.7 3-2.3 4.3-1.4 6.2.5 1.1 1.8 1.2 2.5.3.6-.8.5-1.8.4-2.5 2.6 1.8 4.2 4.2 4.2 7a6.7 6.7 0 0 1-13.4 0c0-2.4 1.3-4.7 3.7-6.6-.1 2.4 0 3.3.8 3.8C10.6 8.4 13.7 7.1 13 3Z"/></>,
   medalGold: <><path d="M8 3h8l2 5-2 3H8L6 8l2-5Z"/><path d="m8 11-2 10 6-3 6 3-2-10"/><path d="m12 5 .8 1.5 1.7.2-1.2 1.2.3 1.7L12 8.8l-1.6.8.3-1.7-1.2-1.2 1.7-.2L12 5Z"/></>,
   medalSilver: <><path d="M7 3h10l2 5-3 4H8L5 8l2-5Z"/><path d="m8 12-2 9 6-3 6 3-2-9"/><path d="M9 7h6M10 9h4"/></>,
-  medalBronze: <><path d="M8 3h8l3 5-3 4H8L5 8l3-5Z"/><path d="m8 12-2 9 6-3 6 3-2-9"/><path d="m12 6 1.7 1.7L12 9.4l-1.7-1.7L12 6Z"/></>
+  medalBronze: <><path d="M8 3h8l3 5-3 4H8L5 8l3-5Z"/><path d="m8 12-2 9 6-3 6 3-2-9"/><path d="m12 6 1.7 1.7L12 9.4l-1.7-1.7L12 6Z"/></>,
   copy: <><rect x="8" y="7" width="12" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></>,
   check: <path d="m5 12 4.2 4L19 6"/>,
   add: <path d="M12 5v14m-7-7h14"/>,
   minus: <path d="M5 12h14"/>,
   lock: <><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></>,
   star: <path d="m12 3 2.6 5.4 5.9.9-4.25 4.2 1 5.9L12 16.6l-5.25 2.8 1-5.9L3.5 9.3l5.9-.9L12 3Z"/>,
-  userRemove: <><circle cx="9" cy="8" r="4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 11v6m-3-3h6"/></>
+  userRemove: <><circle cx="9" cy="8" r="4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 11v6m-3-3h6"/></>,
   eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
   upload: <><path d="M12 15V3m-5 5 5-5 5 5"/><path d="M4 14v5h16v-5"/></>,
   unpublish: <><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 14v5h16v-5"/></>,
-  trash: <><path d="M4 7h16M10 11v6m4-6v6"/><path d="M6 7l1 14h10l1-14M9 7V4h6v3"/></>
+  trash: <><path d="M4 7h16M10 11v6m4-6v6"/><path d="M6 7l1 14h10l1-14M9 7V4h6v3"/></>,
   chevronDown: <path d="m5 9 7 7 7-7"/>,
   calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h.01m4-.01h.01m4 0h.01M8 18h.01"/></>,
   difficultyEasy: <><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></>,
   difficultyMedium: <><circle cx="6" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="2" fill="currentColor" stroke="none"/></>,
   difficultyHard: <><path d="m12 3 9 9-9 9-9-9 9-9Z"/><path d="M8 12h8m-4-4v8"/></>,
-  difficultyExpert: <><path d="M12 2v4m0 12v4M2 12h4m12 0h4m-3.5-8.5-2.8 2.8M8.3 15.7l-2.8 2.8m13 0-2.8-2.8M8.3 8.3 5.5 5.5"/><circle cx="12" cy="12" r="4"/></>
+  difficultyExpert: <><path d="M12 2v4m0 12v4M2 12h4m12 0h4m-3.5-8.5-2.8 2.8M8.3 15.7l-2.8 2.8m13 0-2.8-2.8M8.3 8.3 5.5 5.5"/><circle cx="12" cy="12" r="4"/></>,
   userAdd: <><circle cx="9" cy="8" r="4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M18 11v6m-3-3h6"/></>,
   logout: <><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></>
 };
