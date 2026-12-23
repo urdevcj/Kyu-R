@@ -1,4 +1,5 @@
 import { useState } from "react";
+import KyuIcon from "@/components/icons";
 import { deleteQuiz } from "@/services/quiz.service";
 import { useToast } from "@/hooks/useToast";
 import { useModal } from "@/hooks/useModal";
@@ -24,7 +25,7 @@ const STATUS_CONFIG = {
 };
 
 function ChevronIcon({ expanded }) {
-  return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className={expanded ? "is-expanded" : ""}><path strokeLinecap="round" strokeLinejoin="round" d="m5 7.5 5 5 5-5" /></svg>;
+  return <KyuIcon name="chevronDown" className={expanded ? "is-expanded" : ""} />;
 }
 
 export default function ReportItem({ report, onResolved, onDismiss, onMarkReviewed, className }) {
