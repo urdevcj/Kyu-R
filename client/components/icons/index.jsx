@@ -44,6 +44,13 @@ const ICONS = {
   medalGold: <><path d="M8 3h8l2 5-2 3H8L6 8l2-5Z"/><path d="m8 11-2 10 6-3 6 3-2-10"/><path d="m12 5 .8 1.5 1.7.2-1.2 1.2.3 1.7L12 8.8l-1.6.8.3-1.7-1.2-1.2 1.7-.2L12 5Z"/></>,
   medalSilver: <><path d="M7 3h10l2 5-3 4H8L5 8l2-5Z"/><path d="m8 12-2 9 6-3 6 3-2-9"/><path d="M9 7h6M10 9h4"/></>,
   medalBronze: <><path d="M8 3h8l3 5-3 4H8L5 8l3-5Z"/><path d="m8 12-2 9 6-3 6 3-2-9"/><path d="m12 6 1.7 1.7L12 9.4l-1.7-1.7L12 6Z"/></>
+  copy: <><rect x="8" y="7" width="12" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></>,
+  check: <path d="m5 12 4.2 4L19 6"/>,
+  add: <path d="M12 5v14m-7-7h14"/>,
+  minus: <path d="M5 12h14"/>,
+  lock: <><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></>,
+  star: <path d="m12 3 2.6 5.4 5.9.9-4.25 4.2 1 5.9L12 16.6l-5.25 2.8 1-5.9L3.5 9.3l5.9-.9L12 3Z"/>,
+  userRemove: <><circle cx="9" cy="8" r="4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 11v6m-3-3h6"/></>
 };
 export function KyuIcon({ name, className = "h-5 w-5", strokeWidth = 1.8, title, ariaLabel }) {
   const content = ICONS[name];
