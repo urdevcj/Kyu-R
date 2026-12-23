@@ -7,9 +7,10 @@ const COPY_ICON = <KyuIcon name="copy" className="h-4 w-4" />;
 
 const CHECK_ICON = <KyuIcon name="check" className="h-4 w-4" />;
 
-export default function RoomCodeDisplay({ code, size = "default", className }) {
+export default function RoomCodeDisplay({ code, size = "default", inviteHref, className }) {
   const { addToast } = useToast();
   const [copied, setCopied] = useState(false);
+  const [inviteCopied, setInviteCopied] = useState(false);
 
   async function handleCopy() {
     if (copied) return;
@@ -23,6 +24,22 @@ export default function RoomCodeDisplay({ code, size = "default", className }) {
       addToast({
         variant: "info",
         message: `Room code: ${code}`,
+      });
+    }
+  }
+
+  async function handleCopyInvite() {
+    if (!inviteHref || typeof window === "undefined") return;
+
+    const inviteUrl = new URL(inviteHref, window.location.origin).toString();
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setInviteCopied(true);
+      setTimeout(() => setInviteCopied(false), 2000);
+    } catch {
+      addToast({
+        variant: "info",
+        message: `Invite link: ${inviteUrl}`,
       });
     }
   }
@@ -90,8 +107,25 @@ export default function RoomCodeDisplay({ code, size = "default", className }) {
             : "opacity-0 select-none"
         )}
       >
-        Copied to clipboard
+        Copied room code
       </span>
+
+      {inviteHref && (
+        <div className="mt-1 flex flex-col items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleCopyInvite}
+            aria-label={inviteCopied ? "Invite link copied" : "Copy invite link"}
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-4 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+          >
+            {inviteCopied ? CHECK_ICON : COPY_ICON}
+            {inviteCopied ? "Invite link copied" : "Copy invite link"}
+          </button>
+          <p aria-live="polite" className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+            {inviteCopied ? "Ready to share." : "Send this link to invite a player directly."}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
