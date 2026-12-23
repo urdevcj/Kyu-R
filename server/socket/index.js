@@ -289,7 +289,7 @@ export async function initSocket(server) {
         console.error('[security] Could not renew a Socket.IO or gameplay lease:', error?.message ?? error);
         socket.disconnect(true);
       });
-    }, 60_000);
+    }, 90_000);
     socketSlotRenewal.unref?.();
 
     socket.join(`user:${socket.userId}`);

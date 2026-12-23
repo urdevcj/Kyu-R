@@ -35,10 +35,8 @@ export default function QuickJoinModal() {
     };
 
     loadRooms();
-    const refreshInterval = setInterval(loadRooms, 15000);
     return () => {
       active = false;
-      clearInterval(refreshInterval);
     };
   }, [modal?.type, joinMethod]);
 
@@ -165,7 +163,7 @@ export default function QuickJoinModal() {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Available public rooms</p>
-                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Updates automatically every 15 seconds.</p>
+                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Refresh to check current room availability.</p>
               </div>
               <button
                 type="button"
