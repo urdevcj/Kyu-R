@@ -137,7 +137,7 @@ export default function SettingsPage() {
             <h2 className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">About Kyu-R</h2>
             <p className="mt-1 text-sm leading-5 text-[var(--md-sys-color-on-surface-variant)]">About the platform.</p>
           </div>
-          <span aria-hidden="true" className="text-lg text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--md-sys-color-primary)]">→</span>
+          <KyuIcon name="chevronRight" className="size-5 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-[var(--md-sys-color-primary)]" />
         </Link>
       </section>
 
