@@ -1,13 +1,10 @@
 import { DIFFICULTY_OPTIONS, SORT_OPTIONS } from "@/utils/constants";
+import KyuIcon from "@/components/icons";
 import { cn } from "@/utils/cn";
 import Selection from "@/components/ui/Selection";
 import Button from "@/components/ui/Button";
 
-const RESET_ICON = (
-  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" className="h-4 w-4">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M3.5 9a6.5 6.5 0 0 1 11.1-4.6L16.5 6M16.5 2.5V6h-3.5M16.5 11a6.5 6.5 0 0 1-11.1 4.6L3.5 14M3.5 17.5V14H7" />
-  </svg>
-);
+const RESET_ICON = <KyuIcon name="refresh" className="h-4 w-4" />;
 
 const DEFAULT_SORT = "popular";
 
