@@ -18,6 +18,14 @@ const ICONS = {
   menu: <><path d="M4 6h16M7 12h13M4 18h16"/></>,
   close: <path d="m6 6 12 12M18 6 6 18"/>,
   bell: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></>
+  checkAll: <><path d="m2 12 3 3 6-6m-3 6 3 3 9-10"/></>,
+  unread: <><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></>,
+  chevronRight: <path d="m9 5 7 7-7 7"/>,
+  checkCircle: <><circle cx="12" cy="12" r="9"/><path d="m7 12 3.2 3.2L17 8"/></>,
+  message: <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 7.7 7.7 0 0 1-3.4-.8L4 20l1.3-4.2A7.5 7.5 0 1 1 20 11.5Z"/>,
+  error: <><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></>,
+  warning: <><path d="M10.3 3.8 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L14 3.8a2 2 0 0 0-3.7 0Z"/><path d="M12 9v4m0 3h.01"/></>,
+  info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></>
 };
 export function KyuIcon({ name, className = "h-5 w-5", strokeWidth = 1.8, title, ariaLabel }) {
   const content = ICONS[name];

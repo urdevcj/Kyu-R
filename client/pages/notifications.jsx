@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import Avatar from '../components/ui/Avatar';
+import { KyuIcon } from '../components/icons';
 import { useUiStore } from '../store';
 import {
   getNotifications,
@@ -159,7 +160,7 @@ export default function NotificationsPage() {
           disabled={!unread.total || markingAll}
           className="kyu-notifications-mark-all"
         >
-          <CheckAllIcon />
+          <KyuIcon name="checkAll" className="h-4 w-4" />
           {markingAll ? 'Updating…' : 'Mark all as read'}
         </button>
       </header>
@@ -175,7 +176,7 @@ export default function NotificationsPage() {
           aria-pressed={unreadOnly}
           className={`kyu-notifications-unread-toggle ${unreadOnly ? 'is-active' : ''}`}
         >
-          <UnreadIcon />
+          <KyuIcon name="unread" className="h-4 w-4" />
           Unread only
         </button>
       </section>
@@ -255,7 +256,7 @@ export default function NotificationsPage() {
                             <span className="kyu-notification-identity">
                               {isReply
                                 ? <Avatar name={actorName} userId={item.actor?.id} googlePhotoUrl={item.actor?.googlePhotoUrl} size="md" />
-                                : <span className="kyu-notification-announcement-icon"><MegaphoneIcon /></span>}
+                                : <span className="kyu-notification-announcement-icon"><KyuIcon name="megaphone" className="h-5 w-5" /></span>}
                             </span>
                             <span className="kyu-notification-copy">
                               <span className="kyu-notification-topline">
@@ -269,7 +270,7 @@ export default function NotificationsPage() {
                                 {isReply ? item.message : 'There’s a new announcement available for you.'}
                               </span>
                             </span>
-                            <span className="kyu-notification-open" aria-hidden="true"><ChevronRightIcon /></span>
+                            <span className="kyu-notification-open" aria-hidden="true"><KyuIcon name="chevronRight" className="h-4 w-4" /></span>
                           </button>
                         </li>
                       );
@@ -304,7 +305,7 @@ function EmptyState({ unreadOnly, activeFilter, onClear }) {
   return (
     <div className="kyu-notifications-empty">
       <span className="kyu-notifications-empty-icon">
-        {unreadOnly ? <CheckCircleIcon /> : activeFilter === 'reply' ? <MessageIcon /> : <BellIcon />}
+        {unreadOnly ? <KyuIcon name="checkCircle" className="h-7 w-7" /> : activeFilter === 'reply' ? <KyuIcon name="message" className="h-6 w-6" /> : <KyuIcon name="bell" className="h-5 w-5" />}
       </span>
       <h2>{title}</h2>
       <p>{description}</p>
@@ -317,24 +318,3 @@ function EmptyState({ unreadOnly, activeFilter, onClear }) {
   );
 }
 
-function BellIcon() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg>;
-}
-function MegaphoneIcon() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="m3 11 18-5v12L3 13v-2Z" /><path d="M11.6 15.4 13 21h-3l-2-6.4M5 13.5v3.2a2 2 0 0 0 2 2h1" /></svg>;
-}
-function MessageIcon() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 7.7 7.7 0 0 1-3.4-.8L4 20l1.3-4.2A7.5 7.5 0 1 1 20 11.5Z" /></svg>;
-}
-function CheckAllIcon() {
-  return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true"><path d="m2.5 10 3.2 3.2 6.1-6.1M8.5 13.2l1.8 1.8 7.2-7.2" /></svg>;
-}
-function UnreadIcon() {
-  return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true"><circle cx="10" cy="10" r="6.5" /><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none" /></svg>;
-}
-function ChevronRightIcon() {
-  return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>;
-}
-function CheckCircleIcon() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7" aria-hidden="true"><path d="M20 11.1V12a8 8 0 1 1-4.7-7.3" /><path d="m8.5 11.5 3 3L21 5" /></svg>;
-}
