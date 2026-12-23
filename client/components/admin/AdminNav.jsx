@@ -15,7 +15,7 @@ const NAV_ITEMS = [
   { label: "Settings", href: ROUTES.ADMIN_SETTINGS, icon: "settings" },
   { label: "Reports", href: ROUTES.ADMIN_REPORTS, icon: "flag" },
   { label: "Research", href: ROUTES.ADMIN_RESEARCH, icon: "chart" },
-  { label: "My Researcher Profile", href: ROUTES.ADMIN_RESEARCHERS, icon: "users" },
+  { label: "My Researcher Profile", href: ROUTES.ADMIN_RESEARCHERS, icon: "researcher" },
 ];
 export default function AdminNav({ className }) {
   const router = useRouter();
