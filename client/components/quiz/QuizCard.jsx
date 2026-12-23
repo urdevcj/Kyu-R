@@ -10,7 +10,7 @@ import { KyuIcon } from "@/components/icons";
 const QUESTION_ICON = <KyuIcon name="quiz" className="h-4 w-4" />;
 const PLAY_ICON = <KyuIcon name="play" className="h-4 w-4" />;
 
-export default function QuizCard({ quiz, className }) {
+export default function QuizCard({ quiz, className, returnTo }) {
   const {
     id,
     title,
@@ -26,6 +26,9 @@ export default function QuizCard({ quiz, className }) {
   const questions = Number(questionCount) || 0;
   const plays = Number(playCount) || 0;
   const creatorName = owner?.displayName ?? "Unknown";
+  const detailHref = returnTo
+    ? { pathname: ROUTES.QUIZ_DETAIL(id), query: { from: returnTo } }
+    : ROUTES.QUIZ_DETAIL(id);
 
   return (
     <article
@@ -45,7 +48,7 @@ export default function QuizCard({ quiz, className }) {
       </div>
 
       <Link
-        href={ROUTES.QUIZ_DETAIL(id)}
+        href={detailHref}
         className={cn(
           "flex min-w-0 flex-1 flex-col gap-4 p-4 pt-3 sm:px-5 sm:pb-5",
           "rounded-b-[var(--surface-radius-md)] focus-visible:outline-none",
