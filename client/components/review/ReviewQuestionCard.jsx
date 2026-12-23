@@ -1,4 +1,5 @@
 import { cn } from "@/utils/cn";
+import KyuIcon from "@/components/icons";
 import DifficultyBadge from "@/components/ui/DifficultyBadge";
 import SubjectTag from "@/components/ui/SubjectTag";
 import ReviewAnswerDiff from "@/components/review/ReviewAnswerDiff";
