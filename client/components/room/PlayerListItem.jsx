@@ -1,28 +1,11 @@
 import { cn } from "@/utils/cn";
+import KyuIcon from "@/components/icons";
 import Avatar from "@/components/ui/Avatar";
 import Badge from "@/components/ui/Badge";
 
-const HOST_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
-    <path
-      fillRule="evenodd"
-      d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.83-4.401z"
-      clipRule="evenodd"
-    />
-  </svg>
-);
+const HOST_ICON = <KyuIcon name="star" className="h-3.5 w-3.5" />;
 
-const DISCONNECTED_ICON = (
-  <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
-    <path
-      fillRule="evenodd"
-      d="M3.28 2.22a.75.75 0 0 0-1.06 1.06l14.5 14.5a.75.75 0 1 0 1.06-1.06l-1.745-1.745a10.029 10.029 0 0 0 3.3-4.38 1.651 1.651 0 0 0 0-1.185A10.004 10.004 0 0 0 9.999 3a9.956 9.956 0 0 0-4.744 1.194L3.28 2.22zM7.752 6.69l1.092 1.092a2.5 2.5 0 0 1 3.374 3.373l1.091 1.092a4 4 0 0 0-5.557-5.557z"
-      clipRule="evenodd"
-    />
-    <path d="M10.748 13.93a2.5 2.5 0 0 1-3.678-3.678l-.748-.748a4 4 0 0 0 5.557 5.557l-.748-.748a2.5 2.5 0 0 1-.383-.383z" />
-    <path d="M15.044 10.68a9.98 9.98 0 0 1-1.44 2.3l-5.584-5.584a9.98 9.98 0 0 1 2.3-1.44l4.724 4.724z" />
-  </svg>
-);
+const DISCONNECTED_ICON = <KyuIcon name="connectionLost" className="h-3.5 w-3.5" />;
 
 export default function PlayerListItem({
   player,
