@@ -5,6 +5,7 @@ import QuizDetail from "../../components/quiz/QuizDetail";
 import { useQuizLibrary } from "../../hooks/useQuizLibrary";
 import Spinner from "../../components/ui/Spinner";
 import EmptyState from "../../components/ui/EmptyState";
+import { KyuIcon } from "../../components/icons";
 
 export default function QuizDetailPage() {
   const router = useRouter();
@@ -54,9 +55,7 @@ export default function QuizDetailPage() {
         <Link href="/library" className="rounded-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
           Community library
         </Link>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className="h-3.5 w-3.5 text-[var(--md-sys-color-on-surface-variant)]">
-          <path d="m6 3 5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <KyuIcon name="chevronRight" className="h-3.5 w-3.5 text-[var(--md-sys-color-on-surface-variant)]" />
         <span className="min-w-0 truncate font-medium text-[var(--md-sys-color-on-surface)]">Quiz details</span>
       </nav>
 
