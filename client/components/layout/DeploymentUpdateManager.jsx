@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import KyuIcon from "@/components/icons";
 import { useRouter } from "next/router";
 import { useRoomStore, useGameStore } from "../../store";
 import { GAME_PHASE } from "../../utils/constants";
@@ -76,10 +77,7 @@ export default function DeploymentUpdateManager() {
     >
       <div className="flex items-start gap-3">
         <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-            <path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5a7 7 0 0 0 11.7-2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <KyuIcon name="refresh" className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">A new Kyu-R version is available</p>
