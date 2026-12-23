@@ -64,10 +64,18 @@ export default function QuizHistoryList({
 
   return (
     <div className={cn("kyu-profile-history flex flex-col gap-4", className)}>
-      <div className="relative flex min-h-8 items-center">
-        <span className="text-sm font-semibold text-[var(--color-text)]">Quiz history</span>
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] pb-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]" aria-hidden="true">
+            <KyuIcon name="clock" className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="font-display text-base font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">Quiz history</h2>
+            <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">Completed quiz sessions</p>
+          </div>
+        </div>
         {canDeleteAllHistory && (
-          <Button type="button" size="sm" variant="ghost" className="ml-auto" onClick={() => setHistoryActionsOpen(true)}>
+          <Button type="button" size="sm" variant="secondary" className="ml-auto" onClick={() => setHistoryActionsOpen(true)} leftIcon={<KyuIcon name="settings" className="size-4" />}>
             Manage
           </Button>
         )}
