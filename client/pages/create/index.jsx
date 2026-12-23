@@ -5,6 +5,7 @@ import QuizOwnerActions from "../../components/quiz/QuizOwnerActions";
 import { getMyQuizzes } from "../../services/quiz.service";
 import { ROUTES } from "../../utils/constants";
 import { useUiStore } from "../../store";
+import { KyuIcon } from "../../components/icons";
 
 export default function CreateIndexPage() {
   const router = useRouter();

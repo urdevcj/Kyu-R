@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CreateRoomForm from "../../components/room/CreateRoomForm";
+import { KyuIcon } from "../../components/icons";
 
 const STEPS = [
   {
