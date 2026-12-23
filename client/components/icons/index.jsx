@@ -60,7 +60,7 @@ const ICONS = {
   difficultyEasy: <><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></>,
   difficultyMedium: <><circle cx="6" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="2" fill="currentColor" stroke="none"/></>,
   difficultyHard: <><path d="m12 3 9 9-9 9-9-9 9-9Z"/><path d="M8 12h8m-4-4v8"/></>,
-  difficultyExpert: <><path d="m12 2 2.4 6.1L21 9l-4.9 4.1 1.4 6.7-5.5-3.6-5.5 3.6 1.4-6.7L3 9l6.6-.9L12 2Z"/><path d="m12 7 1.2 2.5 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4L12 7Z"/></>
+  difficultyExpert: <><path d="M12 2v4m0 12v4M2 12h4m12 0h4m-3.5-8.5-2.8 2.8M8.3 15.7l-2.8 2.8m13 0-2.8-2.8M8.3 8.3 5.5 5.5"/><circle cx="12" cy="12" r="4"/></>
 };
 export function KyuIcon({ name, className = "h-5 w-5", strokeWidth = 1.8, title, ariaLabel }) {
   const content = ICONS[name];
