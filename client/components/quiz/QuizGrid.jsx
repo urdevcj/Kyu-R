@@ -35,6 +35,7 @@ export default function QuizGrid({
   renderActions,
   columns,
   className,
+  returnTo,
 }) {
   if (loading && (!Array.isArray(quizzes) || quizzes.length === 0)) {
     return (
@@ -71,7 +72,7 @@ export default function QuizGrid({
     >
       {quizzes.map((quiz) => (
         <li key={quiz.id} className="flex flex-col gap-3">
-          <QuizCard quiz={quiz} className="h-full" />
+          <QuizCard quiz={quiz} className="h-full" returnTo={returnTo} />
           {typeof renderActions === "function" ? renderActions(quiz) : null}
         </li>
       ))}
