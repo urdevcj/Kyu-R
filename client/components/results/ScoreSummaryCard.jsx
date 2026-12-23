@@ -1,5 +1,5 @@
 import { cn } from "@/utils/cn";
-import { formatScore, formatCount } from "@/utils/formatters";
+import { formatScore } from "@/utils/formatters";
 
 const STAT_CONFIG = [
   {
@@ -60,7 +60,6 @@ export default function ScoreSummaryCard({
     <div
       className={cn(
         "relative flex flex-col gap-5 overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7",
-        "" ,
         className
       )}
     >
