@@ -79,7 +79,7 @@ export default function LobbyPage() {
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
               {isHost
-                ? "Share the invite link or room code with your players. Start the game when everyone is ready."
+                ? "Share the invite link or room code with your players. Start the game when you’re ready."
                 : "You’re in. Share the invite link or room code with friends and get ready for the game."}
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
