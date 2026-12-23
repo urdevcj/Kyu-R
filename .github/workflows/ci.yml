@@ -56,6 +56,9 @@ jobs:
       - name: Install server dependencies
         working-directory: server
         run: npm ci --no-audit --no-fund
+      - name: Run server tests
+        working-directory: server
+        run: npm test
       - name: Verify patched websocket-driver version
         working-directory: server
         run: |
