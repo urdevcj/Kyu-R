@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import KyuIcon from "@/components/icons";
 import { createLanguage, updateLanguage } from "@/services/language.service";
 import { useToast } from "@/hooks/useToast";
 import { cn } from "@/utils/cn";
@@ -116,7 +117,7 @@ export default function LanguageManager({ languages = [], loading = false, onLan
 
         <div className="kyu-catalog-toolbar">
           <label className="kyu-catalog-search">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" /><path d="m13.2 13.2 4 4" strokeLinecap="round" /></svg>
+            <KyuIcon name="search" className="h-4 w-4" />
             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search languages or IDs..." aria-label="Search languages" />
           </label>
           <div className="kyu-catalog-filters" role="group" aria-label="Filter languages">
