@@ -29,13 +29,13 @@ export default function SmartReviewPrompt({
             Review your mistakes
           </span>
           <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-300">
-            You got{" "}
-            <span className="font-semibold text-error">
+            You have{" "}
+            <span className="font-semibold text-[var(--md-sys-color-primary)]">
               {incorrectCount}{" "}
               {incorrectCount === 1 ? "question" : "questions"}
             </span>{" "}
-            wrong. Smart Review will walk you through each one with the
-            correct answer and explanation.
+            to review. Smart Review shows the correct answer and explanation for
+            each one.
           </p>
         </div>
       </div>
