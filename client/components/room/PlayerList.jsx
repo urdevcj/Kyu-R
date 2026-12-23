@@ -12,9 +12,10 @@ export default function PlayerList({
 }) {
   const playerCount = players?.length ?? 0;
   const capacity = playerLimit > 0 ? Math.min((playerCount / playerLimit) * 100, 100) : 0;
-  const readinessKnown = (players ?? []).some((player) => player?.isReady !== undefined && player?.isReady !== null);
+  const readinessKnownCount = (players ?? []).filter((player) => player?.isReady !== undefined && player?.isReady !== null).length;
   const readyCount = (players ?? []).filter((player) => player?.isReady === true).length;
-  const waitingCount = Math.max(playerCount - readyCount, 0);
+  const waitingCount = (players ?? []).filter((player) => player?.isReady === false).length;
+  const unreportedCount = Math.max(playerCount - readinessKnownCount, 0);
 
   return (
     <section
