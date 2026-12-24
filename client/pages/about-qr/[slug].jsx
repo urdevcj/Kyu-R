@@ -1709,6 +1709,17 @@ function AboutUsContent() {
     ["Responsibility", "Useful quizzes depend on clear questions, accurate answers, appropriate content, and respect for other people's work."],
   ];
 
+  const sectionLinks = [
+    ["What is Kyu-R?", "about-what"],
+    ["Different ways to take part", "about-features"],
+    ["From a question to a learning moment", "about-flow"],
+    ["Why quizzes can support practice", "about-research"],
+    ["Principles behind Kyu-R", "about-values"],
+    ["Project scope", "about-scope"],
+    ["Research team", "about-team"],
+    ["Project documents", "about-documents"],
+  ];
+
   return (
     <article ref={revealRootRef} className="kyu-about-us-motion mx-auto w-full max-w-6xl">
       <section data-kyu-reveal aria-labelledby="about-hero" className="relative isolate overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-8 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
@@ -1739,6 +1750,23 @@ function AboutUsContent() {
           ))}
         </div>
       </section>
+
+      <nav aria-label="About Kyu-R page sections" className="mt-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">On this page</p>
+        <ol className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          {sectionLinks.map(([label, id], index) => (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                className="group flex min-h-11 items-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface)] px-3 py-2 text-sm font-medium text-[var(--md-sys-color-on-surface)] transition-colors hover:border-[var(--md-sys-color-primary)]/40 hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface-container-low)] motion-reduce:transition-none"
+              >
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[10px] font-bold tabular-nums text-[var(--md-sys-color-on-secondary-container)]">{String(index + 1).padStart(2, "0")}</span>
+                <span>{label}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
       <section data-kyu-reveal aria-labelledby="about-what" className="mt-12 grid gap-6 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-12">
         <div>
