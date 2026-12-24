@@ -47,17 +47,20 @@ function ResearchersDirectory() {
   const [researchers, setResearchers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const [search, setSearch] = useState("");
   const [fieldFilter, setFieldFilter] = useState("all");
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setLoadError(false);
     getPublicResearchers()
       .then((profiles) => { if (active) setResearchers(profiles); })
       .catch(() => { if (active) setLoadError(true); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [retryCount]);
 
   const fields = useMemo(() => {
     return [...new Set(researchers.flatMap((researcher) => researcher.fields || []))].sort((a, b) => a.localeCompare(b));
@@ -84,14 +87,23 @@ function ResearchersDirectory() {
       </p>
 
       {loading ? (
-        <div role="status" className="mt-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-6 text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading researcher directory…</div>
+        <div role="status" aria-live="polite" aria-atomic="true" aria-busy="true" className="mt-6 flex min-h-20 items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-4 text-sm text-[var(--md-sys-color-on-surface-variant)]">
+          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><KyuIcon name="clock" className="size-4" /></span>
+          Loading researcher directory…
+        </div>
       ) : loadError ? (
-        <div role="alert" className="mt-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-6 text-sm text-[var(--md-sys-color-on-surface-variant)]">The researcher directory could not be loaded. Please try again later.</div>
+        <section role="alert" aria-labelledby="researcher-directory-error" className="mt-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-6">
+          <h3 id="researcher-directory-error" className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">The researcher directory could not be loaded</h3>
+          <p className="mt-2 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Try again to reload the published profiles.</p>
+          <button type="button" onClick={() => setRetryCount((count) => count + 1)} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 motion-reduce:transition-none">
+            Try again
+          </button>
+        </section>
       ) : researchers.length > 0 ? (
         <>
           <div className="mt-7 grid gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:p-4">
             <label className="block">
-              <span className="sr-only">Search researchers</span>
+              <span className="mb-1.5 block text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">Search researchers</span>
               <input
                 type="search"
                 value={search}
@@ -101,7 +113,7 @@ function ResearchersDirectory() {
               />
             </label>
             <label className="block">
-              <span className="sr-only">Filter by research field</span>
+              <span className="mb-1.5 block text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">Research field</span>
               <select
                 value={fieldFilter}
                 onChange={(event) => setFieldFilter(event.target.value)}
@@ -114,7 +126,7 @@ function ResearchersDirectory() {
           </div>
 
           <div className="mt-5 flex items-center justify-between gap-3">
-            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]" aria-live="polite">
+            <p role="status" aria-live="polite" aria-atomic="true" className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
               {filteredResearchers.length} {filteredResearchers.length === 1 ? "researcher" : "researchers"}
             </p>
           </div>
@@ -154,6 +166,9 @@ function ResearchersDirectory() {
             <div className="mt-4 rounded-2xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-5 py-8 text-center">
               <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">No matching researchers</p>
               <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Try another name or choose a different research field.</p>
+              <button type="button" onClick={() => { setSearch(""); setFieldFilter("all"); }} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 motion-reduce:transition-none">
+                Clear search and filters
+              </button>
             </div>
           )}
         </>
