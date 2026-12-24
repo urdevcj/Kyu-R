@@ -126,6 +126,7 @@ const ToastContainer = ({ toasts = [], onDismiss }) => {
     <>
       <style>{`@keyframes toast-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }`}</style>
       <div
+        role="region"
         aria-label="Notifications"
         className="pointer-events-none fixed inset-x-0 top-0 flex flex-col items-center gap-2.5 px-3 pt-[calc(env(safe-area-inset-top,0)+0.75rem)] sm:left-auto sm:right-5 sm:inset-x-auto sm:w-[min(26.25rem,calc(100vw-2.5rem))] sm:items-stretch sm:pt-5"
         style={{ zIndex: 2147483647 }}
