@@ -59,7 +59,7 @@ function PodiumCard({ player, rank }) {
   };
 
   return (
-    <Link href={`/players/${encodeURIComponent(player.userId)}`} aria-label={`View ${player.displayName || player.username || "player"} profile`} className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+    <Link href={`/players/${encodeURIComponent(player.userId)}`} aria-label={`Rank ${rank}: ${player.displayName || player.username || "Player"}, ${formatCount(player.totalScore)} points. View public profile.`} className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
     <article className={`kyu-leaderboard-podium-card flex min-w-0 items-center gap-3 rounded-2xl border p-3 sm:flex-col sm:gap-2 sm:px-4 sm:py-4 sm:text-center ${styles[rank]} ${rank === 1 ? "kyu-leaderboard-podium-first" : ""}`}>
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-surface-container)] text-xs font-bold tabular-nums text-[var(--md-sys-color-on-surface)]">
         #{rank}
@@ -148,6 +148,8 @@ export default function GlobalLeaderboardPage() {
   const podium = page === 1 ? entries.slice(0, 3) : [];
   const podiumOrder = podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium;
   const myEntryIsVisible = Boolean(leaderboard.myEntry && entries.some((entry) => entry.userId === leaderboard.myEntry.userId));
+  const myEntryRank = Number(leaderboard.myEntry?.rank);
+  const myEntryRankLabel = Number.isInteger(myEntryRank) && myEntryRank > 0 ? formatRank(myEntryRank) : "—";
   const firstResult = leaderboard.totalPlayers ? (page - 1) * PAGE_SIZE + 1 : 0;
   const lastResult = Math.min(page * PAGE_SIZE, leaderboard.totalPlayers);
   const remainingEntries = page === 1 ? entries.slice(3) : entries;
@@ -162,7 +164,7 @@ export default function GlobalLeaderboardPage() {
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">Leaderboard</h1>
           <p className="mt-1.5 max-w-xl text-sm leading-5 text-[var(--md-sys-color-on-surface-variant)]">
-            Ranked by points from multiplayer games.
+            All-time standings by total points from completed multiplayer games.
           </p>
         </div>
         <div className="flex w-fit items-center gap-3 rounded-xl bg-[var(--md-sys-color-surface-container-low)] px-4 py-3">
@@ -180,11 +182,11 @@ export default function GlobalLeaderboardPage() {
         <section aria-label="Your leaderboard position" className="kyu-leaderboard-position flex flex-col gap-3 rounded-2xl border border-[var(--md-sys-color-primary)]/35 bg-[var(--md-sys-color-primary-container)]/30 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-10 min-w-10 items-center justify-center rounded-xl bg-[var(--md-sys-color-surface)] px-2 text-sm font-bold tabular-nums text-[var(--md-sys-color-primary)]">
-              {formatRank(leaderboard.myEntry.rank)}
+              {myEntryRankLabel}
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Your current position</p>
-              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Not ranked · {formatCount(leaderboard.totalPlayers)} public players</p>
+              <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Your all-time position</p>
+              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{myEntryRankLabel === "—" ? "Rank unavailable" : "of " + formatCount(leaderboard.totalPlayers) + " public players with completed multiplayer games"}</p>
             </div>
           </div>
           <p className="text-lg font-bold tabular-nums text-[var(--md-sys-color-on-surface)] sm:text-right">
@@ -194,13 +196,13 @@ export default function GlobalLeaderboardPage() {
       )}
 
       {loading ? (
-        <div className="kyu-leaderboard-state flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
+        <div role="status" aria-live="polite" aria-atomic="true" aria-busy="true" className="kyu-leaderboard-state flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
           <Spinner size="xl" color="brand" label="Loading global leaderboard" />
           <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading rankings…</p>
         </div>
       ) : error ? (
-        <section className="kyu-leaderboard-state flex min-h-64 flex-col items-center justify-center rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-5 text-center">
-          <p className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">Leaderboard unavailable</p>
+        <section role="alert" aria-labelledby="leaderboard-error-title" className="kyu-leaderboard-state flex min-h-64 flex-col items-center justify-center rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-5 text-center">
+          <h2 id="leaderboard-error-title" className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">Leaderboard unavailable</h2>
           <p className="mt-2 max-w-md text-sm text-[var(--md-sys-color-on-surface-variant)]">{error}</p>
           <button type="button" onClick={() => setRetryKey((value) => value + 1)} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">
             Try again
@@ -241,7 +243,7 @@ export default function GlobalLeaderboardPage() {
                   {formatCount(firstResult)}–{formatCount(lastResult)} of {formatCount(leaderboard.totalPlayers)} players
                 </p>
               </div>
-              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Sorted by points</p>
+              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">All-time total points</p>
             </div>
             <div className="hidden grid-cols-[3rem_minmax(0,1fr)_minmax(5rem,0.35fr)_minmax(5rem,0.35fr)_minmax(5rem,0.35fr)] items-center gap-4 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-2.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)] sm:grid">
               <span className="text-center">Rank</span>
@@ -283,7 +285,7 @@ export default function GlobalLeaderboardPage() {
         <div className="kyu-leaderboard-rules-panel">
           <div className="kyu-leaderboard-rules-content border-t border-[var(--md-sys-color-outline-variant)] px-4 py-3">
             <p className="text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
-              Rankings use total points from completed multiplayer room games. Ties are resolved by wins, accuracy, total correct answers, most recent play, and then a stable user ID order. Only players with public profiles are included.
+              Rankings use all-time points from completed multiplayer room games. Ties are broken by wins, accuracy, correct answers, most recent play, then a consistent final ordering. Accuracy is correct answers divided by all answers across those games. Only players with public profiles and completed multiplayer games are included.
             </p>
           </div>
         </div>
