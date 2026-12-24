@@ -129,7 +129,7 @@ export default function QuizSelectionPanel({ selectedQuizIds = [], onToggle, err
           <label htmlFor="room-quiz-search" className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Search published quizzes</label>
           <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Choose one or more quizzes published by the community.</p>
         </div>
-        <span className="inline-flex min-h-7 shrink-0 items-center rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 text-xs font-semibold text-[var(--md-sys-color-on-secondary-container)]" aria-live="polite">
+        <span role="status" aria-live="polite" aria-atomic="true" className="inline-flex min-h-7 shrink-0 items-center rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 text-xs font-semibold text-[var(--md-sys-color-on-secondary-container)]">
           {selectedCount} selected
         </span>
       </div>
@@ -152,7 +152,7 @@ export default function QuizSelectionPanel({ selectedQuizIds = [], onToggle, err
         />
       </div>
 
-      {error && <p className="text-sm text-[var(--md-sys-color-error)]">{error}</p>}
+      {error && <p role="alert" aria-atomic="true" className="text-sm text-[var(--md-sys-color-error)]">{error}</p>}
 
       <div className="kyu-scroll-container h-80 overflow-y-auto overscroll-contain rounded-[var(--md-sys-shape-corner-medium)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-2" aria-busy={loading}>
         {loading ? (

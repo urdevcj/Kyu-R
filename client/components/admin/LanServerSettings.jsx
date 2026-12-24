@@ -38,7 +38,12 @@ export default function LanServerSettings({ canManage }) {
     }
   }
 
-  if (!draft) return <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">{error || "Loading LAN server settings…"}</p>;
+  if (!draft) {
+    if (error) {
+      return <p role="alert" aria-atomic="true" className="text-sm text-[var(--md-sys-color-on-surface-variant)]">{error}</p>;
+    }
+    return <p role="status" aria-live="polite" className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading LAN server settings…</p>;
+  }
 
   const numericFields = [
     { key: "maxRooms", label: "Maximum rooms", min: 1, max: 10, hint: "1–10 rooms per LAN server" },
@@ -47,7 +52,7 @@ export default function LanServerSettings({ canManage }) {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" aria-busy={saving}>
       <p className="text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">New settings apply to newly created rooms. Active rooms keep their existing limits.</p>
       {error && <p role="alert" className="rounded-xl bg-[var(--md-sys-color-error-container)] p-3 text-sm text-[var(--md-sys-color-on-error-container)]">{error}</p>}
       <div className="grid gap-3 sm:grid-cols-3">
