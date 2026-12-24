@@ -167,6 +167,7 @@ export default function AnnouncementsPage() {
   const [replySubmitting, setReplySubmitting] = useState({});
   const [commentHeartPending, setCommentHeartPending] = useState({});
   const [commentLoading, setCommentLoading] = useState({});
+  const [commentLoadErrors, setCommentLoadErrors] = useState({});
   const [commentSubmitting, setCommentSubmitting] = useState({});
   const [heartPending, setHeartPending] = useState({});
   const [heartMotion, setHeartMotion] = useState(null);
@@ -282,8 +283,8 @@ export default function AnnouncementsPage() {
     }
   };
 
-  const toggleComments = async (announcementId, targetCommentId = null) => {
-    if (expandedComments === announcementId && !targetCommentId) {
+  const toggleComments = async (announcementId, targetCommentId = null, forceReload = false) => {
+    if (expandedComments === announcementId && !targetCommentId && !forceReload) {
       closeDiscussion();
       return;
     }
@@ -294,7 +295,7 @@ export default function AnnouncementsPage() {
     if (commentLoadLocks.current.has(announcementId)) return;
 
     const existingComments = commentsByAnnouncement[announcementId] ?? [];
-    const alreadyLoaded = Boolean(loadedComments[announcementId]);
+    const alreadyLoaded = Boolean(loadedComments[announcementId]) && !forceReload;
     if (alreadyLoaded && !targetCommentId) return;
     if (alreadyLoaded && targetCommentId && existingComments.some((item) => item.id === targetCommentId)) {
       setHighlightedCommentId(targetCommentId);
@@ -302,6 +303,7 @@ export default function AnnouncementsPage() {
     }
 
     commentLoadLocks.current.add(announcementId);
+    setCommentLoadErrors((current) => ({ ...current, [announcementId]: '' }));
     setCommentLoading((current) => ({ ...current, [announcementId]: true }));
     try {
       let allComments = existingComments;
@@ -330,7 +332,10 @@ export default function AnnouncementsPage() {
         toast.info('That comment is no longer available in this discussion.');
       }
     } catch (requestError) {
-      toast.error(requestError?.message || 'Could not load comments.');
+      setCommentLoadErrors((current) => ({
+        ...current,
+        [announcementId]: requestError?.message || 'Could not load comments.',
+      }));
     } finally {
       commentLoadLocks.current.delete(announcementId);
       setCommentLoading((current) => ({ ...current, [announcementId]: false }));
@@ -635,6 +640,17 @@ export default function AnnouncementsPage() {
     ? announcements.filter((item) => String(item.id) === discussionRouteId)
     : announcements;
   const activeComments = activeAnnouncement ? (commentsByAnnouncement[activeAnnouncement.id] ?? []) : [];
+  const commentsByParent = useMemo(() => {
+    const grouped = new Map();
+    activeComments.forEach((comment) => {
+      const parentId = comment.parentCommentId ?? null;
+      const group = grouped.get(parentId) ?? [];
+      group.push(comment);
+      grouped.set(parentId, group);
+    });
+    return grouped;
+  }, [activeComments]);
+  const rootComments = commentsByParent.get(null) ?? [];
 
   const activeAnnouncementId = activeAnnouncement?.id ?? null;
   const hasActiveCommentDraft = Boolean(
@@ -656,6 +672,128 @@ export default function AnnouncementsPage() {
     { value: 'Threats or violence', label: 'Threats or violence', description: 'Threatening or violent content' },
     { value: 'Other reason', label: 'Other', description: 'Something else that needs review' },
   ];
+
+  const renderComment = (comment, depth = 0) => {
+    const isDeleted = Boolean(comment.isDeleted);
+    const authorName = isDeleted
+      ? 'Removed comment'
+      : comment.author?.displayName || comment.author?.username || 'Kyu-R member';
+    const replies = commentsByParent.get(comment.id) ?? [];
+    const canDelete = !isDeleted && (comment.userId === currentUser?.uid || highestRole === 'Developer');
+    const canReport = !isDeleted && comment.userId !== currentUser?.uid;
+    const itemClass = depth === 0 ? 'kyu-discussion-comment' : 'kyu-discussion-reply';
+    const highlightedClass = highlightedCommentId === comment.id
+      ? 'rounded-xl bg-[var(--md-sys-color-primary-container)]/20 px-3 ring-2 ring-[var(--md-sys-color-primary)]/30'
+      : '';
+
+    return (
+      <article
+        key={comment.id}
+        id={'announcement-comment-' + comment.id}
+        aria-labelledby={'announcement-comment-author-' + comment.id}
+        className={itemClass + ' ' + highlightedClass}
+      >
+        <div className="flex min-w-0 items-start gap-3">
+          {isDeleted ? (
+            <span aria-hidden="true" className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)]">
+              <KyuIcon name="user" className="size-4" />
+            </span>
+          ) : (
+            <Avatar name={authorName} userId={comment.userId} googlePhotoUrl={comment.author?.googlePhotoUrl} size="sm" className="mt-0.5" />
+          )}
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <h3 id={'announcement-comment-author-' + comment.id} className="break-words text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{authorName}</h3>
+              {comment.createdAt && <RelativeTime value={comment.createdAt} className="text-xs text-[var(--md-sys-color-on-surface-variant)]" />}
+            </div>
+            {isDeleted ? (
+              <p className="mt-1 text-sm italic text-[var(--md-sys-color-on-surface-variant)]">This comment was removed.</p>
+            ) : (
+              <p className="kyu-discussion-message mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{comment.body}</p>
+            )}
+            {!isDeleted && (
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <button
+                  type="button"
+                  onClick={() => handleCommentHeart(activeAnnouncement.id, comment)}
+                  disabled={Boolean(commentHeartPending[comment.id])}
+                  aria-pressed={Boolean(comment.hasHearted)}
+                  aria-label={comment.hasHearted ? 'Remove your reaction to this comment' : 'Like this comment'}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] hover:text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-wait disabled:opacity-60"
+                >
+                  <HeartIcon filled={Boolean(comment.hasHearted)} />
+                  <span>{Number(comment.heartCount ?? 0) > 0 ? Number(comment.heartCount).toLocaleString() : 'Like'}</span>
+                </button>
+                {!activeAnnouncement.commentsDisabled && (
+                  <button
+                    type="button"
+                    onClick={() => setReplyOpen((current) => ({ ...current, [comment.id]: !current[comment.id] }))}
+                    aria-expanded={Boolean(replyOpen[comment.id])}
+                    className="inline-flex min-h-9 items-center rounded-full px-2 text-xs font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+                  >
+                    Reply
+                  </button>
+                )}
+                {canReport && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReportTarget({ announcementId: activeAnnouncement.id, comment });
+                      setReportReason('');
+                      setReportDetails('');
+                    }}
+                    className="inline-flex min-h-9 items-center rounded-full px-2 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+                  >
+                    Report
+                  </button>
+                )}
+                {canDelete && (
+                  <button
+                    type="button"
+                    onClick={() => removeComment(activeAnnouncement.id, comment)}
+                    disabled={deletePending === comment.id}
+                    aria-label={'Delete comment by ' + authorName}
+                    className="inline-flex min-h-9 items-center rounded-full px-2 text-xs font-semibold text-[var(--md-sys-color-error)] transition-colors hover:bg-[var(--md-sys-color-error-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-error)] disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {deletePending === comment.id ? 'Deleting…' : 'Delete'}
+                  </button>
+                )}
+              </div>
+            )}
+            {!isDeleted && !activeAnnouncement.commentsDisabled && replyOpen[comment.id] && (
+              <form id={'reply-composer-' + comment.id} onSubmit={(event) => submitComment(event, activeAnnouncement.id, comment.id)} className="kyu-reply-composer mt-3 flex items-start gap-2">
+                <Avatar name={currentUser?.displayName || currentUser?.email || 'You'} size="sm" className="mt-1" />
+                <div className="min-w-0 flex-1">
+                  <label htmlFor={'reply-' + comment.id} className="sr-only">Reply to {authorName}</label>
+                  <textarea
+                    id={'reply-' + comment.id}
+                    value={replyDrafts[comment.id] ?? ''}
+                    onChange={(event) => setReplyDrafts((current) => ({ ...current, [comment.id]: event.target.value }))}
+                    onKeyDown={handleComposerKeyDown}
+                    maxLength={2000}
+                    rows={2}
+                    placeholder={'Reply to ' + authorName + '…'}
+                    className="kyu-comment-composer-field w-full resize-y rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 text-sm leading-6 outline-none transition focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]"
+                  />
+                  <div className="mt-2 flex items-center justify-between gap-3">
+                    <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{(replyDrafts[comment.id] ?? '').length}/2,000</span>
+                    <button type="submit" disabled={Boolean(replySubmitting[comment.id]) || !(replyDrafts[comment.id] ?? '').trim()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-transform hover:brightness-95 active:scale-[.98] disabled:opacity-50">
+                      {replySubmitting[comment.id] ? 'Posting…' : 'Post reply'} <SendIcon />
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+        {replies.length > 0 && (
+          <div className="kyu-discussion-thread" role="group" aria-label={'Replies to ' + authorName}>
+            {replies.map((reply) => renderComment(reply, depth + 1))}
+          </div>
+        )}
+      </article>
+    );
+  };
 
   return (
     <div
@@ -885,6 +1023,34 @@ export default function AnnouncementsPage() {
                   </div>
                 </div>
               </form>
+              )}
+
+              {commentLoading[activeAnnouncement.id] && !loadedComments[activeAnnouncement.id] ? (
+                <div role="status" aria-live="polite" className="mt-4 rounded-xl bg-[var(--md-sys-color-surface-container-low)] px-4 py-5 text-sm text-[var(--md-sys-color-on-surface-variant)]">
+                  Loading discussion…
+                </div>
+              ) : commentLoadErrors[activeAnnouncement.id] ? (
+                <div role="alert" aria-labelledby="discussion-comments-error" className="mt-4 rounded-xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)]/30 px-4 py-5">
+                  <h3 id="discussion-comments-error" className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Comments could not be loaded</h3>
+                  <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{commentLoadErrors[activeAnnouncement.id]}</p>
+                  <button
+                    type="button"
+                    onClick={() => toggleComments(activeAnnouncement.id, isDiscussionPage && router.query.commentId ? String(router.query.commentId) : null, true)}
+                    disabled={Boolean(commentLoading[activeAnnouncement.id])}
+                    className="mt-3 inline-flex min-h-10 items-center rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:opacity-60"
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : rootComments.length === 0 ? (
+                <div role="status" className="mt-4 rounded-xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-4 py-6 text-center">
+                  <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">No comments yet</p>
+                  <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">{activeAnnouncement.commentsDisabled ? 'This announcement has no comments.' : 'Start the discussion with a comment.'}</p>
+                </div>
+              ) : (
+                <ol className="kyu-comment-list mt-4 list-none p-0" aria-label="Announcement comments">
+                  {rootComments.map((comment) => <li key={comment.id}>{renderComment(comment)}</li>)}
+                </ol>
               )}
 
               {commentPages[activeAnnouncement.id]?.hasMore && (
