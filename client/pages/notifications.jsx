@@ -260,7 +260,6 @@ export default function NotificationsPage() {
                             type="button"
                             onClick={() => handleOpen(item)}
                             disabled={pendingId === item.id || !item.announcementId}
-                            aria-label={!item.announcementId ? 'This linked notification is no longer available.' : undefined}
                             className={`kyu-notification-row ${isUnread ? 'is-unread' : 'is-read'} ${pendingId === item.id ? 'is-pending' : ''} ${!item.announcementId ? 'is-unavailable' : ''}`}
                           >
                             <span className="kyu-notification-state" aria-hidden="true" />
