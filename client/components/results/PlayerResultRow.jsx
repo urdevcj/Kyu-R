@@ -30,6 +30,7 @@ export default function PlayerResultRow({
 
   return (
     <div
+      role="group"
       aria-label={`Rank ${rank}: ${displayName ?? "Unknown"}, ${score} points, ${accuracy}% accuracy`}
       className={cn(
         "flex flex-col gap-2.5 rounded-2xl border border-neutral-200/90 p-4 shadow-[0_0.125rem_0.5rem_rgb(20_20_40/0.035)] transition-all duration-200",

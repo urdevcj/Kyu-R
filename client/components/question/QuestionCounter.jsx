@@ -12,6 +12,7 @@ export default function QuestionCounter({
 
   return (
     <div
+      role="group"
       aria-label={`Question ${displayCurrent} of ${total}`}
       className={cn("flex flex-col gap-1.5", className)}
     >

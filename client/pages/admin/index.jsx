@@ -129,7 +129,7 @@ export default function AdminOverviewPage() {
               Your overview of platform settings and administrative tools.
             </p>
           </div>
-          <div className="kyu-admin-role-chip" aria-label={`Current role: ${highestRole ?? "Not available"}`}>
+          <div role="group" className="kyu-admin-role-chip" aria-label={`Current role: ${highestRole ?? "Not available"}`}>
             <span className="kyu-admin-role-dot" aria-hidden="true" />
             {highestRole ?? "Role unavailable"}
           </div>

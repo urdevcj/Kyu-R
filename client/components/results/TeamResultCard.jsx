@@ -59,6 +59,7 @@ export default function TeamResultCard({
 
   return (
     <div
+      role="group"
       aria-label={`${placementConfig.label ? `${placementConfig.label}: ` : ""}${name ?? "Team"}, ${score} points`}
       className={cn(
         "flex flex-col gap-4 rounded-2xl border p-4 shadow-[0_0.125rem_0.625rem_rgb(20_20_40/0.035)] transition-all duration-200",

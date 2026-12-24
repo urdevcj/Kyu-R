@@ -44,6 +44,7 @@ function PodiumCard({ player, rank, isCurrentUser }) {
 function ResultRow({ player, rank, isCurrentUser }) {
   return (
     <div
+      role="group"
       aria-label={`Rank ${rank}: ${player.displayName ?? "Unknown"}, ${player.score} points`}
       className={cn(
         "flex items-center gap-3 rounded-2xl border border-transparent px-3 py-3 transition-colors",

@@ -118,7 +118,7 @@ export default function AdminSettingsPage() {
             <h1 className="mt-2 text-2xl font-extrabold tracking-[-.045em] text-[var(--md-sys-color-on-surface)] sm:text-3xl">Platform settings</h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">Manage limits, access, and operating modes.</p>
           </div>
-          <div className="flex flex-wrap gap-2" aria-label="Settings permissions">
+          <div role="group" className="flex flex-wrap gap-2" aria-label="Platform status">
             <span className="kyu-settings-access-chip"><StatusMark neutral />{canManage ? "Developer access" : "Read-only access"}</span>
             <span className="kyu-settings-access-chip"><StatusMark active={Boolean(scheduledAccess?.enabled)} />Schedule {scheduledAccess?.enabled ? "enabled" : "off"}</span>
             <span className="kyu-settings-access-chip"><StatusMark active={Boolean(finalDefenseEnabled)} />Defense {finalDefenseEnabled ? "active" : "inactive"}</span>

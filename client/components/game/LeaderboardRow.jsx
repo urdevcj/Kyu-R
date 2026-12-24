@@ -29,6 +29,7 @@ export default function LeaderboardRow({
 
   return (
     <div
+      role="group"
       aria-label={`Rank ${rank}: ${displayName ?? "Unknown"}, ${score} points`}
       className={cn(
         "flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 transition-all duration-200",

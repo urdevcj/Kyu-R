@@ -60,7 +60,7 @@ export default function ProfileHeader({ user, role, roles = [], highestRole, cla
           <Avatar src={avatarUrl} email={user?.email} googlePhotoUrl={user?.googlePhotoUrl} userId={user?.id} name={displayName ?? "Unknown"} size="2xl" shape="circle" className="relative z-10 h-24 w-24 rounded-full ring-2 ring-[var(--md-sys-color-surface)] sm:h-28 sm:w-28" />
           <span className="kyu-profile-geometric-frame pointer-events-none absolute inset-0 z-20" aria-hidden="true" />
         </div>
-        <div aria-label="Account roles" className="flex w-full flex-wrap items-center justify-center gap-2">
+        <div role="group" aria-label="Account roles" className="flex w-full flex-wrap items-center justify-center gap-2">
           {visibleRoles.map((assignedRole) => {
             const roleConfig = ROLE_CONFIG[assignedRole] ?? { label: assignedRole, variant: "default" };
             return <Badge key={assignedRole} variant={roleConfig.variant} style="subtle" size="md">{roleConfig.label}</Badge>;

@@ -167,7 +167,9 @@ export default function SmartRandomConfigPanel({
             </button>
 
             <span
+              role="status"
               aria-live="polite"
+              aria-atomic="true"
               aria-label={`${questionCount} questions`}
               className="w-8 text-center text-sm font-semibold tabular-nums text-neutral-900 dark:text-neutral-50"
             >

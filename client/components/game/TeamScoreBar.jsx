@@ -36,6 +36,7 @@ export default function TeamScoreBar({
 
   return (
     <div
+      role="group"
       aria-label="Team scores"
       className={cn("flex flex-col gap-4 rounded-2xl border border-neutral-200/80 bg-white/80 p-4 dark:border-neutral-800 dark:bg-neutral-900/70", className)}
     >
