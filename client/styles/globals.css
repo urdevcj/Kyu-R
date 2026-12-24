@@ -3879,7 +3879,8 @@
 }
 .kyu-notification-row:hover { background: var(--md-sys-color-surface-container-low); }
 .kyu-notification-row:active:not(:disabled) { transform: scale(.997); }
-.kyu-notification-row:disabled { cursor: wait; opacity: .55; }
+.kyu-notification-row:disabled { cursor: not-allowed; opacity: .72; }
+.kyu-notification-row.is-pending:disabled { cursor: wait; opacity: .55; }
 .kyu-notification-state {
   width: .45rem;
   height: .45rem;
@@ -3923,6 +3924,22 @@
   color: var(--md-sys-color-on-surface-variant);
   font-size: .82rem;
   line-height: 1.45;
+}
+.kyu-notification-read-status {
+  display: inline-block;
+  margin-right: .4rem;
+  border-radius: 999px;
+  padding: .12rem .42rem;
+  color: var(--md-sys-color-on-surface-variant);
+  background: var(--md-sys-color-surface-container);
+  font-size: .63rem;
+  font-weight: 750;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+.kyu-notification-read-status.is-unread {
+  color: var(--md-sys-color-on-primary-container);
+  background: var(--md-sys-color-primary-container);
 }
 .kyu-notification-title strong { color: var(--md-sys-color-on-surface); font-weight: 730; }
 .kyu-notification-row.is-unread .kyu-notification-title { color: var(--md-sys-color-on-surface); font-weight: 650; }
