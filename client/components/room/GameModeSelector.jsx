@@ -5,14 +5,14 @@ import { cn } from "@/utils/cn";
 const MODE_CONFIG = {
   [GAME_MODES.RUSH]: {
     label: "Rush",
-    description:
-      "Everyone answers the same question at the same time. Server controls the pace.",
+    description: "Everyone answers each question together at the same time.",
+    detail: "Shared pace",
     icon: <KyuIcon name="clock" className="h-5 w-5" />,
   },
   [GAME_MODES.NORMAL]: {
     label: "Normal",
-    description:
-      "Players race through questions independently in their own randomized order.",
+    description: "Each player works through the questions independently.",
+    detail: "Individual pace",
     icon: <KyuIcon name="users" className="h-5 w-5" />,
   },
 };
@@ -35,22 +35,23 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
             onClick={() => !disabled && onChange(mode)}
             disabled={disabled}
             className={cn(
-              "group flex min-h-36 flex-col gap-3 rounded-[1.125rem] border p-4 text-left transition-[background-color,border-color,box-shadow,transform] duration-300 ease-out motion-safe:hover:-translate-y-1 hover:shadow-md",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)]",
-              
+              "group relative flex min-h-36 min-w-0 flex-col rounded-2xl border p-4 text-left",
+              "transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out",
+              "motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-md",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-muted)]",
               isSelected
-                ? "border-[var(--kyu-purple)] bg-[var(--kyu-purple-soft)]"
+                ? "border-[var(--kyu-purple)] bg-[var(--kyu-purple-soft)] shadow-[inset_0_0_0_1px_var(--kyu-purple)]"
                 : "border-[var(--kyu-border)] bg-[var(--kyu-card)] hover:border-[var(--kyu-border-strong)] hover:bg-[var(--color-bg-muted)]",
               disabled && "cursor-not-allowed opacity-60"
             )}
           >
-            <div className="flex items-center justify-between gap-2">
+            <span className="flex w-full items-center justify-between gap-3">
               <span
                 className={cn(
-                  "flex h-10 w-10 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105",
+                  "flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors",
                   isSelected
-                    ? "bg-[var(--kyu-purple)] text-[#fff]"
-                    : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)]"
+                    ? "bg-[var(--kyu-purple)] text-white"
+                    : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)] group-hover:text-[var(--kyu-ink)]"
                 )}
                 aria-hidden="true"
               >
@@ -59,29 +60,40 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
 
               <span
                 className={cn(
-                  "flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-[background-color,border-color,transform] duration-300 group-active:scale-90",
+                  "flex size-6 shrink-0 items-center justify-center rounded-full border transition-colors",
                   isSelected
-                    ? "border-[var(--kyu-purple)] bg-[var(--kyu-purple)]"
-                    : "border-[var(--kyu-border-strong)] bg-transparent"
+                    ? "border-[var(--kyu-purple)] bg-[var(--kyu-purple)] text-white"
+                    : "border-[var(--kyu-border-strong)] bg-transparent text-transparent"
                 )}
                 aria-hidden="true"
-              />
-            </div>
+              >
+                {isSelected && <KyuIcon name="check" className="size-4" />}
+              </span>
+            </span>
 
-            <span className="flex flex-col gap-0.5">
+            <span className="mt-4 flex w-full flex-col gap-1">
               <span
                 className={cn(
-                  "text-sm font-semibold",
-                  isSelected
-                    ? "text-[#30278f]"
-                    : "text-[var(--kyu-ink)]"
+                  "text-base font-extrabold tracking-tight",
+                  isSelected ? "text-[var(--kyu-purple)]" : "text-[var(--kyu-ink)]"
                 )}
               >
                 {config.label}
               </span>
-              <span className="text-xs leading-relaxed text-[var(--kyu-muted)]">
+              <span className="text-sm leading-5 text-[var(--kyu-muted)]">
                 {config.description}
               </span>
+            </span>
+
+            <span
+              className={cn(
+                "mt-3 inline-flex min-h-6 items-center self-start rounded-full px-2.5 text-xs font-semibold",
+                isSelected
+                  ? "bg-[var(--kyu-card)] text-[var(--kyu-purple)]"
+                  : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)]"
+              )}
+            >
+              {config.detail}
             </span>
           </button>
         );
