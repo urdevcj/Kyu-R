@@ -1662,7 +1662,7 @@ function AboutUsContent() {
     { title: "Create quizzes", description: "Build and organize questions around a topic.", icon: "create", tone: "bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]" },
     { title: "Practice independently", description: "Answer available quizzes at your own pace.", icon: "quiz", tone: "bg-[var(--kyu-teal-soft)] text-[#145b46]" },
     { title: "Play together", description: "Join multiplayer rooms in Normal or Rush mode.", icon: "users", tone: "bg-[var(--kyu-coral-soft)] text-[var(--kyu-coral)]" },
-    { title: "Review results", description: "Check your quiz history and available performance details.", icon: "performance", tone: "bg-[var(--kyu-gold-soft)] text-[var(--kyu-gold-ink)]" },
+    { title: "Review results", description: "Check your quiz history and available performance details.", icon: "performance", tone: "bg-[var(--color-warning-bg)] text-[var(--kyu-gold-ink)]" },
   ];
   const documents = [
     ["Privacy Policy", ROUTES.ABOUT_US_PAGES.PRIVACY_POLICY, "How information is handled.", "shield"],
@@ -1707,7 +1707,7 @@ function AboutUsContent() {
           </nav>
         </details>
         <div className="mt-3 hidden rounded-2xl bg-[var(--kyu-purple-soft)] p-4 lg:block">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kyu-card)] text-[var(--kyu-purple)]"><KyuIcon name="graduationCap" className="h-5 w-5" /></span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kyu-card)] text-[var(--kyu-purple)]"><KyuIcon name="openBook" className="h-5 w-5" /></span>
           <p className="mt-3 text-sm font-bold text-[var(--kyu-ink)]">Play & Learn</p>
           <p className="mt-1 text-xs leading-5 text-[var(--kyu-muted)]">Create questions, practise what you know, and learn with others.</p>
         </div>
@@ -1729,7 +1729,7 @@ function AboutUsContent() {
             </div>
             <div className="flex items-center justify-center rounded-2xl bg-[var(--kyu-purple-soft)] p-5" aria-hidden="true">
               <div className="w-full max-w-[160px] rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3 shadow-[var(--shadow-card)]">
-                <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-wide text-[var(--kyu-muted)]">Quick quiz</span><KyuIcon name="bolt" className="h-4 w-4 text-[var(--kyu-gold-ink)]" /></div>
+                <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-wide text-[var(--kyu-muted)]">Quick quiz</span><KyuIcon name="sparkles" className="h-4 w-4 text-[var(--kyu-gold-ink)]" /></div>
                 <p className="mt-3 text-sm font-bold text-[var(--kyu-ink)]">Ready to test what you know?</p>
                 <div className="mt-3 grid gap-1.5"><span className="rounded-lg bg-[var(--kyu-teal-soft)] px-2 py-2 text-[10px] font-semibold text-[#145b46]">Choose an answer</span><span className="rounded-lg bg-[var(--kyu-purple-soft)] px-2 py-2 text-[10px] font-semibold text-[var(--kyu-purple)]">See what you learned</span></div>
                 <div className="mt-3 flex items-center gap-1"><span className="h-1.5 flex-1 rounded-full bg-[var(--kyu-purple)]" /><span className="h-1.5 flex-1 rounded-full bg-[var(--kyu-border)]" /><span className="h-1.5 flex-1 rounded-full bg-[var(--kyu-border)]" /></div>
@@ -1787,7 +1787,7 @@ function AboutUsContent() {
           <div className="mt-4 divide-y divide-[var(--kyu-border)] rounded-xl border border-[var(--kyu-border)]">
             {[["Project type", "Student-led Practical Research project"], ["Platform focus", "Quiz creation, individual practice, and multiplayer sessions"], ["Research team", "Student researchers and contributors"]].map(([label, value]) => <div key={label} className="grid gap-1 px-4 py-3 sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-4"><span className="text-xs font-medium text-[var(--kyu-muted)]">{label}</span><span className="text-sm font-semibold text-[var(--kyu-ink)]">{value}</span></div>)}
           </div>
-          <div className="mt-4 rounded-xl border border-[var(--kyu-gold-ink)]/20 bg-[var(--kyu-gold-soft)] p-3"><p className="text-xs leading-5 text-[var(--kyu-ink)]">Kyu-R is not automatically an official school service, accredited assessment, or institution-endorsed product. Its features and research rationale do not, by themselves, prove improved academic performance or learning outcomes.</p></div>
+          <div className="mt-4 rounded-xl border border-[var(--kyu-gold-ink)]/20 bg-[var(--color-warning-bg)] p-3"><p className="text-xs leading-5 text-[var(--kyu-ink)]">Kyu-R is not automatically an official school service, accredited assessment, or institution-endorsed product. Its features and research rationale do not, by themselves, prove improved academic performance or learning outcomes.</p></div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-bold text-[var(--kyu-ink)]">Meet the people behind Kyu-R</p><p className="mt-0.5 text-xs text-[var(--kyu-muted)]">View published researcher profiles and contributions.</p></div><Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--kyu-border)] px-3 text-xs font-semibold text-[var(--kyu-purple)] hover:bg-[var(--kyu-purple-soft)]">Researchers <KyuIcon name="arrowRight" className="h-4 w-4" /></Link></div>
         </section>
 
