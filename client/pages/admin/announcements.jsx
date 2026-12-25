@@ -48,6 +48,7 @@ function getLocalDateTimeMinimum() {
 export default function AdminAnnouncementsPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [busyItemIds, setBusyItemIds] = useState(() => new Set());
   const busyItemIdsRef = useRef(new Set());
@@ -64,10 +65,13 @@ export default function AdminAnnouncementsPage() {
 
   const loadItems = useCallback(async () => {
     setLoading(true);
+    setLoadError("");
     try {
       setItems(await getAllAnnouncements());
     } catch (error) {
-      toast.error(error?.message || 'Could not load announcements.');
+      const message = error?.message || 'Could not load announcements.';
+      setLoadError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -349,6 +353,11 @@ export default function AdminAnnouncementsPage() {
         {loading ? (
           <div className="kyu-announcement-skeleton-stack" aria-label="Loading announcements" aria-busy="true">
             {[0, 1, 2].map((item) => <div key={item} className="kyu-announcement-skeleton" />)}
+          </div>
+        ) : loadError && items.length === 0 ? (
+          <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)] sm:flex-row sm:items-center sm:justify-between">
+            <p>{loadError}</p>
+            <Button type="button" size="sm" variant="secondary" onClick={loadItems}>Try again</Button>
           </div>
         ) : filteredItems.length === 0 ? (
           <div className="kyu-admin-announcement-empty" data-kyu-announcement-reveal>
