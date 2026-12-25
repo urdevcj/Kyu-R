@@ -18,7 +18,7 @@ function Metric({ icon, label, value, detail, index }) {
           <KyuIcon name={icon} className="size-4" />
         </span>
       </div>
-      <strong className="kyu-research-metric-value">{value}</strong>
+      <strong className="kyu-research-metric-value tabular-nums">{value}</strong>
       {detail && <span className="kyu-research-metric-detail">{detail}</span>}
     </div>
   );
@@ -26,7 +26,7 @@ function Metric({ icon, label, value, detail, index }) {
 
 function LoadingState() {
   return (
-    <div className="kyu-research-loading" aria-label="Loading research overview" aria-busy="true">
+    <div className="kyu-research-loading" role="status" aria-live="polite" aria-label="Loading research overview" aria-busy="true">
       <div className="kyu-research-metrics">
         {Array.from({ length: 4 }, (_, index) => <div className="kyu-research-skeleton-metric" key={index}><i /><b /><i /></div>)}
       </div>
@@ -40,16 +40,17 @@ function LoadingState() {
 
 function SubjectRow({ entry, index }) {
   const accuracy = Math.min(100, Math.max(0, number(entry.averageAccuracy)));
+  const subject = entry.subject || "Unknown subject";
   return (
     <div className="kyu-research-subject-row" data-kyu-research-reveal style={{ "--research-order": Math.min(index, 8) }}>
       <div className="kyu-research-subject-top">
-        <span className="kyu-research-subject-name">{entry.subject || "Unknown subject"}</span>
+        <span className="kyu-research-subject-name">{subject}</span>
         <div className="kyu-research-subject-values">
           <span className="kyu-research-subject-participants">{formatCount(number(entry.participants), "participant")}</span>
           <strong className={cn("kyu-research-accuracy", accuracyTone(accuracy))}>{accuracy}%</strong>
         </div>
       </div>
-      <div className="kyu-research-bar-track" role="img" aria-label={`${entry.subject || "Subject"} average accuracy: ${accuracy}%`}>
+      <div className="kyu-research-bar-track" role="progressbar" aria-label={`${subject} average accuracy`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={accuracy} aria-valuetext={`${accuracy}% average accuracy`}>
         <span className={cn("kyu-research-bar-fill", accuracyTone(accuracy))} style={{ "--research-progress": `${accuracy}%` }} />
       </div>
     </div>
@@ -106,7 +107,7 @@ export default function ResearcherDashboard({ data, loading = false, error = fal
   if (loading) return <LoadingState />;
   if (error) {
     return (
-      <div className="kyu-research-empty">
+      <div className="kyu-research-empty" role="alert">
         <div className="kyu-research-empty-mark" aria-hidden="true"><KyuIcon name="error" className="size-5" /></div>
         <h2>Research data unavailable</h2>
         <p>The overview could not be loaded. Refresh the page to try again.</p>
