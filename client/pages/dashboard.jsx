@@ -44,6 +44,7 @@ export default function DashboardPage() {
   const { quizzes, listError, loading, fetchQuizzes } = useQuizLibrary();
   const { allowed, checked } = useScheduledAccess();
   const profile = useAuthStore((state) => state.profile);
+  const isTeacher = useAuthStore((state) => state.roles.includes("Teacher"));
   const user = useAuthStore((state) => state.user);
   const authLoading = useAuthStore((state) => state.loading);
   const userIdentity = user?.uid || user?.id || null;
@@ -145,20 +146,22 @@ export default function DashboardPage() {
     <div className="dashboard-kyur mx-auto w-full max-w-[88rem] space-y-8 pb-10 sm:space-y-10">
       <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.62fr)] lg:items-stretch">
         <div className="flex flex-col justify-center rounded-[1.75rem] bg-[var(--color-bg-muted)] px-6 py-8 sm:px-9 sm:py-10">
-          <p className="mb-3 text-sm font-medium text-[var(--kyu-purple)]">YOUR NEXT GOOD QUESTION</p>
+          <p className="mb-3 text-sm font-medium text-[var(--kyu-purple)]">{isTeacher ? "YOUR TEACHING WORKSPACE" : "YOUR NEXT GOOD QUESTION"}</p>
           <h1 className="max-w-3xl text-3xl font-semibold leading-tight tracking-[-0.035em] text-[var(--kyu-ink)] sm:text-4xl">
             {displayNameLoading ? (
               <span aria-label="Loading display name" aria-busy="true" className="kyu-profile-skeleton inline-block h-[0.9em] w-40 translate-y-[0.04em] rounded-md align-baseline" />
             ) : (
-              performancePending
-                ? <>Welcome back, {displayName}.</>
-                : totalAnswered > 0
-                  ? <>Ready for a quick win, {displayName}?</>
-                  : <>Start with something interesting, {displayName}.</>
+              isTeacher
+                ? <>Ready to lead a great quiz, {displayName}?</>
+                : performancePending
+                  ? <>Welcome back, {displayName}.</>
+                  : totalAnswered > 0
+                    ? <>Ready for a quick win, {displayName}?</>
+                    : <>Start with something interesting, {displayName}.</>
             )}
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--kyu-muted)] sm:text-base sm:leading-7">
-            Choose a short practice, join a game, or find a topic worth exploring.
+            {isTeacher ? "Create a quiz, host a live session, or explore published learning content." : "Choose a short practice, join a game, or find a topic worth exploring."}
           </p>
         </div>
 
@@ -168,12 +171,12 @@ export default function DashboardPage() {
               <KyuIcon name="play" className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="text-base font-semibold text-[var(--kyu-ink)]">Join a game</h2>
-              <p className="text-sm text-[var(--kyu-muted)]">Have a room code?</p>
+              <h2 className="text-base font-semibold text-[var(--kyu-ink)]">Live quiz</h2>
+              <p className="text-sm text-[var(--kyu-muted)]">{isTeacher ? "Host a session or join with a room code." : "Have a room code?"}</p>
             </div>
           </div>
           <p className="text-sm leading-6 text-[var(--kyu-muted)]">
-            Enter a room and learn together with friends or classmates.
+            {isTeacher ? "Bring your class together for a focused, interactive quiz session." : "Enter a room and learn together with friends or classmates."}
           </p>
           <div className="mt-auto grid gap-2">
             <Button
@@ -202,7 +205,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <section aria-label="Your next practice and progress" className="grid gap-4 lg:grid-cols-2">
+      {!isTeacher && <section aria-label="Your next practice and progress" className="grid gap-4 lg:grid-cols-2">
         <article aria-labelledby="dashboard-practice-heading" className="flex min-w-0 flex-col rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-5 sm:p-6">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--kyu-teal-soft)] text-[#145b46]">
@@ -300,45 +303,63 @@ export default function DashboardPage() {
             View performance <KyuIcon name="arrowRight" className="h-4 w-4" />
           </Link>
         </article>
-      </section>
+      </section>}
 
       <section aria-labelledby="dashboard-workspace-heading">
         <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <h2 id="dashboard-workspace-heading" className="text-2xl font-semibold tracking-[-0.025em] text-[var(--kyu-ink)]">Make learning happen</h2>
-            <p className="mt-1 text-sm text-[var(--kyu-muted)]">Create a quiz, host a game, or explore the library.</p>
+            <h2 id="dashboard-workspace-heading" className="text-2xl font-semibold tracking-[-0.025em] text-[var(--kyu-ink)]">{isTeacher ? "Teacher workspace" : "Make learning happen"}</h2>
+            <p className="mt-1 text-sm text-[var(--kyu-muted)]">{isTeacher ? "Prepare your content, run a live session, and browse the quiz library." : "Create a quiz, host a game, or explore the library."}</p>
           </div>
-          <Link href={ROUTES.ROOM_CREATE} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-semibold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple)]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] sm:self-auto">
+          {!isTeacher && <Link href={ROUTES.ROOM_CREATE} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-semibold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple)]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] sm:self-auto">
             Host a quiz <KyuIcon name="arrowRight" className="h-4 w-4" />
-          </Link>
+          </Link>}
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <WorkspaceAction
             href={ROUTES.CREATE}
             title="Create a quiz"
-            description="Build a quiz from what you're learning."
+            description={isTeacher ? "Build a quiz for your next class or session." : "Build a quiz from what you're learning."}
             icon={<KyuIcon name="create" className="h-6 w-6" />}
           />
-          <WorkspaceAction
-            href={ROUTES.LIBRARY}
-            title="Quiz library"
-            description="Browse topics and find something new to learn."
-            icon={<KyuIcon name="book" className="h-6 w-6" />}
-          />
-          <WorkspaceAction
-            href={ROUTES.PERFORMANCE}
-            title="Your progress"
-            description="Review your results and see how you're improving."
-            icon={<KyuIcon name="performance" className="h-6 w-6" />}
-          />
+          {isTeacher ? (
+            <WorkspaceAction
+              href={ROUTES.ROOM_CREATE}
+              title="Host a live session"
+              description="Choose a quiz and bring participants into a room."
+              icon={<KyuIcon name="trophy" className="h-6 w-6" />}
+            />
+          ) : (
+            <WorkspaceAction
+              href={ROUTES.LIBRARY}
+              title="Quiz library"
+              description="Browse topics and find something new to learn."
+              icon={<KyuIcon name="book" className="h-6 w-6" />}
+            />
+          )}
+          {isTeacher ? (
+            <WorkspaceAction
+              href={ROUTES.LIBRARY}
+              title="Browse quiz library"
+              description="Explore published quizzes and find content for your sessions."
+              icon={<KyuIcon name="book" className="h-6 w-6" />}
+            />
+          ) : (
+            <WorkspaceAction
+              href={ROUTES.PERFORMANCE}
+              title="Your progress"
+              description="Review your results and see how you're improving."
+              icon={<KyuIcon name="performance" className="h-6 w-6" />}
+            />
+          )}
         </div>
       </section>
 
       <section aria-labelledby="dashboard-quizzes-heading">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 id="dashboard-quizzes-heading" className="text-2xl font-semibold tracking-[-0.025em] text-[var(--kyu-ink)]">Explore quizzes</h2>
-            <p className="mt-1 text-sm text-[var(--kyu-muted)]">Browse quizzes by subject and choose what interests you.</p>
+            <h2 id="dashboard-quizzes-heading" className="text-2xl font-semibold tracking-[-0.025em] text-[var(--kyu-ink)]">{isTeacher ? "Explore published quizzes" : "Explore quizzes"}</h2>
+            <p className="mt-1 text-sm text-[var(--kyu-muted)]">{isTeacher ? "Browse available content for your next teaching session." : "Browse quizzes by subject and choose what interests you."}</p>
           </div>
           <Link href={ROUTES.LIBRARY} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-semibold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple)]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] sm:self-auto">
             View all quizzes <KyuIcon name="arrowRight" className="h-4 w-4" />
