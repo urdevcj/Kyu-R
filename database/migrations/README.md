@@ -67,6 +67,7 @@ Apply these migrations once, in this order, when setting up a database from the 
 57. `20261204000400_enforce_lan_room_capacity.sql` — enforces active room limits when grants are created.
 58. `20261204000500_admit_lan_room_players_atomically.sql` — enforces room and server player caps during participant admission.
 59. `20261223000100_enforce_admin_role_integrity_and_settings_access.sql` — reapplies final admin role invariants and restricts settings access.
+60. `20261225000100_enforce_inherited_user_roles.sql` — repairs and enforces per-user Developer → Researcher → Student role inheritance, while preserving Teacher exclusions.
 
 ## Historical or conditional scripts
 
