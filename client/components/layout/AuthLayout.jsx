@@ -62,6 +62,12 @@ export default function AuthLayout({ children, className }) {
             <span className="kyu-auth-mobile-label">YOUR LEARNING SPACE</span>
           </div>
 
+          <div className="kyu-auth-mobile-intro">
+            <span>WELCOME TO KYU-R</span>
+            <h1>Learn. Practice. Progress.</h1>
+            <p>Build knowledge, challenge yourself, and keep moving forward.</p>
+          </div>
+
           <div className="kyu-auth-form-wrap">
             <div className={cn("kyu-auth-form-surface", className)}>
               {children}
