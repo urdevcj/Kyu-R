@@ -61,10 +61,12 @@ export default function ProfileHeader({ user, role, roles = [], highestRole, cla
 
       <div className="flex min-w-0 flex-1 flex-col items-center text-center sm:items-start sm:text-left">
         <div className="mb-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-          {visibleRoles.map((assignedRole) => {
-            const roleConfig = ROLE_CONFIG[assignedRole] ?? { label: assignedRole, variant: "default" };
-            return <Badge key={assignedRole} variant={roleConfig.variant} style="subtle" size="md">{roleConfig.label}</Badge>;
-          })}
+          <ul aria-label="Account roles" className="flex list-none flex-wrap items-center gap-2 p-0">
+            {visibleRoles.map((assignedRole) => {
+              const roleConfig = ROLE_CONFIG[assignedRole] ?? { label: assignedRole, variant: "default" };
+              return <li key={assignedRole}><Badge variant={roleConfig.variant} style="subtle" size="md">{roleConfig.label}</Badge></li>;
+            })}
+          </ul>
           {memberSinceLabel && (
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--kyu-muted)]">
               <KyuIcon name="calendar" className="size-3.5" />
