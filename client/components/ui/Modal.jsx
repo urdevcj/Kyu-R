@@ -210,7 +210,7 @@ const Modal = ({
         onClick={handleOverlayClick}
         className={cn(
           "fixed inset-0 z-[1000] flex items-center justify-center p-4 sm:p-6",
-          "bg-black/45 backdrop-blur-[2px]",
+          "bg-[rgb(20_16_40/0.62)] backdrop-blur-sm",
           // Entrance animation
           "kyu-modal-overlay"
         )}
@@ -221,8 +221,8 @@ const Modal = ({
           ref={panelRef}
           tabIndex={-1}
           className={cn(
-            "relative flex max-h-[min(90dvh,48rem)] w-full flex-col overflow-hidden rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] text-[var(--kyu-ink)] outline-none",
-            "shadow-[0_24px_80px_-20px_rgba(0,0,0,0.38),0_8px_24px_-12px_rgba(0,0,0,0.18)]",
+            "relative flex max-h-[min(90dvh,48rem)] w-full flex-col overflow-hidden rounded-[1.25rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] text-[var(--kyu-ink)] outline-none",
+            "shadow-[var(--shadow-modal)]",
             // Dark mode
             "",
             // Size cap
@@ -237,12 +237,12 @@ const Modal = ({
         >
           {/* Header */}
           {(title || !hideCloseButton) && (
-            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--kyu-border)] px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--kyu-border)] bg-[var(--kyu-card)] px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
               <div className="flex flex-col gap-1">
                 {title && (
                   <h2
                     id={titleId}
-                    className="text-lg font-semibold tracking-normal text-[var(--kyu-ink)]"
+                    className="text-xl font-bold tracking-tight text-[var(--kyu-ink)]"
                   >
                     {title}
                   </h2>
@@ -250,7 +250,7 @@ const Modal = ({
                 {description && (
                   <p
                     id={descriptionId}
-                    className="text-sm text-[var(--kyu-muted)]"
+                    className="max-w-prose text-sm leading-relaxed text-[var(--kyu-muted)]"
                   >
                     {description}
                   </p>
@@ -277,7 +277,7 @@ const Modal = ({
           )}
 
           {/* Content */}
-          <div className={cn("min-h-0 overflow-y-auto overscroll-contain px-5 pb-5 pt-5 sm:px-6 sm:pb-6", contentClassName)}>{children}</div>
+          <div className={cn("min-h-0 overflow-y-auto overscroll-contain bg-[var(--kyu-card)] px-5 pb-5 pt-5 sm:px-6 sm:pb-6", contentClassName)}>{children}</div>
         </div>
       </div>
     </div>,
