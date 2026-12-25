@@ -35,7 +35,7 @@ export default function CreateIndexPage() {
 
 
   return (
-    <div className="kyu-create-list-motion mx-auto w-full max-w-[90rem] min-w-0 space-y-6 sm:space-y-7">
+    <div className="kyu-create-page kyu-create-list-motion mx-auto w-full max-w-[90rem] min-w-0 space-y-6 sm:space-y-7">
       <header className="kyu-create-list-header flex min-w-0 flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">
