@@ -152,6 +152,7 @@ export default function AnswerChoiceEditor({
                   className={cn(
                     "flex h-9 w-9 items-center justify-center rounded-lg border transition-colors",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2",
+                    "min-h-11 min-w-11 gap-1.5 px-2.5 sm:px-3",
                     choice.isCorrect
                       ? "border-[var(--kyu-success)] bg-[var(--kyu-success)] text-[#fff]"
                       : "border-[var(--kyu-border)] bg-[var(--kyu-card)] text-[var(--kyu-muted)] hover:border-[var(--kyu-success)] hover:text-[var(--kyu-success)]",
@@ -159,6 +160,9 @@ export default function AnswerChoiceEditor({
                   )}
                 >
                   {CORRECT_ICON}
+                  <span className="hidden text-[0.6875rem] font-semibold sm:inline">
+                    {choice.isCorrect ? "Correct" : "Mark correct"}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -167,7 +171,7 @@ export default function AnswerChoiceEditor({
                   aria-label={`Remove choice ${label}`}
                   title={canRemove ? `Remove choice ${label}` : `At least ${minChoices} choices are required`}
                   className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-lg text-neutral-400 transition-colors",
+                    "flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-neutral-400 transition-colors",
                     "hover:bg-[var(--color-brand-light)] hover:text-[var(--color-brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 dark:hover:bg-[var(--color-brand-light)] dark:hover:text-[var(--color-brand)]",
                     "dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200",
                     (disabled || !canRemove) && "cursor-not-allowed opacity-30"
