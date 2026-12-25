@@ -1,4 +1,6 @@
 -- Convert user_roles to one row per user with a PostgreSQL text[] role set.
+-- granted_at/granted_by become account-level last-change metadata; per-role audit
+-- history is not represented by this compact one-row storage model.
 -- Existing role names and access are preserved; inherited access is normalized.
 -- Run after 20261225000100_enforce_inherited_user_roles.sql.
 
@@ -29,11 +31,11 @@ ALTER TABLE public.user_roles
 WITH normalized AS (
   SELECT
     user_id,
-    array_agg(DISTINCT role_value ORDER BY role_value) AS role_set,
+    array_agg(DISTINCT expanded.role_value ORDER BY expanded.role_value) AS role_set,
     max(granted_at) AS latest_granted_at,
     (array_agg(granted_by ORDER BY granted_at DESC))[1] AS latest_granted_by
   FROM public.user_roles
-  CROSS JOIN LATERAL unnest(role) AS role_value
+  CROSS JOIN LATERAL unnest(role) AS expanded(role_value)
   GROUP BY user_id
 )
 UPDATE public.user_roles target
@@ -81,7 +83,7 @@ BEGIN
   END IF;
 
   FOREACH v_role IN ARRAY NEW.role LOOP
-    IF v_role NOT IN ('Developer', 'Researcher', 'Teacher', 'Student', 'Panelist') THEN
+    IF v_role IS NULL OR v_role NOT IN ('Developer', 'Researcher', 'Teacher', 'Student', 'Panelist') THEN
       RAISE EXCEPTION 'Unknown role: %.', v_role;
     END IF;
     IF NOT (v_role = ANY(v_roles)) THEN
@@ -108,7 +110,7 @@ BEGIN
 
   SELECT array_agg(DISTINCT item ORDER BY item)
   INTO NEW.role
-  FROM unnest(v_roles) AS item;
+  FROM unnest(v_roles) AS expanded(item);
 
   IF 'Panelist' = ANY(NEW.role) THEN
     IF TG_OP = 'INSERT' OR NOT ('Panelist' = ANY(OLD.role)) THEN
@@ -151,6 +153,7 @@ DECLARE
   v_count integer;
 BEGIN
   IF p_user_id IS NULL OR btrim(p_user_id) = ''
+     OR p_role IS NULL OR p_action IS NULL
      OR p_role NOT IN ('Developer', 'Researcher', 'Teacher', 'Student', 'Panelist')
      OR p_action NOT IN ('grant', 'revoke') THEN
     RAISE EXCEPTION 'Invalid role change request.';
@@ -253,6 +256,7 @@ DECLARE
   v_count integer;
 BEGIN
   IF p_user_id IS NULL OR btrim(p_user_id) = ''
+     OR p_from_role IS NULL OR p_to_role IS NULL
      OR p_from_role NOT IN ('Developer', 'Researcher', 'Teacher', 'Student')
      OR p_to_role NOT IN ('Developer', 'Researcher', 'Teacher', 'Student')
      OR p_from_role = p_to_role OR p_replaced_by IS NULL OR btrim(p_replaced_by) = '' THEN
