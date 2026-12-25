@@ -5776,3 +5776,46 @@ body {
   animation: none !important;
   transition: none !important;
 }
+
+
+/* Admin workspace refinement — calm operational hierarchy, responsive navigation and records. */
+@layer components {
+  .admin-workspace { --admin-panel-radius: 1.125rem; --admin-control-gap: .75rem; }
+  .kyu-admin-navigation-shell { overflow: hidden; border: 1px solid var(--kyu-border); border-radius: 1.25rem; background: var(--kyu-card); box-shadow: var(--shadow-card); }
+  .kyu-admin-navigation-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1rem .625rem; border-bottom: 1px solid var(--kyu-border); color: var(--kyu-ink); font-size: .75rem; font-weight: 800; letter-spacing: .015em; }
+  .kyu-admin-navigation-hint { color: var(--kyu-muted); font-size: .6875rem; font-weight: 600; letter-spacing: 0; }
+  .kyu-admin-navigation-scroll { display: flex; align-items: stretch; gap: .25rem; overflow-x: auto; overscroll-behavior-x: contain; padding: .5rem; scrollbar-width: thin; scrollbar-color: var(--kyu-border-strong) transparent; }
+  .kyu-admin-navigation-group { display: flex; min-width: max-content; flex-direction: column; gap: .25rem; padding: .125rem .5rem; border-right: 1px solid var(--kyu-border); }
+  .kyu-admin-navigation-group:last-child { border-right: 0; }
+  .kyu-admin-navigation-group-label { padding: .125rem .625rem; color: var(--kyu-muted); font-size: .625rem; font-weight: 800; letter-spacing: .075em; text-transform: uppercase; }
+  .kyu-admin-navigation-list { display: flex; align-items: center; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+  .kyu-admin-nav-link { color: var(--kyu-muted); text-decoration: none; white-space: nowrap; }
+  .kyu-admin-nav-link.is-active, .kyu-admin-nav-link[data-active="true"] { background: var(--kyu-purple-soft); color: var(--kyu-purple); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kyu-purple) 22%, transparent); }
+  .admin-page :where(h1, h2, h3) { text-wrap: balance; }
+  .admin-page :where(button, a, input, textarea, select) { scroll-margin-block: 6rem; }
+  .admin-page :where(input:not([type="checkbox"]):not([type="radio"]), textarea, select) { min-height: 2.75rem; border-color: var(--kyu-border-strong); background: var(--kyu-card); color: var(--kyu-ink); }
+  .admin-page :where(button, a):focus-visible, .admin-workspace :where(input, textarea, select):focus-visible { outline: 2px solid var(--kyu-focus); outline-offset: 3px; }
+  .admin-page :where([role="alert"]) { border-radius: 1rem; }
+  .admin-page :where(table) { width: 100%; border-collapse: separate; border-spacing: 0; color: var(--kyu-ink); }
+  .admin-page :where(th) { color: var(--kyu-muted); font-size: .6875rem; font-weight: 800; letter-spacing: .045em; text-align: left; text-transform: uppercase; }
+  .admin-page :where(td, th) { padding: .875rem 1rem; border-bottom: 1px solid var(--kyu-border); vertical-align: middle; }
+  .admin-page :where(tbody tr:last-child td) { border-bottom: 0; }
+  .admin-page :where(.kyu-admin-metric, .kyu-user-metric, .kyu-catalog-metric) { min-width: 0; border: 1px solid var(--kyu-border); border-radius: var(--admin-panel-radius); background: var(--kyu-card); box-shadow: 0 2px 0 color-mix(in srgb, var(--kyu-ink) 5%, transparent); }
+  .admin-page :where(.kyu-admin-metric, .kyu-user-metric, .kyu-catalog-metric, .kyu-user-access-module, .kyu-catalog-row, .kyu-reports-queue) { transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast); }
+  .admin-page :where(.kyu-admin-metric:hover, .kyu-user-metric:hover, .kyu-catalog-metric:hover) { border-color: var(--kyu-border-strong); }
+  .admin-page :where(.kyu-catalog-row, .kyu-user-access-module, .kyu-reports-queue) { border-color: var(--kyu-border); border-radius: var(--admin-panel-radius); background: var(--kyu-card); }
+  .admin-page :where(.kyu-reports-search input, input[type="search"]) { min-height: 2.75rem; }
+  .admin-page :where(.kyu-admin-section-heading, .kyu-user-section-heading, .kyu-reports-queue-toolbar) { gap: 1rem; }
+  .admin-page :where(.kyu-admin-eyebrow, .kyu-user-eyebrow, .kyu-reports-eyebrow) { letter-spacing: .065em; }
+  .admin-page :where(.kyu-admin-role-chip, .kyu-user-access-chip, .kyu-reports-live-state) { max-width: 100%; }
+}
+@media (max-width: 639px) {
+  .kyu-admin-navigation-heading { padding-inline: .875rem; }
+  .kyu-admin-navigation-scroll { padding: .375rem; }
+  .kyu-admin-navigation-group { padding-inline: .25rem; }
+  .kyu-admin-navigation-group-label { padding-inline: .5rem; }
+  .admin-page :where(td, th) { padding: .75rem .625rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-page :where(*), .kyu-admin-navigation-scroll { scroll-behavior: auto !important; }
+}
