@@ -46,7 +46,7 @@ function StepItem({ number, title, description, last = false }) {
 
 export default function CreateRoomPage() {
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-6 pb-8 sm:space-y-8">
+    <main className="kyu-room-create mx-auto w-full max-w-7xl space-y-6 pb-8 sm:space-y-8">
       <header className="relative isolate overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-6 sm:px-8 sm:py-8 lg:px-10">
         <div
           aria-hidden="true"
