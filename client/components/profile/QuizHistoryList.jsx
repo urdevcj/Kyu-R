@@ -17,6 +17,8 @@ const DELETE_ICON = <KyuIcon name="trash" className="h-4 w-4 shrink-0" />;
 export default function QuizHistoryList({
   sessions,
   loading = false,
+  error = null,
+  onRetry,
   loadingMore = false,
   hasMore = false,
   onLoadMore,
@@ -33,6 +35,16 @@ export default function QuizHistoryList({
 
   const canDeleteAllHistory = canManageHistory && Boolean(targetUserId) && typeof onDeleteHistory === "function";
   const canDeleteSessions = canManageHistory && typeof onDeleteSession === "function";
+  const errorNotice = (
+    <div className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)]" role="alert">
+      <p>{error}</p>
+      {typeof onRetry === "function" && (
+        <Button type="button" size="sm" variant="secondary" onClick={onRetry}>
+          Try again
+        </Button>
+      )}
+    </div>
+  );
 
   const handleDeleteHistory = () => {
     setHistoryActionsOpen(false);
@@ -86,9 +98,10 @@ export default function QuizHistoryList({
           <Spinner size="md" color="neutral" label="Loading history..." />
         </div>
       ) : isEmpty ? (
-        <EmptyState icon={HISTORY_ICON} title="No quiz history yet" description="Play your first quiz to see your sessions here." size="md" />
+        error ? errorNotice : <EmptyState icon={HISTORY_ICON} title="No quiz history yet" description="Play your first quiz to see your sessions here." size="md" />
       ) : (
         <div className="kyu-profile-history-results flex flex-col gap-2">
+          {error && errorNotice}
           <ul role="list" className="kyu-profile-history-list flex flex-col gap-3">
             {sessions.map((session) => (
               <li key={session.id} className="kyu-profile-history-row">
