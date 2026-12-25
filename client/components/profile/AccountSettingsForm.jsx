@@ -25,6 +25,7 @@ export default function AccountSettingsForm({ user = {}, className }) {
   });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState(null);
+  const [saveStatus, setSaveStatus] = useState("");
   const [loading, setLoading] = useState(false);
 
   const isDirty =
@@ -142,7 +143,11 @@ export default function AccountSettingsForm({ user = {}, className }) {
       {formError && (
         <div className="kyu-settings-form-error"><ErrorMessage variant="banner" message={formError} /></div>
       )}
-      <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">{saveStatus}</p>
+      {saveStatus && (
+        <p role="status" aria-live="polite" aria-atomic="true" className="rounded-xl bg-[var(--md-sys-color-surface-container)] px-3 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)]">
+          {saveStatus}
+        </p>
+      )}
 
       {/* Avatar preview — display only, upload not yet implemented */}
       <div className="kyu-settings-avatar flex items-center gap-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-3 sm:p-4">
