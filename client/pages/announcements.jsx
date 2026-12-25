@@ -691,9 +691,10 @@ export default function AnnouncementsPage() {
         key={comment.id}
         id={'announcement-comment-' + comment.id}
         aria-labelledby={'announcement-comment-author-' + comment.id}
-        className={itemClass + ' ' + highlightedClass}
+        className={itemClass + ' kyu-discussion-comment-card kyu-comment-item-enter ' + highlightedClass}
+        data-depth={Math.min(depth, 4)}
       >
-        <div className="flex min-w-0 items-start gap-3">
+        <div className="kyu-comment-row flex min-w-0 items-start gap-3">
           {isDeleted ? (
             <span aria-hidden="true" className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-bg-muted)] text-[var(--kyu-muted)]">
               <KyuIcon name="user" className="size-4" />
@@ -702,17 +703,17 @@ export default function AnnouncementsPage() {
             <Avatar name={authorName} userId={comment.userId} googlePhotoUrl={comment.author?.googlePhotoUrl} size="sm" className="mt-0.5" />
           )}
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <h3 id={'announcement-comment-author-' + comment.id} className="break-words text-sm font-semibold text-[var(--kyu-ink)]">{authorName}</h3>
+            <div className="kyu-comment-author-line flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <h3 id={'announcement-comment-author-' + comment.id} className="kyu-comment-author-name break-words text-sm font-semibold text-[var(--kyu-ink)]">{authorName}</h3>
               {comment.createdAt && <RelativeTime value={comment.createdAt} className="text-xs text-[var(--kyu-muted)]" />}
             </div>
             {isDeleted ? (
               <p className="mt-1 text-sm italic text-[var(--kyu-muted)]">This comment was removed.</p>
             ) : (
-              <p className="kyu-discussion-message mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--kyu-muted)]">{comment.body}</p>
+              <p className="kyu-discussion-message kyu-comment-text mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--kyu-muted)]">{comment.body}</p>
             )}
             {!isDeleted && (
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <div className="kyu-comment-actions mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <button
                   type="button"
                   onClick={() => handleCommentHeart(activeAnnouncement.id, comment)}
@@ -761,7 +762,7 @@ export default function AnnouncementsPage() {
               </div>
             )}
             {!isDeleted && !activeAnnouncement.commentsDisabled && replyOpen[comment.id] && (
-              <form id={'reply-composer-' + comment.id} onSubmit={(event) => submitComment(event, activeAnnouncement.id, comment.id)} className="kyu-reply-composer mt-3 flex items-start gap-2">
+              <form id={'reply-composer-' + comment.id} onSubmit={(event) => submitComment(event, activeAnnouncement.id, comment.id)} className="kyu-reply-composer kyu-comment-reply-composer mt-3 flex items-start gap-2">
                 <Avatar name={currentUser?.displayName || currentUser?.email || 'You'} size="sm" className="mt-1" />
                 <div className="min-w-0 flex-1">
                   <label htmlFor={'reply-' + comment.id} className="sr-only">Reply to {authorName}</label>
@@ -803,14 +804,20 @@ export default function AnnouncementsPage() {
     >
       {!isDiscussionPage && !hasAnnouncementDeepLink && (
         <header className="kyu-announcements-heading">
-          <div className="min-w-0">
-            <p className="kyu-announcements-kicker">KYU-R / COMMUNITY</p>
-            <h1 className="flex items-center gap-2"><KyuIcon name="megaphone" className="size-6 shrink-0" />Announcements</h1>
-            <p className="kyu-announcements-description">The latest updates, notices, and important information from the Kyu-R team.</p>
+          <div className="kyu-announcements-heading-copy min-w-0">
+            <p className="kyu-announcements-kicker">KYU-R / OFFICIAL UPDATES</p>
+            <h1><span className="kyu-announcements-title-icon" aria-hidden="true"><KyuIcon name="megaphone" className="size-6" /></span><span>Announcements</span></h1>
+            <p className="kyu-announcements-description">Important updates, notices, and news from the Kyu-R team — all in one place.</p>
+            <div className="kyu-announcements-meta" aria-label="Announcement summary">
+              <span>{announcements.length.toLocaleString()} {announcements.length === 1 ? 'update' : 'updates'}</span>
+              {announcements.some((item) => item.isPinned) && (
+                <span><PinIcon /> {announcements.filter((item) => item.isPinned).length.toLocaleString()} pinned</span>
+              )}
+            </div>
           </div>
           <button type="button" onClick={loadAnnouncements} disabled={loading} className="kyu-announcements-refresh" aria-label="Refresh announcements">
             <RefreshIcon />
-            <span>Refresh</span>
+            <span>{loading ? 'Refreshing' : 'Refresh'}</span>
           </button>
         </header>
       )}
@@ -856,7 +863,7 @@ export default function AnnouncementsPage() {
                     ? 'kyu-announcement-post'
                     : 'none',
                 }}
-                className="kyu-feed-enter kyu-announcement-card kyu-social-post group relative min-w-0"
+                className={`kyu-feed-enter kyu-announcement-card kyu-social-post group relative min-w-0 ${announcement.isPinned ? "is-pinned" : ""}`}
               >
                 {heartMotion?.id === announcement.id && (
                   <div key={heartMotion.key} className={`kyu-heart-burst kyu-heart-burst--${heartMotion.type}`} aria-hidden="true">
@@ -876,40 +883,48 @@ export default function AnnouncementsPage() {
                 )}
                 <div className="kyu-announcement-card-main">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--kyu-teal-soft)] text-[#145b46]">
+                    <div className="kyu-announcement-author-mark flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
                       <AnnouncementIcon />
                     </div>
                     <div className="min-w-0 flex-1 pt-0.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-extrabold tracking-tight text-[var(--kyu-ink)]">Kyu-R Team</span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--kyu-purple-soft)] px-2.5 py-1 text-xs font-semibold text-[#30278f]">
-                          <VerifiedIcon /> Official
+                        <span className="kyu-announcement-official inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold">
+                          <VerifiedIcon /> Official update
                         </span>
                         {announcement.isPinned && <Badge variant="warning">Pinned</Badge>}
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--kyu-muted)]">
+                      <div className="kyu-announcement-byline mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--kyu-muted)]">
                         <RelativeTime value={announcement.createdAt} />
-                        <span aria-hidden="true">·</span>
-                        <span>{audience}</span>
-                        <span aria-hidden="true">·</span>
-                        <GlobeIcon />
+                        <span className="kyu-announcement-meta-dot" aria-hidden="true" />
+                        <span className="kyu-announcement-audience">{audience}</span>
                       </div>
                     </div>
-                    {announcement.isPinned && <div className="rounded-xl bg-[#fff4d8] p-2 text-[#704900]" title="Pinned announcement"><PinIcon /></div>}
                   </div>
 
                   {((announcement.title ?? '').trim() || String(announcement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim()) && (
-                    <div className="kyu-social-post-copy mt-4 min-w-0">
-                      {(announcement.title ?? '').trim() && <h2 className="break-words text-base font-extrabold leading-snug tracking-tight text-[var(--kyu-ink)] sm:text-lg">{announcement.title.trim()}</h2>}
-                      {String(announcement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim() && <AnnouncementExpandableBody announcementId={announcement.id} html={announcement.body} className={(announcement.title ?? '').trim() ? 'mt-2' : ''} />}
+                    <div className="kyu-announcement-content mt-5 min-w-0">
+                      {(announcement.title ?? '').trim() && (
+                        <h2 className="kyu-announcement-title break-words text-base font-extrabold leading-snug tracking-tight text-[var(--kyu-ink)] sm:text-lg">
+                          {announcement.title.trim()}
+                        </h2>
+                      )}
+                      {String(announcement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim() && (
+                        <AnnouncementExpandableBody
+                          announcementId={announcement.id}
+                          html={announcement.body}
+                          className={(announcement.title ?? '').trim() ? 'mt-3' : ''}
+                        />
+                      )}
                     </div>
                   )}
-                    {announcement.expiresAt && (
-                      <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-bg-muted)] px-2.5 py-1.5 text-[0.6875rem] font-medium text-[var(--kyu-muted)]">
-                        <ClockIcon /> Expires {formatDate(announcement.expiresAt)}
-                      </div>
-                    )}
-                  </div>
+                  {announcement.expiresAt && (
+                    <div className="kyu-announcement-expiry mt-4 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold">
+                      <ClockIcon />
+                      <span>Available until {formatDate(announcement.expiresAt)}</span>
+                    </div>
+                  )}
+                </div>
 
                 <div className="kyu-announcement-divider" />
                 <div className="kyu-announcement-reaction-summary">
@@ -976,8 +991,9 @@ export default function AnnouncementsPage() {
           >
             <header className="kyu-discussion-header flex shrink-0 items-center justify-between gap-3 border-b border-[var(--kyu-border)] px-3 py-3 sm:px-4">
               <div className="min-w-0">
-                <h2 id="announcement-comments-title" className="flex items-center gap-2 text-lg font-bold tracking-tight"><KyuIcon name="message" className="size-5 shrink-0 text-[var(--kyu-purple)]" />Discussion</h2>
-                <p className="text-xs text-[var(--kyu-muted)]">{Number(activeAnnouncement.commentCount ?? 0).toLocaleString()} comments</p>
+                <p className="kyu-discussion-kicker">COMMUNITY / DISCUSSION</p>
+                <h2 id="announcement-comments-title" className="flex items-center gap-2 text-lg font-extrabold tracking-tight"><span className="kyu-discussion-heading-icon"><KyuIcon name="message" className="size-5" /></span>Join the conversation</h2>
+                <p className="mt-1 text-xs text-[var(--kyu-muted)]">{Number(activeAnnouncement.commentCount ?? 0).toLocaleString()} {Number(activeAnnouncement.commentCount ?? 0) === 1 ? 'comment' : 'comments'} · Share a thoughtful response</p>
               </div>
               {isDiscussionPage ? <button type="button" onClick={returnFromDiscussion} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"><BackIcon /> Back to announcements</button> : <button data-dialog-close type="button" onClick={() => { closeDiscussion(); setReportTarget(null); }} aria-label="Close comments" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-ink)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"><CloseIcon /></button>}
             </header>
@@ -1004,7 +1020,7 @@ export default function AnnouncementsPage() {
 
             <div
               onScroll={!isDiscussionPage ? (event) => setShowDiscussionScrollTop(event.currentTarget.scrollTop > 360) : undefined}
-              className={isDiscussionPage ? "kyu-discussion-body px-3 py-4 sm:px-4 sm:py-5" : "kyu-discussion-body kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}
+              className={isDiscussionPage ? "kyu-discussion-body kyu-discussion-body-redesign px-3 py-4 sm:px-4 sm:py-5" : "kyu-discussion-body kyu-discussion-body-redesign kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}
             >
               {activeAnnouncement.commentsDisabled ? (
                 <div className="flex items-start gap-3 rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 py-3">
@@ -1012,7 +1028,7 @@ export default function AnnouncementsPage() {
                   <div><p className="text-sm font-semibold">Comments are turned off</p><p className="mt-0.5 text-xs text-[var(--kyu-muted)]">The announcement owner has disabled new comments and replies. Existing discussion remains available.</p></div>
                 </div>
               ) : (
-              <form onSubmit={(event) => submitComment(event, activeAnnouncement.id)} className="kyu-discussion-composer flex items-start gap-2.5">
+              <form onSubmit={(event) => submitComment(event, activeAnnouncement.id)} className="kyu-discussion-composer kyu-discussion-composer-redesign flex items-start gap-2.5">
                 <Avatar name={currentUser?.displayName || currentUser?.email || 'You'} size="sm" className="mt-1" />
                 <div className="min-w-0 flex-1">
                   <label htmlFor={`comment-${activeAnnouncement.id}`} className="sr-only">Write a comment</label>
@@ -1048,9 +1064,12 @@ export default function AnnouncementsPage() {
                   <p className="mt-1 text-sm text-[var(--kyu-muted)]">{activeAnnouncement.commentsDisabled ? 'This announcement has no comments.' : 'Start the discussion with a comment.'}</p>
                 </div>
               ) : (
-                <ol className="kyu-comment-list mt-4 list-none p-0" aria-label="Announcement comments">
-                  {rootComments.map((comment) => <li key={comment.id}>{renderComment(comment)}</li>)}
-                </ol>
+                <>
+                  <div className="kyu-comment-section-heading"><div><span className="kyu-discussion-kicker">THE THREAD</span><h3>Recent comments</h3></div><span className="kyu-comment-total">{rootComments.length} {rootComments.length === 1 ? 'conversation' : 'conversations'}</span></div>
+                  <ol className="kyu-comment-list kyu-comment-list-redesign mt-4 list-none p-0" aria-label="Announcement comments">
+                    {rootComments.map((comment) => <li key={comment.id}>{renderComment(comment)}</li>)}
+                  </ol>
+                </>
               )}
 
               {commentPages[activeAnnouncement.id]?.hasMore && (
@@ -1123,7 +1142,6 @@ function HeartMiniIcon() { return <KyuIcon name="heartFilled" className="h-3 w-3
 function CommentIcon() { return <KyuIcon name="message" className="h-[1.125rem] w-[1.125rem]" />; }
 function RefreshIcon() { return <KyuIcon name="refresh" className="h-4 w-4" />; }
 function VerifiedIcon() { return <KyuIcon name="verified" className="h-3 w-3" />; }
-function GlobeIcon() { return <KyuIcon name="globe" className="h-3 w-3" />; }
 function PinIcon() { return <KyuIcon name="pin" className="h-4 w-4" />; }
 function ClockIcon() { return <KyuIcon name="clock" className="h-3 w-3" />; }
 function UserIcon() { return <KyuIcon name="user" className="h-4 w-4" />; }

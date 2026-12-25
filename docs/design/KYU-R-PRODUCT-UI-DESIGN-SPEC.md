@@ -1,6 +1,6 @@
 # Kyu-R Product UI Design Specification
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** Design baseline for implementation  
 **Reference direction:** Kahoot! interaction design + Duolingo learning progression + Kyu-R's own purple identity
 
@@ -260,3 +260,44 @@ A redesigned page is complete only when:
 - Keyboard and accessibility checks pass.
 - Relevant tests and production build pass.
 - Any environment or deployment limitation is reported separately from code quality.
+
+
+## 11. Unified Kyu-R design quality bar — “same, but better”
+
+Kyu-R should feel like one coherent product that combines the strongest ideas behind Kahoot! and Duolingo, then improves them through its own visual identity and interaction quality. This is a shared product rule for every surface, not a page-by-page choice of unrelated styles.
+
+### The shared foundation
+
+- **One identity:** Kyu-R purple remains the primary brand anchor. Teal, gold, coral, blue, and neutral surfaces retain their semantic roles. User-selected color themes must continue to work.
+- **One component language:** buttons, cards, inputs, selection controls, dialogs, toasts, badges, navigation, and feedback share the same tokens for color, typography, shape, elevation, focus, and motion.
+- **One typography and spacing rhythm:** use the existing display/UI font tokens and a consistent hierarchy. Keep metadata quieter than content and primary actions stronger than secondary actions.
+- **One interaction standard:** predictable hover, focus, pressed, disabled, loading, success, and error states. Maintain accessible names, keyboard behavior, and comfortable touch targets.
+- **One responsive standard:** shared components should behave consistently at mobile, tablet, and desktop sizes without clipping or accidental horizontal scrolling.
+
+### Where the inspirations contribute
+
+- **Duolingo:** approachable learning structure, clear progression, friendly guidance, consistent navigation, and motivating but factual feedback.
+- **Kahoot!:** focused gameplay, high-visibility answer choices, immediate feedback, lively but purposeful moments, and celebratory results.
+- **Kyu-R's improvement:** clearer information hierarchy, calmer surfaces where concentration matters, stronger accessibility, better responsive behavior, and a consistent system that connects the learning and game experiences.
+
+### Context changes the emphasis, not the identity
+
+- Learning and student dashboards may be friendly and encouraging.
+- Live gameplay may be bold, colorful, and energetic.
+- Quiz authoring should be focused and easy to scan.
+- Analytics, research, and administration should be calm, precise, and professional.
+- Public information and community discussions may be editorial and expressive.
+
+These are different compositions of the same Kyu-R system. They must not introduce unrelated brand colors, typography, control shapes, shadows, or interaction patterns.
+
+### Consistency checks before merging a redesign
+
+1. Prefer semantic tokens from `client/styles/tokens.css` over hard-coded brand colors, arbitrary radii, or one-off shadows.
+2. Reuse existing shared components and component contracts; add a new variant only when a real interaction or content need requires it.
+3. Verify the same component in at least two different contexts (for example, a button in a dashboard and in a dialog).
+4. Check light mode, dark mode, and supported user-selected color themes.
+5. Check keyboard focus, reduced motion, loading/empty/error/success states, and narrow mobile layouts.
+6. Remove decorative motion or emphasis that competes with the page's primary task.
+7. Do not change routes, permissions, data contracts, scoring, realtime behavior, or business rules as part of a visual consistency pass.
+
+A redesign is not complete merely because an individual page looks polished. It is complete when it looks and behaves like Kyu-R, and the whole product feels more coherent than the sum of its inspirations.
