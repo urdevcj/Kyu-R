@@ -137,3 +137,55 @@ html.kyu-global-protection [role="textbox"] {
 @media (prefers-reduced-motion: reduce) {
   .kyu-context-menu { animation: none !important; }
 }
+
+
+/* Kyu-R learning journey polish — applied after legacy interaction layers. */
+.kyu-library-header {
+  border-color: var(--kyu-border) !important;
+  padding-bottom: 1.25rem;
+}
+.kyu-library-controls {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.25rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-library-results-heading { border-color: var(--kyu-border) !important; }
+.kyu-library-motion .kyu-library-grid > li > article {
+  border: 1px solid var(--kyu-border) !important;
+  border-radius: 1.125rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-library-motion .kyu-library-grid > li > article:hover {
+  border-color: var(--kyu-purple) !important;
+}
+.kyu-library-motion .kyu-library-controls [role="search"] input {
+  border-color: var(--kyu-border-strong);
+  border-radius: .875rem;
+  background: var(--kyu-page);
+}
+.kyu-library-motion .kyu-library-controls [role="search"] input:focus {
+  border-color: var(--kyu-purple);
+  box-shadow: 0 0 0 3px var(--color-brand-focus);
+}
+.kyu-quiz-detail {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.5rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-quiz-detail-rail { background: var(--color-bg-muted) !important; }
+.kyu-quiz-detail-play {
+  border-color: var(--kyu-purple) !important;
+  border-radius: .875rem !important;
+  background: var(--kyu-purple) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 14px rgb(91 79 232 / 18%) !important;
+}
+.kyu-quiz-detail-play:hover { background: var(--kyu-purple-hover) !important; }
+.kyu-quiz-detail-play-icon { color: var(--kyu-purple) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .kyu-library-motion .kyu-library-grid > li > article,
+  .kyu-quiz-detail, .kyu-quiz-detail * { animation: none !important; transition: none !important; }
+}
