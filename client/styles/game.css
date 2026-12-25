@@ -296,10 +296,30 @@
   .match-question-panel h2 { min-height:9rem; }
   .match-sidebar { margin-top:.2rem; }
 }
+/* Keep the live match HUD compact on narrow screens without shrinking
+   the question or answer targets. */
+@media (max-width: 639px) {
+  .match-hud [role="timer"] svg { width: 56px; height: 56px; }
+  .match-hud [role="timer"] > span { font-size: .68rem; }
+}
+
+/* A landscape phone has enough width for the familiar four-tile answer
+   layout while portrait phones retain a readable single column. */
+@media (orientation: landscape) and (max-width: 900px) and (min-height: 360px) {
+  .match-answer-panel [role="group"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Respect reduced-motion preferences across both solo and multiplayer play. */
 @media (prefers-reduced-motion: reduce) {
   .solo-question-stage.question-enter, .solo-answer-stage.question-enter,
-  .match-sidebar > div:first-child, .question-enter {
+  .match-sidebar > div:first-child, .question-enter,
+  .answer-reveal-correct, .answer-reveal-incorrect,
+  .score-increment, .timer-pulse, .timer-shake, .timer-urgent,
+  .result-banner-enter, .match-answer-panel [role="group"] > button,
+  .match-question-panel, .match-hud {
     animation:none !important;
+    transition:none !important;
+    scroll-behavior:auto !important;
   }
   .solo-answer-stage [role="group"] > button,
   .solo-next-action, .match-sidebar [aria-label^="Rank"] {
