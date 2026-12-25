@@ -43,15 +43,21 @@ SET role = normalized.role_set,
 FROM normalized
 WHERE target.user_id = normalized.user_id
   AND target.ctid = (
-    SELECT min(source.ctid)
+    SELECT source.ctid
     FROM public.user_roles source
     WHERE source.user_id = target.user_id
+    ORDER BY source.ctid
+    LIMIT 1
   );
 
 DELETE FROM public.user_roles a
-USING public.user_roles b
-WHERE a.user_id = b.user_id
-  AND a.ctid > b.ctid;
+WHERE a.ctid <> (
+  SELECT keep_row.ctid
+  FROM public.user_roles keep_row
+  WHERE keep_row.user_id = a.user_id
+  ORDER BY keep_row.ctid
+  LIMIT 1
+);
 
 ALTER TABLE public.user_roles
   ADD CONSTRAINT user_roles_pkey PRIMARY KEY (user_id),
@@ -104,17 +110,12 @@ BEGIN
   INTO NEW.role
   FROM unnest(v_roles) AS item;
 
-  IF TG_OP = 'UPDATE'
-     AND 'Panelist' = ANY(NEW.role)
-     AND NOT ('Panelist' = ANY(OLD.role)) THEN
-    PERFORM pg_advisory_xact_lock(731904221);
-    IF (SELECT count(*) FROM public.user_roles WHERE 'Panelist' = ANY(role)) >= 6 THEN
-      RAISE EXCEPTION 'Panelist cap reached. Maximum 6 Panelist accounts are allowed platform-wide.';
-    END IF;
-  ELSIF TG_OP = 'INSERT' AND 'Panelist' = ANY(NEW.role) THEN
-    PERFORM pg_advisory_xact_lock(731904221);
-    IF (SELECT count(*) FROM public.user_roles WHERE 'Panelist' = ANY(role)) >= 6 THEN
-      RAISE EXCEPTION 'Panelist cap reached. Maximum 6 Panelist accounts are allowed platform-wide.';
+  IF 'Panelist' = ANY(NEW.role) THEN
+    IF TG_OP = 'INSERT' OR NOT ('Panelist' = ANY(OLD.role)) THEN
+      PERFORM pg_advisory_xact_lock(731904221);
+      IF (SELECT count(*) FROM public.user_roles WHERE 'Panelist' = ANY(role)) >= 6 THEN
+        RAISE EXCEPTION 'Panelist cap reached. Maximum 6 Panelist accounts are allowed platform-wide.';
+      END IF;
     END IF;
   END IF;
 
