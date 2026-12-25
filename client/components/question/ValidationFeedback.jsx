@@ -1,70 +1,85 @@
 import { cn } from "@/utils/cn";
 import KyuIcon from "@/components/icons";
 
-const ERROR_ICON = <KyuIcon name="error" className="mt-0.5 h-4 w-4 shrink-0" />;
-
-const WARNING_ICON = <KyuIcon name="warning" className="mt-0.5 h-4 w-4 shrink-0" />;
-
 const VARIANT_CONFIG = {
   error: {
-    container:
-      "border-error/30 bg-error/5 dark:border-error/20 dark:bg-error/10",
-    icon: "text-error",
-    text: "text-error dark:text-error/90",
-    icon: ERROR_ICON,
-    iconColor: "text-error",
+    title: "Fix this before continuing",
+    icon: "error",
+    container: "border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)]",
+    iconSurface: "bg-[var(--kyu-card)] text-[var(--kyu-error)]",
+    text: "text-[var(--kyu-error)]",
   },
   warning: {
-    container:
-      "border-warning/30 bg-warning/5 dark:border-warning/20 dark:bg-warning/10",
-    icon: WARNING_ICON,
-    iconColor: "text-warning dark:text-warning/90",
-    text: "text-warning-dark dark:text-warning/90",
+    title: "A quick check",
+    icon: "warning",
+    container: "border-[var(--kyu-warning)]/30 bg-[var(--color-warning-bg)]",
+    iconSurface: "bg-[var(--kyu-card)] text-[var(--kyu-warning)]",
+    text: "text-[var(--kyu-ink)]",
+  },
+  success: {
+    title: "Looking good",
+    icon: "checkCircle",
+    container: "border-[var(--kyu-success)]/25 bg-[var(--kyu-teal-soft)]",
+    iconSurface: "bg-[var(--kyu-card)] text-[var(--kyu-success)]",
+    text: "text-[var(--kyu-ink)]",
+  },
+  info: {
+    title: "For your information",
+    icon: "info",
+    container: "border-[var(--kyu-purple)]/25 bg-[var(--kyu-purple-soft)]",
+    iconSurface: "bg-[var(--kyu-card)] text-[var(--kyu-purple)]",
+    text: "text-[var(--kyu-ink)]",
   },
 };
 
 export default function ValidationFeedback({
   messages,
   variant = "error",
+  title,
   className,
 }) {
-  if (!messages || messages.length === 0) return null;
+  const items = Array.isArray(messages) ? messages : messages ? [messages] : [];
+  if (items.length === 0) return null;
 
   const config = VARIANT_CONFIG[variant] ?? VARIANT_CONFIG.error;
-  const isSingle = messages.length === 1;
+  const isError = variant === "error";
 
   return (
     <div
-      role="alert"
-      aria-live="polite"
+      role={isError ? "alert" : "status"}
+      aria-atomic="true"
       className={cn(
-        "rounded-xl border px-4 py-3",
+        "flex items-start gap-3 rounded-2xl border px-3.5 py-3.5 sm:px-4",
         config.container,
         className
       )}
     >
-      {isSingle ? (
-        <div className="flex gap-2.5">
-          <span className={config.iconColor}>{config.icon}</span>
-          <p className={cn("text-sm leading-snug", config.text)}>
-            {messages[0]}
+      <span
+        className={cn(
+          "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-sm",
+          config.iconSurface
+        )}
+        aria-hidden="true"
+      >
+        <KyuIcon name={config.icon} className="h-4.5 w-4.5" />
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-extrabold leading-5 text-[var(--kyu-ink)]">
+          {title || config.title}
+        </p>
+        {items.length === 1 ? (
+          <p className={cn("mt-1 text-sm leading-5", config.text)}>
+            {items[0]}
           </p>
-        </div>
-      ) : (
-        <div className="flex gap-2.5">
-          <span className={cn(config.iconColor, "mt-0.5")}>{config.icon}</span>
-          <ul className="flex flex-col gap-1.5">
-            {messages.map((message, i) => (
-              <li
-                key={i}
-                className={cn("text-sm leading-snug", config.text)}
-              >
-                {message}
-              </li>
+        ) : (
+          <ul className={cn("mt-1.5 flex list-disc flex-col gap-1 pl-4 text-sm leading-5 marker:text-current", config.text)}>
+            {items.map((message, index) => (
+              <li key={index}>{message}</li>
             ))}
           </ul>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
