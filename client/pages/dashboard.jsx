@@ -150,7 +150,11 @@ export default function DashboardPage() {
             {displayNameLoading ? (
               <span aria-label="Loading display name" aria-busy="true" className="kyu-profile-skeleton inline-block h-[0.9em] w-40 translate-y-[0.04em] rounded-md align-baseline" />
             ) : (
-              <>Ready for a quick win, {displayName}?</>
+              {performancePending
+                ? <>Welcome back, {displayName}.</>
+                : totalAnswered > 0
+                  ? <>Ready for a quick win, {displayName}?</>
+                  : <>Start with something interesting, {displayName}.</>}
             )}
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base sm:leading-7">
@@ -382,6 +386,9 @@ export default function DashboardPage() {
         .dashboard-quiz-grid article { transition:border-color 180ms ease,background-color 180ms ease; }
         @media (hover:hover) and (pointer:fine) {
           .dashboard-quiz-grid article:hover { border-color:var(--kyu-purple); }
+        }
+        @media (max-width: 639px) {
+          .dashboard-kyur > section:first-child > div:first-child::after { display:none; }
         }
         @media (prefers-reduced-motion:reduce) {
           .dashboard-workspace-action,.dashboard-quiz-grid article { transition:none!important; transform:none!important; }
