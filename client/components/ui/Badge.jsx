@@ -14,35 +14,35 @@ const variantStyles = {
     solid:
       "bg-[var(--kyu-purple)] text-[#fff]",
     subtle:
-      "bg-[var(--kyu-purple-soft)] text-[#30278f] border border-transparent",
+      "bg-[var(--kyu-purple-soft)] text-[var(--kyu-ink)] border border-transparent",
   },
   // Success — correct answers, published status, active sessions
   success: {
     solid:
       "bg-[var(--kyu-success)] text-[#fff]",
     subtle:
-      "bg-[var(--kyu-teal-soft)] text-[#145b46] border border-transparent",
+      "bg-[var(--kyu-teal-soft)] text-[var(--kyu-ink)] border border-transparent",
   },
   // Error — incorrect answers, failed states, destructive flags
   error: {
     solid:
       "bg-[var(--kyu-error)] text-[#fff]",
     subtle:
-      "bg-[var(--kyu-coral-soft)] text-[#702b35] border border-transparent",
+      "bg-[var(--kyu-coral-soft)] text-[var(--kyu-ink)] border border-transparent",
   },
   // Warning — approaching limits, soft validation flags, reconnecting
   warning: {
     solid:
       "bg-[var(--kyu-warning)] text-[#fff]",
     subtle:
-      "bg-[#fff4d8] text-[#704900] border border-transparent",
+      "bg-[var(--color-warning-bg)] text-[var(--kyu-ink)] border border-transparent",
   },
   // Info — informational, role labels, game mode indicators
   info: {
     solid:
       "bg-[var(--kyu-blue)] text-[#fff]",
     subtle:
-      "bg-[var(--kyu-blue-soft)] text-[#1c376a] border border-transparent",
+      "bg-[var(--kyu-blue-soft)] text-[var(--kyu-ink)] border border-transparent",
   },
 };
 
