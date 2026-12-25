@@ -1762,7 +1762,7 @@ function AboutUsContent() {
         <div className="kyu-about-story-learning-heading"><p className="kyu-about-story-eyebrow">A SIMPLE LEARNING LOOP</p><h2>Every round gives you a next step.</h2><p>Quizzes can help turn a topic into an active learning moment.</p></div>
         <div className="kyu-about-story-steps">
           {[
-            ["Prepare", "Create a quiz or choose one that is available.", "edit"],
+            ["Prepare", "Create a quiz or choose one that is available.", "create"],
             ["Participate", "Answer on your own or join a multiplayer room.", "users"],
             ["Review", "Complete the activity and look at the result.", "chart"],
             ["Continue", "Return to a topic and practise again when useful.", "refresh"],
@@ -1774,7 +1774,7 @@ function AboutUsContent() {
 
       <section data-kyu-reveal className="kyu-about-story-research">
         <div className="kyu-about-story-research-copy"><p className="kyu-about-story-eyebrow">RESEARCH FOUNDATION</p><h2>Why quizzes can support practice.</h2><p>One relevant learning strategy is <strong>retrieval practice</strong>: making an effort to bring information to mind instead of only reviewing it again. Research reviews describe how practising retrieval can support later retention in a range of learning contexts.</p><p>This provides part of the educational rationale for question-based practice. Kyu-R itself is not evaluated by the cited review, and this reference does not establish that using Kyu-R produces a particular learning outcome.</p></div>
-        <aside className="kyu-about-story-citation"><span>SELECTED LITERATURE</span><strong>McDermott, K. B. (2021). Practicing Retrieval Facilitates Learning.</strong><p>Annual Review of Psychology, 72, 609–633.</p><a href="https://doi.org/10.1146/annurev-psych-010419-051019" target="_blank" rel="noopener noreferrer">Read the research review <span className="sr-only">(opens in a new tab)</span><KyuIcon name="arrowUpRight" className="h-4 w-4" /></a></aside>
+        <aside className="kyu-about-story-citation"><span>SELECTED LITERATURE</span><strong>McDermott, K. B. (2021). Practicing Retrieval Facilitates Learning.</strong><p>Annual Review of Psychology, 72, 609–633.</p><a href="https://doi.org/10.1146/annurev-psych-010419-051019" target="_blank" rel="noopener noreferrer">Read the research review <span className="sr-only">(opens in a new tab)</span><KyuIcon name="arrowRight" className="h-4 w-4" /></a></aside>
       </section>
 
       <section id="about-principles" data-kyu-reveal className="kyu-about-story-section">
