@@ -51,7 +51,7 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
                   "flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors",
                   isSelected
                     ? "bg-white/15 text-white"
-                    : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)] group-hover:bg-white/15 group-hover:text-white group-active:bg-white/15 group-active:text-white group-focus-visible:bg-white/15 group-focus-visible:text-white group-focus-visible:bg-white/15 group-focus-visible:text-white"
+                    : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)] group-hover:bg-white/15 group-hover:text-white group-active:bg-white/15 group-active:text-white group-focus-visible:bg-white/15 group-focus-visible:text-white"
                 )}
                 aria-hidden="true"
               >
