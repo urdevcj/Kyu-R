@@ -102,7 +102,7 @@ function ProfilePageContent() {
       <section role="tabpanel" id={`profile-panel-${activeTab}`} aria-labelledby={`profile-tab-${activeTab}`} className="kyu-profile-panel min-w-0" key={activeTab}>
         {activeTab === PROFILE_TABS.OVERVIEW && (
           <div className="kyu-profile-overview space-y-7 sm:space-y-9">
-            <ProfileStats stats={profile?.stats ?? profile} />
+            <ProfileStats stats={profile?.stats ?? profile} loading={profileHeaderLoading} />
             <section aria-labelledby="profile-activity-heading" className="kyu-profile-activity overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]">
               <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-4 sm:px-5">
                 <div>
