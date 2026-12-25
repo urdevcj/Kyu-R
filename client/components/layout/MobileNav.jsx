@@ -52,10 +52,10 @@ export default function MobileNav() {
           onClick={() => setMoreOpen(false)}
         />
       )}
-      {moreOpen && (
-        <div
+      <div
           id="kyu-mobile-more"
           aria-label="More navigation"
+          hidden={!moreOpen}
           className="absolute bottom-[calc(100%+.5rem)] right-3 z-50 max-h-[min(70dvh,34rem)] w-[min(20rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3 shadow-xl"
         >
           <p className="px-2 pb-2 text-sm font-bold text-[var(--kyu-ink)]">More from Kyu-R</p>
@@ -82,8 +82,7 @@ export default function MobileNav() {
               </ul>
             </section>
           ))}
-        </div>
-      )}
+      </div>
       <nav aria-label="Primary navigation" className="relative z-50 grid grid-cols-4 gap-1">
         {PRIMARY_MOBILE_NAV.map((item) => {
           const active = isActive(item.href);

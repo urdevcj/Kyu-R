@@ -10,7 +10,6 @@ export function getNavigationGroups(includePlatform = false) {
   return [
     {
       label: "Workspace",
-      description: "Learn, create, and track your progress.",
       items: [
         { label: "Home", href: ROUTES.DASHBOARD, icon: "home" },
         { label: "Explore quizzes", href: ROUTES.LIBRARY, icon: "openBook" },
