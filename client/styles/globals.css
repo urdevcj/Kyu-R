@@ -5637,14 +5637,14 @@ body {
 @layer base {
   html { background: var(--kyu-page); }
   body {
-    font-family: var(--kyu-ui-font);
+    font-family: var(--kyu-font-family, var(--kyu-ui-font));
     background: var(--kyu-page);
     color: var(--kyu-ink);
     font-size: 1rem;
     line-height: 1.6;
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--kyu-display-font);
+    font-family: var(--kyu-brand-font-family, var(--kyu-display-font));
     color: var(--kyu-ink);
     letter-spacing: -0.035em;
   }
@@ -5718,4 +5718,24 @@ body {
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
   }
+}
+
+
+/* Typography utility aliases retained for untouched routes; all resolve to Kyu-R type tokens. */
+@layer utilities {
+  .md3-display-large { font-family: var(--kyu-brand-font-family); font-size: 3.25rem; line-height: 1.12; font-weight: 800; letter-spacing: -.045em; }
+  .md3-display-medium { font-family: var(--kyu-brand-font-family); font-size: 2.75rem; line-height: 1.16; font-weight: 800; letter-spacing: -.04em; }
+  .md3-display-small { font-family: var(--kyu-brand-font-family); font-size: 2.25rem; line-height: 1.2; font-weight: 800; letter-spacing: -.035em; }
+  .md3-headline-large { font-family: var(--kyu-brand-font-family); font-size: 2rem; line-height: 1.25; font-weight: 750; letter-spacing: -.03em; }
+  .md3-headline-medium { font-family: var(--kyu-brand-font-family); font-size: 1.75rem; line-height: 1.28; font-weight: 750; letter-spacing: -.025em; }
+  .md3-headline-small { font-family: var(--kyu-brand-font-family); font-size: 1.5rem; line-height: 1.32; font-weight: 750; }
+  .md3-title-large { font-size: 1.25rem; line-height: 1.4; font-weight: 750; letter-spacing: -.02em; }
+  .md3-title-medium { font-size: 1rem; line-height: 1.5; font-weight: 700; }
+  .md3-title-small { font-size: .875rem; line-height: 1.45; font-weight: 700; }
+  .md3-body-large { font-size: 1.0625rem; line-height: 1.6; font-weight: 400; }
+  .md3-body-medium { font-size: .9375rem; line-height: 1.55; font-weight: 400; }
+  .md3-body-small { font-size: .8125rem; line-height: 1.5; font-weight: 400; }
+  .md3-label-large { font-size: .9375rem; line-height: 1.45; font-weight: 700; }
+  .md3-label-medium { font-size: .8125rem; line-height: 1.4; font-weight: 700; }
+  .md3-label-small { font-size: .75rem; line-height: 1.35; font-weight: 700; }
 }
