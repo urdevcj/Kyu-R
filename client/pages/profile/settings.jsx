@@ -75,7 +75,7 @@ function PrivacySettingsSkeleton() {
 
 export default function SettingsPage() {
   const router = useRouter();
-  const { profile, loading, fetchProfile } = useProfile();
+  const { profile, profileError, loading, fetchProfile } = useProfile();
   const clearAuth = useAuthStore((state) => state.clear);
   const setGlobalLoading = useUiStore((state) => state.setGlobalLoading);
   const clearGlobalLoading = useUiStore((state) => state.clearGlobalLoading);
@@ -86,6 +86,15 @@ export default function SettingsPage() {
   useEffect(() => {
     fetchProfile().finally(() => setProfileRequestSettled(true));
   }, [fetchProfile]);
+
+  async function handleProfileRetry() {
+    setProfileRequestSettled(false);
+    try {
+      await fetchProfile();
+    } finally {
+      setProfileRequestSettled(true);
+    }
+  }
 
   async function handleLogout() {
     if (loggingOut) return;
@@ -115,7 +124,10 @@ export default function SettingsPage() {
       ) : !profileRequestSettled || loading ? (
         <AccountSettingsSkeleton />
       ) : (
-        <p role="alert" className="kyu-settings-account-state rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4 text-sm text-[var(--md-sys-color-on-surface-variant)]">Your account profile could not be loaded. Refresh the page and try again.</p>
+        <section role="alert" className="kyu-settings-account-state flex flex-col gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)] sm:flex-row sm:items-center sm:justify-between">
+          <p>{profileError || "Your account profile could not be loaded. Try again."}</p>
+          <Button type="button" variant="secondary" size="sm" onClick={handleProfileRetry}>Try again</Button>
+        </section>
       )}
 
       <AppearanceSettings />
