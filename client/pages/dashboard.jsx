@@ -14,7 +14,7 @@ function WorkspaceAction({ href, title, description, icon }) {
   return (
     <Link
       href={href}
-      className="dashboard-workspace-action group flex min-h-[10.5rem] flex-col justify-between rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-5 transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] sm:p-6"
+      className="dashboard-workspace-action group flex min-h-[11rem] flex-col justify-between rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-6 transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] sm:p-7"
     >
       <div className="flex items-start justify-between gap-4">
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--kyu-teal-soft)] text-[#145b46]">
@@ -22,7 +22,7 @@ function WorkspaceAction({ href, title, description, icon }) {
         </span>
         <span className="mt-1 text-[var(--kyu-muted)] transition-transform group-hover:translate-x-1"><KyuIcon name="arrowRight" className="h-4 w-4" /></span>
       </div>
-      <span className="mt-7 block">
+      <span className="mt-8 block">
         <span className="block text-base font-semibold tracking-normal text-[var(--kyu-ink)]">{title}</span>
         <span className="mt-1 block text-sm leading-6 text-[var(--kyu-muted)]">{description}</span>
       </span>
@@ -77,12 +77,12 @@ export default function DashboardPage() {
       setRecommendedQuizLoading(false);
       setRecommendationFailed(false);
       return (
-    <div className="dashboard-kyur mx-auto w-full max-w-[88rem] space-y-8 pb-10 sm:space-y-10">
-      <section aria-labelledby="dashboard-welcome-heading" className={`dashboard-hero dashboard-hero--${isTeacher ? "teacher" : "student"} relative isolate grid min-w-0 gap-6 overflow-hidden rounded-[2rem] p-6 text-white sm:p-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(17rem,.7fr)] lg:items-center lg:p-10`}>
+    <div className="dashboard-kyur mx-auto w-full max-w-[88rem] space-y-10 pb-12 sm:space-y-12 lg:space-y-14">
+      <section aria-labelledby="dashboard-welcome-heading" className={`dashboard-hero dashboard-hero--${isTeacher ? "teacher" : "student"} relative isolate grid min-w-0 gap-8 overflow-hidden rounded-[2rem] p-6 text-white sm:gap-9 sm:p-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(17rem,.7fr)] lg:items-center lg:gap-10 lg:p-12`}>
         <div className="pointer-events-none absolute -right-16 -top-20 -z-10 h-72 w-72 rounded-full border-[2.5rem] border-white/10" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-28 right-[28%] -z-10 h-64 w-64 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
         <div className="relative min-w-0">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-extrabold uppercase tracking-[.12em] text-white/90">
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-extrabold uppercase tracking-[.12em] text-white/90">
             <KyuIcon name={isTeacher ? "trophy" : "sparkles"} className="h-4 w-4" />
             {isTeacher ? "Your teaching studio" : "Your play & learn space"}
           </p>
@@ -94,17 +94,17 @@ export default function DashboardPage() {
             ) : performancePending ? (
               <>Welcome back, {displayName}.</>
             ) : totalAnswered > 0 ? (
-              <>Ready for your next <span className="text-[#FFE08A]">big win</span>, {displayName}?</>
+              <>Ready for your next <span className="text-[var(--kyu-gold)]">big win</span>, {displayName}?</>
             ) : (
               <>Big ideas start with one <span className="text-[#FFE08A]">question</span>, {displayName}.</>
             )}
           </h1>
-          <p className="mt-4 max-w-xl text-sm leading-7 text-white/80 sm:text-base">
+          <p className="mt-5 max-w-xl text-sm leading-7 text-white/80 sm:text-base">
             {isTeacher
               ? "Create a quiz, bring everyone into a live room, and make learning interactive."
               : "Jump into a live game, discover a topic, or build a little momentum with practice."}
           </p>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {isTeacher ? (
               <>
                 <Link href={ROUTES.ROOM_CREATE} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[var(--kyu-purple)] shadow-[0_4px_0_rgba(26,20,90,.18)] transition hover:-translate-y-0.5 hover:shadow-[0_6px_0_rgba(26,20,90,.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-purple)]">
@@ -127,7 +127,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <aside className="dashboard-hero-aside relative flex min-h-[13rem] flex-col justify-between overflow-hidden rounded-[1.5rem] border border-white/20 bg-white/10 p-5 backdrop-blur-sm sm:min-h-[15rem] sm:p-6" aria-label={isTeacher ? "Teaching workspace shortcuts" : "Learning encouragement"}>
+        <aside className="dashboard-hero-aside relative flex min-h-[14rem] flex-col justify-between gap-7 overflow-hidden rounded-[1.5rem] border border-white/20 bg-white/10 p-6 backdrop-blur-sm sm:min-h-[16rem] sm:p-7" aria-label={isTeacher ? "Teaching workspace shortcuts" : "Learning encouragement"}>
           <div className="flex items-center justify-between gap-3">
             <span className="text-xs font-extrabold uppercase tracking-[.12em] text-white/75">{isTeacher ? "Ready when you are" : "A little progress adds up"}</span>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--kyu-gold)] text-[var(--kyu-gold-ink)]"><KyuIcon name={isTeacher ? "trophy" : "lightbulb"} className="h-5 w-5" /></span>
@@ -160,8 +160,8 @@ export default function DashboardPage() {
       )}
 
       {!isTeacher && (
-        <section aria-label="Your learning overview" className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(17rem,.85fr)]">
-          <article aria-labelledby="dashboard-practice-heading" className="dashboard-feature-card flex min-w-0 flex-col rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-5 sm:p-6">
+        <section aria-label="Your learning overview" className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(17rem,.85fr)] lg:gap-6">
+          <article aria-labelledby="dashboard-practice-heading" className="dashboard-feature-card flex min-w-0 flex-col rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-6 sm:p-7">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--kyu-teal-soft)] text-[#145b46]"><KyuIcon name="lightbulb" className="h-5 w-5" /></span>
@@ -208,7 +208,7 @@ export default function DashboardPage() {
             )}
           </article>
 
-          <article aria-labelledby="dashboard-progress-heading" aria-busy={performancePending} className="dashboard-feature-card flex min-w-0 flex-col rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-5 sm:p-6">
+          <article aria-labelledby="dashboard-progress-heading" aria-busy={performancePending} className="dashboard-feature-card flex min-w-0 flex-col rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-6 sm:p-7">
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]"><KyuIcon name="performance" className="h-5 w-5" /></span>
               <div>
@@ -233,7 +233,7 @@ export default function DashboardPage() {
       )}
 
       <section aria-labelledby="dashboard-workspace-heading">
-        <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="mb-1 text-xs font-extrabold uppercase tracking-[.1em] text-[var(--kyu-purple)]">{isTeacher ? "Build · host · review" : "More ways to learn"}</p>
             <h2 id="dashboard-workspace-heading" className="text-2xl font-extrabold tracking-[-.035em] text-[var(--kyu-ink)]">{isTeacher ? "Your teaching workspace" : "Choose your next move"}</h2>
@@ -241,7 +241,7 @@ export default function DashboardPage() {
           </div>
           {!isTeacher && <Link href={ROUTES.ROOM_CREATE} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] sm:self-auto">Host a quiz <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>}
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <WorkspaceAction href={ROUTES.CREATE} title="Create a quiz" description={isTeacher ? "Build a quiz for your next class or session." : "Turn what you're learning into a quiz."} icon={<KyuIcon name="create" className="h-6 w-6" />} />
           {isTeacher ? (
             <WorkspaceAction href={ROUTES.ROOM_CREATE} title="Host a live session" description="Choose a quiz and bring participants into a room." icon={<KyuIcon name="trophy" className="h-6 w-6" />} />
@@ -257,7 +257,7 @@ export default function DashboardPage() {
       </section>
 
       <section aria-labelledby="dashboard-quizzes-heading">
-        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mb-1 text-xs font-extrabold uppercase tracking-[.1em] text-[var(--kyu-purple)]">Find your next challenge</p>
             <h2 id="dashboard-quizzes-heading" className="text-2xl font-extrabold tracking-[-.035em] text-[var(--kyu-ink)]">{isTeacher ? "Explore published quizzes" : "Explore quizzes"}</h2>
@@ -265,7 +265,7 @@ export default function DashboardPage() {
           </div>
           <Link href={ROUTES.LIBRARY} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] sm:self-auto">View all quizzes <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>
         </div>
-        <QuizGrid quizzes={quizzes} loading={loading} error={listError} onRetry={() => fetchQuizzes({ limit: 8, page: 1 })} emptyVariant="default" emptyMessage="No published quizzes are available right now. Try again later or create one." className="dashboard-quiz-grid gap-4" />
+        <QuizGrid quizzes={quizzes} loading={loading} error={listError} onRetry={() => fetchQuizzes({ limit: 8, page: 1 })} emptyVariant="default" emptyMessage="No published quizzes are available right now. Try again later or create one." className="dashboard-quiz-grid gap-5" />
       </section>
 
       <style jsx global>{`
@@ -275,13 +275,13 @@ export default function DashboardPage() {
           box-shadow:0 8px 0 color-mix(in srgb,var(--kyu-purple) 14%,transparent),0 20px 44px color-mix(in srgb,var(--kyu-purple) 14%,transparent);
         }
         .dashboard-hero--teacher { background:linear-gradient(118deg,color-mix(in srgb,var(--kyu-purple) 90%,var(--kyu-ink)),var(--kyu-purple) 68%,color-mix(in srgb,var(--kyu-coral) 35%,var(--kyu-purple))); }
-        .dashboard-hero-aside { box-shadow:inset 0 1px 0 rgb(255 255 255 / 12%); }
+        .dashboard-hero-aside { box-shadow:inset 0 1px 0 rgb(255 255 255 / 12%); gap:1.75rem; }
         .dashboard-feature-card,.dashboard-kyur .dashboard-workspace-action {
           border-color:var(--kyu-border)!important;
           border-radius:1.5rem!important;
           box-shadow:0 2px 0 color-mix(in srgb,var(--kyu-ink) 5%,transparent);
         }
-        .dashboard-feature-card { background:var(--kyu-card)!important; }
+        .dashboard-feature-card { background:var(--kyu-card)!important; padding:clamp(1.25rem,2.2vw,1.75rem)!important; }
         .dashboard-kyur .dashboard-workspace-action {
           min-height:11rem;
           background:var(--kyu-card)!important;
@@ -299,9 +299,9 @@ export default function DashboardPage() {
           .dashboard-quiz-grid article:hover { border-color:var(--kyu-purple); box-shadow:var(--shadow-card); }
         }
         @media (max-width: 639px) {
-          .dashboard-hero { border-radius:1.5rem; }
-          .dashboard-hero-aside { min-height:11.5rem; }
-          .dashboard-kyur .dashboard-workspace-action { min-height:9.5rem; }
+          .dashboard-hero { border-radius:1.5rem; padding:1.375rem; gap:1.75rem; }
+          .dashboard-hero-aside { min-height:12rem; padding:1.25rem; }
+          .dashboard-kyur .dashboard-workspace-action { min-height:10rem; padding:1.25rem; }
         }
         @media (prefers-reduced-motion:reduce) {
           .dashboard-kyur *,.dashboard-kyur *::before,.dashboard-kyur *::after { scroll-behavior:auto!important; animation:none!important; transition:none!important; }
