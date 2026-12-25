@@ -6069,3 +6069,52 @@ body {
 :root[data-reduced-motion="true"] .kyu-about-hub *,
 :root[data-reduced-motion="true"] .kyu-about-hub *::before,
 :root[data-reduced-motion="true"] .kyu-about-hub *::after { animation: none !important; transition: none !important; }
+
+
+/* About hub hero refresh: a focused message with a playful learning snapshot. */
+.kyu-about-hub-hero-new {
+  min-height: 23rem;
+  background: linear-gradient(115deg, var(--kyu-purple-soft) 0%, var(--kyu-card) 62%, var(--kyu-teal-soft) 125%);
+}
+.kyu-about-hub-hero-new .kyu-about-hub-hero-copy { max-width: 36rem; }
+.kyu-about-hub-hero-new h1 { max-width: 31rem; }
+.kyu-about-hub-hero-scene {
+  position: relative;
+  width: min(39%, 22rem);
+  min-width: 15rem;
+  aspect-ratio: 1.12;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+}
+.kyu-about-hub-scene-card {
+  width: 84%;
+  min-height: 12rem;
+  border: 1px solid color-mix(in srgb, var(--kyu-purple) 18%, var(--kyu-border));
+  border-radius: 1.35rem;
+  padding: 1.35rem;
+  color: var(--kyu-ink);
+  background: var(--kyu-card);
+  box-shadow: 0 9px 0 color-mix(in srgb, var(--kyu-purple) 12%, transparent), var(--shadow-card);
+  transform: rotate(-3deg);
+}
+.kyu-about-hub-scene-label { display: block; color: var(--kyu-purple); font-size: .57rem; font-weight: 850; letter-spacing: .13em; }
+.kyu-about-hub-scene-main strong { display: block; max-width: 12rem; margin-top: 1.2rem; font-size: clamp(1.3rem, 2.4vw, 1.8rem); font-weight: 850; letter-spacing: -.055em; line-height: 1.05; }
+.kyu-about-hub-scene-progress { height: .55rem; overflow: hidden; margin-top: 1.2rem; border-radius: 99px; background: var(--kyu-purple-soft); }
+.kyu-about-hub-scene-progress span { display: block; width: 72%; height: 100%; border-radius: inherit; background: var(--kyu-purple); }
+.kyu-about-hub-scene-caption { display: block; margin-top: .65rem; color: var(--kyu-muted); font-size: .65rem; font-weight: 650; }
+.kyu-about-hub-scene-chip { position: absolute; display: flex; align-items: center; gap: .45rem; border: 1px solid var(--kyu-border); border-radius: .9rem; padding: .7rem .85rem; background: var(--kyu-card); box-shadow: var(--shadow-card); font-size: .64rem; font-weight: 850; letter-spacing: .08em; }
+.kyu-about-hub-scene-play { top: 9%; right: -1%; color: var(--kyu-gold-ink); transform: rotate(7deg); }
+.kyu-about-hub-scene-learn { bottom: 8%; left: -2%; color: var(--kyu-teal); transform: rotate(-7deg); }
+.kyu-about-hub-scene-star { position: absolute; top: 13%; left: 5%; width: .7rem; height: .7rem; border-radius: 2px; background: var(--kyu-coral); transform: rotate(45deg); }
+@media (max-width: 760px) {
+  .kyu-about-hub-hero-new { min-height: 0; }
+  .kyu-about-hub-hero-scene { width: 34%; min-width: 12rem; }
+}
+@media (max-width: 560px) {
+  .kyu-about-hub-hero-new { align-items: stretch; }
+  .kyu-about-hub-hero-scene { width: min(100%, 17rem); min-width: 0; align-self: center; margin: .15rem 0 .2rem; }
+  .kyu-about-hub-scene-card { min-height: 10.5rem; padding: 1.1rem; }
+  .kyu-about-hub-scene-play { right: -2%; }
+  .kyu-about-hub-scene-learn { left: -2%; }
+}
