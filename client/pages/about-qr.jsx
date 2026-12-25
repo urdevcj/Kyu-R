@@ -100,8 +100,8 @@ export default function AboutUsPage() {
         <meta name="description" content="Explore information about Kyu-R, its researchers, policies, and community standards." />
       </Head>
 
-      <main className="kyu-about-motion min-h-screen w-full bg-[var(--kyu-card)] px-3 py-4 text-[var(--kyu-ink)] sm:px-5 sm:py-6">
-        <div className="mx-auto w-full max-w-6xl">
+      <main className="kyu-about-motion kyu-public-info-page min-h-screen w-full bg-[var(--kyu-page)] px-3 py-5 text-[var(--kyu-ink)] sm:px-6 sm:py-8">
+        <div className="kyu-public-info-shell mx-auto w-full max-w-6xl">
           <Link
             href={ROUTES.PROFILE_SETTINGS}
             className="kyu-about-back inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--kyu-muted)] transition-colors duration-200 hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] motion-reduce:transition-none"
@@ -110,12 +110,12 @@ export default function AboutUsPage() {
             Back to settings
           </Link>
 
-          <header className="kyu-about-header mt-6 flex flex-col gap-2 border-b border-[var(--kyu-border)]/70 pb-5 sm:mt-8 sm:flex-row sm:items-end sm:justify-between">
+          <header className="kyu-about-header mt-6 flex flex-col gap-3 rounded-[1.75rem] border border-[var(--kyu-purple)]/20 bg-gradient-to-br from-[var(--kyu-purple-soft)]/45 via-[var(--kyu-card)] to-[var(--kyu-teal-soft)]/35 px-5 py-7 shadow-[var(--shadow-card)] sm:mt-8 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:py-9">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--kyu-purple)]">Information directory</p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">About Kyu-R</h1>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--kyu-purple)]">The Kyu-R project</p>
+              <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Get to know Kyu-R.</h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--kyu-muted)]">
-                Information about the platform, the people behind it, and the standards that guide its community.
+                Explore what the platform does, meet the people behind the research, and review the policies that guide the community.
               </p>
             </div>
             <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--kyu-border)]/70 px-3 py-1.5 text-xs font-medium text-[var(--kyu-muted)]">

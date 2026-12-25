@@ -100,7 +100,7 @@ export default function ResearcherProfilePage() {
   }, [researcher]);
 
   if (loading) return (
-    <main className="kyu-public-researcher min-h-screen w-full bg-[var(--kyu-card)] px-4 py-8 text-[var(--kyu-ink)] sm:px-6 lg:px-8">
+    <main className="kyu-public-researcher kyu-public-info-page min-h-screen w-full bg-[var(--kyu-page)] px-4 py-8 text-[var(--kyu-ink)] sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-4xl">
         <div role="status" aria-live="polite" aria-atomic="true" aria-busy="true" className="flex min-h-20 items-center gap-3 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-5 py-4 text-sm text-[var(--kyu-muted)]">
           <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46]"><KyuIcon name="clock" className="size-4" /></span>
@@ -155,8 +155,8 @@ export default function ResearcherProfilePage() {
         <meta name="description" content={researcher.summary} />
       </Head>
 
-      <main className="kyu-public-researcher min-h-screen w-full overflow-x-hidden bg-[var(--kyu-card)] px-4 py-6 text-[var(--kyu-ink)] sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-        <div ref={profileContentRef} className="kyu-info-motion-content kyu-researcher-profile-motion mx-auto w-full max-w-4xl">
+      <main className="kyu-public-researcher kyu-public-info-page min-h-screen w-full overflow-x-hidden bg-[var(--kyu-page)] px-4 py-6 text-[var(--kyu-ink)] sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        <div ref={profileContentRef} className="kyu-public-info-shell kyu-info-motion-content kyu-researcher-profile-motion mx-auto w-full max-w-4xl">
           <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--kyu-muted)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]">
             <KyuIcon name="arrowBack" className="h-4 w-4" />
             All researchers
