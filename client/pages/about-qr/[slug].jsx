@@ -2241,8 +2241,8 @@ export default function AboutInformationPage({ slug }) {
         <meta name="description" content={page.description} />
       </Head>
 
-      <main className="min-h-screen w-full bg-[var(--kyu-card)] px-4 py-6 text-[var(--kyu-ink)] sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-        <div className="mx-auto w-full max-w-6xl">
+      <main className="kyu-public-info-page min-h-screen w-full bg-[var(--kyu-page)] px-4 py-6 text-[var(--kyu-ink)] sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        <div className="kyu-public-info-shell mx-auto w-full max-w-6xl">
           <Link
             href={ROUTES.ABOUT_US}
             className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--kyu-muted)] transition-colors duration-200 hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"
@@ -2251,12 +2251,12 @@ export default function AboutInformationPage({ slug }) {
             About Kyu-R
           </Link>
 
-          <header className="mt-5 sm:mt-6">
+          <header className="kyu-public-info-heading mt-5 rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] px-5 py-5 shadow-[var(--shadow-card)] sm:mt-6 sm:px-7 sm:py-6">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--kyu-purple)]">Kyu-R</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{page.title}</h1>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{page.title}</h1>\n            <p className="mt-2 max-w-3xl text-sm leading-7 text-[var(--kyu-muted)] sm:text-base">{page.description}</p>
           </header>
 
-          <section ref={contentRef} aria-label={page.title} className={`kyu-info-motion-content mt-6 w-full ${slug === "about-us" ? "" : "kyu-info-document-motion"}`}>
+          <section ref={contentRef} aria-label={page.title} className={`kyu-public-info-content kyu-info-motion-content mt-6 w-full ${slug === "about-us" ? "" : "kyu-info-document-motion"}`}>
             {slug === "about-us" ? (
               <AboutUsContent />
             ) : slug === "researchers" ? (
