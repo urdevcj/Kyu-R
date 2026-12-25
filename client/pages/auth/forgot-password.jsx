@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Head from "next/head";
 import Link from "next/link";
 import { resetPassword } from "@/services/auth.service";
 import { ROUTES } from "@/utils/constants";
@@ -42,6 +43,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="w-full max-w-md space-y-7">
+      <Head><title>Reset your password · Kyu-R</title><meta name="description" content="Request a secure password reset link for your Kyu-R account." /></Head>
       <div className="space-y-1">
         <h1 className="md3-headline-medium text-[var(--md-sys-color-on-surface)]">
           Forgot your password?
@@ -74,7 +76,7 @@ export default function ForgotPasswordPage() {
             autoComplete="email"
             inputMode="email"
             value={email}
-            onChange={(event) => { setEmail(event.target.value); setEmailError(""); }}
+            onChange={(event) => { setEmail(event.target.value); setEmailError(""); setFormError(""); }}
             error={emailError}
             disabled={loading}
             fullWidth
