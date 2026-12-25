@@ -116,7 +116,7 @@ export default function DashboardPage() {
               </>
             ) : (
               <>
-                <button type="button" onClick={() => openModal("quickJoin")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[var(--kyu-purple)] shadow-[0_4px_0_rgba(26,20,90,.18)] transition hover:-translate-y-0.5 hover:shadow-[0_6px_0_rgba(26,20,90,.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-purple)]">
+                <button type="button" onClick={() => openModal("quickJoin")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[var(--kyu-purple)] shadow-[0_4px_0_rgba(26,20,90,.18)] transition hover:bg-[var(--kyu-purple-hover)] hover:text-white hover:-translate-y-0.5 hover:shadow-[0_6px_0_rgba(26,20,90,.18)] active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-purple)]">
                   <KyuIcon name="play" className="h-5 w-5" /> Join a live game <KyuIcon name="arrowRight" className="h-4 w-4" />
                 </button>
                 <Link href={ROUTES.LIBRARY} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-bold text-white transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
