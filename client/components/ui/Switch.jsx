@@ -42,7 +42,7 @@ const Switch = forwardRef(function Switch(
           className={cn(
             "pointer-events-none absolute inset-x-0 top-1/2 h-8 -translate-y-1/2 rounded-full border-2",
             "border-[var(--kyu-border-strong)] bg-[var(--color-bg-muted)]",
-            "transition-[background-color,border-color,box-shadow] duration-[180ms]",
+            "transition-[background-color,border-color,box-shadow] duration-150 ease-out",
             "peer-checked:border-[var(--kyu-purple)] peer-checked:bg-[var(--kyu-purple)]",
             "peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--kyu-purple)] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--kyu-card)]",
             "peer-disabled:opacity-40"
