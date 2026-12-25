@@ -6,7 +6,7 @@ export default function ServerErrorPage() {
   return (
     <>
       <Head><title>Something went wrong · Kyu-R</title><meta name="robots" content="noindex" /></Head>
-      <main className="min-h-screen flex flex-col items-center justify-center px-4 bg-[var(--md-sys-color-surface)] text-center">
+      <main className="kyu-error-page min-h-screen flex flex-col items-center justify-center px-4 bg-[var(--md-sys-color-surface)] text-center">
       <p aria-hidden="true" className="font-display font-extrabold text-[clamp(5rem,15vw,10rem)] leading-none text-[var(--md-sys-color-error)] opacity-20 select-none">
         500
       </p>
