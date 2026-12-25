@@ -320,3 +320,101 @@ html.kyu-global-protection [role="textbox"] {
   .kyu-create-editor-toolbar > div:last-child { width: 100%; justify-content: stretch; }
   .kyu-create-editor-toolbar > div:last-child > button { flex: 1 1 auto; }
 }
+
+
+/* Live rooms: Kyu-R gold for session context, purple for actions, no decorative loops. */
+.kyu-room-create > header {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.5rem !important;
+  background: linear-gradient(125deg, var(--kyu-purple-soft), var(--kyu-card) 72%) !important;
+}
+.kyu-room-create > div > section,
+.kyu-room-create > div > aside > section {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.25rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-room-lobby > section:first-child {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.5rem !important;
+  background: linear-gradient(125deg, var(--kyu-purple-soft), var(--kyu-card) 70%) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.kyu-room-lobby > section:first-child > div[style],
+.kyu-room-lobby span[class*="animate-pulse"] { animation: none !important; }
+.kyu-room-lobby > section:first-child > div[style] { display: none !important; }
+.kyu-room-lobby section:not(:first-child),
+.kyu-room-lobby section:not(:first-child) section {
+  border-color: var(--kyu-border) !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-room-lobby button:focus-visible,
+.kyu-room-game button:focus-visible,
+.kyu-room-results button:focus-visible,
+.kyu-lan-room button:focus-visible {
+  outline: 2px solid var(--kyu-focus);
+  outline-offset: 3px;
+}
+.kyu-room-game, .kyu-room-results, .kyu-lan-room {
+  background: var(--kyu-page) !important;
+  color: var(--kyu-ink) !important;
+}
+.kyu-room-game .match-hud {
+  border-color: var(--kyu-border) !important;
+  background: var(--kyu-card) !important;
+  box-shadow: 0 2px 12px rgb(36 37 58 / 5%) !important;
+}
+.kyu-room-game .match-question-panel {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.25rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.kyu-room-game .match-answer-panel [role="group"] > button {
+  min-height: 3.75rem;
+  border-radius: 1rem;
+  border-color: var(--kyu-border);
+  background: var(--kyu-card);
+}
+.kyu-room-game .match-answer-panel [role="group"] > button[aria-pressed="true"],
+.kyu-room-game .match-answer-panel [role="group"] > button[data-selected="true"] {
+  border-color: var(--kyu-purple);
+  background: var(--kyu-purple-soft);
+}
+.kyu-room-results > main > header {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.5rem !important;
+  background: linear-gradient(125deg, var(--kyu-purple-soft), var(--kyu-card) 72%) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.kyu-room-results > main > section,
+.kyu-room-results > main > div > section {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.25rem !important;
+  background: var(--kyu-card) !important;
+}
+.kyu-lan-room > div > header,
+.kyu-lan-room > div > section {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.25rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.kyu-lan-room > div > header {
+  background: linear-gradient(125deg, var(--kyu-purple-soft), var(--kyu-card) 72%) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-room-lobby *, .kyu-room-game *, .kyu-room-results *, .kyu-lan-room * {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+:root[data-reduced-motion="true"] .kyu-room-lobby *,
+:root[data-reduced-motion="true"] .kyu-room-game *,
+:root[data-reduced-motion="true"] .kyu-room-results *,
+:root[data-reduced-motion="true"] .kyu-lan-room * {
+  animation: none !important;
+  transition: none !important;
+}
