@@ -67,7 +67,7 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp
-AS $
+AS $$
 BEGIN
   IF OLD.role = 'Teacher'
     AND EXISTS (SELECT 1 FROM public.users WHERE id = OLD.user_id)
@@ -85,7 +85,7 @@ BEGIN
   END IF;
   RETURN OLD;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS user_roles_restore_student_after_teacher_removal ON public.user_roles;
 CREATE CONSTRAINT TRIGGER user_roles_restore_student_after_teacher_removal
