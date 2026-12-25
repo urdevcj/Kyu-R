@@ -22,6 +22,15 @@ function ProfilePageContent() {
   const [activeTab, setActiveTab] = useState(PROFILE_TABS.OVERVIEW);
   const [profileHeaderLoading, setProfileHeaderLoading] = useState(true);
 
+  const retryProfile = useCallback(async () => {
+    setProfileHeaderLoading(true);
+    try {
+      await fetchProfile();
+    } finally {
+      setProfileHeaderLoading(false);
+    }
+  }, [fetchProfile]);
+
   useEffect(() => {
     void fetchProfile().finally(() => setProfileHeaderLoading(false));
     void fetchHistory({ limit: PROFILE_OVERVIEW_HISTORY_LIMIT });
@@ -72,7 +81,7 @@ function ProfilePageContent() {
       {profileError && !profile ? (
         <section role="alert" className="flex flex-col gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)] sm:flex-row sm:items-center sm:justify-between">
           <p>{profileError}</p>
-          <button type="button" onClick={() => void fetchProfile()} className="inline-flex min-h-10 items-center justify-center rounded-full border border-current px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">Try again</button>
+          <button type="button" onClick={() => void retryProfile()} className="inline-flex min-h-10 items-center justify-center rounded-full border border-current px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">Try again</button>
         </section>
       ) : (
         <ProfileHeader user={profile ?? {}} role={roles?.[0]} roles={roles} highestRole={highestRole} loading={profileHeaderLoading} />
