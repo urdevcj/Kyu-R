@@ -71,10 +71,10 @@ const Select = forwardRef(function Select(
           }
           className={cn(
             // Base — full width to fill the wrapper div
-            "w-full appearance-none rounded-[.375rem] border border-[var(--kyu-border-strong)] bg-transparent font-normal outline-none text-[var(--kyu-ink)]",
+            "w-full appearance-none rounded-[var(--control-radius)] border border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] font-medium outline-none text-[var(--kyu-ink)] shadow-sm",
             // Extra right padding so text never slides under the chevron
             "pr-9",
-            "transition-[border-color,box-shadow] duration-[140ms] ease-[cubic-bezier(.2,.8,.2,1)]",
+            "transition-[border-color,box-shadow,background-color] duration-150 ease-out",
             // Dark base
             "",
             // Size
@@ -90,7 +90,7 @@ const Select = forwardRef(function Select(
             ],
             // Focus
             !hasError && [
-              "focus:border-[var(--kyu-purple)] focus:ring-1 focus:ring-[var(--kyu-purple)]",
+              "focus:border-[var(--kyu-purple)] focus:ring-2 focus:ring-[var(--kyu-purple)]/20",
               ""
             ],
             // Error
