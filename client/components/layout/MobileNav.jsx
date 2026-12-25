@@ -71,7 +71,7 @@ export default function MobileNav() {
                         href={item.href}
                         aria-current={active ? "page" : undefined}
                         onClick={() => setMoreOpen(false)}
-                        className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] ${active ? "bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]" : "text-[var(--kyu-ink)] hover:bg-[var(--color-bg-muted)]"}`}
+                        className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] ${active ? "bg-[var(--kyu-purple)] text-white" : "text-[var(--kyu-ink)] hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white"}`}
                       >
                         <KyuIcon name={item.icon} className="h-5 w-5 shrink-0" />
                         {item.label}
@@ -91,7 +91,7 @@ export default function MobileNav() {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-2 text-[0.68rem] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] ${active ? "bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]" : "text-[var(--kyu-muted)]"}`}
+              className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-2 text-[0.68rem] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] ${active ? "bg-[var(--kyu-purple)] text-white" : "text-[var(--kyu-muted)] hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white"}`}
             >
               <KyuIcon name={item.icon} className="h-5 w-5" />
               <span>{item.label}</span>
@@ -104,7 +104,7 @@ export default function MobileNav() {
           aria-expanded={moreOpen}
           aria-controls="kyu-mobile-more"
           onClick={() => setMoreOpen((open) => !open)}
-          className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-2 text-[0.68rem] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] ${moreOpen || moreActive ? "bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]" : "text-[var(--kyu-muted)]"}`}
+          className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-2 text-[0.68rem] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] ${moreOpen || moreActive ? "bg-[var(--kyu-purple)] text-white" : "text-[var(--kyu-muted)] hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white"}`}
         >
           <KyuIcon name="menu" className="h-5 w-5" />
           <span>More</span>
