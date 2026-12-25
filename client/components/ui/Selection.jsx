@@ -260,8 +260,8 @@ export default function Selection({
           onClick={() => setOpen((current) => !current)}
           onKeyDown={handleTriggerKeyDown}
           className={cn(
-            "flex w-full items-center justify-between gap-3 rounded-[.375rem] border bg-transparent text-left text-[var(--kyu-ink)] outline-none transition-[border-color,box-shadow] duration-[140ms]",
-            "border-[var(--kyu-border-strong)] hover:border-[var(--kyu-ink)] focus-visible:border-[var(--kyu-purple)] focus-visible:ring-1 focus-visible:ring-[var(--kyu-purple)]",
+            "flex w-full items-center justify-between gap-3 rounded-[var(--control-radius)] border bg-[var(--kyu-card)] text-left text-[var(--kyu-ink)] outline-none shadow-sm transition-[border-color,box-shadow,background-color] duration-150",
+            "border-[var(--kyu-border-strong)] hover:border-[var(--kyu-purple)] focus-visible:border-[var(--kyu-purple)] focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]/20",
             "disabled:cursor-not-allowed disabled:opacity-50",
             controlSize,
             clearable ? "pr-20" : "pr-10",
@@ -293,7 +293,7 @@ export default function Selection({
           ref={panelRef}
           style={panelStyle}
           className={cn(
-            "flex flex-col overflow-hidden rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-2 text-[var(--kyu-ink)] shadow-[var(--shadow-modal)]",
+            "flex flex-col overflow-hidden rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-2 text-[var(--kyu-ink)] shadow-[var(--shadow-modal)]",
             "kyu-selection-panel"
           )}
         >
@@ -308,7 +308,7 @@ export default function Selection({
                 onKeyDown={handleSearchKeyDown}
                 placeholder={searchPlaceholder}
                 aria-label={`Search ${label ?? "options"}`}
-                className="h-10 w-full rounded-[.375rem] border border-[var(--kyu-border-strong)] bg-[var(--color-bg-muted)] pl-9 pr-3 text-sm text-[var(--kyu-ink)] outline-none placeholder:text-[var(--kyu-muted)] focus:border-[var(--kyu-purple)] focus:ring-1 focus:ring-[var(--kyu-purple)]"
+                className="h-11 w-full rounded-[var(--control-radius)] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] pl-9 pr-3 text-sm text-[var(--kyu-ink)] outline-none placeholder:text-[var(--kyu-muted)] focus:border-[var(--kyu-purple)] focus:ring-2 focus:ring-[var(--kyu-purple)]/20"
               />
             </div>
           )}
@@ -351,8 +351,8 @@ export default function Selection({
                     }
                   }}
                   className={cn(
-                    "flex min-h-11 w-full items-center justify-between gap-3 rounded-[.875rem] px-3 py-2 text-left text-sm transition-colors duration-[140ms]",
-                    selected ? "bg-[var(--kyu-teal-soft)] font-semibold text-[#145b46]" : "text-[var(--kyu-ink)] hover:bg-[var(--kyu-ink)]/[0.08]",
+                    "flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors duration-150",
+                    selected ? "bg-[var(--kyu-purple-soft)] font-bold text-[var(--kyu-ink)] ring-1 ring-inset ring-[var(--kyu-purple)]/25" : "text-[var(--kyu-ink)] hover:bg-[var(--color-bg-muted)]",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-inset",
                     option.disabled && "cursor-not-allowed opacity-40"
                   )}
@@ -370,7 +370,7 @@ export default function Selection({
           {multiple && (
             <div className="mt-3 flex shrink-0 items-center justify-between border-t border-[var(--kyu-border)] pt-3 text-xs text-[var(--kyu-muted)]">
               <span>{selectedOptions.length} selected</span>
-              <button type="button" onClick={() => onChange?.([])} disabled={isEmpty} className="font-medium text-[var(--kyu-purple)] hover:underline disabled:cursor-not-allowed disabled:opacity-40">Clear all</button>
+              <button type="button" onClick={() => onChange?.([])} disabled={isEmpty} className="min-h-9 rounded-lg px-2 font-bold text-[var(--kyu-purple)] hover:bg-[var(--kyu-purple-soft)] disabled:cursor-not-allowed disabled:opacity-40">Clear all</button>
             </div>
           )}
         </div>,
