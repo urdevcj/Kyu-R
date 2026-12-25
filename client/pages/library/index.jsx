@@ -250,7 +250,7 @@ export default function LibraryPage() {
               className="inline-flex min-h-12 w-full max-w-xs items-center justify-center gap-2 rounded-xl border border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] px-6 py-2.5 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:border-[var(--kyu-purple)] hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {loadingMore ? "Loading…" : "Load more quizzes"}
-              {!loadingMore && <KyuIcon name="arrowDown" className="h-4 w-4" />}
+              {!loadingMore && <KyuIcon name="chevronDown" className="h-4 w-4" />}
             </button>
           </div>
         )}
