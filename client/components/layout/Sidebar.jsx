@@ -92,7 +92,7 @@ export default function Sidebar({
           aria-label="Close navigation"
           className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] md:hidden"
         >
-          <CloseIcon />
+          <KyuIcon name="close" className="size-5" />
         </button>
       </div>
 
