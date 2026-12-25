@@ -1,10 +1,13 @@
+import Head from "next/head";
 import Link from "next/link";
 import { ROUTES } from "../utils/constants";
 
 export default function ServerErrorPage() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 bg-[var(--md-sys-color-surface)] text-center">
-      <p className="font-display font-extrabold text-[clamp(5rem,15vw,10rem)] leading-none text-[var(--md-sys-color-error)] opacity-20 select-none">
+    <>
+      <Head><title>Something went wrong · Kyu-R</title><meta name="robots" content="noindex" /></Head>
+      <main className="min-h-screen flex flex-col items-center justify-center px-4 bg-[var(--md-sys-color-surface)] text-center">
+      <p aria-hidden="true" className="font-display font-extrabold text-[clamp(5rem,15vw,10rem)] leading-none text-[var(--md-sys-color-error)] opacity-20 select-none">
         500
       </p>
 
@@ -18,6 +21,7 @@ export default function ServerErrorPage() {
 
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
           <button
+            type="button"
             onClick={() => window.location.reload()}
             className="inline-flex items-center px-5 py-2.5 rounded-[var(--radius-btn)] bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-sm font-medium hover:brightness-105 active:brightness-95 transition-[filter] touch-target"
           >
@@ -32,7 +36,8 @@ export default function ServerErrorPage() {
           </Link>
         </div>
       </div>
-    </div>
+      </main>
+    </>
   );
 }
 
