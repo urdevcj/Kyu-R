@@ -56,11 +56,17 @@ begin
 
   select array_agg(distinct item order by item) into new.role from unnest(v_roles) as item;
 
-  if ('Panelist' = any(new.role))
-     and (tg_op = 'INSERT' or not ('Panelist' = any(old.role))) then
-    perform pg_advisory_xact_lock(731904221);
-    if (select count(*) from public.user_roles where 'Panelist' = any(role)) >= 6 then
-      raise exception 'Panelist cap reached. Maximum 6 Panelist accounts are allowed platform-wide.';
+  if 'Panelist' = any(new.role) then
+    if tg_op = 'INSERT' then
+      perform pg_advisory_xact_lock(731904221);
+      if (select count(*) from public.user_roles where 'Panelist' = any(role)) >= 6 then
+        raise exception 'Panelist cap reached. Maximum 6 Panelist accounts are allowed platform-wide.';
+      end if;
+    elsif not ('Panelist' = any(old.role)) then
+      perform pg_advisory_xact_lock(731904221);
+      if (select count(*) from public.user_roles where 'Panelist' = any(role)) >= 6 then
+        raise exception 'Panelist cap reached. Maximum 6 Panelist accounts are allowed platform-wide.';
+      end if;
     end if;
   end if;
 
