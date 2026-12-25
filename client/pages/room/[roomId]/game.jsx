@@ -74,7 +74,7 @@ export default function GamePage() {
 
   if (phase === GAME_PHASE.WAITING && waitingForOthers) {
     return (
-      <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-6 bg-[var(--md-sys-color-surface)] px-4 py-10 sm:px-6">
+      <div className="kyu-room-game relative flex min-h-[100dvh] flex-col items-center justify-center gap-6 bg-[var(--md-sys-color-surface)] px-4 py-10 sm:px-6">
         <div className="w-full max-w-lg space-y-2 text-center">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]" aria-hidden="true">
             <KyuIcon name="checkCircle" className="h-7 w-7" />
