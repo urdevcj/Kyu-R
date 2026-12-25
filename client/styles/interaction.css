@@ -277,3 +277,46 @@ html.kyu-global-protection [role="textbox"] {
     box-shadow: var(--shadow-modal);
   }
 }
+
+
+/* Creator workspace: clear step hierarchy, calm editor panels, obvious save state. */
+.kyu-create-list-motion .kyu-create-list-header,
+.kyu-create-editor-header { border-color: var(--kyu-border) !important; }
+.kyu-create-list-motion .kyu-create-list-header h1,
+.kyu-create-editor-header h1 { color: var(--kyu-ink) !important; }
+.kyu-create-editor-header a { color: var(--kyu-muted); }
+.kyu-create-editor-grid .kyu-create-editor-panel,
+.kyu-create-editor-grid .kyu-create-question-stage,
+.kyu-create-editor-toolbar,
+.kyu-create-list-collection .kyu-create-quiz-grid > li > article {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.125rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-create-editor-grid .kyu-create-editor-setup > div.rounded-2xl,
+.kyu-create-editor-grid .kyu-create-question-stage section.rounded-2xl {
+  border-color: var(--kyu-border) !important;
+  background: var(--color-bg-muted) !important;
+}
+.kyu-create-editor-grid .kyu-publish-controls {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.125rem !important;
+  background: var(--color-bg-muted) !important;
+}
+.kyu-create-editor-grid [aria-current="step"] {
+  border-color: var(--kyu-purple) !important;
+  background: var(--kyu-purple-soft) !important;
+}
+.kyu-create-editor-grid .kyu-create-question-stage {
+  min-width: 0;
+}
+.kyu-create-list-motion .kyu-create-quiz-grid > li > article {
+  border-radius: 1.125rem !important;
+  background: var(--kyu-card) !important;
+}
+@media (max-width: 767px) {
+  .kyu-create-editor-toolbar { align-items: stretch; }
+  .kyu-create-editor-toolbar > div:last-child { width: 100%; justify-content: stretch; }
+  .kyu-create-editor-toolbar > div:last-child > button { flex: 1 1 auto; }
+}
