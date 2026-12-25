@@ -5975,3 +5975,400 @@ body {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Announcement experience refresh: clear feed cards, purposeful admin workspace, and readable threads. */
+@layer components {
+  .kyu-announcements-page {
+    max-width: 66rem;
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .kyu-announcements-heading {
+    align-items: center;
+    margin-bottom: clamp(1.25rem, 3vw, 2rem);
+    padding: .25rem 0 clamp(1.1rem, 2.5vw, 1.5rem);
+  }
+
+  .kyu-announcements-heading h1 {
+    font-size: clamp(1.85rem, 4vw, 2.7rem);
+    letter-spacing: -.055em;
+  }
+
+  .kyu-announcements-description {
+    max-width: 38rem;
+    margin-top: .65rem;
+    line-height: 1.65;
+  }
+
+  .kyu-announcement-feed {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .kyu-announcement-card {
+    overflow: visible;
+    border: 1px solid var(--kyu-border);
+    border-radius: 1.2rem;
+    background: var(--kyu-card);
+    box-shadow: var(--shadow-card);
+    transition: border-color 200ms ease, box-shadow 240ms ease, transform 240ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .kyu-announcement-card::before {
+    position: absolute;
+    inset: 1.1rem auto 1.1rem 0;
+    width: .2rem;
+    border-radius: 0 .3rem .3rem 0;
+    background: transparent;
+    content: "";
+  }
+
+  .kyu-announcement-card.is-pinned {
+    border-color: color-mix(in srgb, var(--kyu-purple) 34%, var(--kyu-border));
+    background: color-mix(in srgb, var(--kyu-purple-soft) 13%, var(--kyu-card));
+  }
+
+  .kyu-announcement-card.is-pinned::before {
+    background: var(--kyu-purple);
+  }
+
+  .kyu-announcement-card:hover {
+    border-color: color-mix(in srgb, var(--kyu-purple) 35%, var(--kyu-border));
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--kyu-ink) 9%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .kyu-announcement-card-main {
+    padding: clamp(1rem, 2.8vw, 1.55rem);
+  }
+
+  .kyu-announcement-card-main > .flex.items-start.gap-3 > div:first-child {
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: 1rem;
+    background: var(--kyu-purple-soft);
+    color: var(--kyu-purple);
+  }
+
+  .kyu-announcement-card-main .kyu-social-post-copy {
+    margin-top: 1.35rem;
+    padding-left: .15rem;
+  }
+
+  .kyu-announcement-card-main .kyu-social-post-copy h2 {
+    max-width: 48rem;
+    font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+    line-height: 1.28;
+  }
+
+  .kyu-announcement-card-main .announcement-rich-text {
+    max-width: 52rem;
+    color: var(--kyu-ink);
+    font-size: .94rem;
+    line-height: 1.8;
+  }
+
+  .kyu-announcement-card-main .kyu-announcement-expand {
+    min-height: 2.5rem;
+    margin-top: .5rem;
+    margin-left: -.35rem;
+    padding-inline: .65rem;
+    border-radius: .7rem;
+  }
+
+  .kyu-announcement-expiry {
+    border: 1px solid var(--kyu-border);
+    background: var(--color-bg-muted);
+    color: var(--kyu-muted);
+  }
+
+  .kyu-announcement-divider {
+    margin-inline: clamp(1rem, 2.8vw, 1.55rem);
+    background: var(--kyu-border);
+  }
+
+  .kyu-announcement-reaction-summary {
+    min-height: 3rem;
+    padding-inline: clamp(1rem, 2.8vw, 1.55rem);
+    font-size: .8rem;
+  }
+
+  .kyu-announcement-actions {
+    padding: .35rem clamp(1rem, 2.8vw, 1.55rem) .85rem;
+  }
+
+  .kyu-announcement-actions button {
+    min-height: 2.9rem;
+    border: 1px solid var(--kyu-border);
+    border-radius: .8rem;
+    padding-inline: 1rem;
+    background: var(--color-bg-muted);
+    font-weight: 700;
+  }
+
+  .kyu-announcement-actions button:hover,
+  .kyu-announcement-actions button:focus-visible {
+    border-color: var(--kyu-purple);
+    background: var(--kyu-purple);
+    color: #fff;
+  }
+
+  .kyu-announcement-actions button[aria-pressed="true"] {
+    border-color: color-mix(in srgb, var(--kyu-coral) 28%, var(--kyu-border));
+    background: var(--kyu-coral-soft);
+    color: var(--kyu-error);
+  }
+
+  .kyu-announcement-actions button[aria-pressed="true"]:hover,
+  .kyu-announcement-actions button[aria-pressed="true"]:focus-visible {
+    border-color: var(--kyu-error);
+    background: var(--kyu-error);
+    color: #fff;
+  }
+
+  .kyu-discussion-panel {
+    max-width: 58rem;
+  }
+
+  .kyu-discussion-post-summary {
+    padding: clamp(1rem, 2.8vw, 1.6rem);
+  }
+
+  .kyu-discussion-body {
+    max-width: 58rem;
+    padding: clamp(1rem, 2.8vw, 1.6rem);
+  }
+
+  .kyu-comment-list-redesign {
+    display: grid;
+    gap: .8rem;
+  }
+
+  .kyu-discussion-comment-card.kyu-discussion-comment {
+    padding: 1rem;
+    border: 1px solid var(--kyu-border);
+    border-radius: 1rem;
+    background: var(--color-bg-muted);
+  }
+
+  .kyu-discussion-comment-card.kyu-discussion-comment:last-of-type {
+    border-bottom-color: var(--kyu-border);
+  }
+
+  .kyu-discussion-comment-card.kyu-discussion-reply {
+    padding: .75rem 0;
+    border-bottom-color: color-mix(in srgb, var(--kyu-border) 72%, transparent);
+    background: transparent;
+  }
+
+  .kyu-discussion-comment-card .kyu-comment-text {
+    color: var(--kyu-ink);
+    line-height: 1.7;
+  }
+
+  .kyu-discussion-thread {
+    margin-top: .55rem;
+    margin-left: 1.15rem;
+    padding-left: .9rem;
+    border-left-width: 2px;
+    border-left-color: color-mix(in srgb, var(--kyu-purple) 24%, var(--kyu-border));
+  }
+
+  .kyu-discussion-composer {
+    padding: 0 0 1.25rem;
+  }
+
+  .kyu-discussion-composer .kyu-comment-composer-field {
+    min-height: 3.6rem;
+    background: var(--kyu-card);
+  }
+
+  .kyu-discussion-composer button[type="submit"]:hover,
+  .kyu-discussion-composer button[type="submit"]:focus-visible,
+  .kyu-comment-reply-composer button[type="submit"]:hover,
+  .kyu-comment-reply-composer button[type="submit"]:focus-visible {
+    background: var(--kyu-purple);
+    color: #fff;
+    filter: brightness(.94);
+  }
+
+  .kyu-admin-announcements-motion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .kyu-admin-announcements-motion > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0;
+  }
+
+  .kyu-admin-announcements-motion > .kyu-announcement-heading,
+  .kyu-admin-announcements-motion > .kyu-announcement-metrics {
+    grid-column: 1 / -1;
+  }
+
+  .kyu-admin-announcements-motion > .kyu-announcement-composer,
+  .kyu-admin-announcements-motion > .kyu-announcement-records {
+    min-width: 0;
+    align-self: start;
+  }
+
+  .kyu-announcement-heading {
+    padding-bottom: 1.1rem;
+  }
+
+  .kyu-announcement-metrics {
+    gap: .8rem;
+  }
+
+  .kyu-announcement-metric {
+    border-radius: 1rem;
+    padding: 1rem 1.1rem;
+    background: var(--kyu-card);
+  }
+
+  .kyu-announcement-composer {
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .kyu-announcement-composer-head {
+    background: color-mix(in srgb, var(--kyu-purple-soft) 22%, var(--color-bg-muted));
+  }
+
+  .kyu-announcement-records {
+    display: grid;
+    gap: .9rem;
+  }
+
+  .kyu-announcement-records-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: .8rem;
+  }
+
+  .kyu-announcement-record {
+    border-radius: 1.05rem;
+    box-shadow: none;
+  }
+
+  .kyu-announcement-record:hover {
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--kyu-ink) 7%, transparent);
+  }
+
+  .kyu-announcement-record-main {
+    gap: .9rem;
+    padding: 1rem;
+  }
+
+  .kyu-announcement-record-main h3 {
+    font-size: 1.02rem;
+    line-height: 1.35;
+  }
+
+  .kyu-announcement-record-main .announcement-rich-text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-height: 1.65;
+  }
+
+  .kyu-announcement-record-actions {
+    justify-content: flex-start;
+    max-width: none;
+    padding-top: .8rem;
+    border-top: 1px solid var(--kyu-border);
+  }
+
+  .kyu-announcement-record-actions > button {
+    min-height: 2.65rem;
+  }
+
+  .kyu-announcement-filter[aria-pressed="true"] {
+    background: var(--kyu-purple);
+    color: #fff;
+  }
+
+  .kyu-announcement-filter:hover:not([aria-pressed="true"]),
+  .kyu-announcement-filter:focus-visible:not([aria-pressed="true"]) {
+    background: var(--kyu-purple);
+    color: #fff;
+  }
+}
+
+@media (min-width: 1200px) {
+  .kyu-admin-announcements-motion {
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+    align-items: start;
+    column-gap: 1.5rem;
+    row-gap: 1.35rem;
+  }
+
+  .kyu-admin-announcements-motion > .kyu-announcement-composer {
+    grid-column: 1;
+  }
+
+  .kyu-admin-announcements-motion > .kyu-announcement-records {
+    grid-column: 2;
+    grid-row: 3 / span 2;
+  }
+
+  .kyu-announcement-record-main {
+    flex-direction: column;
+  }
+
+  .kyu-announcement-record-actions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 639px) {
+  .kyu-announcement-feed {
+    gap: .8rem;
+  }
+
+  .kyu-announcement-card {
+    border-radius: 1rem;
+  }
+
+  .kyu-announcement-card-main {
+    padding: 1rem;
+  }
+
+  .kyu-announcement-actions {
+    gap: .45rem;
+  }
+
+  .kyu-announcement-actions button {
+    justify-content: center;
+    padding-inline: .5rem;
+  }
+
+  .kyu-discussion-comment-card.kyu-discussion-comment {
+    padding: .8rem;
+  }
+
+  .kyu-discussion-thread {
+    margin-left: .55rem;
+    padding-left: .65rem;
+  }
+
+  .kyu-announcement-metrics {
+    gap: .5rem;
+  }
+
+  .kyu-announcement-metric {
+    padding: .75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kyu-announcement-card,
+  .kyu-announcement-metric,
+  .kyu-announcement-record {
+    transition: none !important;
+    transform: none !important;
+  }
+}
