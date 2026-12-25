@@ -8,6 +8,7 @@ import { useAuthStore, useUiStore } from "../store";
 
 export function useProfile() {
   const [profile, setProfile] = useState(null);
+  const [profileError, setProfileError] = useState(null);
   const [history, setHistory] = useState([]);
   const [historyError, setHistoryError] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
@@ -18,13 +19,16 @@ export function useProfile() {
 
   const fetchProfile = useCallback(async () => {
     setProfileLoading(true);
+    setProfileError(null);
     try {
       const data = await getMyProfile();
       const databaseProfile = data?.user ?? data;
       setProfile(databaseProfile);
       setAuthProfile(databaseProfile);
-    } catch {
-      toast.error("Could not load profile.");
+    } catch (error) {
+      const message = error?.message ?? "Could not load profile.";
+      setProfileError(message);
+      toast.error(message);
     } finally {
       setProfileLoading(false);
     }
@@ -62,6 +66,7 @@ export function useProfile() {
 
   return {
     profile,
+    profileError,
     history,
     historyError,
     loading,
