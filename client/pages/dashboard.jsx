@@ -142,7 +142,7 @@ export default function DashboardPage() {
   }, [userIdentity, toast]);
 
   return (
-    <div className="dashboard-md3 mx-auto w-full max-w-[96rem] space-y-10 pb-10 sm:space-y-12">
+    <div className="kyu-dashboard dashboard-md3 mx-auto w-full max-w-[96rem] space-y-10 pb-10 sm:space-y-12">
       <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.62fr)] lg:items-stretch">
         <div className="flex flex-col justify-center rounded-[1.75rem] bg-[var(--md-sys-color-surface-container-low)] px-6 py-8 sm:px-9 sm:py-10">
           <p className="mb-3 text-sm font-medium text-[var(--md-sys-color-primary)]">Your learning space</p>
