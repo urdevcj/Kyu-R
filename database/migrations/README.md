@@ -67,7 +67,8 @@ Apply these migrations once, in this order, when setting up a database from the 
 57. `20261204000400_enforce_lan_room_capacity.sql` — enforces active room limits when grants are created.
 58. `20261204000500_admit_lan_room_players_atomically.sql` — enforces room and server player caps during participant admission.
 59. `20261223000100_enforce_admin_role_integrity_and_settings_access.sql` — reapplies final admin role invariants and restricts settings access.
-60. `20261225000100_enforce_inherited_user_roles.sql` — repairs and enforces per-user Developer → Researcher → Student role inheritance, while preserving Teacher exclusions.
+60. `20261225000100_enforce_inherited_user_roles.sql` — repairs legacy role rows and enforces Developer → Researcher → Student inheritance before the storage conversion.
+61. `20261225000200_store_user_roles_as_single_array.sql` — converts `user_roles` to one row per user with a PostgreSQL `text[]` role set, updates the role RPCs and account-deletion guard, and refreshes role-aware RLS and notification policies.
 
 ## Historical or conditional scripts
 
