@@ -56,7 +56,7 @@ export default function LobbyPage() {
 
   if (!roomCode) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center px-4 py-10">
+      <main className="kyu-room-lobby flex min-h-[70vh] items-center justify-center px-4 py-10">
         {joinError ? (
           <section role="alert" className="w-full max-w-md rounded-[2rem] border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-6 text-center text-[var(--md-sys-color-on-error-container)]">
             <h1 className="text-lg font-bold">Could not join this lobby</h1>
