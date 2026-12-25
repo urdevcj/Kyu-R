@@ -6370,3 +6370,23 @@ body {
     transform: none !important;
   }
 }
+
+
+/* Center each announcement item's action-button content consistently. */
+.kyu-announcement-actions button,
+.kyu-announcement-record-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  text-align: center;
+}
+
+.kyu-announcement-actions button > svg,
+.kyu-announcement-record-actions > button > svg {
+  flex: 0 0 auto;
+}
+
+.kyu-announcement-record-actions > button {
+  flex: 1 1 auto;
+}
