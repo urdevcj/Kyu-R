@@ -20,17 +20,13 @@ const DEFAULT_FORM = {
 
 function SectionHeading({ number, title, description }) {
   return (
-    <div className="mb-4 flex items-start gap-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--kyu-teal-soft)] text-xs font-semibold tabular-nums text-[#145b46]">
+    <div className="mb-5 flex items-start gap-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-purple-soft)] text-sm font-extrabold tabular-nums text-[var(--kyu-purple)]">
         {number}
       </span>
-      <div className="min-w-0">
-        <h3 className="text-base font-semibold text-[var(--kyu-ink)]">{title}</h3>
-        {description && (
-          <p className="mt-0.5 text-xs leading-relaxed text-[var(--kyu-muted)]">
-            {description}
-          </p>
-        )}
+      <div className="min-w-0 pt-0.5">
+        <h3 className="text-base font-extrabold tracking-tight text-[var(--kyu-ink)]">{title}</h3>
+        {description && <p className="mt-1 text-sm leading-5 text-[var(--kyu-muted)]">{description}</p>}
       </div>
     </div>
   );
@@ -51,7 +47,7 @@ export default function CreateRoomForm({ className }) {
 
   function validate() {
     const next = {};
-    if (form.quizIds.length === 0) next.quizIds = "Select at least one quiz before creating a room.";
+    if (form.quizIds.length === 0) next.quizIds = "Select at least one quiz.";
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -64,7 +60,6 @@ export default function CreateRoomForm({ className }) {
     setLoading(true);
 
     try {
-      // The server schema expects mode and a manual quizSource selection.
       const payload = {
         mode: form.gameMode,
         isPublic: form.isPublic,
@@ -78,7 +73,7 @@ export default function CreateRoomForm({ className }) {
       const { room } = await createRoom(payload);
       router.push(ROUTES.ROOM_LOBBY(room.id));
     } catch (err) {
-      setFormError(err.message ?? "Failed to create room. Please try again.");
+      setFormError(err.message ?? "Could not create the room. Try again.");
     } finally {
       setLoading(false);
     }
@@ -89,7 +84,7 @@ export default function CreateRoomForm({ className }) {
       onSubmit={handleSubmit}
       noValidate
       aria-busy={loading}
-      className={cn("flex min-w-0 flex-col gap-4", className)}
+      className={cn("flex min-w-0 flex-col gap-5 sm:gap-6", className)}
     >
       {formError && (
         <div role="alert" aria-live="assertive">
@@ -99,13 +94,13 @@ export default function CreateRoomForm({ className }) {
 
       <section
         aria-labelledby="room-quiz-heading"
-        className="rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4 sm:p-5"
+        className="min-w-0 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 sm:p-5"
       >
         <div id="room-quiz-heading">
           <SectionHeading
             number="01"
-            title="Choose your quiz"
-            description="Select one or more community-published quizzes for this session."
+            title="Choose quizzes"
+            description="Select one or more published quizzes for this room."
           />
         </div>
         <QuizSelectionPanel
@@ -122,13 +117,13 @@ export default function CreateRoomForm({ className }) {
 
       <section
         aria-labelledby="room-mode-heading"
-        className="rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4 sm:p-5"
+        className="min-w-0 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 sm:p-5"
       >
         <div id="room-mode-heading">
           <SectionHeading
             number="02"
             title="Choose a game mode"
-            description="Decide how everyone will move through the quiz."
+            description="Set how players move through the quiz."
           />
         </div>
         <GameModeSelector
@@ -140,13 +135,13 @@ export default function CreateRoomForm({ className }) {
 
       <section
         aria-labelledby="room-settings-heading"
-        className="rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4 sm:p-5"
+        className="min-w-0 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 sm:p-5"
       >
         <div id="room-settings-heading">
           <SectionHeading
             number="03"
             title="Room settings"
-            description="Control who can join and how many players can participate."
+            description="Choose who can join and set the player capacity."
           />
         </div>
         <div className="space-y-5">
@@ -165,8 +160,8 @@ export default function CreateRoomForm({ className }) {
       </section>
 
       <div className="flex flex-col gap-3 border-t border-[var(--kyu-border)] pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="order-2 text-xs leading-relaxed text-[var(--kyu-muted)] sm:order-1">
-          You can invite players after your room is created.
+        <p className="order-2 text-xs leading-5 text-[var(--kyu-muted)] sm:order-1">
+          You can share the room code after setup.
         </p>
         <Button
           type="submit"
@@ -177,7 +172,7 @@ export default function CreateRoomForm({ className }) {
           className="order-1 min-h-12 w-full shrink-0 sm:order-2 sm:w-auto sm:min-w-48"
         >
           Create room
-          <KyuIcon name="chevronRight" className="h-4 w-4" />
+          <KyuIcon name="arrowRight" className="h-4 w-4" />
         </Button>
       </div>
     </form>
