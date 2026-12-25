@@ -33,7 +33,7 @@
 
 1. Apply the five LAN migrations listed in [database/migrations/README.md](database/migrations/README.md) before deploying LAN cloud endpoints or issuing quiz packages.
 2. Use Node.js 24.12 or newer. Configure the LAN process from [local-server/.env.example](local-server/.env.example) and follow [local-server/README.md](local-server/README.md).
-3. Configure `KYU_R_LAN_SIGNING_PRIVATE_KEY` and `KYU_R_LAN_SERVER_SECRET` only on the cloud backend and authorized LAN host. The browser must not receive either secret, the signed quiz package, or answer keys.
+3. Store `KYU_R_LAN_SIGNING_PRIVATE_KEY` on the cloud backend only. Configure the shared `KYU_R_LAN_SERVER_SECRET` on the cloud backend and authorized LAN host. The browser must not receive either secret, the signed quiz package, or answer keys.
 4. Set a trusted HTTPS certificate for the LAN hostname or IP, or use a trusted HTTPS reverse proxy that forwards WebSocket upgrades.
 5. Verify the room, player, reconnect, and result limits on the intended host and Wi-Fi network. The configured limits are not a capacity benchmark.
 
