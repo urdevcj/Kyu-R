@@ -12,7 +12,7 @@ import { cn } from "@/utils/cn";
 import { deleteUserGameHistory, deleteCompletedGameSession } from "@/services/admin.service";
 
 function ProfilePageContent() {
-  const { profile, history, historyError, loading, fetchProfile, fetchHistory } = useProfile();
+  const { profile, profileError, history, historyError, loading, fetchProfile, fetchHistory } = useProfile();
   const {
     summary, subjectAccuracy, trend, weakTopics, insights,
     loading: performanceLoading, fetchAll: fetchPerformance, fetchTrend,
@@ -69,7 +69,14 @@ function ProfilePageContent() {
 
   return (
     <div className="kyu-profile-motion mx-auto flex w-full max-w-5xl flex-col gap-6 pb-8 sm:gap-8">
-      <ProfileHeader user={profile ?? {}} role={roles?.[0]} roles={roles} highestRole={highestRole} loading={profileHeaderLoading} />
+      {profileError && !profile ? (
+        <section role="alert" className="flex flex-col gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)] sm:flex-row sm:items-center sm:justify-between">
+          <p>{profileError}</p>
+          <button type="button" onClick={() => void fetchProfile()} className="inline-flex min-h-10 items-center justify-center rounded-full border border-current px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">Try again</button>
+        </section>
+      ) : (
+        <ProfileHeader user={profile ?? {}} role={roles?.[0]} roles={roles} highestRole={highestRole} loading={profileHeaderLoading} />
+      )}
 
       <div className="kyu-profile-navigation flex min-w-0 flex-col gap-4">
         <div className="kyu-profile-tabs border-b border-[var(--md-sys-color-outline-variant)]">
