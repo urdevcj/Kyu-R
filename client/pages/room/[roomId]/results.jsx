@@ -82,7 +82,7 @@ export default function ResultsPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--md-sys-color-surface)] px-4 py-6 sm:px-6 sm:py-10">
+    <div className="kyu-room-results min-h-[100dvh] bg-[var(--md-sys-color-surface)] px-4 py-6 sm:px-6 sm:py-10">
       <main className="mx-auto w-full max-w-6xl space-y-6 sm:space-y-8">
         <header className="relative overflow-hidden rounded-[2rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-8 text-center shadow-sm sm:px-10 sm:py-10">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" />
