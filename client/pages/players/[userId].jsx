@@ -30,22 +30,29 @@ export default function PublicPlayerProfilePage() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [profileNotFound, setProfileNotFound] = useState(false);
+  const [retryAttempt, setRetryAttempt] = useState(0);
 
   useEffect(() => {
     if (!router.isReady || !userId) return undefined;
     let active = true;
     setLoading(true);
     setError("");
+    setProfileNotFound(false);
     getPublicProfile(userId)
       .then((data) => { if (active) setProfile(data); })
       .catch((requestError) => {
-        if (active) setError(requestError?.status === 404
-          ? "This profile is private or no longer available."
-          : requestError?.message || "We couldn't load this player profile.");
+        if (active) {
+          const isUnavailable = requestError?.status === 404;
+          setProfileNotFound(isUnavailable);
+          setError(isUnavailable
+            ? "This profile is private or no longer available."
+            : requestError?.message || "We couldn't load this player profile.");
+        }
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [router.isReady, userId]);
+  }, [router.isReady, userId, retryAttempt]);
 
   const memberSince = profile?.createdAt && !Number.isNaN(new Date(profile.createdAt).getTime())
     ? new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(new Date(profile.createdAt))
@@ -70,11 +77,18 @@ export default function PublicPlayerProfilePage() {
           <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading player profile…</p>
         </section>
       ) : error ? (
-        <section className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-5 text-center">
+        <section role="alert" className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-5 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]" aria-hidden="true"><KyuIcon name="info" className="size-6" /></span>
           <h1 className="mt-4 text-lg font-bold text-[var(--md-sys-color-on-surface)]">Profile unavailable</h1>
           <p className="mt-2 max-w-sm text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{error}</p>
-          <Link href="/leaderboard" className="mt-5 inline-flex min-h-10 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)]">Back to leaderboard</Link>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            {!profileNotFound && (
+              <button type="button" onClick={() => setRetryAttempt((attempt) => attempt + 1)} className="inline-flex min-h-10 items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+                Try again
+              </button>
+            )}
+            <Link href="/leaderboard" className="inline-flex min-h-10 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">Back to leaderboard</Link>
+          </div>
         </section>
       ) : profile ? (
         <>
