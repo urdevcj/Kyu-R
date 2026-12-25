@@ -10,10 +10,10 @@ const variantStyles = {
   "destructive-ghost": "bg-transparent text-[var(--kyu-error)] hover:bg-[var(--kyu-coral-soft)] focus-visible:ring-[var(--kyu-error)] disabled:text-[var(--kyu-disabled)]",
 };
 const sizeStyles = {
-  sm: "min-h-9 px-3 text-sm gap-1.5",
+  sm: "min-h-11 px-3 text-sm gap-1.5 sm:min-h-9",
   md: "min-h-11 px-4 text-sm gap-2",
   lg: "min-h-12 px-6 text-base gap-2",
-  "icon-sm": "h-9 w-9",
+  "icon-sm": "h-11 w-11 sm:h-9 sm:w-9",
   "icon-md": "h-11 w-11",
   "icon-lg": "h-12 w-12",
 };

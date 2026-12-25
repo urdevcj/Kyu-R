@@ -42,14 +42,14 @@ export default function QuizGrid({
 }) {
   if (loading && (!Array.isArray(quizzes) || quizzes.length === 0)) {
     return (
-      <div className="flex items-center justify-center py-20">
+      <div aria-busy="true" className="flex items-center justify-center py-20">
         <Spinner size="lg" color="brand" label="Loading quizzes..." />
       </div>
     );
   }
 
   const errorNotice = error ? (
-    <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--kyu-error)]/30 bg-[var(--kyu-coral-soft)] p-4 text-sm text-[#702b35] sm:flex-row sm:items-center sm:justify-between">
+    <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--kyu-error)]/30 bg-[var(--kyu-coral-soft)] p-4 text-sm text-[var(--kyu-error)] sm:flex-row sm:items-center sm:justify-between">
       <p>{error}</p>
       {typeof onRetry === "function" && <Button type="button" size="sm" variant="secondary" onClick={() => onRetry()}>Try again</Button>}
     </div>
@@ -70,31 +70,31 @@ export default function QuizGrid({
   }
 
   return (
-    <div className="space-y-4">
+    <div aria-busy={loading || loadingMore} className="space-y-4">
       {errorNotice}
       <ul
-      role="list"
-      className={cn(
-        "grid gap-4",
-        !columns && "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
-        columns === 2 && "grid-cols-1 sm:grid-cols-2",
-        columns === 3 && "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
-        columns === 4 && "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
-        className
-      )}
-    >
-      {quizzes.map((quiz) => (
-        <li key={quiz.id} className="flex flex-col gap-3">
-          <QuizCard quiz={quiz} className="h-full" returnTo={returnTo} />
-          {typeof renderActions === "function" ? renderActions(quiz) : null}
-        </li>
-      ))}
-      {loadingMore && (
-        <li className="col-span-full flex items-center justify-center gap-3 rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 py-5 text-sm text-[var(--kyu-muted)]" aria-live="polite">
-          <Spinner size="sm" color="brand" label="Loading more quizzes..." />
-          Loading more quizzes
-        </li>
-      )}
+        role="list"
+        className={cn(
+          "grid gap-4",
+          !columns && "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+          columns === 2 && "grid-cols-1 sm:grid-cols-2",
+          columns === 3 && "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+          columns === 4 && "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+          className
+        )}
+      >
+        {quizzes.map((quiz) => (
+          <li key={quiz.id} className="flex flex-col gap-3">
+            <QuizCard quiz={quiz} className="h-full" returnTo={returnTo} />
+            {typeof renderActions === "function" ? renderActions(quiz) : null}
+          </li>
+        ))}
+        {loadingMore && (
+          <li className="col-span-full flex items-center justify-center gap-3 rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 py-5 text-sm text-[var(--kyu-muted)]" aria-live="polite">
+            <Spinner size="sm" color="brand" label="Loading more quizzes..." />
+            Loading more quizzes
+          </li>
+        )}
       </ul>
     </div>
   );
