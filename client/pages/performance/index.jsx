@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import PerformanceDashboard from "../../components/performance/PerformanceDashboard";
+import Button from "../../components/ui/Button";
 import { usePerformance } from "../../hooks/usePerformance";
 
 export default function PerformancePage() {
@@ -9,6 +10,7 @@ export default function PerformancePage() {
     trend,
     weakTopics,
     insights,
+    errors,
     loading,
     fetchAll,
     fetchTrend,
@@ -19,6 +21,7 @@ export default function PerformancePage() {
     fetchTrend();
   }, [fetchAll, fetchTrend]);
 
+  const errorMessages = Object.values(errors).filter(Boolean);
   const dashboardData = {
     summary,
     insights,
@@ -46,6 +49,12 @@ export default function PerformancePage() {
         </p>
       </header>
 
+      {errorMessages.length > 0 && (
+        <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)] sm:flex-row sm:items-center sm:justify-between">
+          <p>{errorMessages.join(" ")}</p>
+          <Button type="button" size="sm" variant="secondary" onClick={() => { void Promise.all([fetchAll(), fetchTrend()]); }}>Try again</Button>
+        </div>
+      )}
       <PerformanceDashboard data={dashboardData} loading={loading} />
     </main>
   );
