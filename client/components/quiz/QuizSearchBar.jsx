@@ -10,7 +10,7 @@ export default function QuizSearchBar({
   value,
   onChange,
   onClear,
-  placeholder = "Search quizzes by title...",
+  placeholder = "Search quizzes, topics, or creators",
   debounceMs = 300,
   disabled = false,
   className,
@@ -43,7 +43,7 @@ export default function QuizSearchBar({
 
   return (
     <div role="search" className={cn("relative flex min-w-0 items-center", className)}>
-      <label htmlFor="quiz-library-search" className="sr-only">Search community quizzes</label>
+      <label htmlFor="quiz-library-search" className="mb-2 block text-sm font-semibold text-[var(--kyu-ink)]">Search quizzes, topics, or creators</label>
       <span className="pointer-events-none absolute left-3.5 text-[var(--md-sys-color-on-surface-variant)]">
         {SEARCH_ICON}
       </span>
@@ -56,7 +56,7 @@ export default function QuizSearchBar({
         disabled={disabled}
         autoComplete="off"
         spellCheck={false}
-        aria-label="Search community quizzes"
+        aria-label="Search quizzes, topics, or creators"
         className={cn(
           "h-12 w-full rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] pl-11 pr-11 text-sm text-[var(--md-sys-color-on-surface)] outline-none",
           "placeholder:text-[var(--md-sys-color-on-surface-variant)] transition-colors duration-150",
