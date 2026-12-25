@@ -49,14 +49,9 @@ export default function QuizMetaForm({
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <div className="space-y-1">
-        <p className="text-xs leading-5 text-neutral-500 dark:text-neutral-400">
-          Add the information learners will use to identify and understand your quiz.
-        </p>
-        <p className="text-[0.6875rem] text-neutral-400 dark:text-neutral-500">
-          Fields marked <span className="font-semibold text-[var(--color-brand)]">*</span> are required.
-        </p>
-      </div>
+      <p className="text-xs text-[var(--kyu-muted)]">
+        Required fields are marked <span className="font-semibold text-[var(--kyu-purple)]">*</span>.
+      </p>
 
       <div className="space-y-4">
         <Input
@@ -66,7 +61,7 @@ export default function QuizMetaForm({
           value={values.title ?? ""}
           onChange={(event) => handleChange("title", event.target.value)}
           error={errors?.title}
-          hint="Use a clear, specific title. Learners will see this in the quiz library."
+          hint="Shown in the quiz library."
           maxLength={100}
           disabled={disabled}
           fullWidth
@@ -78,7 +73,7 @@ export default function QuizMetaForm({
           value={values.description ?? ""}
           onChange={(event) => handleChange("description", event.target.value)}
           error={errors?.description}
-          hint="Briefly explain what the quiz covers. You can leave this blank."
+          hint="Optional summary for learners."
           maxLength={500}
           showCount
           rows={3}
@@ -87,15 +82,12 @@ export default function QuizMetaForm({
         />
       </div>
 
-      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-muted)] p-4 dark:border-[var(--color-border)] dark:bg-[var(--color-bg-muted)] sm:p-5">
+      <div className="border-t border-[var(--kyu-border)] pt-5">
         <div className="mb-4">
-          <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">Classification</h3>
-          <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
-            Help learners find your quiz and understand its level.
-          </p>
+          <h3 className="text-sm font-bold text-[var(--kyu-ink)]">Quiz settings</h3>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="mt-4 flex min-w-0 flex-col gap-4">
           <Selection
             id="quiz-subject"
             label={<FieldLabel required>Subject</FieldLabel>}
@@ -116,7 +108,7 @@ export default function QuizMetaForm({
             placeholder="Choose a difficulty"
             options={difficultyOptions}
             error={errors?.difficulty}
-            hint="This becomes the default difficulty for new questions. You can change it per question."
+            hint="Used as the default for new questions."
             disabled={disabled}
             searchable={false}
           />
@@ -129,7 +121,7 @@ export default function QuizMetaForm({
             options={languageOptions}
             multiple
             placeholder="Choose one or more languages"
-            hint="Select every language used in the quiz. At least one is required."
+            hint="Select all languages used in the quiz."
             error={errors?.languageIds}
             disabled={disabled || languageOptions.length === 0}
             emptyMessage="No active languages are available."
