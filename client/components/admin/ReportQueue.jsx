@@ -15,6 +15,7 @@ export default function ReportQueue({
   reports,
   loading = false,
   loadError = false,
+  onRetry,
   statusFilter = "pending",
   onDismiss,
   onMarkReviewed,
@@ -93,7 +94,8 @@ export default function ReportQueue({
           <div className="kyu-reports-empty">
             <span className="kyu-reports-empty-icon"><FlagIcon /></span>
             <h3>Queue unavailable</h3>
-            <p>We couldn’t retrieve reports right now. Try switching status and returning to this queue.</p>
+            <p>We couldn’t retrieve reports right now. Retry this queue, or choose another status.</p>
+            {typeof onRetry === "function" && <button type="button" onClick={onRetry} className="mt-4 inline-flex min-h-10 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">Try again</button>}
           </div>
         ) : visibleReports.length === 0 ? (
           <div className="kyu-reports-empty">
