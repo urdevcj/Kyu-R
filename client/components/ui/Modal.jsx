@@ -39,6 +39,7 @@ const Modal = ({
   onOpen,
   onClose,
   title,
+  ariaLabel,
   description,
   size = "md",
   dismissable = true,
@@ -202,6 +203,7 @@ const Modal = ({
       data-state={motionState}
       aria-modal={open ? "true" : undefined}
       aria-labelledby={title ? titleId : undefined}
+      aria-label={!title ? (ariaLabel || "Dialog") : undefined}
       aria-describedby={description ? descriptionId : undefined}
     >
       {/* Overlay */}
