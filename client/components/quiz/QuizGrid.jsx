@@ -2,6 +2,7 @@ import { cn } from "@/utils/cn";
 import QuizCard from "@/components/quiz/QuizCard";
 import Spinner from "@/components/ui/Spinner";
 import EmptyState from "@/components/ui/EmptyState";
+import Button from "@/components/ui/Button";
 import { KyuIcon } from "@/components/icons";
 
 const SEARCH_ICON = <KyuIcon name="search" className="h-5 w-5" />;
@@ -29,6 +30,8 @@ export default function QuizGrid({
   quizzes,
   loading = false,
   loadingMore = false,
+  error = null,
+  onRetry,
   emptyVariant = "default",
   emptyAction,
   emptyMessage,
@@ -45,7 +48,15 @@ export default function QuizGrid({
     );
   }
 
+  const errorNotice = error ? (
+    <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)] sm:flex-row sm:items-center sm:justify-between">
+      <p>{error}</p>
+      {typeof onRetry === "function" && <Button type="button" size="sm" variant="secondary" onClick={() => onRetry()}>Try again</Button>}
+    </div>
+  ) : null;
+
   if (!quizzes || quizzes.length === 0) {
+    if (errorNotice) return errorNotice;
     const config = EMPTY_CONFIGS[emptyVariant] ?? EMPTY_CONFIGS.default;
     return (
       <EmptyState
@@ -59,7 +70,9 @@ export default function QuizGrid({
   }
 
   return (
-    <ul
+    <div className="space-y-4">
+      {errorNotice}
+      <ul
       role="list"
       className={cn(
         "grid gap-4",
@@ -77,11 +90,12 @@ export default function QuizGrid({
         </li>
       ))}
       {loadingMore && (
-        <li className="col-span-full flex items-center justify-center gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)] px-4 py-5 text-sm text-[var(--color-text-muted)]" aria-live="polite">
+        <li className="col-span-full flex items-center justify-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-5 text-sm text-[var(--md-sys-color-on-surface-variant)]" aria-live="polite">
           <Spinner size="sm" color="brand" label="Loading more quizzes..." />
           Loading more quizzes
         </li>
       )}
-    </ul>
+      </ul>
+    </div>
   );
 }
