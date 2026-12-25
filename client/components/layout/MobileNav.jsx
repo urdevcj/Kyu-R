@@ -16,8 +16,12 @@ export default function MobileNav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const isAdmin = useAuthStore((state) => state.isAdmin());
   useEffect(() => setMoreOpen(false), [router.asPath]);
-  const isActive = (href) => router.pathname === href || router.pathname.startsWith(`${href}/`);
-  const moreActive = [ROUTES.PERFORMANCE, ROUTES.PROFILE, ROUTES.PROFILE_HISTORY, ROUTES.PROFILE_SETTINGS, ROUTES.NOTIFICATIONS, ROUTES.ADMIN].some(isActive);
+  const isActive = (href) => {
+    if (href === ROUTES.ROOM_CREATE) return router.pathname.startsWith("/room/");
+    if (href === ROUTES.PROFILE) return [ROUTES.PROFILE, ROUTES.PROFILE_HISTORY, ROUTES.PROFILE_SETTINGS, ROUTES.PROFILE_SAVED].includes(router.pathname);
+    return router.pathname === href || router.pathname.startsWith(`${href}/`);
+  };
+  const moreActive = [ROUTES.PERFORMANCE, ROUTES.PROFILE, ROUTES.NOTIFICATIONS, ROUTES.ANNOUNCEMENTS, ROUTES.LEADERBOARD, ROUTES.ADMIN].some(isActive);
   const moreItems = [
     { label: "Progress", href: ROUTES.PERFORMANCE, icon: "performance" },
     { label: "Account", href: ROUTES.PROFILE, icon: "user" },
