@@ -6395,7 +6395,7 @@ body {
 /* Center action content throughout discussion and comment/reply items. */
 .kyu-discussion-header > button,
 .kyu-discussion-body > button,
-.kyu-comment-actions button,
+.kyu-comment-actions > button,
 .kyu-discussion-composer button[type="submit"],
 .kyu-comment-reply-composer button[type="submit"] {
   display: inline-flex;
@@ -6405,7 +6405,7 @@ body {
   text-align: center;
 }
 
-.kyu-comment-actions button > svg,
+.kyu-comment-actions > button > svg,
 .kyu-discussion-composer button[type="submit"] > svg,
 .kyu-comment-reply-composer button[type="submit"] > svg {
   flex: 0 0 auto;
