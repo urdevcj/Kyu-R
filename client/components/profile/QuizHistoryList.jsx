@@ -39,7 +39,7 @@ export default function QuizHistoryList({
     <div className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)]" role="alert">
       <p>{error}</p>
       {typeof onRetry === "function" && (
-        <Button type="button" size="sm" variant="secondary" onClick={onRetry}>
+        <Button type="button" size="sm" variant="secondary" onClick={() => onRetry()}>
           Try again
         </Button>
       )}
