@@ -31,6 +31,11 @@
   --kyu-font-family: var(--kyu-ui-font);
   --kyu-brand-font-family: var(--kyu-display-font);
 
+  /* Brand-mark foreground/background are paired tonal roles.
+     The selected color theme supplies the hue through --kyu-purple. */
+  --kyu-logo-bg: var(--kyu-purple);
+  --kyu-logo-fg: #ffffff;
+
   --color-bg: var(--kyu-page);
   --color-bg-subtle: var(--kyu-card);
   --color-bg-muted: #f0edfa;
@@ -108,6 +113,8 @@
   --kyu-muted: #c4bfd9; --kyu-border: #3b3658; --kyu-border-strong: #595274;
   --kyu-purple: #b8a8ff; --kyu-purple-hover: #c9bdff; --kyu-purple-pressed: #ded7ff;
   --kyu-purple-soft: #383052; --kyu-teal: #68d9b6; --kyu-teal-soft: #173d36;
+  --kyu-logo-bg: var(--kyu-purple-soft);
+  --kyu-logo-fg: var(--kyu-ink);
   --kyu-gold: #ffd36f; --kyu-gold-ink: #3d2b05; --kyu-coral: #ff9299; --kyu-coral-soft: #482b37;
   --kyu-blue: #91baff; --kyu-blue-soft: #25385c;
   --kyu-focus: #c9bdff; --kyu-disabled: #9691aa; --kyu-success: #68d9b6;
