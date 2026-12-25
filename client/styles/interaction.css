@@ -246,36 +246,34 @@ html.kyu-global-protection [role="textbox"] {
 
 
 /* Shared Kyu-R field family — persistent labels, readable surfaces, visible focus. */
-@layer components {
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  textarea,
-  select {
-    border-radius: .75rem;
-    border-color: var(--kyu-border-strong);
-    background-color: var(--kyu-card);
-    color: var(--kyu-ink);
-  }
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"])::placeholder,
-  textarea::placeholder { color: var(--kyu-muted); opacity: 1; }
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
-  textarea:focus,
-  select:focus {
-    border-color: var(--kyu-purple);
-    box-shadow: 0 0 0 3px var(--color-brand-focus);
-    outline: none;
-  }
-  input:disabled, textarea:disabled, select:disabled {
-    background-color: var(--color-bg-muted);
-    color: var(--kyu-disabled);
-    cursor: not-allowed;
-  }
-  .kyu-modal-panel {
-    border: 1px solid var(--kyu-border);
-    border-radius: 1.5rem;
-    background: var(--kyu-card);
-    color: var(--kyu-ink);
-    box-shadow: var(--shadow-modal);
-  }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea,
+select {
+  border-radius: .75rem;
+  border-color: var(--kyu-border-strong);
+  background-color: var(--kyu-card);
+  color: var(--kyu-ink);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"])::placeholder,
+textarea::placeholder { color: var(--kyu-muted); opacity: 1; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+textarea:focus,
+select:focus {
+  border-color: var(--kyu-purple);
+  box-shadow: 0 0 0 3px var(--color-brand-focus);
+  outline: none;
+}
+input:disabled, textarea:disabled, select:disabled {
+  background-color: var(--color-bg-muted);
+  color: var(--kyu-disabled);
+  cursor: not-allowed;
+}
+.kyu-modal-panel {
+  border: 1px solid var(--kyu-border);
+  border-radius: 1.5rem;
+  background: var(--kyu-card);
+  color: var(--kyu-ink);
+  box-shadow: var(--shadow-modal);
 }
 
 
