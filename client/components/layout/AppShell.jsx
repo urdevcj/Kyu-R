@@ -43,6 +43,7 @@ export default function AppShell({ children }) {
   const hasAnnouncementDeepLink = router.pathname === "/announcements" && Boolean(router.query.announcementId);
   const isAnnouncementDiscussionRoute = router.pathname === "/announcements/[announcementId]/discussion" && Boolean(router.query.announcementId);
   const isGameRoute = router.pathname === "/room/[roomId]/game";
+  const isSoloRoute = router.pathname.startsWith("/solo/");
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isDesktopNav, setIsDesktopNav] = useState(false);
   const [isRouteChanging, setIsRouteChanging] = useState(false);
@@ -277,7 +278,7 @@ export default function AppShell({ children }) {
   }, [isMobileSidebarOpen, isDesktopNav]);
 
   if (!initialized || loading) return <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)]"><div role="status" aria-label="Loading" className="h-9 w-9 animate-spin rounded-full border-[0.1875rem] border-[var(--color-brand-light)] border-t-[var(--color-brand)]" /></div>;
-  if (isGameRoute || isAnnouncementDiscussionRoute) return <div className="min-h-[100dvh] w-full bg-[var(--color-bg)]">{children}</div>;
+  if (isGameRoute || isSoloRoute || isAnnouncementDiscussionRoute) return <div className="min-h-[100dvh] w-full bg-[var(--color-bg)]">{children}</div>;
 
   return (
     <div
