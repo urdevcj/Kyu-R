@@ -114,8 +114,7 @@ export default function RegisterForm() {
       )}
 
       <form onSubmit={handleSubmit} noValidate className="kyu-auth-fields">
-        <div className="kyu-auth-register-grid">
-          <Input
+        <Input
           id="displayName"
           label="Display name"
           type="text"
@@ -127,7 +126,7 @@ export default function RegisterForm() {
           fullWidth
         />
 
-          <Input
+        <Input
           id="username"
           label="Username"
           type="text"
@@ -139,7 +138,6 @@ export default function RegisterForm() {
           fullWidth
         />
 
-        </div>
         <Input
           id="email"
           label="Email"
