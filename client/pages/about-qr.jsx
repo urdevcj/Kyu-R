@@ -56,7 +56,7 @@ function AboutIcon({ name, className = "h-5 w-5" }) {
   return <KyuIcon name={name} className={className} />;
 }
 
-function ResourceLink({ item, index }) {
+function ResourceLink({ item }) {
   return (
     <Link href={item.href} className="kyu-about-hub-resource group">
       <span className="kyu-about-hub-resource-icon" aria-hidden="true">
@@ -140,7 +140,7 @@ export default function AboutUsPage() {
               <span className="kyu-about-hub-section-index" aria-hidden="true">01</span>
             </div>
             <div className="kyu-about-hub-people-grid">
-              {PEOPLE_LINKS.map((item, index) => <ResourceLink key={item.href} item={item} index={index} />)}
+              {PEOPLE_LINKS.map((item, index) => <ResourceLink key={item.href} item={item} />)}
             </div>
           </section>
 
