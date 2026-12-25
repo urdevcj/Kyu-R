@@ -23,7 +23,7 @@ function MetricCard({ label, value, detail, icon, accent = false }) {
         <p className={cn(
           "text-xs font-semibold",
           accent
-            ? "text-[#30278f]"
+            ? "text-[var(--kyu-ink)]"
             : "text-[var(--kyu-muted)]"
         )}>
           {label}
@@ -41,18 +41,12 @@ function MetricCard({ label, value, detail, icon, accent = false }) {
         </span>
       </div>
       <p className={cn(
-        "mt-3 font-display text-2xl font-bold tracking-tight tabular-nums sm:text-3xl",
-        accent
-          ? "text-[#30278f]"
-          : "text-[var(--kyu-ink)]"
+        "mt-3 font-display text-2xl font-bold tracking-tight tabular-nums text-[var(--kyu-ink)] sm:text-3xl"
       )}>
         {value}
       </p>
       <p className={cn(
-        "mt-1 text-xs leading-relaxed",
-        accent
-          ? "text-[#30278f]/80"
-          : "text-[var(--kyu-muted)]"
+        "mt-1 text-xs leading-relaxed text-[var(--kyu-muted)]"
       )}>
         {detail}
       </p>
@@ -95,6 +89,7 @@ export default function PerformanceDashboard({
       <div
         role="status"
         aria-live="polite"
+        aria-busy="true"
         className="kyu-performance-loading flex min-h-64 items-center justify-center rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] py-20"
       >
         <Spinner size="lg" color="neutral" label="Loading performance data..." />
