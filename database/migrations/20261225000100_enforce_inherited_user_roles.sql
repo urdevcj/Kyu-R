@@ -59,5 +59,43 @@ EXECUTE FUNCTION public.sync_inherited_user_roles();
 REVOKE ALL ON FUNCTION public.sync_inherited_user_roles()
 FROM PUBLIC, anon, authenticated;
 
+
+-- When Teacher is removed from a Researcher account, restore its inherited
+-- Student baseline. Skip account-deletion cascades where the user row is gone.
+CREATE OR REPLACE FUNCTION public.restore_student_after_teacher_removal()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $
+BEGIN
+  IF OLD.role = 'Teacher'
+    AND EXISTS (SELECT 1 FROM public.users WHERE id = OLD.user_id)
+    AND EXISTS (
+      SELECT 1 FROM public.user_roles
+      WHERE user_id = OLD.user_id AND role IN ('Developer', 'Researcher')
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM public.user_roles
+      WHERE user_id = OLD.user_id AND role = 'Student'
+    ) THEN
+    INSERT INTO public.user_roles (user_id, role, granted_by)
+    VALUES (OLD.user_id, 'Student', OLD.granted_by)
+    ON CONFLICT (user_id, role) DO NOTHING;
+  END IF;
+  RETURN OLD;
+END;
+$;
+
+DROP TRIGGER IF EXISTS user_roles_restore_student_after_teacher_removal ON public.user_roles;
+CREATE TRIGGER user_roles_restore_student_after_teacher_removal
+AFTER DELETE ON public.user_roles
+FOR EACH ROW
+WHEN (OLD.role = 'Teacher')
+EXECUTE FUNCTION public.restore_student_after_teacher_removal();
+
+REVOKE ALL ON FUNCTION public.restore_student_after_teacher_removal()
+FROM PUBLIC, anon, authenticated;
+
 NOTIFY pgrst, 'reload schema';
 COMMIT;
