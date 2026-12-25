@@ -28,7 +28,7 @@ const Button = forwardRef(function Button(
     <button ref={ref} disabled={isDisabled} aria-disabled={isDisabled} aria-busy={loading}
       className={cn(
         "relative inline-flex items-center justify-center rounded-[var(--control-radius)] font-bold tracking-[-0.01em]",
-        "transition-[color,background-color,border-color,box-shadow,transform] duration-[var(--transition-fast)] ease-out motion-reduce:transition-none",
+        "transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out motion-reduce:transition-none",
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-page)]",
         "disabled:cursor-not-allowed active:enabled:translate-y-px",
         variantStyles[variant], sizeStyles[resolvedSize], fullWidth && "w-full", className
