@@ -84,25 +84,25 @@ export default function DashboardPage() {
         <div className="relative min-w-0">
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-extrabold uppercase tracking-[.12em] text-white/90">
             <KyuIcon name={isTeacher ? "trophy" : "sparkles"} className="h-4 w-4" />
-            {isTeacher ? "Your teaching studio" : "Your play & learn space"}
+            {isTeacher ? "TEACHER DASHBOARD" : "STUDENT DASHBOARD"}
           </p>
           <h1 id="dashboard-welcome-heading" className="max-w-2xl text-balance text-3xl font-extrabold leading-[1.08] tracking-[-.045em] text-white sm:text-4xl lg:text-5xl">
             {displayNameLoading ? (
               <span aria-label="Loading display name" aria-busy="true" className="inline-block h-[.9em] w-40 animate-pulse rounded-md bg-white/20 align-baseline" />
             ) : isTeacher ? (
-              <>Make your next lesson <span className="text-[var(--kyu-gold)]">unforgettable</span>, {displayName}.</>
+              <>Welcome back, {displayName}.</>
             ) : performancePending ? (
               <>Welcome back, {displayName}.</>
             ) : totalAnswered > 0 ? (
-              <>Ready for your next <span className="text-[var(--kyu-gold)]">big win</span>, {displayName}?</>
+              <>Ready to continue learning, {displayName}?</>
             ) : (
               <>Big ideas start with one <span className="text-[#FFE08A]">question</span>, {displayName}.</>
             )}
           </h1>
           <p className="mt-5 max-w-xl text-sm leading-7 text-white/80 sm:text-base">
             {isTeacher
-              ? "Create a quiz, bring everyone into a live room, and make learning interactive."
-              : "Jump into a live game, discover a topic, or build a little momentum with practice."}
+              ? "Create a quiz or host a live session for your class."
+              : "Join a live game or explore quizzes to get started."}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {isTeacher ? (
@@ -140,10 +140,10 @@ export default function DashboardPage() {
               <span className="ml-1 text-2xl font-black tracking-tight text-white/90">Kyu-R</span>
             </div>
             <p className="max-w-xs text-lg font-extrabold leading-snug text-white sm:text-xl">
-              {isTeacher ? "Your next great session starts with a quiz." : "Play together. Learn something new. Come back stronger."}
+              {isTeacher ? "Create and manage learning activities." : "Join a game or choose a quiz to practice."}
             </p>
             <p className="mt-2 text-xs leading-5 text-white/70">
-              {isTeacher ? "Your tools and published content are ready in one workspace." : "No streaks or scores to chase here—just your next useful step."}
+              {isTeacher ? "Your teaching tools are available below." : "Your learning activities and progress are below."}
             </p>
           </div>
         </aside>
@@ -235,23 +235,23 @@ export default function DashboardPage() {
       <section aria-labelledby="dashboard-workspace-heading">
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="mb-1 text-xs font-extrabold uppercase tracking-[.1em] text-[var(--kyu-purple)]">{isTeacher ? "Build · host · review" : "More ways to learn"}</p>
-            <h2 id="dashboard-workspace-heading" className="text-2xl font-extrabold tracking-[-.035em] text-[var(--kyu-ink)]">{isTeacher ? "Your teaching workspace" : "Choose your next move"}</h2>
-            <p className="mt-1 text-sm text-[var(--kyu-muted)]">{isTeacher ? "Everything you need to prepare and run an interactive session." : "Create something, explore a new topic, or check your progress."}</p>
+            <p className="mb-1 text-xs font-extrabold uppercase tracking-[.1em] text-[var(--kyu-purple)]">{isTeacher ? "TEACHING TOOLS" : "LEARNING TOOLS"}</p>
+            <h2 id="dashboard-workspace-heading" className="text-2xl font-extrabold tracking-[-.035em] text-[var(--kyu-ink)]">{isTeacher ? "Teaching workspace" : "Learning tools"}</h2>
+            <p className="mt-1 text-sm text-[var(--kyu-muted)]">{isTeacher ? "Create quizzes, host sessions, and browse content." : "Create something, explore a new topic, or check your progress."}</p>
           </div>
           {!isTeacher && <Link href={ROUTES.ROOM_CREATE} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] sm:self-auto">Host a quiz <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>}
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <WorkspaceAction href={ROUTES.CREATE} title="Create a quiz" description={isTeacher ? "Build a quiz for your next class or session." : "Turn what you're learning into a quiz."} icon={<KyuIcon name="create" className="h-6 w-6" />} />
+          <WorkspaceAction href={ROUTES.CREATE} title="Create a quiz" description={isTeacher ? "Prepare a quiz for your class." : "Build a quiz on any topic."} icon={<KyuIcon name="create" className="h-6 w-6" />} />
           {isTeacher ? (
-            <WorkspaceAction href={ROUTES.ROOM_CREATE} title="Host a live session" description="Choose a quiz and bring participants into a room." icon={<KyuIcon name="trophy" className="h-6 w-6" />} />
+            <WorkspaceAction href={ROUTES.ROOM_CREATE} title="Host a session" description="Start a live quiz with your class." icon={<KyuIcon name="trophy" className="h-6 w-6" />} />
           ) : (
-            <WorkspaceAction href={ROUTES.LIBRARY} title="Quiz library" description="Browse subjects and find something new to learn." icon={<KyuIcon name="book" className="h-6 w-6" />} />
+            <WorkspaceAction href={ROUTES.LIBRARY} title="Quiz library" description="Find a quiz by subject." icon={<KyuIcon name="book" className="h-6 w-6" />} />
           )}
           {isTeacher ? (
-            <WorkspaceAction href={ROUTES.LIBRARY} title="Browse quiz library" description="Explore published quizzes for your sessions." icon={<KyuIcon name="book" className="h-6 w-6" />} />
+            <WorkspaceAction href={ROUTES.LIBRARY} title="Browse quiz library" description="Find quizzes for your next session." icon={<KyuIcon name="book" className="h-6 w-6" />} />
           ) : (
-            <WorkspaceAction href={ROUTES.PERFORMANCE} title="Your progress" description="Review recorded results and see how you're improving." icon={<KyuIcon name="performance" className="h-6 w-6" />} />
+            <WorkspaceAction href={ROUTES.PERFORMANCE} title="Your progress" description="Review your quiz results." icon={<KyuIcon name="performance" className="h-6 w-6" />} />
           )}
         </div>
       </section>
@@ -260,12 +260,12 @@ export default function DashboardPage() {
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mb-1 text-xs font-extrabold uppercase tracking-[.1em] text-[var(--kyu-purple)]">Find your next challenge</p>
-            <h2 id="dashboard-quizzes-heading" className="text-2xl font-extrabold tracking-[-.035em] text-[var(--kyu-ink)]">{isTeacher ? "Explore published quizzes" : "Explore quizzes"}</h2>
-            <p className="mt-1 text-sm text-[var(--kyu-muted)]">{isTeacher ? "Find published content for your next teaching session." : "Pick a topic that catches your attention and start learning."}</p>
+            <h2 id="dashboard-quizzes-heading" className="text-2xl font-extrabold tracking-[-.035em] text-[var(--kyu-ink)]">{isTeacher ? "Published quizzes" : "Explore quizzes"}</h2>
+            <p className="mt-1 text-sm text-[var(--kyu-muted)]">{isTeacher ? "Find published content for your next teaching session." : "Browse available quizzes by topic."}</p>
           </div>
           <Link href={ROUTES.LIBRARY} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] sm:self-auto">View all quizzes <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>
         </div>
-        <QuizGrid quizzes={quizzes} loading={loading} error={listError} onRetry={() => fetchQuizzes({ limit: 8, page: 1 })} emptyVariant="default" emptyMessage="No published quizzes are available right now. Try again later or create one." className="dashboard-quiz-grid gap-5" />
+        <QuizGrid quizzes={quizzes} loading={loading} error={listError} onRetry={() => fetchQuizzes({ limit: 8, page: 1 })} emptyVariant="default" emptyMessage="No published quizzes are available. Try again later." className="dashboard-quiz-grid gap-5" />
       </section>
 
       <style jsx global>{`
