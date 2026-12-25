@@ -61,7 +61,7 @@ export default function ValidationFeedback({
         )}
         aria-hidden="true"
       >
-        <KyuIcon name={config.icon} className="h-4.5 w-4.5" />
+        <KyuIcon name={config.icon} className="h-5 w-5" />
       </span>
 
       <div className="min-w-0 flex-1">
