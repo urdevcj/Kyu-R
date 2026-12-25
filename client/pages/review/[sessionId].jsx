@@ -125,14 +125,14 @@ export default function ReviewPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-7 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-8">
+    <div className="kyu-review-page mx-auto w-full max-w-3xl space-y-7 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-8">
       <ReviewSessionHeader
         session={session}
         incorrectCount={incorrectQuestions.length}
         totalCount={questions.length}
       />
 
-      <section aria-labelledby="review-questions-heading" className="space-y-4">
+      <section aria-labelledby="review-questions-heading" className="kyu-review-list space-y-4">
         <div className="flex flex-col gap-1">
           <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">
             Questions to revisit
