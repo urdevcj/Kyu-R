@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
+import MobileNav from "./MobileNav";
 import { useAuth } from "../../hooks/useAuth";
 import { useAuthStore } from "../../store";
 import { getNotifications } from "../../services/notification.service";
@@ -333,10 +334,11 @@ export default function AppShell({ children }) {
           isMobileSidebarOpen={isMobileSidebarOpen}
           isDesktopNav={isDesktopNav}
         />}
-        <main className="kyu-page-content w-full min-w-0 mx-auto py-[clamp(1.25rem,2vw,2rem)] pb-8">
+        <main className="kyu-page-content w-full min-w-0 mx-auto py-[clamp(1.25rem,2vw,2rem)] pb-24 md:pb-8">
           {children}
         </main>
       </div>
+      {!isNotificationsRoute && !hasAnnouncementDeepLink && <MobileNav />}
     </div>
   );
 }
