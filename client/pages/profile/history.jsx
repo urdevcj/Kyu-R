@@ -6,7 +6,7 @@ import { useAuthStore, useUiStore } from "../../store";
 import { deleteUserGameHistory, deleteCompletedGameSession } from "../../services/admin.service";
 
 export default function HistoryPage() {
-  const { profile, history, loading, fetchProfile, fetchHistory } = useProfile();
+  const { profile, history, historyError, loading, fetchProfile, fetchHistory } = useProfile();
   const { highestRole } = useAuthStore();
   const toast = useUiStore((state) => state.toast);
 
@@ -51,7 +51,7 @@ export default function HistoryPage() {
           <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">Quiz History</h1>
           <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Review your past quiz sessions and recorded activity.</p>
         </div>
-        {!loading && (
+        {!loading && !historyError && (
           <span className="inline-flex min-h-9 items-center gap-2 self-start rounded-full bg-[var(--md-sys-color-surface-container)] px-3 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] sm:self-auto">
             <KyuIcon name="checkAll" className="size-4" /> {history.length} {history.length === 1 ? "session shown" : "sessions shown"}
           </span>
@@ -59,7 +59,7 @@ export default function HistoryPage() {
       </header>
 
       <section aria-label="Quiz history" className="overflow-hidden rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-[var(--md-sys-elevation-level1)] sm:p-5">
-        <QuizHistoryList sessions={history} loading={loading} targetUserId={profile?.id} canManageHistory={highestRole === "Developer"} onDeleteHistory={handleDeleteHistory} onDeleteSession={handleDeleteSession} />
+        <QuizHistoryList sessions={history} loading={loading} error={historyError} onRetry={fetchHistory} targetUserId={profile?.id} canManageHistory={highestRole === "Developer"} onDeleteHistory={handleDeleteHistory} onDeleteSession={handleDeleteSession} />
       </section>
     </main>
   );
