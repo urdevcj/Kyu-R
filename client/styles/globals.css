@@ -5587,61 +5587,6 @@ body {
 :root[data-reduced-motion="true"] .kyu-global-loading-dot { opacity: 1; transform: none; }
 
 
-/* Kyu-R geometric avatar frame: profile page only. */
-.kyu-profile-motion .kyu-profile-avatar-frame {
-  isolation: isolate;
-}
-.kyu-profile-motion .kyu-profile-geometric-frame {
-  --frame-ink: var(--kyu-purple);
-  border-radius: 50%;
-  background:
-    linear-gradient(var(--frame-ink), var(--frame-ink)) 50% 0 / 1.5px 8px no-repeat,
-    linear-gradient(var(--frame-ink), var(--frame-ink)) 50% 100% / 1.5px 8px no-repeat,
-    linear-gradient(var(--frame-ink), var(--frame-ink)) 0 50% / 8px 1.5px no-repeat,
-    linear-gradient(var(--frame-ink), var(--frame-ink)) 100% 50% / 8px 1.5px no-repeat;
-  opacity: .94;
-}
-.kyu-profile-motion .kyu-profile-geometric-frame::before,
-.kyu-profile-motion .kyu-profile-geometric-frame::after {
-  position: absolute;
-  inset: 5px;
-  border-radius: inherit;
-  content: "";
-  pointer-events: none;
-}
-.kyu-profile-motion .kyu-profile-geometric-frame::before {
-  border: 1px solid color-mix(in srgb, var(--frame-ink) 58%, transparent);
-  box-shadow:
-    inset 0 0 0 4px transparent,
-    0 0 0 4px color-mix(in srgb, var(--frame-ink) 8%, transparent);
-}
-.kyu-profile-motion .kyu-profile-geometric-frame::after {
-  inset: 1px;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg 238deg,
-    color-mix(in srgb, var(--frame-ink) 12%, transparent) 258deg,
-    color-mix(in srgb, var(--frame-ink) 82%, white) 278deg,
-    color-mix(in srgb, var(--frame-ink) 12%, transparent) 296deg,
-    transparent 316deg 360deg
-  );
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
-  animation: kyu-profile-frame-orbit 8s linear infinite;
-}
-@keyframes kyu-profile-frame-orbit {
-  to { transform: rotate(360deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kyu-profile-motion .kyu-profile-geometric-frame::after {
-    animation: none;
-  }
-}
-:root[data-reduced-motion="true"] .kyu-profile-motion .kyu-profile-geometric-frame::after {
-  animation: none;
-}
-
-
 /* Public announcements: editorial feed, not a stack of social-media cards. */
 .kyu-announcements-page { max-width: 52rem; padding-top: clamp(.35rem, 1.8vw, 1.25rem); }
 .kyu-announcements-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:1.5rem; margin-bottom:clamp(1.5rem,3vw,2.35rem); padding-bottom:1.35rem; border-bottom:1px solid var(--kyu-border); }

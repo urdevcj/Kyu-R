@@ -52,9 +52,8 @@ export default function QuizHistoryItem({ session, className }) {
           <Link
             href={ROUTES.QUIZ_DETAIL(quizId)}
             className={cn(
-              "truncate text-sm font-semibold text-[var(--kyu-ink)]",
-              "hover:text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:underline",
-              "transition-colors"
+              "-mx-1 truncate rounded-md px-1 py-0.5 text-left text-sm font-semibold text-[var(--kyu-ink)] transition-colors",
+              "hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]"
             )}
           >
             {quizTitle ?? "Unknown quiz"}
@@ -125,9 +124,8 @@ export default function QuizHistoryItem({ session, className }) {
             <Link
               href={ROUTES.REVIEW(id)}
               className={cn(
-                "text-xs font-semibold text-[var(--color-brand)] transition-colors",
-                "hover:text-[var(--kyu-purple)]/80 focus-visible:outline-none focus-visible:underline",
-                ""
+                "rounded-md px-2 py-1 text-xs font-semibold text-[var(--color-brand)] transition-colors",
+                "hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]"
               )}
             >
               Review
@@ -137,9 +135,8 @@ export default function QuizHistoryItem({ session, className }) {
           <Link
             href={ROUTES.ROOM_CREATE}
             className={cn(
-              "text-xs font-medium text-[var(--kyu-muted)] transition-colors",
-              "hover:text-[var(--kyu-ink)] focus-visible:outline-none focus-visible:underline",
-              ""
+              "rounded-md px-2 py-1 text-xs font-medium text-[var(--kyu-muted)] transition-colors",
+              "hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]"
             )}
           >
             Play again

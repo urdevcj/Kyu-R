@@ -14,25 +14,19 @@ const ROLE_CONFIG = {
 function formatMemberSince(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(date);
 }
 
 function ProfileHeaderSkeleton({ className }) {
   return (
-    <section aria-label="Loading profile" aria-busy="true" className={cn("kyu-profile-header rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4 sm:p-5", className)}>
+    <section aria-label="Loading profile" aria-busy="true" className={cn("kyu-profile-header flex flex-col items-center gap-5 sm:flex-row sm:items-center", className)}>
       <span className="sr-only">Loading profile information</span>
-      <div className="flex flex-col items-center gap-4 text-center">
-        <div className="kyu-profile-skeleton h-3 w-24 rounded-full" />
-        <div className="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-[var(--color-bg-muted)] p-1.5 sm:h-32 sm:w-32"><div className="kyu-profile-skeleton h-20 w-20 rounded-full sm:h-24 sm:w-24" /></div>
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <div className="kyu-profile-skeleton h-6 w-20 rounded-full" />
-          <div className="kyu-profile-skeleton h-6 w-20 rounded-full" />
-        </div>
-        <div className="flex w-full flex-col items-center gap-3">
-          <div className="kyu-profile-skeleton h-7 w-2/3 max-w-64 rounded-lg" />
-          <div className="kyu-profile-skeleton h-3.5 w-36 rounded-full" />
-        </div>
-        <div className="kyu-profile-skeleton h-11 w-36 rounded-full" />
+      <div className="kyu-profile-skeleton h-24 w-24 shrink-0 rounded-full sm:h-28 sm:w-28" />
+      <div className="flex w-full flex-col items-center gap-3 sm:items-start">
+        <div className="kyu-profile-skeleton h-5 w-28 rounded-full" />
+        <div className="kyu-profile-skeleton h-8 w-56 max-w-full rounded-lg" />
+        <div className="kyu-profile-skeleton h-4 w-40 rounded-full" />
+        <div className="kyu-profile-skeleton h-10 w-32 rounded-xl" />
       </div>
     </section>
   );
@@ -53,39 +47,47 @@ export default function ProfileHeader({ user, role, roles = [], highestRole, cla
     });
 
   return (
-    <section aria-labelledby="profile-heading" className={cn("kyu-profile-header kyu-profile-header-skeleton rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4 sm:p-5", className)}>
-      <div className="flex min-w-0 flex-col items-center gap-4 text-center">
-        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">Account profile</span>
-        <div className="kyu-profile-avatar-frame relative mx-auto flex h-36 w-36 shrink-0 items-center justify-center sm:h-40 sm:w-40">
-          <Avatar src={avatarUrl} email={user?.email} googlePhotoUrl={user?.googlePhotoUrl} userId={user?.id} name={displayName ?? "Unknown"} size="2xl" shape="circle" className="relative z-10 h-24 w-24 rounded-full ring-2 ring-[var(--kyu-card)] sm:h-28 sm:w-28" />
-          <span className="kyu-profile-geometric-frame pointer-events-none absolute inset-0 z-20" aria-hidden="true" />
-        </div>
-        <ul aria-label="Account roles" className="flex w-full list-none flex-wrap items-center justify-center gap-2 p-0">
-          {visibleRoles.map((assignedRole) => {
-            const roleConfig = ROLE_CONFIG[assignedRole] ?? { label: assignedRole, variant: "default" };
-            return <li key={assignedRole}><Badge variant={roleConfig.variant} style="subtle" size="md">{roleConfig.label}</Badge></li>;
-          })}
-        </ul>
+    <section aria-labelledby="profile-heading" className={cn("kyu-profile-header flex min-w-0 flex-col items-center gap-5 sm:flex-row sm:items-center sm:gap-6", className)}>
+      <Avatar
+        src={avatarUrl}
+        email={user?.email}
+        googlePhotoUrl={user?.googlePhotoUrl}
+        userId={user?.id}
+        name={displayName ?? "Unknown"}
+        size="2xl"
+        shape="circle"
+        className="h-24 w-24 shrink-0 rounded-full sm:h-28 sm:w-28"
+      />
 
-        <div className="flex w-full min-w-0 flex-col items-center">
-          <h1 id="profile-heading" className="break-words text-2xl font-bold leading-tight tracking-tight text-[var(--kyu-ink)] sm:text-3xl">{displayName ?? "Unknown"}</h1>
-          <p className="mt-1 break-all text-sm font-medium text-[var(--kyu-muted)]">@{username ?? "unknown"}</p>
-          {bio && <p className="mt-3 w-full max-w-2xl whitespace-pre-line break-words text-sm leading-6 text-[var(--kyu-muted)]">{bio}</p>}
+      <div className="flex min-w-0 flex-1 flex-col items-center text-center sm:items-start sm:text-left">
+        <div className="mb-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+          <ul aria-label="Account roles" className="flex list-none flex-wrap items-center gap-2 p-0">
+            {visibleRoles.map((assignedRole) => {
+              const roleConfig = ROLE_CONFIG[assignedRole] ?? { label: assignedRole, variant: "default" };
+              return <li key={assignedRole}><Badge variant={roleConfig.variant} style="subtle" size="md">{roleConfig.label}</Badge></li>;
+            })}
+          </ul>
           {memberSinceLabel && (
-            <p className="mt-3 inline-flex items-center justify-center gap-2 text-xs font-medium text-[var(--kyu-muted)]">
-              <KyuIcon name="calendar" className="h-4 w-4" />
-              Member since {memberSinceLabel}
-            </p>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--kyu-muted)]">
+              <KyuIcon name="calendar" className="size-3.5" />
+              Joined {memberSinceLabel}
+            </span>
           )}
         </div>
-
-        <div className="flex w-full justify-center">
-          <Link href="/profile/settings" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--kyu-purple)] px-5 text-sm font-semibold text-[#fff] transition-[opacity,transform] duration-200 hover:opacity-90 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 sm:w-auto">
-            <KyuIcon name="create" className="h-4 w-4" />
-            Edit profile
-          </Link>
-        </div>
+        <h1 id="profile-heading" className="max-w-full break-words text-2xl font-extrabold leading-tight tracking-tight text-[var(--kyu-ink)] sm:text-3xl">
+          {displayName ?? "Unknown"}
+        </h1>
+        <p className="mt-1 break-all text-sm font-medium text-[var(--kyu-muted)]">@{username ?? "unknown"}</p>
+        {bio && <p className="mt-3 max-w-2xl whitespace-pre-line break-words text-sm leading-6 text-[var(--kyu-muted)]">{bio}</p>}
       </div>
+
+      <Link
+        href="/profile/settings"
+        className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--kyu-purple)] px-5 text-sm font-bold text-white transition-colors hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] sm:w-auto"
+      >
+        <KyuIcon name="settings" className="size-4" />
+        Edit account
+      </Link>
     </section>
   );
 }
