@@ -9,18 +9,31 @@ const useUiStore = create((set, get) => ({
   loading: {},
   globalLoading: null,
 
-  addToast: (message, type = "info", duration = 4000) => {
+  addToast: (message, type = "info", duration, options = {}) => {
+    if (!message) return null;
     const id = ++toastId;
-    set((state) => ({ toasts: [...state.toasts, { id, message, type, duration }] }));
+    set((state) => ({
+      toasts: [
+        ...state.toasts,
+        {
+          id,
+          message,
+          type,
+          duration,
+          title: options.title,
+          action: options.action,
+        },
+      ],
+    }));
     return id;
   },
   removeToast: (id) => set((state) => ({ toasts: state.toasts.filter((toast) => toast.id !== id) })),
   clearToasts: () => set({ toasts: [] }),
   toast: {
-    info: (message, duration) => useUiStore.getState().addToast(message, "info", duration),
-    success: (message, duration) => useUiStore.getState().addToast(message, "success", duration),
-    error: (message, duration) => useUiStore.getState().addToast(message, "error", duration),
-    warning: (message, duration) => useUiStore.getState().addToast(message, "warning", duration),
+    info: (message, duration, options) => useUiStore.getState().addToast(message, "info", duration, options),
+    success: (message, duration, options) => useUiStore.getState().addToast(message, "success", duration, options),
+    error: (message, duration, options) => useUiStore.getState().addToast(message, "error", duration, options),
+    warning: (message, duration, options) => useUiStore.getState().addToast(message, "warning", duration, options),
   },
   openModal: (modal, props = {}) => set({ modal, modalProps: props }),
   closeModal: () => set({ modal: null, modalProps: {} }),

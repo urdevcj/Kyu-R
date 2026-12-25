@@ -65,65 +65,11 @@
 }
 
 @layer base {
+  /* Layout dimensions only: visual tokens are owned by styles/tokens.css. */
   :root {
-    color-scheme: light;
-    --color-bg: #f8f9fc;
-    --color-bg-subtle: #ffffff;
-    --color-bg-muted: #f1f2f8;
-    --color-border: #e7e8f0;
-    --color-border-strong: #d5d7e5;
-    --color-text: #19172b;
-    --color-text-muted: #68677b;
-    --color-text-subtle: #9291a3;
-    --color-brand-pink: var(--kyu-purple);
-    --color-brand-magenta: var(--kyu-teal);
-    --color-brand-violet: var(--kyu-teal);
-    --color-brand: var(--kyu-purple);
-    --color-brand-hover: var(--kyu-purple);
-    --color-brand-light: var(--kyu-purple-soft);
-    --brand-gradient: linear-gradient(110deg, var(--kyu-purple), var(--kyu-teal));
-    --brand-gradient-hover: linear-gradient(110deg, var(--kyu-purple), var(--kyu-teal));
-    --color-correct: #16a34a;
-    --color-correct-bg: #dcfce7;
-    --color-incorrect: #dc2626;
-    --color-incorrect-bg: #fee2e2;
-    --color-warning: #ca8a04;
-    --color-warning-bg: #fef9c3;
-    --shadow-card: 0 0.125rem 0.625rem rgb(31 24 67 / 0.045), 0 0.0625rem 0.125rem rgb(31 24 67 / 0.035);
-    --shadow-modal: 0 1.5rem 4.375rem -1.125rem rgb(25 23 43 / 0.28);
-    --radius-card: 1rem;
-    --radius-btn: 0.75rem;
     --nav-height: 4rem;
     --sidebar-width: clamp(15rem, 18vw, 18rem);
     --page-max-width: 100rem;
-  }
-
-  :root.dark {
-    color-scheme: dark;
-    --color-bg: #10101a;
-    --color-bg-subtle: #171725;
-    --color-bg-muted: #202033;
-    --color-border: #2b2a40;
-    --color-border-strong: #3a3952;
-    --color-text: #f5f3ff;
-    --color-text-muted: #b0aec4;
-    --color-text-subtle: #85839c;
-    --color-brand-pink: var(--kyu-purple);
-    --color-brand-magenta: var(--kyu-teal);
-    --color-brand-violet: var(--kyu-teal);
-    --color-brand: var(--kyu-purple);
-    --color-brand-hover: var(--kyu-purple);
-    --color-brand-light: var(--kyu-purple-soft);
-    --brand-gradient: linear-gradient(110deg, var(--kyu-purple), var(--kyu-teal));
-    --brand-gradient-hover: linear-gradient(110deg, var(--kyu-purple), var(--kyu-teal));
-    --color-correct: #4ade80;
-    --color-correct-bg: #102c20;
-    --color-incorrect: #f87171;
-    --color-incorrect-bg: #351b22;
-    --color-warning: #fbbf24;
-    --color-warning-bg: #352b13;
-    --shadow-card: 0 0.125rem 0.75rem rgb(0 0 0 / 0.2);
-    --shadow-modal: 0 1.5rem 4.375rem -1.125rem rgb(0 0 0 / 0.65);
   }
 
   *, *::before, *::after { box-sizing: border-box; }

@@ -204,9 +204,9 @@ const Tooltip = ({
               zIndex: 9999,
             }}
             className={cn(
-              "pointer-events-auto rounded-[.625rem] border border-transparent px-3 py-2",
-              "bg-[var(--kyu-ink)] text-[var(--kyu-card)] shadow-[0 4px 12px rgb(37 33 61 / 9%)]",
-              "text-xs font-medium leading-snug",
+              "pointer-events-auto rounded-lg border border-[var(--kyu-border)] px-3 py-2 shadow-lg",
+              "bg-[var(--kyu-ink)] text-[var(--kyu-card)]",
+              "text-xs font-bold leading-snug tracking-[0.01em]",
               "animate-in fade-in zoom-in-95 duration-[140ms]"
             )}
           >
