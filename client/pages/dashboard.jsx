@@ -347,6 +347,8 @@ export default function DashboardPage() {
         <QuizGrid
           quizzes={quizzes}
           loading={loading}
+          error={listError}
+          onRetry={() => fetchQuizzes({ limit: 8, page: 1 })}
           emptyVariant="default"
           emptyMessage="No published quizzes are available right now. Try again later or create one."
           className="dashboard-quiz-grid gap-4"
