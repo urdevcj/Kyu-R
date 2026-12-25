@@ -5739,3 +5739,94 @@ body {
   .kyu-type-label-medium { font-size: .8125rem; line-height: 1.4; font-weight: 700; }
   .kyu-type-label-small { font-size: .75rem; line-height: 1.35; font-weight: 700; }
 }
+
+
+/* Quiz authoring refinements: make the workflow clearer and controls easier to use. */
+.kyu-create-editor-motion .kyu-create-editor-toolbar {
+  border-color: color-mix(in srgb, var(--kyu-purple) 14%, var(--kyu-border));
+  background: color-mix(in srgb, var(--kyu-card) 96%, var(--kyu-purple-soft));
+}
+.kyu-create-editor-motion .kyu-create-editor-setup,
+.kyu-create-editor-motion .kyu-create-editor-questions,
+.kyu-create-editor-motion .kyu-create-question-stage {
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--kyu-ink) 4%, transparent);
+}
+.kyu-create-editor-motion .kyu-create-editor-questions ol > li [aria-current="step"],
+.kyu-create-editor-motion .kyu-create-editor-questions ol > li button:focus-visible {
+  outline-offset: 3px;
+}
+.kyu-create-editor-motion .kyu-answer-choice-row {
+  gap: .625rem;
+  padding: .65rem;
+}
+.kyu-create-editor-motion .kyu-answer-choice-row input {
+  min-height: 2.75rem;
+}
+.kyu-create-editor-motion .kyu-answer-choice-row button {
+  min-height: 2.75rem;
+}
+.kyu-create-editor-motion .kyu-answer-choice-row button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--kyu-success) 16%, transparent);
+}
+.kyu-create-editor-motion .kyu-create-question-stage section > h3,
+.kyu-create-editor-motion .kyu-create-question-stage section h3 {
+  scroll-margin-top: 1rem;
+}
+.kyu-create-editor-motion [aria-label="Publishing requirements"] li {
+  min-height: 1.75rem;
+  align-items: center;
+}
+@media (min-width: 1280px) {
+  .kyu-create-editor-motion .kyu-create-editor-grid {
+    gap: 1.25rem;
+  }
+  .kyu-create-editor-motion .kyu-create-question-stage {
+    padding: clamp(1.25rem, 2vw, 2rem);
+  }
+}
+@media (max-width: 639px) {
+  .kyu-create-editor-motion .kyu-create-editor-toolbar {
+    align-items: stretch;
+  }
+  .kyu-create-editor-motion .kyu-create-editor-toolbar > div:last-child {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .kyu-create-editor-motion .kyu-create-editor-toolbar > div:last-child > button {
+    flex: 1 1 0;
+    min-height: 2.75rem;
+  }
+  .kyu-create-editor-motion .kyu-answer-choice-row {
+    align-items: center;
+    gap: .45rem;
+    padding: .55rem;
+  }
+  .kyu-create-editor-motion .kyu-answer-choice-row > span:first-child {
+    margin-top: 0;
+  }
+  .kyu-create-editor-motion .kyu-answer-choice-row > div:last-child {
+    align-self: center;
+  }
+  .kyu-create-editor-motion .kyu-create-editor-questions ol > li button[aria-label^="Remove question"] {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-create-editor-motion .kyu-create-editor-toolbar,
+  .kyu-create-editor-motion .kyu-create-editor-panel,
+  .kyu-create-editor-motion .kyu-create-question-stage,
+  .kyu-create-editor-motion .kyu-answer-choice-row,
+  .kyu-create-editor-motion .kyu-answer-choice-row button {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root[data-reduced-motion="true"] .kyu-create-editor-motion .kyu-create-editor-toolbar,
+:root[data-reduced-motion="true"] .kyu-create-editor-motion .kyu-create-editor-panel,
+:root[data-reduced-motion="true"] .kyu-create-editor-motion .kyu-create-question-stage,
+:root[data-reduced-motion="true"] .kyu-create-editor-motion .kyu-answer-choice-row,
+:root[data-reduced-motion="true"] .kyu-create-editor-motion .kyu-answer-choice-row button {
+  animation: none !important;
+  transition: none !important;
+}
