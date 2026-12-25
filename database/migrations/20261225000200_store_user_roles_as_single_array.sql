@@ -113,7 +113,12 @@ BEGIN
   FROM unnest(v_roles) AS expanded(item);
 
   IF 'Panelist' = ANY(NEW.role) THEN
-    IF TG_OP = 'INSERT' OR NOT ('Panelist' = ANY(OLD.role)) THEN
+    IF TG_OP = 'INSERT' THEN
+      PERFORM pg_advisory_xact_lock(731904221);
+      IF (SELECT count(*) FROM public.user_roles WHERE 'Panelist' = ANY(role)) >= 6 THEN
+        RAISE EXCEPTION 'Panelist cap reached. Maximum 6 Panelist accounts are allowed platform-wide.';
+      END IF;
+    ELSIF NOT ('Panelist' = ANY(OLD.role)) THEN
       PERFORM pg_advisory_xact_lock(731904221);
       IF (SELECT count(*) FROM public.user_roles WHERE 'Panelist' = ANY(role)) >= 6 THEN
         RAISE EXCEPTION 'Panelist cap reached. Maximum 6 Panelist accounts are allowed platform-wide.';
