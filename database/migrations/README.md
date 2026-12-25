@@ -4,6 +4,8 @@ The SQL files in this directory are source-controlled; GitHub merges and applica
 
 ## Application migrations, in dependency order
 
+This sequence assumes the base Kyu-R schema already exists; the numbered files are application migrations, not a complete empty-PostgreSQL bootstrap. For an existing project, compare the list below with that project's migration history and run only migrations that have not already been applied. Back up the database before applying schema or data changes.
+
 Apply these migrations once, in this order, when setting up a database from the supported application schema. The profile visibility migration must run before the email-visibility restriction so its broader profile policy is replaced by the stricter own-account policy.
 
 1. `20261128_quiz_integrity.sql` — adds deferred question and choice position constraints used by atomic quiz writes and version restoration.
