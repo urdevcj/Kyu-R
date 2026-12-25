@@ -33,7 +33,7 @@ export default function QuizCard({ quiz, className, returnTo }) {
   return (
     <article
       className={cn(
-        "group relative flex h-full min-w-0 flex-col overflow-hidden rounded-[var(--surface-radius-md)]",
+        "kyu-quiz-card group relative flex h-full min-w-0 flex-col overflow-hidden rounded-[var(--surface-radius-md)]",
         "border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)]",
         "transition-[border-color,background-color] duration-200",
         "hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container-low)]",
