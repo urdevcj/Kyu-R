@@ -37,7 +37,7 @@ export default function Sidebar({
   const isActive = (href) => {
     if (href === ROUTES.DASHBOARD) return router.pathname === href;
     if (href === ROUTES.PROFILE) {
-      return [ROUTES.PROFILE, ROUTES.PROFILE_HISTORY, ROUTES.PROFILE_SETTINGS, ROUTES.PROFILE_SAVED].includes(router.pathname);
+      return [ROUTES.PROFILE, ROUTES.PROFILE_HISTORY, ROUTES.PROFILE_SETTINGS, "/profile/saved"].includes(router.pathname);
     }
     if (href === ROUTES.ROOM_CREATE) return router.pathname.startsWith("/room/");
     return router.pathname === href || router.pathname.startsWith(`${href}/`);
