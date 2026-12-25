@@ -18,7 +18,7 @@ export default function MobileNav() {
   useEffect(() => setMoreOpen(false), [router.asPath]);
   const isActive = (href) => {
     if (href === ROUTES.ROOM_CREATE) return router.pathname.startsWith("/room/");
-    if (href === ROUTES.PROFILE) return [ROUTES.PROFILE, ROUTES.PROFILE_HISTORY, ROUTES.PROFILE_SETTINGS, ROUTES.PROFILE_SAVED].includes(router.pathname);
+    if (href === ROUTES.PROFILE) return [ROUTES.PROFILE, ROUTES.PROFILE_HISTORY, ROUTES.PROFILE_SETTINGS, "/profile/saved"].includes(router.pathname);
     return router.pathname === href || router.pathname.startsWith(`${href}/`);
   };
   const moreActive = [ROUTES.PERFORMANCE, ROUTES.PROFILE, ROUTES.NOTIFICATIONS, ROUTES.ANNOUNCEMENTS, ROUTES.LEADERBOARD, ROUTES.ADMIN].some(isActive);
