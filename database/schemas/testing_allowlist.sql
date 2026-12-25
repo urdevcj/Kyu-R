@@ -23,7 +23,7 @@ create policy "testing_allowlist_select_admin"
     exists (
       select 1 from user_roles
       where user_id = auth.uid()::text
-        and 'Developer' = ANY(role)
+        and role = 'Developer'
     )
   );
 
