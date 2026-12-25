@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import {
   getPlatformSettings,
   updatePlatformSettings,
@@ -14,6 +14,7 @@ import { useAdminStore, useUiStore } from "../store";
 export function useAdminSettings() {
   const {
     platformSettings,
+    loadErrors,
     roomCaps,
     scheduledAccess,
     finalDefenseEnabled,
@@ -24,12 +25,24 @@ export function useAdminSettings() {
     setFinalDefenseEnabled,
   } = useAdminStore();
   const { toast } = useUiStore();
+  const [loadErrors, setLoadErrors] = useState({});
+
+  const clearLoadError = (key) => {
+    setLoadErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  };
 
   const fetchSettings = useCallback(async () => {
     try {
       const data = await getPlatformSettings();
       setPlatformSettings(data);
+      clearLoadError("platformSettings");
     } catch {
+      setLoadErrors((current) => ({ ...current, platformSettings: "Could not load platform settings." }));
       toast.error("Could not load platform settings.");
     }
   }, []);
@@ -50,7 +63,9 @@ export function useAdminSettings() {
     try {
       const data = await getScheduledAccess();
       setScheduledAccess(data);
+      clearLoadError("scheduledAccess");
     } catch {
+      setLoadErrors((current) => ({ ...current, scheduledAccess: "Could not load scheduled access settings." }));
       toast.error("Could not load scheduled access settings.");
     }
   }, []);
@@ -71,7 +86,9 @@ export function useAdminSettings() {
     try {
       const { enabled } = await getFinalDefenseStatus();
       setFinalDefenseEnabled(enabled);
+      clearLoadError("finalDefense");
     } catch {
+      setLoadErrors((current) => ({ ...current, finalDefense: "Could not load final defense status." }));
       toast.error("Could not load final defense status.");
     }
   }, []);
@@ -86,7 +103,9 @@ export function useAdminSettings() {
     try {
       const data = await getRoomCapSettings();
       setRoomCaps(data);
+      clearLoadError("roomCaps");
     } catch {
+      setLoadErrors((current) => ({ ...current, roomCaps: "Could not load room cap settings." }));
       toast.error("Could not load room cap settings.");
     }
   }, []);
