@@ -722,3 +722,71 @@ html.kyu-global-protection [role="textbox"] {
   outline: 2px solid var(--kyu-focus);
   outline-offset: 3px;
 }
+
+
+/* Shared primitives: modal, feedback, inputs, badges and switch controls. */
+.kyu-modal-overlay { background: rgb(24 22 42 / 48%) !important; }
+.kyu-modal-panel {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.35rem !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-ink) !important;
+  box-shadow: var(--shadow-modal) !important;
+}
+.kyu-modal-panel > header { border-color: var(--kyu-border) !important; }
+.kyu-modal-panel h2 { color: var(--kyu-ink) !important; }
+.kyu-modal-panel button:focus-visible,
+.kyu-modal-panel a:focus-visible {
+  outline: 2px solid var(--kyu-focus) !important;
+  outline-offset: 3px;
+}
+.kyu-modal-panel input:not([type="checkbox"]):not([type="radio"]),
+.kyu-modal-panel textarea,
+.kyu-modal-panel select {
+  border-color: var(--kyu-border-strong);
+  border-radius: .75rem;
+  background: var(--kyu-page);
+  color: var(--kyu-ink);
+}
+.kyu-modal-panel input:focus,
+.kyu-modal-panel textarea:focus,
+.kyu-modal-panel select:focus {
+  border-color: var(--kyu-purple);
+  box-shadow: 0 0 0 3px var(--color-brand-focus);
+  outline: none;
+}
+.kyu-toast {
+  border: 1px solid var(--kyu-border) !important;
+  border-radius: 1rem !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-ink) !important;
+  box-shadow: var(--shadow-modal) !important;
+}
+.kyu-toast button:focus-visible {
+  outline: 2px solid var(--kyu-focus);
+  outline-offset: 3px;
+}
+.kyu-error-page {
+  background:
+    radial-gradient(ellipse at 50% 35%, var(--kyu-purple-soft), transparent 58%),
+    var(--kyu-page) !important;
+  color: var(--kyu-ink) !important;
+}
+.kyu-error-page h1 { color: var(--kyu-ink) !important; }
+.kyu-error-page a {
+  border-radius: 999px;
+  background: var(--kyu-purple) !important;
+  color: white !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-error-page a:focus-visible {
+  outline: 3px solid var(--kyu-focus);
+  outline-offset: 4px;
+}
+.kyu-user-page { color: var(--kyu-ink); }
+.kyu-user-page .kyu-user-metric,
+.kyu-user-page .kyu-user-access-module {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1rem !important;
+  background: var(--kyu-card) !important;
+}
