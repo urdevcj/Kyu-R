@@ -111,9 +111,9 @@ const Textarea = forwardRef(function Textarea(
         }
         className={cn(
           // Base
-          "w-full rounded-[.375rem] border border-[var(--kyu-border-strong)] bg-transparent font-normal text-[var(--kyu-ink)] outline-none",
+          "w-full rounded-[var(--control-radius)] border border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] font-medium text-[var(--kyu-ink)] outline-none shadow-sm",
           "placeholder:text-[var(--kyu-muted)] leading-relaxed",
-          "transition-[border-color,box-shadow] duration-[140ms] ease-[cubic-bezier(.2,.8,.2,1)]",
+          "transition-[border-color,box-shadow,background-color] duration-150 ease-out",
           // Dark mode base
           "",
           // Size
@@ -129,7 +129,7 @@ const Textarea = forwardRef(function Textarea(
           ],
           // Focus
           !hasError && [
-            "focus:border-[var(--kyu-purple)] focus:ring-1 focus:ring-[var(--kyu-purple)]",
+            "focus:border-[var(--kyu-purple)] focus:ring-2 focus:ring-[var(--kyu-purple)]/20",
             "",
           ],
           // Error
