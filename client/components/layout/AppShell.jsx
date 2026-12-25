@@ -335,7 +335,7 @@ export default function AppShell({ children }) {
           isMobileSidebarOpen={isMobileSidebarOpen}
           isDesktopNav={isDesktopNav}
         />}
-        <main className="kyu-page-content w-full min-w-0 mx-auto py-[clamp(1.25rem,2vw,2rem)] pb-24 md:pb-8">
+        <main className="kyu-page-content mx-auto w-full min-w-0 px-[clamp(1rem,2.5vw,2.25rem)] py-[clamp(1.25rem,2vw,2rem)] pb-24 md:pb-8">
           {children}
         </main>
       </div>

@@ -2,27 +2,10 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useAuthStore } from "../../store";
 import { ROUTES } from "../../utils/constants";
+import { getNavigationGroups } from "../../utils/navigation";
 import { cn } from "../../utils/cn";
 import BrandMark from "../ui/BrandMark";
 import { KyuIcon } from "../icons";
-
-const NAV_ITEMS = [
-  { label: "Home", href: ROUTES.DASHBOARD, icon: "home" },
-  { label: "Library", href: ROUTES.LIBRARY, icon: "openBook" },
-  { label: "Rooms", href: ROUTES.ROOM_CREATE, icon: "trophy" },
-  { label: "Progress", href: ROUTES.PERFORMANCE, icon: "performance" },
-  { label: "Account", href: ROUTES.PROFILE, icon: "user" },
-  { label: "Create", href: ROUTES.CREATE, icon: "create" },
-];
-
-const COMMUNITY_ITEMS = [
-  { label: "Announcements", href: ROUTES.ANNOUNCEMENTS, icon: "megaphone" },
-  { label: "Leaderboard", href: ROUTES.LEADERBOARD, icon: "trophy" },
-];
-
-const ADMIN_ITEMS = [
-  { label: "Admin", href: ROUTES.ADMIN, icon: "shield" },
-];
 
 export default function Sidebar({
   sidebarRef,
@@ -32,7 +15,8 @@ export default function Sidebar({
   onClose,
 }) {
   const router = useRouter();
-  const { isAdmin } = useAuthStore();
+  const includePlatform = useAuthStore((state) => state.isAdmin());
+  const groups = getNavigationGroups(includePlatform);
 
   const isActive = (href) => {
     if (href === ROUTES.DASHBOARD) return router.pathname === href;
@@ -45,13 +29,11 @@ export default function Sidebar({
 
   const renderNavItem = ({ label, href, icon }) => {
     const active = isActive(href);
-
     return (
       <li key={href}>
         <Link
           href={href}
           aria-current={active ? "page" : undefined}
-          aria-label={label}
           onClick={onNavigate}
           className={cn(
             "kyu-sidebar-link group relative flex min-h-12 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-[color,background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-current before:opacity-0 before:transition-opacity before:duration-200 hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-page)] md:hover:translate-x-0",
@@ -101,25 +83,19 @@ export default function Sidebar({
         </button>
       </div>
 
-      <nav className="kyu-scroll-container min-h-0 flex-1 touch-pan-y overscroll-y-none overflow-y-auto scrollbar-hide px-3 py-4" aria-label="Main">
-        <ul className="space-y-1">{NAV_ITEMS.map(renderNavItem)}</ul>
-
-        <div className="mt-6 border-t border-[var(--color-border)] pt-5">
-          <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]">Community</p>
-          <ul className="space-y-1">{COMMUNITY_ITEMS.map(renderNavItem)}</ul>
+      <nav className="kyu-scroll-container min-h-0 flex-1 touch-pan-y overscroll-y-none overflow-y-auto scrollbar-hide px-3 py-5" aria-label="Main">
+        <div className="mb-5 px-3">
+          <p className="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">Your Kyu-R space</p>
+          <p className="mt-1 text-xs leading-5 text-[var(--kyu-muted)]">Choose where you want to learn, create, or play.</p>
         </div>
 
-        {isAdmin() && (
-          <div className="mt-6 border-t border-[var(--color-border)] pt-5">
-            <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]">
-              Admin
-            </p>
-            <ul className="space-y-1">{ADMIN_ITEMS.map(renderNavItem)}</ul>
-          </div>
-        )}
+        {groups.map((group, index) => (
+          <section key={group.label} aria-label={group.label} className={index > 0 ? "mt-6 border-t border-[var(--color-border)] pt-5" : ""}>
+            <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]">{group.label}</p>
+            <ul className="space-y-1">{group.items.map(renderNavItem)}</ul>
+          </section>
+        ))}
       </nav>
-
     </aside>
   );
 }
-
