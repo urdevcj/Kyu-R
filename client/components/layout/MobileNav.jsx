@@ -22,6 +22,8 @@ export default function MobileNav() {
     { label: "Progress", href: ROUTES.PERFORMANCE, icon: "performance" },
     { label: "Account", href: ROUTES.PROFILE, icon: "user" },
     { label: "Notifications", href: ROUTES.NOTIFICATIONS, icon: "bell" },
+    { label: "Announcements", href: ROUTES.ANNOUNCEMENTS, icon: "megaphone" },
+    { label: "Leaderboard", href: ROUTES.LEADERBOARD, icon: "trophy" },
     ...(isAdmin ? [{ label: "Admin", href: ROUTES.ADMIN, icon: "shield" }] : []),
   ];
   return (
