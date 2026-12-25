@@ -49,10 +49,10 @@ export default function Sidebar({
           aria-label={label}
           onClick={onNavigate}
           className={cn(
-            "kyu-sidebar-link group relative flex min-h-12 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-[color,background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-current before:opacity-0 before:transition-opacity before:duration-200 hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] md:hover:translate-x-0",
+            "kyu-sidebar-link group relative flex min-h-12 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-[color,background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-current before:opacity-0 before:transition-opacity before:duration-200 hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-page)] md:hover:translate-x-0",
             active
-              ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] before:opacity-100"
-              : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
+              ? "bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)] before:opacity-100"
+              : "text-[var(--kyu-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-ink)]"
           )}
         >
           <KyuIcon name={icon} className="h-5 w-5 shrink-0" />
@@ -84,7 +84,7 @@ export default function Sidebar({
           className="inline-flex min-w-0 shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
         >
           <BrandMark className="size-10 shrink-0" />
-          <span className="truncate font-display text-lg font-extrabold tracking-tight text-[var(--md-sys-color-primary)]">Kyu-R</span>
+          <span className="truncate font-display text-lg font-extrabold tracking-tight text-[var(--kyu-purple)]">Kyu-R</span>
         </Link>
         <button
           type="button"
