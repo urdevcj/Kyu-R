@@ -5122,6 +5122,26 @@
   animation: none !important;
 }
 
+/* Authentication form rhythm and field grouping. */
+.kyu-auth-form { display: grid; gap: clamp(1.4rem, 3vh, 2rem); }
+.kyu-auth-form-heading { display: grid; gap: .45rem; }
+.kyu-auth-form-heading h1 { margin: 0; font-size: clamp(2rem, 3.2vw, 2.65rem); font-weight: 800; line-height: 1.05; letter-spacing: -.055em; }
+.kyu-auth-form-heading p { max-width: 34rem; margin: 0; color: var(--kyu-muted); font-size: .96rem; line-height: 1.55; }
+.kyu-auth-fields { display: grid; gap: 1.1rem; }
+.kyu-auth-fields > div { min-width: 0; }
+.kyu-auth-fields label { color: var(--kyu-ink); font-weight: 700; }
+.kyu-auth-fields input { min-height: 3.1rem; border-radius: .9rem; box-shadow: none; }
+.kyu-auth-fields input:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--kyu-purple) 16%, transparent); }
+.kyu-auth-fields button { border-radius: .9rem; font-weight: 800; }
+.kyu-auth-register-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.kyu-auth-register-grid > div { min-width: 0; }
+.kyu-auth-register-form { gap: 1.35rem; }
+.kyu-auth-register-form .kyu-auth-form-heading h1 { font-size: clamp(1.9rem, 3vw, 2.4rem); }
+.kyu-auth-form a { font-weight: 750; }
+.kyu-auth-form [role="alert"] { border-radius: .9rem; }
+@media (max-width: 520px) { .kyu-auth-register-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .kyu-auth-fields { gap: 1rem; } }
+@media (min-width: 901px) { .kyu-auth-form-wrap { max-width: 34rem; } .kyu-auth-register-form { gap: 1.25rem; } }
+
 /* Interactive foregrounds are defined by each control's semantic state styles. */
 
  
