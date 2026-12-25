@@ -1658,149 +1658,147 @@ function PrivacyPolicyContent() {
 }
 
 function AboutUsContent() {
-  const revealRootRef = useRef(null);
-  useEffect(() => {
-    const root = revealRootRef.current;
-    if (!root) return;
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
-    if (reduceMotion || !("IntersectionObserver" in window)) return;
-    const targets = root.querySelectorAll("[data-kyu-reveal]");
-    targets.forEach((target) => target.classList.add("kyu-about-us-reveal-pending"));
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.remove("kyu-about-us-reveal-pending");
-        entry.target.classList.add("kyu-about-us-revealed");
-        observer.unobserve(entry.target);
-      });
-    }, { root: null, rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
-    targets.forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
-  }, []);
-
   const features = [
-    { number: "01", title: "Create quizzes", description: "Build a quiz with questions and answer choices, then organize it around a topic.", iconName: "create", tone: "purple" },
-    { number: "02", title: "Practice at your pace", description: "Take available quizzes independently and use each attempt to check what you remember.", iconName: "quiz", tone: "teal" },
-    { number: "03", title: "Play together", description: "Join multiplayer quiz rooms and take part in Normal or Rush mode.", iconName: "users", tone: "coral" },
-    { number: "04", title: "Reflect on progress", description: "Review available quiz history and performance information after an attempt.", iconName: "performance", tone: "gold" },
-  ];
-  const principles = [
-    ["Curiosity", "Questions open the door to exploring ideas and discovering what to learn next.", "sparkles"],
-    ["Practice", "Trying to recall an answer helps reveal what feels familiar and what needs another look.", "refresh"],
-    ["Fairness", "Competition should stay respectful. A score reflects one activity, not a person's worth.", "scale"],
-    ["Responsibility", "Good quizzes rely on clear questions, accurate answers, suitable content, and respect for others' work.", "shield"],
+    { title: "Create quizzes", description: "Build and organize questions around a topic.", icon: "create", tone: "bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]" },
+    { title: "Practice independently", description: "Answer available quizzes at your own pace.", icon: "quiz", tone: "bg-[var(--kyu-teal-soft)] text-[#145b46]" },
+    { title: "Play together", description: "Join multiplayer rooms in Normal or Rush mode.", icon: "users", tone: "bg-[var(--kyu-coral-soft)] text-[var(--kyu-coral)]" },
+    { title: "Review results", description: "Check your quiz history and available performance details.", icon: "performance", tone: "bg-[var(--kyu-gold-soft)] text-[var(--kyu-gold-ink)]" },
   ];
   const documents = [
     ["Privacy Policy", ROUTES.ABOUT_US_PAGES.PRIVACY_POLICY, "How information is handled.", "shield"],
     ["Terms of Use", ROUTES.ABOUT_US_PAGES.TERMS_OF_USE, "Conditions for using Kyu-R.", "file"],
-    ["Code of Conduct", ROUTES.ABOUT_US_PAGES.CODE_OF_CONDUCT, "Standards for the community.", "heart"],
+    ["Code of Conduct", ROUTES.ABOUT_US_PAGES.CODE_OF_CONDUCT, "Community standards.", "heart"],
     ["Content Guidelines", ROUTES.ABOUT_US_PAGES.CONTENT_GUIDELINES, "Guidance for shared content.", "book"],
-    ["Licenses", ROUTES.ABOUT_US_PAGES.LICENSES, "Third-party software acknowledgements.", "scale"],
+    ["Licenses", ROUTES.ABOUT_US_PAGES.LICENSES, "Third-party acknowledgements.", "scale"],
   ];
 
   return (
-    <article ref={revealRootRef} className="kyu-about-us-redesign mx-auto w-full max-w-6xl">
-      <section data-kyu-reveal aria-labelledby="about-hero" className="kyu-about-story-hero">
-        <div className="kyu-about-story-copy">
-          <p className="kyu-about-story-eyebrow">A student-led research and development project</p>
-          <h2 id="about-hero">Learning starts with a <span>question.</span></h2>
-          <p>Kyu-R brings quiz creation, individual practice, and shared quiz sessions into one interactive platform. It is developed by a student research team as part of an academic Practical Research project.</p>
-          <div className="kyu-about-story-actions">
-            <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="kyu-about-story-primary">Meet the research team <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>
-            <Link href={ROUTES.ABOUT_US_PAGES.CONTENT_GUIDELINES} className="kyu-about-story-secondary">Content guidelines</Link>
-          </div>
-        </div>
-        <div className="kyu-about-story-visual" aria-hidden="true">
-          <div className="kyu-about-story-orbit" />
-          <div className="kyu-about-story-quiz-card">
-            <span className="kyu-about-story-card-kicker">A QUESTION CAN TAKE YOU FURTHER</span>
-            <strong>What will you learn today?</strong>
-            <div className="kyu-about-story-answer kyu-about-story-answer-one"><i /> Explore something new</div>
-            <div className="kyu-about-story-answer kyu-about-story-answer-two"><i /> Put your knowledge to the test</div>
-            <span className="kyu-about-story-card-foot"><KyuIcon name="sparkles" className="h-4 w-4" /> Play, learn, repeat</span>
-          </div>
-          <span className="kyu-about-story-float kyu-about-story-float-trophy"><KyuIcon name="trophy" className="h-5 w-5" /></span>
-          <span className="kyu-about-story-float kyu-about-story-float-book"><KyuIcon name="openBook" className="h-5 w-5" /></span>
-        </div>
-      </section>
-
-      <nav aria-label="About Kyu-R page sections" className="kyu-about-story-nav">
-        <a href="#about-overview">The project</a>
-        <a href="#about-features">What you can do</a>
-        <a href="#about-learning">Learning approach</a>
-        <a href="#about-principles">Our principles</a>
-        <a href="#about-scope">Project scope</a>
-      </nav>
-
-      <section id="about-overview" data-kyu-reveal className="kyu-about-story-intro">
-        <div>
-          <p className="kyu-about-story-eyebrow">THE PROJECT</p>
-          <h2>One place for creating, practising, and playing.</h2>
-        </div>
-        <div className="kyu-about-story-intro-copy">
-          <p>Kyu-R is an interactive quiz platform where people can create and publish quizzes, answer questions, and participate in multiplayer quiz sessions. It brings these activities together so users can move between preparing questions, practising with quizzes, and sharing an experience with others.</p>
-          <p>A quiz result represents one attempt under a particular set of questions and conditions. It is useful feedback about that activity, not a complete measure of someone's knowledge or ability.</p>
-        </div>
-      </section>
-
-      <section id="about-features" data-kyu-reveal className="kyu-about-story-section">
-        <div className="kyu-about-story-section-heading">
-          <div><p className="kyu-about-story-eyebrow">EXPLORE THE EXPERIENCE</p><h2>Four ways to take part.</h2><p>Move from making questions to learning from each attempt.</p></div>
-          <span className="kyu-about-story-section-mark">01</span>
-        </div>
-        <div className="kyu-about-story-feature-grid">
-          {features.map((feature) => (
-            <div key={feature.number} data-kyu-reveal className={`kyu-about-story-feature tone-${feature.tone}`}>
-              <div className="kyu-about-story-feature-top"><span className="kyu-about-story-feature-icon"><KyuIcon name={feature.iconName} className="h-5 w-5" /></span><span>{feature.number}</span></div>
-              <h3>{feature.title}</h3><p>{feature.description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="about-learning" data-kyu-reveal className="kyu-about-story-learning">
-        <div className="kyu-about-story-learning-heading"><p className="kyu-about-story-eyebrow">A SIMPLE LEARNING LOOP</p><h2>Every round gives you a next step.</h2><p>Quizzes can help turn a topic into an active learning moment.</p></div>
-        <div className="kyu-about-story-steps">
+    <div className="mx-auto grid w-full max-w-6xl min-w-0 gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-7">
+      <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+        <nav aria-label="About Kyu-R sections" className="hidden rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-2 lg:grid">
+          <p className="px-3 py-2 text-xs font-semibold text-[var(--kyu-muted)]">ABOUT KYU-R</p>
           {[
-            ["Prepare", "Create a quiz or choose one that is available.", "create"],
-            ["Participate", "Answer on your own or join a multiplayer room.", "users"],
-            ["Review", "Complete the activity and look at the result.", "chart"],
-            ["Continue", "Return to a topic and practise again when useful.", "refresh"],
-          ].map(([title, description, icon], index) => (
-            <div key={title} className="kyu-about-story-step"><span className="kyu-about-story-step-number">0{index + 1}</span><span className="kyu-about-story-step-icon"><KyuIcon name={icon} className="h-5 w-5" /></span><h3>{title}</h3><p>{description}</p></div>
+            ["Overview", "about-overview", "info"],
+            ["What you can do", "about-features", "grid"],
+            ["How it works", "about-learning", "refresh"],
+            ["Research basis", "about-research", "book"],
+            ["Project details", "about-project", "layers"],
+            ["Project documents", "about-documents", "file"],
+          ].map(([label, id, icon]) => (
+            <a key={id} href={`#${id}`} className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-purple-soft)] hover:text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]">
+              <KyuIcon name={icon} className="h-4 w-4" />{label}
+            </a>
           ))}
+        </nav>
+        <details className="group rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3 lg:hidden">
+          <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between text-sm font-semibold text-[var(--kyu-ink)] [&::-webkit-details-marker]:hidden">
+            About Kyu-R sections
+            <KyuIcon name="chevronDown" className="h-4 w-4 text-[var(--kyu-muted)] transition-transform group-open:rotate-180" />
+          </summary>
+          <nav aria-label="About Kyu-R sections" className="mt-2 grid gap-1 border-t border-[var(--kyu-border)] pt-2">
+            {[
+              ["Overview", "about-overview"],
+              ["What you can do", "about-features"],
+              ["How it works", "about-learning"],
+              ["Research basis", "about-research"],
+              ["Project details", "about-project"],
+              ["Project documents", "about-documents"],
+            ].map(([label, id]) => <a key={id} href={`#${id}`} className="rounded-lg px-3 py-2 text-sm text-[var(--kyu-muted)] hover:bg-[var(--kyu-purple-soft)] hover:text-[var(--kyu-purple)]">{label}</a>)}
+          </nav>
+        </details>
+        <div className="mt-3 hidden rounded-2xl bg-[var(--kyu-purple-soft)] p-4 lg:block">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kyu-card)] text-[var(--kyu-purple)]"><KyuIcon name="graduationCap" className="h-5 w-5" /></span>
+          <p className="mt-3 text-sm font-bold text-[var(--kyu-ink)]">Play & Learn</p>
+          <p className="mt-1 text-xs leading-5 text-[var(--kyu-muted)]">Create questions, practise what you know, and learn with others.</p>
         </div>
-      </section>
+      </aside>
 
-      <section data-kyu-reveal className="kyu-about-story-research">
-        <div className="kyu-about-story-research-copy"><p className="kyu-about-story-eyebrow">RESEARCH FOUNDATION</p><h2>Why quizzes can support practice.</h2><p>One relevant learning strategy is <strong>retrieval practice</strong>: making an effort to bring information to mind instead of only reviewing it again. Research reviews describe how practising retrieval can support later retention in a range of learning contexts.</p><p>This provides part of the educational rationale for question-based practice. Kyu-R itself is not evaluated by the cited review, and this reference does not establish that using Kyu-R produces a particular learning outcome.</p></div>
-        <aside className="kyu-about-story-citation"><span>SELECTED LITERATURE</span><strong>McDermott, K. B. (2021). Practicing Retrieval Facilitates Learning.</strong><p>Annual Review of Psychology, 72, 609–633.</p><a href="https://doi.org/10.1146/annurev-psych-010419-051019" target="_blank" rel="noopener noreferrer">Read the research review <span className="sr-only">(opens in a new tab)</span><KyuIcon name="arrowRight" className="h-4 w-4" /></a></aside>
-      </section>
+      <div className="min-w-0 space-y-5">
+        <section id="about-overview" aria-labelledby="about-overview-title" className="scroll-mt-24 overflow-hidden rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)]">
+          <div className="grid gap-5 p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_190px] md:items-center">
+            <div className="min-w-0">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[var(--kyu-purple-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--kyu-purple)]">
+                <KyuIcon name="sparkles" className="h-3.5 w-3.5" /> Kyu-R · Play & Learn
+              </div>
+              <h2 id="about-overview-title" className="mt-3 text-2xl font-extrabold tracking-tight text-[var(--kyu-ink)] sm:text-3xl">Learn by asking, answering, and playing.</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--kyu-muted)]">Kyu-R brings quiz creation, individual practice, and multiplayer quiz sessions into one interactive learning platform. It is developed by a student research team as part of an academic Practical Research project.</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[var(--kyu-purple)] px-4 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2">Meet the researchers <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>
+                <Link href={ROUTES.ABOUT_US_PAGES.CONTENT_GUIDELINES} className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[var(--kyu-border)] px-4 text-sm font-semibold text-[var(--kyu-ink)] transition hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]">Content guidelines</Link>
+              </div>
+            </div>
+            <div className="flex items-center justify-center rounded-2xl bg-[var(--kyu-purple-soft)] p-5" aria-hidden="true">
+              <div className="w-full max-w-[160px] rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3 shadow-[var(--shadow-card)]">
+                <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-wide text-[var(--kyu-muted)]">Quick quiz</span><KyuIcon name="bolt" className="h-4 w-4 text-[var(--kyu-gold-ink)]" /></div>
+                <p className="mt-3 text-sm font-bold text-[var(--kyu-ink)]">Ready to test what you know?</p>
+                <div className="mt-3 grid gap-1.5"><span className="rounded-lg bg-[var(--kyu-teal-soft)] px-2 py-2 text-[10px] font-semibold text-[#145b46]">Choose an answer</span><span className="rounded-lg bg-[var(--kyu-purple-soft)] px-2 py-2 text-[10px] font-semibold text-[var(--kyu-purple)]">See what you learned</span></div>
+                <div className="mt-3 flex items-center gap-1"><span className="h-1.5 flex-1 rounded-full bg-[var(--kyu-purple)]" /><span className="h-1.5 flex-1 rounded-full bg-[var(--kyu-border)]" /><span className="h-1.5 flex-1 rounded-full bg-[var(--kyu-border)]" /></div>
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 divide-x divide-[var(--kyu-border)] border-t border-[var(--kyu-border)] sm:grid-cols-3">
+            {[["Create", "Build quizzes"], ["Practice", "Answer questions"], ["Play", "Join a room"]].map(([label, description]) => <div key={label} className="px-4 py-3 text-center"><p className="text-sm font-bold text-[var(--kyu-ink)]">{label}</p><p className="mt-0.5 text-xs text-[var(--kyu-muted)]">{description}</p></div>)}
+          </div>
+        </section>
 
-      <section id="about-principles" data-kyu-reveal className="kyu-about-story-section">
-        <div className="kyu-about-story-section-heading"><div><p className="kyu-about-story-eyebrow">WHAT GUIDES THE PROJECT</p><h2>Built around thoughtful play.</h2></div><span className="kyu-about-story-section-mark">02</span></div>
-        <div className="kyu-about-story-principles">
-          {principles.map(([title, description, icon], index) => <div key={title} className="kyu-about-story-principle"><span className="kyu-about-story-principle-icon"><KyuIcon name={icon} className="h-5 w-5" /></span><div><span>0{index + 1}</span><h3>{title}</h3><p>{description}</p></div></div>)}
-        </div>
-      </section>
+        <section id="about-features" aria-labelledby="about-features-title" className="scroll-mt-24 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-5 sm:p-6">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div><p className="text-xs font-semibold text-[var(--kyu-purple)]">THE PLATFORM</p><h2 id="about-features-title" className="mt-1 text-lg font-bold text-[var(--kyu-ink)] sm:text-xl">What you can do</h2></div>
+            <span className="text-xs text-[var(--kyu-muted)]">Four core activities</span>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {features.map((feature, index) => (
+              <div key={feature.title} className="flex min-w-0 gap-3 rounded-xl border border-[var(--kyu-border)] p-4">
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${feature.tone}`}><KyuIcon name={feature.icon} className="h-5 w-5" /></span>
+                <div className="min-w-0"><div className="flex items-center gap-2"><h3 className="text-sm font-bold text-[var(--kyu-ink)]">{feature.title}</h3><span className="text-[10px] font-semibold text-[var(--kyu-muted)]">0{index + 1}</span></div><p className="mt-1 text-xs leading-5 text-[var(--kyu-muted)]">{feature.description}</p></div>
+              </div>
+            ))}
+          </div>
+        </section>
 
-      <section id="about-scope" data-kyu-reveal className="kyu-about-story-scope">
-        <div><p className="kyu-about-story-eyebrow">PROJECT TRANSPARENCY</p><h2>Clear about what Kyu-R is.</h2><p>Kyu-R is a student-led academic research and development project exploring an interactive quiz platform for creating, practising, and sharing quiz activities.</p></div>
-        <div className="kyu-about-story-scope-note"><KyuIcon name="info" className="h-5 w-5" /><p>Kyu-R is not automatically an official school service, accredited assessment, or institution-endorsed product. Its features and research rationale do not, by themselves, prove improved academic performance or learning outcomes.</p></div>
-      </section>
+        <section id="about-learning" aria-labelledby="about-learning-title" className="scroll-mt-24 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-5 sm:p-6">
+          <div><p className="text-xs font-semibold text-[var(--kyu-purple)]">HOW IT WORKS</p><h2 id="about-learning-title" className="mt-1 text-lg font-bold text-[var(--kyu-ink)] sm:text-xl">A simple learning cycle</h2><p className="mt-1 text-sm text-[var(--kyu-muted)]">Move from preparing a quiz to reviewing what happened.</p></div>
+          <ol className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              ["Prepare", "Create a quiz or choose one to try.", "create"],
+              ["Play", "Answer alone or join a multiplayer room.", "gamepad"],
+              ["Review", "Check your answers and available results.", "chart"],
+              ["Repeat", "Practise a topic again when it helps.", "refresh"],
+            ].map(([title, description, icon], index) => <li key={title} className="relative rounded-xl bg-[var(--color-bg-muted)] p-4"><div className="flex items-center justify-between"><span className="text-xs font-bold tabular-nums text-[var(--kyu-purple)]">0{index + 1}</span><KyuIcon name={icon} className="h-5 w-5 text-[var(--kyu-purple)]" /></div><h3 className="mt-3 text-sm font-bold text-[var(--kyu-ink)]">{title}</h3><p className="mt-1 text-xs leading-5 text-[var(--kyu-muted)]">{description}</p></li>)}
+          </ol>
+        </section>
 
-      <section data-kyu-reveal className="kyu-about-story-team">
-        <div><p className="kyu-about-story-eyebrow">THE PEOPLE BEHIND THE PROJECT</p><h2>Made through student research and collaboration.</h2><p>Explore the researchers and the roles or contributions they have chosen to publish.</p></div>
-        <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS}>Meet the researchers <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>
-      </section>
+        <section id="about-research" aria-labelledby="about-research-title" className="scroll-mt-24 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-5 sm:p-6">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46]"><KyuIcon name="book" className="h-5 w-5" /></span>
+            <div className="min-w-0"><p className="text-xs font-semibold text-[var(--kyu-purple)]">RESEARCH BASIS</p><h2 id="about-research-title" className="mt-1 text-lg font-bold text-[var(--kyu-ink)]">Why quizzes can support practice</h2><p className="mt-2 text-sm leading-6 text-[var(--kyu-muted)]">Retrieval practice involves making an effort to bring information to mind rather than only reviewing it. Research reviews describe how practising retrieval can support later retention in a range of learning contexts.</p></div>
+          </div>
+          <div className="mt-4 rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4">
+            <p className="text-sm font-semibold text-[var(--kyu-ink)]">McDermott, K. B. (2021). Practicing Retrieval Facilitates Learning.</p>
+            <p className="mt-1 text-xs text-[var(--kyu-muted)]">Annual Review of Psychology, 72, 609–633.</p>
+            <a href="https://doi.org/10.1146/annurev-psych-010419-051019" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-9 items-center gap-2 text-xs font-semibold text-[var(--kyu-purple)] hover:underline">Read the research review <KyuIcon name="arrowRight" className="h-4 w-4" /></a>
+          </div>
+          <p className="mt-3 text-xs leading-5 text-[var(--kyu-muted)]">This publication does not evaluate Kyu-R or establish that using Kyu-R produces a particular learning outcome.</p>
+        </section>
 
-      <section data-kyu-reveal className="kyu-about-story-documents">
-        <div className="kyu-about-story-section-heading"><div><p className="kyu-about-story-eyebrow">MORE INFORMATION</p><h2>Project documents.</h2><p>Read the policies and guidance that support the Kyu-R experience.</p></div><span className="kyu-about-story-section-mark">03</span></div>
-        <div className="kyu-about-story-document-grid">
-          {documents.map(([label, href, description, icon]) => <Link key={href} href={href} className="kyu-about-story-document"><span className="kyu-about-story-document-icon"><KyuIcon name={icon} className="h-5 w-5" /></span><span><strong>{label}</strong><small>{description}</small></span><KyuIcon name="arrowRight" className="h-4 w-4" /></Link>)}
-        </div>
-      </section>
-    </article>
+        <section id="about-project" aria-labelledby="about-project-title" className="scroll-mt-24 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-5 sm:p-6">
+          <div className="flex items-center gap-2"><KyuIcon name="info" className="h-5 w-5 text-[var(--kyu-purple)]" /><h2 id="about-project-title" className="text-lg font-bold text-[var(--kyu-ink)]">Project information</h2></div>
+          <p className="mt-2 text-sm leading-6 text-[var(--kyu-muted)]">Kyu-R is a student-led academic research and development project exploring an interactive quiz platform for creating, practising, and sharing quiz activities.</p>
+          <div className="mt-4 divide-y divide-[var(--kyu-border)] rounded-xl border border-[var(--kyu-border)]">
+            {[["Project type", "Student-led Practical Research project"], ["Platform focus", "Quiz creation, individual practice, and multiplayer sessions"], ["Research team", "Student researchers and contributors"]].map(([label, value]) => <div key={label} className="grid gap-1 px-4 py-3 sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-4"><span className="text-xs font-medium text-[var(--kyu-muted)]">{label}</span><span className="text-sm font-semibold text-[var(--kyu-ink)]">{value}</span></div>)}
+          </div>
+          <div className="mt-4 rounded-xl border border-[var(--kyu-gold-ink)]/20 bg-[var(--kyu-gold-soft)] p-3"><p className="text-xs leading-5 text-[var(--kyu-ink)]">Kyu-R is not automatically an official school service, accredited assessment, or institution-endorsed product. Its features and research rationale do not, by themselves, prove improved academic performance or learning outcomes.</p></div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-bold text-[var(--kyu-ink)]">Meet the people behind Kyu-R</p><p className="mt-0.5 text-xs text-[var(--kyu-muted)]">View published researcher profiles and contributions.</p></div><Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--kyu-border)] px-3 text-xs font-semibold text-[var(--kyu-purple)] hover:bg-[var(--kyu-purple-soft)]">Researchers <KyuIcon name="arrowRight" className="h-4 w-4" /></Link></div>
+        </section>
+
+        <section id="about-documents" aria-labelledby="about-documents-title" className="scroll-mt-24 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-5 sm:p-6">
+          <div><p className="text-xs font-semibold text-[var(--kyu-purple)]">REFERENCE</p><h2 id="about-documents-title" className="mt-1 text-lg font-bold text-[var(--kyu-ink)]">Project documents</h2></div>
+          <div className="mt-3 divide-y divide-[var(--kyu-border)] rounded-xl border border-[var(--kyu-border)]">
+            {documents.map(([label, href, description, icon]) => <Link key={href} href={href} className="group flex min-h-[60px] items-center gap-3 px-3 py-3 transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--kyu-purple)]"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]"><KyuIcon name={icon} className="h-4 w-4" /></span><span className="min-w-0 flex-1"><strong className="block text-sm text-[var(--kyu-ink)]">{label}</strong><small className="mt-0.5 block text-xs text-[var(--kyu-muted)]">{description}</small></span><KyuIcon name="chevronRight" className="h-4 w-4 shrink-0 text-[var(--kyu-muted)] transition-transform group-hover:translate-x-0.5" /></Link>)}
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }
 
