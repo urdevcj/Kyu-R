@@ -113,13 +113,13 @@ function AnnouncementExpandableBody({ html, announcementId, className = '' }) {
         aria-hidden={canExpand && !expanded ? 'true' : undefined}
       >
         <div ref={contentRef}>
-          <AnnouncementRichText html={html} className="break-words text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]" />
+          <AnnouncementRichText html={html} className="break-words text-sm leading-7 text-[var(--kyu-muted)]" />
         </div>
       </div>
       {canExpand && (
         <button
           type="button"
-          className="kyu-announcement-expand mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+          className="kyu-announcement-expand mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"
           aria-expanded={expanded}
           aria-controls={panelId}
           onClick={() => setExpanded((value) => !value)}
@@ -683,7 +683,7 @@ export default function AnnouncementsPage() {
     const canReport = !isDeleted && comment.userId !== currentUser?.uid;
     const itemClass = depth === 0 ? 'kyu-discussion-comment' : 'kyu-discussion-reply';
     const highlightedClass = highlightedCommentId === comment.id
-      ? 'rounded-xl bg-[var(--md-sys-color-primary-container)]/20 px-3 ring-2 ring-[var(--md-sys-color-primary)]/30'
+      ? 'rounded-xl bg-[var(--kyu-purple-soft)]/20 px-3 ring-2 ring-[var(--kyu-purple)]/30'
       : '';
 
     return (
@@ -695,7 +695,7 @@ export default function AnnouncementsPage() {
       >
         <div className="flex min-w-0 items-start gap-3">
           {isDeleted ? (
-            <span aria-hidden="true" className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)]">
+            <span aria-hidden="true" className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-bg-muted)] text-[var(--kyu-muted)]">
               <KyuIcon name="user" className="size-4" />
             </span>
           ) : (
@@ -703,13 +703,13 @@ export default function AnnouncementsPage() {
           )}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <h3 id={'announcement-comment-author-' + comment.id} className="break-words text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{authorName}</h3>
-              {comment.createdAt && <RelativeTime value={comment.createdAt} className="text-xs text-[var(--md-sys-color-on-surface-variant)]" />}
+              <h3 id={'announcement-comment-author-' + comment.id} className="break-words text-sm font-semibold text-[var(--kyu-ink)]">{authorName}</h3>
+              {comment.createdAt && <RelativeTime value={comment.createdAt} className="text-xs text-[var(--kyu-muted)]" />}
             </div>
             {isDeleted ? (
-              <p className="mt-1 text-sm italic text-[var(--md-sys-color-on-surface-variant)]">This comment was removed.</p>
+              <p className="mt-1 text-sm italic text-[var(--kyu-muted)]">This comment was removed.</p>
             ) : (
-              <p className="kyu-discussion-message mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{comment.body}</p>
+              <p className="kyu-discussion-message mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--kyu-muted)]">{comment.body}</p>
             )}
             {!isDeleted && (
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -719,7 +719,7 @@ export default function AnnouncementsPage() {
                   disabled={Boolean(commentHeartPending[comment.id])}
                   aria-pressed={Boolean(comment.hasHearted)}
                   aria-label={comment.hasHearted ? 'Remove your reaction to this comment' : 'Like this comment'}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] hover:text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-wait disabled:opacity-60"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2 text-xs font-semibold text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-purple)]/[0.08] hover:text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] disabled:cursor-wait disabled:opacity-60"
                 >
                   <HeartIcon filled={Boolean(comment.hasHearted)} />
                   <span>{Number(comment.heartCount ?? 0) > 0 ? Number(comment.heartCount).toLocaleString() : 'Like'}</span>
@@ -729,7 +729,7 @@ export default function AnnouncementsPage() {
                     type="button"
                     onClick={() => setReplyOpen((current) => ({ ...current, [comment.id]: !current[comment.id] }))}
                     aria-expanded={Boolean(replyOpen[comment.id])}
-                    className="inline-flex min-h-9 items-center rounded-full px-2 text-xs font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+                    className="inline-flex min-h-9 items-center rounded-full px-2 text-xs font-semibold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"
                   >
                     Reply
                   </button>
@@ -742,7 +742,7 @@ export default function AnnouncementsPage() {
                       setReportReason('');
                       setReportDetails('');
                     }}
-                    className="inline-flex min-h-9 items-center rounded-full px-2 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+                    className="inline-flex min-h-9 items-center rounded-full px-2 text-xs font-semibold text-[var(--kyu-muted)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"
                   >
                     Report
                   </button>
@@ -753,7 +753,7 @@ export default function AnnouncementsPage() {
                     onClick={() => removeComment(activeAnnouncement.id, comment)}
                     disabled={deletePending === comment.id}
                     aria-label={'Delete comment by ' + authorName}
-                    className="inline-flex min-h-9 items-center rounded-full px-2 text-xs font-semibold text-[var(--md-sys-color-error)] transition-colors hover:bg-[var(--md-sys-color-error-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-error)] disabled:cursor-wait disabled:opacity-60"
+                    className="inline-flex min-h-9 items-center rounded-full px-2 text-xs font-semibold text-[var(--kyu-error)] transition-colors hover:bg-[var(--kyu-coral-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-error)] disabled:cursor-wait disabled:opacity-60"
                   >
                     {deletePending === comment.id ? 'Deleting…' : 'Delete'}
                   </button>
@@ -773,11 +773,11 @@ export default function AnnouncementsPage() {
                     maxLength={2000}
                     rows={2}
                     placeholder={'Reply to ' + authorName + '…'}
-                    className="kyu-comment-composer-field w-full resize-y rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-2.5 text-sm leading-6 outline-none transition focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]"
+                    className="kyu-comment-composer-field w-full resize-y rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-3 py-2.5 text-sm leading-6 outline-none transition focus:border-[var(--kyu-purple)] focus:ring-1 focus:ring-[var(--kyu-purple)]"
                   />
                   <div className="mt-2 flex items-center justify-between gap-3">
-                    <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{(replyDrafts[comment.id] ?? '').length}/2,000</span>
-                    <button type="submit" disabled={Boolean(replySubmitting[comment.id]) || !(replyDrafts[comment.id] ?? '').trim()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-transform hover:brightness-95 active:scale-[.98] disabled:opacity-50">
+                    <span className="text-xs text-[var(--kyu-muted)]">{(replyDrafts[comment.id] ?? '').length}/2,000</span>
+                    <button type="submit" disabled={Boolean(replySubmitting[comment.id]) || !(replyDrafts[comment.id] ?? '').trim()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--kyu-purple)] px-4 text-sm font-semibold text-[#fff] transition-transform hover:brightness-95 active:scale-[.98] disabled:opacity-50">
                       {replySubmitting[comment.id] ? 'Posting…' : 'Post reply'} <SendIcon />
                     </button>
                   </div>
@@ -818,27 +818,27 @@ export default function AnnouncementsPage() {
       {!isDiscussionPage && (loading ? (
         <div className="kyu-announcement-loading space-y-4" aria-label="Loading announcements">
           {[1, 2, 3].map((item) => (
-            <div key={item} className="space-y-4 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+            <div key={item} className="space-y-4 rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 sm:p-5">
               <div className="flex items-center gap-3">
-                <div className="h-11 w-11 animate-pulse rounded-full bg-[var(--md-sys-color-surface-container)]" />
-                <div className="flex-1 space-y-2"><div className="h-3 w-32 animate-pulse rounded bg-[var(--md-sys-color-surface-container)]" /><div className="h-2.5 w-24 animate-pulse rounded bg-[var(--md-sys-color-surface-container)]" /></div>
+                <div className="h-11 w-11 animate-pulse rounded-full bg-[var(--color-bg-muted)]" />
+                <div className="flex-1 space-y-2"><div className="h-3 w-32 animate-pulse rounded bg-[var(--color-bg-muted)]" /><div className="h-2.5 w-24 animate-pulse rounded bg-[var(--color-bg-muted)]" /></div>
               </div>
-              <div className="h-5 w-3/4 animate-pulse rounded bg-[var(--md-sys-color-surface-container)]" />
-              <div className="h-20 animate-pulse rounded-xl bg-[var(--md-sys-color-surface-container)]" />
+              <div className="h-5 w-3/4 animate-pulse rounded bg-[var(--color-bg-muted)]" />
+              <div className="h-20 animate-pulse rounded-xl bg-[var(--color-bg-muted)]" />
             </div>
           ))}
         </div>
       ) : error && announcements.length === 0 ? (
-        <div className="kyu-announcement-state rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-6 text-center sm:p-8">
-          <p className="font-semibold text-[var(--md-sys-color-on-surface)]">Announcements are unavailable</p>
-          <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">{error}</p>
-          <button onClick={loadAnnouncements} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-medium text-[var(--md-sys-color-on-primary)] transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">Try again</button>
+        <div className="kyu-announcement-state rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-6 text-center sm:p-8">
+          <p className="font-semibold text-[var(--kyu-ink)]">Announcements are unavailable</p>
+          <p className="mt-1 text-sm text-[var(--kyu-muted)]">{error}</p>
+          <button onClick={loadAnnouncements} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--kyu-purple)] px-5 text-sm font-medium text-[#fff] transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2">Try again</button>
         </div>
       ) : visibleAnnouncements.length === 0 ? (
-        <div className="kyu-announcement-state rounded-[var(--md-sys-shape-corner-extra-large)] border border-dashed border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-6 py-12 text-center sm:py-16">
-          <div className="mx-auto flex aspect-square w-[clamp(3rem,8vw,3.5rem)] items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><AnnouncementIcon /></div>
-          <h2 className="mt-4 font-display text-lg font-semibold text-[var(--md-sys-color-on-surface)]">You're all caught up</h2>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--md-sys-color-on-surface-variant)]">New updates will appear here.</p>
+        <div className="kyu-announcement-state rounded-[1.5rem] border border-dashed border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-6 py-12 text-center sm:py-16">
+          <div className="mx-auto flex aspect-square w-[clamp(3rem,8vw,3.5rem)] items-center justify-center rounded-full bg-[var(--kyu-teal-soft)] text-[#145b46]"><AnnouncementIcon /></div>
+          <h2 className="mt-4 font-display text-lg font-semibold text-[var(--kyu-ink)]">You're all caught up</h2>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--kyu-muted)]">New updates will appear here.</p>
         </div>
       ) : (
         <div className="kyu-announcement-feed">
@@ -876,18 +876,18 @@ export default function AnnouncementsPage() {
                 )}
                 <div className="kyu-announcement-card-main">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--kyu-teal-soft)] text-[#145b46]">
                       <AnnouncementIcon />
                     </div>
                     <div className="min-w-0 flex-1 pt-0.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)]">Kyu-R Team</span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-primary-container)] px-2.5 py-1 text-xs font-semibold text-[var(--md-sys-color-on-primary-container)]">
+                        <span className="text-sm font-extrabold tracking-tight text-[var(--kyu-ink)]">Kyu-R Team</span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--kyu-purple-soft)] px-2.5 py-1 text-xs font-semibold text-[#30278f]">
                           <VerifiedIcon /> Official
                         </span>
                         {announcement.isPinned && <Badge variant="warning">Pinned</Badge>}
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--kyu-muted)]">
                         <RelativeTime value={announcement.createdAt} />
                         <span aria-hidden="true">·</span>
                         <span>{audience}</span>
@@ -895,17 +895,17 @@ export default function AnnouncementsPage() {
                         <GlobeIcon />
                       </div>
                     </div>
-                    {announcement.isPinned && <div className="rounded-xl bg-[var(--md-sys-color-tertiary-container)] p-2 text-[var(--md-sys-color-on-tertiary-container)]" title="Pinned announcement"><PinIcon /></div>}
+                    {announcement.isPinned && <div className="rounded-xl bg-[#fff4d8] p-2 text-[#704900]" title="Pinned announcement"><PinIcon /></div>}
                   </div>
 
                   {((announcement.title ?? '').trim() || String(announcement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim()) && (
                     <div className="kyu-social-post-copy mt-4 min-w-0">
-                      {(announcement.title ?? '').trim() && <h2 className="break-words text-base font-extrabold leading-snug tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-lg">{announcement.title.trim()}</h2>}
+                      {(announcement.title ?? '').trim() && <h2 className="break-words text-base font-extrabold leading-snug tracking-tight text-[var(--kyu-ink)] sm:text-lg">{announcement.title.trim()}</h2>}
                       {String(announcement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim() && <AnnouncementExpandableBody announcementId={announcement.id} html={announcement.body} className={(announcement.title ?? '').trim() ? 'mt-2' : ''} />}
                     </div>
                   )}
                     {announcement.expiresAt && (
-                      <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--md-sys-color-surface-container)] px-2.5 py-1.5 text-[0.6875rem] font-medium text-[var(--md-sys-color-on-surface-variant)]">
+                      <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-bg-muted)] px-2.5 py-1.5 text-[0.6875rem] font-medium text-[var(--kyu-muted)]">
                         <ClockIcon /> Expires {formatDate(announcement.expiresAt)}
                       </div>
                     )}
@@ -919,7 +919,7 @@ export default function AnnouncementsPage() {
                     )}
                     <span>{Number(announcement.heartCount ?? 0) > 0 ? <>{Number(announcement.heartCount ?? 0).toLocaleString()} {Number(announcement.heartCount) === 1 ? 'like' : 'likes'}</> : 'Be the first to react'}</span>
                   </div>
-                  <button type="button" onClick={() => openDiscussion(announcement.id, hasAnnouncementDeepLink ? 'linked' : 'feed')} className="shrink-0 rounded-md transition-colors hover:bg-[var(--md-sys-color-primary)] hover:text-[var(--md-sys-color-on-primary)] active:bg-[var(--md-sys-color-primary)]/90 active:text-[var(--md-sys-color-on-primary)]">
+                  <button type="button" onClick={() => openDiscussion(announcement.id, hasAnnouncementDeepLink ? 'linked' : 'feed')} className="shrink-0 rounded-md transition-colors hover:bg-[var(--kyu-purple)] hover:text-[#fff] active:bg-[var(--kyu-purple)]/90 active:text-[#fff]">
                     {Number(announcement.commentCount ?? 0).toLocaleString()} {Number(announcement.commentCount ?? 0) === 1 ? 'comment' : 'comments'}
                   </button>
                 </div>
@@ -932,7 +932,7 @@ export default function AnnouncementsPage() {
                     disabled={Boolean(heartPending[announcement.id])}
                     aria-pressed={Boolean(announcement.hasHearted)}
                     aria-label={announcement.hasHearted ? 'Unlike announcement' : 'Like announcement'}
-                    className={`group/action flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold transition-all duration-200 hover:bg-rose-500/10 active:scale-[.97] disabled:cursor-wait disabled:opacity-60 ${announcement.hasHearted ? 'bg-rose-500/10 text-rose-500' : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-rose-500'}`}
+                    className={`group/action flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold transition-all duration-200 hover:bg-rose-500/10 active:scale-[.97] disabled:cursor-wait disabled:opacity-60 ${announcement.hasHearted ? 'bg-rose-500/10 text-rose-500' : 'text-[var(--kyu-muted)] hover:text-rose-500'}`}
                   >
                     <HeartIcon filled={announcement.hasHearted} />
                     Like
@@ -941,7 +941,7 @@ export default function AnnouncementsPage() {
                     type="button"
                     onClick={() => openDiscussion(announcement.id, hasAnnouncementDeepLink ? 'linked' : 'feed')}
                     aria-expanded={isCommentsOpen}
-                    className={`flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] ${isCommentsOpen ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}
+                    className={`flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors hover:bg-[var(--kyu-purple)]/[0.08] ${isCommentsOpen ? 'bg-[var(--kyu-teal-soft)] text-[#145b46]' : 'text-[var(--kyu-muted)]'}`}
                   >
                     <CommentIcon /> Comment
                   </button>
@@ -954,17 +954,17 @@ export default function AnnouncementsPage() {
         </div>
       ))}
       {isDiscussionPage && !activeAnnouncement && (
-        <div className="mx-auto w-full max-w-[78rem] rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-6 py-14 text-center">
-          <h1 className="text-lg font-bold text-[var(--md-sys-color-on-surface)]">{loading ? "Loading discussion…" : "Discussion unavailable"}</h1>
-          <p className="mt-2 text-sm text-[var(--md-sys-color-on-surface-variant)]">{loading ? "Loading announcement…" : "This announcement is unavailable."}</p>
-          <button type="button" onClick={returnFromDiscussion} className="mt-5 inline-flex min-h-10 items-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)]">Back to announcements</button>
+        <div className="mx-auto w-full max-w-[78rem] rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] px-6 py-14 text-center">
+          <h1 className="text-lg font-bold text-[var(--kyu-ink)]">{loading ? "Loading discussion…" : "Discussion unavailable"}</h1>
+          <p className="mt-2 text-sm text-[var(--kyu-muted)]">{loading ? "Loading announcement…" : "This announcement is unavailable."}</p>
+          <button type="button" onClick={returnFromDiscussion} className="mt-5 inline-flex min-h-10 items-center rounded-full bg-[var(--kyu-purple)] px-5 text-sm font-semibold text-[#fff]">Back to announcements</button>
         </div>
       )}
       {activeAnnouncement && (
         <div
           onClick={(event) => { if (!isDiscussionPage && event.target === event.currentTarget) closeDiscussion(); }}
           data-state={discussionClosing ? "closing" : "opening"}
-          className={isDiscussionPage ? "kyu-discussion-page flex min-h-[calc(100dvh-0.5rem)] w-full flex-col bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]" : "kyu-modal-overlay kyu-announcement-overlay fixed inset-0 z-[1000] flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4 sm:p-6"}
+          className={isDiscussionPage ? "kyu-discussion-page flex min-h-[calc(100dvh-0.5rem)] w-full flex-col bg-[var(--kyu-card)] text-[var(--kyu-ink)]" : "kyu-modal-overlay kyu-announcement-overlay fixed inset-0 z-[1000] flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4 sm:p-6"}
         >
           <section
             ref={dialogRef}
@@ -972,14 +972,14 @@ export default function AnnouncementsPage() {
             {...(!isDiscussionPage ? { role: "dialog", "aria-modal": true } : {})}
             aria-labelledby="announcement-comments-title"
             data-state={isDiscussionPage ? undefined : discussionClosing ? "closing" : "opening"}
-            className={isDiscussionPage ? "kyu-discussion-panel relative mx-auto flex w-full flex-col" : "kyu-modal-panel kyu-announcement-panel relative flex h-[min(92dvh,56rem)] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] shadow-[0_24px_80px_-20px_rgba(0,0,0,0.38),0_8px_24px_-12px_rgba(0,0,0,0.18)] sm:h-[min(88dvh,56rem)] sm:rounded-[var(--md-sys-shape-corner-extra-large)]"}
+            className={isDiscussionPage ? "kyu-discussion-panel relative mx-auto flex w-full flex-col" : "kyu-modal-panel kyu-announcement-panel relative flex h-[min(92dvh,56rem)] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-t-[1.5rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] text-[var(--kyu-ink)] shadow-[0_24px_80px_-20px_rgba(0,0,0,0.38),0_8px_24px_-12px_rgba(0,0,0,0.18)] sm:h-[min(88dvh,56rem)] sm:rounded-[1.5rem]"}
           >
-            <header className="kyu-discussion-header flex shrink-0 items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-3 py-3 sm:px-4">
+            <header className="kyu-discussion-header flex shrink-0 items-center justify-between gap-3 border-b border-[var(--kyu-border)] px-3 py-3 sm:px-4">
               <div className="min-w-0">
-                <h2 id="announcement-comments-title" className="flex items-center gap-2 text-lg font-bold tracking-tight"><KyuIcon name="message" className="size-5 shrink-0 text-[var(--md-sys-color-primary)]" />Discussion</h2>
-                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{Number(activeAnnouncement.commentCount ?? 0).toLocaleString()} comments</p>
+                <h2 id="announcement-comments-title" className="flex items-center gap-2 text-lg font-bold tracking-tight"><KyuIcon name="message" className="size-5 shrink-0 text-[var(--kyu-purple)]" />Discussion</h2>
+                <p className="text-xs text-[var(--kyu-muted)]">{Number(activeAnnouncement.commentCount ?? 0).toLocaleString()} comments</p>
               </div>
-              {isDiscussionPage ? <button type="button" onClick={returnFromDiscussion} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><BackIcon /> Back to announcements</button> : <button data-dialog-close type="button" onClick={() => { closeDiscussion(); setReportTarget(null); }} aria-label="Close comments" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"><CloseIcon /></button>}
+              {isDiscussionPage ? <button type="button" onClick={returnFromDiscussion} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"><BackIcon /> Back to announcements</button> : <button data-dialog-close type="button" onClick={() => { closeDiscussion(); setReportTarget(null); }} aria-label="Close comments" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-ink)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"><CloseIcon /></button>}
             </header>
 
             <div className="kyu-discussion-post-summary kyu-discussion-context">
@@ -988,16 +988,16 @@ export default function AnnouncementsPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-bold">Kyu-R Team</span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-primary-container)] px-2 py-0.5 text-[0.625rem] font-semibold text-[var(--md-sys-color-on-primary-container)]"><VerifiedIcon /> Official</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--kyu-purple-soft)] px-2 py-0.5 text-[0.625rem] font-semibold text-[#30278f]"><VerifiedIcon /> Official</span>
                     {activeAnnouncement.isPinned && <Badge variant="warning">Pinned</Badge>}
                   </div>
-                  <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]"><RelativeTime value={activeAnnouncement.createdAt} /> · {activeAnnouncement.audience === 'all' ? 'Everyone' : activeAnnouncement.audience === 'teachers' ? 'Teachers' : 'Students'}</p>
+                  <p className="text-xs text-[var(--kyu-muted)]"><RelativeTime value={activeAnnouncement.createdAt} /> · {activeAnnouncement.audience === 'all' ? 'Everyone' : activeAnnouncement.audience === 'teachers' ? 'Teachers' : 'Students'}</p>
                 </div>
               </div>
               {((activeAnnouncement.title ?? '').trim() || String(activeAnnouncement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim()) && (
                 <div className="kyu-social-post-copy mt-3 min-w-0 pl-0.5">
                   {(activeAnnouncement.title ?? '').trim() && <h3 className="break-words text-base font-bold leading-snug">{activeAnnouncement.title.trim()}</h3>}
-                  {String(activeAnnouncement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim() && <AnnouncementRichText html={activeAnnouncement.body} className={`${(activeAnnouncement.title ?? '').trim() ? 'mt-1' : ''} break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]`} />}
+                  {String(activeAnnouncement.body ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').trim() && <AnnouncementRichText html={activeAnnouncement.body} className={`${(activeAnnouncement.title ?? '').trim() ? 'mt-1' : ''} break-words text-sm leading-6 text-[var(--kyu-muted)]`} />}
                 </div>
               )}
             </div>
@@ -1007,45 +1007,45 @@ export default function AnnouncementsPage() {
               className={isDiscussionPage ? "kyu-discussion-body px-3 py-4 sm:px-4 sm:py-5" : "kyu-discussion-body kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"}
             >
               {activeAnnouncement.commentsDisabled ? (
-                <div className="flex items-start gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3">
+                <div className="flex items-start gap-3 rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 py-3">
                   <CommentIcon />
-                  <div><p className="text-sm font-semibold">Comments are turned off</p><p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">The announcement owner has disabled new comments and replies. Existing discussion remains available.</p></div>
+                  <div><p className="text-sm font-semibold">Comments are turned off</p><p className="mt-0.5 text-xs text-[var(--kyu-muted)]">The announcement owner has disabled new comments and replies. Existing discussion remains available.</p></div>
                 </div>
               ) : (
               <form onSubmit={(event) => submitComment(event, activeAnnouncement.id)} className="kyu-discussion-composer flex items-start gap-2.5">
                 <Avatar name={currentUser?.displayName || currentUser?.email || 'You'} size="sm" className="mt-1" />
                 <div className="min-w-0 flex-1">
                   <label htmlFor={`comment-${activeAnnouncement.id}`} className="sr-only">Write a comment</label>
-                  <textarea id={`comment-${activeAnnouncement.id}`} value={commentDrafts[activeAnnouncement.id] ?? ''} onChange={(event) => setCommentDrafts((current) => ({ ...current, [activeAnnouncement.id]: event.target.value }))} onKeyDown={handleComposerKeyDown} maxLength={2000} rows={2} placeholder="Add to the discussion…" className="kyu-comment-composer-field w-full resize-y rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 text-sm leading-6 outline-none transition-[border-color,box-shadow,min-height] duration-300 placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
+                  <textarea id={`comment-${activeAnnouncement.id}`} value={commentDrafts[activeAnnouncement.id] ?? ''} onChange={(event) => setCommentDrafts((current) => ({ ...current, [activeAnnouncement.id]: event.target.value }))} onKeyDown={handleComposerKeyDown} maxLength={2000} rows={2} placeholder="Add to the discussion…" className="kyu-comment-composer-field w-full resize-y rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 py-3 text-sm leading-6 outline-none transition-[border-color,box-shadow,min-height] duration-300 placeholder:text-[var(--kyu-muted)] focus:border-[var(--kyu-purple)] focus:ring-1 focus:ring-[var(--kyu-purple)]" />
                   <div className="mt-2 flex items-center justify-between gap-3">
-                    <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{(commentDrafts[activeAnnouncement.id] ?? '').length}/2,000</span>
-                    <button type="submit" disabled={Boolean(commentSubmitting[activeAnnouncement.id]) || !(commentDrafts[activeAnnouncement.id] ?? '').trim()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-transform hover:brightness-95 active:scale-[.98] disabled:opacity-50">{commentSubmitting[activeAnnouncement.id] ? 'Posting…' : 'Post comment'} <SendIcon /></button>
+                    <span className="text-xs text-[var(--kyu-muted)]">{(commentDrafts[activeAnnouncement.id] ?? '').length}/2,000</span>
+                    <button type="submit" disabled={Boolean(commentSubmitting[activeAnnouncement.id]) || !(commentDrafts[activeAnnouncement.id] ?? '').trim()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--kyu-purple)] px-4 text-sm font-semibold text-[#fff] transition-transform hover:brightness-95 active:scale-[.98] disabled:opacity-50">{commentSubmitting[activeAnnouncement.id] ? 'Posting…' : 'Post comment'} <SendIcon /></button>
                   </div>
                 </div>
               </form>
               )}
 
               {commentLoading[activeAnnouncement.id] && !loadedComments[activeAnnouncement.id] ? (
-                <div role="status" aria-live="polite" className="mt-4 rounded-xl bg-[var(--md-sys-color-surface-container-low)] px-4 py-5 text-sm text-[var(--md-sys-color-on-surface-variant)]">
+                <div role="status" aria-live="polite" className="mt-4 rounded-xl bg-[var(--color-bg-muted)] px-4 py-5 text-sm text-[var(--kyu-muted)]">
                   Loading discussion…
                 </div>
               ) : commentLoadErrors[activeAnnouncement.id] ? (
-                <div role="alert" aria-labelledby="discussion-comments-error" className="mt-4 rounded-xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)]/30 px-4 py-5">
-                  <h3 id="discussion-comments-error" className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Comments could not be loaded</h3>
-                  <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{commentLoadErrors[activeAnnouncement.id]}</p>
+                <div role="alert" aria-labelledby="discussion-comments-error" className="mt-4 rounded-xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)]/30 px-4 py-5">
+                  <h3 id="discussion-comments-error" className="text-sm font-semibold text-[var(--kyu-ink)]">Comments could not be loaded</h3>
+                  <p className="mt-1 text-sm leading-6 text-[var(--kyu-muted)]">{commentLoadErrors[activeAnnouncement.id]}</p>
                   <button
                     type="button"
                     onClick={() => toggleComments(activeAnnouncement.id, isDiscussionPage && router.query.commentId ? String(router.query.commentId) : null, true)}
                     disabled={Boolean(commentLoading[activeAnnouncement.id])}
-                    className="mt-3 inline-flex min-h-10 items-center rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:opacity-60"
+                    className="mt-3 inline-flex min-h-10 items-center rounded-full bg-[var(--kyu-purple)] px-4 text-sm font-semibold text-[#fff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] disabled:opacity-60"
                   >
                     Try again
                   </button>
                 </div>
               ) : rootComments.length === 0 ? (
-                <div role="status" className="mt-4 rounded-xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-4 py-6 text-center">
-                  <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">No comments yet</p>
-                  <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">{activeAnnouncement.commentsDisabled ? 'This announcement has no comments.' : 'Start the discussion with a comment.'}</p>
+                <div role="status" className="mt-4 rounded-xl border border-dashed border-[var(--kyu-border)] px-4 py-6 text-center">
+                  <p className="text-sm font-semibold text-[var(--kyu-ink)]">No comments yet</p>
+                  <p className="mt-1 text-sm text-[var(--kyu-muted)]">{activeAnnouncement.commentsDisabled ? 'This announcement has no comments.' : 'Start the discussion with a comment.'}</p>
                 </div>
               ) : (
                 <ol className="kyu-comment-list mt-4 list-none p-0" aria-label="Announcement comments">
@@ -1055,7 +1055,7 @@ export default function AnnouncementsPage() {
 
               {commentPages[activeAnnouncement.id]?.hasMore && (
                 <div className="flex justify-center pt-4">
-                  <button type="button" onClick={() => loadMoreComments(activeAnnouncement.id)} disabled={Boolean(commentLoading[activeAnnouncement.id])} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] px-4 text-sm font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)]/[0.08] disabled:opacity-50">{commentLoading[activeAnnouncement.id] ? 'Loading…' : 'Load more comments'}</button>
+                  <button type="button" onClick={() => loadMoreComments(activeAnnouncement.id)} disabled={Boolean(commentLoading[activeAnnouncement.id])} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--kyu-border)] px-4 text-sm font-semibold text-[var(--kyu-purple)] hover:bg-[var(--kyu-purple)]/[0.08] disabled:opacity-50">{commentLoading[activeAnnouncement.id] ? 'Loading…' : 'Load more comments'}</button>
                 </div>
               )}
             </div>
@@ -1072,11 +1072,11 @@ export default function AnnouncementsPage() {
               <div className="mt-1">
                 <Selection label="Report reason" options={reportReasons} value={reportReason} onChange={setReportReason} placeholder="Select a reason" searchable={false} clearable={false} />
               </div>
-              <label htmlFor="report-comment-details" className="mt-4 block text-sm font-medium">Additional details <span className="font-normal text-[var(--md-sys-color-on-surface-variant)]">(optional)</span></label>
-              <textarea id="report-comment-details" value={reportDetails} onChange={(event) => setReportDetails(event.target.value)} maxLength={350} rows={3} placeholder="Add context for the moderator…" className="mt-1.5 w-full resize-y rounded-xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 py-2.5 text-sm outline-none focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]" />
+              <label htmlFor="report-comment-details" className="mt-4 block text-sm font-medium">Additional details <span className="font-normal text-[var(--kyu-muted)]">(optional)</span></label>
+              <textarea id="report-comment-details" value={reportDetails} onChange={(event) => setReportDetails(event.target.value)} maxLength={350} rows={3} placeholder="Add context for the moderator…" className="mt-1.5 w-full resize-y rounded-xl border border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] px-3 py-2.5 text-sm outline-none focus:border-[var(--kyu-purple)] focus:ring-1 focus:ring-[var(--kyu-purple)]" />
               <div className="mt-4 flex justify-end gap-2">
-                <button type="button" onClick={() => setReportTarget(null)} disabled={reportSubmitting} className="min-h-10 rounded-full px-4 text-sm font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)]/[0.08] disabled:opacity-50">Cancel</button>
-                <button type="button" onClick={submitCommentReport} disabled={!reportReason || reportSubmitting} className="min-h-10 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{reportSubmitting ? 'Submitting…' : 'Submit report'}</button>
+                <button type="button" onClick={() => setReportTarget(null)} disabled={reportSubmitting} className="min-h-10 rounded-full px-4 text-sm font-semibold text-[var(--kyu-purple)] hover:bg-[var(--kyu-purple)]/[0.08] disabled:opacity-50">Cancel</button>
+                <button type="button" onClick={submitCommentReport} disabled={!reportReason || reportSubmitting} className="min-h-10 rounded-full bg-[var(--kyu-purple)] px-4 text-sm font-semibold text-[#fff] disabled:opacity-50">{reportSubmitting ? 'Submitting…' : 'Submit report'}</button>
               </div>
             </Modal>
           </section>
@@ -1099,7 +1099,7 @@ export default function AnnouncementsPage() {
           aria-hidden={!showDiscussionScrollTop}
           tabIndex={showDiscussionScrollTop ? 0 : -1}
           disabled={!showDiscussionScrollTop}
-          className={`kyu-discussion-top-button fixed bottom-5 left-1/2 ${isDiscussionPage ? 'z-[60]' : 'z-[1010]'} flex size-11 -translate-x-1/2 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-primary)] shadow-[var(--md-sys-elevation-level3)] transition-[opacity,transform,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:bg-[var(--md-sys-color-secondary-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] ${showDiscussionScrollTop ? "translate-y-0 scale-100 opacity-100 pointer-events-auto" : "translate-y-4 scale-90 opacity-0 pointer-events-none"}`}
+          className={`kyu-discussion-top-button fixed bottom-5 left-1/2 ${isDiscussionPage ? 'z-[60]' : 'z-[1010]'} flex size-11 -translate-x-1/2 items-center justify-center rounded-full border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] text-[var(--kyu-purple)] shadow-[var(--shadow-modal)] transition-[opacity,transform,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none hover:bg-[var(--kyu-teal-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] ${showDiscussionScrollTop ? "translate-y-0 scale-100 opacity-100 pointer-events-auto" : "translate-y-4 scale-90 opacity-0 pointer-events-none"}`}
         >
           <UpIcon />
         </button>

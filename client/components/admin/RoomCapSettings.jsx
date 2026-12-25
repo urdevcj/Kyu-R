@@ -48,10 +48,10 @@ function CapRow({ definition, value, onChange, disabled }) {
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
+          <span className="text-sm font-medium text-[var(--kyu-ink)]">
             {label}
           </span>
-          <p className="text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+          <p className="text-xs leading-relaxed text-[var(--kyu-muted)]">
             {description}
           </p>
         </div>
@@ -63,9 +63,9 @@ function CapRow({ definition, value, onChange, disabled }) {
             disabled={disabled || atMin}
             aria-label={`Decrease ${label}`}
             className={cn(
-              "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08]",
-              "text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2",
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--kyu-border-strong)] text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-ink)]/[0.08]",
+              "text-[var(--kyu-muted)] hover:text-[var(--kyu-ink)]",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2",
               
               (disabled || atMin) && "cursor-not-allowed opacity-40"
             )}
@@ -92,9 +92,9 @@ function CapRow({ definition, value, onChange, disabled }) {
             disabled={disabled || atMax}
             aria-label={`Increase ${label}`}
             className={cn(
-              "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] text-[var(--md-sys-color-on-surface-variant)] transition-colors",
-              "hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)]",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2",
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--kyu-border-strong)] text-[var(--kyu-muted)] transition-colors",
+              "hover:bg-[var(--kyu-ink)]/[0.08] hover:text-[var(--kyu-ink)]",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2",
               
               (disabled || atMax) && "cursor-not-allowed opacity-40"
             )}
@@ -167,11 +167,11 @@ export default function RoomCapSettings({
         className
       )}
     >
-      <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+      <p className="text-sm leading-relaxed text-[var(--kyu-muted)]">
         Platform-wide limits on simultaneous active rooms per role. Researcher and Developer accounts are uncapped.
       </p>
 
-      <div className="flex flex-col gap-5 divide-y divide-[var(--md-sys-color-outline-variant)]">
+      <div className="flex flex-col gap-5 divide-y divide-[var(--kyu-border)]">
         {CAP_DEFINITIONS.map((def, index) => (
           <div key={def.key} className={cn(index > 0 && "pt-5")}>
             <CapRow
@@ -184,11 +184,11 @@ export default function RoomCapSettings({
         ))}
       </div>
 
-      {!canManage && <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Only Developer accounts can change room capacity settings.</p>}
+      {!canManage && <p className="text-xs text-[var(--kyu-muted)]">Only Developer accounts can change room capacity settings.</p>}
 
       {error && <ErrorMessage variant="inline" message={error} />}
 
-      <div className="flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-3 sm:flex-row sm:justify-end">
+      <div className="flex flex-col-reverse gap-2 border-t border-[var(--kyu-border)] pt-3 sm:flex-row sm:justify-end">
         {isDirty && (
           <Button
             type="button"

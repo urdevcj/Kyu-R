@@ -27,7 +27,7 @@ export default function AdminNav({ className }) {
 
   return (
     <nav aria-label="Admin navigation" className={cn("mb-6 min-w-0", className)}>
-      <div className="rounded-[1.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-2 shadow-[var(--md-sys-elevation-level1)]">
+      <div className="rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-2 shadow-[var(--shadow-card)]">
         <ul role="list" className="flex min-w-0 gap-1 overflow-x-auto overscroll-x-contain pb-0.5 scrollbar-hide">
           {visibleItems.map((item) => {
             const active = item.href === ROUTES.ADMIN ? router.pathname === item.href : router.pathname === item.href || router.pathname.startsWith(item.href + "/");
@@ -39,10 +39,10 @@ export default function AdminNav({ className }) {
                   data-active={active ? "true" : "false"}
                   className={cn(
                     "kyu-admin-nav-link group relative isolate inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors duration-200 sm:px-4",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface-container-low)]",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-muted)]",
                     active
-                      ? "text-[var(--md-sys-color-on-secondary-container)]"
-                      : "text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
+                      ? "text-[#145b46]"
+                      : "text-[var(--kyu-muted)] hover:text-[var(--kyu-ink)]"
                   )}
                 >
                   <KyuIcon name={item.icon} className="size-[1.125rem] shrink-0" />

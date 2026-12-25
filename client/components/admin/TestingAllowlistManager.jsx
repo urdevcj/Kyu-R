@@ -21,7 +21,7 @@ const ALLOWLIST_ICON = <KyuIcon name="checkCircle" className="h-10 w-10" />;
 
 const ADD_ICON = <KyuIcon name="userAdd" className="h-4 w-4" />;
 
-const SEARCH_ICON = <KyuIcon name="search" className="h-4 w-4 text-[var(--md-sys-color-on-surface-variant)]" />;
+const SEARCH_ICON = <KyuIcon name="search" className="h-4 w-4 text-[var(--kyu-muted)]" />;
 
 const CHECK_ICON = <KyuIcon name="check" className="h-4 w-4 shrink-0" />;
 
@@ -39,14 +39,14 @@ function AllowlistRow({ entry, onRemove, removing, canManage }) {
 
       <div className="flex flex-1 flex-col gap-0.5 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="truncate text-sm font-medium text-[var(--md-sys-color-on-surface)]">
+          <span className="truncate text-sm font-medium text-[var(--kyu-ink)]">
             {entry.displayName ?? "Unknown"}
           </span>
           <Badge variant="success" style="subtle" size="sm">
             Allowlisted
           </Badge>
         </div>
-        <span className="truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">
+        <span className="truncate text-xs text-[var(--kyu-muted)]">
           Added {formatRelativeTime(entry.addedAt)}
         </span>
       </div>
@@ -180,7 +180,7 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
               return (
                 <div
                   key={user.id}
-                  className="flex flex-wrap items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-[var(--md-sys-color-surface-container)]"
+                  className="flex flex-wrap items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-[var(--color-bg-muted)]"
                 >
                   <Avatar
                     src={user.avatarUrl}
@@ -190,10 +190,10 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
                   />
 
                   <div className="flex flex-1 flex-col gap-0.5 min-w-0">
-                    <span className="truncate text-sm font-medium text-[var(--md-sys-color-on-surface)]">
+                    <span className="truncate text-sm font-medium text-[var(--kyu-ink)]">
                       {user.displayName ?? "Unknown"}
                     </span>
-                    <span className="truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                    <span className="truncate text-xs text-[var(--kyu-muted)]">
                       @{user.username ?? "unknown"}
                     </span>
                   </div>
@@ -222,12 +222,12 @@ function AddAllowlistModal({ isOpen, existingIds, onAdd, onClose }) {
         )}
 
         {showEmpty && (
-          <p className="py-2 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">
+          <p className="py-2 text-center text-sm text-[var(--kyu-muted)]">
             No users found for "{query}".
           </p>
         )}
 
-        <div className="flex border-t border-[var(--md-sys-color-outline-variant)] pt-3">
+        <div className="flex border-t border-[var(--kyu-border)] pt-3">
           <Button type="button" variant="secondary" size="md" className="w-full sm:w-fit sm:ml-auto" onClick={handleClose}>
             Done
           </Button>
@@ -277,17 +277,17 @@ export default function TestingAllowlistManager({
     <>
       <div
         className={cn(
-          "flex flex-col gap-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5",
+          "flex flex-col gap-4 rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 sm:p-5",
           "",
           className
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
+            <span className="text-sm font-semibold text-[var(--kyu-ink)]">
               Testing allowlist
             </span>
-            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+            <p className="text-xs text-[var(--kyu-muted)]">
               {canManage ? "Allowlisted users can access the platform during Final Defense mode." : "Only Developer accounts can manage the testing allowlist."}
             </p>
           </div>
@@ -317,7 +317,7 @@ export default function TestingAllowlistManager({
             size="sm"
           />
         ) : (
-          <div className="flex flex-col divide-y divide-[var(--md-sys-color-outline-variant)]">
+          <div className="flex flex-col divide-y divide-[var(--kyu-border)]">
             {entries.map((entry) => (
               <AllowlistRow
                 key={entry.userId}

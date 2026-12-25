@@ -5,44 +5,44 @@ const variantStyles = {
   // Neutral — generic status labels, room visibility, quiz state
   default: {
     solid:
-      "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)]",
+      "bg-[var(--color-bg-muted)] text-[var(--kyu-ink)]",
     subtle:
-      "bg-transparent text-[var(--md-sys-color-on-surface-variant)] border border-[var(--md-sys-color-outline-variant)]",
+      "bg-transparent text-[var(--kyu-muted)] border border-[var(--kyu-border)]",
   },
   // Brand — active states, selected items, featured content
   brand: {
     solid:
-      "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]",
+      "bg-[var(--kyu-purple)] text-[#fff]",
     subtle:
-      "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] border border-transparent",
+      "bg-[var(--kyu-purple-soft)] text-[#30278f] border border-transparent",
   },
   // Success — correct answers, published status, active sessions
   success: {
     solid:
-      "bg-[var(--md-sys-color-success)] text-[var(--md-sys-color-on-success)]",
+      "bg-[var(--kyu-success)] text-[#fff]",
     subtle:
-      "bg-[var(--md-sys-color-success-container)] text-[var(--md-sys-color-on-success-container)] border border-transparent",
+      "bg-[var(--kyu-teal-soft)] text-[#145b46] border border-transparent",
   },
   // Error — incorrect answers, failed states, destructive flags
   error: {
     solid:
-      "bg-[var(--md-sys-color-error)] text-[var(--md-sys-color-on-error)]",
+      "bg-[var(--kyu-error)] text-[#fff]",
     subtle:
-      "bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)] border border-transparent",
+      "bg-[var(--kyu-coral-soft)] text-[#702b35] border border-transparent",
   },
   // Warning — approaching limits, soft validation flags, reconnecting
   warning: {
     solid:
-      "bg-[var(--md-sys-color-warning)] text-[var(--md-sys-color-on-warning)]",
+      "bg-[var(--kyu-warning)] text-[#fff]",
     subtle:
-      "bg-[var(--md-sys-color-warning-container)] text-[var(--md-sys-color-on-warning-container)] border border-transparent",
+      "bg-[#fff4d8] text-[#704900] border border-transparent",
   },
   // Info — informational, role labels, game mode indicators
   info: {
     solid:
-      "bg-[var(--md-sys-color-info)] text-[var(--md-sys-color-on-info)]",
+      "bg-[var(--kyu-blue)] text-[#fff]",
     subtle:
-      "bg-[var(--md-sys-color-info-container)] text-[var(--md-sys-color-on-info-container)] border border-transparent",
+      "bg-[var(--kyu-blue-soft)] text-[#1c376a] border border-transparent",
   },
 };
 
@@ -53,12 +53,12 @@ const sizeStyles = {
 };
 
 const dotStyles = {
-  default: "bg-[var(--md-sys-color-outline)]",
-  brand:   "bg-[var(--md-sys-color-primary)]",
-  success: "bg-[var(--md-sys-color-success)]",
-  error:   "bg-[var(--md-sys-color-error)]",
-  warning: "bg-[var(--md-sys-color-warning)]",
-  info:    "bg-[var(--md-sys-color-info)]",
+  default: "bg-[var(--kyu-border-strong)]",
+  brand:   "bg-[var(--kyu-purple)]",
+  success: "bg-[var(--kyu-success)]",
+  error:   "bg-[var(--kyu-error)]",
+  warning: "bg-[var(--kyu-warning)]",
+  info:    "bg-[var(--kyu-blue)]",
 };
 
 const Badge = ({
@@ -125,7 +125,7 @@ const Badge = ({
           aria-label={`Remove ${typeof children === "string" ? children : "item"}`}
           className={cn(
             "shrink-0 rounded-full p-0.5 -mr-0.5",
-            "hover:bg-[var(--md-sys-color-on-surface)]/10",
+            "hover:bg-[var(--kyu-ink)]/10",
             "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-current",
             "transition-colors duration-100"
           )}

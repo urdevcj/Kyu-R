@@ -151,7 +151,7 @@ export default function App({ Component, pageProps }) {
       applyFontFamily(normalizeFontFamily(preferences.fontFamily), preferences.fontMode);
 
       const color = palettes[colorTheme][dark ? "dark" : "light"];
-      const resolvedAccent = window.getComputedStyle(root).getPropertyValue("--md-sys-color-primary").trim() || color;
+      const resolvedAccent = window.getComputedStyle(root).getPropertyValue("var(--kyu-purple)").trim() || color;
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta && themeColorMeta.getAttribute("content") !== resolvedAccent) {
         themeColorMeta.setAttribute("content", resolvedAccent);

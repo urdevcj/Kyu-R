@@ -15,16 +15,16 @@ function MetricCard({ label, value, detail, icon, accent = false }) {
       className={cn(
         "kyu-performance-metric min-w-0 rounded-2xl border p-4 sm:p-5",
         accent
-          ? "border-[var(--md-sys-color-primary)]/30 bg-[var(--md-sys-color-primary-container)]"
-          : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]"
+          ? "border-[var(--kyu-purple)]/30 bg-[var(--kyu-purple-soft)]"
+          : "border-[var(--kyu-border)] bg-[var(--color-bg-muted)]"
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <p className={cn(
           "text-xs font-semibold",
           accent
-            ? "text-[var(--md-sys-color-on-primary-container)]"
-            : "text-[var(--md-sys-color-on-surface-variant)]"
+            ? "text-[#30278f]"
+            : "text-[var(--kyu-muted)]"
         )}>
           {label}
         </p>
@@ -32,8 +32,8 @@ function MetricCard({ label, value, detail, icon, accent = false }) {
           className={cn(
             "flex size-9 shrink-0 items-center justify-center rounded-xl",
             accent
-              ? "bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-primary)]"
-              : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
+              ? "bg-[var(--kyu-card)] text-[var(--kyu-purple)]"
+              : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)]"
           )}
           aria-hidden="true"
         >
@@ -43,16 +43,16 @@ function MetricCard({ label, value, detail, icon, accent = false }) {
       <p className={cn(
         "mt-3 font-display text-2xl font-bold tracking-tight tabular-nums sm:text-3xl",
         accent
-          ? "text-[var(--md-sys-color-on-primary-container)]"
-          : "text-[var(--md-sys-color-on-surface)]"
+          ? "text-[#30278f]"
+          : "text-[var(--kyu-ink)]"
       )}>
         {value}
       </p>
       <p className={cn(
         "mt-1 text-xs leading-relaxed",
         accent
-          ? "text-[var(--md-sys-color-on-primary-container)]/80"
-          : "text-[var(--md-sys-color-on-surface-variant)]"
+          ? "text-[#30278f]/80"
+          : "text-[var(--kyu-muted)]"
       )}>
         {detail}
       </p>
@@ -63,16 +63,16 @@ function MetricCard({ label, value, detail, icon, accent = false }) {
 function SectionHeading({ id, eyebrow, title, description }) {
   return (
     <div className="mb-4">
-      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--md-sys-color-primary)]">
+      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--kyu-purple)]">
         {eyebrow}
       </p>
       <h2
         id={id}
-        className="mt-1 text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl"
+        className="mt-1 text-lg font-bold tracking-tight text-[var(--kyu-ink)] sm:text-xl"
       >
         {title}
       </h2>
-      <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+      <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--kyu-muted)]">
         {description}
       </p>
     </div>
@@ -95,7 +95,7 @@ export default function PerformanceDashboard({
       <div
         role="status"
         aria-live="polite"
-        className="kyu-performance-loading flex min-h-64 items-center justify-center rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] py-20"
+        className="kyu-performance-loading flex min-h-64 items-center justify-center rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] py-20"
       >
         <Spinner size="lg" color="neutral" label="Loading performance data..." />
       </div>
@@ -113,7 +113,7 @@ export default function PerformanceDashboard({
 
   if (!hasData) {
     return (
-      <div className="kyu-performance-empty rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-8">
+      <div className="kyu-performance-empty rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-5 sm:p-8">
         <EmptyState
           icon={<KyuIcon name="chart" className="h-10 w-10" />}
           title="Your performance data will appear here"
@@ -121,7 +121,7 @@ export default function PerformanceDashboard({
           action={(
             <Link
               href={ROUTES.LIBRARY}
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--kyu-purple)] px-5 py-2.5 text-sm font-semibold text-[#fff] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2"
             >
               Explore quizzes
             </Link>
@@ -141,17 +141,17 @@ export default function PerformanceDashboard({
       <section aria-labelledby="performance-metrics-heading" className="kyu-performance-snapshot">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--md-sys-color-primary)]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--kyu-purple)]">
               Snapshot
             </p>
             <h2
               id="performance-metrics-heading"
-              className="mt-1 text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl"
+              className="mt-1 text-lg font-bold tracking-tight text-[var(--kyu-ink)] sm:text-xl"
             >
               Your results so far
             </h2>
           </div>
-          <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+          <p className="text-xs text-[var(--kyu-muted)]">
             All recorded answers
           </p>
         </div>

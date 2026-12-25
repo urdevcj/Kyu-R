@@ -85,7 +85,7 @@ export default function TopBar({
           >
             <span className="relative inline-flex">
               <KyuIcon name="bell" className="h-6 w-6" />
-              {unreadCount > 0 && <span className="absolute -right-2 -top-2 inline-flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full border-2 border-[var(--color-bg)] bg-[var(--md-sys-color-error)] px-1 text-[0.625rem] font-bold leading-none text-[var(--md-sys-color-on-error)] tabular-nums" aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+              {unreadCount > 0 && <span className="absolute -right-2 -top-2 inline-flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full border-2 border-[var(--color-bg)] bg-[var(--kyu-error)] px-1 text-[0.625rem] font-bold leading-none text-[#fff] tabular-nums" aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span>}
             </span>
           </TopBarLink>
           <TopBarLink

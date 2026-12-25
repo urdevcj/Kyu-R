@@ -11,9 +11,9 @@ const FALLBACK_COLORS = [
   "bg-teal-600 text-white",
   "bg-cyan-600 text-white",
   "bg-blue-600 text-white",
-  "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]",
-  "bg-[var(--md-sys-color-secondary)] text-[var(--md-sys-color-on-secondary)]",
-  "bg-[var(--md-sys-color-tertiary)] text-[var(--md-sys-color-on-tertiary)]",
+  "bg-[var(--kyu-purple)] text-[#fff]",
+  "bg-[var(--kyu-teal)] text-[#fff]",
+  "bg-[var(--kyu-gold)] text-[#634000]",
 ];
 
 const sizeStyles = {
@@ -35,10 +35,10 @@ const statusSizeStyles = {
 };
 
 const statusColors = {
-  online: "bg-[var(--md-sys-color-success)]",
-  offline: "bg-[var(--md-sys-color-outline)]",
-  disconnected: "bg-[var(--md-sys-color-error)]",
-  reconnecting: "bg-[var(--md-sys-color-warning)] animate-pulse",
+  online: "bg-[var(--kyu-success)]",
+  offline: "bg-[var(--kyu-border-strong)]",
+  disconnected: "bg-[var(--kyu-error)]",
+  reconnecting: "bg-[var(--kyu-warning)] animate-pulse",
 };
 
 const getFallbackColor = (name = "") => {
@@ -82,7 +82,7 @@ const Avatar = ({
         "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden",
         shape === "circle" ? "rounded-full" : "rounded-lg",
         !imageSrc && !isDeletedAccount && fallbackColor,
-        isDeletedAccount && "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-error)]",
+        isDeletedAccount && "bg-[var(--color-bg-muted)] text-[var(--kyu-error)]",
         sizeStyles[size],
         className
       )}
@@ -110,7 +110,7 @@ const Avatar = ({
           aria-label={status}
           className={cn(
             "absolute bottom-0 right-0 rounded-full",
-            "border-[var(--md-sys-color-surface)]",
+            "border-[var(--kyu-card)]",
             statusSizeStyles[size],
             statusColors[status]
           )}

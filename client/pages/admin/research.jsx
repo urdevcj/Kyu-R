@@ -44,9 +44,9 @@ export default function AdminResearchPage() {
         </div>
       </header>
       {error && !loading && (
-        <div role="alert" className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)]">
+        <div role="alert" className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)] p-4 text-sm text-[#702b35]">
           <p>{errorMessage}</p>
-          <button type="button" onClick={() => setRetryKey((key) => key + 1)} className="inline-flex min-h-10 items-center justify-center rounded-full border border-current px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">Try again</button>
+          <button type="button" onClick={() => setRetryKey((key) => key + 1)} className="inline-flex min-h-10 items-center justify-center rounded-full border border-current px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]">Try again</button>
         </div>
       )}
       <ResearcherDashboard data={data} loading={loading} error={error} />

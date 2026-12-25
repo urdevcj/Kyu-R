@@ -79,45 +79,45 @@ function ResearchersDirectory() {
   return (
     <div ref={directoryRef} className="kyu-info-motion-content mx-auto w-full max-w-6xl">
       <div className="max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">The people behind Kyu-R</p>
-        <h2 className="mt-2 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">Meet the research team.</h2>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">The people behind Kyu-R</p>
+        <h2 className="mt-2 text-xl font-bold tracking-tight text-[var(--kyu-ink)] sm:text-2xl">Meet the research team.</h2>
       </div>
-      <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+      <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--kyu-muted)] sm:text-base">
         This directory introduces the student researchers and contributors involved in Kyu-R, an educational platform developed as part of a Practical Research academic project. Each published profile explains a person's role, areas of work, and contributions. Profile details are shown only when they have been provided.
       </p>
 
       {loading ? (
-        <div role="status" aria-live="polite" aria-atomic="true" aria-busy="true" className="mt-6 flex min-h-20 items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-4 text-sm text-[var(--md-sys-color-on-surface-variant)]">
-          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><KyuIcon name="clock" className="size-4" /></span>
+        <div role="status" aria-live="polite" aria-atomic="true" aria-busy="true" className="mt-6 flex min-h-20 items-center gap-3 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-5 py-4 text-sm text-[var(--kyu-muted)]">
+          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46]"><KyuIcon name="clock" className="size-4" /></span>
           Loading researcher directory…
         </div>
       ) : loadError ? (
-        <section role="alert" aria-labelledby="researcher-directory-error" className="mt-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-6">
-          <h3 id="researcher-directory-error" className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">The researcher directory could not be loaded</h3>
-          <p className="mt-2 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Try again to reload the published profiles.</p>
-          <button type="button" onClick={() => setRetryCount((count) => count + 1)} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 motion-reduce:transition-none">
+        <section role="alert" aria-labelledby="researcher-directory-error" className="mt-6 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-5 py-6">
+          <h3 id="researcher-directory-error" className="text-base font-semibold text-[var(--kyu-ink)]">The researcher directory could not be loaded</h3>
+          <p className="mt-2 text-sm leading-6 text-[var(--kyu-muted)]">Try again to reload the published profiles.</p>
+          <button type="button" onClick={() => setRetryCount((count) => count + 1)} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--kyu-purple)] px-5 text-sm font-semibold text-[#fff] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 motion-reduce:transition-none">
             Try again
           </button>
         </section>
       ) : researchers.length > 0 ? (
         <>
-          <div className="mt-7 grid gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:p-4">
+          <div className="mt-7 grid gap-3 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:p-4">
             <label className="block">
-              <span className="mb-1.5 block text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">Search researchers</span>
+              <span className="mb-1.5 block text-xs font-semibold text-[var(--kyu-muted)]">Search researchers</span>
               <input
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search by name, role, or field"
-                className="min-h-11 w-full rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 text-sm text-[var(--md-sys-color-on-surface)] outline-none transition focus:border-[var(--md-sys-color-primary)] focus:ring-2 focus:ring-[var(--md-sys-color-primary)]/20"
+                className="min-h-11 w-full rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 text-sm text-[var(--kyu-ink)] outline-none transition focus:border-[var(--kyu-purple)] focus:ring-2 focus:ring-[var(--kyu-purple)]/20"
               />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">Research field</span>
+              <span className="mb-1.5 block text-xs font-semibold text-[var(--kyu-muted)]">Research field</span>
               <select
                 value={fieldFilter}
                 onChange={(event) => setFieldFilter(event.target.value)}
-                className="min-h-11 w-full rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 text-sm text-[var(--md-sys-color-on-surface)] outline-none transition focus:border-[var(--md-sys-color-primary)] focus:ring-2 focus:ring-[var(--md-sys-color-primary)]/20"
+                className="min-h-11 w-full rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-3 text-sm text-[var(--kyu-ink)] outline-none transition focus:border-[var(--kyu-purple)] focus:ring-2 focus:ring-[var(--kyu-purple)]/20"
               >
                 <option value="all">All research fields</option>
                 {fields.map((field) => <option key={field} value={field}>{field}</option>)}
@@ -126,7 +126,7 @@ function ResearchersDirectory() {
           </div>
 
           <div className="mt-5 flex items-center justify-between gap-3">
-            <p role="status" aria-live="polite" aria-atomic="true" className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+            <p role="status" aria-live="polite" aria-atomic="true" className="text-xs text-[var(--kyu-muted)]">
               {filteredResearchers.length} {filteredResearchers.length === 1 ? "researcher" : "researchers"}
             </p>
           </div>
@@ -137,56 +137,56 @@ function ResearchersDirectory() {
                 <li key={researcher.slug}>
                   <Link
                     href={`${ROUTES.ABOUT_US_PAGES.RESEARCHERS}/${encodeURIComponent(researcher.slug)}`}
-                    className="group flex h-full min-h-[168px] min-w-0 gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/80 bg-[var(--md-sys-color-surface-container-low)] p-4 transition-[background-color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[var(--md-sys-color-primary)]/50 hover:bg-[var(--md-sys-color-surface-container)] hover:shadow-md active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] motion-reduce:transform-none motion-reduce:transition-none"
+                    className="group flex h-full min-h-[168px] min-w-0 gap-3 rounded-2xl border border-[var(--kyu-border)]/80 bg-[var(--color-bg-muted)] p-4 transition-[background-color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[var(--kyu-purple)]/50 hover:bg-[var(--color-bg-muted)] hover:shadow-md active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] motion-reduce:transform-none motion-reduce:transition-none"
                   >
                     {researcher.account?.avatarUrl ? (
                       <img src={researcher.account.avatarUrl} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
                     ) : (
-                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]" aria-hidden="true">
+                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46]" aria-hidden="true">
                         <KyuIcon name="user" className="h-7 w-7" />
                       </span>
                     )}
                     <span className="min-w-0 flex-1">
-                      <span className="block break-words text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{researcher.fullName || researcher.account?.displayName || researcher.account?.username || "Kyu-R Researcher"}</span>
-                      <span className="mt-1 block text-xs font-medium text-[var(--md-sys-color-primary)]">{researcher.role}</span>
-                      <span className="mt-2 line-clamp-3 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{researcher.summary}</span>
+                      <span className="block break-words text-sm font-semibold text-[var(--kyu-ink)]">{researcher.fullName || researcher.account?.displayName || researcher.account?.username || "Kyu-R Researcher"}</span>
+                      <span className="mt-1 block text-xs font-medium text-[var(--kyu-purple)]">{researcher.role}</span>
+                      <span className="mt-2 line-clamp-3 block text-xs leading-5 text-[var(--kyu-muted)]">{researcher.summary}</span>
                       {Array.isArray(researcher.fields) && researcher.fields.length > 0 && (
                         <span className="mt-3 flex flex-wrap gap-1.5">
-                          {researcher.fields.slice(0, 3).map((field) => <span key={field} className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-2 py-1 text-[10px] font-medium text-[var(--md-sys-color-on-secondary-container)]">{field}</span>)}
-                          {researcher.fields.length > 3 && <span className="px-1 py-1 text-[10px] text-[var(--md-sys-color-on-surface-variant)]">+{researcher.fields.length - 3}</span>}
+                          {researcher.fields.slice(0, 3).map((field) => <span key={field} className="rounded-full bg-[var(--kyu-teal-soft)] px-2 py-1 text-[10px] font-medium text-[#145b46]">{field}</span>)}
+                          {researcher.fields.length > 3 && <span className="px-1 py-1 text-[10px] text-[var(--kyu-muted)]">+{researcher.fields.length - 3}</span>}
                         </span>
                       )}
                     </span>
-                    <KyuIcon name="chevronRight" className="mt-1 h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--md-sys-color-primary)] motion-reduce:transition-none" />
+                    <KyuIcon name="chevronRight" className="mt-1 h-4 w-4 shrink-0 text-[var(--kyu-muted)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--kyu-purple)] motion-reduce:transition-none" />
                   </Link>
                 </li>
               ))}
             </ul>
           ) : (
-            <div className="mt-4 rounded-2xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-5 py-8 text-center">
-              <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">No matching researchers</p>
-              <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Try another name or choose a different research field.</p>
-              <button type="button" onClick={() => { setSearch(""); setFieldFilter("all"); }} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 motion-reduce:transition-none">
+            <div className="mt-4 rounded-2xl border border-dashed border-[var(--kyu-border)] px-5 py-8 text-center">
+              <p className="text-sm font-semibold text-[var(--kyu-ink)]">No matching researchers</p>
+              <p className="mt-1 text-sm text-[var(--kyu-muted)]">Try another name or choose a different research field.</p>
+              <button type="button" onClick={() => { setSearch(""); setFieldFilter("all"); }} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--kyu-border-strong)] px-5 text-sm font-semibold text-[var(--kyu-ink)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 motion-reduce:transition-none">
                 Clear search and filters
               </button>
             </div>
           )}
         </>
       ) : (
-        <div className="mt-6 rounded-2xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-5 py-10 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
+        <div className="mt-6 rounded-2xl border border-dashed border-[var(--kyu-border)] px-5 py-10 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--kyu-teal-soft)] text-[#145b46]">
             <KyuIcon name="userAdd" className="h-6 w-6" />
           </span>
           <h2 className="mt-4 text-base font-semibold">Researcher profiles are being prepared</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--kyu-muted)]">
             There are no published researcher profiles yet. Once a profile is added and published, it will automatically appear here with a dedicated page.
           </p>
         </div>
       )}
 
-      <div className="mt-10 border-t border-[var(--md-sys-color-outline-variant)] pt-7 sm:mt-12 sm:pt-8">
+      <div className="mt-10 border-t border-[var(--kyu-border)] pt-7 sm:mt-12 sm:pt-8">
         <h2 className="text-lg font-semibold">About these profiles</h2>
-        <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">
+        <p className="mt-2 text-sm leading-7 text-[var(--kyu-muted)]">
           Roles and contributions are described as provided by each researcher or confirmed by the Kyu-R team. A profile does not imply academic credentials, institutional affiliation, or publication unless those details are explicitly listed.
         </p>
       </div>
@@ -197,10 +197,10 @@ function ResearchersDirectory() {
 function ContentGuidelinesContent() {
   const contentGuidelinesRef = useRef(null);
   const [activeSection, setActiveSection] = useState("content-overview");
-  const sectionClass = "scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7";
-  const headingClass = "text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl";
-  const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
-  const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
+  const sectionClass = "scroll-mt-24 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-5 sm:p-7";
+  const headingClass = "text-lg font-bold tracking-tight text-[var(--kyu-ink)] sm:text-xl";
+  const paragraphClass = "mt-3 text-sm leading-7 text-[var(--kyu-muted)] sm:text-base";
+  const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--kyu-muted)] sm:text-base";
 
   useEffect(() => {
     const container = contentGuidelinesRef.current;
@@ -259,12 +259,12 @@ function ContentGuidelinesContent() {
     <div ref={contentGuidelinesRef} className="kyu-guidelines-motion mx-auto w-full max-w-6xl">
       <div className="grid min-w-0 gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
         <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
-          <details className="group rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 lg:hidden">
-            <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)] [&::-webkit-details-marker]:hidden">
+          <details className="group rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 lg:hidden">
+            <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-[var(--kyu-ink)] [&::-webkit-details-marker]:hidden">
               Publishing guide
-              <span className="text-[var(--md-sys-color-primary)] transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+              <span className="text-[var(--kyu-purple)] transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
             </summary>
-            <nav aria-label="Content Guidelines sections" className="mt-3 grid gap-1 border-t border-[var(--md-sys-color-outline-variant)] pt-3">
+            <nav aria-label="Content Guidelines sections" className="mt-3 grid gap-1 border-t border-[var(--kyu-border)] pt-3">
               {[
                 ["Overview", "content-overview"],
                 ["Publishing workflow", "publishing-workflow"],
@@ -282,11 +282,11 @@ function ContentGuidelinesContent() {
                 ["12. Corrections and reporting", "review-and-report"],
                 ["13. Related policies", "related-policies"],
                 ["14. References", "guideline-references"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-2 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-2 py-2 text-sm text-[var(--kyu-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-purple)]">{label}</a>)}
             </nav>
           </details>
-          <nav aria-label="Content Guidelines sections" className="hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 lg:block">
-            <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-on-surface-variant)]">Publishing guide</p>
+          <nav aria-label="Content Guidelines sections" className="hidden rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-3 lg:block">
+            <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--kyu-muted)]">Publishing guide</p>
             <div className="grid gap-1">
               {[
                 ["Overview", "content-overview"],
@@ -305,34 +305,34 @@ function ContentGuidelinesContent() {
                 ["12. Corrections and reporting", "review-and-report"],
                 ["13. Related policies", "related-policies"],
                 ["14. References", "guideline-references"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--kyu-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-purple)]">{label}</a>)}
             </div>
           </nav>
         </aside>
 
         <main className="min-w-0 space-y-5 sm:space-y-6">
-          <header data-kyu-guidelines-reveal id="content-overview" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
+          <header data-kyu-guidelines-reveal id="content-overview" className="scroll-mt-24 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Kyu-R · Creator resources</p>
-              <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[11px] font-semibold text-[var(--md-sys-color-on-secondary-container)]">Content quality</span>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">Kyu-R · Creator resources</p>
+              <span className="rounded-full bg-[var(--kyu-teal-soft)] px-3 py-1 text-[11px] font-semibold text-[#145b46]">Content quality</span>
             </div>
-            <h2 className="mt-3 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">Create content learners can trust.</h2>
-            <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+            <h2 className="mt-3 text-xl font-bold tracking-tight text-[var(--kyu-ink)] sm:text-2xl">Create content learners can trust.</h2>
+            <p className="mt-2 text-sm leading-7 text-[var(--kyu-muted)] sm:text-base">
               These guidelines help people create useful, accurate, accessible, and appropriate learning content on Kyu-R. They apply to quizzes, questions, answer choices, explanations, descriptions, images, researcher profiles, comments, and other material shared through the platform.
             </p>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-              <span><strong className="text-[var(--md-sys-color-on-surface)]">Effective:</strong> December 1, 2026</span>
-              <span><strong className="text-[var(--md-sys-color-on-surface)]">Last reviewed:</strong> December 1, 2026</span>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--kyu-border)] pt-4 text-xs text-[var(--kyu-muted)]">
+              <span><strong className="text-[var(--kyu-ink)]">Effective:</strong> December 1, 2026</span>
+              <span><strong className="text-[var(--kyu-ink)]">Last reviewed:</strong> December 1, 2026</span>
             </div>
           </header>
 
-          <section data-kyu-guidelines-reveal id="publishing-workflow" aria-labelledby="workflow-heading" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-5 sm:p-6">
+          <section data-kyu-guidelines-reveal id="publishing-workflow" aria-labelledby="workflow-heading" className="scroll-mt-24 rounded-2xl border border-[var(--kyu-border)] p-5 sm:p-6">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">A practical process</p>
-                <h2 id="workflow-heading" className="mt-1 text-lg font-bold text-[var(--md-sys-color-on-surface)]">From idea to publish</h2>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--kyu-purple)]">A practical process</p>
+                <h2 id="workflow-heading" className="mt-1 text-lg font-bold text-[var(--kyu-ink)]">From idea to publish</h2>
               </div>
-              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">A quick creator workflow</p>
+              <p className="text-xs text-[var(--kyu-muted)]">A quick creator workflow</p>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {[
@@ -341,18 +341,18 @@ function ContentGuidelinesContent() {
                 ["03", "Verify", "Check accuracy, sources, permissions, and privacy."],
                 ["04", "Publish", "Review readability, accessibility, and suitability."],
               ].map(([number, title, description]) => (
-                <div key={number} data-kyu-guidelines-reveal className="rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-4">
-                  <span className="text-xs font-bold tabular-nums text-[var(--md-sys-color-primary)]">{number}</span>
-                  <h3 className="mt-2 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{title}</h3>
-                  <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
+                <div key={number} data-kyu-guidelines-reveal className="rounded-xl bg-[var(--color-bg-muted)] p-4">
+                  <span className="text-xs font-bold tabular-nums text-[var(--kyu-purple)]">{number}</span>
+                  <h3 className="mt-2 text-sm font-semibold text-[var(--kyu-ink)]">{title}</h3>
+                  <p className="mt-1 text-xs leading-5 text-[var(--kyu-muted)]">{description}</p>
                 </div>
               ))}
             </div>
           </section>
 
           <div data-kyu-guidelines-reveal className="flex items-center gap-3 pt-2">
-            <span className="h-7 w-1 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
-            <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">Learning quality</p><p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Build useful questions and explanations</p></div>
+            <span className="h-7 w-1 rounded-full bg-[var(--kyu-purple)]" aria-hidden="true" />
+            <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--kyu-purple)]">Learning quality</p><p className="text-xs text-[var(--kyu-muted)]">Build useful questions and explanations</p></div>
           </div>
           <section data-kyu-guidelines-reveal aria-labelledby="purpose-audience" className={sectionClass}>
         <h2 id="purpose-audience" className="text-xl font-bold tracking-tight sm:text-2xl">1. Start with the learner</h2>
@@ -433,8 +433,8 @@ function ContentGuidelinesContent() {
       </section>
 
       <div data-kyu-guidelines-reveal className="flex items-center gap-3 pt-2">
-        <span className="h-7 w-1 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
-        <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">Accuracy and ownership</p><p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Verify claims and respect original work</p></div>
+        <span className="h-7 w-1 rounded-full bg-[var(--kyu-purple)]" aria-hidden="true" />
+        <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--kyu-purple)]">Accuracy and ownership</p><p className="text-xs text-[var(--kyu-muted)]">Verify claims and respect original work</p></div>
       </div>
       <section data-kyu-guidelines-reveal aria-labelledby="copyright-permissions" className={sectionClass}>
         <h2 id="copyright-permissions" className={headingClass}>6. Respect copyright and ownership</h2>
@@ -472,8 +472,8 @@ function ContentGuidelinesContent() {
       </section>
 
       <div data-kyu-guidelines-reveal className="flex items-center gap-3 pt-2">
-        <span className="h-7 w-1 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
-        <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">Safe and accessible content</p><p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Consider audience, privacy, and inclusive access</p></div>
+        <span className="h-7 w-1 rounded-full bg-[var(--kyu-purple)]" aria-hidden="true" />
+        <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--kyu-purple)]">Safe and accessible content</p><p className="text-xs text-[var(--kyu-muted)]">Consider audience, privacy, and inclusive access</p></div>
       </div>
       <section data-kyu-guidelines-reveal aria-labelledby="age-appropriateness" className={sectionClass}>
         <h2 id="age-appropriateness" className={headingClass}>8. Keep content appropriate for its audience</h2>
@@ -524,28 +524,28 @@ function ContentGuidelinesContent() {
       </section>
 
       <div data-kyu-guidelines-reveal className="flex items-center gap-3 pt-2">
-        <span className="h-7 w-1 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
-        <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">Publishing and accountability</p><p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Review, correct, and share responsibly</p></div>
+        <span className="h-7 w-1 rounded-full bg-[var(--kyu-purple)]" aria-hidden="true" />
+        <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--kyu-purple)]">Publishing and accountability</p><p className="text-xs text-[var(--kyu-muted)]">Review, correct, and share responsibly</p></div>
       </div>
       <section data-kyu-guidelines-reveal aria-labelledby="publishing-checklist" className={sectionClass}>
         <h2 id="publishing-checklist" className={headingClass}>11. Before you publish</h2>
         <p className={paragraphClass}>Take a moment to review your content:</p>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Is the title and learning purpose clear?</li>
-          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Are the questions, choices, correct answers, and explanations accurate?</li>
-          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Have important claims been checked against reliable sources?</li>
-          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Do you own or have permission to use every image, quotation, and other included material?</li>
-          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Have you removed unnecessary personal or confidential information?</li>
-          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Is the language respectful and suitable for the intended learners?</li>
-          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Can someone understand the content without relying on unclear formatting or visual clues?</li>
-          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Have you checked the content on the device or screen size you can access?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--kyu-border)] p-3 text-sm leading-6 text-[var(--kyu-muted)]">Is the title and learning purpose clear?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--kyu-border)] p-3 text-sm leading-6 text-[var(--kyu-muted)]">Are the questions, choices, correct answers, and explanations accurate?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--kyu-border)] p-3 text-sm leading-6 text-[var(--kyu-muted)]">Have important claims been checked against reliable sources?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--kyu-border)] p-3 text-sm leading-6 text-[var(--kyu-muted)]">Do you own or have permission to use every image, quotation, and other included material?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--kyu-border)] p-3 text-sm leading-6 text-[var(--kyu-muted)]">Have you removed unnecessary personal or confidential information?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--kyu-border)] p-3 text-sm leading-6 text-[var(--kyu-muted)]">Is the language respectful and suitable for the intended learners?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--kyu-border)] p-3 text-sm leading-6 text-[var(--kyu-muted)]">Can someone understand the content without relying on unclear formatting or visual clues?</li>
+          <li data-kyu-guidelines-reveal className="rounded-xl border border-[var(--kyu-border)] p-3 text-sm leading-6 text-[var(--kyu-muted)]">Have you checked the content on the device or screen size you can access?</li>
         </ul>
       </section>
 
       <section data-kyu-guidelines-reveal aria-labelledby="review-and-report" className={sectionClass}>
         <h2 id="review-and-report" className={headingClass}>12. Corrections and reporting</h2>
         <p className={paragraphClass}>
-          If you find content that appears inaccurate, copied without authorization, unsafe, privacy-invasive, or otherwise inconsistent with these guidelines, use the available reporting feature or contact <a href="mailto:quimsonchrisjoseph707@gmail.com" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>. Include the relevant quiz, profile, comment, or page and explain the concern clearly.
+          If you find content that appears inaccurate, copied without authorization, unsafe, privacy-invasive, or otherwise inconsistent with these guidelines, use the available reporting feature or contact <a href="mailto:quimsonchrisjoseph707@gmail.com" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>. Include the relevant quiz, profile, comment, or page and explain the concern clearly.
         </p>
         <p className={paragraphClass}>
           Reports may be reviewed in context. Kyu-R may request clarification, restrict content while reviewing a serious concern, or take action under the Terms of Use and Code of Conduct. A report does not guarantee removal, and users must not submit knowingly false reports or retaliate against someone who raises a concern in good faith.
@@ -558,7 +558,7 @@ function ContentGuidelinesContent() {
       <section data-kyu-guidelines-reveal aria-labelledby="related-policies" className={sectionClass}>
         <h2 id="related-policies" className={headingClass}>13. How these guidelines work with other policies</h2>
         <p className={paragraphClass}>
-          These guidelines explain how to prepare and share content. They work alongside the <Link href={ROUTES.ABOUT_US_PAGES.TERMS_OF_USE} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Terms of Use</Link>, which set the conditions for using Kyu-R, and the <Link href={ROUTES.ABOUT_US_PAGES.CODE_OF_CONDUCT} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Code of Conduct</Link>, which sets expectations for behavior. The <Link href={ROUTES.ABOUT_US_PAGES.PRIVACY_POLICY} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Privacy Policy</Link> explains how personal information is handled.
+          These guidelines explain how to prepare and share content. They work alongside the <Link href={ROUTES.ABOUT_US_PAGES.TERMS_OF_USE} className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">Terms of Use</Link>, which set the conditions for using Kyu-R, and the <Link href={ROUTES.ABOUT_US_PAGES.CODE_OF_CONDUCT} className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">Code of Conduct</Link>, which sets expectations for behavior. The <Link href={ROUTES.ABOUT_US_PAGES.PRIVACY_POLICY} className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">Privacy Policy</Link> explains how personal information is handled.
         </p>
       </section>
 
@@ -568,11 +568,11 @@ function ContentGuidelinesContent() {
           These recommendations are informed by established guidance on accessibility, online safety, and copyright. They are adapted for Kyu-R's features and are not a certification, legal opinion, or claim of endorsement by the organizations below.
         </p>
         <ul className="mt-3 space-y-2 text-sm leading-7">
-          <li><a href="https://www.w3.org/WAI/tips/writing/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">W3C Web Accessibility Initiative: Writing for Web Accessibility</a></li>
-          <li><a href="https://www.w3.org/WAI/fundamentals/accessibility-principles/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">W3C: Accessibility Principles</a></li>
-          <li><a href="https://www.unicef.org/parenting/child-care/online-privacy" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">UNICEF: Online Privacy Checklist for Parents</a></li>
-          <li><a href="https://www.ipophil.gov.ph/help-and-support/copyright/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Intellectual Property Office of the Philippines: Copyright FAQs</a></li>
-          <li><a href="https://www.ipophil.gov.ph/intellectual-property-code-implementing-rules-and-regulations/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">IPOPHL: Intellectual Property Code and Implementing Rules</a></li>
+          <li><a href="https://www.w3.org/WAI/tips/writing/" target="_blank" rel="noreferrer" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">W3C Web Accessibility Initiative: Writing for Web Accessibility</a></li>
+          <li><a href="https://www.w3.org/WAI/fundamentals/accessibility-principles/" target="_blank" rel="noreferrer" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">W3C: Accessibility Principles</a></li>
+          <li><a href="https://www.unicef.org/parenting/child-care/online-privacy" target="_blank" rel="noreferrer" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">UNICEF: Online Privacy Checklist for Parents</a></li>
+          <li><a href="https://www.ipophil.gov.ph/help-and-support/copyright/" target="_blank" rel="noreferrer" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">Intellectual Property Office of the Philippines: Copyright FAQs</a></li>
+          <li><a href="https://www.ipophil.gov.ph/intellectual-property-code-implementing-rules-and-regulations/" target="_blank" rel="noreferrer" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">IPOPHL: Intellectual Property Code and Implementing Rules</a></li>
         </ul>
       </section>
         </main>
@@ -584,10 +584,10 @@ function ContentGuidelinesContent() {
 function CodeOfConductContent() {
   const conductRef = useRef(null);
   const [activeSection, setActiveSection] = useState("conduct-overview");
-  const sectionClass = "scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7";
-  const headingClass = "text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl";
-  const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
-  const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
+  const sectionClass = "scroll-mt-24 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-5 sm:p-7";
+  const headingClass = "text-lg font-bold tracking-tight text-[var(--kyu-ink)] sm:text-xl";
+  const paragraphClass = "mt-3 text-sm leading-7 text-[var(--kyu-muted)] sm:text-base";
+  const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--kyu-muted)] sm:text-base";
 
   useEffect(() => {
     const container = conductRef.current;
@@ -644,12 +644,12 @@ function CodeOfConductContent() {
     <div ref={conductRef} className="kyu-conduct-motion mx-auto w-full max-w-6xl">
       <div className="grid min-w-0 gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
         <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
-          <details className="group rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 lg:hidden">
-            <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)] [&::-webkit-details-marker]:hidden">
+          <details className="group rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 lg:hidden">
+            <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-[var(--kyu-ink)] [&::-webkit-details-marker]:hidden">
               Community standards
-              <span className="text-[var(--md-sys-color-primary)] transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+              <span className="text-[var(--kyu-purple)] transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
             </summary>
-            <nav aria-label="Code of Conduct sections" className="mt-3 grid gap-1 border-t border-[var(--md-sys-color-outline-variant)] pt-3">
+            <nav aria-label="Code of Conduct sections" className="mt-3 grid gap-1 border-t border-[var(--kyu-border)] pt-3">
               {[
                 ["Overview", "conduct-overview"],
                 ["1. Shared commitment", "conduct-commitment"],
@@ -666,11 +666,11 @@ function CodeOfConductContent() {
                 ["12. Hosts and moderators", "moderator-expectations"],
                 ["13. Updates and contact", "updates-contact"],
                 ["14. Guiding references", "conduct-foundations"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-2 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-2 py-2 text-sm text-[var(--kyu-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-purple)]">{label}</a>)}
             </nav>
           </details>
-          <nav aria-label="Code of Conduct sections" className="hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 lg:block">
-            <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-on-surface-variant)]">Community standards</p>
+          <nav aria-label="Code of Conduct sections" className="hidden rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-3 lg:block">
+            <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--kyu-muted)]">Community standards</p>
             <div className="grid gap-1">
               {[
                 ["Overview", "conduct-overview"],
@@ -688,24 +688,24 @@ function CodeOfConductContent() {
                 ["12. Hosts and moderators", "moderator-expectations"],
                 ["13. Updates and contact", "updates-contact"],
                 ["14. Guiding references", "conduct-foundations"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--kyu-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-purple)]">{label}</a>)}
             </div>
           </nav>
         </aside>
 
         <div className="min-w-0 space-y-5 sm:space-y-6">
-          <div data-kyu-conduct-reveal id="conduct-overview" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
+          <div data-kyu-conduct-reveal id="conduct-overview" className="scroll-mt-24 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Kyu-R · Community standards</p>
-              <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[11px] font-semibold text-[var(--md-sys-color-on-secondary-container)]">Safety and participation</span>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">Kyu-R · Community standards</p>
+              <span className="rounded-full bg-[var(--kyu-teal-soft)] px-3 py-1 text-[11px] font-semibold text-[#145b46]">Safety and participation</span>
             </div>
-            <h2 className="mt-3 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">A better space to learn together.</h2>
-            <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+            <h2 className="mt-3 text-xl font-bold tracking-tight text-[var(--kyu-ink)] sm:text-2xl">A better space to learn together.</h2>
+            <p className="mt-2 text-sm leading-7 text-[var(--kyu-muted)] sm:text-base">
               Kyu-R is a place to learn, create quizzes, collaborate, and compete. Everyone using it should help make the experience respectful, fair, and safe. This Code explains the behavior expected from account holders, quiz creators, collaborators, hosts, and participants.
             </p>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-              <span><strong className="text-[var(--md-sys-color-on-surface)]">Effective:</strong> December 1, 2026</span>
-              <span><strong className="text-[var(--md-sys-color-on-surface)]">Last reviewed:</strong> December 1, 2026</span>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--kyu-border)] pt-4 text-xs text-[var(--kyu-muted)]">
+              <span><strong className="text-[var(--kyu-ink)]">Effective:</strong> December 1, 2026</span>
+              <span><strong className="text-[var(--kyu-ink)]">Last reviewed:</strong> December 1, 2026</span>
             </div>
           </div>
 
@@ -716,18 +716,18 @@ function CodeOfConductContent() {
               ["Learn fairly", "Respect creators, honest work, and fair competition.", "graduation-cap"],
               ["Speak responsibly", "Share thoughtfully and respect personal boundaries.", "messages-square"],
             ].map(([title, description], index) => (
-              <div key={title} data-kyu-conduct-reveal className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--md-sys-color-secondary-container)] text-xs font-bold text-[var(--md-sys-color-on-secondary-container)]">{index + 1}</span>
-                <h3 className="mt-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{title}</h3>
-                <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
+              <div key={title} data-kyu-conduct-reveal className="rounded-2xl border border-[var(--kyu-border)] p-4">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--kyu-teal-soft)] text-xs font-bold text-[#145b46]">{index + 1}</span>
+                <h3 className="mt-3 text-sm font-semibold text-[var(--kyu-ink)]">{title}</h3>
+                <p className="mt-1 text-xs leading-5 text-[var(--kyu-muted)]">{description}</p>
               </div>
             ))}
           </section>
 
-          <section data-kyu-conduct-reveal aria-label="Important safety guidance" className="rounded-2xl border border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error-container)]/30 p-4 sm:p-5">
-            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Need to report something?</p>
-            <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Use the reporting feature on the relevant content or contact the Kyu-R operator. If someone is in immediate danger, contact local emergency services or a trusted adult instead of waiting for a platform response.</p>
-            <a href="#reports" onClick={(event) => handleSectionNavigation(event, "reports")} className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-[var(--md-sys-color-primary)] underline underline-offset-4">How to report a concern</a>
+          <section data-kyu-conduct-reveal aria-label="Important safety guidance" className="rounded-2xl border border-[var(--kyu-error)]/30 bg-[var(--kyu-coral-soft)]/30 p-4 sm:p-5">
+            <p className="text-sm font-semibold text-[var(--kyu-ink)]">Need to report something?</p>
+            <p className="mt-1 text-sm leading-6 text-[var(--kyu-muted)]">Use the reporting feature on the relevant content or contact the Kyu-R operator. If someone is in immediate danger, contact local emergency services or a trusted adult instead of waiting for a platform response.</p>
+            <a href="#reports" onClick={(event) => handleSectionNavigation(event, "reports")} className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-[var(--kyu-purple)] underline underline-offset-4">How to report a concern</a>
           </section>
 
           <section data-kyu-conduct-reveal aria-labelledby="conduct-commitment" className={sectionClass}>
@@ -847,7 +847,7 @@ function CodeOfConductContent() {
       <section data-kyu-conduct-reveal aria-labelledby="reports" className={sectionClass}>
         <h2 id="reports" className={headingClass}>9. Reporting a concern</h2>
         <p className={paragraphClass}>
-          If you encounter conduct that may violate this Code, use the reporting feature available on the relevant content or contact the Kyu-R operator at <a href="mailto:quimsonchrisjoseph707@gmail.com" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>. Include enough detail to help identify the content or incident, such as the relevant username, quiz, comment, room, approximate time, and a concise description.
+          If you encounter conduct that may violate this Code, use the reporting feature available on the relevant content or contact the Kyu-R operator at <a href="mailto:quimsonchrisjoseph707@gmail.com" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>. Include enough detail to help identify the content or incident, such as the relevant username, quiz, comment, room, approximate time, and a concise description.
         </p>
         <p className={paragraphClass}>
           Share only information relevant to the report. If you have screenshots or other evidence, do not repost them publicly; provide them privately only when necessary and safe. Do not include passwords or unrelated sensitive information.
@@ -911,10 +911,10 @@ function CodeOfConductContent() {
         <p className={paragraphClass}>
           This Code may be updated as Kyu-R's features and community needs change. The current version and its effective date will be published on this page. Serious concerns, questions, or suggestions about these standards may be sent to the Kyu-R operator.
         </p>
-        <div className="mt-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-4">
-          <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Community and safety contact</p>
-          <a href="mailto:quimsonchrisjoseph707@gmail.com" className="mt-1 inline-flex min-h-10 items-center break-all text-sm font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>
-          <p className="mt-2 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">For urgent danger, contact appropriate local emergency services rather than waiting for an email response.</p>
+        <div className="mt-4 rounded-xl border border-[var(--kyu-border)] p-4">
+          <p className="text-sm font-semibold text-[var(--kyu-ink)]">Community and safety contact</p>
+          <a href="mailto:quimsonchrisjoseph707@gmail.com" className="mt-1 inline-flex min-h-10 items-center break-all text-sm font-medium text-[var(--kyu-purple)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>
+          <p className="mt-2 text-xs leading-5 text-[var(--kyu-muted)]">For urgent danger, contact appropriate local emergency services rather than waiting for an email response.</p>
         </div>
       </section>
 
@@ -924,10 +924,10 @@ function CodeOfConductContent() {
           These standards draw on established community-conduct practices and child online-safety guidance. They are adapted for Kyu-R's learning and multiplayer context, rather than copied as a certification or claim of affiliation.
         </p>
         <ul className="mt-3 space-y-2 text-sm leading-7">
-          <li><a href="https://www.contributor-covenant.org/version/2/1/code_of_conduct/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Contributor Covenant, version 2.1</a></li>
-          <li><a href="https://make.wordpress.org/handbook/community-code-of-conduct/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">WordPress Community Code of Conduct</a></li>
-          <li><a href="https://www.unicef.org/philippines/reports/digichamps" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">UNICEF Philippines: DigiChamps, Digital Responsibility Module</a></li>
-          <li><a href="https://www.unicef.org/digitaleducation/safety" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">UNICEF Digital Education: Safety</a></li>
+          <li><a href="https://www.contributor-covenant.org/version/2/1/code_of_conduct/" target="_blank" rel="noreferrer" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">Contributor Covenant, version 2.1</a></li>
+          <li><a href="https://make.wordpress.org/handbook/community-code-of-conduct/" target="_blank" rel="noreferrer" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">WordPress Community Code of Conduct</a></li>
+          <li><a href="https://www.unicef.org/philippines/reports/digichamps" target="_blank" rel="noreferrer" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">UNICEF Philippines: DigiChamps, Digital Responsibility Module</a></li>
+          <li><a href="https://www.unicef.org/digitaleducation/safety" target="_blank" rel="noreferrer" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">UNICEF Digital Education: Safety</a></li>
         </ul>
       </section>
         </div>
@@ -939,11 +939,11 @@ function CodeOfConductContent() {
 function TermsOfUseContent() {
   const termsRef = useRef(null);
   const [activeSection, setActiveSection] = useState("terms-overview");
-  const sectionClass = "scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7";
-  const headingClass = "text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-xl";
-  const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
-  const subheadingClass = "mt-6 text-base font-semibold text-[var(--md-sys-color-on-surface)] sm:text-lg";
-  const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
+  const sectionClass = "scroll-mt-24 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-5 sm:p-7";
+  const headingClass = "text-lg font-bold tracking-tight text-[var(--kyu-ink)] sm:text-xl";
+  const paragraphClass = "mt-3 text-sm leading-7 text-[var(--kyu-muted)] sm:text-base";
+  const subheadingClass = "mt-6 text-base font-semibold text-[var(--kyu-ink)] sm:text-lg";
+  const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--kyu-muted)] sm:text-base";
 
   useEffect(() => {
     const container = termsRef.current;
@@ -998,12 +998,12 @@ function TermsOfUseContent() {
     <div ref={termsRef} className="kyu-terms-motion mx-auto w-full max-w-6xl">
       <div className="grid min-w-0 gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
         <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
-          <details className="group rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 lg:hidden">
-            <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)] [&::-webkit-details-marker]:hidden">
+          <details className="group rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 lg:hidden">
+            <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-[var(--kyu-ink)] [&::-webkit-details-marker]:hidden">
               Agreement sections
-              <span className="text-[var(--md-sys-color-primary)] transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+              <span className="text-[var(--kyu-purple)] transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
             </summary>
-            <nav aria-label="Terms of Use sections" className="mt-3 grid gap-1 border-t border-[var(--md-sys-color-outline-variant)] pt-3">
+            <nav aria-label="Terms of Use sections" className="mt-3 grid gap-1 border-t border-[var(--kyu-border)] pt-3">
               {[
                 ["Overview", "terms-overview"],
                 ["1. About Kyu-R", "terms-operator"],
@@ -1023,11 +1023,11 @@ function TermsOfUseContent() {
                 ["15. Changes", "changes-to-terms"],
                 ["16. Law and contact", "law-and-contact"],
                 ["17. Legal references", "legal-references"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-2 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-2 py-2 text-sm text-[var(--kyu-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-purple)]">{label}</a>)}
             </nav>
           </details>
-          <nav aria-label="Terms of Use sections" className="hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 lg:block">
-            <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-on-surface-variant)]">Agreement sections</p>
+          <nav aria-label="Terms of Use sections" className="hidden rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-3 lg:block">
+            <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--kyu-muted)]">Agreement sections</p>
             <div className="grid gap-1">
               {[
                 ["Overview", "terms-overview"],
@@ -1048,24 +1048,24 @@ function TermsOfUseContent() {
                 ["15. Changes", "changes-to-terms"],
                 ["16. Law and contact", "law-and-contact"],
                 ["17. Legal references", "legal-references"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)]">{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} onClick={(event) => handleSectionNavigation(event, id)} aria-current={activeSection === id ? "location" : undefined} className="rounded-lg px-3 py-2 text-xs font-medium leading-5 text-[var(--kyu-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-purple)]">{label}</a>)}
             </div>
           </nav>
         </aside>
 
         <div className="min-w-0 space-y-5 sm:space-y-6">
-          <div data-kyu-terms-reveal id="terms-overview" className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
+          <div data-kyu-terms-reveal id="terms-overview" className="scroll-mt-24 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Kyu-R · User agreement</p>
-              <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[11px] font-semibold text-[var(--md-sys-color-on-secondary-container)]">Terms and conditions</span>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">Kyu-R · User agreement</p>
+              <span className="rounded-full bg-[var(--kyu-teal-soft)] px-3 py-1 text-[11px] font-semibold text-[#145b46]">Terms and conditions</span>
             </div>
-            <h2 className="mt-3 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">The rules for using Kyu-R.</h2>
-            <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+            <h2 className="mt-3 text-xl font-bold tracking-tight text-[var(--kyu-ink)] sm:text-2xl">The rules for using Kyu-R.</h2>
+            <p className="mt-2 text-sm leading-7 text-[var(--kyu-muted)] sm:text-base">
               These Terms explain the conditions for accessing and using Kyu-R. They apply to account holders, quiz creators, collaborators, and people who participate in quiz rooms or use publicly available parts of the platform. Read them together with the Privacy Policy, Code of Conduct, and Content Guidelines.
             </p>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-              <span><strong className="text-[var(--md-sys-color-on-surface)]">Effective:</strong> December 1, 2026</span>
-              <span><strong className="text-[var(--md-sys-color-on-surface)]">Last reviewed:</strong> December 1, 2026</span>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--kyu-border)] pt-4 text-xs text-[var(--kyu-muted)]">
+              <span><strong className="text-[var(--kyu-ink)]">Effective:</strong> December 1, 2026</span>
+              <span><strong className="text-[var(--kyu-ink)]">Last reviewed:</strong> December 1, 2026</span>
             </div>
           </div>
 
@@ -1076,10 +1076,10 @@ function TermsOfUseContent() {
               ["Respect rights", "Share content only when you have permission."],
               ["Be responsible", "Follow platform rules and applicable law."],
             ].map(([title, description], index) => (
-              <div key={title} className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--md-sys-color-secondary-container)] text-xs font-bold text-[var(--md-sys-color-on-secondary-container)]">{index + 1}</span>
-                <h3 className="mt-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{title}</h3>
-                <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
+              <div key={title} className="rounded-2xl border border-[var(--kyu-border)] p-4">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--kyu-teal-soft)] text-xs font-bold text-[#145b46]">{index + 1}</span>
+                <h3 className="mt-3 text-sm font-semibold text-[var(--kyu-ink)]">{title}</h3>
+                <p className="mt-1 text-xs leading-5 text-[var(--kyu-muted)]">{description}</p>
               </div>
             ))}
           </section>
@@ -1103,7 +1103,7 @@ function TermsOfUseContent() {
           If you are not legally able to enter into an agreement on your own, you should use Kyu-R only with the involvement and permission of a parent, legal guardian, or other responsible adult where required by applicable law. Schools and educators should ensure they have the necessary authority and permissions before directing students to provide personal information or publish work through the platform.
         </p>
         <p className={paragraphClass}>
-          These Terms should be read alongside the <Link href={ROUTES.ABOUT_US_PAGES.PRIVACY_POLICY} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Privacy Policy</Link>, <Link href={ROUTES.ABOUT_US_PAGES.CODE_OF_CONDUCT} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Code of Conduct</Link>, and <Link href={ROUTES.ABOUT_US_PAGES.CONTENT_GUIDELINES} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Content Guidelines</Link>. If a feature has additional rules displayed within it, those rules also apply to that feature.
+          These Terms should be read alongside the <Link href={ROUTES.ABOUT_US_PAGES.PRIVACY_POLICY} className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">Privacy Policy</Link>, <Link href={ROUTES.ABOUT_US_PAGES.CODE_OF_CONDUCT} className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">Code of Conduct</Link>, and <Link href={ROUTES.ABOUT_US_PAGES.CONTENT_GUIDELINES} className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">Content Guidelines</Link>. If a feature has additional rules displayed within it, those rules also apply to that feature.
         </p>
       </section>
 
@@ -1184,7 +1184,7 @@ function TermsOfUseContent() {
           You may use Kyu-R through the features made available to you. Do not remove ownership notices, misuse the Kyu-R name or branding, or suggest that your independent work is officially endorsed by Kyu-R without written permission.
         </p>
         <p className={paragraphClass}>
-          Third-party names, logos, libraries, and materials remain the property of their respective owners and may be governed by separate licenses. See the <Link href={ROUTES.ABOUT_US_PAGES.LICENSES} className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Licenses</Link> page for applicable acknowledgements.
+          Third-party names, logos, libraries, and materials remain the property of their respective owners and may be governed by separate licenses. See the <Link href={ROUTES.ABOUT_US_PAGES.LICENSES} className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">Licenses</Link> page for applicable acknowledgements.
         </p>
       </section>
 
@@ -1289,11 +1289,11 @@ function TermsOfUseContent() {
         <p className={paragraphClass}>
           These Terms are generally governed by the laws of the Republic of the Philippines, without removing any mandatory legal protections that apply to a user in their circumstances. Disputes should first be raised with the operator in good faith where practical. This does not prevent a user from seeking assistance from a competent authority or exercising a legal right or remedy.
         </p>
-        <div className="mt-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-4">
-          <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Kyu-R project contact</p>
-          <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Chris Joseph Quimson</p>
-          <p className="mt-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Contact</p>
-          <a href="mailto:quimsonchrisjoseph707@gmail.com" className="mt-1 inline-flex min-h-10 items-center break-all text-sm font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>
+        <div className="mt-4 rounded-xl border border-[var(--kyu-border)] p-4">
+          <p className="text-sm font-semibold text-[var(--kyu-ink)]">Kyu-R project contact</p>
+          <p className="mt-1 text-sm text-[var(--kyu-muted)]">Chris Joseph Quimson</p>
+          <p className="mt-3 text-sm font-semibold text-[var(--kyu-ink)]">Contact</p>
+          <a href="mailto:quimsonchrisjoseph707@gmail.com" className="mt-1 inline-flex min-h-10 items-center break-all text-sm font-medium text-[var(--kyu-purple)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>
         </div>
       </section>
 
@@ -1303,8 +1303,8 @@ function TermsOfUseContent() {
           These Terms are intended to be read consistently with applicable Philippine law, including rules on intellectual property and electronic transactions. They are a platform agreement, not legal advice or a guarantee that every provision will be enforceable in every circumstance. The operator should obtain qualified legal review before relying on these Terms as a final legal contract.
         </p>
         <ul className="mt-3 space-y-2 text-sm leading-7">
-          <li><a href="https://ldr.senate.gov.ph/legislative%2Bissuances/Republic%20Act%20No.%208293" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Republic Act No. 8293 – Intellectual Property Code of the Philippines</a></li>
-          <li><a href="https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/3888" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Republic Act No. 8792 – Electronic Commerce Act of 2000</a></li>
+          <li><a href="https://ldr.senate.gov.ph/legislative%2Bissuances/Republic%20Act%20No.%208293" target="_blank" rel="noreferrer" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">Republic Act No. 8293 – Intellectual Property Code of the Philippines</a></li>
+          <li><a href="https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/3888" target="_blank" rel="noreferrer" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">Republic Act No. 8792 – Electronic Commerce Act of 2000</a></li>
         </ul>
       </section>
         </div>
@@ -1357,22 +1357,22 @@ function PrivacyPolicyContent() {
     setActiveSection(id);
   };
 
-  const sectionClass = "scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7";
+  const sectionClass = "scroll-mt-24 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-5 sm:p-7";
   const headingClass = "mt-2 text-xl font-semibold tracking-tight sm:text-2xl";
-  const paragraphClass = "mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
-  const subheadingClass = "mt-6 text-base font-semibold text-[var(--md-sys-color-on-surface)] sm:text-lg";
-  const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base";
+  const paragraphClass = "mt-3 text-sm leading-7 text-[var(--kyu-muted)] sm:text-base";
+  const subheadingClass = "mt-6 text-base font-semibold text-[var(--kyu-ink)] sm:text-lg";
+  const listClass = "mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[var(--kyu-muted)] sm:text-base";
 
   return (
     <div ref={privacyRef} className="kyu-privacy-motion mx-auto w-full max-w-6xl">
       <div className="grid min-w-0 gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
         <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
-          <details className="group rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 lg:hidden">
-            <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)] [&::-webkit-details-marker]:hidden">
+          <details className="group rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 lg:hidden">
+            <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-[var(--kyu-ink)] [&::-webkit-details-marker]:hidden">
               On this page
-              <span className="text-[var(--md-sys-color-primary)] transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+              <span className="text-[var(--kyu-purple)] transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
             </summary>
-            <nav aria-label="Privacy policy sections" className="mt-3 grid gap-1 border-t border-[var(--md-sys-color-outline-variant)] pt-3">
+            <nav aria-label="Privacy policy sections" className="mt-3 grid gap-1 border-t border-[var(--kyu-border)] pt-3">
               {[
                 ["Overview", "privacy-overview"],
                 ["1. Responsibility", "privacy-controller"],
@@ -1388,11 +1388,11 @@ function PrivacyPolicyContent() {
                 ["11. Third-party services", "third-party"],
                 ["12. Policy changes", "changes"],
                 ["13. Legal references", "privacy-law"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} aria-current={activeSection === id ? "location" : undefined} onClick={(event) => navigateToSection(event, id)} className={`rounded-lg px-2 py-2 text-sm transition-colors duration-200 hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)] ${activeSection === id ? "bg-[var(--md-sys-color-secondary-container)] font-semibold text-[var(--md-sys-color-primary)]" : "text-[var(--md-sys-color-on-surface-variant)]"}`}>{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} aria-current={activeSection === id ? "location" : undefined} onClick={(event) => navigateToSection(event, id)} className={`rounded-lg px-2 py-2 text-sm transition-colors duration-200 hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-purple)] ${activeSection === id ? "bg-[var(--kyu-teal-soft)] font-semibold text-[var(--kyu-purple)]" : "text-[var(--kyu-muted)]"}`}>{label}</a>)}
             </nav>
           </details>
-          <nav aria-label="Privacy policy sections" className="hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 lg:block">
-            <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-on-surface-variant)]">On this page</p>
+          <nav aria-label="Privacy policy sections" className="hidden rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-3 lg:block">
+            <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--kyu-muted)]">On this page</p>
             <div className="grid gap-1">
               {[
                 ["Overview", "privacy-overview"],
@@ -1409,24 +1409,24 @@ function PrivacyPolicyContent() {
                 ["11. Third-party services", "third-party"],
                 ["12. Policy changes", "changes"],
                 ["13. Legal references", "privacy-law"],
-              ].map(([label, id]) => <a key={id} href={`#${id}`} aria-current={activeSection === id ? "location" : undefined} onClick={(event) => navigateToSection(event, id)} className={`rounded-lg px-3 py-2 text-xs font-medium leading-5 transition-colors duration-200 hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-primary)] ${activeSection === id ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-primary)]" : "text-[var(--md-sys-color-on-surface-variant)]"}`}>{label}</a>)}
+              ].map(([label, id]) => <a key={id} href={`#${id}`} aria-current={activeSection === id ? "location" : undefined} onClick={(event) => navigateToSection(event, id)} className={`rounded-lg px-3 py-2 text-xs font-medium leading-5 transition-colors duration-200 hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-purple)] ${activeSection === id ? "bg-[var(--kyu-teal-soft)] text-[var(--kyu-purple)]" : "text-[var(--kyu-muted)]"}`}>{label}</a>)}
             </div>
           </nav>
         </aside>
 
         <div className="min-w-0 space-y-5 sm:space-y-6">
-          <div id="privacy-overview" data-kyu-privacy-section data-kyu-privacy-reveal className="scroll-mt-24 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
+          <div id="privacy-overview" data-kyu-privacy-section data-kyu-privacy-reveal className="scroll-mt-24 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-5 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Kyu-R · Privacy notice</p>
-          <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[11px] font-semibold text-[var(--md-sys-color-on-secondary-container)]">Policy information</span>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">Kyu-R · Privacy notice</p>
+          <span className="rounded-full bg-[var(--kyu-teal-soft)] px-3 py-1 text-[11px] font-semibold text-[#145b46]">Policy information</span>
         </div>
-        <h2 className="mt-3 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">Your privacy, explained clearly.</h2>
-        <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+        <h2 className="mt-3 text-xl font-bold tracking-tight text-[var(--kyu-ink)] sm:text-2xl">Your privacy, explained clearly.</h2>
+        <p className="mt-2 text-sm leading-7 text-[var(--kyu-muted)] sm:text-base">
           This policy explains how Kyu-R handles information when you create an account, manage a profile, create or play quizzes, join multiplayer rooms, or use community features. It is written for the features currently represented in the Kyu-R application and database. It is not a promise that information is never processed by the third-party services needed to operate the platform.
         </p>
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-          <span><strong className="text-[var(--md-sys-color-on-surface)]">Effective:</strong> December 1, 2026</span>
-          <span><strong className="text-[var(--md-sys-color-on-surface)]">Last reviewed:</strong> December 1, 2026</span>
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--kyu-border)] pt-4 text-xs text-[var(--kyu-muted)]">
+          <span><strong className="text-[var(--kyu-ink)]">Effective:</strong> December 1, 2026</span>
+          <span><strong className="text-[var(--kyu-ink)]">Last reviewed:</strong> December 1, 2026</span>
         </div>
       </div>
 
@@ -1437,10 +1437,10 @@ function PrivacyPolicyContent() {
           ["Visibility", "Some published and shared activity can be seen by others."],
           ["Your choices", "You can contact the project about your privacy rights."],
         ].map(([title, description], index) => (
-          <div key={title} className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--md-sys-color-secondary-container)] text-xs font-bold text-[var(--md-sys-color-on-secondary-container)]">{index + 1}</span>
-            <h3 className="mt-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{title}</h3>
-            <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
+          <div key={title} className="rounded-2xl border border-[var(--kyu-border)] p-4">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--kyu-teal-soft)] text-xs font-bold text-[#145b46]">{index + 1}</span>
+            <h3 className="mt-3 text-sm font-semibold text-[var(--kyu-ink)]">{title}</h3>
+            <p className="mt-1 text-xs leading-5 text-[var(--kyu-muted)]">{description}</p>
           </div>
         ))}
       </section>
@@ -1450,12 +1450,12 @@ function PrivacyPolicyContent() {
         <p className={paragraphClass}>
           Kyu-R is developed by a student research team as part of an academic Practical Research project. The team maintains the platform for the purposes and activities described in the project. However, the fact that this is a school research project does not, by itself, establish that the school operates Kyu-R or is responsible for the platform's data processing. The identity of the Personal Information Controller must be confirmed with the research adviser or appropriate school representative based on who actually determines the purposes and means of processing personal information. This notice should be reviewed and completed with that guidance before collecting personal information from research participants or other users.
         </p>
-        <div className="mt-4 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-4">
-          <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Research project</p>
-          <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Kyu-R, a student-led Practical Research project.</p>
-          <p className="mt-3 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Designated project contact</p>
-          <a href="mailto:quimsonchrisjoseph707@gmail.com" className="mt-1 inline-flex min-h-10 items-center break-all text-sm font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>
-          <p className="mt-2 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">Use this address for privacy questions and requests relating to access, correction, objection, or deletion of personal data.</p>
+        <div className="mt-4 rounded-xl border border-[var(--kyu-border)] p-4">
+          <p className="text-sm font-semibold text-[var(--kyu-ink)]">Research project</p>
+          <p className="mt-1 text-sm leading-6 text-[var(--kyu-muted)]">Kyu-R, a student-led Practical Research project.</p>
+          <p className="mt-3 text-sm font-semibold text-[var(--kyu-ink)]">Designated project contact</p>
+          <a href="mailto:quimsonchrisjoseph707@gmail.com" className="mt-1 inline-flex min-h-10 items-center break-all text-sm font-medium text-[var(--kyu-purple)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>
+          <p className="mt-2 text-xs leading-5 text-[var(--kyu-muted)]">Use this address for privacy questions and requests relating to access, correction, objection, or deletion of personal data.</p>
         </div>
       </section>
 
@@ -1549,11 +1549,11 @@ function PrivacyPolicyContent() {
         <h2 id="visibility" className={headingClass}>5. What other people can see</h2>
         <p className={paragraphClass}>Not every item associated with an account is public. Visibility depends on the feature and its settings.</p>
         <ul className={listClass}>
-          <li><strong className="text-[var(--md-sys-color-on-surface)]">Public or shared content:</strong> published quizzes and published researcher profiles may be available to other users or visitors, according to the relevant feature's visibility rules.</li>
-          <li><strong className="text-[var(--md-sys-color-on-surface)]">Your account identity:</strong> your display name, username, and profile image may appear in profiles, quiz experiences, rooms, leaderboards, or other areas where users need to identify one another.</li>
-          <li><strong className="text-[var(--md-sys-color-on-surface)]">Multiplayer sessions:</strong> people in the same room may see participant identities, participation state, and session results needed for the shared game.</li>
-          <li><strong className="text-[var(--md-sys-color-on-surface)]">Community contributions:</strong> announcement comments, replies, and reactions are associated with your account and may be visible to people who can view that announcement.</li>
-          <li><strong className="text-[var(--md-sys-color-on-surface)]">Private account records:</strong> your email address, authentication credentials, and account-management records are not intended to be displayed as public profile fields.</li>
+          <li><strong className="text-[var(--kyu-ink)]">Public or shared content:</strong> published quizzes and published researcher profiles may be available to other users or visitors, according to the relevant feature's visibility rules.</li>
+          <li><strong className="text-[var(--kyu-ink)]">Your account identity:</strong> your display name, username, and profile image may appear in profiles, quiz experiences, rooms, leaderboards, or other areas where users need to identify one another.</li>
+          <li><strong className="text-[var(--kyu-ink)]">Multiplayer sessions:</strong> people in the same room may see participant identities, participation state, and session results needed for the shared game.</li>
+          <li><strong className="text-[var(--kyu-ink)]">Community contributions:</strong> announcement comments, replies, and reactions are associated with your account and may be visible to people who can view that announcement.</li>
+          <li><strong className="text-[var(--kyu-ink)]">Private account records:</strong> your email address, authentication credentials, and account-management records are not intended to be displayed as public profile fields.</li>
         </ul>
         <p className={paragraphClass}>Think carefully before publishing a quiz, researcher profile, comment, or other contribution. Other people may copy, quote, or retain information that was made publicly available, even if you later edit or remove the original.</p>
       </section>
@@ -1562,10 +1562,10 @@ function PrivacyPolicyContent() {
         <h2 id="sharing" className={headingClass}>6. When information may be shared</h2>
         <p className={paragraphClass}>Kyu-R does not make account information available to other users simply because they use the platform. Information may be disclosed in the following limited circumstances:</p>
         <ul className={listClass}>
-          <li><strong className="text-[var(--md-sys-color-on-surface)]">Other users:</strong> where you publish content, participate in a shared room, or contribute to a visible discussion, as described above.</li>
-          <li><strong className="text-[var(--md-sys-color-on-surface)]">Authorized administrators and moderators:</strong> where access is needed to operate the service, review reports, address abuse, manage accounts, or investigate technical or security issues. Access should be limited to people with an authorized role and a legitimate need.</li>
-          <li><strong className="text-[var(--md-sys-color-on-surface)]">Service providers:</strong> Kyu-R uses Firebase Authentication for sign-in and Supabase for database services. If a Google profile-photo URL is used, the browser requests the image from the host specified by that URL, which may be a Google image host. That image host may receive technical request information, such as IP address and browser details. Providers involved in hosting, delivery, monitoring, or security may also process technical information as needed to operate their services.</li>
-          <li><strong className="text-[var(--md-sys-color-on-surface)]">Legal and safety purposes:</strong> information may be disclosed where required by law, valid legal process, or where reasonably necessary to protect users, the public, or the platform, subject to applicable law.</li>
+          <li><strong className="text-[var(--kyu-ink)]">Other users:</strong> where you publish content, participate in a shared room, or contribute to a visible discussion, as described above.</li>
+          <li><strong className="text-[var(--kyu-ink)]">Authorized administrators and moderators:</strong> where access is needed to operate the service, review reports, address abuse, manage accounts, or investigate technical or security issues. Access should be limited to people with an authorized role and a legitimate need.</li>
+          <li><strong className="text-[var(--kyu-ink)]">Service providers:</strong> Kyu-R uses Firebase Authentication for sign-in and Supabase for database services. If a Google profile-photo URL is used, the browser requests the image from the host specified by that URL, which may be a Google image host. That image host may receive technical request information, such as IP address and browser details. Providers involved in hosting, delivery, monitoring, or security may also process technical information as needed to operate their services.</li>
+          <li><strong className="text-[var(--kyu-ink)]">Legal and safety purposes:</strong> information may be disclosed where required by law, valid legal process, or where reasonably necessary to protect users, the public, or the platform, subject to applicable law.</li>
         </ul>
         <p className={paragraphClass}>Kyu-R should not sell personal information or use it for unrelated commercial purposes. If a future feature introduces advertising, marketing, analytics, or a new data recipient, this notice must be updated and any required notice or consent must be obtained before that use begins.</p>
       </section>
@@ -1609,7 +1609,7 @@ function PrivacyPolicyContent() {
           To exercise a right, contact Kyu-R through the privacy contact channel published at the top of this policy. Include enough information for the operator to verify and understand your request, but do not send your password or verification code. The operator may need to ask for reasonable proof of account ownership before disclosing or changing account information. Requests will be handled within the periods and subject to the conditions required by applicable law.
         </p>
         <p className={paragraphClass}>
-          You may also consult the <a href="https://privacy.gov.ph/data-subject-rights/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">National Privacy Commission's explanation of data subject rights</a> or contact the National Privacy Commission through its official website.
+          You may also consult the <a href="https://privacy.gov.ph/data-subject-rights/" target="_blank" rel="noreferrer" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">National Privacy Commission's explanation of data subject rights</a> or contact the National Privacy Commission through its official website.
         </p>
       </section>
 
@@ -1646,9 +1646,9 @@ function PrivacyPolicyContent() {
           This notice is informed by the Philippine Data Privacy Act of 2012 (Republic Act No. 10173), its Implementing Rules and Regulations, and guidance published by the National Privacy Commission. It is a platform privacy notice, not legal advice or a certification of compliance. The operator remains responsible for confirming the actual data flows, lawful bases, service-provider arrangements, retention schedule, and operational contact details before publication.
         </p>
         <ul className="mt-3 space-y-2 text-sm leading-7">
-          <li><a href="https://privacy.gov.ph/Data-Privacy-Act/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Republic Act No. 10173 – Data Privacy Act of 2012</a></li>
-          <li><a href="https://privacy.gov.ph/implementing-rules-regulations-data-privacy-act-2012/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Implementing Rules and Regulations</a></li>
-          <li><a href="https://privacy.gov.ph/data-subject-rights/" target="_blank" rel="noreferrer" className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">National Privacy Commission – Data Subject Rights</a></li>
+          <li><a href="https://privacy.gov.ph/Data-Privacy-Act/" target="_blank" rel="noreferrer" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">Republic Act No. 10173 – Data Privacy Act of 2012</a></li>
+          <li><a href="https://privacy.gov.ph/implementing-rules-regulations-data-privacy-act-2012/" target="_blank" rel="noreferrer" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">Implementing Rules and Regulations</a></li>
+          <li><a href="https://privacy.gov.ph/data-subject-rights/" target="_blank" rel="noreferrer" className="font-medium text-[var(--kyu-purple)] underline underline-offset-4">National Privacy Commission – Data Subject Rights</a></li>
         </ul>
       </section>
         </div>
@@ -1685,10 +1685,10 @@ function AboutUsContent() {
     return () => observer.disconnect();
   }, []);
 
-  const sectionClass = "mt-14 border-t border-[var(--md-sys-color-outline-variant)] pt-10 sm:mt-16 sm:pt-12";
-  const eyebrowClass = "text-xs font-semibold uppercase tracking-[0.16em] text-[var(--md-sys-color-primary)]";
-  const headingClass = "mt-2 text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl";
-  const paragraphClass = "mt-3 max-w-3xl text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base sm:leading-8";
+  const sectionClass = "mt-14 border-t border-[var(--kyu-border)] pt-10 sm:mt-16 sm:pt-12";
+  const eyebrowClass = "text-xs font-semibold uppercase tracking-[0.16em] text-[var(--kyu-purple)]";
+  const headingClass = "mt-2 text-2xl font-bold tracking-tight text-[var(--kyu-ink)] sm:text-3xl";
+  const paragraphClass = "mt-3 max-w-3xl text-sm leading-7 text-[var(--kyu-muted)] sm:text-base sm:leading-8";
 
   const features = [
     {
@@ -1737,45 +1737,45 @@ function AboutUsContent() {
 
   return (
     <article ref={revealRootRef} className="kyu-about-us-motion mx-auto w-full max-w-6xl">
-      <section data-kyu-reveal aria-labelledby="about-hero" className="relative isolate overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-8 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-[var(--md-sys-color-primary)] opacity-[0.08] blur-3xl" />
+      <section data-kyu-reveal aria-labelledby="about-hero" className="relative isolate overflow-hidden rounded-[1.75rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-5 py-8 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-[var(--kyu-purple)] opacity-[0.08] blur-3xl" />
         <div className="max-w-3xl">
           <p className={eyebrowClass}>A student-led research and development project</p>
-          <h2 id="about-hero" className="mt-4 text-3xl font-bold leading-tight tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-4xl lg:text-5xl">
+          <h2 id="about-hero" className="mt-4 text-3xl font-bold leading-tight tracking-tight text-[var(--kyu-ink)] sm:text-4xl lg:text-5xl">
             Make questions part of the learning experience.
           </h2>
-          <p className="mt-5 max-w-2xl text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base sm:leading-8">
+          <p className="mt-5 max-w-2xl text-sm leading-7 text-[var(--kyu-muted)] sm:text-base sm:leading-8">
             Kyu-R brings quiz creation, individual practice, and shared quiz sessions into one interactive platform. It is being developed by a student research team as part of an academic Practical Research project.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface-container-low)]">
+            <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--kyu-purple)] px-5 text-sm font-semibold text-[#fff] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-muted)]">
               Meet the research team
             </Link>
-            <Link href={ROUTES.ABOUT_US_PAGES.CONTENT_GUIDELINES} className="inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+            <Link href={ROUTES.ABOUT_US_PAGES.CONTENT_GUIDELINES} className="inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--kyu-border-strong)] px-5 text-sm font-semibold text-[var(--kyu-ink)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]">
               Content guidelines
             </Link>
           </div>
         </div>
-        <div className="mt-9 grid grid-cols-2 gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-5 sm:mt-11 sm:grid-cols-4 sm:gap-4">
+        <div className="mt-9 grid grid-cols-2 gap-2 border-t border-[var(--kyu-border)] pt-5 sm:mt-11 sm:grid-cols-4 sm:gap-4">
           {["Create", "Practice", "Play together", "Reflect"].map((label, index) => (
-            <div key={label} className="flex items-center gap-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] sm:text-sm">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[10px] font-bold text-[var(--md-sys-color-on-secondary-container)]">{index + 1}</span>
+            <div key={label} className="flex items-center gap-2 text-xs font-medium text-[var(--kyu-muted)] sm:text-sm">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--kyu-teal-soft)] text-[10px] font-bold text-[#145b46]">{index + 1}</span>
               {label}
             </div>
           ))}
         </div>
       </section>
 
-      <nav aria-label="About Kyu-R page sections" className="mt-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">On this page</p>
+      <nav aria-label="About Kyu-R page sections" className="mt-5 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 sm:p-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">On this page</p>
         <ol className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
           {sectionLinks.map(([label, id], index) => (
             <li key={id}>
               <a
                 href={`#${id}`}
-                className="group flex min-h-11 items-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface)] px-3 py-2 text-sm font-medium text-[var(--md-sys-color-on-surface)] transition-colors hover:border-[var(--md-sys-color-primary)]/40 hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface-container-low)] motion-reduce:transition-none"
+                className="group flex min-h-11 items-center gap-3 rounded-xl border border-[var(--kyu-border)]/70 bg-[var(--kyu-card)] px-3 py-2 text-sm font-medium text-[var(--kyu-ink)] transition-colors hover:border-[var(--kyu-purple)]/40 hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-muted)] motion-reduce:transition-none"
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[10px] font-bold tabular-nums text-[var(--md-sys-color-on-secondary-container)]">{String(index + 1).padStart(2, "0")}</span>
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--kyu-teal-soft)] text-[10px] font-bold tabular-nums text-[#145b46]">{String(index + 1).padStart(2, "0")}</span>
                 <span>{label}</span>
               </a>
             </li>
@@ -1789,7 +1789,7 @@ function AboutUsContent() {
           <h2 id="about-what" className={headingClass}>What is Kyu-R?</h2>
         </div>
         <div>
-          <p className="text-base leading-8 text-[var(--md-sys-color-on-surface)] sm:text-lg">
+          <p className="text-base leading-8 text-[var(--kyu-ink)] sm:text-lg">
             Kyu-R is an interactive quiz platform where people can create and publish quizzes, answer questions, and participate in multiplayer quiz sessions.
           </p>
           <p className={paragraphClass}>
@@ -1807,15 +1807,15 @@ function AboutUsContent() {
         <p className={paragraphClass}>Kyu-R connects four parts of a quiz experience, from creating questions to looking back at an attempt.</p>
         <div className="mt-7 grid gap-3 sm:grid-cols-2">
           {features.map((feature) => (
-            <div key={feature.number} data-kyu-reveal className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 transition-colors hover:bg-[var(--md-sys-color-surface-container)] sm:p-6">
+            <div key={feature.number} data-kyu-reveal className="rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-5 transition-colors hover:bg-[var(--color-bg-muted)] sm:p-6">
               <div className="flex items-center justify-between gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46]">
                   <KyuIcon name={feature.iconName} className="h-5 w-5" />
                 </span>
-                <span className="text-xs font-semibold tabular-nums text-[var(--md-sys-color-on-surface-variant)]">{feature.number}</span>
+                <span className="text-xs font-semibold tabular-nums text-[var(--kyu-muted)]">{feature.number}</span>
               </div>
-              <h3 className="mt-5 text-base font-semibold text-[var(--md-sys-color-on-surface)] sm:text-lg">{feature.title}</h3>
-              <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">{feature.description}</p>
+              <h3 className="mt-5 text-base font-semibold text-[var(--kyu-ink)] sm:text-lg">{feature.title}</h3>
+              <p className="mt-2 text-sm leading-7 text-[var(--kyu-muted)]">{feature.description}</p>
             </div>
           ))}
         </div>
@@ -1831,10 +1831,10 @@ function AboutUsContent() {
             ["See the result", "Complete the activity and review the result provided."],
             ["Continue learning", "Revisit topics and practise again when needed."],
           ].map(([title, description], index) => (
-            <div key={title} data-kyu-reveal className="relative border-l-2 border-[var(--md-sys-color-primary)]/40 pl-4 sm:border-l-0 sm:border-t-2 sm:pl-0 sm:pt-4">
-              <span className="text-xs font-semibold text-[var(--md-sys-color-primary)]">STEP 0{index + 1}</span>
-              <h3 className="mt-2 text-base font-semibold text-[var(--md-sys-color-on-surface)]">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
+            <div key={title} data-kyu-reveal className="relative border-l-2 border-[var(--kyu-purple)]/40 pl-4 sm:border-l-0 sm:border-t-2 sm:pl-0 sm:pt-4">
+              <span className="text-xs font-semibold text-[var(--kyu-purple)]">STEP 0{index + 1}</span>
+              <h3 className="mt-2 text-base font-semibold text-[var(--kyu-ink)]">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-[var(--kyu-muted)]">{description}</p>
             </div>
           ))}
         </div>
@@ -1848,16 +1848,16 @@ function AboutUsContent() {
           </div>
           <div>
             <p className={paragraphClass.replace("mt-3 ", "mt-0 ")}>
-              One relevant learning strategy is <strong className="font-semibold text-[var(--md-sys-color-on-surface)]">retrieval practice</strong>: making an effort to bring information to mind instead of only reviewing it again. Research reviews describe how practising retrieval can support later retention in a range of learning contexts.
+              One relevant learning strategy is <strong className="font-semibold text-[var(--kyu-ink)]">retrieval practice</strong>: making an effort to bring information to mind instead of only reviewing it again. Research reviews describe how practising retrieval can support later retention in a range of learning contexts.
             </p>
             <p className={paragraphClass}>
               This provides part of the educational rationale for question-based practice. However, the benefits depend on how practice is designed and used. Kyu-R itself is not evaluated by the cited review, and this research reference does not establish that using Kyu-R produces a particular learning outcome.
             </p>
-            <div data-kyu-reveal className="mt-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Selected literature</p>
-              <p className="mt-2 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">McDermott, K. B. (2021). Practicing Retrieval Facilitates Learning.</p>
-              <p className="mt-1 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Annual Review of Psychology, 72, 609–633.</p>
-              <a href="https://doi.org/10.1146/annurev-psych-010419-051019" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-[var(--md-sys-color-primary)] underline underline-offset-4 hover:opacity-80">
+            <div data-kyu-reveal className="mt-5 rounded-2xl border border-[var(--kyu-border)] p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">Selected literature</p>
+              <p className="mt-2 text-sm font-semibold text-[var(--kyu-ink)]">McDermott, K. B. (2021). Practicing Retrieval Facilitates Learning.</p>
+              <p className="mt-1 text-sm leading-6 text-[var(--kyu-muted)]">Annual Review of Psychology, 72, 609–633.</p>
+              <a href="https://doi.org/10.1146/annurev-psych-010419-051019" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-[var(--kyu-purple)] underline underline-offset-4 hover:opacity-80">
                 Read the research review <span className="sr-only">(opens in a new tab)</span>
               </a>
             </div>
@@ -1868,11 +1868,11 @@ function AboutUsContent() {
       <section data-kyu-reveal aria-labelledby="about-values" className={sectionClass}>
         <p className={eyebrowClass}>What guides the project</p>
         <h2 id="about-values" className={headingClass}>Principles behind Kyu-R</h2>
-        <div className="mt-7 divide-y divide-[var(--md-sys-color-outline-variant)] border-y border-[var(--md-sys-color-outline-variant)]">
+        <div className="mt-7 divide-y divide-[var(--kyu-border)] border-y border-[var(--kyu-border)]">
           {principles.map(([title, description], index) => (
             <div key={title} data-kyu-reveal className="grid gap-2 py-4 sm:grid-cols-[minmax(0,0.65fr)_minmax(0,1.35fr)] sm:gap-6 sm:py-5">
-              <h3 className="text-sm font-semibold text-[var(--md-sys-color-on-surface)] sm:text-base"><span className="mr-3 text-xs font-medium text-[var(--md-sys-color-primary)]">0{index + 1}</span>{title}</h3>
-              <p className="text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
+              <h3 className="text-sm font-semibold text-[var(--kyu-ink)] sm:text-base"><span className="mr-3 text-xs font-medium text-[var(--kyu-purple)]">0{index + 1}</span>{title}</h3>
+              <p className="text-sm leading-7 text-[var(--kyu-muted)]">{description}</p>
             </div>
           ))}
         </div>
@@ -1882,15 +1882,15 @@ function AboutUsContent() {
         <p className={eyebrowClass}>Project transparency</p>
         <h2 id="about-scope" className={headingClass}>What this project is, and what it is not</h2>
         <div className="mt-6 grid gap-3 md:grid-cols-2">
-          <div data-kyu-reveal className="rounded-2xl bg-[var(--md-sys-color-secondary-container)] p-5 sm:p-6">
-            <h3 className="text-base font-semibold text-[var(--md-sys-color-on-secondary-container)]">What it is</h3>
-            <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-secondary-container)]">
+          <div data-kyu-reveal className="rounded-2xl bg-[var(--kyu-teal-soft)] p-5 sm:p-6">
+            <h3 className="text-base font-semibold text-[#145b46]">What it is</h3>
+            <p className="mt-2 text-sm leading-7 text-[#145b46]">
               A student-led academic research and development project that explores an interactive quiz platform and its features for creating, practising, and sharing quiz activities.
             </p>
           </div>
-          <div data-kyu-reveal className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-5 sm:p-6">
-            <h3 className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">What it does not claim</h3>
-            <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">
+          <div data-kyu-reveal className="rounded-2xl border border-[var(--kyu-border)] p-5 sm:p-6">
+            <h3 className="text-base font-semibold text-[var(--kyu-ink)]">What it does not claim</h3>
+            <p className="mt-2 text-sm leading-7 text-[var(--kyu-muted)]">
               Kyu-R is not automatically an official school service, accredited assessment, or institution-endorsed product. Its features and research rationale do not, by themselves, prove improved academic performance or learning outcomes.
             </p>
           </div>
@@ -1900,14 +1900,14 @@ function AboutUsContent() {
         </p>
       </section>
 
-      <section data-kyu-reveal aria-labelledby="about-team" className="mt-14 rounded-[1.75rem] bg-[var(--md-sys-color-surface-container)] px-5 py-7 sm:mt-16 sm:px-8 sm:py-9">
+      <section data-kyu-reveal aria-labelledby="about-team" className="mt-14 rounded-[1.75rem] bg-[var(--color-bg-muted)] px-5 py-7 sm:mt-16 sm:px-8 sm:py-9">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-2xl">
             <p className={eyebrowClass}>The people behind the project</p>
-            <h2 id="about-team" className="mt-2 text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl">Built through student research and collaboration.</h2>
-            <p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">Learn more about the student researchers and the roles or contributions they have chosen to publish.</p>
+            <h2 id="about-team" className="mt-2 text-xl font-bold tracking-tight text-[var(--kyu-ink)] sm:text-2xl">Built through student research and collaboration.</h2>
+            <p className="mt-2 text-sm leading-7 text-[var(--kyu-muted)]">Learn more about the student researchers and the roles or contributions they have chosen to publish.</p>
           </div>
-          <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-[var(--md-sys-color-outline)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container-high)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:self-center">
+          <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-[var(--kyu-border-strong)] px-5 text-sm font-semibold text-[var(--kyu-ink)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] sm:self-center">
             Meet the researchers
             <KyuIcon name="arrowRight" className="h-4 w-4" />
           </Link>
@@ -1926,12 +1926,12 @@ function AboutUsContent() {
             ["Content Guidelines", ROUTES.ABOUT_US_PAGES.CONTENT_GUIDELINES, "Standards for shared content."],
             ["Licenses", ROUTES.ABOUT_US_PAGES.LICENSES, "Third-party software acknowledgements."],
           ].map(([label, href, description]) => (
-            <Link key={href} href={href} data-kyu-reveal className="group flex min-h-[76px] items-center justify-between gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] px-4 py-3 transition-colors hover:border-[var(--md-sys-color-primary)]/50 hover:bg-[var(--md-sys-color-surface-container-low)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+            <Link key={href} href={href} data-kyu-reveal className="group flex min-h-[76px] items-center justify-between gap-3 rounded-xl border border-[var(--kyu-border)] px-4 py-3 transition-colors hover:border-[var(--kyu-purple)]/50 hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]">
               <span>
-                <span className="block text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{label}</span>
-                <span className="mt-1 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{description}</span>
+                <span className="block text-sm font-semibold text-[var(--kyu-ink)]">{label}</span>
+                <span className="mt-1 block text-xs leading-5 text-[var(--kyu-muted)]">{description}</span>
               </span>
-              <KyuIcon name="chevronRight" className="h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--md-sys-color-primary)]" />
+              <KyuIcon name="chevronRight" className="h-4 w-4 shrink-0 text-[var(--kyu-muted)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--kyu-purple)]" />
             </Link>
           ))}
         </div>
@@ -2058,27 +2058,27 @@ function LicensesContent() {
 
   return (
     <div ref={licensesMotionRef} className="kyu-license-motion w-full space-y-8">
-      <section data-kyu-license-reveal className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]">
+      <section data-kyu-license-reveal className="overflow-hidden rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)]">
         <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Software credits · Transparency</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">Software credits · Transparency</p>
             <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Built with the help of others.</h2>
-            <p className="mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
+            <p className="mt-3 text-sm leading-7 text-[var(--kyu-muted)] sm:text-base">
               Kyu-R uses open-source software and draws on published research and technical resources. This directory recognizes those contributions and points to the terms that govern third-party software.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:min-w-[15rem]">
-            <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3">
+            <div className="rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3">
               <p className="text-2xl font-bold tabular-nums">{packageCount}</p>
-              <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Manifest entries</p>
+              <p className="mt-1 text-xs text-[var(--kyu-muted)]">Manifest entries</p>
             </div>
-            <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3">
+            <div className="rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3">
               <p className="text-2xl font-bold tabular-nums">{licenseCount}</p>
-              <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">License identifiers</p>
+              <p className="mt-1 text-xs text-[var(--kyu-muted)]">License identifiers</p>
             </div>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--md-sys-color-outline-variant)] px-5 py-3 text-xs text-[var(--md-sys-color-on-surface-variant)] sm:px-7">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--kyu-border)] px-5 py-3 text-xs text-[var(--kyu-muted)] sm:px-7">
           <span>Frontend and backend manifests</span>
           <span>·</span>
           <span>Last reviewed: December 1, 2026</span>
@@ -2088,19 +2088,19 @@ function LicensesContent() {
       <section data-kyu-license-reveal aria-labelledby="software-directory">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">01 / Software inventory</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--kyu-purple)]">01 / Software inventory</p>
             <h2 id="software-directory" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">Third-party packages</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--kyu-muted)]">
               Direct dependencies declared in the current frontend and backend package manifests. Select a project or its license text to review the source terms.
             </p>
           </div>
         </div>
 
-        <div className="mt-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 sm:p-4">
-          <label htmlFor="license-search" className="mb-2 block text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">Find a package or license</label>
+        <div className="mt-5 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3 sm:p-4">
+          <label htmlFor="license-search" className="mb-2 block text-xs font-semibold text-[var(--kyu-muted)]">Find a package or license</label>
           <div className="relative">
-            <KyuIcon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)]" />
-            <input id="license-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search packages, e.g. React or MIT" className="min-h-11 w-full rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] py-2 pl-10 pr-3 text-sm text-[var(--md-sys-color-on-surface)] outline-none transition focus:border-[var(--md-sys-color-primary)] focus:ring-2 focus:ring-[var(--md-sys-color-primary)]/20" />
+            <KyuIcon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--kyu-muted)]" />
+            <input id="license-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search packages, e.g. React or MIT" className="min-h-11 w-full rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] py-2 pl-10 pr-3 text-sm text-[var(--kyu-ink)] outline-none transition focus:border-[var(--kyu-purple)] focus:ring-2 focus:ring-[var(--kyu-purple)]/20" />
           </div>
           <div className="mt-3 flex flex-wrap gap-2" aria-label="Filter package type">
             {[
@@ -2108,7 +2108,7 @@ function LicensesContent() {
               ["runtime", "Runtime"],
               ["development", "Development"],
             ].map(([value, label]) => (
-              <button key={value} type="button" onClick={() => setCategory(value)} aria-pressed={category === value} className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] ${category === value ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]" : "border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)]"}`}>
+              <button key={value} type="button" onClick={() => setCategory(value)} aria-pressed={category === value} className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] ${category === value ? "border-[var(--kyu-purple)] bg-[var(--kyu-purple)] text-[#fff]" : "border-[var(--kyu-border)] text-[var(--kyu-muted)] hover:bg-[var(--color-bg-muted)]"}`}>
                 {label}
               </button>
             ))}
@@ -2117,110 +2117,110 @@ function LicensesContent() {
 
         <div className="mt-5 space-y-5">
           {visibleGroups.length ? visibleGroups.map((group) => (
-            <section key={group.id} data-kyu-license-reveal aria-labelledby={group.id} className="overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)]">
-              <div className="flex flex-col gap-1 bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <section key={group.id} data-kyu-license-reveal aria-labelledby={group.id} className="overflow-hidden rounded-2xl border border-[var(--kyu-border)]">
+              <div className="flex flex-col gap-1 bg-[var(--color-bg-muted)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div>
                   <h3 id={group.id} className="text-sm font-bold">{group.title}</h3>
-                  <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">{group.subtitle}</p>
+                  <p className="mt-1 text-xs text-[var(--kyu-muted)]">{group.subtitle}</p>
                 </div>
-                <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{group.items.length} listed</span>
+                <span className="text-xs font-medium text-[var(--kyu-muted)]">{group.items.length} listed</span>
               </div>
-              <ul className="divide-y divide-[var(--md-sys-color-outline-variant)]">
+              <ul className="divide-y divide-[var(--kyu-border)]">
                 {group.items.map(([name, license, homepage, licenseUrl]) => (
                   <li key={group.id + name} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold">{name}</p>
-                      <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">{license}</p>
+                      <p className="mt-1 text-xs text-[var(--kyu-muted)]">{license}</p>
                     </div>
                     <div className="flex shrink-0 flex-wrap gap-2">
-                      <a href={homepage} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center rounded-lg border border-[var(--md-sys-color-outline-variant)] px-3 text-xs font-semibold text-[var(--md-sys-color-on-surface)] transition hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">Project</a>
-                      <a href={licenseUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center rounded-lg px-3 text-xs font-semibold text-[var(--md-sys-color-primary)] transition hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">License text ↗</a>
+                      <a href={homepage} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center rounded-lg border border-[var(--kyu-border)] px-3 text-xs font-semibold text-[var(--kyu-ink)] transition hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]">Project</a>
+                      <a href={licenseUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center rounded-lg px-3 text-xs font-semibold text-[var(--kyu-purple)] transition hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]">License text ↗</a>
                     </div>
                   </li>
                 ))}
               </ul>
             </section>
           )) : (
-            <div className="rounded-2xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-4 py-10 text-center">
+            <div className="rounded-2xl border border-dashed border-[var(--kyu-border)] px-4 py-10 text-center">
               <p className="text-sm font-semibold">No matching packages</p>
-              <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Try another search term or change the package filter.</p>
-              <button type="button" onClick={() => { setSearch(""); setCategory("all"); }} className="mt-3 rounded-lg px-3 py-2 text-xs font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container)]">Clear filters</button>
+              <p className="mt-1 text-xs text-[var(--kyu-muted)]">Try another search term or change the package filter.</p>
+              <button type="button" onClick={() => { setSearch(""); setCategory("all"); }} className="mt-3 rounded-lg px-3 py-2 text-xs font-semibold text-[var(--kyu-purple)] hover:bg-[var(--color-bg-muted)]">Clear filters</button>
             </div>
           )}
         </div>
-        <p className="mt-4 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+        <p className="mt-4 text-xs leading-5 text-[var(--kyu-muted)]">
           This is a direct-dependency summary, not a complete software bill of materials. It does not enumerate every transitive package, optional dependency, bundled asset, or service-side component. Confirm the license shipped with the exact package version before redistribution or compliance decisions.
         </p>
       </section>
 
       <section data-kyu-license-reveal aria-labelledby="license-reference">
-        <div className="border-b border-[var(--md-sys-color-outline-variant)] pb-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">02 / License reference</p>
+        <div className="border-b border-[var(--kyu-border)] pb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--kyu-purple)]">02 / License reference</p>
           <h2 id="license-reference" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">License identifiers used</h2>
-          <p className="mt-2 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">A short orientation to the license identifiers in the inventory. These summaries are not substitutes for the full license terms.</p>
+          <p className="mt-2 text-sm leading-6 text-[var(--kyu-muted)]">A short orientation to the license identifiers in the inventory. These summaries are not substitutes for the full license terms.</p>
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           {licenseDescriptions.map(([name, description, url]) => (
-            <article key={name} data-kyu-license-reveal className="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
+            <article key={name} data-kyu-license-reveal className="rounded-2xl border border-[var(--kyu-border)] p-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-bold">{name}</h3>
-                <span className="rounded-md bg-[var(--md-sys-color-surface-container)] px-2 py-1 text-[10px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">SPDX</span>
+                <span className="rounded-md bg-[var(--color-bg-muted)] px-2 py-1 text-[10px] font-semibold text-[var(--kyu-muted)]">SPDX</span>
               </div>
-              <p className="mt-3 text-xs leading-6 text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
-              <a href={url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-8 items-center text-xs font-semibold text-[var(--md-sys-color-primary)] underline underline-offset-4">Read full license ↗</a>
+              <p className="mt-3 text-xs leading-6 text-[var(--kyu-muted)]">{description}</p>
+              <a href={url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-8 items-center text-xs font-semibold text-[var(--kyu-purple)] underline underline-offset-4">Read full license ↗</a>
             </article>
           ))}
         </div>
       </section>
 
       <section data-kyu-license-reveal aria-labelledby="inspirations">
-        <div className="border-b border-[var(--md-sys-color-outline-variant)] pb-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">03 / Research and influences</p>
+        <div className="border-b border-[var(--kyu-border)] pb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--kyu-purple)]">03 / Research and influences</p>
           <h2 id="inspirations" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">Inspirations & acknowledgements</h2>
-          <p className="mt-2 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Ideas and research that informed the project's learning direction. These references are not software dependencies, endorsements, or claims of collaboration.</p>
+          <p className="mt-2 text-sm leading-6 text-[var(--kyu-muted)]">Ideas and research that informed the project's learning direction. These references are not software dependencies, endorsements, or claims of collaboration.</p>
         </div>
-        <article data-kyu-license-reveal className="mt-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+        <article data-kyu-license-reveal className="mt-4 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-[var(--md-sys-color-primary)]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--md-sys-color-primary)]">Learning research</span>
-            <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Published review · 2021</span>
+            <span className="rounded-full bg-[var(--kyu-purple)]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--kyu-purple)]">Learning research</span>
+            <span className="text-xs text-[var(--kyu-muted)]">Published review · 2021</span>
           </div>
           <h3 className="mt-3 text-base font-bold">Practicing Retrieval Facilitates Learning</h3>
-          <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Kathleen B. McDermott · Annual Review of Psychology, 72, 609–633</p>
-          <p className="mt-3 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+          <p className="mt-1 text-sm text-[var(--kyu-muted)]">Kathleen B. McDermott · Annual Review of Psychology, 72, 609–633</p>
+          <p className="mt-3 text-sm leading-6 text-[var(--kyu-muted)]">
             This review discusses retrieval practice and the benefits of attempting to recall learned information. It is part of the documented research foundation behind Kyu-R's emphasis on quizzes and active practice. The publication does not evaluate Kyu-R or establish that Kyu-R itself produces a particular learning outcome.
           </p>
-          <a href="https://doi.org/10.1146/annurev-psych-010419-051019" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-9 items-center rounded-lg border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-3 text-xs font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container)]">View publication ↗</a>
+          <a href="https://doi.org/10.1146/annurev-psych-010419-051019" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-9 items-center rounded-lg border border-[var(--kyu-border)] bg-[var(--kyu-card)] px-3 text-xs font-semibold text-[var(--kyu-purple)] hover:bg-[var(--color-bg-muted)]">View publication ↗</a>
         </article>
-        <div data-kyu-license-reveal className="mt-3 rounded-xl border border-dashed border-[var(--md-sys-color-outline-variant)] p-4">
+        <div data-kyu-license-reveal className="mt-3 rounded-xl border border-dashed border-[var(--kyu-border)] p-4">
           <p className="text-sm font-semibold">More project inspirations</p>
-          <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">Additional design, technical, and creative inspirations can be credited here when their specific influence and original source have been confirmed. No unverified inspiration or implied endorsement is listed.</p>
+          <p className="mt-1 text-xs leading-5 text-[var(--kyu-muted)]">Additional design, technical, and creative inspirations can be credited here when their specific influence and original source have been confirmed. No unverified inspiration or implied endorsement is listed.</p>
         </div>
       </section>
 
       <section data-kyu-license-reveal aria-labelledby="ownership">
-        <div className="border-b border-[var(--md-sys-color-outline-variant)] pb-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">04 / Project ownership</p>
+        <div className="border-b border-[var(--kyu-border)] pb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--kyu-purple)]">04 / Project ownership</p>
           <h2 id="ownership" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">Kyu-R original materials</h2>
         </div>
-        <div data-kyu-license-reveal className="mt-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4 sm:p-5">
-          <p className="text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">
+        <div data-kyu-license-reveal className="mt-4 rounded-2xl border border-[var(--kyu-border)] p-4 sm:p-5">
+          <p className="text-sm leading-7 text-[var(--kyu-muted)]">
             Kyu-R's original name, branding, logo, interface content, and project-specific materials are separate from the third-party software listed above. Their presence alongside open-source dependencies does not place Kyu-R itself under those dependencies' licenses or grant permission to reuse Kyu-R materials.
           </p>
-          <p className="mt-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">
+          <p className="mt-3 text-sm leading-7 text-[var(--kyu-muted)]">
             This page does not declare the Kyu-R project or its source code to be open source. Check for an explicit project license and obtain permission where needed before reusing original Kyu-R materials.
           </p>
         </div>
       </section>
 
       <section data-kyu-license-reveal aria-labelledby="asset-notices">
-        <div className="border-b border-[var(--md-sys-color-outline-variant)] pb-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">05 / Notices and corrections</p>
+        <div className="border-b border-[var(--kyu-border)] pb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--kyu-purple)]">05 / Notices and corrections</p>
           <h2 id="asset-notices" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">Assets, accuracy, and updates</h2>
         </div>
-        <div data-kyu-license-reveal className="mt-4 space-y-3 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">
+        <div data-kyu-license-reveal className="mt-4 space-y-3 text-sm leading-7 text-[var(--kyu-muted)]">
           <p>Fonts, icons, illustrations, photographs, sounds, and other assets may have separate creators and usage terms. A software package's license does not automatically cover every asset displayed by the application. Applicable notices should accompany the relevant asset or release materials.</p>
           <p>Dependency versions and license terms can change. This page is a readable acknowledgement, not legal advice or a substitute for reviewing the exact package metadata, license files, and required notices for a particular release.</p>
-          <p>If an acknowledgement is missing or incorrect, contact the Kyu-R project team at <a href="mailto:quimsonchrisjoseph707@gmail.com" className="font-semibold text-[var(--md-sys-color-primary)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>.</p>
+          <p>If an acknowledgement is missing or incorrect, contact the Kyu-R project team at <a href="mailto:quimsonchrisjoseph707@gmail.com" className="font-semibold text-[var(--kyu-purple)] underline underline-offset-4">quimsonchrisjoseph707@gmail.com</a>.</p>
         </div>
       </section>
     </div>
@@ -2241,18 +2241,18 @@ export default function AboutInformationPage({ slug }) {
         <meta name="description" content={page.description} />
       </Head>
 
-      <main className="min-h-screen w-full bg-[var(--md-sys-color-surface)] px-4 py-6 text-[var(--md-sys-color-on-surface)] sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+      <main className="min-h-screen w-full bg-[var(--kyu-card)] px-4 py-6 text-[var(--kyu-ink)] sm:px-6 sm:py-8 lg:px-8 lg:py-10">
         <div className="mx-auto w-full max-w-6xl">
           <Link
             href={ROUTES.ABOUT_US}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors duration-200 hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--kyu-muted)] transition-colors duration-200 hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"
           >
             <KyuIcon name="arrowBack" className="h-4 w-4" />
             About Kyu-R
           </Link>
 
           <header className="mt-5 sm:mt-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--md-sys-color-primary)]">Kyu-R</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--kyu-purple)]">Kyu-R</p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{page.title}</h1>
           </header>
 
@@ -2272,7 +2272,7 @@ export default function AboutInformationPage({ slug }) {
             ) : slug === "licenses" ? (
               <LicensesContent />
             ) : (
-              <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+              <p className="text-sm leading-6 text-[var(--kyu-muted)]">
                 The {page.title} content will be added here.
               </p>
             )}

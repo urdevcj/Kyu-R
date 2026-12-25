@@ -17,17 +17,17 @@ const SETTINGS_SECTIONS = [
 ];
 
 function StatusMark({ active = false, neutral = false }) {
-  return <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${active ? "bg-emerald-500" : neutral ? "bg-[var(--md-sys-color-primary)]" : "bg-[var(--md-sys-color-outline)]"}`} />;
+  return <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${active ? "bg-emerald-500" : neutral ? "bg-[var(--kyu-purple)]" : "bg-[var(--kyu-border-strong)]"}`} />;
 }
 
 function SettingsSection({ id, number, title, description, children, className = "" }) {
   return (
-    <section id={id} data-kyu-settings-reveal aria-labelledby={id + "-title"} className={`kyu-settings-section min-w-0 scroll-mt-28 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] ${className}`}>
-      <div className="flex items-start gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-4 py-4 sm:px-5">
-        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--md-sys-color-surface-container-high)] text-[.68rem] font-bold tabular-nums text-[var(--md-sys-color-primary)]">{number}</span>
+    <section id={id} data-kyu-settings-reveal aria-labelledby={id + "-title"} className={`kyu-settings-section min-w-0 scroll-mt-28 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] ${className}`}>
+      <div className="flex items-start gap-3 border-b border-[var(--kyu-border)] px-4 py-4 sm:px-5">
+        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-bg-muted)] text-[.68rem] font-bold tabular-nums text-[var(--kyu-purple)]">{number}</span>
         <div className="min-w-0">
-          <h2 id={id + "-title"} className="text-[.96rem] font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">{title}</h2>
-          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
+          <h2 id={id + "-title"} className="text-[.96rem] font-bold tracking-tight text-[var(--kyu-ink)]">{title}</h2>
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[var(--kyu-muted)]">{description}</p>
         </div>
       </div>
       <div className="min-w-0 p-4 sm:p-5">{children}</div>
@@ -108,9 +108,9 @@ export default function AdminSettingsPage() {
 
   if (!canManage) {
     return (
-      <div className="admin-page mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-6">
-        <h1 className="text-xl font-bold text-[var(--md-sys-color-on-surface)]">Administrator access required</h1>
-        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Platform settings and limits are available only to Developer accounts.</p>
+      <div className="admin-page mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-6">
+        <h1 className="text-xl font-bold text-[var(--kyu-ink)]">Administrator access required</h1>
+        <p className="text-sm text-[var(--kyu-muted)]">Platform settings and limits are available only to Developer accounts.</p>
       </div>
     );
   }
@@ -121,8 +121,8 @@ export default function AdminSettingsPage() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
             <p className="kyu-settings-eyebrow">ADMINISTRATION / CONFIGURATION</p>
-            <h1 className="mt-2 text-2xl font-extrabold tracking-[-.045em] text-[var(--md-sys-color-on-surface)] sm:text-3xl">Platform settings</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">Manage limits, access, and operating modes.</p>
+            <h1 className="mt-2 text-2xl font-extrabold tracking-[-.045em] text-[var(--kyu-ink)] sm:text-3xl">Platform settings</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--kyu-muted)]">Manage limits, access, and operating modes.</p>
           </div>
           <div className="flex flex-wrap gap-2" aria-label="Settings permissions">
             <span className="kyu-settings-access-chip"><StatusMark neutral />{canManage ? "Developer access" : "Read-only access"}</span>
@@ -137,7 +137,7 @@ export default function AdminSettingsPage() {
         <section
           role="alert"
           aria-labelledby="settings-load-error-heading"
-          className="flex flex-col gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/40 bg-[var(--md-sys-color-error-container)] p-4 text-[var(--md-sys-color-on-error-container)] sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-2xl border border-[var(--kyu-error)]/40 bg-[var(--kyu-coral-soft)] p-4 text-[#702b35] sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
             <h2 id="settings-load-error-heading" className="text-sm font-semibold">Some settings could not be loaded</h2>
@@ -151,7 +151,7 @@ export default function AdminSettingsPage() {
                 key={key}
                 type="button"
                 onClick={retry}
-                className="min-h-10 rounded-full border border-current/30 px-4 text-sm font-semibold transition-colors hover:bg-[var(--md-sys-color-surface)]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-error-container)]"
+                className="min-h-10 rounded-full border border-current/30 px-4 text-sm font-semibold transition-colors hover:bg-[var(--kyu-card)]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-coral-soft)]"
               >
                 Retry {label.toLowerCase()}
               </button>

@@ -21,13 +21,13 @@ const DEFAULT_FORM = {
 function SectionHeading({ number, title, description }) {
   return (
     <div className="mb-4 flex items-start gap-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-xs font-semibold tabular-nums text-[var(--md-sys-color-on-secondary-container)]">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--kyu-teal-soft)] text-xs font-semibold tabular-nums text-[#145b46]">
         {number}
       </span>
       <div className="min-w-0">
-        <h3 className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">{title}</h3>
+        <h3 className="text-base font-semibold text-[var(--kyu-ink)]">{title}</h3>
         {description && (
-          <p className="mt-0.5 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+          <p className="mt-0.5 text-xs leading-relaxed text-[var(--kyu-muted)]">
             {description}
           </p>
         )}
@@ -99,7 +99,7 @@ export default function CreateRoomForm({ className }) {
 
       <section
         aria-labelledby="room-quiz-heading"
-        className="rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5"
+        className="rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4 sm:p-5"
       >
         <div id="room-quiz-heading">
           <SectionHeading
@@ -122,7 +122,7 @@ export default function CreateRoomForm({ className }) {
 
       <section
         aria-labelledby="room-mode-heading"
-        className="rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5"
+        className="rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4 sm:p-5"
       >
         <div id="room-mode-heading">
           <SectionHeading
@@ -140,7 +140,7 @@ export default function CreateRoomForm({ className }) {
 
       <section
         aria-labelledby="room-settings-heading"
-        className="rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5"
+        className="rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4 sm:p-5"
       >
         <div id="room-settings-heading">
           <SectionHeading
@@ -155,7 +155,7 @@ export default function CreateRoomForm({ className }) {
             onChange={(isPublic) => setField("isPublic", isPublic)}
             disabled={loading}
           />
-          <div className="border-t border-[var(--md-sys-color-outline-variant)]" />
+          <div className="border-t border-[var(--kyu-border)]" />
           <PlayerLimitInput
             value={form.playerLimit}
             onChange={(limit) => setField("playerLimit", limit)}
@@ -164,8 +164,8 @@ export default function CreateRoomForm({ className }) {
         </div>
       </section>
 
-      <div className="flex flex-col gap-3 border-t border-[var(--md-sys-color-outline-variant)] pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="order-2 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)] sm:order-1">
+      <div className="flex flex-col gap-3 border-t border-[var(--kyu-border)] pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="order-2 text-xs leading-relaxed text-[var(--kyu-muted)] sm:order-1">
           You can invite players after your room is created.
         </p>
         <Button

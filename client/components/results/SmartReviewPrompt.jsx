@@ -14,13 +14,13 @@ export default function SmartReviewPrompt({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 rounded-2xl border border-[color-mix(in_srgb,var(--md-sys-color-primary)_24%,var(--md-sys-color-outline-variant))] bg-[color-mix(in_srgb,var(--md-sys-color-primary)_5%,var(--md-sys-color-surface-container-low))] p-5 shadow-[0_0.375rem_1.375rem_color-mix(in_srgb,var(--md-sys-color-primary)_6%,transparent)]",
+        "flex flex-col gap-4 rounded-2xl border border-[color-mix(in_srgb,var(--kyu-purple)_24%,var(--kyu-border))] bg-[color-mix(in_srgb,var(--kyu-purple)_5%,var(--color-bg-muted))] p-5 shadow-[0_0.375rem_1.375rem_color-mix(in_srgb,var(--kyu-purple)_6%,transparent)]",
         "dark:shadow-none",
         className
       )}
     >
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 shrink-0 text-[var(--md-sys-color-primary)]">
+        <span className="mt-0.5 shrink-0 text-[var(--kyu-purple)]">
           <KyuIcon name="lightbulb" className="h-8 w-8" />
         </span>
 
@@ -30,7 +30,7 @@ export default function SmartReviewPrompt({
           </span>
           <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-300">
             You have{" "}
-            <span className="font-semibold text-[var(--md-sys-color-primary)]">
+            <span className="font-semibold text-[var(--kyu-purple)]">
               {incorrectCount}{" "}
               {incorrectCount === 1 ? "question" : "questions"}
             </span>{" "}

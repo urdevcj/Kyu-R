@@ -36,7 +36,7 @@ export default function QuizHistoryList({
   const canDeleteAllHistory = canManageHistory && Boolean(targetUserId) && typeof onDeleteHistory === "function";
   const canDeleteSessions = canManageHistory && typeof onDeleteSession === "function";
   const errorNotice = (
-    <div className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)]" role="alert">
+    <div className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--kyu-error)]/30 bg-[var(--kyu-coral-soft)] p-4 text-sm text-[#702b35]" role="alert">
       <p>{error}</p>
       {typeof onRetry === "function" && (
         <Button type="button" size="sm" variant="secondary" onClick={() => onRetry()}>
@@ -76,14 +76,14 @@ export default function QuizHistoryList({
 
   return (
     <div className={cn("kyu-profile-history flex flex-col gap-4", className)}>
-      <div className="flex min-h-10 flex-wrap items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] pb-3">
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-3 border-b border-[var(--kyu-border)] pb-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]" aria-hidden="true">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46]" aria-hidden="true">
             <KyuIcon name="clock" className="size-4" />
           </span>
           <div className="min-w-0">
-            <h2 className="font-display text-base font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">Quiz history</h2>
-            <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">Completed quiz sessions</p>
+            <h2 className="font-display text-base font-bold tracking-tight text-[var(--kyu-ink)]">Quiz history</h2>
+            <p className="mt-0.5 text-xs text-[var(--kyu-muted)]">Completed quiz sessions</p>
           </div>
         </div>
         {canDeleteAllHistory && (

@@ -105,7 +105,7 @@ export default function AnswerChoice({
         "min-h-[4rem] shadow-sm sm:px-5 sm:py-[1.125rem]",
         colorClasses,
         isInteractive
-          ? "cursor-pointer hover:-translate-y-[0.0625rem] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)]"
+          ? "cursor-pointer hover:-translate-y-[0.0625rem] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)]"
           : "cursor-default",
         isDisabled && "opacity-60 cursor-not-allowed",
         className

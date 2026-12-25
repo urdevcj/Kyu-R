@@ -46,7 +46,7 @@ const Input = forwardRef(function Input(
         <label
           htmlFor={id}
           className={cn(
-            "font-medium text-[var(--md-sys-color-on-surface-variant)]",
+            "font-medium text-[var(--kyu-muted)]",
             labelSizeStyles[size],
             disabled && "opacity-50 cursor-not-allowed"
           )}
@@ -60,8 +60,8 @@ const Input = forwardRef(function Input(
           <span
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute left-3 flex items-center text-[var(--md-sys-color-on-surface-variant)]",
-              hasError && "text-[var(--md-sys-color-error)]"
+              "pointer-events-none absolute left-3 flex items-center text-[var(--kyu-muted)]",
+              hasError && "text-[var(--kyu-error)]"
             )}
           >
             {leftIcon}
@@ -79,9 +79,9 @@ const Input = forwardRef(function Input(
           }
           className={cn(
             // Base
-            "w-full rounded-[var(--md-sys-shape-corner-extra-small)] border border-[var(--md-sys-color-outline)] bg-transparent font-normal text-[var(--md-sys-color-on-surface)] outline-none",
-            "placeholder:text-[var(--md-sys-color-on-surface-variant)]",
-            "transition-[border-color,box-shadow] duration-[var(--md-sys-motion-duration-short3)] ease-[var(--md-sys-motion-easing-standard)]",
+            "w-full rounded-[.375rem] border border-[var(--kyu-border-strong)] bg-transparent font-normal text-[var(--kyu-ink)] outline-none",
+            "placeholder:text-[var(--kyu-muted)]",
+            "transition-[border-color,box-shadow] duration-[140ms] ease-[cubic-bezier(.2,.8,.2,1)]",
             // Dark mode base
             "",
             // Size
@@ -91,31 +91,31 @@ const Input = forwardRef(function Input(
             rightIcon && "pr-9",
             // Default border + hover
             !hasError && [
-              "border-[var(--md-sys-color-outline)]",
-              "hover:border-[var(--md-sys-color-on-surface)]",
+              "border-[var(--kyu-border-strong)]",
+              "hover:border-[var(--kyu-ink)]",
             ],
             // Focus
             !hasError && [
-              "focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]",
+              "focus:border-[var(--kyu-purple)] focus:ring-1 focus:ring-[var(--kyu-purple)]",
               ""
             ],
             // Error state
             hasError && [
-              "border-[var(--md-sys-color-error)]",
-              "focus:border-[var(--md-sys-color-error)] focus:ring-1 focus:ring-[var(--md-sys-color-error)]",
+              "border-[var(--kyu-error)]",
+              "focus:border-[var(--kyu-error)] focus:ring-1 focus:ring-[var(--kyu-error)]",
             ],
             // Disabled
             disabled && [
               "cursor-not-allowed opacity-50",
-              "bg-[var(--md-sys-color-surface-container)]",
-              "border-[var(--md-sys-color-outline)]",
+              "bg-[var(--color-bg-muted)]",
+              "border-[var(--kyu-border-strong)]",
             ],
             // Read-only: visually distinct but not faded like disabled
             readOnly && [
               "cursor-default select-all",
-              "bg-[var(--md-sys-color-surface-container)]",
-              "border-[var(--md-sys-color-outline)]",
-              "focus:border-[var(--md-sys-color-outline)] focus:ring-0",
+              "bg-[var(--color-bg-muted)]",
+              "border-[var(--kyu-border-strong)]",
+              "focus:border-[var(--kyu-border-strong)] focus:ring-0",
             ],
             className
           )}
@@ -126,8 +126,8 @@ const Input = forwardRef(function Input(
           <span
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute right-3 flex items-center text-[var(--md-sys-color-on-surface-variant)]",
-              hasError && "text-[var(--md-sys-color-error)]"
+              "pointer-events-none absolute right-3 flex items-center text-[var(--kyu-muted)]",
+              hasError && "text-[var(--kyu-error)]"
             )}
           >
             {rightIcon}
@@ -140,14 +140,14 @@ const Input = forwardRef(function Input(
         <p
           id={errorId}
           role="alert"
-          className={cn("text-xs text-[var(--md-sys-color-error)]", labelSizeStyles[size])}
+          className={cn("text-xs text-[var(--kyu-error)]", labelSizeStyles[size])}
         >
           {error}
         </p>
       ) : hint ? (
         <p
           id={hintId}
-          className={cn("text-xs text-[var(--md-sys-color-on-surface-variant)]", labelSizeStyles[size])}
+          className={cn("text-xs text-[var(--kyu-muted)]", labelSizeStyles[size])}
         >
           {hint}
         </p>

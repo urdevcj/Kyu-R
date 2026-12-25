@@ -19,11 +19,11 @@ function formatMemberSince(value) {
 
 function ProfileHeaderSkeleton({ className }) {
   return (
-    <section aria-label="Loading profile" aria-busy="true" className={cn("kyu-profile-header rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
+    <section aria-label="Loading profile" aria-busy="true" className={cn("kyu-profile-header rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4 sm:p-5", className)}>
       <span className="sr-only">Loading profile information</span>
       <div className="flex flex-col items-center gap-4 text-center">
         <div className="kyu-profile-skeleton h-3 w-24 rounded-full" />
-        <div className="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-surface-container-low)] p-1.5 sm:h-32 sm:w-32"><div className="kyu-profile-skeleton h-20 w-20 rounded-full sm:h-24 sm:w-24" /></div>
+        <div className="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-[var(--color-bg-muted)] p-1.5 sm:h-32 sm:w-32"><div className="kyu-profile-skeleton h-20 w-20 rounded-full sm:h-24 sm:w-24" /></div>
         <div className="flex flex-wrap items-center justify-center gap-2">
           <div className="kyu-profile-skeleton h-6 w-20 rounded-full" />
           <div className="kyu-profile-skeleton h-6 w-20 rounded-full" />
@@ -53,11 +53,11 @@ export default function ProfileHeader({ user, role, roles = [], highestRole, cla
     });
 
   return (
-    <section aria-labelledby="profile-heading" className={cn("kyu-profile-header kyu-profile-header-skeleton rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:p-5", className)}>
+    <section aria-labelledby="profile-heading" className={cn("kyu-profile-header kyu-profile-header-skeleton rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4 sm:p-5", className)}>
       <div className="flex min-w-0 flex-col items-center gap-4 text-center">
-        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Account profile</span>
+        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">Account profile</span>
         <div className="kyu-profile-avatar-frame relative mx-auto flex h-36 w-36 shrink-0 items-center justify-center sm:h-40 sm:w-40">
-          <Avatar src={avatarUrl} email={user?.email} googlePhotoUrl={user?.googlePhotoUrl} userId={user?.id} name={displayName ?? "Unknown"} size="2xl" shape="circle" className="relative z-10 h-24 w-24 rounded-full ring-2 ring-[var(--md-sys-color-surface)] sm:h-28 sm:w-28" />
+          <Avatar src={avatarUrl} email={user?.email} googlePhotoUrl={user?.googlePhotoUrl} userId={user?.id} name={displayName ?? "Unknown"} size="2xl" shape="circle" className="relative z-10 h-24 w-24 rounded-full ring-2 ring-[var(--kyu-card)] sm:h-28 sm:w-28" />
           <span className="kyu-profile-geometric-frame pointer-events-none absolute inset-0 z-20" aria-hidden="true" />
         </div>
         <ul aria-label="Account roles" className="flex w-full list-none flex-wrap items-center justify-center gap-2 p-0">
@@ -68,11 +68,11 @@ export default function ProfileHeader({ user, role, roles = [], highestRole, cla
         </ul>
 
         <div className="flex w-full min-w-0 flex-col items-center">
-          <h1 id="profile-heading" className="break-words text-2xl font-bold leading-tight tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">{displayName ?? "Unknown"}</h1>
-          <p className="mt-1 break-all text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">@{username ?? "unknown"}</p>
-          {bio && <p className="mt-3 w-full max-w-2xl whitespace-pre-line break-words text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{bio}</p>}
+          <h1 id="profile-heading" className="break-words text-2xl font-bold leading-tight tracking-tight text-[var(--kyu-ink)] sm:text-3xl">{displayName ?? "Unknown"}</h1>
+          <p className="mt-1 break-all text-sm font-medium text-[var(--kyu-muted)]">@{username ?? "unknown"}</p>
+          {bio && <p className="mt-3 w-full max-w-2xl whitespace-pre-line break-words text-sm leading-6 text-[var(--kyu-muted)]">{bio}</p>}
           {memberSinceLabel && (
-            <p className="mt-3 inline-flex items-center justify-center gap-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+            <p className="mt-3 inline-flex items-center justify-center gap-2 text-xs font-medium text-[var(--kyu-muted)]">
               <KyuIcon name="calendar" className="h-4 w-4" />
               Member since {memberSinceLabel}
             </p>
@@ -80,7 +80,7 @@ export default function ProfileHeader({ user, role, roles = [], highestRole, cla
         </div>
 
         <div className="flex w-full justify-center">
-          <Link href="/profile/settings" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-[opacity,transform] duration-200 hover:opacity-90 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 sm:w-auto">
+          <Link href="/profile/settings" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--kyu-purple)] px-5 text-sm font-semibold text-[#fff] transition-[opacity,transform] duration-200 hover:opacity-90 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 sm:w-auto">
             <KyuIcon name="create" className="h-4 w-4" />
             Edit profile
           </Link>

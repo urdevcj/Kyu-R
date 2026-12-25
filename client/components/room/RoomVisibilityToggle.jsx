@@ -28,7 +28,7 @@ export default function RoomVisibilityToggle({
 }) {
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <span className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
+      <span className="text-sm font-medium text-[var(--kyu-ink)]">
         Visibility
       </span>
 
@@ -49,11 +49,11 @@ export default function RoomVisibilityToggle({
               onClick={() => !disabled && onChange(config.value)}
               disabled={disabled}
               className={cn(
-                "flex min-h-16 items-center gap-3 rounded-[var(--md-sys-shape-corner-medium)] border px-3 py-3 text-left transition-colors",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)]",
+                "flex min-h-16 items-center gap-3 rounded-[.875rem] border px-3 py-3 text-left transition-colors",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)]",
                 isSelected
-                  ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-secondary-container)]"
-                  : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container-high)]",
+                  ? "border-[var(--kyu-purple)] bg-[var(--kyu-teal-soft)]"
+                  : "border-[var(--kyu-border)] bg-[var(--kyu-card)] hover:border-[var(--kyu-border-strong)] hover:bg-[var(--color-bg-muted)]",
                 disabled && "cursor-not-allowed opacity-60"
               )}
             >
@@ -61,8 +61,8 @@ export default function RoomVisibilityToggle({
                 className={cn(
                   "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
                   isSelected
-                    ? "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]"
-                    : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
+                    ? "bg-[var(--kyu-purple)] text-[#fff]"
+                    : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)]"
                 )}
               >
                 {config.icon}
@@ -73,13 +73,13 @@ export default function RoomVisibilityToggle({
                   className={cn(
                     "text-xs font-semibold",
                     isSelected
-                      ? "text-[var(--md-sys-color-on-secondary-container)]"
-                      : "text-[var(--md-sys-color-on-surface)]"
+                      ? "text-[#145b46]"
+                      : "text-[var(--kyu-ink)]"
                   )}
                 >
                   {config.label}
                 </span>
-                <span className="text-xs leading-snug text-[var(--md-sys-color-on-surface-variant)]">
+                <span className="text-xs leading-snug text-[var(--kyu-muted)]">
                   {config.description}
                 </span>
               </div>

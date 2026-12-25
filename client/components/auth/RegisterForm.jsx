@@ -93,10 +93,10 @@ export default function RegisterForm() {
   return (
     <div className="w-full max-w-md space-y-7">
       <div className="space-y-1">
-        <h1 className="md3-headline-medium text-[var(--md-sys-color-on-surface)]">
+        <h1 className="kyu-type-headline-medium text-[var(--kyu-ink)]">
           Create an account
         </h1>
-        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">
+        <p className="text-sm text-[var(--kyu-muted)]">
           Join Kyu-R and start learning.
         </p>
       </div>
@@ -106,7 +106,7 @@ export default function RegisterForm() {
       )}
 
       {verificationSent && (
-        <div role="status" aria-live="polite" aria-atomic="true" className="rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] px-4 py-4 text-sm text-[var(--md-sys-color-on-tertiary-container)]">
+        <div role="status" aria-live="polite" aria-atomic="true" className="rounded-[1.125rem] border border-[var(--kyu-gold)]/30 bg-[#fff4d8] px-4 py-4 text-sm text-[#704900]">
           <p className="font-semibold">Check your email to verify your account.</p>
           <p className="mt-1">We sent a verification link to {fields.email.trim()}. Open it, then sign in to finish setting up your Kyu-R profile.</p>
           <Link href={ROUTES.LOGIN} className="mt-2 inline-block font-semibold underline underline-offset-2">Go to sign in</Link>
@@ -189,11 +189,11 @@ export default function RegisterForm() {
         </Button>
       </form>
 
-      <p className="text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">
+      <p className="text-center text-sm text-[var(--kyu-muted)]">
         Already have an account?{" "}
         <Link
           href={ROUTES.LOGIN}
-          className="font-medium text-[var(--md-sys-color-primary)] transition-colors hover:underline focus-visible:outline-none focus-visible:underline"
+          className="font-medium text-[var(--kyu-purple)] transition-colors hover:underline focus-visible:outline-none focus-visible:underline"
         >
           Log in
         </Link>

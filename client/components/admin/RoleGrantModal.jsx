@@ -39,11 +39,11 @@ function RoleOption({ role, config, isSelected, onSelect }) {
       onClick={() => onSelect(role)}
       aria-pressed={isSelected}
       className={cn(
-        "flex min-h-12 w-full flex-col gap-2 rounded-[var(--md-sys-shape-corner-large)] border p-4 text-left transition-[background-color,border-color,box-shadow] duration-[var(--md-sys-motion-duration-short3)]",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2",
+        "flex min-h-12 w-full flex-col gap-2 rounded-[1.125rem] border p-4 text-left transition-[background-color,border-color,box-shadow] duration-[140ms]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2",
         isSelected
-          ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-secondary-container)] shadow-[var(--md-sys-elevation-level1)]"
-          : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container)]"
+          ? "border-[var(--kyu-purple)] bg-[var(--kyu-teal-soft)] shadow-[var(--shadow-card)]"
+          : "border-[var(--kyu-border)] bg-[var(--color-bg-muted)] hover:border-[var(--kyu-border-strong)] hover:bg-[var(--color-bg-muted)]"
       )}
     >
       <div className="flex items-center justify-between gap-2">
@@ -51,8 +51,8 @@ function RoleOption({ role, config, isSelected, onSelect }) {
           className={cn(
             "text-sm font-semibold",
             isSelected
-              ? "text-[var(--md-sys-color-on-secondary-container)]"
-              : "text-[var(--md-sys-color-on-surface)]"
+              ? "text-[#145b46]"
+              : "text-[var(--kyu-ink)]"
           )}
         >
           {config.label}
@@ -62,8 +62,8 @@ function RoleOption({ role, config, isSelected, onSelect }) {
           className={cn(
             "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
             isSelected
-              ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]"
-              : "border-[var(--md-sys-color-outline)] bg-transparent"
+              ? "border-[var(--kyu-purple)] bg-[var(--kyu-purple)] text-[#fff]"
+              : "border-[var(--kyu-border-strong)] bg-transparent"
           )}
           aria-hidden="true"
         >
@@ -71,12 +71,12 @@ function RoleOption({ role, config, isSelected, onSelect }) {
         </span>
       </div>
 
-      <p className="text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+      <p className="text-xs leading-relaxed text-[var(--kyu-muted)]">
         {config.description}
       </p>
 
       {isSelected && (
-        <span className="flex items-start gap-2 rounded-[var(--md-sys-shape-corner-small)] bg-[var(--md-sys-color-tertiary-container)] px-2.5 py-2 text-xs font-medium text-[var(--md-sys-color-on-tertiary-container)]">
+        <span className="flex items-start gap-2 rounded-[.625rem] bg-[#fff4d8] px-2.5 py-2 text-xs font-medium text-[#704900]">
           <KyuIcon name="warning" className="mt-0.5 size-4 shrink-0" />
           <span>{config.consequence}</span>
         </span>
@@ -148,7 +148,7 @@ export default function RoleGrantModal({
     >
       <div className="flex flex-col gap-4">
         {/* User identity */}
-        <div className="flex items-center gap-3 rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-3">
+        <div className="flex items-center gap-3 rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-3 py-3">
           <Avatar
             src={user.avatarUrl}
             googlePhotoUrl={user.googlePhotoUrl}
@@ -156,10 +156,10 @@ export default function RoleGrantModal({
             size="sm"
           />
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="truncate text-sm font-medium text-[var(--md-sys-color-on-surface)]">
+            <span className="truncate text-sm font-medium text-[var(--kyu-ink)]">
               {user.displayName ?? "Unknown"}
             </span>
-            <span className="truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">
+            <span className="truncate text-xs text-[var(--kyu-muted)]">
               @{user.username ?? "unknown"}
             </span>
           </div>
@@ -167,7 +167,7 @@ export default function RoleGrantModal({
 
         {/* Role options */}
         {availableRoles.length === 0 ? (
-          <p className="py-2 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">
+          <p className="py-2 text-center text-sm text-[var(--kyu-muted)]">
             This user already has all available roles.
           </p>
         ) : (
@@ -193,13 +193,13 @@ export default function RoleGrantModal({
         )}
 
         {user.roles?.includes(Roles.TEACHER) && user.roles?.includes("Panelist") && !user.roles?.includes(Roles.DEVELOPER) && (
-          <p role="note" className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-3 py-2 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+          <p role="note" className="rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-3 py-2 text-xs leading-5 text-[var(--kyu-muted)]">
             Remove Panelist access using its separate Admin control before replacing Teacher with Developer.
           </p>
         )}
 
         {/* Footer */}
-        <div className="flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-3 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-2 border-t border-[var(--kyu-border)] pt-3 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="ghost"

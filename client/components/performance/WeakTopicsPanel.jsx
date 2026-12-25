@@ -14,8 +14,8 @@ export default function WeakTopicsPanel({ topics = [], className }) {
     <section
       aria-labelledby="weak-topics-heading"
       className={cn(
-        "kyu-performance-chart-surface flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)]",
-        "bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5",
+        "kyu-performance-chart-surface flex min-w-0 flex-col gap-5 rounded-2xl border border-[var(--kyu-border)]",
+        "bg-[var(--color-bg-muted)] p-4 sm:p-5",
         className
       )}
     >
@@ -32,7 +32,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
           </p>
         </div>
         {sorted.length > 0 && (
-          <span className="shrink-0 rounded-full border border-[var(--md-sys-color-outline-variant)] px-2.5 py-1 text-xs font-semibold tabular-nums text-[var(--md-sys-color-on-surface-variant)]">
+          <span className="shrink-0 rounded-full border border-[var(--kyu-border)] px-2.5 py-1 text-xs font-semibold tabular-nums text-[var(--kyu-muted)]">
             {sorted.length} {sorted.length === 1 ? "subject" : "subjects"}
           </span>
         )}
@@ -76,7 +76,7 @@ export default function WeakTopicsPanel({ topics = [], className }) {
                   href={topic.subjectId != null
                     ? { pathname: ROUTES.LIBRARY, query: { subject: String(topic.subjectId) } }
                     : ROUTES.LIBRARY}
-                  className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+                  className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2"
                 >
                   {topic.subjectId != null ? "Practice this subject" : "Explore quizzes"}
                   <KyuIcon name="chevronRight" className="h-4 w-4" />

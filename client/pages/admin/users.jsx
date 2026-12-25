@@ -17,9 +17,9 @@ function AccessMetric({ code, label, value, loading, detail }) {
         <span className="kyu-user-metric-value" aria-live="polite">
           {loading ? <span className="kyu-user-metric-loading" /> : value}
         </span>
-        <span className="pb-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">{label}</span>
+        <span className="pb-1 text-xs text-[var(--kyu-muted)]">{label}</span>
       </div>
-      <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">{detail}</p>
+      <p className="mt-1 text-xs text-[var(--kyu-muted)]">{detail}</p>
     </div>
   );
 }
@@ -99,15 +99,15 @@ export default function AdminUsersPage() {
         </div>
         <div className="mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div className="min-w-0">
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">User Management</h1>
-            <p className="mt-1.5 max-w-2xl text-sm text-[var(--md-sys-color-on-surface-variant)]">Manage roles and Final Defense access.</p>
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--kyu-ink)] sm:text-3xl">User Management</h1>
+            <p className="mt-1.5 max-w-2xl text-sm text-[var(--kyu-muted)]">Manage roles and Final Defense access.</p>
           </div>
           <span className="kyu-user-policy-note">Changes apply to individual accounts</span>
         </div>
       </header>
 
       {(allowlistError || panelistsError) && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)]">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)] p-4 text-sm text-[#702b35]">
           <p>{[panelistsError, allowlistError].filter(Boolean).join(" ")}</p>
           <Button type="button" size="sm" variant="secondary" onClick={() => setRetryKey((key) => key + 1)}>Retry access lists</Button>
         </div>

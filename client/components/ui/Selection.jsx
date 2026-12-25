@@ -240,7 +240,7 @@ export default function Selection({
   return (
     <div ref={rootRef} className={cn("relative flex w-full min-w-0 flex-col gap-1.5", className)}>
       {label && (
-        <label htmlFor={id} className={cn("text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]", disabled && "opacity-50")}>
+        <label htmlFor={id} className={cn("text-sm font-medium text-[var(--kyu-muted)]", disabled && "opacity-50")}>
           {label}
         </label>
       )}
@@ -260,18 +260,18 @@ export default function Selection({
           onClick={() => setOpen((current) => !current)}
           onKeyDown={handleTriggerKeyDown}
           className={cn(
-            "flex w-full items-center justify-between gap-3 rounded-[var(--md-sys-shape-corner-extra-small)] border bg-transparent text-left text-[var(--md-sys-color-on-surface)] outline-none transition-[border-color,box-shadow] duration-[var(--md-sys-motion-duration-short3)]",
-            "border-[var(--md-sys-color-outline)] hover:border-[var(--md-sys-color-on-surface)] focus-visible:border-[var(--md-sys-color-primary)] focus-visible:ring-1 focus-visible:ring-[var(--md-sys-color-primary)]",
+            "flex w-full items-center justify-between gap-3 rounded-[.375rem] border bg-transparent text-left text-[var(--kyu-ink)] outline-none transition-[border-color,box-shadow] duration-[140ms]",
+            "border-[var(--kyu-border-strong)] hover:border-[var(--kyu-ink)] focus-visible:border-[var(--kyu-purple)] focus-visible:ring-1 focus-visible:ring-[var(--kyu-purple)]",
             "disabled:cursor-not-allowed disabled:opacity-50",
             controlSize,
             clearable ? "pr-20" : "pr-10",
-            hasError && "border-[var(--md-sys-color-error)] focus-visible:border-[var(--md-sys-color-error)] focus-visible:ring-[var(--md-sys-color-error)]"
+            hasError && "border-[var(--kyu-error)] focus-visible:border-[var(--kyu-error)] focus-visible:ring-[var(--kyu-error)]"
           )}
         >
-          <span className={cn("min-w-0 flex-1 truncate", isEmpty ? "text-[var(--md-sys-color-on-surface-variant)]" : "text-[var(--md-sys-color-on-surface)]")}>
+          <span className={cn("min-w-0 flex-1 truncate", isEmpty ? "text-[var(--kyu-muted)]" : "text-[var(--kyu-ink)]")}>
             {loading ? "Loading options..." : selectedLabel}
           </span>
-          <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center text-[var(--md-sys-color-on-surface-variant)]">
+          <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center text-[var(--kyu-muted)]">
             <ChevronIcon />
           </span>
         </button>
@@ -281,7 +281,7 @@ export default function Selection({
             type="button"
             aria-label="Clear selection"
             onClick={clearSelection}
-            className="absolute right-10 top-1/2 z-10 flex size-8 -translate-y-1/2 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+            className="absolute right-10 top-1/2 z-10 flex size-8 -translate-y-1/2 shrink-0 items-center justify-center rounded-full text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-ink)]/[0.08] hover:text-[var(--kyu-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"
           >
             <KyuIcon name="close" className="size-4" />
           </button>
@@ -293,13 +293,13 @@ export default function Selection({
           ref={panelRef}
           style={panelStyle}
           className={cn(
-            "flex flex-col overflow-hidden rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] p-2 text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level3)]",
+            "flex flex-col overflow-hidden rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-2 text-[var(--kyu-ink)] shadow-[var(--shadow-modal)]",
             "kyu-selection-panel"
           )}
         >
           {searchable && (
             <div className="relative mb-2 shrink-0">
-              <KyuIcon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)]" />
+              <KyuIcon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--kyu-muted)]" />
               <input
                 ref={searchRef}
                 type="search"
@@ -308,16 +308,16 @@ export default function Selection({
                 onKeyDown={handleSearchKeyDown}
                 placeholder={searchPlaceholder}
                 aria-label={`Search ${label ?? "options"}`}
-                className="h-10 w-full rounded-[var(--md-sys-shape-corner-extra-small)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container)] pl-9 pr-3 text-sm text-[var(--md-sys-color-on-surface)] outline-none placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]"
+                className="h-10 w-full rounded-[.375rem] border border-[var(--kyu-border-strong)] bg-[var(--color-bg-muted)] pl-9 pr-3 text-sm text-[var(--kyu-ink)] outline-none placeholder:text-[var(--kyu-muted)] focus:border-[var(--kyu-purple)] focus:ring-1 focus:ring-[var(--kyu-purple)]"
               />
             </div>
           )}
 
           <div id={listboxId} role="listbox" aria-multiselectable={multiple || undefined} className="kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {loading ? (
-              <p className="px-3 py-6 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading options...</p>
+              <p className="px-3 py-6 text-center text-sm text-[var(--kyu-muted)]">Loading options...</p>
             ) : filteredOptions.length === 0 ? (
-              <p className="px-3 py-6 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">{emptyMessage}</p>
+              <p className="px-3 py-6 text-center text-sm text-[var(--kyu-muted)]">{emptyMessage}</p>
             ) : filteredOptions.map((option, index) => {
               const selected = selectedValues.includes(String(option.value));
               return (
@@ -351,26 +351,26 @@ export default function Selection({
                     }
                   }}
                   className={cn(
-                    "flex min-h-11 w-full items-center justify-between gap-3 rounded-[var(--md-sys-shape-corner-medium)] px-3 py-2 text-left text-sm transition-colors duration-[var(--md-sys-motion-duration-short3)]",
-                    selected ? "bg-[var(--md-sys-color-secondary-container)] font-semibold text-[var(--md-sys-color-on-secondary-container)]" : "text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08]",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-inset",
+                    "flex min-h-11 w-full items-center justify-between gap-3 rounded-[.875rem] px-3 py-2 text-left text-sm transition-colors duration-[140ms]",
+                    selected ? "bg-[var(--kyu-teal-soft)] font-semibold text-[#145b46]" : "text-[var(--kyu-ink)] hover:bg-[var(--kyu-ink)]/[0.08]",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-inset",
                     option.disabled && "cursor-not-allowed opacity-40"
                   )}
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{option.label}</span>
-                    {option.description && <span className="mt-0.5 block truncate text-xs font-normal text-[var(--md-sys-color-on-surface-variant)]">{option.description}</span>}
+                    {option.description && <span className="mt-0.5 block truncate text-xs font-normal text-[var(--kyu-muted)]">{option.description}</span>}
                   </span>
-                  {selected && <span className="shrink-0 text-[var(--md-sys-color-primary)]"><CheckIcon /></span>}
+                  {selected && <span className="shrink-0 text-[var(--kyu-purple)]"><CheckIcon /></span>}
                 </button>
               );
             })}
           </div>
 
           {multiple && (
-            <div className="mt-3 flex shrink-0 items-center justify-between border-t border-[var(--md-sys-color-outline-variant)] pt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+            <div className="mt-3 flex shrink-0 items-center justify-between border-t border-[var(--kyu-border)] pt-3 text-xs text-[var(--kyu-muted)]">
               <span>{selectedOptions.length} selected</span>
-              <button type="button" onClick={() => onChange?.([])} disabled={isEmpty} className="font-medium text-[var(--md-sys-color-primary)] hover:underline disabled:cursor-not-allowed disabled:opacity-40">Clear all</button>
+              <button type="button" onClick={() => onChange?.([])} disabled={isEmpty} className="font-medium text-[var(--kyu-purple)] hover:underline disabled:cursor-not-allowed disabled:opacity-40">Clear all</button>
             </div>
           )}
         </div>,
@@ -378,9 +378,9 @@ export default function Selection({
       )}
 
       {hasError ? (
-        <p id={`${id}-error`} role="alert" className="text-xs text-[var(--md-sys-color-error)]">{error}</p>
+        <p id={`${id}-error`} role="alert" className="text-xs text-[var(--kyu-error)]">{error}</p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{hint}</p>
+        <p id={`${id}-hint`} className="text-xs text-[var(--kyu-muted)]">{hint}</p>
       ) : null}
     </div>
   );

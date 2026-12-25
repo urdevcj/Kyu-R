@@ -38,7 +38,7 @@ export default function LanServerSettings({ canManage }) {
     }
   }
 
-  if (!draft) return <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">{error || "Loading LAN server settings…"}</p>;
+  if (!draft) return <p className="text-sm text-[var(--kyu-muted)]">{error || "Loading LAN server settings…"}</p>;
 
   const numericFields = [
     { key: "maxRooms", label: "Maximum rooms", min: 1, max: 10, hint: "1–10 rooms per LAN server" },
@@ -48,32 +48,32 @@ export default function LanServerSettings({ canManage }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">New settings apply to newly created rooms. Active rooms keep their existing limits.</p>
-      {error && <p role="alert" className="rounded-xl bg-[var(--md-sys-color-error-container)] p-3 text-sm text-[var(--md-sys-color-on-error-container)]">{error}</p>}
+      <p className="text-xs leading-5 text-[var(--kyu-muted)]">New settings apply to newly created rooms. Active rooms keep their existing limits.</p>
+      {error && <p role="alert" className="rounded-xl bg-[var(--kyu-coral-soft)] p-3 text-sm text-[#702b35]">{error}</p>}
       <div className="grid gap-3 sm:grid-cols-3">
         {numericFields.map((field) => (
-          <label key={field.key} className="space-y-1.5 text-sm font-medium text-[var(--md-sys-color-on-surface)]">
+          <label key={field.key} className="space-y-1.5 text-sm font-medium text-[var(--kyu-ink)]">
             <span className="block">{field.label}</span>
-            <input type="number" min={field.min} max={field.max} value={draft[field.key]} disabled={!canManage || saving} onChange={(event) => change(field.key, Number(event.target.value))} className="min-h-11 w-full rounded-xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 disabled:opacity-60" />
-            <span className="block text-xs font-normal text-[var(--md-sys-color-on-surface-variant)]">{field.hint}</span>
+            <input type="number" min={field.min} max={field.max} value={draft[field.key]} disabled={!canManage || saving} onChange={(event) => change(field.key, Number(event.target.value))} className="min-h-11 w-full rounded-xl border border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] px-3 disabled:opacity-60" />
+            <span className="block text-xs font-normal text-[var(--kyu-muted)]">{field.hint}</span>
           </label>
         ))}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex items-start gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm">
-          <input type="checkbox" checked={draft.allowNewRooms} disabled={!canManage || saving} onChange={(event) => change("allowNewRooms", event.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--md-sys-color-primary)]" />
-          <span><span className="block font-semibold text-[var(--md-sys-color-on-surface)]">Allow new rooms</span><span className="mt-0.5 block text-xs text-[var(--md-sys-color-on-surface-variant)]">Existing rooms remain active when disabled.</span></span>
+        <label className="flex items-start gap-3 rounded-xl border border-[var(--kyu-border)] p-3 text-sm">
+          <input type="checkbox" checked={draft.allowNewRooms} disabled={!canManage || saving} onChange={(event) => change("allowNewRooms", event.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--kyu-purple)]" />
+          <span><span className="block font-semibold text-[var(--kyu-ink)]">Allow new rooms</span><span className="mt-0.5 block text-xs text-[var(--kyu-muted)]">Existing rooms remain active when disabled.</span></span>
         </label>
-        <label className="flex items-start gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm">
-          <input type="checkbox" checked={draft.allowNewPlayers} disabled={!canManage || saving} onChange={(event) => change("allowNewPlayers", event.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--md-sys-color-primary)]" />
-          <span><span className="block font-semibold text-[var(--md-sys-color-on-surface)]">Allow new players</span><span className="mt-0.5 block text-xs text-[var(--md-sys-color-on-surface-variant)]">Existing players can reconnect if this is disabled.</span></span>
+        <label className="flex items-start gap-3 rounded-xl border border-[var(--kyu-border)] p-3 text-sm">
+          <input type="checkbox" checked={draft.allowNewPlayers} disabled={!canManage || saving} onChange={(event) => change("allowNewPlayers", event.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--kyu-purple)]" />
+          <span><span className="block font-semibold text-[var(--kyu-ink)]">Allow new players</span><span className="mt-0.5 block text-xs text-[var(--kyu-muted)]">Existing players can reconnect if this is disabled.</span></span>
         </label>
       </div>
       {canManage && <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={save} disabled={saving} className="min-h-10 rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] disabled:opacity-50">{saving ? "Saving…" : "Save LAN settings"}</button>
-        <button type="button" onClick={() => { setDraft(config); setError(""); }} disabled={saving} className="min-h-10 rounded-full border border-[var(--md-sys-color-outline)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Reset changes</button>
+        <button type="button" onClick={save} disabled={saving} className="min-h-10 rounded-full bg-[var(--kyu-purple)] px-5 text-sm font-semibold text-[#fff] disabled:opacity-50">{saving ? "Saving…" : "Save LAN settings"}</button>
+        <button type="button" onClick={() => { setDraft(config); setError(""); }} disabled={saving} className="min-h-10 rounded-full border border-[var(--kyu-border-strong)] px-5 text-sm font-semibold text-[var(--kyu-ink)]">Reset changes</button>
       </div>}
-      <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Defaults: 2 rooms, 20 players per room, 40 players per server. LAN servers refresh these settings every 30 seconds and retain their last valid configuration during cloud outages.</p>
+      <p className="text-xs text-[var(--kyu-muted)]">Defaults: 2 rooms, 20 players per room, 40 players per server. LAN servers refresh these settings every 30 seconds and retain their last valid configuration during cloud outages.</p>
     </div>
   );
 }

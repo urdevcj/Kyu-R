@@ -80,9 +80,9 @@ export default function QuickJoinModal() {
   }
 
   function getStatusClass(status) {
-    if (status === "Playing") return "bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)]";
-    if (status === "Full") return "bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]";
-    return "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]";
+    if (status === "Playing") return "bg-[#fff4d8] text-[#704900]";
+    if (status === "Full") return "bg-[var(--kyu-coral-soft)] text-[#702b35]";
+    return "bg-[var(--kyu-teal-soft)] text-[#145b46]";
   }
 
   return (
@@ -95,7 +95,7 @@ export default function QuickJoinModal() {
     >
       <div className="flex flex-col gap-5">
         <div className="h-1 w-full rounded-full bg-brand-gradient" aria-hidden="true" />
-        <div className="grid grid-cols-2 gap-1 rounded-2xl bg-[var(--md-sys-color-surface-container)] p-1" role="tablist" aria-label="Join method">
+        <div className="grid grid-cols-2 gap-1 rounded-2xl bg-[var(--color-bg-muted)] p-1" role="tablist" aria-label="Join method">
           <button
             type="button"
             role="tab"
@@ -104,8 +104,8 @@ export default function QuickJoinModal() {
             className={cn(
               "min-h-11 rounded-xl px-3 text-sm font-semibold transition-all duration-200",
               joinMethod === "code"
-                ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] shadow-sm"
-                : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/5"
+                ? "bg-[var(--kyu-teal-soft)] text-[#145b46] shadow-sm"
+                : "text-[var(--kyu-muted)] hover:bg-[var(--kyu-ink)]/5"
             )}
           >
             Enter code
@@ -118,8 +118,8 @@ export default function QuickJoinModal() {
             className={cn(
               "min-h-11 rounded-xl px-3 text-sm font-semibold transition-all duration-200",
               joinMethod === "public"
-                ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] shadow-sm"
-                : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/5"
+                ? "bg-[var(--kyu-teal-soft)] text-[#145b46] shadow-sm"
+                : "text-[var(--kyu-muted)] hover:bg-[var(--kyu-ink)]/5"
             )}
           >
             Public Rooms
@@ -129,7 +129,7 @@ export default function QuickJoinModal() {
         {joinMethod === "code" ? (
           <form onSubmit={handleJoinByCode} className="flex flex-col gap-4" noValidate>
             <div className="flex flex-col gap-2">
-              <label htmlFor="private-room-code" className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
+              <label htmlFor="private-room-code" className="text-sm font-semibold text-[var(--kyu-ink)]">
                 Six-digit room code
               </label>
               <input
@@ -144,12 +144,12 @@ export default function QuickJoinModal() {
                 placeholder="000000"
                 aria-describedby={codeError ? "private-room-code-error" : "private-room-code-hint"}
                 aria-invalid={Boolean(codeError)}
-                className="min-h-14 w-full rounded-2xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-low)] px-4 text-center font-mono text-2xl font-bold tracking-[0.45em] text-[var(--md-sys-color-on-surface)] outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:font-sans placeholder:text-base placeholder:font-medium placeholder:tracking-normal placeholder:text-[var(--md-sys-color-on-surface-variant)]/50 focus:border-[var(--md-sys-color-primary)] focus:bg-[var(--md-sys-color-surface)] focus:ring-4 focus:ring-[var(--md-sys-color-primary)]/10"
+                className="min-h-14 w-full rounded-2xl border border-[var(--kyu-border-strong)] bg-[var(--color-bg-muted)] px-4 text-center font-mono text-2xl font-bold tracking-[0.45em] text-[var(--kyu-ink)] outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:font-sans placeholder:text-base placeholder:font-medium placeholder:tracking-normal placeholder:text-[var(--kyu-muted)]/50 focus:border-[var(--kyu-purple)] focus:bg-[var(--kyu-card)] focus:ring-4 focus:ring-[var(--kyu-purple)]/10"
               />
               {codeError ? (
-                <p id="private-room-code-error" role="alert" className="text-xs text-[var(--md-sys-color-error)]">{codeError}</p>
+                <p id="private-room-code-error" role="alert" className="text-xs text-[var(--kyu-error)]">{codeError}</p>
               ) : (
-                <p id="private-room-code-hint" className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                <p id="private-room-code-hint" className="text-xs text-[var(--kyu-muted)]">
                   Ask the host to share the room code with you.
                 </p>
               )}
@@ -162,8 +162,8 @@ export default function QuickJoinModal() {
           <div className="flex min-h-40 flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Available public rooms</p>
-                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Refresh to check current room availability.</p>
+                <p className="text-sm font-semibold text-[var(--kyu-ink)]">Available public rooms</p>
+                <p className="text-xs text-[var(--kyu-muted)]">Refresh to check current room availability.</p>
               </div>
               <button
                 type="button"
@@ -175,7 +175,7 @@ export default function QuickJoinModal() {
                     .finally(() => setRoomsLoading(false));
                 }}
                 disabled={roomsLoading}
-                className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/10 disabled:opacity-50"
+                className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-semibold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple)]/10 disabled:opacity-50"
               >
                 <span className={cn("text-base", roomsLoading && "animate-spin")}>↻</span>
                 Refresh
@@ -183,21 +183,21 @@ export default function QuickJoinModal() {
             </div>
 
             {roomsError && (
-              <div role="alert" className="rounded-xl bg-[var(--md-sys-color-error-container)] p-3 text-sm text-[var(--md-sys-color-on-error-container)]">
+              <div role="alert" className="rounded-xl bg-[var(--kyu-coral-soft)] p-3 text-sm text-[#702b35]">
                 {roomsError}
               </div>
             )}
 
             {roomsLoading && rooms.length === 0 ? (
               <div className="flex flex-col items-center gap-3 py-8" aria-live="polite">
-                <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--md-sys-color-primary)]/25 border-t-[var(--md-sys-color-primary)]" />
-                <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading public rooms…</p>
+                <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--kyu-purple)]/25 border-t-[var(--kyu-purple)]" />
+                <p className="text-sm text-[var(--kyu-muted)]">Loading public rooms…</p>
               </div>
             ) : rooms.length === 0 && !roomsError ? (
-              <div className="flex flex-col items-center gap-2 rounded-2xl bg-[var(--md-sys-color-surface-container-low)] px-4 py-8 text-center">
+              <div className="flex flex-col items-center gap-2 rounded-2xl bg-[var(--color-bg-muted)] px-4 py-8 text-center">
                 <span className="text-2xl" aria-hidden="true">⌁</span>
-                <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">No public rooms yet</p>
-                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">When someone creates a public room, it will appear here.</p>
+                <p className="text-sm font-semibold text-[var(--kyu-ink)]">No public rooms yet</p>
+                <p className="text-xs text-[var(--kyu-muted)]">When someone creates a public room, it will appear here.</p>
               </div>
             ) : (
               <div className="flex max-h-[min(52vh,28rem)] flex-col gap-2 overflow-y-auto overscroll-contain pr-1">
@@ -207,14 +207,14 @@ export default function QuickJoinModal() {
                   return (
                     <div
                       key={room.roomCode}
-                      className="flex items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 transition-colors duration-200 hover:bg-[var(--md-sys-color-surface-container)]"
+                      className="flex items-center gap-3 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-3 transition-colors duration-200 hover:bg-[var(--color-bg-muted)]"
                     >
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
                         <div className="flex min-w-0 items-center gap-2">
-                          <p className="truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{room.quizTitle || "Quiz session"}</p>
+                          <p className="truncate text-sm font-semibold text-[var(--kyu-ink)]">{room.quizTitle || "Quiz session"}</p>
                           <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold", getStatusClass(status))}>{status}</span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--kyu-muted)]">
                           <span>{room.playerCount} / {room.playerLimit} players</span>
                           {room.gameMode && <span className="capitalize">{room.gameMode} mode</span>}
                         </div>
@@ -223,7 +223,7 @@ export default function QuickJoinModal() {
                         type="button"
                         onClick={() => handleJoinPublicRoom(room)}
                         disabled={!canJoin}
-                        className="min-h-10 shrink-0 rounded-full bg-[var(--md-sys-color-primary)] px-4 text-xs font-semibold text-[var(--md-sys-color-on-primary)] transition-[transform,opacity,background-color] duration-200 hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:bg-[var(--md-sys-color-surface-container-high)] disabled:text-[var(--md-sys-color-on-surface-variant)] disabled:opacity-70"
+                        className="min-h-10 shrink-0 rounded-full bg-[var(--kyu-purple)] px-4 text-xs font-semibold text-[#fff] transition-[transform,opacity,background-color] duration-200 hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:bg-[var(--color-bg-muted)] disabled:text-[var(--kyu-muted)] disabled:opacity-70"
                       >
                         {canJoin ? "Join" : "Unavailable"}
                       </button>

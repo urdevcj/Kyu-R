@@ -56,10 +56,10 @@ export default function FinalDefenseToggle({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col gap-4 rounded-[var(--md-sys-shape-corner-large)] border p-4 sm:p-5",
+        "flex min-w-0 flex-col gap-4 rounded-[1.125rem] border p-4 sm:p-5",
         enabled
-          ? "border-[var(--md-sys-color-primary)]/40 bg-[var(--md-sys-color-primary-container)]/45"
-          : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)]",
+          ? "border-[var(--kyu-purple)]/40 bg-[var(--kyu-purple-soft)]/45"
+          : "border-[var(--kyu-border)] bg-[var(--color-bg-muted)]",
         className
       )}
     >
@@ -69,8 +69,8 @@ export default function FinalDefenseToggle({
           className={cn(
             "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
             enabled
-              ? "bg-[var(--md-sys-color-primary)]/12 text-[var(--md-sys-color-primary)]"
-              : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
+              ? "bg-[var(--kyu-purple)]/12 text-[var(--kyu-purple)]"
+              : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)]"
           )}
         >
           {SHIELD_ICON}
@@ -78,14 +78,14 @@ export default function FinalDefenseToggle({
 
         <div className="flex flex-col gap-0.5">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
+            <span className="text-sm font-semibold text-[var(--kyu-ink)]">
               Final Defense mode
             </span>
             {enabled && (
-              <span className="flex h-2 w-2 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
+              <span className="flex h-2 w-2 rounded-full bg-[var(--kyu-purple)]" aria-hidden="true" />
             )}
           </div>
-          <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+          <p className="text-sm leading-relaxed text-[var(--kyu-muted)]">
             {enabled
               ? "Active — platform access restricted to panelists and allowlisted testers."
               : "Disabled — platform is accessible to all users normally."}
@@ -95,9 +95,9 @@ export default function FinalDefenseToggle({
 
       {/* Warning when enabling */}
       {!enabled && (
-        <div className="flex gap-2.5 rounded-lg border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)]/45 px-3 py-2.5">
-          <KyuIcon name="warning" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--md-sys-color-on-error-container)]" />
-          <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-error-container)]">
+        <div className="flex gap-2.5 rounded-lg border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)]/45 px-3 py-2.5">
+          <KyuIcon name="warning" className="mt-0.5 h-4 w-4 shrink-0 text-[#702b35]" />
+          <p className="text-sm leading-relaxed text-[#702b35]">
             Enabling this will immediately block all non-panelist, non-allowlisted
             users from accessing the platform. Only use during your thesis defense.
           </p>
@@ -105,7 +105,7 @@ export default function FinalDefenseToggle({
       )}
 
       {!canManage && (
-        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">
+        <p className="text-sm text-[var(--kyu-muted)]">
           Only Developer accounts can change Final Defense mode.
         </p>
       )}
@@ -119,7 +119,7 @@ export default function FinalDefenseToggle({
         onClick={handleToggleRequest}
         className={cn(
           "w-full sm:w-fit",
-          enabled && "text-[var(--md-sys-color-error)] hover:bg-[var(--md-sys-color-error)]/10 hover:text-[var(--md-sys-color-error)]"
+          enabled && "text-[var(--kyu-error)] hover:bg-[var(--kyu-error)]/10 hover:text-[var(--kyu-error)]"
         )}
       >
         {enabled ? "Disable Final Defense mode" : "Enable Final Defense mode"}

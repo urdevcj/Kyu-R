@@ -16,29 +16,29 @@ const radiusStyles = {
 
 const variantStyles = {
   brand: {
-    track: "bg-[var(--md-sys-color-surface-container-highest)]",
-    fill:  "bg-[var(--md-sys-color-primary)]",
+    track: "bg-[var(--kyu-border-strong)]",
+    fill:  "bg-[var(--kyu-purple)]",
   },
   success: {
-    track: "bg-[var(--md-sys-color-surface-container-highest)]",
-    fill:  "bg-[var(--md-sys-color-success)]",
+    track: "bg-[var(--kyu-border-strong)]",
+    fill:  "bg-[var(--kyu-success)]",
   },
   warning: {
-    track: "bg-[var(--md-sys-color-surface-container-highest)]",
-    fill:  "bg-[var(--md-sys-color-warning)]",
+    track: "bg-[var(--kyu-border-strong)]",
+    fill:  "bg-[var(--kyu-warning)]",
   },
   error: {
-    track: "bg-[var(--md-sys-color-surface-container-highest)]",
-    fill:  "bg-[var(--md-sys-color-error)]",
+    track: "bg-[var(--kyu-border-strong)]",
+    fill:  "bg-[var(--kyu-error)]",
   },
   neutral: {
-    track: "bg-[var(--md-sys-color-surface-container-highest)]",
-    fill:  "bg-[var(--md-sys-color-outline)]",
+    track: "bg-[var(--kyu-border-strong)]",
+    fill:  "bg-[var(--kyu-border-strong)]",
   },
   // Adaptive variant — color shifts automatically based on the value
   // relative to the max. Used for the in-game timer bar.
   adaptive: {
-    track: "bg-[var(--md-sys-color-surface-container-highest)]",
+    track: "bg-[var(--kyu-border-strong)]",
     fill:  null, // resolved at render time
   },
 };
@@ -47,9 +47,9 @@ const variantStyles = {
 // what percentage of the bar remains.
 const resolveAdaptiveFill = (value, max) => {
   const pct = max > 0 ? value / max : 0;
-  if (pct > 0.5) return "bg-[var(--md-sys-color-primary)]";
-  if (pct > 0.25) return "bg-[var(--md-sys-color-warning)]";
-  return "bg-[var(--md-sys-color-error)]";
+  if (pct > 0.5) return "bg-[var(--kyu-purple)]";
+  if (pct > 0.25) return "bg-[var(--kyu-warning)]";
+  return "bg-[var(--kyu-error)]";
 };
 
 const ProgressBar = ({
@@ -89,14 +89,14 @@ const ProgressBar = ({
       {(label || showValue) && (
         <div className="flex items-center justify-between gap-2">
           {label && (
-            <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] truncate">
+            <span className="text-xs font-medium text-[var(--kyu-muted)] truncate">
               {label}
             </span>
           )}
           {showValue && (
             <span
               aria-hidden="true"
-              className="text-xs tabular-nums text-[var(--md-sys-color-on-surface-variant)] shrink-0"
+              className="text-xs tabular-nums text-[var(--kyu-muted)] shrink-0"
             >
               {formattedValue}
             </span>

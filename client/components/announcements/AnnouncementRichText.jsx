@@ -60,7 +60,7 @@ export function AnnouncementRichText({ html, className = '' }) {
   useEffect(() => {
     if (contentRef.current) contentRef.current.innerHTML = sanitizeAnnouncementHtml(html);
   }, [html]);
-  return <div ref={contentRef} className={`announcement-rich-text whitespace-pre-wrap [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mb-1 [&_h3]:mt-2 [&_h3]:font-bold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--md-sys-color-primary)] [&_blockquote]:pl-3 [&_blockquote]:italic [&_a]:text-[var(--md-sys-color-primary)] [&_a]:underline ${className}`} />;
+  return <div ref={contentRef} className={`announcement-rich-text whitespace-pre-wrap [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mb-1 [&_h3]:mt-2 [&_h3]:font-bold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--kyu-purple)] [&_blockquote]:pl-3 [&_blockquote]:italic [&_a]:text-[var(--kyu-purple)] [&_a]:underline ${className}`} />;
 }
 
 const TOOLS = [
@@ -118,28 +118,28 @@ export function AnnouncementRichTextEditor({ value, onChange, maxLength = 10000 
   };
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] transition-colors focus-within:border-[var(--md-sys-color-primary)] focus-within:ring-1 focus-within:ring-[var(--md-sys-color-primary)]">
-      <div className="flex flex-wrap items-center gap-1 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-2" role="toolbar" aria-label="Announcement formatting">
+    <div className="min-w-0 overflow-hidden rounded-[1.125rem] border border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] transition-colors focus-within:border-[var(--kyu-purple)] focus-within:ring-1 focus-within:ring-[var(--kyu-purple)]">
+      <div className="flex flex-wrap items-center gap-1 border-b border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-2" role="toolbar" aria-label="Announcement formatting">
         {TOOLS.map((tool) => (
           <button key={tool.command + tool.label} type="button" title={tool.title} aria-label={tool.title}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => runCommand(tool.command, tool.value)}
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] hover:text-[var(--md-sys-color-primary)] ${tool.className || ''}`}>
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-purple)]/[0.08] hover:text-[var(--kyu-purple)] ${tool.className || ''}`}>
             {tool.label}
           </button>
         ))}
-        <span className="mx-1 h-5 w-px bg-[var(--md-sys-color-outline-variant)]" />
+        <span className="mx-1 h-5 w-px bg-[var(--kyu-border)]" />
         <button type="button" title="Insert link" aria-label="Insert link" onMouseDown={(event) => event.preventDefault()} onClick={insertLink}
-          className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] hover:text-[var(--md-sys-color-primary)]">
+          className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-medium text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-purple)]/[0.08] hover:text-[var(--kyu-purple)]">
           <LinkIcon /> Link
         </button>
         <button type="button" title="Clear formatting" onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('removeFormat')}
-          className="ml-auto min-h-11 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08]">Clear</button>
+          className="ml-auto min-h-11 rounded-full px-3 text-sm font-medium text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple)]/[0.08]">Clear</button>
       </div>
       <div ref={editorRef} contentEditable suppressContentEditableWarning role="textbox" aria-label="Announcement message" aria-multiline="true"
         onInput={handleInput} onBlur={emitChange} data-placeholder="Write your announcement… Use the toolbar to format your message."
-        className="announcement-rich-editor kyu-scroll-container min-h-44 max-h-[32.5rem] min-w-0 overflow-y-auto whitespace-pre-wrap break-words px-4 py-3 text-sm leading-7 text-[var(--md-sys-color-on-surface)] outline-none [&_h2]:my-2 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:my-2 [&_h3]:font-semibold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--md-sys-color-primary)] [&_blockquote]:pl-3 [&_blockquote]:italic empty:before:pointer-events-none empty:before:text-[var(--md-sys-color-on-surface-variant)] empty:before:content-[attr(data-placeholder)]" />
-      <div className="flex justify-end border-t border-[var(--md-sys-color-outline-variant)] px-3 py-2 text-xs text-[var(--md-sys-color-on-surface-variant)]">{countAnnouncementCharacters(value).toLocaleString()} / {maxLength}</div>
+        className="announcement-rich-editor kyu-scroll-container min-h-44 max-h-[32.5rem] min-w-0 overflow-y-auto whitespace-pre-wrap break-words px-4 py-3 text-sm leading-7 text-[var(--kyu-ink)] outline-none [&_h2]:my-2 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:my-2 [&_h3]:font-semibold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--kyu-purple)] [&_blockquote]:pl-3 [&_blockquote]:italic empty:before:pointer-events-none empty:before:text-[var(--kyu-muted)] empty:before:content-[attr(data-placeholder)]" />
+      <div className="flex justify-end border-t border-[var(--kyu-border)] px-3 py-2 text-xs text-[var(--kyu-muted)]">{countAnnouncementCharacters(value).toLocaleString()} / {maxLength}</div>
     </div>
   );
 }

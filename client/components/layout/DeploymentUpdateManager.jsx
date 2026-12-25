@@ -70,18 +70,18 @@ export default function DeploymentUpdateManager() {
 
   return (
     <aside
-      className="fixed right-3 top-[calc(env(safe-area-inset-top,0px)+0.75rem)] z-[2147483647] w-[calc(100%-1.5rem)] max-w-md rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-4 shadow-[0_1rem_3rem_rgb(0_0_0/0.18)] sm:right-5 sm:top-5"
+      className="fixed right-3 top-[calc(env(safe-area-inset-top,0px)+0.75rem)] z-[2147483647] w-[calc(100%-1.5rem)] max-w-md rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 shadow-[0_1rem_3rem_rgb(0_0_0/0.18)] sm:right-5 sm:top-5"
       role="status"
       aria-live="polite"
       aria-label="Application update available"
     >
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]" aria-hidden="true">
+        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--kyu-purple-soft)] text-[#30278f]" aria-hidden="true">
           <KyuIcon name="refresh" className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">A new Kyu-R version is available</p>
-          <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+          <p className="text-sm font-bold text-[var(--kyu-ink)]">A new Kyu-R version is available</p>
+          <p className="mt-1 text-xs leading-5 text-[var(--kyu-muted)]">
             {inRoom
               ? inLobby
                 ? "A new version is available. Finish or leave your current room before updating so you don't lose your place in the lobby."
@@ -95,14 +95,14 @@ export default function DeploymentUpdateManager() {
               type="button"
               onClick={() => window.location.reload()}
               disabled={inRoom}
-              className="touch-target rounded-xl bg-[var(--md-sys-color-primary)] px-4 py-2 text-xs font-bold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
+              className="touch-target rounded-xl bg-[var(--kyu-purple)] px-4 py-2 text-xs font-bold text-[#fff] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
             >
               {inRoom ? "Update after leaving room" : "Update now"}
             </button>
             <button
               type="button"
               onClick={() => setDismissed(true)}
-              className="touch-target rounded-xl px-3 py-2 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container-high)]"
+              className="touch-target rounded-xl px-3 py-2 text-xs font-semibold text-[var(--kyu-muted)] transition-colors hover:bg-[var(--color-bg-muted)]"
               aria-label="Dismiss update notice"
             >
               Later

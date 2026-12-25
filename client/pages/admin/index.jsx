@@ -122,10 +122,10 @@ export default function AdminOverviewPage() {
         </div>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--kyu-ink)] sm:text-3xl">
               Welcome back{profile?.displayName ? `, ${profile.displayName}` : ""}.
             </h1>
-            <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+            <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[var(--kyu-muted)]">
               Your overview of platform settings and administrative tools.
             </p>
           </div>
@@ -140,7 +140,7 @@ export default function AdminOverviewPage() {
         <div className="kyu-admin-section-heading" data-kyu-admin-reveal>
           <div>
             <p className="kyu-admin-section-kicker">OVERVIEW</p>
-            <h2 id="admin-snapshot-heading" className="mt-1 text-base font-bold text-[var(--md-sys-color-on-surface)]">Overview</h2>
+            <h2 id="admin-snapshot-heading" className="mt-1 text-base font-bold text-[var(--kyu-ink)]">Overview</h2>
           </div>
           <span className="kyu-admin-section-meta">Current setup</span>
         </div>
@@ -149,27 +149,27 @@ export default function AdminOverviewPage() {
           {summaries.map((item, index) => (
             <article key={item.label} className="kyu-admin-metric" data-kyu-admin-reveal style={{ "--kyu-admin-order": index }}>
               <div className="flex items-start justify-between gap-3">
-                <p className="text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">{item.label}</p>
+                <p className="text-xs font-semibold text-[var(--kyu-muted)]">{item.label}</p>
                 <span className="kyu-admin-metric-symbol" aria-hidden="true">{item.symbol}</span>
               </div>
-              <p className="mt-3 break-words font-display text-2xl font-bold leading-tight tracking-tight text-[var(--md-sys-color-on-surface)]">{item.value}</p>
+              <p className="mt-3 break-words font-display text-2xl font-bold leading-tight tracking-tight text-[var(--kyu-ink)]">{item.value}</p>
               <div className="mt-2 flex min-h-5 items-center gap-2">
                 {item.status && <span className={`kyu-admin-status-dot ${item.status === "active" ? "is-active" : "is-inactive"}`} aria-hidden="true" />}
-                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{item.note}</p>
+                <p className="text-xs text-[var(--kyu-muted)]">{item.note}</p>
               </div>
             </article>
           ))}
         </div>
         {canViewPlatformSettings && !platformSettings && (
           loadErrors.platformSettings ? (
-            <div role="alert" className="flex flex-col gap-3 rounded-xl border border-[var(--md-sys-color-error)]/40 bg-[var(--md-sys-color-error-container)] px-4 py-3 text-sm text-[var(--md-sys-color-on-error-container)] sm:flex-row sm:items-center sm:justify-between">
+            <div role="alert" className="flex flex-col gap-3 rounded-xl border border-[var(--kyu-error)]/40 bg-[var(--kyu-coral-soft)] px-4 py-3 text-sm text-[#702b35] sm:flex-row sm:items-center sm:justify-between">
               <p>{loadErrors.platformSettings}</p>
-              <button type="button" onClick={fetchSettings} className="min-h-10 shrink-0 rounded-full border border-current/30 px-4 font-semibold transition-colors hover:bg-[var(--md-sys-color-surface)]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current">
+              <button type="button" onClick={fetchSettings} className="min-h-10 shrink-0 rounded-full border border-current/30 px-4 font-semibold transition-colors hover:bg-[var(--kyu-card)]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current">
                 Retry settings
               </button>
             </div>
           ) : (
-            <p role="status" className="flex items-center gap-2 px-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+            <p role="status" className="flex items-center gap-2 px-1 text-xs text-[var(--kyu-muted)]">
               <span className="kyu-admin-loading-dot" aria-hidden="true" />
               Loading platform configuration…
             </p>
@@ -181,8 +181,8 @@ export default function AdminOverviewPage() {
         <div className="kyu-admin-section-heading" data-kyu-admin-reveal>
           <div>
             <p className="kyu-admin-section-kicker">WORKSPACE</p>
-            <h2 id="admin-management-heading" className="mt-1 text-base font-bold text-[var(--md-sys-color-on-surface)]">Manage</h2>
-            <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Choose an area to manage.</p>
+            <h2 id="admin-management-heading" className="mt-1 text-base font-bold text-[var(--kyu-ink)]">Manage</h2>
+            <p className="mt-1 text-xs text-[var(--kyu-muted)]">Choose an area to manage.</p>
           </div>
           <span className="kyu-admin-tool-count">{visibleShortcuts.length} {visibleShortcuts.length === 1 ? "tool" : "tools"} available</span>
         </div>
@@ -191,8 +191,8 @@ export default function AdminOverviewPage() {
           {groupedShortcuts.map((group) => (
             <section key={group.id} aria-labelledby={`admin-group-${group.id}`} className="kyu-admin-group" data-kyu-admin-reveal>
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <h3 id={`admin-group-${group.id}`} className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">{group.title}</h3>
-                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">{group.description}</p>
+                <h3 id={`admin-group-${group.id}`} className="text-sm font-bold text-[var(--kyu-ink)]">{group.title}</h3>
+                <p className="text-xs text-[var(--kyu-muted)]">{group.description}</p>
               </div>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
                 {group.items.map((item, index) => (
@@ -205,8 +205,8 @@ export default function AdminOverviewPage() {
                   >
                     <span aria-hidden="true" className="kyu-admin-tool-symbol"><KyuIcon name={item.icon} className="size-5" /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{item.label}</span>
-                      <span className="mt-1 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{item.description}</span>
+                      <span className="block text-sm font-semibold text-[var(--kyu-ink)]">{item.label}</span>
+                      <span className="mt-1 block text-xs leading-5 text-[var(--kyu-muted)]">{item.description}</span>
                     </span>
                     <span aria-hidden="true" className="kyu-admin-tool-arrow"><KyuIcon name="arrowRight" className="size-4" /></span>
                   </Link>

@@ -9,26 +9,26 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Brand utilities resolve from the active Material 3 accent palette.
+        // Brand utilities resolve from the active Kyu-R Play System palette.
         brand: {
-          DEFAULT: "var(--md-sys-color-primary)",
+          DEFAULT: "var(--kyu-purple)",
           hover: "var(--color-brand-hover)",
           active: "var(--color-brand-active)",
-          pink: "var(--md-sys-color-primary)",
+          pink: "var(--kyu-purple)",
           magenta: "var(--brand-magenta)",
-          violet: "var(--md-sys-color-secondary)",
-          subtle: "var(--md-sys-color-primary-container)",
-          "subtle-active": "var(--md-sys-color-primary-container)",
-          50: "color-mix(in srgb, var(--md-sys-color-primary) 5%, var(--md-sys-color-surface))",
-          100: "color-mix(in srgb, var(--md-sys-color-primary) 10%, var(--md-sys-color-surface))",
-          200: "color-mix(in srgb, var(--md-sys-color-primary) 20%, var(--md-sys-color-surface))",
-          300: "color-mix(in srgb, var(--md-sys-color-primary) 30%, var(--md-sys-color-surface))",
-          400: "color-mix(in srgb, var(--md-sys-color-primary) 45%, var(--md-sys-color-surface))",
-          500: "var(--md-sys-color-primary)",
+          violet: "var(--kyu-teal)",
+          subtle: "var(--kyu-purple-soft)",
+          "subtle-active": "var(--kyu-purple-soft)",
+          50: "color-mix(in srgb, var(--kyu-purple) 5%, var(--kyu-card))",
+          100: "color-mix(in srgb, var(--kyu-purple) 10%, var(--kyu-card))",
+          200: "color-mix(in srgb, var(--kyu-purple) 20%, var(--kyu-card))",
+          300: "color-mix(in srgb, var(--kyu-purple) 30%, var(--kyu-card))",
+          400: "color-mix(in srgb, var(--kyu-purple) 45%, var(--kyu-card))",
+          500: "var(--kyu-purple)",
           600: "var(--color-brand-hover)",
           700: "var(--color-brand-active)",
-          800: "color-mix(in srgb, var(--md-sys-color-primary) 75%, var(--md-sys-color-on-surface))",
-          900: "color-mix(in srgb, var(--md-sys-color-primary) 55%, var(--md-sys-color-on-surface))",
+          800: "color-mix(in srgb, var(--kyu-purple) 75%, var(--kyu-ink))",
+          900: "color-mix(in srgb, var(--kyu-purple) 55%, var(--kyu-ink))",
         },
         pink: {
           50: "#fdf2f8",
@@ -64,7 +64,7 @@ module.exports = {
           dark: "#a16207",
         },
         surface: {
-          DEFAULT: "var(--md-sys-color-surface)",
+          DEFAULT: "var(--kyu-card)",
           subtle: "var(--color-bg-subtle)",
           muted: "var(--color-bg-muted)",
           border: "var(--color-border)",
