@@ -32,7 +32,7 @@ export default function ReviewQuestionCard({
     <article
       aria-labelledby={`review-question-${index + 1}-prompt`}
       className={cn(
-        "flex flex-col gap-5 rounded-[1.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] p-4 shadow-[0_0.375rem_1.375rem_rgb(20_20_40/0.045)] sm:gap-6 sm:p-6",
+        "kyu-review-question flex flex-col gap-5 rounded-[1.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] p-4 shadow-[0_0.375rem_1.375rem_rgb(20_20_40/0.045)] sm:gap-6 sm:p-6",
         className
       )}
     >
