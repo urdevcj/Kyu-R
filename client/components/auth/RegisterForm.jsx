@@ -32,6 +32,12 @@ export default function RegisterForm() {
 
   function setField(key, value) {
     setFields((prev) => ({ ...prev, [key]: value }));
+    setFormError(null);
+    setErrors((current) => {
+      const next = { ...current, [key]: null };
+      if (key === "password") next.confirmPassword = null;
+      return next;
+    });
   }
 
   function validateFields() {
@@ -100,7 +106,7 @@ export default function RegisterForm() {
       )}
 
       {verificationSent && (
-        <div role="status" className="rounded-[var(--md-sys-shape-corner-large)] border border-[#b8dfc2] bg-[#e8f5eb] px-4 py-4 text-sm text-[#14532d] dark:border-[#285c3c] dark:bg-[#123522] dark:text-[#a7e0b8]">
+        <div role="status" aria-live="polite" aria-atomic="true" className="rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-tertiary)]/30 bg-[var(--md-sys-color-tertiary-container)] px-4 py-4 text-sm text-[var(--md-sys-color-on-tertiary-container)]">
           <p className="font-semibold">Check your email to verify your account.</p>
           <p className="mt-1">We sent a verification link to {fields.email.trim()}. Open it, then sign in to finish setting up your Kyu-R profile.</p>
           <Link href={ROUTES.LOGIN} className="mt-2 inline-block font-semibold underline underline-offset-2">Go to sign in</Link>
