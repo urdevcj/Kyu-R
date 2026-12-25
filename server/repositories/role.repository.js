@@ -4,20 +4,27 @@ export async function findRolesByUserId(userId) {
   const { data, error } = await supabase
     .from('user_roles')
     .select('role, granted_at, granted_by')
-    .eq('user_id', userId);
+    .eq('user_id', userId)
+    .maybeSingle();
 
   if (error) throw error;
-  return data;
+  if (!data) return [];
+  return (data.role ?? []).map((role) => ({
+    role,
+    granted_at: data.granted_at,
+    granted_by: data.granted_by,
+  }));
 }
 
 export async function findRoleNamesByUserId(userId) {
   const { data, error } = await supabase
     .from('user_roles')
     .select('role')
-    .eq('user_id', userId);
+    .eq('user_id', userId)
+    .maybeSingle();
 
   if (error) throw error;
-  return data.map(row => row.role);
+  return data?.role ?? [];
 }
 
 export async function changeRole(userId, role, action, grantedBy = null) {
@@ -45,12 +52,12 @@ export async function assignRole(userId, role, grantedBy = null) {
 }
 
 export async function hasRole(userId, role) {
-  const { count, error } = await supabase
+  const { data, error } = await supabase
     .from('user_roles')
-    .select('role', { count: 'exact', head: true })
+    .select('role')
     .eq('user_id', userId)
-    .eq('role', role);
+    .maybeSingle();
 
   if (error) throw error;
-  return count > 0;
+  return data?.role?.includes(role) ?? false;
 }
