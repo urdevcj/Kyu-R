@@ -50,8 +50,8 @@
 ## Bot and abuse protection rollout
 
 1. Confirm the existing Upstash REST credentials are available to the Render service. Rate-limiter storage failures return HTTP 503 rather than allowing unlimited traffic.
-2. Configure Firebase App Check for the production web app and verify API and Socket.IO token delivery while enforcement is off.
-3. After verification, set Render's `ENFORCE_FIREBASE_APP_CHECK=true` and redeploy. Recheck library browsing, authentication, quiz edits, comments, and multiplayer sockets.
+2. Configure Firebase App Check for the production web app and verify API and Socket.IO token delivery while enforcement is off. Monitor request metrics before enabling enforcement, following the [Firebase App Check web setup](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider).
+3. After verification, set Render's `ENFORCE_FIREBASE_APP_CHECK=true` and redeploy. Recheck library browsing, authentication, quiz edits, comments, and multiplayer sockets. The Render middleware protects the custom API; configure Firebase Authentication App Check enforcement separately if it is available for the project and its request metrics are healthy.
 4. If legitimate requests fail to obtain App Check tokens, turn enforcement off while troubleshooting. The custom API middleware does not protect direct Firebase Authentication SDK traffic.
 5. Start Vercel Bot Protection in Log mode and review traffic before considering Challenge mode. Do not route Render-hosted API requests through frontend-only firewall rules.
 6. Monitor Render logs, Upstash usage, Vercel firewall events, and Supabase usage for repeated 429/503 responses, unusual request spikes, and database load.
