@@ -7,13 +7,17 @@ import BrandMark from "../ui/BrandMark";
 import { KyuIcon } from "../icons";
 
 const NAV_ITEMS = [
-  { label: "Dashboard", href: ROUTES.DASHBOARD, icon: "home" },
-  { label: "Announcements", href: ROUTES.ANNOUNCEMENTS, icon: "megaphone" },
+  { label: "Home", href: ROUTES.DASHBOARD, icon: "home" },
   { label: "Library", href: ROUTES.LIBRARY, icon: "openBook" },
+  { label: "Rooms", href: ROUTES.ROOM_CREATE, icon: "trophy" },
+  { label: "Progress", href: ROUTES.PERFORMANCE, icon: "performance" },
+  { label: "Account", href: ROUTES.PROFILE, icon: "user" },
   { label: "Create", href: ROUTES.CREATE, icon: "create" },
-  { label: "Performance", href: ROUTES.PERFORMANCE, icon: "performance" },
+];
+
+const COMMUNITY_ITEMS = [
+  { label: "Announcements", href: ROUTES.ANNOUNCEMENTS, icon: "megaphone" },
   { label: "Leaderboard", href: ROUTES.LEADERBOARD, icon: "trophy" },
-  { label: "Profile", href: ROUTES.PROFILE, icon: "user" },
 ];
 
 const ADMIN_ITEMS = [
@@ -98,6 +102,11 @@ export default function Sidebar({
 
       <nav className="kyu-scroll-container min-h-0 flex-1 touch-pan-y overscroll-y-none overflow-y-auto scrollbar-hide px-3 py-4" aria-label="Main">
         <ul className="space-y-1">{NAV_ITEMS.map(renderNavItem)}</ul>
+
+        <div className="mt-6 border-t border-[var(--color-border)] pt-5">
+          <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]">Community</p>
+          <ul className="space-y-1">{COMMUNITY_ITEMS.map(renderNavItem)}</ul>
+        </div>
 
         {isAdmin() && (
           <div className="mt-6 border-t border-[var(--color-border)] pt-5">
