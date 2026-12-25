@@ -3722,7 +3722,7 @@
 .kyu-notification-state { width: .48rem; height: .48rem; flex: 0 0 auto; border: 1px solid var(--kyu-border-strong); border-radius: 50%; background: transparent; }
 .kyu-notification-row.is-unread .kyu-notification-state { border-color: var(--kyu-purple); background: var(--kyu-purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--kyu-purple) 13%, transparent); }
 .kyu-notification-identity { display: grid; width: 2.85rem; height: 2.85rem; flex: 0 0 2.85rem; place-items: center; border: 1px solid transparent; border-radius: .9rem; }
-.kyu-notification-identity.is-announcement { border-color: color-mix(in srgb, var(--kyu-gold) 25%, transparent); color: #805900; background: var(--kyu-gold-soft); }
+.kyu-notification-identity.is-announcement { border-color: color-mix(in srgb, var(--kyu-gold) 25%, transparent); color: var(--kyu-gold-ink); background: var(--color-warning-bg); }
 .kyu-notification-identity.is-reply { border-color: color-mix(in srgb, var(--kyu-teal) 25%, transparent); background: var(--kyu-teal-soft); }
 .kyu-notification-copy { display: grid; min-width: 0; flex: 1; gap: .2rem; }
 .kyu-notification-topline { display: flex; min-width: 0; align-items: baseline; justify-content: space-between; gap: .8rem; }
