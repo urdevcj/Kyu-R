@@ -790,3 +790,32 @@ html.kyu-global-protection [role="textbox"] {
   border-radius: 1rem !important;
   background: var(--kyu-card) !important;
 }
+
+
+/* Access-management surfaces share the same admin workspace language. */
+.kyu-admin-users-motion { color: var(--kyu-ink); }
+.kyu-admin-users-motion .kyu-user-heading,
+.kyu-admin-users-motion .kyu-user-section-heading {
+  border-color: var(--kyu-border) !important;
+}
+.kyu-admin-users-motion .kyu-user-metric,
+.kyu-admin-users-motion .kyu-user-access-module {
+  border: 1px solid var(--kyu-border) !important;
+  border-radius: 1rem !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-ink);
+  box-shadow: var(--shadow-card);
+}
+.kyu-admin-users-motion .kyu-user-section-code,
+.kyu-admin-users-motion .kyu-user-eyebrow { color: var(--kyu-purple) !important; }
+.kyu-toast-item {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1rem !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-ink) !important;
+  box-shadow: var(--shadow-modal) !important;
+}
+.kyu-toast-item button:focus-visible {
+  outline: 2px solid var(--kyu-focus);
+  outline-offset: 3px;
+}
