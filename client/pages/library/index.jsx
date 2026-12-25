@@ -139,7 +139,7 @@ export default function LibraryPage() {
     replaceLibraryRoute({});
   }
   return (
-    <div className="kyu-library-motion mx-auto w-full max-w-[90rem] space-y-6 sm:space-y-7">
+    <div className="kyu-library-page kyu-library-motion mx-auto w-full max-w-[90rem] space-y-6 sm:space-y-7">
       <header className="kyu-library-header flex flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">
