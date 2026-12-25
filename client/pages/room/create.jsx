@@ -1,136 +1,112 @@
 import Link from "next/link";
-import CreateRoomForm from "../../components/room/CreateRoomForm";
 import { KyuIcon } from "../../components/icons";
 
-const STEPS = [
-  {
-    number: "01",
-    title: "Choose your quiz",
-    description: "Pick one of your published quizzes to play with the room.",
-  },
-  {
-    number: "02",
-    title: "Set the format",
-    description: "Choose the game mode, visibility, and player limit.",
-  },
-  {
-    number: "03",
-    title: "Invite your players",
-    description: "Create the room, then share its six-digit code.",
-  },
+const SETUP_STEPS = [
+  { number: "1", title: "Choose a quiz", description: "Select the published quizzes for this session." },
+  { number: "2", title: "Set the room", description: "Choose a mode, visibility, and player limit." },
+  { number: "3", title: "Invite players", description: "Share the room code when your room is ready." },
 ];
-
-function StepItem({ number, title, description, last = false }) {
-  return (
-    <li className="relative flex gap-3">
-      {!last && (
-        <span
-          aria-hidden="true"
-          className="absolute left-[1.0625rem] top-10 h-[calc(100%-1.5rem)] w-px bg-[var(--kyu-border)]"
-        />
-      )}
-      <span className="relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--kyu-teal-soft)] text-xs font-semibold tabular-nums text-[#145b46]">
-        {number}
-      </span>
-      <div className="min-w-0 pb-5">
-        <p className="text-sm font-semibold text-[var(--kyu-ink)]">
-          {title}
-        </p>
-        <p className="mt-1 text-sm leading-relaxed text-[var(--kyu-muted)]">
-          {description}
-        </p>
-      </div>
-    </li>
-  );
-}
 
 export default function CreateRoomPage() {
   return (
-    <main className="kyu-room-create mx-auto w-full max-w-7xl space-y-6 pb-8 sm:space-y-8">
-      <header className="relative isolate overflow-hidden rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-5 py-6 sm:px-8 sm:py-8 lg:px-10">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-24 -z-10 size-72 rounded-full bg-[var(--kyu-purple-soft)] opacity-60 blur-3xl"
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex min-h-7 items-center gap-2 rounded-full bg-[var(--kyu-teal-soft)] px-3 text-xs font-semibold text-[#145b46]">
-            <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
-            MULTIPLAYER
-          </span>
-          <span className="text-xs text-[var(--kyu-muted)]">
-            Room setup
-          </span>
+    <main className="kyu-rooms-page mx-auto w-full max-w-[88rem] space-y-7 pb-12 sm:space-y-9">
+      <header className="kyu-rooms-hero relative isolate overflow-hidden rounded-[1.75rem] px-6 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-11">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 -z-10 size-80 rounded-full border-[2.5rem] border-white/10" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 right-[28%] -z-10 size-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="relative max-w-3xl">
+          <div className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 text-xs font-bold uppercase tracking-[.1em] text-white/85">
+            <KyuIcon name="users" className="size-4" />
+            Live rooms
+          </div>
+          <h1 className="mt-4 text-balance font-display text-3xl font-extrabold leading-tight tracking-[-.04em] text-white sm:text-4xl lg:text-5xl">
+            Bring everyone into the game.
+          </h1>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-white/80 sm:text-base">
+            Choose your quizzes and room settings, then invite players with a code.
+          </p>
         </div>
-        <h1 className="mt-4 max-w-3xl font-display text-3xl font-bold tracking-tight text-[var(--kyu-ink)] sm:text-4xl">
-          Bring your group together.
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--kyu-muted)] sm:text-base">
-          Choose a published quiz, set up the room, and share its code.
-        </p>
       </header>
 
-      <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] lg:gap-6">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-7">
         <section
           aria-labelledby="room-setup-heading"
-          className="min-w-0 rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 sm:p-6 lg:p-7"
+          className="min-w-0 rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4 shadow-[0_2px_0_color-mix(in_srgb,var(--kyu-ink)_4%,transparent)] sm:p-6 lg:p-7"
         >
-          <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+          <div className="mb-6 flex flex-wrap items-start justify-between gap-3 border-b border-[var(--kyu-border)] pb-5">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--kyu-purple)]">
-                Configure session
-              </p>
-              <h2
-                id="room-setup-heading"
-                className="mt-1 font-display text-xl font-bold tracking-tight text-[var(--kyu-ink)] sm:text-2xl"
-              >
-                Create your room
+              <p className="text-xs font-bold uppercase tracking-[.1em] text-[var(--kyu-purple)]">Host a session</p>
+              <h2 id="room-setup-heading" className="mt-1 font-display text-xl font-extrabold tracking-tight text-[var(--kyu-ink)] sm:text-2xl">
+                Set up your room
               </h2>
-              <p className="mt-1 text-sm text-[var(--kyu-muted)]">
-                The room is created after confirmation.
-              </p>
             </div>
-            <span className="inline-flex min-h-8 items-center rounded-full border border-[var(--kyu-border)] bg-[var(--kyu-card)] px-3 text-xs font-medium text-[var(--kyu-muted)]">
-              3 steps
+            <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-[var(--kyu-teal-soft)] px-3 text-xs font-bold text-[#145b46]">
+              <KyuIcon name="users" className="size-3.5" />
+              Multiplayer
             </span>
           </div>
           <CreateRoomForm />
         </section>
 
         <aside className="grid min-w-0 gap-4 lg:sticky lg:top-6">
-          <section className="rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-5 sm:p-6">
-            <div className="mb-5 flex size-11 items-center justify-center rounded-2xl bg-[var(--kyu-purple-soft)] text-[#30278f]">
-              <KyuIcon name="plus" className="size-6" />
-            </div>
-            <h2 className="font-display text-lg font-semibold text-[var(--kyu-ink)]">
-              How it works
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--kyu-muted)]">
-              Set up, then host.
-            </p>
-            <ol className="mt-6">
-              {STEPS.map((step, index) => (
-                <StepItem key={step.number} {...step} last={index === STEPS.length - 1} />
+          <section className="rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-5 sm:p-6">
+            <h2 className="font-display text-base font-extrabold text-[var(--kyu-ink)]">Room setup</h2>
+            <ol className="mt-5 space-y-5">
+              {SETUP_STEPS.map((step, index) => (
+                <li key={step.number} className="flex gap-3">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--kyu-purple-soft)] text-sm font-extrabold tabular-nums text-[var(--kyu-purple)]">
+                    {step.number}
+                  </span>
+                  <div className="min-w-0 pt-0.5">
+                    <p className="text-sm font-bold text-[var(--kyu-ink)]">{step.title}</p>
+                    <p className="mt-1 text-xs leading-5 text-[var(--kyu-muted)]">{step.description}</p>
+                  </div>
+                </li>
               ))}
             </ol>
           </section>
 
-          <section className="rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4">
-            <p className="text-sm font-semibold text-[var(--kyu-ink)]">Playing on the same Wi-Fi?</p>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--kyu-muted)]">Use a dedicated local server for multiplayer gameplay, with cloud sign-in and result saving.</p>
-            <Link href="/room/lan" className="mt-3 inline-flex min-h-10 items-center rounded-full bg-[var(--kyu-teal-soft)] px-4 text-sm font-semibold text-[#145b46]">Open LAN multiplayer</Link>
+          <section className="rounded-[1.25rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-5">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46]">
+              <KyuIcon name="network" className="size-5" />
+            </div>
+            <h2 className="mt-3 text-sm font-extrabold text-[var(--kyu-ink)]">Playing on the same Wi-Fi?</h2>
+            <p className="mt-1 text-sm leading-5 text-[var(--kyu-muted)]">
+              Host a session through a dedicated local server.
+            </p>
+            <Link
+              href="/room/lan"
+              className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]"
+            >
+              Open LAN multiplayer
+              <KyuIcon name="arrowRight" className="size-4" />
+            </Link>
           </section>
 
-          <section className="flex items-start gap-3 rounded-[1.125rem] bg-[#fff4d8] p-4 text-[#704900]">
+          <section className="flex items-start gap-3 rounded-[1.25rem] border border-[#f0d99a] bg-[#fff7e4] p-4 text-[#704900] dark:border-[#6b5524] dark:bg-[#342a16] dark:text-[#f5d98f]">
             <KyuIcon name="info" className="mt-0.5 size-5 shrink-0" />
             <div className="min-w-0">
-              <p className="text-sm font-semibold">Public or private?</p>
-              <p className="mt-1 text-sm leading-relaxed opacity-90">
-                Public rooms appear in Quick Join. Private rooms require a room code.
+              <p className="text-sm font-bold">Room visibility</p>
+              <p className="mt-1 text-xs leading-5">
+                Public rooms can appear in Quick Join. Private rooms require an invite code.
               </p>
             </div>
           </section>
         </aside>
       </div>
+
+      <style jsx global>{`
+        .kyu-rooms-page { color:var(--kyu-ink); }
+        .kyu-rooms-hero {
+          background:linear-gradient(118deg,var(--kyu-purple) 0%,color-mix(in srgb,var(--kyu-purple) 78%,var(--kyu-ink)) 100%);
+          box-shadow:0 7px 0 color-mix(in srgb,var(--kyu-purple) 13%,transparent),0 18px 42px color-mix(in srgb,var(--kyu-purple) 13%,transparent);
+        }
+        @media (max-width:639px) {
+          .kyu-rooms-hero { border-radius:1.4rem; padding:1.375rem; }
+        }
+        @media (prefers-reduced-motion:reduce) {
+          .kyu-rooms-page *,.kyu-rooms-page *::before,.kyu-rooms-page *::after { animation:none!important; transition:none!important; }
+        }
+      `}</style>
     </main>
   );
 }
