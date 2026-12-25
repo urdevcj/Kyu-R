@@ -24,6 +24,7 @@ export default function SoloPage() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [retryAttempt, setRetryAttempt] = useState(0);
   const [finished, setFinished] = useState(false);
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
 
@@ -64,7 +65,7 @@ export default function SoloPage() {
 
     load();
     return () => { cancelled = true; };
-  }, [router.isReady, quizId]);
+  }, [router.isReady, quizId, retryAttempt]);
 
   const currentQuestion = questions[index] ?? null;
   const choices = useMemo(
@@ -114,9 +115,16 @@ export default function SoloPage() {
         title={loadError ? "Could not load quiz" : "Quiz not available"}
         description={loadError ? "Try again or return to the library." : "This quiz is empty."}
         action={(
-          <button type="button" onClick={() => router.push("/library")} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-[var(--md-sys-color-on-primary)]">
-            Back to Library
-          </button>
+          <div className="flex flex-wrap justify-center gap-3">
+            {loadError && (
+              <button type="button" onClick={() => setRetryAttempt((attempt) => attempt + 1)} className="min-h-11 rounded-full border border-[var(--md-sys-color-outline-variant)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+                Try again
+              </button>
+            )}
+            <button type="button" onClick={() => router.push("/library")} className="min-h-11 rounded-full bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">
+              Back to Library
+            </button>
+          </div>
         )}
       />
     );
