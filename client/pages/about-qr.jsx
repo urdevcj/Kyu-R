@@ -92,27 +92,28 @@ export default function AboutUsPage() {
             <span aria-current="page">About</span>
           </nav>
 
-          <header className="kyu-about-hub-hero">
+          <header className="kyu-about-hub-hero kyu-about-hub-hero-new">
             <div className="kyu-about-hub-hero-copy">
-              <span className="kyu-about-hub-eyebrow">THE KYU-R PROJECT</span>
-              <h1>Get to know <span>Kyu-R.</span></h1>
-              <p>Explore the project, meet the people behind its research, and find the information that helps you use the platform with confidence.</p>
+              <span className="kyu-about-hub-eyebrow">PLAY. LEARN. GROW.</span>
+              <h1>Make every <span>answer</span> count.</h1>
+              <p>Kyu-R brings people together through playful learning. Get to know the project, the research behind it, and the principles that guide the experience.</p>
               <Link href={ABOUT_LINK.href} className="kyu-about-hub-primary">
-                Discover Kyu-R
+                Explore the project
                 <AboutIcon name="arrowRight" className="h-4 w-4" />
               </Link>
             </div>
 
-            <div className="kyu-about-hub-hero-art" aria-hidden="true">
-              <span className="kyu-about-hub-orbit kyu-about-hub-orbit-one" />
-              <span className="kyu-about-hub-orbit kyu-about-hub-orbit-two" />
-              <span className="kyu-about-hub-art-tile kyu-about-hub-art-book"><AboutIcon name="openBook" className="h-7 w-7" /></span>
-              <span className="kyu-about-hub-art-tile kyu-about-hub-art-spark"><AboutIcon name="sparkles" className="h-6 w-6" /></span>
-              <span className="kyu-about-hub-art-tile kyu-about-hub-art-trophy"><AboutIcon name="trophy" className="h-7 w-7" /></span>
-              <span className="kyu-about-hub-art-dot kyu-about-hub-art-dot-one" />
-              <span className="kyu-about-hub-art-dot kyu-about-hub-art-dot-two" />
+            <div className="kyu-about-hub-hero-scene" aria-hidden="true">
+              <div className="kyu-about-hub-scene-card kyu-about-hub-scene-main">
+                <span className="kyu-about-hub-scene-label">THE KYU-R EXPERIENCE</span>
+                <strong>Curiosity in action.</strong>
+                <div className="kyu-about-hub-scene-progress"><span /></div>
+                <span className="kyu-about-hub-scene-caption">A little play. A lot of learning.</span>
+              </div>
+              <div className="kyu-about-hub-scene-chip kyu-about-hub-scene-play"><AboutIcon name="trophy" className="h-5 w-5" /><span>PLAY</span></div>
+              <div className="kyu-about-hub-scene-chip kyu-about-hub-scene-learn"><AboutIcon name="openBook" className="h-5 w-5" /><span>LEARN</span></div>
+              <span className="kyu-about-hub-scene-star" />
             </div>
-            <span className="kyu-about-hub-hero-decoration" aria-hidden="true" />
           </header>
 
           <section className="kyu-about-hub-feature" aria-labelledby="kyu-about-hub-feature-title">
