@@ -96,6 +96,7 @@ export default function QuizEditorPage() {
   const [questionErrors, setQuestionErrors] = useState({});
   const [dirtyQuestionIds, setDirtyQuestionIds] = useState(() => new Set());
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [savingMeta, setSavingMeta] = useState(false);
   const [savingQuestion, setSavingQuestion] = useState(false);
   const [publishLoading, setPublishLoading] = useState(false);
@@ -132,6 +133,7 @@ export default function QuizEditorPage() {
   const loadPage = useCallback(async () => {
     if (!quizId) return;
     setLoading(true);
+    setLoadError("");
     try {
       const [subjectData, languageData] = await Promise.all([
         getActiveSubjects(),
@@ -158,7 +160,9 @@ export default function QuizEditorPage() {
         setSelectedIndex(loadedQuestions.length ? 0 : -1);
       }
     } catch (error) {
-      toast.error(getErrorMessage(error, "Could not load the quiz editor."));
+      const message = getErrorMessage(error, "Could not load the quiz editor.");
+      setLoadError(message);
+      toast.error(message);
       if (!isNewRoute) router.replace("/create");
     } finally {
       setLoading(false);
@@ -417,7 +421,7 @@ export default function QuizEditorPage() {
   }
 
   if (!router.isReady || loading) {
-    return <div className="flex min-h-[40vh] items-center justify-center"><Spinner size="lg" /></div>;
+    return <div className="flex min-h-[40vh] items-center justify-center" role="status" aria-label="Loading quiz editor"><Spinner size="lg" /></div>;
   }
 
   const status = quiz?.status ?? "draft";
@@ -489,6 +493,13 @@ export default function QuizEditorPage() {
           )}
         </div>
       </header>
+
+      {loadError && (
+        <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)] sm:flex-row sm:items-center sm:justify-between">
+          <p>{loadError}</p>
+          <Button type="button" variant="secondary" onClick={() => void loadPage()}>Try again</Button>
+        </div>
+      )}
 
       <nav aria-label="Quiz creation progress">
         <ol className="grid gap-3 md:grid-cols-3">
