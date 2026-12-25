@@ -652,3 +652,73 @@ html.kyu-global-protection [role="textbox"] {
   background: var(--kyu-card) !important;
   box-shadow: var(--shadow-card);
 }
+
+
+/* Role-aware Admin workspace and public researcher content. */
+.admin-workspace {
+  background: var(--kyu-page) !important;
+  color: var(--kyu-ink) !important;
+}
+.admin-workspace > header {
+  border-color: var(--kyu-border) !important;
+  background: color-mix(in srgb, var(--kyu-card) 94%, transparent) !important;
+}
+.admin-workspace > header a:focus-visible,
+.admin-workspace > header button:focus-visible,
+.admin-workspace nav a:focus-visible,
+.admin-workspace main button:focus-visible,
+.admin-workspace main a:focus-visible {
+  outline: 2px solid var(--kyu-focus) !important;
+  outline-offset: 3px;
+}
+.admin-workspace .admin-nav,
+.admin-workspace aside {
+  border-color: var(--kyu-border);
+}
+.admin-workspace main > section,
+.admin-workspace main > div > section,
+.admin-workspace .kyu-admin-research-profile > section,
+.admin-workspace .kyu-admin-research-profile > div > section,
+.admin-workspace .kyu-admin-research > section,
+.admin-workspace .kyu-admin-research > div > section {
+  border-color: var(--kyu-border) !important;
+}
+.admin-workspace input:not([type="checkbox"]):not([type="radio"]),
+.admin-workspace textarea,
+.admin-workspace select {
+  border-color: var(--kyu-border-strong) !important;
+  border-radius: .75rem !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-ink) !important;
+}
+.admin-workspace input:focus,
+.admin-workspace textarea:focus,
+.admin-workspace select:focus {
+  border-color: var(--kyu-purple) !important;
+  box-shadow: 0 0 0 3px var(--color-brand-focus);
+  outline: none;
+}
+.kyu-public-researcher {
+  background: var(--kyu-page) !important;
+  color: var(--kyu-ink) !important;
+}
+.kyu-public-researcher h1,
+.kyu-public-researcher h2,
+.kyu-public-researcher h3 { color: var(--kyu-ink) !important; }
+.kyu-public-researcher section {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.125rem !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-ink);
+  box-shadow: var(--shadow-card);
+}
+.kyu-public-researcher section > header {
+  border-color: var(--kyu-border) !important;
+  background: var(--color-bg-muted) !important;
+}
+.kyu-public-researcher a { color: var(--kyu-purple); }
+.kyu-public-researcher button:focus-visible,
+.kyu-public-researcher a:focus-visible {
+  outline: 2px solid var(--kyu-focus);
+  outline-offset: 3px;
+}
