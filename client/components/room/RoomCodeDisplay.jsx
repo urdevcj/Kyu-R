@@ -115,14 +115,14 @@ export default function RoomCodeDisplay({ code, size = "default", inviteHref, cl
           <button
             type="button"
             onClick={handleCopyInvite}
-            aria-label={inviteCopied ? "Invite link copied" : "Copy invite link"}
+            aria-label={inviteCopied ? "Invite copied" : "Copy invite"}
             className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-4 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
           >
             {inviteCopied ? CHECK_ICON : COPY_ICON}
-            {inviteCopied ? "Invite link copied" : "Copy invite link"}
+            {inviteCopied ? "Invite copied" : "Copy invite"}
           </button>
           <p aria-live="polite" className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-            {inviteCopied ? "Ready to share." : "Send this link to invite a player directly."}
+            {inviteCopied ? "Ready to share." : "Share this link with your players."}
           </p>
         </div>
       )}
