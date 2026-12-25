@@ -311,7 +311,7 @@ export default function DateTimePicker({
             <label htmlFor={dateId} className="mb-1.5 block text-xs font-medium text-[var(--kyu-muted)]">{dateLabel}</label>
             <div className={cn(
               "group flex min-w-0 items-center gap-2 rounded-[var(--control-radius)] border bg-[var(--kyu-card)] px-3 shadow-sm transition-[border-color,box-shadow,background-color] duration-150",
-              error ? "border-[var(--kyu-error)]" : "border-[var(--kyu-border-strong)] hover:border-[var(--kyu-ink)]",
+              error ? "border-[var(--kyu-error)]" : "border-[var(--kyu-border-strong)] hover:border-[var(--kyu-purple)]",
               "focus-within:border-[var(--kyu-purple)] focus-within:ring-2 focus-within:ring-[var(--kyu-purple)]/20",
               (disabled || readOnly) && "bg-[var(--color-bg-muted)] opacity-60"
             )}>
@@ -344,7 +344,7 @@ export default function DateTimePicker({
           <div className="min-w-0">
             <label htmlFor={timeId} className="mb-1.5 block text-xs font-medium text-[var(--kyu-muted)]">{timeLabel}</label>
             <div className={cn(
-              "flex min-w-0 items-center gap-2 rounded-[.625rem] border bg-[var(--kyu-card)] px-3 transition-[border-color,box-shadow,background-color] duration-150",
+              "flex min-w-0 items-center gap-2 rounded-[var(--control-radius)] border bg-[var(--kyu-card)] px-3 shadow-sm transition-[border-color,box-shadow,background-color] duration-150",
               error ? "border-[var(--kyu-error)]" : "border-[var(--kyu-border-strong)] hover:border-[var(--kyu-ink)]",
               "focus-within:border-[var(--kyu-purple)] focus-within:ring-2 focus-within:ring-[var(--kyu-purple)]/20",
               (disabled || readOnly) && "bg-[var(--color-bg-muted)] opacity-60"
