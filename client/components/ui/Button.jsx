@@ -4,10 +4,10 @@ import Spinner from "@/components/ui/Spinner";
 
 const variantStyles = {
   primary: "bg-[var(--kyu-purple)] text-white shadow-sm hover:bg-[var(--kyu-purple-hover)] active:bg-[var(--kyu-purple-pressed)] focus-visible:ring-[var(--kyu-focus)] disabled:bg-[var(--color-bg-muted)] disabled:text-[var(--kyu-disabled)] disabled:shadow-none",
-  secondary: "border border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] text-[var(--kyu-ink)] hover:border-[var(--kyu-purple)] hover:bg-[var(--kyu-purple-soft)] focus-visible:ring-[var(--kyu-focus)] disabled:border-[var(--kyu-border)] disabled:text-[var(--kyu-disabled)]",
-  ghost: "bg-transparent text-[var(--kyu-purple)] hover:bg-[var(--kyu-purple-soft)] active:bg-[var(--kyu-purple-soft)] focus-visible:ring-[var(--kyu-focus)] disabled:text-[var(--kyu-disabled)]",
+  secondary: "border border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] text-[var(--kyu-ink)] hover:enabled:border-[var(--kyu-purple)] hover:enabled:bg-[var(--kyu-purple-hover)] hover:enabled:text-white active:enabled:bg-[var(--kyu-purple-pressed)] active:enabled:text-white focus-visible:ring-[var(--kyu-focus)] disabled:border-[var(--kyu-border)] disabled:text-[var(--kyu-disabled)]",
+  ghost: "bg-transparent text-[var(--kyu-purple)] hover:enabled:bg-[var(--kyu-purple-hover)] hover:enabled:text-white active:enabled:bg-[var(--kyu-purple-pressed)] active:enabled:text-white focus-visible:ring-[var(--kyu-focus)] disabled:text-[var(--kyu-disabled)]",
   destructive: "bg-[var(--kyu-error)] text-white hover:brightness-95 active:brightness-90 focus-visible:ring-[var(--kyu-error)] disabled:bg-[var(--color-bg-muted)] disabled:text-[var(--kyu-disabled)]",
-  "destructive-ghost": "bg-transparent text-[var(--kyu-error)] hover:bg-[var(--kyu-coral-soft)] focus-visible:ring-[var(--kyu-error)] disabled:text-[var(--kyu-disabled)]",
+  "destructive-ghost": "bg-transparent text-[var(--kyu-error)] hover:enabled:bg-[var(--kyu-error)] hover:enabled:text-white active:enabled:bg-[var(--kyu-error)] active:enabled:text-white focus-visible:ring-[var(--kyu-error)] disabled:text-[var(--kyu-disabled)]",
 };
 const sizeStyles = {
   sm: "min-h-11 px-3 text-sm gap-1.5 sm:min-h-9",

@@ -49,37 +49,28 @@ export default function RoomVisibilityToggle({
               onClick={() => !disabled && onChange(config.value)}
               disabled={disabled}
               className={cn(
-                "flex min-h-16 items-center gap-3 rounded-[.875rem] border px-3 py-3 text-left transition-colors",
+                "group flex min-h-16 items-center gap-3 rounded-[.875rem] border px-3 py-3 text-left transition-[color,background-color,border-color]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)]",
                 isSelected
-                  ? "border-[var(--kyu-purple)] bg-[var(--kyu-teal-soft)]"
-                  : "border-[var(--kyu-border)] bg-[var(--kyu-card)] hover:border-[var(--kyu-border-strong)] hover:bg-[var(--color-bg-muted)]",
+                  ? "border-[var(--kyu-purple)] bg-[var(--kyu-purple)] text-white"
+                  : "border-[var(--kyu-border)] bg-[var(--kyu-card)] text-[var(--kyu-ink)] hover:border-[var(--kyu-purple)] hover:bg-[var(--kyu-purple-hover)] hover:text-white active:border-[var(--kyu-purple)] active:bg-[var(--kyu-purple-pressed)] active:text-white",
                 disabled && "cursor-not-allowed opacity-60"
               )}
             >
               <span
                 className={cn(
-                  "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
+                  "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors",
                   isSelected
-                    ? "bg-[var(--kyu-purple)] text-[#fff]"
-                    : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)]"
+                    ? "bg-white/15 text-white"
+                    : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)] group-hover:bg-white/15 group-hover:text-white group-active:bg-white/15 group-active:text-white"
                 )}
               >
                 {config.icon}
               </span>
 
-              <div className="flex flex-col gap-0.5 min-w-0">
-                <span
-                  className={cn(
-                    "text-xs font-semibold",
-                    isSelected
-                      ? "text-[#145b46]"
-                      : "text-[var(--kyu-ink)]"
-                  )}
-                >
-                  {config.label}
-                </span>
-                <span className="text-xs leading-snug text-[var(--kyu-muted)]">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-xs font-semibold">{config.label}</span>
+                <span className="text-xs leading-snug text-current/80">
                   {config.description}
                 </span>
               </div>
