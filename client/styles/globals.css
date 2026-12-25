@@ -5704,3 +5704,18 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .kyu-card-interactive, .kyu-card-interactive:hover { transition: none; transform: none; }
 }
+
+/* Phone destination bar: persistent navigation stays below the task content. */
+@layer components {
+  .kyu-mobile-nav-wrap {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--kyu-border);
+    background: color-mix(in srgb, var(--kyu-card) 94%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
