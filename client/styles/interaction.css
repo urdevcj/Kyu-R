@@ -137,3 +137,685 @@ html.kyu-global-protection [role="textbox"] {
 @media (prefers-reduced-motion: reduce) {
   .kyu-context-menu { animation: none !important; }
 }
+
+
+/* Kyu-R learning journey polish — applied after legacy interaction layers. */
+.kyu-library-header {
+  border-color: var(--kyu-border) !important;
+  padding-bottom: 1.25rem;
+}
+.kyu-library-controls {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.25rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-library-results-heading { border-color: var(--kyu-border) !important; }
+.kyu-library-motion .kyu-library-grid > li > article {
+  border: 1px solid var(--kyu-border) !important;
+  border-radius: 1.125rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-library-motion .kyu-library-grid > li > article:hover {
+  border-color: var(--kyu-purple) !important;
+}
+.kyu-library-motion .kyu-library-controls [role="search"] input {
+  border-color: var(--kyu-border-strong);
+  border-radius: .875rem;
+  background: var(--kyu-page);
+}
+.kyu-library-motion .kyu-library-controls [role="search"] input:focus {
+  border-color: var(--kyu-purple);
+  box-shadow: 0 0 0 3px var(--color-brand-focus);
+}
+.kyu-quiz-detail {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.5rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-quiz-detail-rail { background: var(--color-bg-muted) !important; }
+.kyu-quiz-detail-play {
+  border-color: var(--kyu-purple) !important;
+  border-radius: .875rem !important;
+  background: var(--kyu-purple) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 14px rgb(91 79 232 / 18%) !important;
+}
+.kyu-quiz-detail-play:hover { background: var(--kyu-purple-hover) !important; }
+.kyu-quiz-detail-play-icon { color: var(--kyu-purple) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .kyu-library-motion .kyu-library-grid > li > article,
+  .kyu-quiz-detail, .kyu-quiz-detail * { animation: none !important; transition: none !important; }
+}
+
+
+/* Concentration mode: quiet Kyu-R surfaces and answer-first layout. */
+.game-screen.focus-arena { background: var(--kyu-page) !important; color: var(--kyu-ink) !important; }
+.solo-hud {
+  border-color: var(--kyu-border) !important;
+  background: color-mix(in srgb, var(--kyu-card) 96%, transparent) !important;
+  box-shadow: 0 1px 0 var(--kyu-border) !important;
+}
+.solo-hud > div:first-child p { color: var(--kyu-purple) !important; }
+.solo-question-display h2 {
+  border: 1px solid var(--kyu-border) !important;
+  border-radius: 1.25rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card) !important;
+  color: var(--kyu-ink) !important;
+}
+.solo-stage-label, .solo-answer-heading span { color: var(--kyu-muted) !important; }
+.solo-answer-heading h3 { color: var(--kyu-ink) !important; }
+.solo-answer-stage [role="group"] > button {
+  min-height: 4rem;
+  border-radius: 1rem !important;
+  border-width: 1px;
+  box-shadow: 0 2px 8px rgb(36 37 58 / 5%);
+}
+.solo-next-action {
+  border-radius: .95rem !important;
+  background: var(--kyu-purple) !important;
+  color: #fff !important;
+  box-shadow: 0 7px 18px rgb(91 79 232 / 18%) !important;
+}
+.solo-next-action:hover { background: var(--kyu-purple-hover) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .solo-question-stage.question-enter, .solo-answer-stage.question-enter { animation: none !important; }
+  .solo-answer-stage [role="group"] > button:not(:disabled):hover { transform: none !important; }
+}
+:root[data-reduced-motion="true"] .solo-question-stage.question-enter,
+:root[data-reduced-motion="true"] .solo-answer-stage.question-enter { animation: none !important; }
+
+
+/* Review is a quiet reading task: strong question hierarchy, calm answer states. */
+.kyu-review-page > section > ol > li > article {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.25rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.kyu-review-page > div > header {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.5rem !important;
+  background: linear-gradient(125deg, var(--kyu-purple-soft), var(--kyu-card) 72%) !important;
+}
+.kyu-review-page h1, .kyu-review-page h2 { color: var(--kyu-ink); }
+.kyu-review-page p { line-height: 1.65; }
+
+
+/* Shared Kyu-R field family — persistent labels, readable surfaces, visible focus. */
+@layer components {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    border-radius: .75rem;
+    border-color: var(--kyu-border-strong);
+    background-color: var(--kyu-card);
+    color: var(--kyu-ink);
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"])::placeholder,
+  textarea::placeholder { color: var(--kyu-muted); opacity: 1; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--kyu-purple);
+    box-shadow: 0 0 0 3px var(--color-brand-focus);
+    outline: none;
+  }
+  input:disabled, textarea:disabled, select:disabled {
+    background-color: var(--color-bg-muted);
+    color: var(--kyu-disabled);
+    cursor: not-allowed;
+  }
+  .kyu-modal-panel {
+    border: 1px solid var(--kyu-border);
+    border-radius: 1.5rem;
+    background: var(--kyu-card);
+    color: var(--kyu-ink);
+    box-shadow: var(--shadow-modal);
+  }
+}
+
+
+/* Creator workspace: clear step hierarchy, calm editor panels, obvious save state. */
+.kyu-create-list-motion .kyu-create-list-header,
+.kyu-create-editor-header { border-color: var(--kyu-border) !important; }
+.kyu-create-list-motion .kyu-create-list-header h1,
+.kyu-create-editor-header h1 { color: var(--kyu-ink) !important; }
+.kyu-create-editor-header a { color: var(--kyu-muted); }
+.kyu-create-editor-grid .kyu-create-editor-panel,
+.kyu-create-editor-grid .kyu-create-question-stage,
+.kyu-create-editor-toolbar,
+.kyu-create-list-collection .kyu-create-quiz-grid > li > article {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.125rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-create-editor-grid .kyu-create-editor-setup > div.rounded-2xl,
+.kyu-create-editor-grid .kyu-create-question-stage section.rounded-2xl {
+  border-color: var(--kyu-border) !important;
+  background: var(--color-bg-muted) !important;
+}
+.kyu-create-editor-grid .kyu-publish-controls {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.125rem !important;
+  background: var(--color-bg-muted) !important;
+}
+.kyu-create-editor-grid [aria-current="step"] {
+  border-color: var(--kyu-purple) !important;
+  background: var(--kyu-purple-soft) !important;
+}
+.kyu-create-editor-grid .kyu-create-question-stage {
+  min-width: 0;
+}
+.kyu-create-list-motion .kyu-create-quiz-grid > li > article {
+  border-radius: 1.125rem !important;
+  background: var(--kyu-card) !important;
+}
+@media (max-width: 767px) {
+  .kyu-create-editor-toolbar { align-items: stretch; }
+  .kyu-create-editor-toolbar > div:last-child { width: 100%; justify-content: stretch; }
+  .kyu-create-editor-toolbar > div:last-child > button { flex: 1 1 auto; }
+}
+
+
+/* Live rooms: Kyu-R gold for session context, purple for actions, no decorative loops. */
+.kyu-room-create > header {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.5rem !important;
+  background: linear-gradient(125deg, var(--kyu-purple-soft), var(--kyu-card) 72%) !important;
+}
+.kyu-room-create > div > section,
+.kyu-room-create > div > aside > section {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.25rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-room-lobby > section:first-child {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.5rem !important;
+  background: linear-gradient(125deg, var(--kyu-purple-soft), var(--kyu-card) 70%) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.kyu-room-lobby > section:first-child > div[style],
+.kyu-room-lobby span[class*="animate-pulse"] { animation: none !important; }
+.kyu-room-lobby > section:first-child > div[style] { display: none !important; }
+.kyu-room-lobby section:not(:first-child),
+.kyu-room-lobby section:not(:first-child) section {
+  border-color: var(--kyu-border) !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-room-lobby button:focus-visible,
+.kyu-room-game button:focus-visible,
+.kyu-room-results button:focus-visible,
+.kyu-lan-room button:focus-visible {
+  outline: 2px solid var(--kyu-focus);
+  outline-offset: 3px;
+}
+.kyu-room-game, .kyu-room-results, .kyu-lan-room {
+  background: var(--kyu-page) !important;
+  color: var(--kyu-ink) !important;
+}
+.kyu-room-game .match-hud {
+  border-color: var(--kyu-border) !important;
+  background: var(--kyu-card) !important;
+  box-shadow: 0 2px 12px rgb(36 37 58 / 5%) !important;
+}
+.kyu-room-game .match-question-panel {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.25rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.kyu-room-game .match-answer-panel [role="group"] > button {
+  min-height: 3.75rem;
+  border-radius: 1rem;
+  border-color: var(--kyu-border);
+  background: var(--kyu-card);
+}
+.kyu-room-game .match-answer-panel [role="group"] > button[aria-pressed="true"],
+.kyu-room-game .match-answer-panel [role="group"] > button[data-selected="true"] {
+  border-color: var(--kyu-purple);
+  background: var(--kyu-purple-soft);
+}
+.kyu-room-results > main > header {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.5rem !important;
+  background: linear-gradient(125deg, var(--kyu-purple-soft), var(--kyu-card) 72%) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.kyu-room-results > main > section,
+.kyu-room-results > main > div > section {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.25rem !important;
+  background: var(--kyu-card) !important;
+}
+.kyu-lan-room > div > header,
+.kyu-lan-room > div > section {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.25rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.kyu-lan-room > div > header {
+  background: linear-gradient(125deg, var(--kyu-purple-soft), var(--kyu-card) 72%) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-room-lobby *, .kyu-room-game *, .kyu-room-results *, .kyu-lan-room * {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+:root[data-reduced-motion="true"] .kyu-room-lobby *,
+:root[data-reduced-motion="true"] .kyu-room-game *,
+:root[data-reduced-motion="true"] .kyu-room-results *,
+:root[data-reduced-motion="true"] .kyu-lan-room * {
+  animation: none !important;
+  transition: none !important;
+}
+
+
+/* Supporting destinations: bring the existing data views into the Kyu-R surface system. */
+.kyu-performance-motion, .kyu-profile-motion, .kyu-settings-motion,
+.kyu-notifications-page, .kyu-leaderboard-motion, .kyu-about-motion {
+  color: var(--kyu-ink);
+}
+.kyu-performance-motion .kyu-performance-header,
+.kyu-leaderboard-motion .kyu-leaderboard-header,
+.kyu-profile-motion .kyu-profile-header,
+.kyu-settings-motion .kyu-settings-header,
+.kyu-notifications-heading,
+.kyu-announcements-heading,
+.kyu-about-motion .kyu-about-header,
+.kyu-admin-heading {
+  border-color: var(--kyu-border) !important;
+}
+.kyu-performance-motion h1, .kyu-profile-motion h1,
+.kyu-settings-motion h1, .kyu-notifications-page h1,
+.kyu-leaderboard-motion h1, .kyu-about-motion h1,
+.kyu-admin-heading h1, .kyu-announcements-heading h1 {
+  color: var(--kyu-ink) !important;
+}
+.kyu-performance-motion .kyu-performance-dashboard > section,
+.kyu-performance-motion .kyu-performance-metric,
+.kyu-performance-motion .kyu-performance-insight-card,
+.kyu-profile-motion .kyu-profile-activity,
+.kyu-profile-motion .kyu-profile-stat-card,
+.kyu-profile-motion .kyu-profile-performance > section,
+.kyu-settings-motion > section,
+.kyu-profile-history-results,
+.kyu-profile-history-state,
+.kyu-notifications-overview,
+.kyu-notifications-content,
+.kyu-notifications-list-panel,
+.kyu-leaderboard-position,
+.kyu-leaderboard-podium-card,
+.kyu-leaderboard-rankings,
+.kyu-leaderboard-rules,
+.kyu-about-section,
+.kyu-about-featured,
+.kyu-admin-metric,
+.kyu-admin-group,
+.kyu-admin-tool-card {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.125rem !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-ink);
+  box-shadow: var(--shadow-card);
+}
+.kyu-performance-motion .kyu-performance-metric,
+.kyu-profile-motion .kyu-profile-stat-card,
+.kyu-leaderboard-motion .kyu-leaderboard-podium-card {
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.kyu-performance-motion .kyu-performance-metric:hover,
+.kyu-profile-motion .kyu-profile-stat-card:hover,
+.kyu-leaderboard-motion .kyu-leaderboard-podium-card:hover {
+  border-color: var(--kyu-purple) !important;
+  box-shadow: var(--shadow-card-hover);
+}
+.kyu-profile-motion .kyu-profile-tabs { border-color: var(--kyu-border) !important; }
+.kyu-profile-motion .kyu-profile-tab[aria-selected="true"] {
+  color: var(--kyu-purple) !important;
+}
+.kyu-profile-motion .kyu-profile-tab-indicator { background: var(--kyu-purple) !important; }
+.kyu-profile-history-motion > header,
+.kyu-profile-history-motion > section {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1rem;
+  background: var(--kyu-card);
+}
+.kyu-notifications-page .kyu-notifications-overview {
+  border: 1px solid var(--kyu-border) !important;
+  padding: .75rem 1rem;
+  background: var(--kyu-card) !important;
+}
+.kyu-notifications-page .kyu-notifications-list-panel {
+  border: 1px solid var(--kyu-border) !important;
+  overflow: hidden;
+}
+.kyu-notifications-page .kyu-notifications-mark-all,
+.kyu-notifications-page .kyu-notifications-tab {
+  border-color: var(--kyu-border) !important;
+  color: var(--kyu-ink);
+}
+.kyu-notifications-page .kyu-notifications-mark-all:hover:not(:disabled),
+.kyu-notifications-page .kyu-notifications-tab[aria-selected="true"] {
+  border-color: var(--kyu-purple) !important;
+  background: var(--kyu-purple-soft) !important;
+  color: var(--kyu-purple) !important;
+}
+.kyu-announcements-heading { border-color: var(--kyu-border) !important; }
+.kyu-announcements-kicker, .kyu-notifications-eyebrow,
+.kyu-admin-eyebrow, .kyu-admin-section-kicker { color: var(--kyu-purple) !important; }
+.kyu-announcements-refresh {
+  border-color: var(--kyu-border) !important;
+  border-radius: .8rem !important;
+  color: var(--kyu-ink) !important;
+  background: var(--kyu-card) !important;
+}
+.kyu-announcement-feed { gap: .9rem !important; }
+.kyu-announcement-card {
+  overflow: hidden !important;
+  border: 1px solid var(--kyu-border) !important;
+  border-radius: 1.125rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-announcement-card:first-child { border-top: 1px solid var(--kyu-border) !important; }
+.kyu-announcement-card-main { padding: 1.1rem !important; }
+.kyu-announcement-state {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.125rem !important;
+  background: var(--kyu-card) !important;
+}
+.kyu-discussion-thread, .kyu-reply-composer {
+  border-color: var(--kyu-border) !important;
+}
+.kyu-comment-composer-field {
+  border-color: var(--kyu-border) !important;
+  border-radius: .8rem !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-ink) !important;
+}
+.kyu-leaderboard-position {
+  border-color: color-mix(in srgb, var(--kyu-purple) 35%, var(--kyu-border)) !important;
+  background: var(--kyu-purple-soft) !important;
+}
+.kyu-leaderboard-rankings { overflow: hidden; }
+.kyu-leaderboard-row { border-radius: .8rem; }
+.kyu-leaderboard-row:hover { background: var(--kyu-purple-soft) !important; }
+.kyu-about-motion {
+  background: var(--kyu-page) !important;
+  color: var(--kyu-ink) !important;
+}
+.kyu-about-motion .kyu-about-section,
+.kyu-about-motion .kyu-about-featured,
+.kyu-about-motion .kyu-about-link {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.125rem !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-ink) !important;
+}
+.kyu-about-motion .kyu-about-featured {
+  background: linear-gradient(125deg, var(--kyu-purple-soft), var(--kyu-card) 76%) !important;
+}
+.kyu-about-motion .kyu-about-link-icon {
+  background: var(--kyu-purple-soft) !important;
+  color: var(--kyu-purple) !important;
+}
+.kyu-admin-heading {
+  border-bottom: 1px solid var(--kyu-border) !important;
+}
+.kyu-admin-context, .kyu-admin-role-chip, .kyu-admin-tool-count {
+  border-color: var(--kyu-border) !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-muted) !important;
+}
+.kyu-admin-metric, .kyu-admin-group, .kyu-admin-tool-card {
+  border: 1px solid var(--kyu-border) !important;
+  border-radius: 1rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-admin-metric-symbol {
+  border-radius: .7rem !important;
+  background: var(--kyu-purple-soft) !important;
+  color: var(--kyu-purple) !important;
+}
+.kyu-admin-tool-card:hover {
+  border-color: var(--kyu-purple) !important;
+  box-shadow: var(--shadow-card-hover);
+}
+.kyu-admin-loading-dot { background: var(--kyu-purple) !important; }
+.kyu-performance-motion button:focus-visible,
+.kyu-profile-motion button:focus-visible,
+.kyu-settings-motion button:focus-visible,
+.kyu-notifications-page button:focus-visible,
+.kyu-leaderboard-motion button:focus-visible,
+.kyu-about-motion a:focus-visible,
+.kyu-admin-motion button:focus-visible,
+.kyu-announcements-refresh:focus-visible,
+.kyu-announcement-card button:focus-visible {
+  outline: 2px solid var(--kyu-focus) !important;
+  outline-offset: 3px;
+}
+@media (max-width: 640px) {
+  .kyu-notifications-heading, .kyu-announcements-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: .9rem;
+  }
+  .kyu-notifications-mark-all, .kyu-announcements-refresh { min-height: 2.75rem; }
+  .kyu-leaderboard-rankings { overflow-x: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-performance-motion *, .kyu-profile-motion *, .kyu-settings-motion *,
+  .kyu-notifications-page *, .kyu-leaderboard-motion *, .kyu-about-motion *,
+  .kyu-admin-motion *, .kyu-announcement-card * {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+.admin-page.kyu-admin-overview {
+  color: var(--kyu-ink);
+}
+.admin-page.kyu-admin-overview .kyu-admin-heading,
+.admin-page.kyu-admin-overview .kyu-admin-section-heading {
+  border-color: var(--kyu-border) !important;
+}
+.admin-page.kyu-admin-overview .kyu-admin-metric,
+.admin-page.kyu-admin-overview .kyu-admin-tool-card {
+  background: var(--kyu-card) !important;
+}
+.kyu-profile-history-motion {
+  color: var(--kyu-ink);
+}
+.kyu-profile-history-motion > header {
+  border-color: var(--kyu-border) !important;
+}
+.kyu-profile-history-motion > header h1 {
+  color: var(--kyu-ink) !important;
+}
+.kyu-profile-history-motion > section,
+.kyu-profile-history-motion > div > section {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.125rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card);
+}
+
+
+/* Role-aware Admin workspace and public researcher content. */
+.admin-workspace {
+  background: var(--kyu-page) !important;
+  color: var(--kyu-ink) !important;
+}
+.admin-workspace > header {
+  border-color: var(--kyu-border) !important;
+  background: color-mix(in srgb, var(--kyu-card) 94%, transparent) !important;
+}
+.admin-workspace > header a:focus-visible,
+.admin-workspace > header button:focus-visible,
+.admin-workspace nav a:focus-visible,
+.admin-workspace main button:focus-visible,
+.admin-workspace main a:focus-visible {
+  outline: 2px solid var(--kyu-focus) !important;
+  outline-offset: 3px;
+}
+.admin-workspace .admin-nav,
+.admin-workspace aside {
+  border-color: var(--kyu-border);
+}
+.admin-workspace main > section,
+.admin-workspace main > div > section,
+.admin-workspace .kyu-admin-research-profile > section,
+.admin-workspace .kyu-admin-research-profile > div > section,
+.admin-workspace .kyu-admin-research > section,
+.admin-workspace .kyu-admin-research > div > section {
+  border-color: var(--kyu-border) !important;
+}
+.admin-workspace input:not([type="checkbox"]):not([type="radio"]),
+.admin-workspace textarea,
+.admin-workspace select {
+  border-color: var(--kyu-border-strong) !important;
+  border-radius: .75rem !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-ink) !important;
+}
+.admin-workspace input:focus,
+.admin-workspace textarea:focus,
+.admin-workspace select:focus {
+  border-color: var(--kyu-purple) !important;
+  box-shadow: 0 0 0 3px var(--color-brand-focus);
+  outline: none;
+}
+.kyu-public-researcher {
+  background: var(--kyu-page) !important;
+  color: var(--kyu-ink) !important;
+}
+.kyu-public-researcher h1,
+.kyu-public-researcher h2,
+.kyu-public-researcher h3 { color: var(--kyu-ink) !important; }
+.kyu-public-researcher section {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.125rem !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-ink);
+  box-shadow: var(--shadow-card);
+}
+.kyu-public-researcher section > header {
+  border-color: var(--kyu-border) !important;
+  background: var(--color-bg-muted) !important;
+}
+.kyu-public-researcher a { color: var(--kyu-purple); }
+.kyu-public-researcher button:focus-visible,
+.kyu-public-researcher a:focus-visible {
+  outline: 2px solid var(--kyu-focus);
+  outline-offset: 3px;
+}
+
+
+/* Shared primitives: modal, feedback, inputs, badges and switch controls. */
+.kyu-modal-overlay { background: rgb(24 22 42 / 48%) !important; }
+.kyu-modal-panel {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.35rem !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-ink) !important;
+  box-shadow: var(--shadow-modal) !important;
+}
+.kyu-modal-panel > header { border-color: var(--kyu-border) !important; }
+.kyu-modal-panel h2 { color: var(--kyu-ink) !important; }
+.kyu-modal-panel button:focus-visible,
+.kyu-modal-panel a:focus-visible {
+  outline: 2px solid var(--kyu-focus) !important;
+  outline-offset: 3px;
+}
+.kyu-modal-panel input:not([type="checkbox"]):not([type="radio"]),
+.kyu-modal-panel textarea,
+.kyu-modal-panel select {
+  border-color: var(--kyu-border-strong);
+  border-radius: .75rem;
+  background: var(--kyu-page);
+  color: var(--kyu-ink);
+}
+.kyu-modal-panel input:focus,
+.kyu-modal-panel textarea:focus,
+.kyu-modal-panel select:focus {
+  border-color: var(--kyu-purple);
+  box-shadow: 0 0 0 3px var(--color-brand-focus);
+  outline: none;
+}
+.kyu-toast {
+  border: 1px solid var(--kyu-border) !important;
+  border-radius: 1rem !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-ink) !important;
+  box-shadow: var(--shadow-modal) !important;
+}
+.kyu-toast button:focus-visible {
+  outline: 2px solid var(--kyu-focus);
+  outline-offset: 3px;
+}
+.kyu-error-page {
+  background:
+    radial-gradient(ellipse at 50% 35%, var(--kyu-purple-soft), transparent 58%),
+    var(--kyu-page) !important;
+  color: var(--kyu-ink) !important;
+}
+.kyu-error-page h1 { color: var(--kyu-ink) !important; }
+.kyu-error-page a {
+  border-radius: 999px;
+  background: var(--kyu-purple) !important;
+  color: white !important;
+  box-shadow: var(--shadow-card);
+}
+.kyu-error-page a:focus-visible {
+  outline: 3px solid var(--kyu-focus);
+  outline-offset: 4px;
+}
+.kyu-user-page { color: var(--kyu-ink); }
+.kyu-user-page .kyu-user-metric,
+.kyu-user-page .kyu-user-access-module {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1rem !important;
+  background: var(--kyu-card) !important;
+}
+
+
+/* Access-management surfaces share the same admin workspace language. */
+.kyu-admin-users-motion { color: var(--kyu-ink); }
+.kyu-admin-users-motion .kyu-user-heading,
+.kyu-admin-users-motion .kyu-user-section-heading {
+  border-color: var(--kyu-border) !important;
+}
+.kyu-admin-users-motion .kyu-user-metric,
+.kyu-admin-users-motion .kyu-user-access-module {
+  border: 1px solid var(--kyu-border) !important;
+  border-radius: 1rem !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-ink);
+  box-shadow: var(--shadow-card);
+}
+.kyu-admin-users-motion .kyu-user-section-code,
+.kyu-admin-users-motion .kyu-user-eyebrow { color: var(--kyu-purple) !important; }
+.kyu-toast-item {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1rem !important;
+  background: var(--kyu-card) !important;
+  color: var(--kyu-ink) !important;
+  box-shadow: var(--shadow-modal) !important;
+}
+.kyu-toast-item button:focus-visible {
+  outline: 2px solid var(--kyu-focus);
+  outline-offset: 3px;
+}

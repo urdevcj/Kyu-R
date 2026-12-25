@@ -6,18 +6,18 @@ import { cn } from "../../utils/cn";
 import { KyuIcon } from "../icons";
 
 const PAGE_CONTEXT = [
-  { matches: (path) => path === ROUTES.DASHBOARD, title: "Dashboard" },
+  { matches: (path) => path === ROUTES.DASHBOARD, title: "Home" },
   { matches: (path) => path === ROUTES.LIBRARY, title: "Quiz Library" },
   { matches: (path) => path.startsWith("/library/"), title: "Quiz Details" },
   { matches: (path) => path === ROUTES.CREATE, title: "Create" },
   { matches: (path) => path.startsWith("/create/"), title: "Edit Quiz" },
-  { matches: (path) => path === ROUTES.PERFORMANCE, title: "Performance" },
+  { matches: (path) => path === ROUTES.PERFORMANCE, title: "Progress" },
   { matches: (path) => path === ROUTES.LEADERBOARD, title: "Global Leaderboard" },
   { matches: (path) => path === ROUTES.ANNOUNCEMENTS, title: "Announcements" },
   { matches: (path) => path === ROUTES.NOTIFICATIONS, title: "Notifications" },
   { matches: (path) => path === ROUTES.PROFILE_SETTINGS, title: "Settings" },
   { matches: (path) => path === ROUTES.PROFILE_HISTORY, title: "Quiz History" },
-  { matches: (path) => path === ROUTES.PROFILE, title: "My Profile" },
+  { matches: (path) => path === ROUTES.PROFILE, title: "Account" },
   { matches: (path) => path === ROUTES.ADMIN || path.startsWith("/admin/"), title: "Administration" },
   { matches: (path) => path === ROUTES.ROOM_CREATE, title: "Create a Room" },
   { matches: (path) => path.startsWith("/room/") && path.endsWith("/lobby"), title: "Room Lobby" },

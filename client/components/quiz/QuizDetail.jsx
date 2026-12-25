@@ -145,7 +145,7 @@ export default function QuizDetail({ quiz, onPlay, onDeleted, onStatusChange }) 
         {status === "published" && onPlay ? (
           <button type="button" onClick={onPlay} className="kyu-quiz-detail-play">
             <span className="kyu-quiz-detail-play-icon"><PlayIcon /></span>
-            <span>Play this quiz</span>
+            <span>Start practice</span>
             <KyuIcon name="chevronRight" className="h-4 w-4" />
           </button>
         ) : (

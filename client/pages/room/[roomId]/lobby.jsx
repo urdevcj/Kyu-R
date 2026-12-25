@@ -56,7 +56,7 @@ export default function LobbyPage() {
 
   if (!roomCode) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center px-4 py-10">
+      <main className="kyu-room-lobby flex min-h-[70vh] items-center justify-center px-4 py-10">
         {joinError ? (
           <section role="alert" className="w-full max-w-md rounded-[2rem] border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-6 text-center text-[var(--md-sys-color-on-error-container)]">
             <h1 className="text-lg font-bold">Could not join this lobby</h1>
@@ -82,7 +82,7 @@ export default function LobbyPage() {
   const playerCount = players?.length ?? 0;
 
   return (
-    <main className="mx-auto w-full max-w-[80rem] space-y-5 px-4 py-5 motion-safe:animate-fade-in sm:space-y-7 sm:px-6 sm:py-8 lg:px-8">
+    <main className="kyu-room-lobby mx-auto w-full max-w-[80rem] space-y-5 px-4 py-5 motion-safe:animate-fade-in sm:space-y-7 sm:px-6 sm:py-8 lg:px-8">
       <section className="group relative isolate overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-[0_0.75rem_2.5rem_rgb(20_20_40/0.055)] transition-shadow duration-500 hover:shadow-[0_1rem_3rem_rgb(20_20_40/0.09)] sm:rounded-[2rem]">
         <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full blur-3xl motion-safe:animate-pulse-soft" style={{ backgroundColor: "color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent)" }} />
         <div className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-64 w-64 rounded-full blur-3xl motion-safe:animate-pulse-soft" style={{ backgroundColor: "color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent)" }} />
@@ -90,13 +90,13 @@ export default function LobbyPage() {
           <div className="min-w-0">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--md-sys-color-tertiary)]/20 bg-[var(--md-sys-color-tertiary-container)] px-3.5 py-2 text-xs font-semibold text-[var(--md-sys-color-on-tertiary-container)]">
               <span className="h-2 w-2 rounded-full bg-[var(--md-sys-color-tertiary)] motion-safe:animate-pulse" />
-              LIVE ROOM · WAITING LOBBY
+              LIVE GAME · LOBBY
             </div>
             <p className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">
               {isHost ? "You're hosting this session" : "You're in the lobby"}
             </p>
             <h1 className="mt-1 break-words font-display text-[clamp(2rem,5vw,3.25rem)] font-extrabold leading-[1.08] tracking-tight text-[var(--md-sys-color-on-surface)]">
-              Waiting for players
+              Waiting for everyone…
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
               {isHost
@@ -192,7 +192,7 @@ export default function LobbyPage() {
             <div className="mb-4">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Ready when you are</p>
               <h2 className="mt-1 font-display text-lg font-bold text-[var(--md-sys-color-on-surface)]">
-                {isHost ? "Start the session" : "Hang tight"}
+                {isHost ? "Start game" : "Hang tight"}
               </h2>
               <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
                 {isHost

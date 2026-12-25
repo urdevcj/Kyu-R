@@ -143,13 +143,13 @@ export default function LibraryPage() {
       <header className="kyu-library-header flex flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">
-            Community catalog
+            YOUR NEXT QUIZ
           </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-4xl">
-            Explore quizzes
+            Find your next quiz
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
-            Find a topic to practise, compare challenge levels, and open a quiz when you are ready.
+            Search quizzes, topics, or creators. Filter by subject, language, or difficulty.
           </p>
         </div>
 
@@ -168,11 +168,11 @@ export default function LibraryPage() {
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="md3-title-large text-[var(--md-sys-color-on-surface)]">
-              Search and filter
+            <h2 className="text-lg font-bold tracking-tight text-[var(--kyu-ink)]">
+              Find a quiz
             </h2>
             <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-              Search by title, then narrow results by subject, language, or difficulty.
+              Start with a keyword, then narrow your results.
             </p>
           </div>
           {hasActiveCriteria && (
@@ -208,7 +208,7 @@ export default function LibraryPage() {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <h2 className="md3-title-large text-[var(--md-sys-color-on-surface)]">
-                Published quizzes
+                Quiz results
               </h2>
               {Number.isFinite(total) && (
                 <span className="rounded-full bg-[var(--md-sys-color-surface-container-high)] px-2.5 py-1 text-xs font-semibold tabular-nums text-[var(--md-sys-color-on-surface-variant)]">
@@ -235,7 +235,7 @@ export default function LibraryPage() {
               disabled={loading}
               className="min-h-9 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Reset search
+              Clear filters
             </button>
           )}
         </div>
@@ -244,9 +244,11 @@ export default function LibraryPage() {
           quizzes={quizzes}
           loading={loading && quizzes.length === 0}
           loadingMore={loadingMore}
+          error={listError}
+          onRetry={() => fetchQuizzes({ ...filters, page: 1 })}
           emptyVariant={hasActiveCriteria ? "search" : "default"}
           emptyMessage={hasActiveCriteria
-            ? "No quizzes match your search or filters. Try changing a keyword or clearing some filters."
+            ? "No quizzes match those filters. Clear filters or try another search."
             : undefined}
           className="kyu-library-grid"
           returnTo={buildLibraryHref(filters)}

@@ -74,7 +74,7 @@ export default function GamePage() {
 
   if (phase === GAME_PHASE.WAITING && waitingForOthers) {
     return (
-      <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-6 bg-[var(--md-sys-color-surface)] px-4 py-10 sm:px-6">
+      <div className="kyu-room-game relative flex min-h-[100dvh] flex-col items-center justify-center gap-6 bg-[var(--md-sys-color-surface)] px-4 py-10 sm:px-6">
         <div className="w-full max-w-lg space-y-2 text-center">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]" aria-hidden="true">
             <KyuIcon name="checkCircle" className="h-7 w-7" />
@@ -103,7 +103,7 @@ export default function GamePage() {
 
   if (phase === GAME_PHASE.LOBBY || !currentQuestion) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--md-sys-color-surface)] px-4 py-10">
+      <div className="kyu-room-game flex min-h-[100dvh] items-center justify-center bg-[var(--md-sys-color-surface)] px-4 py-10">
         {answerFeedback?.result ? (
           <div className="w-full max-w-lg space-y-4 text-center">
             <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface-variant)]">
@@ -142,7 +142,7 @@ export default function GamePage() {
           : "Choose your answer";
 
   return (
-    <div className="relative min-h-[100dvh] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] match-arena">
+    <div className="kyu-room-game relative min-h-[100dvh] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] match-arena">
       <header className="match-hud sticky top-0 z-30 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]/95 px-4 py-3 backdrop-blur-xl sm:px-6">
         <div className="mx-auto flex w-full min-w-0 max-w-[90rem] flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">

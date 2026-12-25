@@ -209,7 +209,16 @@ export default function UserRoleManager({ className, canManageHistory: canManage
           setResults((prev) =>
             prev.map((u) =>
               u.id === userId
-                ? { ...u, roles: (u.roles ?? []).filter((currentRole) => currentRole !== role) }
+                ? { ...u, roles: (() => {
+                    const nextRoles = (u.roles ?? []).filter((currentRole) => currentRole !== role);
+                    if (role === Roles.TEACHER && (nextRoles.includes(Roles.RESEARCHER) || nextRoles.includes(Roles.DEVELOPER))) {
+                      nextRoles.push(Roles.STUDENT);
+                    }
+                    if (role === Roles.RESEARCHER && !nextRoles.includes(Roles.DEVELOPER)) {
+                      return nextRoles.filter((currentRole) => currentRole !== Roles.STUDENT);
+                    }
+                    return nextRoles;
+                  })() }
                 : u
             )
           );

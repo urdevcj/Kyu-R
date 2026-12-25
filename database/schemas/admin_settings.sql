@@ -41,7 +41,7 @@ create policy "admin_settings_select_admin"
     exists (
       select 1 from user_roles
       where user_id = auth.uid()::text
-        and role in ('Developer', 'Researcher')
+        and role && ARRAY['Developer', 'Researcher']::text[]
     )
   );
 

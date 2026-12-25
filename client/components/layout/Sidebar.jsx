@@ -7,13 +7,17 @@ import BrandMark from "../ui/BrandMark";
 import { KyuIcon } from "../icons";
 
 const NAV_ITEMS = [
-  { label: "Dashboard", href: ROUTES.DASHBOARD, icon: "home" },
-  { label: "Announcements", href: ROUTES.ANNOUNCEMENTS, icon: "megaphone" },
+  { label: "Home", href: ROUTES.DASHBOARD, icon: "home" },
   { label: "Library", href: ROUTES.LIBRARY, icon: "openBook" },
+  { label: "Rooms", href: ROUTES.ROOM_CREATE, icon: "trophy" },
+  { label: "Progress", href: ROUTES.PERFORMANCE, icon: "performance" },
+  { label: "Account", href: ROUTES.PROFILE, icon: "user" },
   { label: "Create", href: ROUTES.CREATE, icon: "create" },
-  { label: "Performance", href: ROUTES.PERFORMANCE, icon: "performance" },
+];
+
+const COMMUNITY_ITEMS = [
+  { label: "Announcements", href: ROUTES.ANNOUNCEMENTS, icon: "megaphone" },
   { label: "Leaderboard", href: ROUTES.LEADERBOARD, icon: "trophy" },
-  { label: "Profile", href: ROUTES.PROFILE, icon: "user" },
 ];
 
 const ADMIN_ITEMS = [
@@ -33,8 +37,9 @@ export default function Sidebar({
   const isActive = (href) => {
     if (href === ROUTES.DASHBOARD) return router.pathname === href;
     if (href === ROUTES.PROFILE) {
-      return router.pathname === ROUTES.PROFILE || router.pathname === ROUTES.PROFILE_HISTORY;
+      return [ROUTES.PROFILE, ROUTES.PROFILE_HISTORY, ROUTES.PROFILE_SETTINGS, "/profile/saved"].includes(router.pathname);
     }
+    if (href === ROUTES.ROOM_CREATE) return router.pathname.startsWith("/room/");
     return router.pathname === href || router.pathname.startsWith(`${href}/`);
   };
 
@@ -49,10 +54,10 @@ export default function Sidebar({
           aria-label={label}
           onClick={onNavigate}
           className={cn(
-            "kyu-sidebar-link group relative flex min-h-12 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-[color,background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-current before:opacity-0 before:transition-opacity before:duration-200 hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] md:hover:translate-x-0",
+            "kyu-sidebar-link group relative flex min-h-12 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-[color,background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-current before:opacity-0 before:transition-opacity before:duration-200 hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-page)] md:hover:translate-x-0",
             active
-              ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] before:opacity-100"
-              : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)]"
+              ? "bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)] before:opacity-100"
+              : "text-[var(--kyu-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-ink)]"
           )}
         >
           <KyuIcon name={icon} className="h-5 w-5 shrink-0" />
@@ -84,7 +89,7 @@ export default function Sidebar({
           className="inline-flex min-w-0 shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
         >
           <BrandMark className="size-10 shrink-0" />
-          <span className="truncate font-display text-lg font-extrabold tracking-tight text-[var(--md-sys-color-primary)]">Kyu-R</span>
+          <span className="truncate font-display text-lg font-extrabold tracking-tight text-[var(--kyu-purple)]">Kyu-R</span>
         </Link>
         <button
           type="button"
@@ -98,6 +103,11 @@ export default function Sidebar({
 
       <nav className="kyu-scroll-container min-h-0 flex-1 touch-pan-y overscroll-y-none overflow-y-auto scrollbar-hide px-3 py-4" aria-label="Main">
         <ul className="space-y-1">{NAV_ITEMS.map(renderNavItem)}</ul>
+
+        <div className="mt-6 border-t border-[var(--color-border)] pt-5">
+          <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]">Community</p>
+          <ul className="space-y-1">{COMMUNITY_ITEMS.map(renderNavItem)}</ul>
+        </div>
 
         {isAdmin() && (
           <div className="mt-6 border-t border-[var(--color-border)] pt-5">

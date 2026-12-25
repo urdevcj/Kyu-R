@@ -28,13 +28,13 @@ export default function ReviewSessionHeader({
           <div className="min-w-0">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[var(--md-sys-color-primary-container)] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--md-sys-color-on-primary-container)]">
               <KyuIcon name="review" className="h-4 w-4" />
-              Smart Review
+              Answer review
             </div>
             <h1 className="break-words font-display text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
               {quizTitle ?? "Quiz review"}
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
-              Revisit the questions you missed, compare your answer, and read why the correct one works.
+              Compare your answer with the correct one and read the explanation.
             </p>
           </div>
 

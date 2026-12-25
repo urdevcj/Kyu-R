@@ -42,7 +42,7 @@ export default function HistoryPage() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-5 pb-8">
+    <main className="kyu-profile-history-motion mx-auto w-full max-w-5xl space-y-5 pb-8">
       <header className="flex flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <p className="inline-flex items-center gap-2 text-[0.625rem] font-bold uppercase tracking-[0.15em] text-[var(--md-sys-color-primary)]">

@@ -142,19 +142,23 @@ export default function DashboardPage() {
   }, [userIdentity, toast]);
 
   return (
-    <div className="dashboard-md3 mx-auto w-full max-w-[96rem] space-y-10 pb-10 sm:space-y-12">
+    <div className="dashboard-kyur mx-auto w-full max-w-[88rem] space-y-8 pb-10 sm:space-y-10">
       <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.62fr)] lg:items-stretch">
         <div className="flex flex-col justify-center rounded-[1.75rem] bg-[var(--md-sys-color-surface-container-low)] px-6 py-8 sm:px-9 sm:py-10">
-          <p className="mb-3 text-sm font-medium text-[var(--md-sys-color-primary)]">Your learning space</p>
+          <p className="mb-3 text-sm font-medium text-[var(--md-sys-color-primary)]">YOUR NEXT GOOD QUESTION</p>
           <h1 className="max-w-3xl text-3xl font-semibold leading-tight tracking-[-0.035em] text-[var(--md-sys-color-on-surface)] sm:text-4xl">
             {displayNameLoading ? (
               <span aria-label="Loading display name" aria-busy="true" className="kyu-profile-skeleton inline-block h-[0.9em] w-40 translate-y-[0.04em] rounded-md align-baseline" />
             ) : (
-              <>Welcome back, {displayName}.</>
+              {performancePending
+                ? <>Welcome back, {displayName}.</>
+                : totalAnswered > 0
+                  ? <>Ready for a quick win, {displayName}?</>
+                  : <>Start with something interesting, {displayName}.</>}
             )}
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base sm:leading-7">
-            Pick up where you left off, explore a new topic, or create a quiz to share with others.
+            Choose a short practice, join a game, or find a topic worth exploring.
           </p>
         </div>
 
@@ -171,15 +175,20 @@ export default function DashboardPage() {
           <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
             Enter a room and learn together with friends or classmates.
           </p>
-          <Button
-            variant="primary"
-            size="lg"
-            fullWidth
-            rightIcon={<KyuIcon name="arrowRight" className="h-4 w-4" />}
-            onClick={() => openModal("quickJoin")}
-          >
-            Enter room code
-          </Button>
+          <div className="mt-auto grid gap-2">
+            <Button
+              variant="primary"
+              size="lg"
+              fullWidth
+              rightIcon={<KyuIcon name="arrowRight" className="h-4 w-4" />}
+              onClick={() => openModal("quickJoin")}
+            >
+              Join game
+            </Button>
+            <Link href={ROUTES.ROOM_CREATE} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] px-4 text-sm font-bold text-[var(--kyu-ink)] transition hover:border-[var(--kyu-purple)] hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]">
+              <KyuIcon name="trophy" className="h-4 w-4" /> Host a quiz
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -200,15 +209,15 @@ export default function DashboardPage() {
               <KyuIcon name="lightbulb" className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">Suggested next step</p>
-              <h2 id="dashboard-practice-heading" className="mt-1 text-lg font-semibold text-[var(--md-sys-color-on-surface)]">Practice a topic</h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">A GOOD NEXT STEP</p>
+              <h2 id="dashboard-practice-heading" className="mt-1 text-lg font-semibold text-[var(--md-sys-color-on-surface)]">Continue practice</h2>
             </div>
           </div>
 
           {practiceFocus ? (
             <div className="mt-5">
               <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
-                Your recent results suggest revisiting <strong className="text-[var(--md-sys-color-on-surface)]">{practiceSubjectName}</strong>.
+                Your recorded results suggest another look at <strong className="text-[var(--md-sys-color-on-surface)]">{practiceSubjectName}</strong>.
               </p>
               <p className="mt-2 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
                 Recorded accuracy: <strong className="tabular-nums text-[var(--md-sys-color-on-surface)]">{practiceAccuracyLabel}</strong>. Based on at least five recorded answers for this subject. Treat this as a practice prompt, not a measure of your ability.
@@ -251,7 +260,7 @@ export default function DashboardPage() {
           )}
           {!practiceFocus && (
             <Link href={ROUTES.LIBRARY} className="mt-auto inline-flex min-h-10 w-fit items-center gap-2 pt-4 text-sm font-semibold text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
-              Explore quizzes <KyuIcon name="arrowRight" className="h-4 w-4" />
+              Find your next quiz <KyuIcon name="arrowRight" className="h-4 w-4" />
             </Link>
           )}
         </article>
@@ -296,11 +305,11 @@ export default function DashboardPage() {
       <section aria-labelledby="dashboard-workspace-heading">
         <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <h2 id="dashboard-workspace-heading" className="text-2xl font-semibold tracking-[-0.025em] text-[var(--md-sys-color-on-surface)]">Your workspace</h2>
-            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Tools to create, discover, and keep track of your learning.</p>
+            <h2 id="dashboard-workspace-heading" className="text-2xl font-semibold tracking-[-0.025em] text-[var(--md-sys-color-on-surface)]">Make learning happen</h2>
+            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Create a quiz, host a game, or explore the library.</p>
           </div>
           <Link href={ROUTES.ROOM_CREATE} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:self-auto">
-            Host a game <KyuIcon name="arrowRight" className="h-4 w-4" />
+            Host a quiz <KyuIcon name="arrowRight" className="h-4 w-4" />
           </Link>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -329,7 +338,7 @@ export default function DashboardPage() {
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 id="dashboard-quizzes-heading" className="text-2xl font-semibold tracking-[-0.025em] text-[var(--md-sys-color-on-surface)]">Explore quizzes</h2>
-            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Find a topic that interests you and give it a try.</p>
+            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Browse quizzes by subject and choose what interests you.</p>
           </div>
           <Link href={ROUTES.LIBRARY} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:self-auto">
             View all quizzes <KyuIcon name="arrowRight" className="h-4 w-4" />
@@ -338,24 +347,56 @@ export default function DashboardPage() {
         <QuizGrid
           quizzes={quizzes}
           loading={loading}
+          error={listError}
+          onRetry={() => fetchQuizzes({ limit: 8, page: 1 })}
           emptyVariant="default"
-          emptyMessage="No published quizzes yet. Try again later or create one."
+          emptyMessage="No published quizzes are available right now. Try again later or create one."
           className="dashboard-quiz-grid gap-4"
         />
       </section>
 
       <style jsx global>{`
-        .dashboard-md3 { color:var(--md-sys-color-on-surface); }
+        .dashboard-kyur { color:var(--kyu-ink); }
+        .dashboard-kyur > section:first-child > div:first-child {
+          position:relative; overflow:hidden; isolation:isolate;
+          border:1px solid var(--kyu-border);
+          background:linear-gradient(125deg,var(--kyu-purple-soft),var(--kyu-card) 72%);
+          border-radius:1.75rem;
+        }
+        .dashboard-kyur > section:first-child > div:first-child::after {
+          content:""; position:absolute; z-index:-1; width:8rem; height:10rem;
+          right:2rem; top:50%; transform:translateY(-50%) rotate(9deg);
+          border:2px solid color-mix(in srgb,var(--kyu-purple) 28%,transparent);
+          border-radius:1.1rem; background:color-mix(in srgb,var(--kyu-card) 65%,transparent);
+          box-shadow:-.75rem .65rem 0 -1px var(--kyu-purple-soft),-1.5rem 1.25rem 0 -2px color-mix(in srgb,var(--kyu-purple) 20%,transparent);
+          opacity:.65; pointer-events:none;
+        }
+        .dashboard-kyur article,.dashboard-kyur .dashboard-workspace-action {
+          border-color:var(--kyu-border)!important; border-radius:1.25rem!important;
+          box-shadow:var(--shadow-card);
+        }
+        .dashboard-kyur article { background:var(--kyu-card)!important; }
+        .dashboard-kyur .dashboard-workspace-action {
+          background:var(--kyu-card)!important; color:var(--kyu-ink);
+          transition:transform 160ms ease,border-color 160ms ease,box-shadow 160ms ease;
+        }
+        .dashboard-kyur .dashboard-workspace-action:hover {
+          border-color:var(--kyu-purple)!important; transform:translateY(-1px);
+          box-shadow:0 8px 24px rgb(36 37 58 / 9%);
+        }
         .dashboard-workspace-action:focus-visible { position:relative; z-index:1; }
         .dashboard-quiz-grid article { transition:border-color 180ms ease,background-color 180ms ease; }
         @media (hover:hover) and (pointer:fine) {
-          .dashboard-quiz-grid article:hover { border-color:var(--md-sys-color-outline); }
+          .dashboard-quiz-grid article:hover { border-color:var(--kyu-purple); }
+        }
+        @media (max-width: 639px) {
+          .dashboard-kyur > section:first-child > div:first-child::after { display:none; }
         }
         @media (prefers-reduced-motion:reduce) {
-          .dashboard-workspace-action,.dashboard-quiz-grid article { transition:none!important; }
+          .dashboard-workspace-action,.dashboard-quiz-grid article { transition:none!important; transform:none!important; }
         }
         :root[data-reduced-motion="true"] .dashboard-workspace-action,
-        :root[data-reduced-motion="true"] .dashboard-quiz-grid article { transition:none!important; }
+        :root[data-reduced-motion="true"] .dashboard-quiz-grid article { transition:none!important; transform:none!important; }
       `}</style>
     </div>
   );

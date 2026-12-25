@@ -207,7 +207,7 @@ export default function LanMultiplayerPage() {
   const choices = activeQuestion?.choices ?? [];
 
   return (
-    <main className="min-h-[100dvh] bg-[var(--md-sys-color-surface)] px-4 py-8 text-[var(--md-sys-color-on-surface)] sm:px-6">
+    <main className="kyu-lan-room min-h-[100dvh] bg-[var(--md-sys-color-surface)] px-4 py-8 text-[var(--md-sys-color-on-surface)] sm:px-6">
       <div className="mx-auto w-full max-w-4xl space-y-6">
         <header className="relative overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 shadow-[var(--md-sys-elevation-level1)] sm:p-8">
           <div className="flex items-center gap-3">

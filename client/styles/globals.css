@@ -5631,3 +5631,111 @@ body {
 .kyu-auth-brand { font-family: var(--kyu-brand-font-family); }
 :root[data-font-mode="global"] .font-display,
 :root[data-font-mode="global"] .kyu-auth-brand { font-family: var(--kyu-font-family); }
+
+
+/* Kyu-R production visual foundation. These rules supersede legacy page defaults. */
+@layer base {
+  html { background: var(--kyu-page); }
+  body {
+    font-family: var(--kyu-font-family, var(--kyu-ui-font));
+    background: var(--kyu-page);
+    color: var(--kyu-ink);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--kyu-brand-font-family, var(--kyu-display-font));
+    color: var(--kyu-ink);
+    letter-spacing: -0.035em;
+  }
+  a { color: var(--kyu-purple); }
+  a:hover { color: var(--kyu-purple-hover); }
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--kyu-focus);
+    outline-offset: var(--focus-ring-offset);
+  }
+  ::selection { background: var(--kyu-purple-soft); color: var(--kyu-ink); }
+}
+@layer components {
+  .kyu-app-shell { background: var(--kyu-page); color: var(--kyu-ink); }
+  .kyu-page-content { max-width: var(--page-max-width); }
+  .kyu-surface {
+    background: var(--kyu-card);
+    border: 1px solid var(--kyu-border);
+    border-radius: var(--surface-radius-md);
+    box-shadow: var(--shadow-card);
+  }
+  .kyu-card-interactive {
+    border: 1px solid var(--kyu-border);
+    border-radius: var(--surface-radius-md);
+    background: var(--kyu-card);
+    box-shadow: var(--shadow-card);
+    transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .kyu-card-interactive:hover {
+    border-color: var(--kyu-purple);
+    box-shadow: 0 8px 24px rgb(36 37 58 / 9%);
+    transform: translateY(-1px);
+  }
+  .kyu-card-interactive:active { transform: translateY(0) scale(.995); }
+  .kyu-page-eyebrow {
+    color: var(--kyu-purple);
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+  }
+  .kyu-live-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    border-radius: 999px;
+    background: var(--kyu-gold);
+    color: var(--kyu-gold-ink);
+    padding: .3rem .65rem;
+    font-size: .75rem;
+    font-weight: 800;
+  }
+}
+:root.dark body { background: var(--kyu-page); color: var(--kyu-ink); }
+@media (max-width: 639px) {
+  .kyu-page-content { padding-inline: .875rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-card-interactive, .kyu-card-interactive:hover { transition: none; transform: none; }
+}
+
+/* Phone destination bar: persistent navigation stays below the task content. */
+@layer components {
+  .kyu-mobile-nav-wrap {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--kyu-border);
+    background: color-mix(in srgb, var(--kyu-card) 94%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+
+
+/* Typography utility aliases retained for untouched routes; all resolve to Kyu-R type tokens. */
+@layer utilities {
+  .md3-display-large { font-family: var(--kyu-brand-font-family); font-size: 3.25rem; line-height: 1.12; font-weight: 800; letter-spacing: -.045em; }
+  .md3-display-medium { font-family: var(--kyu-brand-font-family); font-size: 2.75rem; line-height: 1.16; font-weight: 800; letter-spacing: -.04em; }
+  .md3-display-small { font-family: var(--kyu-brand-font-family); font-size: 2.25rem; line-height: 1.2; font-weight: 800; letter-spacing: -.035em; }
+  .md3-headline-large { font-family: var(--kyu-brand-font-family); font-size: 2rem; line-height: 1.25; font-weight: 750; letter-spacing: -.03em; }
+  .md3-headline-medium { font-family: var(--kyu-brand-font-family); font-size: 1.75rem; line-height: 1.28; font-weight: 750; letter-spacing: -.025em; }
+  .md3-headline-small { font-family: var(--kyu-brand-font-family); font-size: 1.5rem; line-height: 1.32; font-weight: 750; }
+  .md3-title-large { font-size: 1.25rem; line-height: 1.4; font-weight: 750; letter-spacing: -.02em; }
+  .md3-title-medium { font-size: 1rem; line-height: 1.5; font-weight: 700; }
+  .md3-title-small { font-size: .875rem; line-height: 1.45; font-weight: 700; }
+  .md3-body-large { font-size: 1.0625rem; line-height: 1.6; font-weight: 400; }
+  .md3-body-medium { font-size: .9375rem; line-height: 1.55; font-weight: 400; }
+  .md3-body-small { font-size: .8125rem; line-height: 1.5; font-weight: 400; }
+  .md3-label-large { font-size: .9375rem; line-height: 1.45; font-weight: 700; }
+  .md3-label-medium { font-size: .8125rem; line-height: 1.4; font-weight: 700; }
+  .md3-label-small { font-size: .75rem; line-height: 1.35; font-weight: 700; }
+}

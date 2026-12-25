@@ -125,7 +125,7 @@ export default function ReviewPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-7 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-8">
+    <div className="kyu-review-page mx-auto w-full max-w-3xl space-y-7 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-8">
       <ReviewSessionHeader
         session={session}
         incorrectCount={incorrectQuestions.length}
@@ -135,10 +135,10 @@ export default function ReviewPage() {
       <section aria-labelledby="review-questions-heading" className="space-y-4">
         <div className="flex flex-col gap-1">
           <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">
-            Questions to revisit
+            REVIEW YOUR MISTAKES
           </p>
           <h2 id="review-questions-heading" className="font-display text-xl font-bold text-[var(--md-sys-color-on-surface)] sm:text-2xl">
-            Review your answers
+            Answer review
           </h2>
           <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
             Compare what you chose with the correct answer and its explanation.

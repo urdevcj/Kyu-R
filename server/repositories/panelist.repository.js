@@ -6,11 +6,12 @@ export async function findAllPanelists() {
     .from('user_roles')
     .select(`
       user_id,
+      role,
       granted_at,
       granted_by,
       users!user_id ( id, email, username, display_name, avatar_url )
     `)
-    .eq('role', 'Panelist')
+    .contains('role', ['Panelist'])
     .order('granted_at', { ascending: true });
 
   if (error) throw error;
@@ -21,7 +22,7 @@ export async function countPanelists() {
   const { count, error } = await supabase
     .from('user_roles')
     .select('user_id', { count: 'exact', head: true })
-    .eq('role', 'Panelist');
+    .contains('role', ['Panelist']);
 
   if (error) throw error;
   return count;

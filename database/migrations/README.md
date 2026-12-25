@@ -67,6 +67,8 @@ Apply these migrations once, in this order, when setting up a database from the 
 57. `20261204000400_enforce_lan_room_capacity.sql` — enforces active room limits when grants are created.
 58. `20261204000500_admit_lan_room_players_atomically.sql` — enforces room and server player caps during participant admission.
 59. `20261223000100_enforce_admin_role_integrity_and_settings_access.sql` — reapplies final admin role invariants and restricts settings access.
+60. `20261225000100_enforce_inherited_user_roles.sql` — repairs legacy role rows and enforces Developer → Researcher → Student inheritance before the storage conversion.
+61. `20261225000200_store_user_roles_as_single_array.sql` — converts `user_roles` to one row per user with a PostgreSQL `text[]` role set, updates the role RPCs and account-deletion guard, and refreshes role-aware RLS and notification policies.
 
 ## Historical or conditional scripts
 
@@ -82,3 +84,15 @@ Apply these migrations once, in this order, when setting up a database from the 
 - Track applied migrations in the target project's migration history. This repository does not maintain an automated migration ledger.
 - Do not rerun SQL solely because a deployment was repeated; some files are repeatable, but not all DDL or data changes are.
 - Legacy questions with `created_by = NULL` cannot be attributed retroactively; account-deletion succession uses collaborator tenure unless newer question-author history exists.
+
+## Troubleshooting: announcement comment deletion RPC is missing
+
+If `DELETE /api/announcements/:announcementId/comments/:commentId` returns a PostgREST schema-cache error naming `public.delete_announcement_comment_and_prune(uuid, uuid, text)`, the application is calling the expected server-only RPC but the connected Supabase database does not currently expose that function to PostgREST.
+
+1. In the Supabase project used by the running API, check the database migration history.
+2. Confirm that `20261130000400_soft_delete_announcement_comments.sql` has been applied first.
+3. If it has not already been applied, run the complete `20261130000500_prune_deleted_announcement_comment_threads.sql` migration from this directory in the Supabase SQL Editor. Do not create a differently typed overload or change the RPC argument names; the function signature is `(uuid, uuid, text)`.
+4. Refresh PostgREST's schema cache with `NOTIFY pgrst, 'reload schema';` (or wait for the project's schema-cache refresh to complete).
+5. Retry deleting a comment and confirm the API no longer returns the missing-function error.
+
+Applying a migration to GitHub or deploying the API does not apply it to Supabase. Do not work around this error with a direct client-side table delete: the RPC performs the transactional tombstone/thread-pruning operation and is granted to `service_role` only.
