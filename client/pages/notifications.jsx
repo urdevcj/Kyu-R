@@ -162,7 +162,7 @@ export default function NotificationsPage() {
         <div className="kyu-notifications-hero-actions">
           <div className="kyu-notifications-unread-summary" aria-live="polite">
             <strong>{unread.total > 99 ? '99+' : unread.total}</strong>
-            <span>{unread.total === 1 ? 'unread' : 'unread'}</span>
+            <span>unread</span>
           </div>
           <button type="button" onClick={handleMarkAllRead} disabled={!unread.total || markingAll} className="kyu-notifications-mark-all">
             <KyuIcon name="checkAll" className="h-4 w-4" />
@@ -183,7 +183,7 @@ export default function NotificationsPage() {
               {FILTERS.map(({ id, label, unreadKey }, index) => {
                 const active = activeFilter === id;
                 const count = unread[unreadKey] ?? 0;
-                const icon = id === 'all' ? 'inbox' : id === 'announcement' ? 'megaphone' : 'message';
+                const icon = id === 'all' ? 'bell' : id === 'announcement' ? 'megaphone' : 'message';
                 return (
                   <button key={id} type="button" role="tab" id={`notification-filter-${id}`} tabIndex={active ? 0 : -1}
                     aria-selected={active} aria-controls="notification-list-panel"
