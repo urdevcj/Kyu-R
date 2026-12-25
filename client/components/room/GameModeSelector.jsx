@@ -38,7 +38,7 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
               "group relative flex min-h-36 min-w-0 flex-col rounded-2xl border p-4 text-left",
               "transition-[background-color,border-color,box-shadow,transform,color] duration-200 ease-out",
               "motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-md",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-muted)]",
+              "focus-visible:outline-none focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-muted)]",
               isSelected
                 ? "border-[var(--kyu-purple)] bg-[var(--kyu-purple)] text-white shadow-[inset_0_0_0_1px_var(--kyu-purple)]"
                 : "border-[var(--kyu-border)] bg-[var(--kyu-card)] text-[var(--kyu-ink)] hover:border-[var(--kyu-purple)] hover:bg-[var(--kyu-purple-hover)] hover:text-white active:border-[var(--kyu-purple)] active:bg-[var(--kyu-purple-pressed)] active:text-white",
@@ -51,7 +51,7 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
                   "flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors",
                   isSelected
                     ? "bg-white/15 text-white"
-                    : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)] group-hover:bg-white/15 group-hover:text-white group-active:bg-white/15 group-active:text-white"
+                    : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)] group-hover:bg-white/15 group-hover:text-white group-active:bg-white/15 group-active:text-white group-focus-visible:bg-white/15 group-focus-visible:text-white group-focus-visible:bg-white/15 group-focus-visible:text-white"
                 )}
                 aria-hidden="true"
               >
@@ -63,7 +63,7 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
                   "flex size-6 shrink-0 items-center justify-center rounded-full border transition-colors",
                   isSelected
                     ? "border-white bg-white text-[var(--kyu-purple)]"
-                    : "border-[var(--kyu-border-strong)] bg-transparent text-transparent group-hover:border-white group-hover:bg-white group-hover:text-[var(--kyu-purple)] group-active:border-white group-active:bg-white group-active:text-[var(--kyu-purple)]"
+                    : "border-[var(--kyu-border-strong)] bg-transparent text-transparent group-hover:border-white group-hover:bg-white group-hover:text-[var(--kyu-purple)] group-active:border-white group-active:bg-white group-active:text-[var(--kyu-purple)] group-focus-visible:border-white group-focus-visible:bg-white group-focus-visible:text-[var(--kyu-purple)]"
                 )}
                 aria-hidden="true"
               >
