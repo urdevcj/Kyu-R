@@ -19,6 +19,7 @@ export default function ResultsPage() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [retryAttempt, setRetryAttempt] = useState(0);
 
   const finalRankings = Array.isArray(result?.rankings) && result.rankings.length > 0
     ? result.rankings
@@ -57,7 +58,7 @@ export default function ResultsPage() {
     return () => {
       cancelled = true;
     };
-  }, [router.isReady, roomId, toast]);
+  }, [router.isReady, roomId, retryAttempt, toast]);
 
   const myEntry = finalRankings.find((entry) => entry?.userId === user?.uid) ?? null;
   const correctCount = Number.isFinite(result?.myCorrect) ? result.myCorrect : null;
@@ -134,6 +135,11 @@ export default function ResultsPage() {
                   ? "We couldn’t retrieve this match’s result details. You can return to your dashboard and try again later."
                   : "The final player rankings weren’t included in this session. Your match may still have ended successfully."}
               </p>
+              {loadError && (
+                <button type="button" onClick={() => setRetryAttempt((attempt) => attempt + 1)} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+                  Try again
+                </button>
+              )}
             </div>
           )}
         </section>
