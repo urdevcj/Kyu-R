@@ -40,7 +40,7 @@ export default function CreateRoomPage() {
               </h2>
             </div>
             <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-[var(--kyu-teal-soft)] px-3 text-xs font-bold text-[#145b46]">
-              <KyuIcon name="wifi" className="size-3.5" />
+              <KyuIcon name="users" className="size-3.5" />
               Multiplayer
             </span>
           </div>
