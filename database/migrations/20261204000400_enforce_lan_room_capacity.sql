@@ -56,7 +56,7 @@ $$;
 
 revoke all on function public.create_lan_room_grant(uuid, text, uuid, public.game_mode, integer, timestamptz, integer)
   from public, anon, authenticated;
-grant execute on function public.create_lan_room_grant(uuid, text, uuid, text, integer, timestamptz, integer)
+grant execute on function public.create_lan_room_grant(uuid, text, uuid, public.game_mode, integer, timestamptz, integer)
   to service_role;
 
 commit;
