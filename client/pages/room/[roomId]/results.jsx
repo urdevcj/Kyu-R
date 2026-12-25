@@ -82,9 +82,9 @@ export default function ResultsPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--md-sys-color-surface)] px-4 py-6 sm:px-6 sm:py-10">
+    <div className="kyu-results-page min-h-[100dvh] bg-[var(--md-sys-color-surface)] px-4 py-6 sm:px-6 sm:py-10">
       <main className="mx-auto w-full max-w-6xl space-y-6 sm:space-y-8">
-        <header className="relative overflow-hidden rounded-[2rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-8 text-center shadow-sm sm:px-10 sm:py-10">
+        <header className="kyu-results-hero relative overflow-hidden rounded-[2rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-8 text-center shadow-sm sm:px-10 sm:py-10">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-brand-gradient" />
           <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-[0_0.5rem_1rem_color-mix(in_srgb,var(--md-sys-color-primary)_20%,transparent)]"><KyuIcon name="trophy" className="h-7 w-7" /></span>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--md-sys-color-primary)]">SESSION RESULTS</p>
@@ -121,7 +121,7 @@ export default function ResultsPage() {
           </section>
         )}
 
-        <section className="rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-7">
+        <section className="kyu-results-leaderboard rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-7">
           {hasRankings ? (
             <FinalLeaderboard players={finalRankings} currentUserId={user?.uid} />
           ) : (
