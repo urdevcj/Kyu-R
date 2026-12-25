@@ -88,8 +88,9 @@ END;
 $;
 
 DROP TRIGGER IF EXISTS user_roles_restore_student_after_teacher_removal ON public.user_roles;
-CREATE TRIGGER user_roles_restore_student_after_teacher_removal
+CREATE CONSTRAINT TRIGGER user_roles_restore_student_after_teacher_removal
 AFTER DELETE ON public.user_roles
+DEFERRABLE INITIALLY DEFERRED
 FOR EACH ROW
 WHEN (OLD.role = 'Teacher')
 EXECUTE FUNCTION public.restore_student_after_teacher_removal();
