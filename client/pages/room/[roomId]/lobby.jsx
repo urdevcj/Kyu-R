@@ -90,13 +90,13 @@ export default function LobbyPage() {
           <div className="min-w-0">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--md-sys-color-tertiary)]/20 bg-[var(--md-sys-color-tertiary-container)] px-3.5 py-2 text-xs font-semibold text-[var(--md-sys-color-on-tertiary-container)]">
               <span className="h-2 w-2 rounded-full bg-[var(--md-sys-color-tertiary)] motion-safe:animate-pulse" />
-              LIVE ROOM · WAITING LOBBY
+              LIVE GAME · LOBBY
             </div>
             <p className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">
               {isHost ? "You're hosting this session" : "You're in the lobby"}
             </p>
             <h1 className="mt-1 break-words font-display text-[clamp(2rem,5vw,3.25rem)] font-extrabold leading-[1.08] tracking-tight text-[var(--md-sys-color-on-surface)]">
-              Waiting for players
+              Waiting for everyone…
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base">
               {isHost
@@ -192,7 +192,7 @@ export default function LobbyPage() {
             <div className="mb-4">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Ready when you are</p>
               <h2 className="mt-1 font-display text-lg font-bold text-[var(--md-sys-color-on-surface)]">
-                {isHost ? "Start the session" : "Hang tight"}
+                {isHost ? "Start game" : "Hang tight"}
               </h2>
               <p className="mt-1 text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
                 {isHost
