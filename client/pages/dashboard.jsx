@@ -263,7 +263,7 @@ export default function DashboardPage() {
             <h2 id="dashboard-quizzes-heading" className="text-2xl font-extrabold tracking-[-.035em] text-[var(--kyu-ink)]">{isTeacher ? "Published quizzes" : "Explore quizzes"}</h2>
             <p className="mt-1 text-sm text-[var(--kyu-muted)]">{isTeacher ? "Find published content for your next teaching session." : "Browse available quizzes by topic."}</p>
           </div>
-          <Link href={ROUTES.LIBRARY} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] sm:self-auto">View all quizzes <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>
+          <Link href={ROUTES.LIBRARY} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] sm:self-auto">View all quizzes <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>
         </div>
         <QuizGrid quizzes={quizzes} loading={loading} error={listError} onRetry={() => fetchQuizzes({ limit: 8, page: 1 })} emptyVariant="default" emptyMessage="No published quizzes are available. Try again later." className="dashboard-quiz-grid gap-5" />
       </section>
