@@ -37,11 +37,11 @@ export default function DisconnectedOverlay({ visible, className }) {
           aria-hidden="true"
         />
         <span
-          className="h-2 w-2 animate-bounce rounded-full bg-brand [animation-delay:-0.15s]"
+          className="h-2 w-2 motion-safe:animate-bounce rounded-full bg-[var(--md-sys-color-primary)] [animation-delay:-0.15s]"
           aria-hidden="true"
         />
         <span
-          className="h-2 w-2 animate-bounce rounded-full bg-brand"
+          className="h-2 w-2 motion-safe:animate-bounce rounded-full bg-[var(--md-sys-color-primary)]"
           aria-hidden="true"
         />
       </div>
