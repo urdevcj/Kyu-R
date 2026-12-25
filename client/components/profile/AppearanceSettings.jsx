@@ -107,24 +107,24 @@ export default function AppearanceSettings() {
   }
 
   return (
-    <section className="kyu-settings-appearance overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-[var(--md-sys-elevation-level1)]">
-      <div className="kyu-settings-appearance-heading border-b border-[var(--md-sys-color-outline-variant)] p-4 sm:p-5">
+    <section className="kyu-settings-appearance overflow-hidden rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] shadow-[var(--shadow-card)]">
+      <div className="kyu-settings-appearance-heading border-b border-[var(--kyu-border)] p-4 sm:p-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]">
             <AppearanceIcon />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">Appearance & accessibility</h2>
-            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Adjust how Kyu-R looks and moves on this device.</p>
+            <h2 className="text-sm font-bold text-[var(--kyu-ink)]">Appearance & accessibility</h2>
+            <p className="mt-1 text-sm text-[var(--kyu-muted)]">Adjust how Kyu-R looks and moves on this device.</p>
           </div>
         </div>
       </div>
 
-      <div className="kyu-settings-appearance-options divide-y divide-[var(--md-sys-color-outline-variant)]">
+      <div className="kyu-settings-appearance-options divide-y divide-[var(--kyu-border)]">
         <div className="kyu-settings-theme-row flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="min-w-0">
-            <label htmlFor="kyur-theme" className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Color theme</label>
-            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Choose light, dark, or follow your device setting.</p>
+            <label htmlFor="kyur-theme" className="text-sm font-semibold text-[var(--kyu-ink)]">Color theme</label>
+            <p className="mt-1 text-sm text-[var(--kyu-muted)]">Choose light, dark, or follow your device setting.</p>
           </div>
           <Selection
             id="kyur-theme"
@@ -144,8 +144,8 @@ export default function AppearanceSettings() {
 
         <div className="kyu-settings-accent-row space-y-3 p-4 sm:p-5">
           <div>
-            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Accent color</p>
-            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Choose the color used for buttons, highlights, and selected controls.</p>
+            <p className="text-sm font-semibold text-[var(--kyu-ink)]">Accent color</p>
+            <p className="mt-1 text-sm text-[var(--kyu-muted)]">Choose the color used for buttons, highlights, and selected controls.</p>
           </div>
           <div className="kyu-settings-accent-grid grid grid-cols-3 gap-2 sm:grid-cols-6">
             {COLOR_THEMES.map((item) => {
@@ -157,7 +157,7 @@ export default function AppearanceSettings() {
                   disabled={!ready}
                   aria-pressed={selected}
                   onClick={() => updatePreferences({ colorTheme: item.value })}
-                  className={`kyu-settings-accent-option flex min-h-[5rem] flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3 text-xs font-medium transition-[background-color,border-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-60 ${selected ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] ring-1 ring-[var(--md-sys-color-primary)]" : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]"}`}
+                  className={`kyu-settings-accent-option flex min-h-[5rem] flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3 text-xs font-medium transition-[background-color,border-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] disabled:cursor-not-allowed disabled:opacity-60 ${selected ? "border-[var(--kyu-purple)] bg-[var(--kyu-purple-soft)] text-[#30278f] ring-1 ring-[var(--kyu-purple)]" : "border-[var(--kyu-border)] bg-[var(--kyu-card)] text-[var(--kyu-ink)] hover:bg-[var(--color-bg-muted)]"}`}
                 >
                   <span className="kyu-settings-accent-swatch size-6 rounded-full border border-black/10 shadow-sm" style={{ backgroundColor: item.color }} aria-hidden="true" />
                   {item.label}
@@ -170,11 +170,11 @@ export default function AppearanceSettings() {
 
         <div className="kyu-settings-font-row space-y-3 p-4 sm:p-5">
           <div>
-            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Typography</p>
-            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Choose how typography is applied across Kyu-R. Your choice is saved on this device.</p>
+            <p className="text-sm font-semibold text-[var(--kyu-ink)]">Typography</p>
+            <p className="mt-1 text-sm text-[var(--kyu-muted)]">Choose how typography is applied across Kyu-R. Your choice is saved on this device.</p>
           </div>
           <div className="space-y-2">
-            <label htmlFor="kyur-font-mode" className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Font behavior</label>
+            <label htmlFor="kyur-font-mode" className="text-sm font-medium text-[var(--kyu-ink)]">Font behavior</label>
             <Selection
               id="kyur-font-mode"
               value={preferences.fontMode}
@@ -188,14 +188,14 @@ export default function AppearanceSettings() {
                 { value: "global", label: "Global" },
               ]}
             />
-            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+            <p className="text-xs text-[var(--kyu-muted)]">
               {preferences.fontMode === "adaptive"
                 ? "Typography follows the content: the brand font for the interface and a reading serif for long-form text."
                 : "Your selected font is used throughout the entire application."}
             </p>
           </div>
           <div className={preferences.fontMode === "adaptive" ? "space-y-2 opacity-60" : "space-y-2"}>
-            <label htmlFor="kyur-font-family" className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Global font</label>
+            <label htmlFor="kyur-font-family" className="text-sm font-medium text-[var(--kyu-ink)]">Global font</label>
             <Selection
               id="kyur-font-family"
               value={preferences.fontFamily}
@@ -209,16 +209,16 @@ export default function AppearanceSettings() {
               label: font.value === "brand" ? `${font.label} · Brand default` : font.label,
             }))}
           />
-          <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]">Global font preview · {selectedFont.label}</p>
-            <p className="mt-2 text-lg font-semibold text-[var(--md-sys-color-on-surface)]" style={{ fontFamily: selectedFont.cssFamily }}>The quick brown fox jumps over the lazy dog.</p>
-            <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]" style={{ fontFamily: selectedFont.cssFamily }}>A comfortable typeface makes longer study sessions and reading easier.</p>
-            <p className="mt-2 text-xs text-[var(--md-sys-color-on-surface-variant)]">{selectedFont.description}</p>
+          <div className="rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--kyu-muted)]">Global font preview · {selectedFont.label}</p>
+            <p className="mt-2 text-lg font-semibold text-[var(--kyu-ink)]" style={{ fontFamily: selectedFont.cssFamily }}>The quick brown fox jumps over the lazy dog.</p>
+            <p className="mt-1 text-sm text-[var(--kyu-muted)]" style={{ fontFamily: selectedFont.cssFamily }}>A comfortable typeface makes longer study sessions and reading easier.</p>
+            <p className="mt-2 text-xs text-[var(--kyu-muted)]">{selectedFont.description}</p>
           </div>
           </div>
         </div>
 
-        {fullScreenSupported && <div className="kyu-settings-fullscreen-row border-b border-[var(--md-sys-color-outline-variant)] p-4 sm:p-5">
+        {fullScreenSupported && <div className="kyu-settings-fullscreen-row border-b border-[var(--kyu-border)] p-4 sm:p-5">
           <Switch
             checked={preferences.forceFullScreen}
             onChange={handleForceFullScreenChange}
@@ -241,8 +241,8 @@ export default function AppearanceSettings() {
         </div>
       </div>
       <div className="space-y-1 px-4 pb-4 sm:px-5">
-        <p className="kyu-settings-appearance-note text-xs text-[var(--md-sys-color-on-surface-variant)]">These preferences stay in this browser and do not change your account on other devices.</p>
-        <p role="status" aria-live="polite" aria-atomic="true" className="min-h-4 text-xs text-[var(--md-sys-color-on-surface-variant)]">{saveStatus}</p>
+        <p className="kyu-settings-appearance-note text-xs text-[var(--kyu-muted)]">These preferences stay in this browser and do not change your account on other devices.</p>
+        <p role="status" aria-live="polite" aria-atomic="true" className="min-h-4 text-xs text-[var(--kyu-muted)]">{saveStatus}</p>
       </div>
     </section>
   );

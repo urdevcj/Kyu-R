@@ -17,11 +17,11 @@ export default function GuestBanner({ className }) {
     <div
       role="banner"
       className={cn(
-        "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--md-sys-color-warning)]/25 bg-[var(--md-sys-color-warning-container)] px-4 py-3 shadow-sm",
+        "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kyu-warning)]/25 bg-[#fff4d8] px-4 py-3 shadow-sm",
         className
       )}
     >
-      <p className="text-sm text-[var(--md-sys-color-on-warning-container)]">
+      <p className="text-sm text-[#704900]">
         You're browsing as a guest. Create an account to save your progress
         and join multiplayer sessions.
       </p>
@@ -38,9 +38,9 @@ export default function GuestBanner({ className }) {
           onClick={() => setDismissed(true)}
           aria-label="Dismiss"
           className={cn(
-            "rounded-lg p-2 text-[var(--md-sys-color-warning)] transition-colors",
-            "hover:bg-[var(--md-sys-color-warning)]/10 hover:text-[var(--md-sys-color-on-warning-container)]",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-warning)]",
+            "rounded-lg p-2 text-[var(--kyu-warning)] transition-colors",
+            "hover:bg-[var(--kyu-warning)]/10 hover:text-[#704900]",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-warning)]",
             ""
           )}
         >

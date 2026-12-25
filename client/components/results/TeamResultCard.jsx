@@ -63,7 +63,7 @@ export default function TeamResultCard({
       className={cn(
         "flex flex-col gap-4 rounded-2xl border p-4 shadow-[0_0.125rem_0.625rem_rgb(20_20_40/0.035)] transition-all duration-200",
         placementConfig.container,
-        isCurrentUserTeam && "ring-2 ring-[color-mix(in_srgb,var(--md-sys-color-primary)_55%,transparent)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]",
+        isCurrentUserTeam && "ring-2 ring-[color-mix(in_srgb,var(--kyu-purple)_55%,transparent)] ring-offset-2 ring-offset-[var(--kyu-card)]",
         className
       )}
     >

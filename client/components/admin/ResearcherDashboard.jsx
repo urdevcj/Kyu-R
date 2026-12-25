@@ -14,7 +14,7 @@ function Metric({ icon, label, value, detail, index }) {
     <div className="kyu-research-metric" data-kyu-research-reveal style={{ "--research-order": index }}>
       <div className="flex items-center justify-between gap-2">
         <span className="kyu-research-metric-label">{label}</span>
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]" aria-hidden="true">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--kyu-teal-soft)] text-[#145b46]" aria-hidden="true">
           <KyuIcon name={icon} className="size-4" />
         </span>
       </div>
@@ -131,7 +131,7 @@ export default function ResearcherDashboard({ data, loading = false, error = fal
           <header className="kyu-research-panel-heading" data-kyu-research-reveal>
             <div>
               <span className="kyu-research-kicker">SUBJECT ANALYSIS</span>
-              <h2 id="research-subject-heading" className="flex items-center gap-2"><KyuIcon name="chart" className="size-4 shrink-0 text-[var(--md-sys-color-primary)]" />Accuracy by subject</h2>
+              <h2 id="research-subject-heading" className="flex items-center gap-2"><KyuIcon name="chart" className="size-4 shrink-0 text-[var(--kyu-purple)]" />Accuracy by subject</h2>
               <p>Compare average performance across subjects.</p>
             </div>
             <span className="kyu-research-panel-count">{subjects.length} {subjects.length === 1 ? "subject" : "subjects"}</span>
@@ -148,7 +148,7 @@ export default function ResearcherDashboard({ data, loading = false, error = fal
           <header className="kyu-research-panel-heading" data-kyu-research-reveal>
             <div>
               <span className="kyu-research-kicker">SESSION ACTIVITY</span>
-              <h2 id="research-sessions-heading" className="flex items-center gap-2"><KyuIcon name="clock" className="size-4 shrink-0 text-[var(--md-sys-color-primary)]" />Recent completed sessions</h2>
+              <h2 id="research-sessions-heading" className="flex items-center gap-2"><KyuIcon name="clock" className="size-4 shrink-0 text-[var(--kyu-purple)]" />Recent completed sessions</h2>
               <p>A snapshot of the latest completed quiz sessions.</p>
             </div>
             <span className="kyu-research-panel-count">{sessions.length} / 10</span>

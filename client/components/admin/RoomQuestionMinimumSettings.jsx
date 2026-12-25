@@ -76,16 +76,16 @@ export default function RoomQuestionMinimumSettings({ canManage = false, classNa
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-4", className)}>
-      <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+      <p className="text-sm leading-relaxed text-[var(--kyu-muted)]">
         Set the minimum number of available questions required across the selected published quizzes when a room is created. This is enforced by the server for every room creation.
       </p>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <label htmlFor="room-question-minimum" className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
+          <label htmlFor="room-question-minimum" className="text-sm font-medium text-[var(--kyu-ink)]">
             Minimum questions
           </label>
-          <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+          <p className="mt-1 text-xs text-[var(--kyu-muted)]">
             Whole number from {MINIMUM.toLocaleString()} to {MAXIMUM.toLocaleString()}. Default: {DEFAULT_MINIMUM}.
           </p>
         </div>
@@ -104,7 +104,7 @@ export default function RoomQuestionMinimumSettings({ canManage = false, classNa
       </div>
 
       {!canManage && (
-        <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+        <p className="text-xs text-[var(--kyu-muted)]">
           Only Developer accounts can change this setting.
         </p>
       )}
@@ -112,7 +112,7 @@ export default function RoomQuestionMinimumSettings({ canManage = false, classNa
       {error && <ErrorMessage variant="inline" message={error} />}
 
       {canManage && (
-        <div className="flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-3 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-2 border-t border-[var(--kyu-border)] pt-3 sm:flex-row sm:justify-end">
           {isDirty && (
             <Button type="button" variant="ghost" size="md" className="w-full sm:w-fit" onClick={handleDiscard} disabled={saving}>
               Discard

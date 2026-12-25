@@ -103,7 +103,7 @@ export default function SoloPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[var(--md-sys-color-surface)]">
+      <div className="flex items-center justify-center min-h-screen bg-[var(--kyu-card)]">
         <Spinner size="lg" />
       </div>
     );
@@ -117,11 +117,11 @@ export default function SoloPage() {
         action={(
           <div className="flex flex-wrap justify-center gap-3">
             {loadError && (
-              <button type="button" onClick={() => setRetryAttempt((attempt) => attempt + 1)} className="min-h-11 rounded-full border border-[var(--md-sys-color-outline-variant)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+              <button type="button" onClick={() => setRetryAttempt((attempt) => attempt + 1)} className="min-h-11 rounded-full border border-[var(--kyu-border)] px-5 py-2.5 text-sm font-semibold text-[var(--kyu-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]">
                 Try again
               </button>
             )}
-            <button type="button" onClick={() => router.push("/library")} className="min-h-11 rounded-full bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">
+            <button type="button" onClick={() => router.push("/library")} className="min-h-11 rounded-full bg-[var(--kyu-purple)] px-5 py-2.5 text-sm font-semibold text-[#fff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2">
               Back to Library
             </button>
           </div>
@@ -132,14 +132,14 @@ export default function SoloPage() {
 
   if (finished) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--md-sys-color-surface)] px-4 py-10">
-        <div className="w-full max-w-md space-y-5 rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-7 text-center shadow-[0_0.75rem_2.5rem_rgb(20_20_40/0.07)] sm:p-9">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--kyu-card)] px-4 py-10">
+        <div className="w-full max-w-md space-y-5 rounded-3xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-7 text-center shadow-[0_0.75rem_2.5rem_rgb(20_20_40/0.07)] sm:p-9">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-lg" aria-hidden="true">
             <KyuIcon name="checkCircle" className="h-8 w-8" />
           </div>
-          <h1 className="font-display text-2xl font-bold text-[var(--md-sys-color-on-surface)]">Quiz complete</h1>
-          <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Solo results aren't saved. Play multiplayer to track progress.</p>
-          <button type="button" onClick={() => router.push("/library")} className="w-full rounded-[var(--radius-btn)] bg-brand-gradient px-5 py-3 text-sm font-semibold text-[var(--md-sys-color-on-primary)] shadow-md transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">Back to Library</button>
+          <h1 className="font-display text-2xl font-bold text-[var(--kyu-ink)]">Quiz complete</h1>
+          <p className="text-sm text-[var(--kyu-muted)]">Solo results aren't saved. Play multiplayer to track progress.</p>
+          <button type="button" onClick={() => router.push("/library")} className="w-full rounded-[var(--radius-btn)] bg-brand-gradient px-5 py-3 text-sm font-semibold text-[#fff] shadow-md transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2">Back to Library</button>
         </div>
       </div>
     );
@@ -150,7 +150,7 @@ export default function SoloPage() {
       <EmptyState
         title="Question unavailable"
         description="This question is incomplete. Contact the quiz creator."
-        action={<button type="button" onClick={() => router.push("/library")} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-[var(--md-sys-color-on-primary)]">Back to Library</button>}
+        action={<button type="button" onClick={() => router.push("/library")} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-[#fff]">Back to Library</button>}
       />
     );
   }
@@ -158,9 +158,9 @@ export default function SoloPage() {
   const timeLimit = Number(currentQuestion.timer ?? QUESTION_TIMER.DEFAULT);
 
   return (
-    <div className="game-screen focus-arena relative flex min-h-screen flex-col bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]">
-      <header className="solo-hud sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]/95 px-4 py-3 backdrop-blur-xl sm:px-6">
-        <div className="min-w-0"><p className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">Solo practice</p><span className="block max-w-[42vw] truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)] sm:max-w-none">{quiz.title || "Solo Mode"}</span></div>
+    <div className="game-screen focus-arena relative flex min-h-screen flex-col bg-[var(--kyu-card)] text-[var(--kyu-ink)]">
+      <header className="solo-hud sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--kyu-border)] bg-[var(--color-bg-muted)]/95 px-4 py-3 backdrop-blur-xl sm:px-6">
+        <div className="min-w-0"><p className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--kyu-purple)]">Solo practice</p><span className="block max-w-[42vw] truncate text-sm font-semibold text-[var(--kyu-ink)] sm:max-w-none">{quiz.title || "Solo Mode"}</span></div>
         <GameTimer
           key={`${currentQuestion.id ?? index}-${questionStartTime}`}
           startTime={questionStartTime}
@@ -168,7 +168,7 @@ export default function SoloPage() {
           paused={submitted}
           onExpire={handleExpired}
         />
-        <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-2 text-xs font-bold tabular-nums text-[var(--md-sys-color-on-secondary-container)]">{index + 1} of {questions.length}</span>
+        <span className="rounded-full bg-[var(--kyu-teal-soft)] px-3 py-2 text-xs font-bold tabular-nums text-[#145b46]">{index + 1} of {questions.length}</span>
       </header>
 
       <main className="solo-arena mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10">
@@ -191,7 +191,7 @@ export default function SoloPage() {
           />
         )}
         {submitted && (
-          <button type="button" onClick={handleNext} className="solo-next-action min-h-14 w-full rounded-full bg-[var(--md-sys-color-primary)] px-6 py-4 font-semibold text-[var(--md-sys-color-on-primary)] shadow-sm transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 touch-target sm:ml-auto sm:w-auto sm:min-w-56">
+          <button type="button" onClick={handleNext} className="solo-next-action min-h-14 w-full rounded-full bg-[var(--kyu-purple)] px-6 py-4 font-semibold text-[#fff] shadow-sm transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 touch-target sm:ml-auto sm:w-auto sm:min-w-56">
             {index + 1 >= questions.length ? "Finish" : "Next Question"}
           </button>
         )}

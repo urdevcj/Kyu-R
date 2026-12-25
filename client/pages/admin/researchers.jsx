@@ -10,8 +10,8 @@ const EMPTY = {
   fields: [], contributions: [], interests: [], expertise: [], biography: "",
   methodology: "", projects: [], publications: [], links: [], featured: false, published: false,
 };
-const inputClass = "mt-1 w-full rounded-xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 py-2.5 text-sm text-[var(--md-sys-color-on-surface)] outline-none transition focus:border-[var(--md-sys-color-primary)] focus:ring-2 focus:ring-[var(--md-sys-color-primary)]/20";
-const hintClass = "mt-1.5 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]";
+const inputClass = "mt-1 w-full rounded-xl border border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] px-3 py-2.5 text-sm text-[var(--kyu-ink)] outline-none transition focus:border-[var(--kyu-purple)] focus:ring-2 focus:ring-[var(--kyu-purple)]/20";
+const hintClass = "mt-1.5 text-xs leading-5 text-[var(--kyu-muted)]";
 
 function Field({ label, hint, children, required = false }) {
   return <label className="block min-w-0"><span className="text-sm font-medium">{label}{required ? " *" : ""}</span>{children}{hint && <span className={hintClass}>{hint}</span>}</label>;
@@ -26,10 +26,10 @@ function ListEditor({ label, hint, items, onChange, placeholder, multiline = fal
           {multiline
             ? <textarea className={inputClass} rows={2} value={item} onChange={(event) => onChange(items.map((value, i) => i === index ? event.target.value : value))} placeholder={placeholder} />
             : <input className={inputClass} value={item} onChange={(event) => onChange(items.map((value, i) => i === index ? event.target.value : value))} placeholder={placeholder} />}
-          <button type="button" onClick={() => onChange(items.filter((_, i) => i !== index))} aria-label={`Remove ${label} item ${index + 1}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xl text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-error-container)]">×</button>
+          <button type="button" onClick={() => onChange(items.filter((_, i) => i !== index))} aria-label={`Remove ${label} item ${index + 1}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xl text-[var(--kyu-muted)] hover:bg-[var(--kyu-coral-soft)]">×</button>
         </div>
       ))}
-      <button type="button" onClick={() => onChange([...items, ""])} className="min-h-10 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-secondary-container)]">+ Add {label.toLowerCase()}</button>
+      <button type="button" onClick={() => onChange([...items, ""])} className="min-h-10 rounded-full px-3 text-sm font-medium text-[var(--kyu-purple)] hover:bg-[var(--kyu-teal-soft)]">+ Add {label.toLowerCase()}</button>
     </div>
   );
 }
@@ -42,14 +42,14 @@ function ObjectListEditor({ label, hint, items, onChange, fields, addLabel }) {
     <div className="space-y-3">
       <div><h3 className="text-sm font-medium">{label}</h3>{hint && <p className={hintClass}>{hint}</p>}</div>
       {items.map((item, index) => (
-        <div key={index} className="space-y-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3">
+        <div key={index} className="space-y-3 rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3">
           {fields.map((field) => <Field key={field.key} label={field.label} hint={field.hint}>{field.multiline
             ? <textarea className={inputClass} rows={2} value={item[field.key] || ""} onChange={(event) => update(index, field.key, event.target.value)} placeholder={field.placeholder} />
             : <input className={inputClass} value={item[field.key] || ""} onChange={(event) => update(index, field.key, event.target.value)} placeholder={field.placeholder} />}</Field>)}
-          <div className="flex justify-end"><button type="button" onClick={() => onChange(items.filter((_, i) => i !== index))} className="min-h-9 rounded-full px-3 text-xs font-medium text-[var(--md-sys-color-error)] hover:bg-[var(--md-sys-color-error-container)]">Remove entry</button></div>
+          <div className="flex justify-end"><button type="button" onClick={() => onChange(items.filter((_, i) => i !== index))} className="min-h-9 rounded-full px-3 text-xs font-medium text-[var(--kyu-error)] hover:bg-[var(--kyu-coral-soft)]">Remove entry</button></div>
         </div>
       ))}
-      <button type="button" onClick={() => onChange([...items, Object.fromEntries(fields.map((field) => [field.key, ""]))])} className="min-h-10 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-secondary-container)]">+ {addLabel}</button>
+      <button type="button" onClick={() => onChange([...items, Object.fromEntries(fields.map((field) => [field.key, ""]))])} className="min-h-10 rounded-full px-3 text-sm font-medium text-[var(--kyu-purple)] hover:bg-[var(--kyu-teal-soft)]">+ {addLabel}</button>
     </div>
   );
 }
@@ -211,7 +211,7 @@ export default function AdminResearchersPage() {
         <div><span className="kyu-profile-eyebrow">RESEARCHER WORKSPACE</span><h1>My Researcher Profile</h1><p>Manage your public research profile.</p></div>
         <div className={`kyu-profile-state ${loading ? "is-loading" : items[0]?.published ? "is-published" : items.length ? "is-draft" : "is-empty"}`}><span className="kyu-profile-state-dot" />{loading ? "Loading profile" : items[0]?.published ? "Public profile" : items.length ? "Private draft" : "Not created"}</div>
       </header>
-      {loadError && <div role="alert" className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)]"><p>{loadError}</p><Button type="button" size="sm" variant="secondary" onClick={load}>Try again</Button></div>}
+      {loadError && <div role="alert" className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)] p-4 text-sm text-[#702b35]"><p>{loadError}</p><Button type="button" size="sm" variant="secondary" onClick={load}>Try again</Button></div>}
       <div className="kyu-profile-workspace">
         <aside className="kyu-profile-sidebar" aria-label="Profile editor sections">
           <div className="kyu-profile-sidebar-top"><span className="kyu-profile-sidebar-label">PROFILE SETUP</span><strong>{editingId ? "Edit your profile" : "Create your profile"}</strong><p>Navigate sections. Changes save when submitted.</p></div>
@@ -232,9 +232,9 @@ export default function AdminResearchersPage() {
           <form onSubmit={submit} className="kyu-profile-form">
             <div className="kyu-profile-form-intro"><div><span className="kyu-profile-eyebrow">PROFILE DETAILS</span><h2>{editingId ? "Edit your researcher profile" : "Create your researcher profile"}</h2><p>Linked to your Kyu-R account. Edit your name, username, and photo in Profile Settings.</p></div>{editingId && <span className="kyu-profile-readonly-tag">ACCOUNT LINKED</span>}</div>
 
-        {editingId && form.account && <div className="flex items-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3">
-          {form.account.avatarUrl ? <img src={form.account.avatarUrl} alt="" className="size-11 rounded-full object-cover" /> : <span className="size-11 rounded-full bg-[var(--md-sys-color-secondary-container)]" />}
-          <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">Linked Kyu-R account · read only</p><p className="truncate text-sm font-semibold">{form.account.displayName || form.account.username}</p></div>
+        {editingId && form.account && <div className="flex items-center gap-3 rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3">
+          {form.account.avatarUrl ? <img src={form.account.avatarUrl} alt="" className="size-11 rounded-full object-cover" /> : <span className="size-11 rounded-full bg-[var(--kyu-teal-soft)]" />}
+          <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-[var(--kyu-muted)]">Linked Kyu-R account · read only</p><p className="truncate text-sm font-semibold">{form.account.displayName || form.account.username}</p></div>
         </div>}
 
         <section id="introduction" data-research-profile-section className="kyu-profile-section">
@@ -282,18 +282,18 @@ export default function AdminResearchersPage() {
 
         <section id="visibility" data-research-profile-section className="kyu-profile-section">
           <div className="kyu-profile-section-heading"><span>05</span><div><h3>Review and visibility</h3><p>Drafts stay private. Published profiles are public.</p></div></div>
-          <div className="rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3">
+          <div className="rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3">
             <p className="text-sm font-semibold">Before publishing</p>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5 text-[var(--kyu-muted)]">
               <li>Check that every detail is accurate.</li><li>Remove personal contact details, student numbers, private documents, and sensitive information.</li>
               <li>Make sure project details and links are approved for public sharing.</li><li>Do not include identifiable participant information or confidential research data.</li>
             </ul>
           </div>
-          <label className="flex min-h-11 items-start gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] p-3 text-sm">
+          <label className="flex min-h-11 items-start gap-3 rounded-xl border border-[var(--kyu-border)] p-3 text-sm">
             <input className="mt-1 size-4" type="checkbox" checked={form.published} onChange={(event) => { setField("published", event.target.checked); setPublicationConfirmed(false); }} />
             <span><strong>Publish my researcher profile</strong><span className={hintClass + " block"}>Your profile will appear in Kyu-R's public directory.</span></span>
           </label>
-          {form.published && <label className="flex items-start gap-3 rounded-xl bg-[var(--md-sys-color-secondary-container)] p-3 text-sm text-[var(--md-sys-color-on-secondary-container)]">
+          {form.published && <label className="flex items-start gap-3 rounded-xl bg-[var(--kyu-teal-soft)] p-3 text-sm text-[#145b46]">
             <input className="mt-1 size-4" type="checkbox" checked={publicationConfirmed} onChange={(event) => setPublicationConfirmed(event.target.checked)} />
             <span>I confirm this profile is public and I have permission to share its details and links.</span>
           </label>}
@@ -305,14 +305,14 @@ export default function AdminResearchersPage() {
           </form>
           <section className="kyu-profile-status-panel" data-profile-status>
             <div className="kyu-profile-status-heading"><div><span className="kyu-profile-eyebrow">DIRECTORY STATUS</span><h2>Your profile status</h2><p>Manage your profile.</p></div></div>
-        {loading ? <p role="status" className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading your researcher profile…</p> : items.length ? (
+        {loading ? <p role="status" className="text-sm text-[var(--kyu-muted)]">Loading your researcher profile…</p> : items.length ? (
           <div className="kyu-profile-status-card">
             <p className="text-sm font-semibold">{items[0].account?.displayName || items[0].account?.username || "Your Kyu-R account"}</p>
-            <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">{items[0].role} · /{items[0].slug}</p>
+            <p className="mt-1 text-xs text-[var(--kyu-muted)]">{items[0].role} · /{items[0].slug}</p>
             <p className="mt-1 text-xs">{items[0].published ? "Published in the public directory" : "Saved as a private draft"}</p>
             <div className="kyu-profile-status-actions"><Button size="sm" variant="secondary" onClick={() => edit(items[0])}>Edit profile</Button><Button size="sm" variant="ghost" onClick={() => remove(items[0])}>Delete researcher profile</Button></div>
           </div>
-        ) : <div className="rounded-xl border border-dashed border-[var(--md-sys-color-outline-variant)] p-6 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">No researcher profile yet.</div>}
+        ) : <div className="rounded-xl border border-dashed border-[var(--kyu-border)] p-6 text-center text-sm text-[var(--kyu-muted)]">No researcher profile yet.</div>}
           </section>
         </div>
       </div>

@@ -18,9 +18,9 @@ function PodiumCard({ player, rank, isCurrentUser }) {
       role="group"
       aria-label={`${medal.label}: ${player.displayName ?? "Unknown"} with ${player.score} points`}
       className={cn(
-        "flex min-w-0 flex-col items-center gap-2 rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] p-3 text-center shadow-sm sm:p-5",
+        "flex min-w-0 flex-col items-center gap-2 rounded-[1.75rem] border border-[var(--kyu-border)] p-3 text-center shadow-sm sm:p-5",
         medal.bg,
-        isCurrentUser && "ring-2 ring-[color-mix(in_srgb,var(--md-sys-color-primary)_55%,transparent)] ring-offset-2 ring-offset-[var(--md-sys-color-surface)]",
+        isCurrentUser && "ring-2 ring-[color-mix(in_srgb,var(--kyu-purple)_55%,transparent)] ring-offset-2 ring-offset-[var(--kyu-card)]",
         rank === 1 && "sm:-translate-y-3 sm:pb-7"
       )}
     >
@@ -109,7 +109,7 @@ export default function FinalLeaderboard({ players, currentUserId, onShare, clas
       )}
 
       {remaining.length > 0 && (
-        <div className="space-y-1 border-t border-[var(--md-sys-color-outline-variant)] pt-4">
+        <div className="space-y-1 border-t border-[var(--kyu-border)] pt-4">
           <p className="mb-2 px-3 text-xs font-bold uppercase tracking-wide text-neutral-400 dark:text-neutral-500">Other players</p>
           {remaining.map((player) => {
             const rank = sorted.indexOf(player) + 1;

@@ -33,8 +33,8 @@ export default function PublishControls({
   return (
     <div
       className={cn(
-        "kyu-publish-controls flex flex-col gap-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-none sm:p-5",
-        "dark:border-[var(--md-sys-color-outline-variant)] dark:bg-[var(--md-sys-color-surface-container-low)]",
+        "kyu-publish-controls flex flex-col gap-4 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 shadow-none sm:p-5",
+        "dark:border-[var(--kyu-border)] dark:bg-[var(--color-bg-muted)]",
         className
       )}
     >

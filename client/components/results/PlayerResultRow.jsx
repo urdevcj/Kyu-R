@@ -35,7 +35,7 @@ export default function PlayerResultRow({
         "flex flex-col gap-2.5 rounded-2xl border border-neutral-200/90 p-4 shadow-[0_0.125rem_0.5rem_rgb(20_20_40/0.035)] transition-all duration-200",
         "dark:border-neutral-800",
         isCurrentUser
-          ? "border-[color-mix(in_srgb,var(--md-sys-color-primary)_24%,transparent)] bg-[color-mix(in_srgb,var(--md-sys-color-primary)_6%,var(--md-sys-color-surface))] dark:bg-[color-mix(in_srgb,var(--md-sys-color-primary)_12%,var(--md-sys-color-surface))]"
+          ? "border-[color-mix(in_srgb,var(--kyu-purple)_24%,transparent)] bg-[color-mix(in_srgb,var(--kyu-purple)_6%,var(--kyu-card))] dark:bg-[color-mix(in_srgb,var(--kyu-purple)_12%,var(--kyu-card))]"
           : "bg-white dark:bg-neutral-900",
         className
       )}
@@ -65,7 +65,7 @@ export default function PlayerResultRow({
               className={cn(
                 "truncate text-sm font-semibold",
                 isCurrentUser
-                  ? "text-[var(--md-sys-color-primary)]"
+                  ? "text-[var(--kyu-purple)]"
                   : "text-neutral-900 dark:text-neutral-50"
               )}
             >

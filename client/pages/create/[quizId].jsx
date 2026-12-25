@@ -464,10 +464,10 @@ export default function QuizEditorPage() {
 
   return (
     <div className="kyu-create-editor-motion mx-auto w-full max-w-[96rem] min-w-0 space-y-5 pb-8">
-      <header className="kyu-create-editor-header flex min-w-0 flex-col gap-3 border-b border-[var(--md-sys-color-outline-variant)] pb-5">
+      <header className="kyu-create-editor-header flex min-w-0 flex-col gap-3 border-b border-[var(--kyu-border)] pb-5">
         <Link
           href="/create"
-          className="inline-flex min-h-9 w-fit items-center gap-2 rounded-lg pr-2 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+          className="inline-flex min-h-9 w-fit items-center gap-2 rounded-lg pr-2 text-sm font-medium text-[var(--kyu-muted)] transition-colors hover:text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"
         >
           <KyuIcon name="chevronLeft" className="h-4 w-4" />
           My quizzes
@@ -475,19 +475,19 @@ export default function QuizEditorPage() {
 
         <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <p className="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">
+            <p className="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">
               QUIZ BUILDER
             </p>
-            <h1 className="mt-1 break-words text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
+            <h1 className="mt-1 break-words text-2xl font-bold tracking-tight text-[var(--kyu-ink)] sm:text-3xl">
               {quiz?.title || (isNew ? "Create a quiz" : "Edit quiz")}
             </h1>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--kyu-muted)]">
               Edit quiz details and questions.
             </p>
           </div>
           {quiz?.id && (
-            <div className="flex shrink-0 items-center gap-2 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-              <span className="h-2 w-2 rounded-full bg-[var(--md-sys-color-primary)]" aria-hidden="true" />
+            <div className="flex shrink-0 items-center gap-2 text-xs text-[var(--kyu-muted)]">
+              <span className="h-2 w-2 rounded-full bg-[var(--kyu-purple)]" aria-hidden="true" />
               {questions.length} {questions.length === 1 ? "question" : "questions"}
             </div>
           )}
@@ -495,7 +495,7 @@ export default function QuizEditorPage() {
       </header>
 
       {loadError && (
-        <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)] sm:flex-row sm:items-center sm:justify-between">
+        <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)] p-4 text-sm text-[#702b35] sm:flex-row sm:items-center sm:justify-between">
           <p>{loadError}</p>
           <Button type="button" variant="secondary" onClick={() => void loadPage()}>Try again</Button>
         </div>
@@ -510,12 +510,12 @@ export default function QuizEditorPage() {
               <li
                 key={step.key}
                 aria-current={active ? "step" : undefined}
-                className={`rounded-[var(--md-sys-shape-corner-large)] border p-4 transition-colors sm:p-5 ${
+                className={`rounded-[1.125rem] border p-4 transition-colors sm:p-5 ${
                   step.complete
-                    ? "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]"
+                    ? "border-[var(--kyu-border)] bg-[var(--color-bg-muted)]"
                     : active
-                      ? "border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)]"
-                      : "border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]"
+                      ? "border-[var(--kyu-purple)] bg-[var(--kyu-purple-soft)]"
+                      : "border-[var(--kyu-border)] bg-[var(--kyu-card)]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-3">
@@ -523,26 +523,26 @@ export default function QuizEditorPage() {
                     aria-hidden="true"
                     className={`flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums ${
                       step.complete
-                        ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+                        ? "bg-[var(--kyu-teal-soft)] text-[#145b46]"
                         : active
-                          ? "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]"
-                          : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
+                          ? "bg-[var(--kyu-purple)] text-[#fff]"
+                          : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)]"
                     }`}
                   >
                     {step.complete ? <KyuIcon name="check" className="h-4 w-4" /> : step.number}
                   </span>
                   <span className={`text-xs font-semibold uppercase tracking-[0.08em] ${
                     active
-                      ? "text-[var(--md-sys-color-primary)]"
-                      : "text-[var(--md-sys-color-on-surface-variant)]"
+                      ? "text-[var(--kyu-purple)]"
+                      : "text-[var(--kyu-muted)]"
                   }`}>
                     {state}
                   </span>
                 </div>
-                <h2 className="mt-3 font-display text-base font-bold text-[var(--md-sys-color-on-surface)]">
+                <h2 className="mt-3 font-display text-base font-bold text-[var(--kyu-ink)]">
                   {step.title}
                 </h2>
-                <p className="mt-1 text-sm leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+                <p className="mt-1 text-sm leading-5 text-[var(--kyu-muted)]">
                   {step.description}
                 </p>
               </li>
@@ -561,17 +561,17 @@ export default function QuizEditorPage() {
           onPublish={handlePublish}
           onUnpublish={handleUnpublish}
           disabled={publishLoading || savingMeta || savingQuestion || !quiz}
-          className="kyu-create-editor-toolbar rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-none dark:bg-[var(--md-sys-color-surface-container-low)]"
+          className="kyu-create-editor-toolbar rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] shadow-none dark:bg-[var(--color-bg-muted)]"
         />
 
         <div className="kyu-create-editor-grid grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(17rem,22rem)_minmax(0,1fr)] 2xl:gap-5">
           <aside aria-label="Quiz setup and question navigation" className="kyu-create-editor-sidebar min-w-0 space-y-4">
-            <section className="kyu-create-editor-panel kyu-create-editor-setup min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 sm:p-4 lg:p-5">
+            <section className="kyu-create-editor-panel kyu-create-editor-setup min-w-0 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3 sm:p-4 lg:p-5">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">SETUP</p>
-                  <h2 className="mt-1 text-base font-semibold text-[var(--md-sys-color-on-surface)]">Quiz details</h2>
-                  <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+                  <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">SETUP</p>
+                  <h2 className="mt-1 text-base font-semibold text-[var(--kyu-ink)]">Quiz details</h2>
+                  <p className="mt-1 text-xs leading-5 text-[var(--kyu-muted)]">
                     Help learners find your quiz.
                   </p>
                 </div>
@@ -584,14 +584,14 @@ export default function QuizEditorPage() {
                 onChange={(next) => { setMeta(next); setMetaErrors({}); setSaveState("idle"); }}
                 disabled={savingMeta || !canEdit}
               />
-              <div className="mt-5 flex justify-end border-t border-[var(--md-sys-color-outline-variant)] pt-4">
+              <div className="mt-5 flex justify-end border-t border-[var(--kyu-border)] pt-4">
                 <Button onClick={handleSaveMeta} loading={savingMeta} disabled={savingMeta || !canEdit}>
                   {isNew ? "Create quiz" : "Save details"}
                 </Button>
               </div>
             </section>
 
-            <section className="kyu-create-editor-panel kyu-create-editor-questions min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 sm:p-4">
+            <section className="kyu-create-editor-panel kyu-create-editor-questions min-w-0 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3 sm:p-4">
               <QuestionList
                 questions={questions}
                 activeIndex={selectedIndex}
@@ -623,19 +623,19 @@ export default function QuizEditorPage() {
 
           <main
             aria-label="Question editing area"
-            className="kyu-create-question-stage min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 sm:p-5 lg:p-6"
+            className="kyu-create-question-stage min-w-0 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3 sm:p-5 lg:p-6"
           >
             {activeQuestion ? (
               <>
-                <div className="mb-5 flex min-w-0 flex-col gap-3 border-b border-[var(--md-sys-color-outline-variant)] pb-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mb-5 flex min-w-0 flex-col gap-3 border-b border-[var(--kyu-border)] pb-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
-                    <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">
+                    <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">
                       QUESTION EDITOR
                     </p>
-                    <h2 className="mt-1 text-lg font-semibold text-[var(--md-sys-color-on-surface)]">
+                    <h2 className="mt-1 text-lg font-semibold text-[var(--kyu-ink)]">
                       Question {selectedIndex + 1}
                     </h2>
-                    <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                    <p className="mt-1 text-xs text-[var(--kyu-muted)]">
                       Edit the question and answers.
                     </p>
                   </div>
@@ -655,13 +655,13 @@ export default function QuizEditorPage() {
               </>
             ) : (
               <div className="flex min-h-[17.5rem] flex-col items-center justify-center gap-2 px-2 py-10 text-center sm:min-h-[32rem]">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]" aria-hidden="true">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--kyu-purple-soft)] text-[#30278f]" aria-hidden="true">
                   <KyuIcon name="quiz" className="h-6 w-6" />
                 </span>
-                <h2 className="mt-2 text-base font-semibold text-[var(--md-sys-color-on-surface)]">
+                <h2 className="mt-2 text-base font-semibold text-[var(--kyu-ink)]">
                   {quiz?.id ? "Choose a question to edit" : "Your editing space is ready"}
                 </h2>
-                <p className="max-w-sm text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+                <p className="max-w-sm text-sm leading-6 text-[var(--kyu-muted)]">
                   {quiz?.id
                     ? "Choose a question or add one to start editing."
                     : "Save the quiz details, then add questions."}

@@ -4,10 +4,10 @@ import { cn } from "@/utils/cn";
 import { KyuIcon } from "@/components/icons";
 
 const VARIANTS = {
-  success: { label: "Success", icon: <KyuIcon name="checkCircle" />, accent: "bg-[var(--md-sys-color-success)]", iconStyle: "bg-[var(--md-sys-color-success-container)] text-[var(--md-sys-color-on-success-container)]", progress: "bg-[var(--md-sys-color-success)]" },
-  error: { label: "Something went wrong", icon: <KyuIcon name="error" />, accent: "bg-[var(--md-sys-color-error)]", iconStyle: "bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]", progress: "bg-[var(--md-sys-color-error)]" },
-  warning: { label: "Heads up", icon: <KyuIcon name="warning" />, accent: "bg-[var(--md-sys-color-warning)]", iconStyle: "bg-[var(--md-sys-color-warning-container)] text-[var(--md-sys-color-on-warning-container)]", progress: "bg-[var(--md-sys-color-warning)]" },
-  info: { label: "Information", icon: <KyuIcon name="info" />, accent: "bg-[var(--md-sys-color-primary)]", iconStyle: "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]", progress: "bg-[var(--md-sys-color-primary)]" },
+  success: { label: "Success", icon: <KyuIcon name="checkCircle" />, accent: "bg-[var(--kyu-success)]", iconStyle: "bg-[var(--kyu-teal-soft)] text-[#145b46]", progress: "bg-[var(--kyu-success)]" },
+  error: { label: "Something went wrong", icon: <KyuIcon name="error" />, accent: "bg-[var(--kyu-error)]", iconStyle: "bg-[var(--kyu-coral-soft)] text-[#702b35]", progress: "bg-[var(--kyu-error)]" },
+  warning: { label: "Heads up", icon: <KyuIcon name="warning" />, accent: "bg-[var(--kyu-warning)]", iconStyle: "bg-[#fff4d8] text-[#704900]", progress: "bg-[var(--kyu-warning)]" },
+  info: { label: "Information", icon: <KyuIcon name="info" />, accent: "bg-[var(--kyu-purple)]", iconStyle: "bg-[var(--kyu-purple-soft)] text-[#30278f]", progress: "bg-[var(--kyu-purple)]" },
 };
 
 function ToastItem({ id, type = "info", variant, title, message, duration = 4000, onDismiss }) {
@@ -71,7 +71,7 @@ function ToastItem({ id, type = "info", variant, title, message, duration = 4000
       }}
       className={cn(
         "pointer-events-auto relative w-full overflow-hidden rounded-2xl",
-        "border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] shadow-[var(--md-sys-elevation-level3)]",
+        "border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] shadow-[var(--shadow-modal)]",
         "",
         "kyu-toast-item",
         exiting ? "kyu-toast-exit" : "kyu-toast-enter"
@@ -83,11 +83,11 @@ function ToastItem({ id, type = "info", variant, title, message, duration = 4000
         </span>
 
         <div className="min-w-0 flex-1 pt-0.5">
-          <p className="text-[0.8125rem] font-semibold tracking-tight text-[var(--md-sys-color-on-surface)]">
+          <p className="text-[0.8125rem] font-semibold tracking-tight text-[var(--kyu-ink)]">
             {title || config.label}
           </p>
           {message && (
-            <p className="mt-1 break-words text-[0.8125rem] leading-5 text-[var(--md-sys-color-on-surface-variant)]">
+            <p className="mt-1 break-words text-[0.8125rem] leading-5 text-[var(--kyu-muted)]">
               {message}
             </p>
           )}
@@ -97,14 +97,14 @@ function ToastItem({ id, type = "info", variant, title, message, duration = 4000
           type="button"
           onClick={dismiss}
           aria-label="Dismiss notification"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-primary-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface-container-high)]"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-purple-soft)] hover:text-[#30278f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-muted)]"
         >
           <KyuIcon name="close" className="h-4 w-4" />
         </button>
       </div>
 
       {duration > 0 && (
-        <div className="h-1 w-full bg-[var(--md-sys-color-surface-container-highest)]">
+        <div className="h-1 w-full bg-[var(--kyu-border-strong)]">
           <div
             className={cn("h-full origin-left", config.progress)}
             style={{

@@ -123,19 +123,19 @@ export default function AccountSettingsForm({ user = {}, className }) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className={cn("kyu-settings-account flex flex-col gap-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-6", className)}
+      className={cn("kyu-settings-account flex flex-col gap-6 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 sm:p-6", className)}
     >
       <div className="kyu-settings-account-heading flex flex-col gap-1">
-        <h2 className="text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+        <h2 className="text-lg font-bold tracking-tight text-[var(--kyu-ink)]">
           Profile settings
         </h2>
-        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">
+        <p className="text-sm text-[var(--kyu-muted)]">
           Update your display name, username, and bio.
         </p>
       </div>
 
       {isDirty && (
-        <p className="rounded-xl bg-[var(--md-sys-color-secondary-container)] px-3 py-2 text-sm text-[var(--md-sys-color-on-secondary-container)]" role="status" aria-live="polite">
+        <p className="rounded-xl bg-[var(--kyu-teal-soft)] px-3 py-2 text-sm text-[#145b46]" role="status" aria-live="polite">
           You have unsaved profile changes.
         </p>
       )}
@@ -144,13 +144,13 @@ export default function AccountSettingsForm({ user = {}, className }) {
         <div className="kyu-settings-form-error"><ErrorMessage variant="banner" message={formError} /></div>
       )}
       {saveStatus && (
-        <p role="status" aria-live="polite" aria-atomic="true" className="rounded-xl bg-[var(--md-sys-color-surface-container)] px-3 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)]">
+        <p role="status" aria-live="polite" aria-atomic="true" className="rounded-xl bg-[var(--color-bg-muted)] px-3 py-2 text-sm text-[var(--kyu-muted)]">
           {saveStatus}
         </p>
       )}
 
       {/* Avatar preview — display only, upload not yet implemented */}
-      <div className="kyu-settings-avatar flex items-center gap-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-3 sm:p-4">
+      <div className="kyu-settings-avatar flex items-center gap-4 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-3 sm:p-4">
         <Avatar
           src={savedUser.avatarUrl}
           name={fields.displayName || savedUser.displayName || "?"}
@@ -158,10 +158,10 @@ export default function AccountSettingsForm({ user = {}, className }) {
           isCurrentUser
         />
         <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
+          <span className="text-sm font-medium text-[var(--kyu-ink)]">
             Profile photo
           </span>
-          <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+          <span className="text-xs text-[var(--kyu-muted)]">
             Your profile photo is provided by your Google Account.
           </span>
         </div>
@@ -213,7 +213,7 @@ export default function AccountSettingsForm({ user = {}, className }) {
         />
       </div>
 
-      <div className="kyu-settings-actions flex flex-wrap items-center justify-end gap-3 border-t border-[var(--md-sys-color-outline-variant)] pt-4">
+      <div className="kyu-settings-actions flex flex-wrap items-center justify-end gap-3 border-t border-[var(--kyu-border)] pt-4">
         {isDirty && (
           <Button
             type="button"

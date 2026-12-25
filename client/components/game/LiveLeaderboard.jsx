@@ -37,7 +37,7 @@ export default function LiveLeaderboard({
     >
       {/* Header */}
       <div className="flex items-center gap-2">
-        <span className="rounded-lg bg-[var(--md-sys-color-primary-container)] p-2 text-[var(--md-sys-color-primary)]">{TROPHY_ICON}</span>
+        <span className="rounded-lg bg-[var(--kyu-purple-soft)] p-2 text-[var(--kyu-purple)]">{TROPHY_ICON}</span>
         <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
           Leaderboard
         </span>

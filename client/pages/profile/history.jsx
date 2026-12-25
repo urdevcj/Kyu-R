@@ -43,22 +43,22 @@ export default function HistoryPage() {
 
   return (
     <main className="kyu-profile-history-motion mx-auto w-full max-w-5xl space-y-5 pb-8">
-      <header className="flex flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 border-b border-[var(--kyu-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-2 text-[0.625rem] font-bold uppercase tracking-[0.15em] text-[var(--md-sys-color-primary)]">
+          <p className="inline-flex items-center gap-2 text-[0.625rem] font-bold uppercase tracking-[0.15em] text-[var(--kyu-purple)]">
             <KyuIcon name="clock" className="size-4" /> Your learning activity
           </p>
-          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">Quiz History</h1>
-          <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Review your past quiz sessions and recorded activity.</p>
+          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--kyu-ink)] sm:text-3xl">Quiz History</h1>
+          <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[var(--kyu-muted)]">Review your past quiz sessions and recorded activity.</p>
         </div>
         {!loading && !historyError && (
-          <span className="inline-flex min-h-9 items-center gap-2 self-start rounded-full bg-[var(--md-sys-color-surface-container)] px-3 text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] sm:self-auto">
+          <span className="inline-flex min-h-9 items-center gap-2 self-start rounded-full bg-[var(--color-bg-muted)] px-3 text-xs font-semibold text-[var(--kyu-muted)] sm:self-auto">
             <KyuIcon name="checkAll" className="size-4" /> {history.length} {history.length === 1 ? "session shown" : "sessions shown"}
           </span>
         )}
       </header>
 
-      <section aria-label="Quiz history" className="overflow-hidden rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-[var(--md-sys-elevation-level1)] sm:p-5">
+      <section aria-label="Quiz history" className="overflow-hidden rounded-3xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 shadow-[var(--shadow-card)] sm:p-5">
         <QuizHistoryList sessions={history} loading={loading} error={historyError} onRetry={fetchHistory} targetUserId={profile?.id} canManageHistory={highestRole === "Developer"} onDeleteHistory={handleDeleteHistory} onDeleteSession={handleDeleteSession} />
       </section>
     </main>

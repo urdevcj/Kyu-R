@@ -66,32 +66,32 @@ export default function AdminLayout({ children }) {
   if (!router.isReady || !initialized || loading || !user || !canAccessAdminRoute(role, router.pathname)) return null;
 
   return (
-    <div className="admin-workspace min-h-screen min-w-0 bg-[var(--md-sys-color-background)] text-[var(--md-sys-color-on-background)]">
-      <header className="safe-top sticky top-0 z-[var(--z-sticky)] border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]/95 backdrop-blur-xl">
+    <div className="admin-workspace min-h-screen min-w-0 bg-[var(--kyu-page)] text-[var(--kyu-ink)]">
+      <header className="safe-top sticky top-0 z-[var(--z-sticky)] border-b border-[var(--kyu-border)] bg-[var(--kyu-card)]/95 backdrop-blur-xl">
         <div className="mx-auto flex min-h-16 w-full max-w-[120rem] items-center gap-3 px-[clamp(1rem,3vw,2.5rem)] py-3 md:gap-3">
-          <Link href={ROUTES.ADMIN} aria-label="Kyu-R administration overview" className="flex min-w-0 shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">
+          <Link href={ROUTES.ADMIN} aria-label="Kyu-R administration overview" className="flex min-w-0 shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2">
             <BrandMark className="size-10" />
             <span className="hidden min-w-0 sm:block">
               <span className="block font-display text-sm font-bold tracking-tight">Kyu-R</span>
-              <span className="block text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-on-surface-variant)]">Admin workspace</span>
+              <span className="block text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-[var(--kyu-muted)]">Admin workspace</span>
             </span>
           </Link>
 
-          <span aria-hidden="true" className="hidden h-8 w-px bg-[var(--md-sys-color-outline-variant)] sm:block" />
+          <span aria-hidden="true" className="hidden h-8 w-px bg-[var(--kyu-border)] sm:block" />
 
 
           <div key={router.pathname} className="min-w-0 flex-1 self-center text-left md:flex-none md:flex-1">
-            <h1 className="truncate text-base font-semibold leading-tight tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-2xl lg:text-3xl">{context[1]}</h1>
-            <p className="mt-1 hidden text-xs text-[var(--md-sys-color-on-surface-variant)] sm:block md:hidden">{context[2]}</p>
+            <h1 className="truncate text-base font-semibold leading-tight tracking-tight text-[var(--kyu-ink)] sm:text-2xl lg:text-3xl">{context[1]}</h1>
+            <p className="mt-1 hidden text-xs text-[var(--kyu-muted)] sm:block md:hidden">{context[2]}</p>
           </div>
 
           <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2">
             <div className="hidden min-w-0 text-right md:block">
-              <p className="max-w-40 truncate text-xs font-semibold text-[var(--md-sys-color-on-surface)]">{displayName}</p>
-              <p className="text-[0.6875rem] text-[var(--md-sys-color-on-surface-variant)]">{role || "Administrator"}</p>
+              <p className="max-w-40 truncate text-xs font-semibold text-[var(--kyu-ink)]">{displayName}</p>
+              <p className="text-[0.6875rem] text-[var(--kyu-muted)]">{role || "Administrator"}</p>
             </div>
             <Avatar src={profile?.avatarUrl} name={displayName} size="md" isCurrentUser className="size-10" />
-            <Link href={ROUTES.DASHBOARD} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-4 text-xs font-semibold text-[var(--md-sys-color-on-secondary-container)] transition-colors hover:bg-[var(--md-sys-color-secondary)]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 sm:text-sm">
+            <Link href={ROUTES.DASHBOARD} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--kyu-teal-soft)] px-4 text-xs font-semibold text-[#145b46] transition-colors hover:bg-[var(--kyu-teal)]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 sm:text-sm">
               <KyuIcon name="externalLink" className="size-[1.125rem]" />
               <span className="hidden sm:inline">Back to app</span>
               <span className="sm:hidden">App</span>

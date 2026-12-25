@@ -40,7 +40,7 @@ export default function AdminLanguagesPage() {
   return (
     <div className="admin-page space-y-5">
       <PageHeader title="Languages" description="Manage quiz languages." />
-      {loadError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)]"><p>{loadError}</p><Button type="button" size="sm" variant="secondary" onClick={loadLanguages}>Try again</Button></div>}
+      {loadError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)] p-4 text-sm text-[#702b35]"><p>{loadError}</p><Button type="button" size="sm" variant="secondary" onClick={loadLanguages}>Try again</Button></div>}
       <LanguageManager
         languages={languages}
         loading={loading}

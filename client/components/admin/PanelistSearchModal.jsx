@@ -9,7 +9,7 @@ import Avatar from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
 import Spinner from "@/components/ui/Spinner";
 
-const SEARCH_ICON = <KyuIcon name="search" className="h-4 w-4 text-[var(--md-sys-color-on-surface-variant)]" />;
+const SEARCH_ICON = <KyuIcon name="search" className="h-4 w-4 text-[var(--kyu-muted)]" />;
 
 const CHECK_ICON = <KyuIcon name="check" className="h-4 w-4 shrink-0" />;
 
@@ -17,7 +17,7 @@ function UserResult({ user, isAlreadyPanelist, onAdd, adding }) {
   const isAdding = adding === user.id;
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--md-sys-color-surface-container)]">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--color-bg-muted)]">
       <Avatar
         src={user.avatarUrl}
         googlePhotoUrl={user.googlePhotoUrl}
@@ -194,13 +194,13 @@ export default function PanelistSearchModal({
         )}
 
         {showEmpty && (
-          <p className="rounded-xl bg-[var(--md-sys-color-surface-container-low)] px-4 py-5 text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">
+          <p className="rounded-xl bg-[var(--color-bg-muted)] px-4 py-5 text-center text-sm text-[var(--kyu-muted)]">
             No Teacher accounts found for "{query}". Only users with the Teacher role can be added as panelists.
           </p>
         )}
 
         {/* Footer */}
-        <div className="flex border-t border-[var(--md-sys-color-outline-variant)] pt-3 dark:border-neutral-800">
+        <div className="flex border-t border-[var(--kyu-border)] pt-3 dark:border-neutral-800">
           <Button
             type="button"
             variant="secondary"

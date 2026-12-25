@@ -39,7 +39,7 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onHist
   const displayRoles = [...new Set([...roleSet, ...inheritedRoles])];
 
   return (
-    <article className="relative min-w-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3 transition-[border-color,background-color,box-shadow] hover:border-[var(--md-sys-color-outline)] hover:bg-[var(--md-sys-color-surface-container-low)] hover:shadow-sm sm:p-4">
+    <article className="relative min-w-0 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3 transition-[border-color,background-color,box-shadow] hover:border-[var(--kyu-border-strong)] hover:bg-[var(--color-bg-muted)] hover:shadow-sm sm:p-4">
       <div className="flex min-w-0 items-center gap-3">
         <Avatar
           src={user.avatarUrl}
@@ -48,18 +48,18 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onHist
           size="md"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
+          <span className="truncate text-sm font-semibold text-[var(--kyu-ink)]">
             {user.displayName ?? "Unknown"}
           </span>
-          <span className="truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">
+          <span className="truncate text-xs text-[var(--kyu-muted)]">
             @{user.username ?? "unknown"}
           </span>
         </div>
       </div>
 
-      <div className="mt-3 flex min-w-0 flex-col gap-3 border-t border-[var(--md-sys-color-outline-variant)] pt-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-3 flex min-w-0 flex-col gap-3 border-t border-[var(--kyu-border)] pt-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="text-[0.625rem] font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-on-surface-variant)]">Roles</span>
+          <span className="text-[0.625rem] font-bold uppercase tracking-[0.12em] text-[var(--kyu-muted)]">Roles</span>
           {displayRoles.map((role) => {
             const config = ROLE_CONFIG[role];
             if (!config) return null;
@@ -72,11 +72,11 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onHist
               !(role === Roles.TEACHER && roleSet.has("Panelist"));
 
             return (
-              <span key={role} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-1.5">
+              <span key={role} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-1.5">
                 <Badge variant={config.variant} style="subtle" size="sm">
                   {config.label}
                 </Badge>
-                <span className="px-1 text-[.55rem] font-bold uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">
+                <span className="px-1 text-[.55rem] font-bold uppercase tracking-wide text-[var(--kyu-muted)]">
                   {isInherited ? "Inherited" : "Assigned"}
                 </span>
 
@@ -87,9 +87,9 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onHist
                     disabled={revoking === `${user.id}:${role}`}
                     aria-label={`Revoke ${config.label} from ${user.displayName ?? "user"}`}
                     className={cn(
-                      "flex size-7 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors",
-                      "hover:bg-[var(--md-sys-color-error)]/10 hover:text-[var(--md-sys-color-error)]",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-error)]",
+                      "flex size-7 items-center justify-center rounded-full text-[var(--kyu-muted)] transition-colors",
+                      "hover:bg-[var(--kyu-error)]/10 hover:text-[var(--kyu-error)]",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-error)]",
                       revoking === `${user.id}:${role}` && "cursor-not-allowed opacity-40"
                     )}
                   >
@@ -105,7 +105,7 @@ function UserRow({ user, onGrant, onRevoke, revoking, onDelete, deleting, onHist
           })}
         </div>
         {hasInvalidRoleCombination && (
-          <p role="alert" className="rounded-xl border border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error)]/[0.06] px-3 py-2 text-xs text-[var(--md-sys-color-error)]">
+          <p role="alert" className="rounded-xl border border-[var(--kyu-error)]/30 bg-[var(--kyu-error)]/[0.06] px-3 py-2 text-xs text-[var(--kyu-error)]">
             Developer and Teacher cannot be combined. Review the assigned roles and remove the conflicting role explicitly.
           </p>
         )}
@@ -321,19 +321,19 @@ export default function UserRoleManager({ className, canManageHistory: canManage
       <section
         aria-labelledby="user-role-manager-title"
         className={cn(
-          "flex min-w-0 flex-col gap-5 rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 shadow-[var(--md-sys-elevation-level1)] sm:p-5",
+          "flex min-w-0 flex-col gap-5 rounded-3xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 shadow-[var(--shadow-card)] sm:p-5",
           className
         )}
       >
         <div className="flex items-start gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]" aria-hidden="true">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46]" aria-hidden="true">
             <KyuIcon name="users" className="size-5" />
           </span>
           <div className="min-w-0">
-            <h3 id="user-role-manager-title" className="font-display text-base font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+            <h3 id="user-role-manager-title" className="font-display text-base font-bold tracking-tight text-[var(--kyu-ink)]">
               Find an account
             </h3>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--kyu-muted)]">
               Search by name or username to review account roles and available management actions.
             </p>
           </div>
@@ -353,7 +353,7 @@ export default function UserRoleManager({ className, canManageHistory: canManage
         />
 
         {query.trim() && !searching && (
-          <p role="status" className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+          <p role="status" className="text-xs font-medium text-[var(--kyu-muted)]">
             {results.length} {results.length === 1 ? "account found" : "accounts found"}
           </p>
         )}
@@ -378,10 +378,10 @@ export default function UserRoleManager({ className, canManageHistory: canManage
         )}
 
         {!searching && query.trim() && results.length === 0 && (
-          <div role="status" className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-4 py-8 text-center">
-            <KyuIcon name="search" className="size-6 text-[var(--md-sys-color-on-surface-variant)]" aria-hidden="true" />
-            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">No matching accounts</p>
-            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Check the name or username and try another search.</p>
+          <div role="status" className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[var(--kyu-border)] bg-[var(--kyu-card)] px-4 py-8 text-center">
+            <KyuIcon name="search" className="size-6 text-[var(--kyu-muted)]" aria-hidden="true" />
+            <p className="text-sm font-semibold text-[var(--kyu-ink)]">No matching accounts</p>
+            <p className="text-xs text-[var(--kyu-muted)]">Check the name or username and try another search.</p>
           </div>
         )}
       </section>
@@ -421,24 +421,24 @@ export default function UserRoleManager({ className, canManageHistory: canManage
       >
         {deleteTarget && (
           <div className="flex flex-col gap-5">
-            <div className="flex items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-3">
+            <div className="flex items-center gap-3 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-3">
               <Avatar src={deleteTarget.avatarUrl} googlePhotoUrl={deleteTarget.googlePhotoUrl} name={deleteTarget.displayName ?? "Unknown"} size="lg" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{deleteTarget.displayName ?? "Unknown user"}</p>
-                <p className="truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">@{deleteTarget.username ?? "unknown"}</p>
+                <p className="truncate text-sm font-semibold text-[var(--kyu-ink)]">{deleteTarget.displayName ?? "Unknown user"}</p>
+                <p className="truncate text-xs text-[var(--kyu-muted)]">@{deleteTarget.username ?? "unknown"}</p>
                 <div className="mt-1 flex flex-wrap gap-1">{(deleteTarget.roles ?? [Roles.STUDENT]).map((role) => <Badge key={role} size="sm" style="subtle" variant={ROLE_CONFIG[role]?.variant ?? "default"}>{role}</Badge>)}</div>
               </div>
             </div>
-            <div className="rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-3">
-              <p className="mb-1 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">Connected Firebase User ID</p>
-              <p className="break-all font-mono text-xs text-[var(--md-sys-color-on-surface)]">{deleteTarget.id}</p>
+            <div className="rounded-xl bg-[var(--color-bg-muted)] p-3">
+              <p className="mb-1 text-xs font-medium text-[var(--kyu-muted)]">Connected Firebase User ID</p>
+              <p className="break-all font-mono text-xs text-[var(--kyu-ink)]">{deleteTarget.id}</p>
             </div>
-            <div className="rounded-xl border border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error)]/[0.06] p-3 text-sm text-[var(--md-sys-color-on-surface)]">
-              <p className="font-semibold text-[var(--md-sys-color-error)]">This action cannot be undone.</p>
-              <p className="mt-1 text-[var(--md-sys-color-on-surface-variant)]">The profile will be anonymized to preserve historical game records, its roles and associated personal data will be removed, Firebase sign-in will be disabled and the Authentication account will be deleted. Active sessions will be signed out. Accounts that still own quizzes must have ownership transferred or their quizzes deleted first.</p>
+            <div className="rounded-xl border border-[var(--kyu-error)]/30 bg-[var(--kyu-error)]/[0.06] p-3 text-sm text-[var(--kyu-ink)]">
+              <p className="font-semibold text-[var(--kyu-error)]">This action cannot be undone.</p>
+              <p className="mt-1 text-[var(--kyu-muted)]">The profile will be anonymized to preserve historical game records, its roles and associated personal data will be removed, Firebase sign-in will be disabled and the Authentication account will be deleted. Active sessions will be signed out. Accounts that still own quizzes must have ownership transferred or their quizzes deleted first.</p>
             </div>
             <div className="flex flex-col gap-2">
-              <label htmlFor="delete-account-confirmation" className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">Type DELETE to confirm</label>
+              <label htmlFor="delete-account-confirmation" className="text-sm font-medium text-[var(--kyu-ink)]">Type DELETE to confirm</label>
               <Input id="delete-account-confirmation" value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} placeholder="DELETE" autoComplete="off" fullWidth disabled={deleting} />
             </div>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

@@ -32,7 +32,7 @@ export default function SmartBackButton({ className, fallback }) {
       aria-label="Go back"
       title="Go back"
       className={cn(
-        "inline-flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-[background-color,color,transform] duration-200 hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)] active:scale-95 active:bg-[var(--md-sys-color-on-surface)]/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] motion-reduce:transition-none motion-reduce:active:scale-100",
+        "inline-flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--kyu-muted)] transition-[background-color,color,transform] duration-200 hover:bg-[var(--kyu-ink)]/[0.08] hover:text-[var(--kyu-ink)] active:scale-95 active:bg-[var(--kyu-ink)]/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)] motion-reduce:transition-none motion-reduce:active:scale-100",
         className
       )}
     >

@@ -84,13 +84,13 @@ export default function ReviewPage() {
             <button
               type="button"
               onClick={retry}
-              className="touch-target min-h-11 rounded-[var(--radius-btn)] bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-[filter] hover:brightness-105 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+              className="touch-target min-h-11 rounded-[var(--radius-btn)] bg-[var(--kyu-purple)] px-5 py-2.5 text-sm font-semibold text-[#fff] transition-[filter] hover:brightness-105 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2"
             >
               Try again
             </button>
             <Link
               href={HISTORY_PATH}
-              className="touch-target inline-flex min-h-11 items-center justify-center rounded-[var(--radius-btn)] border border-[var(--md-sys-color-outline-variant)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+              className="touch-target inline-flex min-h-11 items-center justify-center rounded-[var(--radius-btn)] border border-[var(--kyu-border)] px-5 py-2.5 text-sm font-semibold text-[var(--kyu-ink)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2"
             >
               Back to History
             </Link>
@@ -115,7 +115,7 @@ export default function ReviewPage() {
         action={
           <Link
             href={HISTORY_PATH}
-            className="touch-target inline-flex min-h-11 items-center justify-center rounded-[var(--radius-btn)] bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+            className="touch-target inline-flex min-h-11 items-center justify-center rounded-[var(--radius-btn)] bg-[var(--kyu-purple)] px-5 py-2.5 text-sm font-semibold text-[#fff] transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2"
           >
             Back to History
           </Link>
@@ -134,13 +134,13 @@ export default function ReviewPage() {
 
       <section aria-labelledby="review-questions-heading" className="space-y-4">
         <div className="flex flex-col gap-1">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--md-sys-color-primary)]">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--kyu-purple)]">
             REVIEW YOUR MISTAKES
           </p>
-          <h2 id="review-questions-heading" className="font-display text-xl font-bold text-[var(--md-sys-color-on-surface)] sm:text-2xl">
+          <h2 id="review-questions-heading" className="font-display text-xl font-bold text-[var(--kyu-ink)] sm:text-2xl">
             Answer review
           </h2>
-          <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+          <p className="text-sm leading-6 text-[var(--kyu-muted)]">
             Compare what you chose with the correct answer and its explanation.
           </p>
         </div>
@@ -159,7 +159,7 @@ export default function ReviewPage() {
 
       <Link
         href={HISTORY_PATH}
-        className="touch-target flex min-h-12 w-full items-center justify-center rounded-[var(--radius-btn)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] py-3 text-sm font-semibold text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:border-[var(--md-sys-color-primary)]/40 hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+        className="touch-target flex min-h-12 w-full items-center justify-center rounded-[var(--radius-btn)] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] py-3 text-sm font-semibold text-[var(--kyu-muted)] transition-colors hover:border-[var(--kyu-purple)]/40 hover:bg-[var(--kyu-purple-soft)] hover:text-[var(--kyu-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2"
       >
         Back to History
       </Link>

@@ -81,18 +81,18 @@ export default function AnswerResultOverlay({
           <span className="text-xs font-semibold uppercase tracking-wide text-correct">
             Correct answer
           </span>
-          <span className="text-sm font-medium leading-relaxed text-[var(--md-sys-color-on-surface)]">
+          <span className="text-sm font-medium leading-relaxed text-[var(--kyu-ink)]">
             {correctAnswerText}
           </span>
         </div>
       )}
 
       {explanation?.trim() && (
-        <div className="flex w-full flex-col gap-1 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-4 py-3 text-left">
-          <span className="text-xs font-semibold uppercase tracking-wide text-[var(--md-sys-color-primary)]">
+        <div className="flex w-full flex-col gap-1 rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] px-4 py-3 text-left">
+          <span className="text-xs font-semibold uppercase tracking-wide text-[var(--kyu-purple)]">
             Why
           </span>
-          <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+          <p className="text-sm leading-relaxed text-[var(--kyu-muted)]">
             {explanation}
           </p>
         </div>

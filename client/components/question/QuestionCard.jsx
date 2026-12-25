@@ -21,7 +21,7 @@ const VARIANT_CONFIG = {
     index: "text-error dark:text-error",
   },
   active: {
-    container: "border-[color-mix(in_srgb,var(--md-sys-color-primary)_40%,transparent)] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--md-sys-color-primary-container)_24%,var(--md-sys-color-surface)),color-mix(in_srgb,var(--md-sys-color-secondary-container)_18%,var(--md-sys-color-surface)),color-mix(in_srgb,var(--md-sys-color-primary-container)_24%,var(--md-sys-color-surface)))] shadow-[0_0.25rem_0.875rem_color-mix(in_srgb,var(--md-sys-color-primary)_8%,transparent)]",
+    container: "border-[color-mix(in_srgb,var(--kyu-purple)_40%,transparent)] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--kyu-purple-soft)_24%,var(--kyu-card)),color-mix(in_srgb,var(--kyu-teal-soft)_18%,var(--kyu-card)),color-mix(in_srgb,var(--kyu-purple-soft)_24%,var(--kyu-card)))] shadow-[0_0.25rem_0.875rem_color-mix(in_srgb,var(--kyu-purple)_8%,transparent)]",
     index: "text-brand dark:text-brand",
   },
 };
@@ -64,8 +64,8 @@ export default function QuestionCard({
       className={cn(
         "w-full rounded-2xl border p-4 text-left transition-all duration-200 sm:p-5",
         config.container,
-        isInteractive && "cursor-pointer hover:-translate-y-[0.0625rem] hover:border-[color-mix(in_srgb,var(--md-sys-color-primary)_55%,transparent)] hover:shadow-[0_0.375rem_1.125rem_color-mix(in_srgb,var(--md-sys-color-primary)_10%,transparent)]",
-        isInteractive && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)]",
+        isInteractive && "cursor-pointer hover:-translate-y-[0.0625rem] hover:border-[color-mix(in_srgb,var(--kyu-purple)_55%,transparent)] hover:shadow-[0_0.375rem_1.125rem_color-mix(in_srgb,var(--kyu-purple)_10%,transparent)]",
+        isInteractive && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)]",
         className
       )}
     >

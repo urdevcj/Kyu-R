@@ -32,13 +32,13 @@ export default function ReviewQuestionCard({
     <article
       aria-labelledby={`review-question-${index + 1}-prompt`}
       className={cn(
-        "flex flex-col gap-5 rounded-[1.5rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-lowest)] p-4 shadow-[0_0.375rem_1.375rem_rgb(20_20_40/0.045)] sm:gap-6 sm:p-6",
+        "flex flex-col gap-5 rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4 shadow-[0_0.375rem_1.375rem_rgb(20_20_40/0.045)] sm:gap-6 sm:p-6",
         className
       )}
     >
-      <header className="flex flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-4 sm:flex-row sm:items-start sm:justify-between">
+      <header className="flex flex-col gap-4 border-b border-[var(--kyu-border)] pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <span className="text-xs font-bold uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">
+          <span className="text-xs font-bold uppercase tracking-[0.1em] text-[var(--kyu-purple)]">
             Question {String(index + 1).padStart(2, "0")}
           </span>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -51,8 +51,8 @@ export default function ReviewQuestionCard({
           className={cn(
             "inline-flex min-h-8 w-fit shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold",
             hasNoRecordedAnswer
-              ? "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
-              : "bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]"
+              ? "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)]"
+              : "bg-[var(--kyu-coral-soft)] text-[#702b35]"
           )}
         >
           <KyuIcon name={hasNoRecordedAnswer ? "clock" : "error"} className="h-4 w-4" />
@@ -62,7 +62,7 @@ export default function ReviewQuestionCard({
 
       <h2
         id={`review-question-${index + 1}-prompt`}
-        className="font-display text-lg font-semibold leading-relaxed text-[var(--md-sys-color-on-surface)] sm:text-xl"
+        className="font-display text-lg font-semibold leading-relaxed text-[var(--kyu-ink)] sm:text-xl"
       >
         {text}
       </h2>

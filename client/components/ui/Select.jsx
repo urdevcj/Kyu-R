@@ -50,7 +50,7 @@ const Select = forwardRef(function Select(
         <label
           htmlFor={id}
           className={cn(
-            "font-medium text-[var(--md-sys-color-on-surface-variant)]",
+            "font-medium text-[var(--kyu-muted)]",
             labelSizeStyles[size],
             disabled && "opacity-50 cursor-not-allowed"
           )}
@@ -71,38 +71,38 @@ const Select = forwardRef(function Select(
           }
           className={cn(
             // Base — full width to fill the wrapper div
-            "w-full appearance-none rounded-[var(--md-sys-shape-corner-extra-small)] border border-[var(--md-sys-color-outline)] bg-transparent font-normal outline-none text-[var(--md-sys-color-on-surface)]",
+            "w-full appearance-none rounded-[.375rem] border border-[var(--kyu-border-strong)] bg-transparent font-normal outline-none text-[var(--kyu-ink)]",
             // Extra right padding so text never slides under the chevron
             "pr-9",
-            "transition-[border-color,box-shadow] duration-[var(--md-sys-motion-duration-short3)] ease-[var(--md-sys-motion-easing-standard)]",
+            "transition-[border-color,box-shadow] duration-[140ms] ease-[cubic-bezier(.2,.8,.2,1)]",
             // Dark base
             "",
             // Size
             sizeStyles[size],
             // Placeholder color when nothing is selected
             isUnselected
-              ? "text-[var(--md-sys-color-on-surface-variant)]"
-              : "text-[var(--md-sys-color-on-surface)]",
+              ? "text-[var(--kyu-muted)]"
+              : "text-[var(--kyu-ink)]",
             // Default border + hover
             !hasError && [
-              "border-[var(--md-sys-color-outline)]",
-              "hover:border-[var(--md-sys-color-on-surface)]",
+              "border-[var(--kyu-border-strong)]",
+              "hover:border-[var(--kyu-ink)]",
             ],
             // Focus
             !hasError && [
-              "focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]",
+              "focus:border-[var(--kyu-purple)] focus:ring-1 focus:ring-[var(--kyu-purple)]",
               ""
             ],
             // Error
             hasError && [
-              "border-[var(--md-sys-color-error)]",
-              "focus:border-[var(--md-sys-color-error)] focus:ring-1 focus:ring-[var(--md-sys-color-error)]",
+              "border-[var(--kyu-error)]",
+              "focus:border-[var(--kyu-error)] focus:ring-1 focus:ring-[var(--kyu-error)]",
             ],
             // Disabled
             disabled && [
               "cursor-not-allowed opacity-50",
-              "bg-[var(--md-sys-color-surface-container)]",
-              "border-[var(--md-sys-color-outline)]",
+              "bg-[var(--color-bg-muted)]",
+              "border-[var(--kyu-border-strong)]",
             ],
             className
           )}
@@ -135,8 +135,8 @@ const Select = forwardRef(function Select(
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute right-3 flex items-center",
-            "text-[var(--md-sys-color-on-surface-variant)]",
-            hasError && "text-[var(--md-sys-color-error)]",
+            "text-[var(--kyu-muted)]",
+            hasError && "text-[var(--kyu-error)]",
             disabled && "opacity-50"
           )}
         >
@@ -148,14 +148,14 @@ const Select = forwardRef(function Select(
         <p
           id={errorId}
           role="alert"
-          className="text-xs text-[var(--md-sys-color-error)]"
+          className="text-xs text-[var(--kyu-error)]"
         >
           {error}
         </p>
       ) : hint ? (
         <p
           id={hintId}
-          className="text-xs text-[var(--md-sys-color-on-surface-variant)]"
+          className="text-xs text-[var(--kyu-muted)]"
         >
           {hint}
         </p>

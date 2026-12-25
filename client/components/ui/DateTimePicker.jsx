@@ -96,9 +96,9 @@ function TimeWheelColumn({ idPrefix, label, items, value, onChange, ariaLabel })
 
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
-      <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{label}</span>
-      <div className="relative h-[176px] w-full overflow-hidden rounded-xl sm:h-[220px] bg-[var(--md-sys-color-surface-container-low)]">
-        <div className="pointer-events-none absolute inset-x-1 top-1/2 z-10 h-11 -translate-y-1/2 rounded-lg border-y border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-primary)]/[0.07]" />
+      <span className="text-xs font-medium text-[var(--kyu-muted)]">{label}</span>
+      <div className="relative h-[176px] w-full overflow-hidden rounded-xl sm:h-[220px] bg-[var(--color-bg-muted)]">
+        <div className="pointer-events-none absolute inset-x-1 top-1/2 z-10 h-11 -translate-y-1/2 rounded-lg border-y border-[var(--kyu-border)] bg-[var(--kyu-purple)]/[0.07]" />
         <div
           ref={scrollRef}
           role="listbox"
@@ -122,8 +122,8 @@ function TimeWheelColumn({ idPrefix, label, items, value, onChange, ariaLabel })
               className={cn(
                 "relative z-20 flex h-11 w-full snap-center items-center justify-center text-base tabular-nums transition-[font-weight,color,opacity] duration-150",
                 item === value
-                  ? "font-bold text-[var(--md-sys-color-on-surface)]"
-                  : "font-normal text-[var(--md-sys-color-on-surface-variant)] opacity-75 hover:opacity-100"
+                  ? "font-bold text-[var(--kyu-ink)]"
+                  : "font-normal text-[var(--kyu-muted)] opacity-75 hover:opacity-100"
               )}
             >
               {item}
@@ -139,7 +139,7 @@ function ClockIcon() {
   return <KyuIcon name="clock" className="h-5 w-5" />;
 }
 /**
- * Shared Material 3 date/time field.
+ * Shared Kyu-R date/time field.
  * datetime: YYYY-MM-DDTHH:mm; date: YYYY-MM-DD; time: HH:mm.
  * Values are local wall-clock strings. They are never converted to UTC.
  */
@@ -299,23 +299,23 @@ export default function DateTimePicker({
   return (
     <div className={cn("flex min-w-0 flex-col gap-2", className)}>
       {label && (
-        <label className="text-sm font-medium text-[var(--md-sys-color-on-surface)]" htmlFor={showDate ? dateId : timeId}>
+        <label className="text-sm font-medium text-[var(--kyu-ink)]" htmlFor={showDate ? dateId : timeId}>
           {label}
-          {required && <span className="ml-1 text-[var(--md-sys-color-error)]" aria-hidden="true">*</span>}
+          {required && <span className="ml-1 text-[var(--kyu-error)]" aria-hidden="true">*</span>}
         </label>
       )}
 
       <div className={cn("grid min-w-0 gap-3", showDate && showTime ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1")}>
         {showDate && (
           <div className="min-w-0">
-            <label htmlFor={dateId} className="mb-1.5 block text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{dateLabel}</label>
+            <label htmlFor={dateId} className="mb-1.5 block text-xs font-medium text-[var(--kyu-muted)]">{dateLabel}</label>
             <div className={cn(
-              "group flex min-w-0 items-center gap-2 rounded-[var(--md-sys-shape-corner-small)] border bg-[var(--md-sys-color-surface)] px-3 transition-[border-color,box-shadow,background-color] duration-150",
-              error ? "border-[var(--md-sys-color-error)]" : "border-[var(--md-sys-color-outline)] hover:border-[var(--md-sys-color-on-surface)]",
-              "focus-within:border-[var(--md-sys-color-primary)] focus-within:ring-1 focus-within:ring-[var(--md-sys-color-primary)]",
-              (disabled || readOnly) && "bg-[var(--md-sys-color-surface-container)] opacity-60"
+              "group flex min-w-0 items-center gap-2 rounded-[.625rem] border bg-[var(--kyu-card)] px-3 transition-[border-color,box-shadow,background-color] duration-150",
+              error ? "border-[var(--kyu-error)]" : "border-[var(--kyu-border-strong)] hover:border-[var(--kyu-ink)]",
+              "focus-within:border-[var(--kyu-purple)] focus-within:ring-1 focus-within:ring-[var(--kyu-purple)]",
+              (disabled || readOnly) && "bg-[var(--color-bg-muted)] opacity-60"
             )}>
-              <span className="shrink-0 text-[var(--md-sys-color-on-surface-variant)]" aria-hidden="true"><CalendarIcon /></span>
+              <span className="shrink-0 text-[var(--kyu-muted)]" aria-hidden="true"><CalendarIcon /></span>
               <input
                 id={dateId}
                 type="text"
@@ -324,7 +324,7 @@ export default function DateTimePicker({
                 tabIndex={-1}
                 aria-invalid={Boolean(error)}
                 aria-describedby={describedBy}
-                className="pointer-events-none h-11 min-w-0 flex-1 cursor-default select-none bg-transparent text-sm text-[var(--md-sys-color-on-surface)] outline-none"
+                className="pointer-events-none h-11 min-w-0 flex-1 cursor-default select-none bg-transparent text-sm text-[var(--kyu-ink)] outline-none"
               />
               <button
                 type="button"
@@ -332,7 +332,7 @@ export default function DateTimePicker({
                 title={calendarTitle}
                 disabled={disabled || readOnly}
                 onClick={() => setCalendarOpen(true)}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-ink)]/[0.08] hover:text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <CalendarIcon />
               </button>
@@ -342,14 +342,14 @@ export default function DateTimePicker({
 
         {showTime && (
           <div className="min-w-0">
-            <label htmlFor={timeId} className="mb-1.5 block text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{timeLabel}</label>
+            <label htmlFor={timeId} className="mb-1.5 block text-xs font-medium text-[var(--kyu-muted)]">{timeLabel}</label>
             <div className={cn(
-              "flex min-w-0 items-center gap-2 rounded-[var(--md-sys-shape-corner-small)] border bg-[var(--md-sys-color-surface)] px-3 transition-[border-color,box-shadow,background-color] duration-150",
-              error ? "border-[var(--md-sys-color-error)]" : "border-[var(--md-sys-color-outline)] hover:border-[var(--md-sys-color-on-surface)]",
-              "focus-within:border-[var(--md-sys-color-primary)] focus-within:ring-1 focus-within:ring-[var(--md-sys-color-primary)]",
-              (disabled || readOnly) && "bg-[var(--md-sys-color-surface-container)] opacity-60"
+              "flex min-w-0 items-center gap-2 rounded-[.625rem] border bg-[var(--kyu-card)] px-3 transition-[border-color,box-shadow,background-color] duration-150",
+              error ? "border-[var(--kyu-error)]" : "border-[var(--kyu-border-strong)] hover:border-[var(--kyu-ink)]",
+              "focus-within:border-[var(--kyu-purple)] focus-within:ring-1 focus-within:ring-[var(--kyu-purple)]",
+              (disabled || readOnly) && "bg-[var(--color-bg-muted)] opacity-60"
             )}>
-              <span className="shrink-0 text-[var(--md-sys-color-on-surface-variant)]" aria-hidden="true"><ClockIcon /></span>
+              <span className="shrink-0 text-[var(--kyu-muted)]" aria-hidden="true"><ClockIcon /></span>
               <button
                 id={timeId}
                 type="button"
@@ -358,10 +358,10 @@ export default function DateTimePicker({
                 aria-expanded={timeOpen}
                 aria-describedby={describedBy}
                 onClick={() => setTimeOpen(true)}
-                className="flex h-11 min-w-0 flex-1 items-center justify-between gap-2 bg-transparent text-left text-sm text-[var(--md-sys-color-on-surface)] outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed"
+                className="flex h-11 min-w-0 flex-1 items-center justify-between gap-2 bg-transparent text-left text-sm text-[var(--kyu-ink)] outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] disabled:cursor-not-allowed"
               >
-                <span className={parts.date ? (parts.time ? "" : "text-[var(--md-sys-color-on-surface-variant)]") : "text-[var(--md-sys-color-on-surface-variant)]"}>{parts.date ? (parts.time || "00:00") : "Select a date first"}</span>
-                <span className="text-xs font-medium text-[var(--md-sys-color-primary)]">Choose</span>
+                <span className={parts.date ? (parts.time ? "" : "text-[var(--kyu-muted)]") : "text-[var(--kyu-muted)]"}>{parts.date ? (parts.time || "00:00") : "Select a date first"}</span>
+                <span className="text-xs font-medium text-[var(--kyu-purple)]">Choose</span>
               </button>
             </div>
           </div>
@@ -369,9 +369,9 @@ export default function DateTimePicker({
       </div>
 
       {error ? (
-        <p id={errorId} role="alert" className="text-xs text-[var(--md-sys-color-error)]">{error}</p>
+        <p id={errorId} role="alert" className="text-xs text-[var(--kyu-error)]">{error}</p>
       ) : hint ? (
-        <p id={hintId} className="text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">{hint}</p>
+        <p id={hintId} className="text-xs leading-relaxed text-[var(--kyu-muted)]">{hint}</p>
       ) : null}
 
       {showDate && (
@@ -381,7 +381,7 @@ export default function DateTimePicker({
           title={calendarTitle}
           description={selectedDateLabel}
           size="md"
-          className="kyu-scroll-container h-auto max-h-[min(85dvh,48rem)] w-full max-w-none overflow-y-auto rounded-t-[var(--md-sys-shape-corner-extra-large)] sm:max-h-[min(90dvh,48rem)] sm:max-w-md sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
+          className="kyu-scroll-container h-auto max-h-[min(85dvh,48rem)] w-full max-w-none overflow-y-auto rounded-t-[1.5rem] sm:max-h-[min(90dvh,48rem)] sm:max-w-md sm:rounded-[1.5rem]"
         >
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-2">
@@ -390,17 +390,17 @@ export default function DateTimePicker({
                 onClick={() => setVisibleMonth((current) => shiftMonth(current, -1))}
                 aria-label="Previous month"
                 disabled={shiftMonth(visibleMonth, -1) < calendarMinMonth}
-                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-30">
+                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-ink)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] disabled:cursor-not-allowed disabled:opacity-30">
                 <KyuIcon name="chevronLeft" className="h-5 w-5" />
               </button>
               <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
-                <span className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">{new Intl.DateTimeFormat(undefined, { month: "long" }).format(visibleMonth)}</span>
+                <span className="text-base font-semibold text-[var(--kyu-ink)]">{new Intl.DateTimeFormat(undefined, { month: "long" }).format(visibleMonth)}</span>
                 <button
                   type="button"
                   aria-label="Choose year"
                   aria-expanded={yearPickerOpen}
                   onClick={() => setYearPickerOpen((current) => !current)}
-                  className="inline-flex h-10 min-w-[6.5rem] items-center justify-center gap-1 rounded-lg border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] px-3 text-sm font-semibold tabular-nums text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
+                  className="inline-flex h-10 min-w-[6.5rem] items-center justify-center gap-1 rounded-lg border border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] px-3 text-sm font-semibold tabular-nums text-[var(--kyu-ink)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"
                 >
                   {visibleMonth.getFullYear()}
                   <KyuIcon name="chevronDown" className={cn("h-4 w-4 transition-transform", yearPickerOpen && "rotate-180")} />
@@ -408,13 +408,13 @@ export default function DateTimePicker({
               </div>
               <button type="button" onClick={() => setVisibleMonth((current) => shiftMonth(current, 1))} aria-label="Next month"
                 disabled={shiftMonth(visibleMonth, 1) > calendarMaxMonth}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-30">
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-ink)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] disabled:cursor-not-allowed disabled:opacity-30">
                 <KyuIcon name="chevronRight" className="h-5 w-5" />
               </button>
             </div>
 
             {yearPickerOpen ? (
-              <div role="listbox" aria-label="Choose calendar year" className="kyu-scroll-container grid max-h-[min(50dvh,22rem)] grid-cols-3 gap-2 overflow-y-auto overscroll-contain rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-2 sm:grid-cols-4">
+              <div role="listbox" aria-label="Choose calendar year" className="kyu-scroll-container grid max-h-[min(50dvh,22rem)] grid-cols-3 gap-2 overflow-y-auto overscroll-contain rounded-xl bg-[var(--color-bg-muted)] p-2 sm:grid-cols-4">
                 {Array.from({ length: Math.max(0, calendarMaxYear - calendarMinYear + 1) }, (_, index) => calendarMinYear + index).map((year) => (
                   <button
                     key={year}
@@ -429,10 +429,10 @@ export default function DateTimePicker({
                       setYearPickerOpen(false);
                     }}
                     className={cn(
-                      "flex min-h-11 items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]",
+                      "flex min-h-11 items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]",
                       year === visibleMonth.getFullYear()
-                        ? "bg-[var(--md-sys-color-primary)] font-semibold text-[var(--md-sys-color-on-primary)]"
-                        : "text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08]"
+                        ? "bg-[var(--kyu-purple)] font-semibold text-[#fff]"
+                        : "text-[var(--kyu-ink)] hover:bg-[var(--kyu-ink)]/[0.08]"
                     )}
                   >{year}</button>
                 ))}
@@ -440,7 +440,7 @@ export default function DateTimePicker({
             ) : (
             <div className="max-w-full overflow-x-auto scrollbar-hide"><div ref={calendarGridRef} role="grid" aria-label={monthLabel} onKeyDown={handleCalendarKeyDown} className="grid w-full min-w-0 grid-cols-7 gap-0">
               {WEEKDAYS.map((day) => (
-                <div key={day} role="columnheader" className="flex h-10 w-full items-center justify-center text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] sm:h-12">{day}</div>
+                <div key={day} role="columnheader" className="flex h-10 w-full items-center justify-center text-xs font-medium text-[var(--kyu-muted)] sm:h-12">{day}</div>
               ))}
               {calendarDays.map(({ date, outsideMonth }) => {
                 const dateString = toDateString(date);
@@ -465,10 +465,10 @@ export default function DateTimePicker({
                       if (outsideMonth) setVisibleMonth(date);
                     }}
                     className={cn(
-                      "relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm tabular-nums transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] sm:h-12 sm:w-12",
-                      selected ? "bg-[var(--md-sys-color-primary)] font-semibold text-[var(--md-sys-color-on-primary)]" : "text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-on-surface)]/[0.08]",
-                      outsideMonth && !selected && "text-[var(--md-sys-color-on-surface-variant)] opacity-45",
-                      isToday && !selected && "font-semibold ring-1 ring-inset ring-[var(--md-sys-color-primary)]",
+                      "relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm tabular-nums transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] sm:h-12 sm:w-12",
+                      selected ? "bg-[var(--kyu-purple)] font-semibold text-[#fff]" : "text-[var(--kyu-ink)] hover:bg-[var(--kyu-ink)]/[0.08]",
+                      outsideMonth && !selected && "text-[var(--kyu-muted)] opacity-45",
+                      isToday && !selected && "font-semibold ring-1 ring-inset ring-[var(--kyu-purple)]",
                       unavailable && "cursor-not-allowed opacity-25 hover:bg-transparent"
                     )}
                   >
@@ -479,7 +479,7 @@ export default function DateTimePicker({
             </div></div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--md-sys-color-outline-variant)] pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--kyu-border)] pt-4">
               <Button type="button" variant="ghost" size="md" onClick={() => {
                 setYearPickerOpen(false);
                 const todayDate = new Date();
@@ -506,21 +506,21 @@ export default function DateTimePicker({
           title={timeLabel || "Choose a time"}
           description="Enter a time and confirm your selection."
           size="sm"
-          className="flex h-auto max-h-[min(85dvh,36rem)] w-full max-w-none flex-col overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] sm:max-h-[min(90dvh,36rem)] sm:max-w-sm sm:rounded-[var(--md-sys-shape-corner-extra-large)]"
+          className="flex h-auto max-h-[min(85dvh,36rem)] w-full max-w-none flex-col overflow-hidden rounded-t-[1.5rem] sm:max-h-[min(90dvh,36rem)] sm:max-w-sm sm:rounded-[1.5rem]"
           contentClassName="min-h-0 flex-1 overflow-y-auto overscroll-contain"
         >
           <div className="flex flex-col gap-5">
-            <div className="rounded-[var(--md-sys-shape-corner-large)] bg-[var(--md-sys-color-secondary-container)] px-5 py-5 text-center">
-              <p className="text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">Selected time</p>
-              <p className="mt-2 font-display text-4xl font-semibold tabular-nums tracking-tight text-[var(--md-sys-color-on-secondary-container)]">{getWheelTime()}</p>
+            <div className="rounded-[1.125rem] bg-[var(--kyu-teal-soft)] px-5 py-5 text-center">
+              <p className="text-xs font-medium text-[#145b46]">Selected time</p>
+              <p className="mt-2 font-display text-4xl font-semibold tabular-nums tracking-tight text-[#145b46]">{getWheelTime()}</p>
             </div>
             <div className="flex items-start gap-2 sm:gap-3" aria-label="Scroll to choose a time">
               <TimeWheelColumn idPrefix={baseId + "-hour"} label="Hour" ariaLabel="Hour" items={Array.from({ length: 12 }, (_, index) => index + 1)} value={wheelHour} onChange={setWheelHour} />
               <TimeWheelColumn idPrefix={baseId + "-minute"} label="Minute" ariaLabel="Minute" items={wheelMinutes} value={wheelMinute} onChange={setWheelMinute} />
               <TimeWheelColumn idPrefix={baseId + "-period"} label="Period" ariaLabel="AM or PM" items={["AM", "PM"]} value={wheelPeriod} onChange={setWheelPeriod} />
             </div>
-            <p className="text-center text-xs text-[var(--md-sys-color-on-surface-variant)]">Scroll up or down to adjust. The bold value is selected.</p>
-            <div className="sticky bottom-0 -mx-5 flex flex-col-reverse gap-2 border-t border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] px-5 pb-1 pt-4 sm:-mx-6 sm:flex-row sm:justify-end sm:px-6">
+            <p className="text-center text-xs text-[var(--kyu-muted)]">Scroll up or down to adjust. The bold value is selected.</p>
+            <div className="sticky bottom-0 -mx-5 flex flex-col-reverse gap-2 border-t border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-5 pb-1 pt-4 sm:-mx-6 sm:flex-row sm:justify-end sm:px-6">
               <Button type="button" variant="ghost" size="md" className="w-full sm:w-fit" onClick={() => setTimeOpen(false)}>Cancel</Button>
               <Button
                 type="button"

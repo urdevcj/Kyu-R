@@ -66,7 +66,7 @@ const Textarea = forwardRef(function Textarea(
             <label
               htmlFor={id}
               className={cn(
-                "font-medium text-[var(--md-sys-color-on-surface-variant)]",
+                "font-medium text-[var(--kyu-muted)]",
                 labelSizeStyles[size],
                 disabled && "opacity-50 cursor-not-allowed"
               )}
@@ -83,12 +83,12 @@ const Textarea = forwardRef(function Textarea(
                 "shrink-0 tabular-nums transition-colors duration-150",
                 labelSizeStyles[size],
                 // Neutral until approaching limit
-                !isNearLimit && "text-[var(--md-sys-color-on-surface-variant)]",
+                !isNearLimit && "text-[var(--kyu-muted)]",
                 // Warning band: 85–99%
                 isNearLimit && !isAtLimit &&
                   "text-[var(--color-warning)]",
                 // At or over limit
-                isAtLimit && "font-medium text-[var(--md-sys-color-error)]"
+                isAtLimit && "font-medium text-[var(--kyu-error)]"
               )}
             >
               {currentLength ?? 0}/{maxLength}
@@ -111,9 +111,9 @@ const Textarea = forwardRef(function Textarea(
         }
         className={cn(
           // Base
-          "w-full rounded-[var(--md-sys-shape-corner-extra-small)] border border-[var(--md-sys-color-outline)] bg-transparent font-normal text-[var(--md-sys-color-on-surface)] outline-none",
-          "placeholder:text-[var(--md-sys-color-on-surface-variant)] leading-relaxed",
-          "transition-[border-color,box-shadow] duration-[var(--md-sys-motion-duration-short3)] ease-[var(--md-sys-motion-easing-standard)]",
+          "w-full rounded-[.375rem] border border-[var(--kyu-border-strong)] bg-transparent font-normal text-[var(--kyu-ink)] outline-none",
+          "placeholder:text-[var(--kyu-muted)] leading-relaxed",
+          "transition-[border-color,box-shadow] duration-[140ms] ease-[cubic-bezier(.2,.8,.2,1)]",
           // Dark mode base
           "",
           // Size
@@ -124,31 +124,31 @@ const Textarea = forwardRef(function Textarea(
           "min-h-[5rem]",
           // Default border + hover
           !hasError && [
-            "border-[var(--md-sys-color-outline)]",
-            "hover:border-[var(--md-sys-color-on-surface)]",
+            "border-[var(--kyu-border-strong)]",
+            "hover:border-[var(--kyu-ink)]",
           ],
           // Focus
           !hasError && [
-            "focus:border-[var(--md-sys-color-primary)] focus:ring-1 focus:ring-[var(--md-sys-color-primary)]",
+            "focus:border-[var(--kyu-purple)] focus:ring-1 focus:ring-[var(--kyu-purple)]",
             "",
           ],
           // Error
           hasError && [
-            "border-[var(--md-sys-color-error)]",
-            "focus:border-[var(--md-sys-color-error)] focus:ring-1 focus:ring-[var(--md-sys-color-error)]",
+            "border-[var(--kyu-error)]",
+            "focus:border-[var(--kyu-error)] focus:ring-1 focus:ring-[var(--kyu-error)]",
           ],
           // Disabled
           disabled && [
             "cursor-not-allowed opacity-50",
-            "bg-[var(--md-sys-color-surface-container)]",
-            "border-[var(--md-sys-color-outline)]",
+            "bg-[var(--color-bg-muted)]",
+            "border-[var(--kyu-border-strong)]",
           ],
           // Read-only
           readOnly && [
             "cursor-default",
-            "bg-[var(--md-sys-color-surface-container)]",
-            "border-[var(--md-sys-color-outline)]",
-            "focus:border-[var(--md-sys-color-outline)] focus:ring-0",
+            "bg-[var(--color-bg-muted)]",
+            "border-[var(--kyu-border-strong)]",
+            "focus:border-[var(--kyu-border-strong)] focus:ring-0",
           ],
           className
         )}
@@ -159,14 +159,14 @@ const Textarea = forwardRef(function Textarea(
         <p
           id={errorId}
           role="alert"
-          className={cn("text-xs text-[var(--md-sys-color-error)]")}
+          className={cn("text-xs text-[var(--kyu-error)]")}
         >
           {error}
         </p>
       ) : hint ? (
         <p
           id={hintId}
-          className={cn("text-xs text-[var(--md-sys-color-on-surface-variant)]")}
+          className={cn("text-xs text-[var(--kyu-muted)]")}
         >
           {hint}
         </p>

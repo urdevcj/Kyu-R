@@ -221,7 +221,7 @@ const Modal = ({
           ref={panelRef}
           tabIndex={-1}
           className={cn(
-            "relative flex max-h-[min(90dvh,48rem)] w-full flex-col overflow-hidden rounded-[var(--md-sys-shape-corner-extra-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] outline-none",
+            "relative flex max-h-[min(90dvh,48rem)] w-full flex-col overflow-hidden rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] text-[var(--kyu-ink)] outline-none",
             "shadow-[0_24px_80px_-20px_rgba(0,0,0,0.38),0_8px_24px_-12px_rgba(0,0,0,0.18)]",
             // Dark mode
             "",
@@ -237,12 +237,12 @@ const Modal = ({
         >
           {/* Header */}
           {(title || !hideCloseButton) && (
-            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--md-sys-color-outline-variant)] px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--kyu-border)] px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
               <div className="flex flex-col gap-1">
                 {title && (
                   <h2
                     id={titleId}
-                    className="text-lg font-semibold tracking-normal text-[var(--md-sys-color-on-surface)]"
+                    className="text-lg font-semibold tracking-normal text-[var(--kyu-ink)]"
                   >
                     {title}
                   </h2>
@@ -250,7 +250,7 @@ const Modal = ({
                 {description && (
                   <p
                     id={descriptionId}
-                    className="text-sm text-[var(--md-sys-color-on-surface-variant)]"
+                    className="text-sm text-[var(--kyu-muted)]"
                   >
                     {description}
                   </p>
@@ -264,9 +264,9 @@ const Modal = ({
                   aria-label="Close"
                   className={cn(
                     "-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                    "text-[var(--md-sys-color-on-surface-variant)] transition-colors duration-150 hover:bg-[var(--md-sys-color-on-surface)]/[0.08] hover:text-[var(--md-sys-color-on-surface)]",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2",
-                    "focus-visible:ring-offset-[var(--md-sys-color-surface-container-high)]",
+                    "text-[var(--kyu-muted)] transition-colors duration-150 hover:bg-[var(--kyu-ink)]/[0.08] hover:text-[var(--kyu-ink)]",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2",
+                    "focus-visible:ring-offset-[var(--color-bg-muted)]",
                     !dismissable && "cursor-not-allowed opacity-30"
                   )}
                 >

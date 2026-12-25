@@ -54,10 +54,10 @@ export default function ScheduledAccessPanel({ settings, onSettingsUpdated, canM
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-5", className)}>
-      <p className="text-sm leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+      <p className="text-sm leading-relaxed text-[var(--kyu-muted)]">
         Restrict access to a daily time window in Philippine Standard Time (UTC+08:00).
       </p>
-      <div className="rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] px-4 py-3"><Switch label="Enable scheduled access" description="Apply the configured access window to the selected scope." checked={enabled} onChange={(event) => setEnabled(event.target.checked)} disabled={loading || !canManage} /></div>
+      <div className="rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 py-3"><Switch label="Enable scheduled access" description="Apply the configured access window to the selected scope." checked={enabled} onChange={(event) => setEnabled(event.target.checked)} disabled={loading || !canManage} /></div>
       {enabled && <>
         <Selection label="Access scope" value={scope} onChange={setScope} disabled={loading || !canManage} searchable={false} clearable={false} options={[{ value: "multiplayer", label: "Multiplayer only" }, { value: "platform_wide", label: "Entire platform" }]} />
         <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
@@ -83,7 +83,7 @@ export default function ScheduledAccessPanel({ settings, onSettingsUpdated, canM
       </>}
       {error && <ErrorMessage variant="banner" message={error} />}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
-        {!canManage && <p className="self-center text-xs text-[var(--md-sys-color-on-surface-variant)]">Only Developer accounts can change scheduled access.</p>}
+        {!canManage && <p className="self-center text-xs text-[var(--kyu-muted)]">Only Developer accounts can change scheduled access.</p>}
         {canManage && isDirty && <Button type="button" variant="ghost" size="md" className="w-full sm:w-fit" onClick={handleReset} disabled={loading}>Discard</Button> }
         <Button type="button" variant="primary" size="md" className="w-full sm:w-fit" onClick={handleSave} loading={loading} disabled={!canManage || !isDirty || loading}>Save changes</Button>
       </div>

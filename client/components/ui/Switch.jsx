@@ -41,10 +41,10 @@ const Switch = forwardRef(function Switch(
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute inset-x-0 top-1/2 h-8 -translate-y-1/2 rounded-full border-2",
-            "border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-highest)]",
-            "transition-[background-color,border-color,box-shadow] duration-[var(--md-sys-motion-duration-short4)]",
-            "peer-checked:border-[var(--md-sys-color-primary)] peer-checked:bg-[var(--md-sys-color-primary)]",
-            "peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--md-sys-color-primary)] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--md-sys-color-surface)]",
+            "border-[var(--kyu-border-strong)] bg-[var(--kyu-border-strong)]",
+            "transition-[background-color,border-color,box-shadow] duration-[180ms]",
+            "peer-checked:border-[var(--kyu-purple)] peer-checked:bg-[var(--kyu-purple)]",
+            "peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--kyu-purple)] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--kyu-card)]",
             "peer-disabled:opacity-40"
           )}
         />
@@ -53,9 +53,9 @@ const Switch = forwardRef(function Switch(
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute left-1 top-1/2 z-[1] h-4 w-4 -translate-y-1/2 rounded-full",
-            "bg-[var(--md-sys-color-outline)] shadow-sm",
-            "transition-[left,right,width,height,background-color,transform] duration-[var(--md-sys-motion-duration-short4)]",
-            "peer-checked:left-auto peer-checked:right-1 peer-checked:h-6 peer-checked:w-6 peer-checked:bg-[var(--md-sys-color-on-primary)]",
+            "bg-[var(--kyu-border-strong)] shadow-sm",
+            "transition-[left,right,width,height,background-color,transform] duration-[180ms]",
+            "peer-checked:left-auto peer-checked:right-1 peer-checked:h-6 peer-checked:w-6 peer-checked:bg-[#fff]",
             "peer-active:h-7 peer-active:w-7",
             "peer-disabled:opacity-40"
           )}
@@ -65,9 +65,9 @@ const Switch = forwardRef(function Switch(
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute left-[-0.5rem] top-1/2 z-0 h-10 w-10 -translate-y-1/2 rounded-full",
-            "bg-[var(--md-sys-color-on-surface)] opacity-0 transition-opacity duration-[var(--md-sys-motion-duration-short3)]",
+            "bg-[var(--kyu-ink)] opacity-0 transition-opacity duration-[140ms]",
             "peer-hover:opacity-[0.08] peer-focus-visible:opacity-[0.10] peer-active:opacity-[0.10]",
-            "peer-checked:left-auto peer-checked:-right-1 peer-checked:bg-[var(--md-sys-color-primary)]",
+            "peer-checked:left-auto peer-checked:-right-1 peer-checked:bg-[var(--kyu-purple)]",
             "peer-disabled:hidden"
           )}
         />
@@ -79,7 +79,7 @@ const Switch = forwardRef(function Switch(
             <label
               htmlFor={id}
               className={cn(
-                "block cursor-pointer text-sm font-medium leading-5 text-[var(--md-sys-color-on-surface)]",
+                "block cursor-pointer text-sm font-medium leading-5 text-[var(--kyu-ink)]",
                 disabled && "cursor-not-allowed"
               )}
             >
@@ -89,7 +89,7 @@ const Switch = forwardRef(function Switch(
           {description && (
             <p
               id={descriptionId}
-              className="mt-0.5 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]"
+              className="mt-0.5 text-xs leading-relaxed text-[var(--kyu-muted)]"
             >
               {description}
             </p>

@@ -45,10 +45,10 @@ export default function ForgotPasswordPage() {
     <div className="w-full max-w-md space-y-7">
       <Head><title>Reset your password · Kyu-R</title><meta name="description" content="Request a secure password reset link for your Kyu-R account." /></Head>
       <div className="space-y-1">
-        <h1 className="md3-headline-medium text-[var(--md-sys-color-on-surface)]">
+        <h1 className="kyu-type-headline-medium text-[var(--kyu-ink)]">
           Forgot your password?
         </h1>
-        <p className="text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+        <p className="text-sm leading-6 text-[var(--kyu-muted)]">
           Enter your account email and we'll send a reset link.
         </p>
       </div>
@@ -57,7 +57,7 @@ export default function ForgotPasswordPage() {
 
       {sent ? (
         <div role="status" aria-live="polite" className="space-y-4">
-          <div className="rounded-[var(--md-sys-shape-corner-large)] border border-[#b8dfc2] bg-[#e8f5eb] px-4 py-4 text-sm text-[#14532d] dark:border-[#285c3c] dark:bg-[#123522] dark:text-[#a7e0b8]">
+          <div className="rounded-[1.125rem] border border-[#b8dfc2] bg-[#e8f5eb] px-4 py-4 text-sm text-[#14532d] dark:border-[#285c3c] dark:bg-[#123522] dark:text-[#a7e0b8]">
             <p className="font-semibold">Check your inbox</p>
             <p className="mt-1">
               If an account exists for {email.trim()}, we'll send a reset link. Check your spam folder too.
@@ -87,9 +87,9 @@ export default function ForgotPasswordPage() {
         </form>
       )}
 
-      <p className="text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">
+      <p className="text-center text-sm text-[var(--kyu-muted)]">
         Remembered your password?{" "}
-        <Link href={ROUTES.LOGIN} className="font-medium text-[var(--md-sys-color-primary)] transition-colors hover:underline focus-visible:outline-none focus-visible:underline">
+        <Link href={ROUTES.LOGIN} className="font-medium text-[var(--kyu-purple)] transition-colors hover:underline focus-visible:outline-none focus-visible:underline">
           Back to log in
         </Link>
       </p>

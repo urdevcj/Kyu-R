@@ -59,30 +59,30 @@ function DirectoryLink({ item }) {
   return (
     <Link
       href={item.href}
-      className="kyu-about-link group flex min-h-[76px] items-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface)] p-3 transition-[background-color,border-color,box-shadow] duration-200 hover:border-[var(--md-sys-color-primary)]/45 hover:bg-[var(--md-sys-color-surface-container-low)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] motion-reduce:transition-none"
+      className="kyu-about-link group flex min-h-[76px] items-center gap-3 rounded-xl border border-[var(--kyu-border)]/70 bg-[var(--kyu-card)] p-3 transition-[background-color,border-color,box-shadow] duration-200 hover:border-[var(--kyu-purple)]/45 hover:bg-[var(--color-bg-muted)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)] motion-reduce:transition-none"
     >
-      <span className="kyu-about-link-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
+      <span className="kyu-about-link-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46]">
         <AboutIcon name={item.icon} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-[var(--md-sys-color-on-surface)]">{item.label}</span>
-        <span className="mt-1 block text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{item.description}</span>
+        <span className="block text-sm font-semibold text-[var(--kyu-ink)]">{item.label}</span>
+        <span className="mt-1 block text-xs leading-5 text-[var(--kyu-muted)]">{item.description}</span>
       </span>
-      <KyuIcon name="chevronRight" className="kyu-about-link-arrow h-4 w-4 shrink-0 text-[var(--md-sys-color-on-surface-variant)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--md-sys-color-primary)] motion-reduce:transition-none" />
+      <KyuIcon name="chevronRight" className="kyu-about-link-arrow h-4 w-4 shrink-0 text-[var(--kyu-muted)] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--kyu-purple)] motion-reduce:transition-none" />
     </Link>
   );
 }
 
 function DirectorySection({ title, description, number, children }) {
   return (
-    <section className="kyu-about-section rounded-2xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+    <section className="kyu-about-section rounded-2xl border border-[var(--kyu-border)]/70 bg-[var(--color-bg-muted)] p-4 sm:p-5">
       <div className="kyu-about-section-heading mb-4 flex items-start gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--md-sys-color-surface-container-high)] text-xs font-semibold tabular-nums text-[var(--md-sys-color-on-surface-variant)]">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-bg-muted)] text-xs font-semibold tabular-nums text-[var(--kyu-muted)]">
           {number}
         </span>
         <div className="min-w-0">
-          <h2 className="text-base font-semibold tracking-tight text-[var(--md-sys-color-on-surface)]">{title}</h2>
-          <p className="mt-1 text-xs leading-5 text-[var(--md-sys-color-on-surface-variant)]">{description}</p>
+          <h2 className="text-base font-semibold tracking-tight text-[var(--kyu-ink)]">{title}</h2>
+          <p className="mt-1 text-xs leading-5 text-[var(--kyu-muted)]">{description}</p>
         </div>
       </div>
       <div className="grid grid-cols-1 gap-2">
@@ -100,26 +100,26 @@ export default function AboutUsPage() {
         <meta name="description" content="Explore information about Kyu-R, its researchers, policies, and community standards." />
       </Head>
 
-      <main className="kyu-about-motion min-h-screen w-full bg-[var(--md-sys-color-surface)] px-3 py-4 text-[var(--md-sys-color-on-surface)] sm:px-5 sm:py-6">
+      <main className="kyu-about-motion min-h-screen w-full bg-[var(--kyu-card)] px-3 py-4 text-[var(--kyu-ink)] sm:px-5 sm:py-6">
         <div className="mx-auto w-full max-w-6xl">
           <Link
             href={ROUTES.PROFILE_SETTINGS}
-            className="kyu-about-back inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors duration-200 hover:bg-[var(--md-sys-color-surface-container)] hover:text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] motion-reduce:transition-none"
+            className="kyu-about-back inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--kyu-muted)] transition-colors duration-200 hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] motion-reduce:transition-none"
           >
             <KyuIcon name="arrowBack" className="h-4 w-4" />
             Back to settings
           </Link>
 
-          <header className="kyu-about-header mt-6 flex flex-col gap-2 border-b border-[var(--md-sys-color-outline-variant)]/70 pb-5 sm:mt-8 sm:flex-row sm:items-end sm:justify-between">
+          <header className="kyu-about-header mt-6 flex flex-col gap-2 border-b border-[var(--kyu-border)]/70 pb-5 sm:mt-8 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--md-sys-color-primary)]">Information directory</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--kyu-purple)]">Information directory</p>
               <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">About Kyu-R</h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--kyu-muted)]">
                 Information about the platform, the people behind it, and the standards that guide its community.
               </p>
             </div>
-            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)]/70 px-3 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--md-sys-color-primary)]" />
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--kyu-border)]/70 px-3 py-1.5 text-xs font-medium text-[var(--kyu-muted)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--kyu-purple)]" />
               Kyu-R information
             </span>
           </header>
@@ -127,19 +127,19 @@ export default function AboutUsPage() {
           <section aria-labelledby="about-us-featured" className="kyu-about-featured-wrap mt-5">
             <Link
               href={FEATURED_LINK.href}
-              className="kyu-about-featured group flex flex-col gap-4 rounded-2xl border border-[var(--md-sys-color-primary)]/25 bg-[var(--md-sys-color-primary-container)]/35 p-4 transition-[border-color,background-color,box-shadow] duration-200 hover:border-[var(--md-sys-color-primary)]/55 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] sm:flex-row sm:items-center sm:justify-between sm:p-5 motion-reduce:transition-none"
+              className="kyu-about-featured group flex flex-col gap-4 rounded-2xl border border-[var(--kyu-purple)]/25 bg-[var(--kyu-purple-soft)]/35 p-4 transition-[border-color,background-color,box-shadow] duration-200 hover:border-[var(--kyu-purple)]/55 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)] sm:flex-row sm:items-center sm:justify-between sm:p-5 motion-reduce:transition-none"
             >
               <span className="flex min-w-0 items-start gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-purple)] text-[#fff]">
                   <AboutIcon name="info" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">Platform overview</span>
-                  <span id="about-us-featured" className="mt-1 block text-base font-semibold text-[var(--md-sys-color-on-surface)]">{FEATURED_LINK.label}</span>
-                  <span className="mt-1 block max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">{FEATURED_LINK.description}</span>
+                  <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">Platform overview</span>
+                  <span id="about-us-featured" className="mt-1 block text-base font-semibold text-[var(--kyu-ink)]">{FEATURED_LINK.label}</span>
+                  <span className="mt-1 block max-w-2xl text-sm leading-6 text-[var(--kyu-muted)]">{FEATURED_LINK.description}</span>
                 </span>
               </span>
-              <span className="kyu-about-featured-action inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[var(--md-sys-color-primary)] px-4 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-[filter,transform] duration-200 group-hover:brightness-105 group-hover:translate-x-0.5 sm:self-center motion-reduce:transition-none">
+              <span className="kyu-about-featured-action inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[var(--kyu-purple)] px-4 text-sm font-semibold text-[#fff] transition-[filter,transform] duration-200 group-hover:brightness-105 group-hover:translate-x-0.5 sm:self-center motion-reduce:transition-none">
                 Explore About Us
                 <KyuIcon name="arrowRight" className="h-4 w-4" />
               </span>

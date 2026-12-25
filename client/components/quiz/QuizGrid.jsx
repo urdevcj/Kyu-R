@@ -49,7 +49,7 @@ export default function QuizGrid({
   }
 
   const errorNotice = error ? (
-    <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/30 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)] sm:flex-row sm:items-center sm:justify-between">
+    <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--kyu-error)]/30 bg-[var(--kyu-coral-soft)] p-4 text-sm text-[#702b35] sm:flex-row sm:items-center sm:justify-between">
       <p>{error}</p>
       {typeof onRetry === "function" && <Button type="button" size="sm" variant="secondary" onClick={() => onRetry()}>Try again</Button>}
     </div>
@@ -90,7 +90,7 @@ export default function QuizGrid({
         </li>
       ))}
       {loadingMore && (
-        <li className="col-span-full flex items-center justify-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-5 text-sm text-[var(--md-sys-color-on-surface-variant)]" aria-live="polite">
+        <li className="col-span-full flex items-center justify-center gap-3 rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 py-5 text-sm text-[var(--kyu-muted)]" aria-live="polite">
           <Spinner size="sm" color="brand" label="Loading more quizzes..." />
           Loading more quizzes
         </li>

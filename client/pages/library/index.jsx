@@ -140,22 +140,22 @@ export default function LibraryPage() {
   }
   return (
     <div className="kyu-library-motion mx-auto w-full max-w-[90rem] space-y-6 sm:space-y-7">
-      <header className="kyu-library-header flex flex-col gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <header className="kyu-library-header flex flex-col gap-4 border-b border-[var(--kyu-border)] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--md-sys-color-primary)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--kyu-purple)]">
             YOUR NEXT QUIZ
           </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-4xl">
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-[var(--kyu-ink)] sm:text-4xl">
             Find your next quiz
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--kyu-muted)]">
             Search quizzes, topics, or creators. Filter by subject, language, or difficulty.
           </p>
         </div>
 
         <Link
           href={ROUTES.CREATE}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-medium text-[var(--md-sys-color-on-primary)] transition-[filter,box-shadow] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 sm:self-auto"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[var(--kyu-purple)] px-5 py-2.5 text-sm font-medium text-[#fff] transition-[filter,box-shadow] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 sm:self-auto"
         >
           <KyuIcon name="plus" className="h-4 w-4" />
           Create a quiz
@@ -164,19 +164,19 @@ export default function LibraryPage() {
 
       <section
         aria-label="Search quizzes"
-        className="kyu-library-controls rounded-[var(--md-sys-shape-corner-large)] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5 lg:p-6"
+        className="kyu-library-controls rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 sm:p-5 lg:p-6"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-bold tracking-tight text-[var(--kyu-ink)]">
               Find a quiz
             </h2>
-            <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+            <p className="mt-1 text-xs text-[var(--kyu-muted)]">
               Start with a keyword, then narrow your results.
             </p>
           </div>
           {hasActiveCriteria && (
-            <span className="rounded-full bg-[var(--md-sys-color-primary)]/10 px-3 py-1 text-xs font-medium text-[var(--md-sys-color-primary)]">
+            <span className="rounded-full bg-[var(--kyu-purple)]/10 px-3 py-1 text-xs font-medium text-[var(--kyu-purple)]">
               Filters active
             </span>
           )}
@@ -189,7 +189,7 @@ export default function LibraryPage() {
             onClear={() => handleSearch("")}
             className="w-full"
           />
-          <div className="border-t border-[var(--md-sys-color-outline-variant)] pt-4">
+          <div className="border-t border-[var(--kyu-border)] pt-4">
             <QuizFilters
               filters={filters}
               subjects={subjects}
@@ -204,20 +204,20 @@ export default function LibraryPage() {
       </section>
 
       <section aria-label="Quiz results" aria-busy={loading} className="kyu-library-results space-y-4">
-        <div className="kyu-library-results-heading flex flex-wrap items-end justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] pb-3">
+        <div className="kyu-library-results-heading flex flex-wrap items-end justify-between gap-3 border-b border-[var(--kyu-border)] pb-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <h2 className="md3-title-large text-[var(--md-sys-color-on-surface)]">
+              <h2 className="kyu-type-title-large text-[var(--kyu-ink)]">
                 Quiz results
               </h2>
               {Number.isFinite(total) && (
-                <span className="rounded-full bg-[var(--md-sys-color-surface-container-high)] px-2.5 py-1 text-xs font-semibold tabular-nums text-[var(--md-sys-color-on-surface-variant)]">
+                <span className="rounded-full bg-[var(--color-bg-muted)] px-2.5 py-1 text-xs font-semibold tabular-nums text-[var(--kyu-muted)]">
                   {total.toLocaleString()}
                 </span>
               )}
             </div>
             <p
-              className="mt-1 break-words text-xs text-[var(--md-sys-color-on-surface-variant)]"
+              className="mt-1 break-words text-xs text-[var(--kyu-muted)]"
               aria-live="polite"
               aria-atomic="true"
             >
@@ -233,7 +233,7 @@ export default function LibraryPage() {
               type="button"
               onClick={handleResetFilters}
               disabled={loading}
-              className="min-h-9 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-9 rounded-full px-3 text-sm font-medium text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Clear filters
             </button>
@@ -261,7 +261,7 @@ export default function LibraryPage() {
               onClick={fetchNextPage}
               disabled={loading || loadingMore}
               aria-label={loadingMore ? "Loading more quizzes" : "Load more quizzes"}
-              className="inline-flex min-h-11 w-full max-w-xs items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] bg-transparent px-6 py-2.5 text-sm font-medium text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              className="inline-flex min-h-11 w-full max-w-xs items-center justify-center rounded-full border border-[var(--kyu-border-strong)] bg-transparent px-6 py-2.5 text-sm font-medium text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple)]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {loadingMore ? "Loading…" : "Load more quizzes"}
             </button>

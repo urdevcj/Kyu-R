@@ -64,18 +64,18 @@ export default function RoomCodeDisplay({ code, size = "default", inviteHref, cl
         onClick={handleCopy}
         aria-label={copied ? "Copied!" : `Copy room code ${code}`}
         className={cn(
-          "group flex min-h-14 items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-high)] px-5 py-3 shadow-sm transition-[background-color,border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:border-[var(--md-sys-color-primary)] hover:shadow-md active:translate-y-0",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)]",
+          "group flex min-h-14 items-center gap-3 rounded-2xl border border-[var(--kyu-border-strong)] bg-[var(--color-bg-muted)] px-5 py-3 shadow-sm transition-[background-color,border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:border-[var(--kyu-purple)] hover:shadow-md active:translate-y-0",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)]",
           size === "default" && "px-6 py-3",
           size === "compact" && "px-4 py-2",
           copied
             ? "border-correct/40 bg-correct/5 dark:border-correct/30 dark:bg-correct/10"
-            : "border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-high)] hover:border-[var(--md-sys-color-primary)]"
+            : "border-[var(--kyu-border-strong)] bg-[var(--color-bg-muted)] hover:border-[var(--kyu-purple)]"
         )}
       >
         <span
           className={cn(
-            "font-mono text-[clamp(1.65rem,6vw,2.1rem)] font-bold tracking-[0.2em] tabular-nums text-[var(--md-sys-color-on-surface)]",
+            "font-mono text-[clamp(1.65rem,6vw,2.1rem)] font-bold tracking-[0.2em] tabular-nums text-[var(--kyu-ink)]",
             size === "default" && "text-3xl",
             size === "compact" && "text-xl",
             copied
@@ -116,12 +116,12 @@ export default function RoomCodeDisplay({ code, size = "default", inviteHref, cl
             type="button"
             onClick={handleCopyInvite}
             aria-label={inviteCopied ? "Invite copied" : "Copy invite"}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-4 text-sm font-semibold text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-primary-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--kyu-border)] bg-[var(--kyu-card)] px-4 text-sm font-semibold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2"
           >
             {inviteCopied ? CHECK_ICON : COPY_ICON}
             {inviteCopied ? "Invite copied" : "Copy invite"}
           </button>
-          <p aria-live="polite" className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+          <p aria-live="polite" className="text-xs text-[var(--kyu-muted)]">
             {inviteCopied ? "Ready to share." : "Share this link with your players."}
           </p>
         </div>

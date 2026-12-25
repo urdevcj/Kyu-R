@@ -15,28 +15,28 @@ const PLACEMENT = {
       top: trigger.top - tooltip.height - 8,
       left: trigger.left + trigger.width / 2 - tooltip.width / 2,
     }),
-    arrow: "bottom-[-0.25rem] left-1/2 -translate-x-1/2 border-t-[var(--md-sys-color-inverse-surface)] border-l-transparent border-r-transparent border-b-transparent",
+    arrow: "bottom-[-0.25rem] left-1/2 -translate-x-1/2 border-t-[var(--kyu-ink)] border-l-transparent border-r-transparent border-b-transparent",
   },
   bottom: {
     getPosition: (trigger, tooltip) => ({
       top: trigger.bottom + 8,
       left: trigger.left + trigger.width / 2 - tooltip.width / 2,
     }),
-    arrow: "top-[-0.25rem] left-1/2 -translate-x-1/2 border-b-[var(--md-sys-color-inverse-surface)] border-l-transparent border-r-transparent border-t-transparent",
+    arrow: "top-[-0.25rem] left-1/2 -translate-x-1/2 border-b-[var(--kyu-ink)] border-l-transparent border-r-transparent border-t-transparent",
   },
   left: {
     getPosition: (trigger, tooltip) => ({
       top: trigger.top + trigger.height / 2 - tooltip.height / 2,
       left: trigger.left - tooltip.width - 8,
     }),
-    arrow: "right-[-0.25rem] top-1/2 -translate-y-1/2 border-l-[var(--md-sys-color-inverse-surface)] border-t-transparent border-b-transparent border-r-transparent",
+    arrow: "right-[-0.25rem] top-1/2 -translate-y-1/2 border-l-[var(--kyu-ink)] border-t-transparent border-b-transparent border-r-transparent",
   },
   right: {
     getPosition: (trigger, tooltip) => ({
       top: trigger.top + trigger.height / 2 - tooltip.height / 2,
       left: trigger.right + 8,
     }),
-    arrow: "left-[-0.25rem] top-1/2 -translate-y-1/2 border-r-[var(--md-sys-color-inverse-surface)] border-t-transparent border-b-transparent border-l-transparent",
+    arrow: "left-[-0.25rem] top-1/2 -translate-y-1/2 border-r-[var(--kyu-ink)] border-t-transparent border-b-transparent border-l-transparent",
   },
 };
 
@@ -204,10 +204,10 @@ const Tooltip = ({
               zIndex: 9999,
             }}
             className={cn(
-              "pointer-events-auto rounded-[var(--md-sys-shape-corner-small)] border border-transparent px-3 py-2",
-              "bg-[var(--md-sys-color-inverse-surface)] text-[var(--md-sys-color-inverse-on-surface)] shadow-[var(--md-sys-elevation-level2)]",
+              "pointer-events-auto rounded-[.625rem] border border-transparent px-3 py-2",
+              "bg-[var(--kyu-ink)] text-[var(--kyu-card)] shadow-[0 4px 12px rgb(37 33 61 / 9%)]",
               "text-xs font-medium leading-snug",
-              "animate-in fade-in zoom-in-95 duration-[var(--md-sys-motion-duration-short3)]"
+              "animate-in fade-in zoom-in-95 duration-[140ms]"
             )}
           >
             {content}
