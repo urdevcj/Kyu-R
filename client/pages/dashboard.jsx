@@ -90,7 +90,7 @@ export default function DashboardPage() {
             {displayNameLoading ? (
               <span aria-label="Loading display name" aria-busy="true" className="inline-block h-[.9em] w-40 animate-pulse rounded-md bg-white/20 align-baseline" />
             ) : isTeacher ? (
-              <>Make your next lesson <span className="text-[#FFE08A]">unforgettable</span>, {displayName}.</>
+              <>Make your next lesson <span className="text-[var(--kyu-gold)]">unforgettable</span>, {displayName}.</>
             ) : performancePending ? (
               <>Welcome back, {displayName}.</>
             ) : totalAnswered > 0 ? (
@@ -130,13 +130,13 @@ export default function DashboardPage() {
         <aside className="dashboard-hero-aside relative flex min-h-[13rem] flex-col justify-between overflow-hidden rounded-[1.5rem] border border-white/20 bg-white/10 p-5 backdrop-blur-sm sm:min-h-[15rem] sm:p-6" aria-label={isTeacher ? "Teaching workspace shortcuts" : "Learning encouragement"}>
           <div className="flex items-center justify-between gap-3">
             <span className="text-xs font-extrabold uppercase tracking-[.12em] text-white/75">{isTeacher ? "Ready when you are" : "A little progress adds up"}</span>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFE08A] text-[#4B3A0A]"><KyuIcon name={isTeacher ? "trophy" : "lightbulb"} className="h-5 w-5" /></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--kyu-gold)] text-[var(--kyu-gold-ink)]"><KyuIcon name={isTeacher ? "trophy" : "lightbulb"} className="h-5 w-5" /></span>
           </div>
           <div className="relative">
             <div className="mb-3 flex items-end gap-2" aria-hidden="true">
-              <span className="h-9 w-9 rotate-[-8deg] rounded-xl bg-[#2DBE9B] shadow-[0_3px_0_rgba(0,0,0,.12)]" />
-              <span className="h-14 w-9 rotate-[5deg] rounded-xl bg-[#F7BE4A] shadow-[0_3px_0_rgba(0,0,0,.12)]" />
-              <span className="h-11 w-9 rotate-[12deg] rounded-xl bg-[#F27667] shadow-[0_3px_0_rgba(0,0,0,.12)]" />
+              <span className="h-9 w-9 rotate-[-8deg] rounded-xl bg-[var(--kyu-teal)] shadow-[0_3px_0_rgba(0,0,0,.12)]" />
+              <span className="h-14 w-9 rotate-[5deg] rounded-xl bg-[var(--kyu-gold)] shadow-[0_3px_0_rgba(0,0,0,.12)]" />
+              <span className="h-11 w-9 rotate-[12deg] rounded-xl bg-[var(--kyu-coral)] shadow-[0_3px_0_rgba(0,0,0,.12)]" />
               <span className="ml-1 text-2xl font-black tracking-tight text-white/90">Kyu-R</span>
             </div>
             <p className="max-w-xs text-lg font-extrabold leading-snug text-white sm:text-xl">
@@ -271,10 +271,10 @@ export default function DashboardPage() {
       <style jsx global>{`
         .dashboard-kyur { color:var(--kyu-ink); }
         .dashboard-hero {
-          background:linear-gradient(118deg,var(--kyu-purple) 0%,color-mix(in srgb,var(--kyu-purple) 78%,#29205f) 100%);
+          background:linear-gradient(118deg,var(--kyu-purple) 0%,color-mix(in srgb,var(--kyu-purple) 78%,var(--kyu-ink)) 100%);
           box-shadow:0 8px 0 color-mix(in srgb,var(--kyu-purple) 14%,transparent),0 20px 44px color-mix(in srgb,var(--kyu-purple) 14%,transparent);
         }
-        .dashboard-hero--teacher { background:linear-gradient(118deg,color-mix(in srgb,var(--kyu-purple) 90%,#272052),var(--kyu-purple) 68%,color-mix(in srgb,var(--kyu-coral) 35%,var(--kyu-purple))); }
+        .dashboard-hero--teacher { background:linear-gradient(118deg,color-mix(in srgb,var(--kyu-purple) 90%,var(--kyu-ink)),var(--kyu-purple) 68%,color-mix(in srgb,var(--kyu-coral) 35%,var(--kyu-purple))); }
         .dashboard-hero-aside { box-shadow:inset 0 1px 0 rgb(255 255 255 / 12%); }
         .dashboard-feature-card,.dashboard-kyur .dashboard-workspace-action {
           border-color:var(--kyu-border)!important;
