@@ -85,7 +85,7 @@ export default function GameModeSelector({ value, onChange, disabled = false }) 
                 "mt-3 inline-flex min-h-6 items-center self-start rounded-full px-2.5 text-xs font-semibold",
                 isSelected
                   ? "bg-white/15 text-white"
-                  : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)] group-hover:bg-white/15 group-hover:text-white group-active:bg-white/15 group-active:text-white"
+                  : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)] group-hover:bg-white/15 group-hover:text-white group-active:bg-white/15 group-active:text-white group-focus-visible:bg-white/15 group-focus-visible:text-white"
               )}
             >
               {config.detail}
