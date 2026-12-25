@@ -310,9 +310,9 @@ export default function DateTimePicker({
           <div className="min-w-0">
             <label htmlFor={dateId} className="mb-1.5 block text-xs font-medium text-[var(--kyu-muted)]">{dateLabel}</label>
             <div className={cn(
-              "group flex min-w-0 items-center gap-2 rounded-[.625rem] border bg-[var(--kyu-card)] px-3 transition-[border-color,box-shadow,background-color] duration-150",
+              "group flex min-w-0 items-center gap-2 rounded-[var(--control-radius)] border bg-[var(--kyu-card)] px-3 shadow-sm transition-[border-color,box-shadow,background-color] duration-150",
               error ? "border-[var(--kyu-error)]" : "border-[var(--kyu-border-strong)] hover:border-[var(--kyu-ink)]",
-              "focus-within:border-[var(--kyu-purple)] focus-within:ring-1 focus-within:ring-[var(--kyu-purple)]",
+              "focus-within:border-[var(--kyu-purple)] focus-within:ring-2 focus-within:ring-[var(--kyu-purple)]/20",
               (disabled || readOnly) && "bg-[var(--color-bg-muted)] opacity-60"
             )}>
               <span className="shrink-0 text-[var(--kyu-muted)]" aria-hidden="true"><CalendarIcon /></span>
@@ -346,7 +346,7 @@ export default function DateTimePicker({
             <div className={cn(
               "flex min-w-0 items-center gap-2 rounded-[.625rem] border bg-[var(--kyu-card)] px-3 transition-[border-color,box-shadow,background-color] duration-150",
               error ? "border-[var(--kyu-error)]" : "border-[var(--kyu-border-strong)] hover:border-[var(--kyu-ink)]",
-              "focus-within:border-[var(--kyu-purple)] focus-within:ring-1 focus-within:ring-[var(--kyu-purple)]",
+              "focus-within:border-[var(--kyu-purple)] focus-within:ring-2 focus-within:ring-[var(--kyu-purple)]/20",
               (disabled || readOnly) && "bg-[var(--color-bg-muted)] opacity-60"
             )}>
               <span className="shrink-0 text-[var(--kyu-muted)]" aria-hidden="true"><ClockIcon /></span>
@@ -381,7 +381,7 @@ export default function DateTimePicker({
           title={calendarTitle}
           description={selectedDateLabel}
           size="md"
-          className="kyu-scroll-container h-auto max-h-[min(85dvh,48rem)] w-full max-w-none overflow-y-auto rounded-t-[1.5rem] sm:max-h-[min(90dvh,48rem)] sm:max-w-md sm:rounded-[1.5rem]"
+          className="kyu-scroll-container h-auto max-h-[min(85dvh,48rem)] w-full max-w-none overflow-y-auto rounded-t-[1.25rem] bg-[var(--kyu-card)] sm:max-h-[min(90dvh,48rem)] sm:max-w-md sm:rounded-[1.25rem]"
         >
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-2">
