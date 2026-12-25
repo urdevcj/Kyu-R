@@ -150,11 +150,11 @@ export default function DashboardPage() {
             {displayNameLoading ? (
               <span aria-label="Loading display name" aria-busy="true" className="kyu-profile-skeleton inline-block h-[0.9em] w-40 translate-y-[0.04em] rounded-md align-baseline" />
             ) : (
-              {performancePending
+              performancePending
                 ? <>Welcome back, {displayName}.</>
                 : totalAnswered > 0
                   ? <>Ready for a quick win, {displayName}?</>
-                  : <>Start with something interesting, {displayName}.</>}
+                  : <>Start with something interesting, {displayName}.</>
             )}
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)] sm:text-base sm:leading-7">
