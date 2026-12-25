@@ -34,7 +34,15 @@ export default function HomePage() {
             <h1 className="mt-4 text-xl font-bold">Kyu-R didn’t open</h1>
             <p className="mt-2 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Choose where to continue, or try loading your Kyu-R page again.</p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <button type="button" onClick={() => { setRedirectFailed(false); void router.replace(user ? ROUTES.DASHBOARD : ROUTES.LOGIN).catch(() => setRedirectFailed(true)); }} className="inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">Try again</button>
+              <button type="button" onClick={async () => {
+                setRedirectFailed(false);
+                try {
+                  const didRedirect = await router.replace(user ? ROUTES.DASHBOARD : ROUTES.LOGIN);
+                  if (!didRedirect) setRedirectFailed(true);
+                } catch {
+                  setRedirectFailed(true);
+                }
+              }} className="inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--md-sys-color-outline-variant)] px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">Try again</button>
               <Link href={user ? ROUTES.DASHBOARD : ROUTES.LOGIN} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">{user ? "Go to dashboard" : "Log in"}</Link>
             </div>
           </section>
