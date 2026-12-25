@@ -1,90 +1,77 @@
--- One row per account. role is the authoritative set of assigned and inherited
--- platform roles; the Admin client renders these as individual role badges.
 create table if not exists user_roles (
-  user_id    text        primary key references users(id) on delete cascade,
-  role       text[]      not null,
+  user_id    text        not null references users(id)  on delete cascade,
+  role       text        not null references roles(name) on delete restrict,
   granted_at timestamptz not null default (now()),
-  granted_by text                 references users(id) on delete set null,
-  constraint role_is_known check (
-    cardinality(role) > 0
-    and role <@ ARRAY['Developer', 'Researcher', 'Teacher', 'Student', 'Panelist']::text[]
-  )
+  granted_by text                 references users(id)  on delete set null,
+  primary key (user_id, role)
 );
 
-create index if not exists user_roles_role_gin_idx on user_roles using GIN (role);
+alter table user_roles
+  add constraint role_is_known check (
+    role in ('Developer', 'Researcher', 'Teacher', 'Student', 'Panelist')
+  );
 
--- A single row contains the complete role set for each account.
--- Developer => Researcher + Student.
--- Researcher => Student unless Teacher is also held.
--- Developer + Teacher and Student + Teacher are invalid.
--- Panelist requires Teacher and is capped at six accounts platform-wide.
-create or replace function normalize_and_validate_user_role_set()
+-- Student and Teacher cannot coexist. Application layer enforces this first;
+-- trigger is the hard guarantee.
+create or replace function enforce_student_teacher_exclusion()
 returns trigger
 language plpgsql
-security definer
-set search_path = pg_catalog, public, pg_temp
 as $$
-declare
-  v_role text;
-  v_roles text[] := array[]::text[];
 begin
-  if new.role is null or cardinality(new.role) = 0 then
-    raise exception 'Every account must have at least one role.';
+  perform 1 from users where id = new.user_id for update;
+
+  if new.role = 'Student' and exists (
+    select 1 from user_roles where user_id = new.user_id and role = 'Teacher'
+  ) then
+    raise exception 'Cannot assign Student to an account that already holds Teacher.';
   end if;
-
-  foreach v_role in array new.role loop
-    if v_role not in ('Developer', 'Researcher', 'Teacher', 'Student', 'Panelist') then
-      raise exception 'Unknown role: %.', v_role;
-    end if;
-    if not (v_role = any(v_roles)) then v_roles := array_append(v_roles, v_role); end if;
-  end loop;
-
-  if 'Developer' = any(v_roles) then
-    if 'Teacher' = any(v_roles) then raise exception 'Developer and Teacher roles cannot coexist.'; end if;
-    v_roles := array_append(v_roles, 'Researcher');
-    v_roles := array_append(v_roles, 'Student');
-  elsif 'Researcher' = any(v_roles) and not ('Teacher' = any(v_roles)) then
-    v_roles := array_append(v_roles, 'Student');
+  if new.role = 'Teacher' and exists (
+    select 1 from user_roles where user_id = new.user_id and role = 'Student'
+  ) then
+    raise exception 'Cannot assign Teacher to an account that already holds Student.';
   end if;
-
-  if 'Teacher' = any(v_roles) and 'Student' = any(v_roles) then
-    raise exception 'Teacher and Student roles cannot coexist.';
-  end if;
-  if 'Panelist' = any(v_roles) and not ('Teacher' = any(v_roles)) then
-    raise exception 'Panelist can only be assigned to an account that holds Teacher.';
-  end if;
-
-  select array_agg(distinct item order by item) into new.role from unnest(v_roles) as item;
-
-  if 'Panelist' = any(new.role) then
-    if tg_op = 'INSERT' then
-      perform pg_advisory_xact_lock(731904221);
-      if (select count(*) from public.user_roles where 'Panelist' = any(role)) >= 6 then
-        raise exception 'Panelist cap reached. Maximum 6 Panelist accounts are allowed platform-wide.';
-      end if;
-    elsif not ('Panelist' = any(old.role)) then
-      perform pg_advisory_xact_lock(731904221);
-      if (select count(*) from public.user_roles where 'Panelist' = any(role)) >= 6 then
-        raise exception 'Panelist cap reached. Maximum 6 Panelist accounts are allowed platform-wide.';
-      end if;
-    end if;
-  end if;
-
   return new;
 end;
 $$;
 
-drop trigger if exists user_roles_validate_role_set on user_roles;
-create trigger user_roles_validate_role_set
-before insert or update of role on user_roles
-for each row execute function normalize_and_validate_user_role_set();
+create trigger user_roles_exclusion_check
+before insert on user_roles for each row execute function enforce_student_teacher_exclusion();
 
-revoke all on function normalize_and_validate_user_role_set() from public, anon, authenticated;
+create or replace function enforce_panelist_cap()
+returns trigger language plpgsql as $$
+declare panelist_count integer;
+begin
+  if new.role = 'Panelist' then
+    perform pg_advisory_xact_lock(731904221);
+    select count(*) into panelist_count from user_roles where role = 'Panelist';
+    if panelist_count >= 6 then
+      raise exception 'Panelist cap reached. Maximum 6 Panelist accounts are allowed platform-wide.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger user_roles_panelist_cap
+before insert on user_roles for each row execute function enforce_panelist_cap();
+
+create or replace function enforce_panelist_requires_teacher()
+returns trigger language plpgsql as $$
+begin
+  if new.role = 'Panelist' and not exists (
+    select 1 from user_roles where user_id = new.user_id and role = 'Teacher'
+  ) then
+    raise exception 'Cannot assign Panelist to an account that does not hold Teacher.';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger user_roles_panelist_requires_teacher
+before insert on user_roles for each row execute function enforce_panelist_requires_teacher();
 
 alter table user_roles enable row level security;
-drop policy if exists "user_roles_select_own" on user_roles;
-create policy "user_roles_select_own"
-  on user_roles for select to authenticated
-  using (auth.uid()::text = user_id);
+create policy "user_roles_select_own" on user_roles
+for select to authenticated using (auth.uid()::text = user_id);
 
--- Role writes are server-only and must go through the transactional RPCs.
+-- Role writes are server-only. The API uses service_role and a transactional RPC.
