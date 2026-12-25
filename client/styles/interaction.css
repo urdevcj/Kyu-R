@@ -623,3 +623,32 @@ html.kyu-global-protection [role="textbox"] {
     transition-duration: .01ms !important;
   }
 }
+
+
+.admin-page.kyu-admin-overview {
+  color: var(--kyu-ink);
+}
+.admin-page.kyu-admin-overview .kyu-admin-heading,
+.admin-page.kyu-admin-overview .kyu-admin-section-heading {
+  border-color: var(--kyu-border) !important;
+}
+.admin-page.kyu-admin-overview .kyu-admin-metric,
+.admin-page.kyu-admin-overview .kyu-admin-tool-card {
+  background: var(--kyu-card) !important;
+}
+.kyu-profile-history-motion {
+  color: var(--kyu-ink);
+}
+.kyu-profile-history-motion > header {
+  border-color: var(--kyu-border) !important;
+}
+.kyu-profile-history-motion > header h1 {
+  color: var(--kyu-ink) !important;
+}
+.kyu-profile-history-motion > section,
+.kyu-profile-history-motion > div > section {
+  border-color: var(--kyu-border) !important;
+  border-radius: 1.125rem !important;
+  background: var(--kyu-card) !important;
+  box-shadow: var(--shadow-card);
+}
