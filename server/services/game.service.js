@@ -277,15 +277,14 @@ async function scheduleDisconnectedPlayerRecovery(roomCode, userId, player, io) 
 }
 
 export async function recoverActiveGames(io) {
-  const [activeSessions, waitingSessions, finishingSessions, completedSessions] = await Promise.all([
+  const [activeSessions, waitingSessions, completedSessions] = await Promise.all([
     fetchAllSessionsByStatus('in_progress'),
     fetchAllSessionsByStatus('waiting'),
-    fetchAllSessionsByStatus('finishing'),
     fetchAllSessionsByStatus('completed'),
   ]);
 
   const sessionsByCode = new Map();
-  for (const session of [...activeSessions, ...waitingSessions, ...finishingSessions, ...completedSessions]) {
+  for (const session of [...activeSessions, ...waitingSessions, ...completedSessions]) {
     sessionsByCode.set(session.room_code, session);
   }
 
