@@ -20,7 +20,7 @@ const variantStyles = {
     wrapper:
       "w-full rounded-2xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)] px-4 py-3",
     icon:    "text-[var(--kyu-error)]",
-    text:    "text-sm font-medium text-red-700 dark:text-red-400",
+    text:    "text-sm font-medium text-[var(--kyu-error)]",
   },
 };
 
