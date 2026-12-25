@@ -28,7 +28,7 @@ function StatCard({ stat, value }) {
   );
 }
 
-export default function ProfileStats({ stats, columns, className }) {
+export default function ProfileStats({ stats, columns, className, loading = false }) {
   const visibleStats = Array.isArray(stats)
     ? stats.filter((stat) => stat?.label != null && stat?.value != null)
     : STAT_DEFINITIONS.filter((definition) => stats?.[definition.key] != null).map((definition) => ({
@@ -36,10 +36,37 @@ export default function ProfileStats({ stats, columns, className }) {
         value: definition.format(stats[definition.key], stats),
       }));
 
-  if (!visibleStats.length) return null;
   const columnClass = columns
     ? { 1: "sm:grid-cols-1", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4", 5: "sm:grid-cols-5", 6: "sm:grid-cols-6" }[columns] ?? "sm:grid-cols-3"
     : "sm:grid-cols-2 xl:grid-cols-3";
+
+  if (loading) {
+    return (
+      <section aria-label="Loading learning overview" aria-busy="true" className={cn("space-y-3", className)}>
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">At a glance</p>
+            <h2 className="mt-1 text-lg font-bold text-[var(--md-sys-color-on-surface)]">Learning overview</h2>
+          </div>
+          <span className="kyu-profile-skeleton h-4 w-16 rounded-full" aria-hidden="true" />
+        </div>
+        <div className={cn("grid grid-cols-1 gap-2.5 sm:gap-3", columnClass)} aria-hidden="true">
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index} className="flex min-w-0 items-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-3.5 sm:p-4">
+              <span className="kyu-profile-skeleton h-10 w-10 shrink-0 rounded-xl" />
+              <div className="flex flex-1 flex-col gap-2">
+                <span className="kyu-profile-skeleton h-5 w-16 rounded-full" />
+                <span className="kyu-profile-skeleton h-3 w-24 rounded-full" />
+                <span className="kyu-profile-skeleton h-3 w-20 rounded-full" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (!visibleStats.length) return null;
 
   return (
     <section className={cn("space-y-3", className)}>
