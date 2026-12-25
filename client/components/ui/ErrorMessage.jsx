@@ -5,21 +5,21 @@ const variantStyles = {
   // Inline field error — sits beneath a form input
   field: {
     wrapper: "",
-    icon:    "text-red-500 dark:text-red-400",
-    text:    "text-xs text-red-600 dark:text-red-400",
+    icon:    "text-[var(--kyu-error)]",
+    text:    "text-xs text-[var(--kyu-error)]",
   },
   // Inline section error — a contained block within a form or panel
   inline: {
     wrapper:
-      "rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 dark:border-red-800 dark:bg-red-950",
-    icon:    "text-red-500 dark:text-red-400",
-    text:    "text-sm text-red-700 dark:text-red-400",
+      "rounded-xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)] px-3 py-2.5",
+    icon:    "text-[var(--kyu-error)]",
+    text:    "text-sm text-[var(--kyu-error)]",
   },
   // Banner error — full-width, sits at the top of a page or modal
   banner: {
     wrapper:
-      "w-full rounded-xl border border-red-200 bg-red-50 px-4 py-3 dark:border-red-800 dark:bg-red-950",
-    icon:    "text-red-500 dark:text-red-400",
+      "w-full rounded-2xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)] px-4 py-3",
+    icon:    "text-[var(--kyu-error)]",
     text:    "text-sm font-medium text-red-700 dark:text-red-400",
   },
 };
