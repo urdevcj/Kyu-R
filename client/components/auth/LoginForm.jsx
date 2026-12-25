@@ -109,9 +109,9 @@ export default function LoginForm() {
       </div>
       {formError && <ErrorMessage variant="banner" message={formError} />}
       <form onSubmit={handleEmailLogin} noValidate className="space-y-4">
-        <Input id="email" label="Email" type="email" autoComplete="email" value={email} onChange={(e) => updateField("email", e.target.value) error={errors.email} disabled={anyLoading} fullWidth />
+        <Input id="email" label="Email" type="email" autoComplete="email" value={email} onChange={(e) => updateField("email", e.target.value)} error={errors.email} disabled={anyLoading} fullWidth />
         <div className="space-y-1">
-          <Input id="password" label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => updateField("password", e.target.value) error={errors.password} disabled={anyLoading} fullWidth />
+          <Input id="password" label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => updateField("password", e.target.value)} error={errors.password} disabled={anyLoading} fullWidth />
           <div className="flex justify-end">
             <Link href={ROUTES.FORGOT_PASSWORD} className="text-sm font-medium text-[var(--md-sys-color-primary)] transition-colors hover:underline focus-visible:outline-none focus-visible:underline">Forgot password?</Link>
           </div>
