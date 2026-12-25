@@ -205,3 +205,8 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Focus treatment follows the active user-selected Kyu-R accent. */
+:root { --color-brand-focus: color-mix(in srgb, var(--kyu-purple) 18%, transparent); --focus-ring-color: var(--kyu-focus); }
+:root.dark { --color-brand-focus: color-mix(in srgb, var(--kyu-purple) 22%, transparent); }
