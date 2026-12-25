@@ -102,13 +102,13 @@ export default function LoginForm() {
   const anyLoading = emailLoading || googleLoading;
 
   return (
-    <div className="w-full max-w-md space-y-7">
-      <div className="space-y-1">
+    <div className="kyu-auth-form kyu-auth-login-form w-full max-w-md space-y-7">
+      <div className="kyu-auth-form-heading space-y-1">
         <h1 className="kyu-type-headline-medium text-[var(--kyu-ink)]">Welcome back</h1>
         <p className="text-sm text-[var(--kyu-muted)]">Log in to continue to Kyu-R.</p>
       </div>
       {formError && <ErrorMessage variant="banner" message={formError} />}
-      <form onSubmit={handleEmailLogin} noValidate className="space-y-4">
+      <form onSubmit={handleEmailLogin} noValidate className="kyu-auth-fields space-y-4">
         <Input id="email" label="Email" type="email" autoComplete="email" value={email} onChange={(e) => updateField("email", e.target.value)} error={errors.email} disabled={anyLoading} fullWidth />
         <div className="space-y-1">
           <Input id="password" label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => updateField("password", e.target.value)} error={errors.password} disabled={anyLoading} fullWidth />
