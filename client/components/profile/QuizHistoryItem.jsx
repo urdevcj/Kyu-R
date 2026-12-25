@@ -52,7 +52,7 @@ export default function QuizHistoryItem({ session, className }) {
           <Link
             href={ROUTES.QUIZ_DETAIL(quizId)}
             className={cn(
-              "-mx-1 rounded-md px-1 py-0.5 text-left text-sm font-semibold text-[var(--kyu-ink)] transition-colors",
+              "-mx-1 truncate rounded-md px-1 py-0.5 text-left text-sm font-semibold text-[var(--kyu-ink)] transition-colors",
               "hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]"
             )}
           >
