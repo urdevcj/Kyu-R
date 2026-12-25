@@ -100,6 +100,7 @@ export default function AdminResearchersPage() {
   const { toast } = useUiStore();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(EMPTY);
   const [editingId, setEditingId] = useState(null);
@@ -116,6 +117,7 @@ export default function AdminResearchersPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError("");
     try {
       const profiles = await getResearcherProfiles();
       const ownProfiles = Array.isArray(profiles) ? profiles : [];
@@ -129,7 +131,9 @@ export default function AdminResearchersPage() {
         setPublicationConfirmed(false);
       }
     } catch (error) {
-      toast.error(error?.message || "Could not load your researcher profile.");
+      const message = error?.message || "Could not load your researcher profile.";
+      setLoadError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -207,6 +211,7 @@ export default function AdminResearchersPage() {
         <div><span className="kyu-profile-eyebrow">RESEARCHER WORKSPACE</span><h1>My Researcher Profile</h1><p>Manage your public research profile.</p></div>
         <div className={`kyu-profile-state ${loading ? "is-loading" : items[0]?.published ? "is-published" : items.length ? "is-draft" : "is-empty"}`}><span className="kyu-profile-state-dot" />{loading ? "Loading profile" : items[0]?.published ? "Public profile" : items.length ? "Private draft" : "Not created"}</div>
       </header>
+      {loadError && <div role="alert" className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)]"><p>{loadError}</p><Button type="button" size="sm" variant="secondary" onClick={load}>Try again</Button></div>}
       <div className="kyu-profile-workspace">
         <aside className="kyu-profile-sidebar" aria-label="Profile editor sections">
           <div className="kyu-profile-sidebar-top"><span className="kyu-profile-sidebar-label">PROFILE SETUP</span><strong>{editingId ? "Edit your profile" : "Create your profile"}</strong><p>Navigate sections. Changes save when submitted.</p></div>

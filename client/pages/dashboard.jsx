@@ -41,7 +41,7 @@ export default function DashboardPage() {
   const [recommendedQuizzes, setRecommendedQuizzes] = useState([]);
   const [recommendedQuizLoading, setRecommendedQuizLoading] = useState(false);
   const [recommendationFailed, setRecommendationFailed] = useState(false);
-  const { quizzes, loading, fetchQuizzes } = useQuizLibrary();
+  const { quizzes, listError, loading, fetchQuizzes } = useQuizLibrary();
   const { allowed, checked } = useScheduledAccess();
   const profile = useAuthStore((state) => state.profile);
   const user = useAuthStore((state) => state.user);

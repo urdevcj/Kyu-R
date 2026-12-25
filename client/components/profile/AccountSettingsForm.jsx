@@ -25,6 +25,7 @@ export default function AccountSettingsForm({ user = {}, className }) {
   });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState(null);
+  const [saveStatus, setSaveStatus] = useState("");
   const [loading, setLoading] = useState(false);
 
   const isDirty =
@@ -34,6 +35,8 @@ export default function AccountSettingsForm({ user = {}, className }) {
 
   function setField(key, value) {
     setFields((prev) => ({ ...prev, [key]: value }));
+    setFormError(null);
+    setSaveStatus("");
     if (errors[key]) setErrors((prev) => ({ ...prev, [key]: null }));
   }
 
@@ -52,25 +55,53 @@ export default function AccountSettingsForm({ user = {}, className }) {
     if (!validate() || !isDirty) return;
 
     setFormError(null);
+    setSaveStatus("");
     setLoading(true);
 
     try {
-      const profileUpdated = await updateMyProfile({
-        displayName: fields.displayName.trim(),
-        bio: fields.bio.trim(),
-      });
-      let usernameUpdated = null;
+      const nextDisplayName = fields.displayName.trim();
+      const nextBio = fields.bio.trim();
+      const profileHasChanges =
+        nextDisplayName !== (savedUser.displayName ?? "") ||
+        nextBio !== (savedUser.bio ?? "");
       const nextUsername = fields.username.trim().toLowerCase();
-      if (nextUsername !== (savedUser.username ?? "")) {
-        usernameUpdated = await changeUsername(nextUsername);
+      let nextProfile = { ...savedUser };
+
+      if (profileHasChanges) {
+        const profileUpdated = await updateMyProfile({
+          displayName: nextDisplayName,
+          bio: nextBio,
+        });
+        nextProfile = { ...nextProfile, ...(profileUpdated?.user ?? profileUpdated) };
+        setSavedUser(nextProfile);
+        setGlobalProfile(nextProfile);
+        setFields((current) => ({
+          ...current,
+          displayName: nextProfile.displayName ?? nextDisplayName,
+          bio: nextProfile.bio ?? nextBio,
+        }));
       }
-      const updated = { ...(profileUpdated?.user ?? profileUpdated), ...(usernameUpdated?.user ?? usernameUpdated) };
-      const nextProfile = { ...savedUser, ...updated };
+
+      if (nextUsername !== (savedUser.username ?? "")) {
+        try {
+          const usernameUpdated = await changeUsername(nextUsername);
+          nextProfile = { ...nextProfile, ...(usernameUpdated?.user ?? usernameUpdated) };
+          setFields((current) => ({ ...current, username: nextUsername }));
+        } catch (err) {
+          setFormError(
+            profileHasChanges
+              ? `Profile details were saved, but the username was not changed. ${err.message ?? "Try another username."}`
+              : err.message ?? "Could not change username. Please try again."
+          );
+          return;
+        }
+      }
+
       setSavedUser(nextProfile);
       setGlobalProfile(nextProfile);
+      setSaveStatus("Profile changes saved.");
       addToast({ variant: "success", message: "Profile updated." });
     } catch (err) {
-      // Username taken is the most common server rejection here.
       setFormError(err.message ?? "Failed to save changes. Please try again.");
     } finally {
       setLoading(false);
@@ -85,6 +116,7 @@ export default function AccountSettingsForm({ user = {}, className }) {
     });
     setErrors({});
     setFormError(null);
+    setSaveStatus("Changes discarded.");
   }
 
   return (
@@ -102,8 +134,19 @@ export default function AccountSettingsForm({ user = {}, className }) {
         </p>
       </div>
 
+      {isDirty && (
+        <p className="rounded-xl bg-[var(--md-sys-color-secondary-container)] px-3 py-2 text-sm text-[var(--md-sys-color-on-secondary-container)]" role="status" aria-live="polite">
+          You have unsaved profile changes.
+        </p>
+      )}
+
       {formError && (
         <div className="kyu-settings-form-error"><ErrorMessage variant="banner" message={formError} /></div>
+      )}
+      {saveStatus && (
+        <p role="status" aria-live="polite" aria-atomic="true" className="rounded-xl bg-[var(--md-sys-color-surface-container)] px-3 py-2 text-sm text-[var(--md-sys-color-on-surface-variant)]">
+          {saveStatus}
+        </p>
       )}
 
       {/* Avatar preview — display only, upload not yet implemented */}

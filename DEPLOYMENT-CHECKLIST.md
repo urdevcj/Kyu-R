@@ -1,53 +1,70 @@
 # Kyu-R deployment checklist
 
+## Before deployment
+
+- Select the exact repository branch and commit for the client and server.
+- Back up the target Supabase project and review its applied migration history.
+- Follow the ordered instructions in [database/migrations/README.md](database/migrations/README.md). GitHub merges and application deployments do not apply SQL migrations.
+
 ## Supabase
 
-1. Open the correct Supabase project and review `database/migrations/repair_service_role_permissions.sql`.
-2. Run the migration in SQL Editor as a project owner/admin.
-3. Confirm `user_roles` and `performance_records` grant privileges to `service_role`.
-4. Confirm Render's `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` belong to this same Supabase project. The key must be the service-role secret, not the anon/publishable key.
+1. Apply only the migrations missing from the target project's migration history, in the documented dependency order.
+2. Review `database/migrations/repair_service_role_permissions.sql` and run it as a project owner/admin only when service-role grants or quiz-language foreign-key metadata need repair.
+3. Confirm the server's `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` belong to this project. Keep the service-role key on the backend; never put it in Vercel or browser configuration.
+4. Confirm required tables, RPCs, and Realtime publications are available before deploying code that depends on them.
 
 ## Render backend
 
-1. Deploy the updated `server` directory from the intended GitHub branch/commit.
-2. Confirm the Render service is connected to the correct repository and branch.
-3. Confirm `FIREBASE_SERVICE_ACCOUNT_JSON`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `CLIENT_URL`, and `CORS_ORIGINS` are configured. Keep `ENFORCE_FIREBASE_APP_CHECK=false` until the web provider is configured and verified.
-4. Check `/health`, then inspect Render logs after testing `/api/quizzes`, `/api/quizzes/mine`, `/api/users/me/roles`, and `/api/performance/me` while signed in.
+1. Deploy the `server` directory from the selected branch and commit.
+2. Confirm the service is connected to the intended repository and branch.
+3. Configure `FIREBASE_SERVICE_ACCOUNT_JSON`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `CLIENT_URL`, and `CORS_ORIGINS`.
+4. Keep `ENFORCE_FIREBASE_APP_CHECK=false` until the web provider is configured and normal API and Socket.IO requests have been verified.
+5. Check `/health`, then inspect server logs after signed-in requests to `/api/quizzes`, `/api/quizzes/mine`, `/api/users/me/roles`, and `/api/performance/me`.
 
 ## Vercel frontend
 
-1. Deploy the updated `client` directory from the intended GitHub branch/commit.
-2. Confirm `NEXT_PUBLIC_API_URL` points to the Render API base, e.g. `https://kyu-r-server.onrender.com` (the client appends `/api`).
-3. Confirm all `NEXT_PUBLIC_FIREBASE_*` values match the Firebase project used by Render's service account. Add `NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY` (recommended) or `NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY` after registering the web app with Firebase App Check and allowing the production domain.
-4. Run `npm install` and `npm run build` in `client` before deployment.
+1. Deploy the `client` directory from the selected branch and commit.
+2. Set `NEXT_PUBLIC_API_URL` to the Render API base URL; the client appends `/api`.
+3. Confirm the `NEXT_PUBLIC_FIREBASE_*` values match the Firebase project used by Render.
+4. After registering the production web app with Firebase App Check, configure `NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY` or the supported `NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY`.
+5. Build the client with `npm install` and `npm run build` from the `client` directory before deployment.
 
-## Smoke tests
+## Optional LAN multiplayer host
 
-- Sign in, open Profile, and open Account Settings.
-- Open the quiz library and `/quizzes/mine`.
-- Open Admin Settings as a Developer and test room caps, scheduled access, and Final Defense mode.
-- Open Subjects, User Management, Panelists, Testing Allowlist, Reports, and Research Dashboard using the roles authorized for each action.
-- Create a quiz with language tags, open it, and verify language tags render.
+1. Apply the five LAN migrations listed in [database/migrations/README.md](database/migrations/README.md) before deploying LAN cloud endpoints or issuing quiz packages.
+2. Use Node.js 24.12 or newer. Configure the LAN process from [local-server/.env.example](local-server/.env.example) and follow [local-server/README.md](local-server/README.md).
+3. Store `KYU_R_LAN_SIGNING_PRIVATE_KEY` on the cloud backend only. Configure the shared `KYU_R_LAN_SERVER_SECRET` on the cloud backend and authorized LAN host. The browser must not receive either secret, the signed quiz package, or answer keys.
+4. Set a trusted HTTPS certificate for the LAN hostname or IP, or use a trusted HTTPS reverse proxy that forwards WebSocket upgrades.
+5. Verify the room, player, reconnect, and result limits on the intended host and Wi-Fi network. The configured limits are not a capacity benchmark.
+
+## Smoke checks
+
+- Sign in, open Profile, Account Settings, History, and a review session.
+- Open the quiz library, a quiz detail page, and quiz creation/editing.
+- Open announcements and a discussion; confirm notification and discussion actions use the deployed database schema.
+- Open Admin Settings as a Developer and check room caps, scheduled access, Final Defense mode, and LAN capacity settings.
+- Open Subjects, User Management, Panelists, Testing Allowlist, Reports, Research, and Researchers using the roles allowed for each action.
+- Run one cloud multiplayer room in each supported mode and verify saved results.
+- For LAN multiplayer, create a room with a published quiz, join from another signed-in device, reconnect once, and reload saved results.
 
 ## Bot and abuse protection rollout
 
-1. The API now uses shared Upstash Redis rate limits. Confirm the existing Upstash REST credentials are available to the Render service; rate-limiter storage failures intentionally return HTTP 503 instead of silently allowing unlimited traffic.
-2. In Google Cloud, create a score-based reCAPTCHA Enterprise web key for the production domain and enable the reCAPTCHA Enterprise API. In Firebase Console → App Check, register the Kyu-R web app with the Enterprise provider and that key. Set Vercel's `NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY` to the public site key. The client retains reCAPTCHA v3 as a supported fallback via `NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY`.
-3. Deploy the client and server while `ENFORCE_FIREBASE_APP_CHECK` remains `false`. Verify normal API calls and Socket.IO connections obtain App Check tokens successfully.
-4. After successful verification, set Render's `ENFORCE_FIREBASE_APP_CHECK=true` and redeploy the server. Test public library browsing, sign-in, quiz creation/editing, comments, and multiplayer sockets. If any legitimate client lacks an App Check token, disable enforcement while troubleshooting. If Firebase Console exposes App Check enforcement for Authentication in your project, monitor its request metrics and enable it separately to protect the direct Firebase Auth SDK flows; the custom API middleware does not sit in front of those Firebase endpoints.
-5. In Vercel Project → Firewall → Rules → Bot Management, set Bot Protection to **Log** first. Review traffic for several days; then use **Challenge** if legitimate browser traffic is unaffected. Do not challenge API requests hosted directly on Render through Vercel's frontend firewall.
-6. Render provides platform DDoS mitigation for the backend. Do not put an extra Cloudflare reverse proxy in front of Vercel just to duplicate protection; it can interfere with Vercel Bot Protection's request signals.
-7. Monitor Render logs, Upstash usage, Vercel Firewall events, and Supabase usage for repeated 429/503 responses, unusual request spikes, and database load.
+1. Confirm the existing Upstash REST credentials are available to the Render service. Rate-limiter storage failures return HTTP 503 rather than allowing unlimited traffic.
+2. Configure Firebase App Check for the production web app and verify API and Socket.IO token delivery while enforcement is off. Monitor request metrics before enabling enforcement, following the [Firebase App Check web setup](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider).
+3. After verification, set Render's `ENFORCE_FIREBASE_APP_CHECK=true` and redeploy. Recheck library browsing, authentication, quiz edits, comments, and multiplayer sockets. The Render middleware protects the custom API; configure Firebase Authentication App Check enforcement separately if it is available for the project and its request metrics are healthy.
+4. If legitimate requests fail to obtain App Check tokens, turn enforcement off while troubleshooting. The custom API middleware does not protect direct Firebase Authentication SDK traffic.
+5. Start Vercel Bot Protection in Log mode and review traffic before considering Challenge mode. Do not route Render-hosted API requests through frontend-only firewall rules.
+6. Monitor Render logs, Upstash usage, Vercel firewall events, and Supabase usage for repeated 429/503 responses, unusual request spikes, and database load.
 
 ## Implemented application limits
 
 - Shared IP pre-authentication limit: 3,000 requests per 5 minutes.
 - General API limit: 200 requests per 5 minutes per authenticated user (or IP for unauthenticated requests).
 - API write limit: 60 mutations per minute per user/IP.
-- Authentication route limit: 60 requests per 15 minutes per IP, tuned to avoid blocking normal account creation on shared school networks.
-- Socket.IO connection attempts: 120 per minute per IP; maximum 5 active sockets per account across server instances, using renewable Redis leases.
+- Authentication route limit: 60 requests per 15 minutes per IP.
+- Socket.IO connection attempts: 120 per minute per IP; one active device/socket per account, using renewable Redis leases.
 - Socket.IO incoming events: 60 per 10 seconds per connection.
-- JSON request body limit: 256 KB; Socket.IO inbound packet limit: 64 KB.
-- HTTP request/header timeouts and header-count limits are configured in the Node server.
+- General JSON request body limit: 256 KB; Socket.IO inbound packet limit: 64 KB. LAN result-ingestion requests have a separate 8 MB JSON limit.
+- HTTP request and header timeouts and header-count limits are configured in the Node server.
 
-These are initial thresholds. Review real traffic before tightening them; shared school networks can place many legitimate students behind one public IP.
+Review thresholds against real traffic before tightening them; many students can share one school network address.

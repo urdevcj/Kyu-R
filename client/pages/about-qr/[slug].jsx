@@ -47,17 +47,20 @@ function ResearchersDirectory() {
   const [researchers, setResearchers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const [search, setSearch] = useState("");
   const [fieldFilter, setFieldFilter] = useState("all");
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setLoadError(false);
     getPublicResearchers()
       .then((profiles) => { if (active) setResearchers(profiles); })
       .catch(() => { if (active) setLoadError(true); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [retryCount]);
 
   const fields = useMemo(() => {
     return [...new Set(researchers.flatMap((researcher) => researcher.fields || []))].sort((a, b) => a.localeCompare(b));
@@ -84,14 +87,23 @@ function ResearchersDirectory() {
       </p>
 
       {loading ? (
-        <div role="status" className="mt-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-6 text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading researcher directory…</div>
+        <div role="status" aria-live="polite" aria-atomic="true" aria-busy="true" className="mt-6 flex min-h-20 items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-4 text-sm text-[var(--md-sys-color-on-surface-variant)]">
+          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><KyuIcon name="clock" className="size-4" /></span>
+          Loading researcher directory…
+        </div>
       ) : loadError ? (
-        <div role="alert" className="mt-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-6 text-sm text-[var(--md-sys-color-on-surface-variant)]">The researcher directory could not be loaded. Please try again later.</div>
+        <section role="alert" aria-labelledby="researcher-directory-error" className="mt-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-6">
+          <h3 id="researcher-directory-error" className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">The researcher directory could not be loaded</h3>
+          <p className="mt-2 text-sm leading-6 text-[var(--md-sys-color-on-surface-variant)]">Try again to reload the published profiles.</p>
+          <button type="button" onClick={() => setRetryCount((count) => count + 1)} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 motion-reduce:transition-none">
+            Try again
+          </button>
+        </section>
       ) : researchers.length > 0 ? (
         <>
           <div className="mt-7 grid gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:p-4">
             <label className="block">
-              <span className="sr-only">Search researchers</span>
+              <span className="mb-1.5 block text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">Search researchers</span>
               <input
                 type="search"
                 value={search}
@@ -101,7 +113,7 @@ function ResearchersDirectory() {
               />
             </label>
             <label className="block">
-              <span className="sr-only">Filter by research field</span>
+              <span className="mb-1.5 block text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)]">Research field</span>
               <select
                 value={fieldFilter}
                 onChange={(event) => setFieldFilter(event.target.value)}
@@ -114,7 +126,7 @@ function ResearchersDirectory() {
           </div>
 
           <div className="mt-5 flex items-center justify-between gap-3">
-            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]" aria-live="polite">
+            <p role="status" aria-live="polite" aria-atomic="true" className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
               {filteredResearchers.length} {filteredResearchers.length === 1 ? "researcher" : "researchers"}
             </p>
           </div>
@@ -154,6 +166,9 @@ function ResearchersDirectory() {
             <div className="mt-4 rounded-2xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-5 py-8 text-center">
               <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">No matching researchers</p>
               <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Try another name or choose a different research field.</p>
+              <button type="button" onClick={() => { setSearch(""); setFieldFilter("all"); }} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--md-sys-color-outline)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 motion-reduce:transition-none">
+                Clear search and filters
+              </button>
             </div>
           )}
         </>
@@ -1709,6 +1724,17 @@ function AboutUsContent() {
     ["Responsibility", "Useful quizzes depend on clear questions, accurate answers, appropriate content, and respect for other people's work."],
   ];
 
+  const sectionLinks = [
+    ["What is Kyu-R?", "about-what"],
+    ["Different ways to take part", "about-features"],
+    ["From a question to a learning moment", "about-flow"],
+    ["Why quizzes can support practice", "about-research"],
+    ["Principles behind Kyu-R", "about-values"],
+    ["Project scope", "about-scope"],
+    ["Research team", "about-team"],
+    ["Project documents", "about-documents"],
+  ];
+
   return (
     <article ref={revealRootRef} className="kyu-about-us-motion mx-auto w-full max-w-6xl">
       <section data-kyu-reveal aria-labelledby="about-hero" className="relative isolate overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-8 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
@@ -1739,6 +1765,23 @@ function AboutUsContent() {
           ))}
         </div>
       </section>
+
+      <nav aria-label="About Kyu-R page sections" className="mt-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">On this page</p>
+        <ol className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          {sectionLinks.map(([label, id], index) => (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                className="group flex min-h-11 items-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface)] px-3 py-2 text-sm font-medium text-[var(--md-sys-color-on-surface)] transition-colors hover:border-[var(--md-sys-color-primary)]/40 hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface-container-low)] motion-reduce:transition-none"
+              >
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[10px] font-bold tabular-nums text-[var(--md-sys-color-on-secondary-container)]">{String(index + 1).padStart(2, "0")}</span>
+                <span>{label}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
       <section data-kyu-reveal aria-labelledby="about-what" className="mt-12 grid gap-6 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-12">
         <div>

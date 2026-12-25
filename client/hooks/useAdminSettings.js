@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import {
   getPlatformSettings,
   updatePlatformSettings,
@@ -24,15 +24,27 @@ export function useAdminSettings() {
     setFinalDefenseEnabled,
   } = useAdminStore();
   const { toast } = useUiStore();
+  const [loadErrors, setLoadErrors] = useState({});
+
+  const clearLoadError = useCallback((key) => {
+    setLoadErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  }, []);
 
   const fetchSettings = useCallback(async () => {
     try {
       const data = await getPlatformSettings();
       setPlatformSettings(data);
+      clearLoadError("platformSettings");
     } catch {
+      setLoadErrors((current) => ({ ...current, platformSettings: "Could not load platform settings." }));
       toast.error("Could not load platform settings.");
     }
-  }, []);
+  }, [clearLoadError]);
 
   const saveSettings = useCallback(async (data) => {
     try {
@@ -50,10 +62,12 @@ export function useAdminSettings() {
     try {
       const data = await getScheduledAccess();
       setScheduledAccess(data);
+      clearLoadError("scheduledAccess");
     } catch {
+      setLoadErrors((current) => ({ ...current, scheduledAccess: "Could not load scheduled access settings." }));
       toast.error("Could not load scheduled access settings.");
     }
-  }, []);
+  }, [clearLoadError]);
 
   const saveScheduledAccess = useCallback(async (data) => {
     try {
@@ -71,10 +85,12 @@ export function useAdminSettings() {
     try {
       const { enabled } = await getFinalDefenseStatus();
       setFinalDefenseEnabled(enabled);
+      clearLoadError("finalDefense");
     } catch {
+      setLoadErrors((current) => ({ ...current, finalDefense: "Could not load final defense status." }));
       toast.error("Could not load final defense status.");
     }
-  }, []);
+  }, [clearLoadError]);
 
   const setFinalDefense = useCallback(async (enabled) => {
     await toggleFinalDefense(enabled);
@@ -86,10 +102,12 @@ export function useAdminSettings() {
     try {
       const data = await getRoomCapSettings();
       setRoomCaps(data);
+      clearLoadError("roomCaps");
     } catch {
+      setLoadErrors((current) => ({ ...current, roomCaps: "Could not load room cap settings." }));
       toast.error("Could not load room cap settings.");
     }
-  }, []);
+  }, [clearLoadError]);
 
   const saveRoomCaps = useCallback(async (data) => {
     try {
@@ -105,6 +123,7 @@ export function useAdminSettings() {
 
   return {
     platformSettings,
+    loadErrors,
     roomCaps,
     scheduledAccess,
     finalDefenseEnabled,

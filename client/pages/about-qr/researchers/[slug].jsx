@@ -27,14 +27,14 @@ function formatLocalUpdatedAt(value) {
 }
 
 
-function ProfileSection({ icon, title, children }) {
+function ProfileSection({ id, icon, title, children }) {
   return (
-    <section className="mt-5 min-w-0 overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-[var(--md-sys-elevation-level1)]">
+    <section id={id} aria-labelledby={`${id}-heading`} className="mt-5 min-w-0 scroll-mt-6 overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] shadow-[var(--md-sys-elevation-level1)]">
       <header className="flex items-center gap-3 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3.5 sm:px-5">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]" aria-hidden="true">
           <KyuIcon name={icon} className="size-4" />
         </span>
-        <h2 className="font-display text-base font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-lg">{title}</h2>
+        <h2 id={`${id}-heading`} className="font-display text-base font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-lg">{title}</h2>
       </header>
       <div className="space-y-3 px-4 py-4 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)] sm:px-5 sm:py-5 sm:text-base">
         {children}
@@ -60,14 +60,22 @@ export default function ResearcherProfilePage() {
   const [researcher, setResearcher] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     if (!router.isReady || typeof slug !== "string") return;
     let active = true;
     setLoading(true);
+    setLoadError("");
+    setNotFound(false);
     getPublicResearcher(slug)
       .then((profile) => { if (active) { setResearcher(profile); setNotFound(!profile); } })
-      .catch((error) => { if (active) setNotFound(error?.status === 404); })
+      .catch((error) => {
+        if (!active) return;
+        setResearcher(null);
+        setNotFound(error?.status === 404);
+        if (error?.status !== 404) setLoadError("We couldn't load this researcher profile. Try again in a moment.");
+      })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [router.isReady, slug]);
@@ -91,8 +99,34 @@ export default function ResearcherProfilePage() {
     return () => observer.disconnect();
   }, [researcher]);
 
-  if (loading) return <main className="min-h-screen w-full bg-[var(--md-sys-color-surface)] px-4 py-8 text-sm text-[var(--md-sys-color-on-surface-variant)] sm:px-6 lg:px-8"><div className="mx-auto w-full max-w-4xl">Loading researcher profile…</div></main>;
-  if (!researcher || notFound) return <main className="min-h-screen w-full bg-[var(--md-sys-color-surface)] px-4 py-8 sm:px-6 lg:px-8"><div className="mx-auto w-full max-w-4xl"><Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-10 items-center text-sm font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4">Back to researchers</Link><h1 className="mt-6 text-xl font-semibold">Researcher profile not found</h1><p className="mt-2 text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">This profile may be unpublished or no longer available.</p></div></main>;
+  if (loading) return (
+    <main className="min-h-screen w-full bg-[var(--md-sys-color-surface)] px-4 py-8 text-[var(--md-sys-color-on-surface)] sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-4xl">
+        <div role="status" aria-live="polite" aria-atomic="true" aria-busy="true" className="flex min-h-20 items-center gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-4 text-sm text-[var(--md-sys-color-on-surface-variant)]">
+          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"><KyuIcon name="clock" className="size-4" /></span>
+          Loading researcher profile…
+        </div>
+      </div>
+    </main>
+  );
+  if (!researcher || notFound || loadError) return (
+    <main className="min-h-screen w-full bg-[var(--md-sys-color-surface)] px-4 py-8 text-[var(--md-sys-color-on-surface)] sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-4xl">
+        <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+          <KyuIcon name="arrowBack" className="size-4" /> Back to researchers
+        </Link>
+        <section role={loadError ? "alert" : undefined} aria-labelledby="researcher-profile-state" className="mt-6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-5 py-7">
+          <h1 id="researcher-profile-state" className="text-xl font-bold tracking-tight">{loadError ? "Profile could not be loaded" : "Researcher profile not found"}</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-7 text-[var(--md-sys-color-on-surface-variant)]">{loadError || "This profile may be unpublished or no longer available."}</p>
+          {loadError && (
+            <button type="button" onClick={() => router.reload()} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 motion-reduce:transition-none">
+              Try again
+            </button>
+          )}
+        </section>
+      </div>
+    </main>
+  );
 
   const researcherName = researcher.fullName || researcher.account?.displayName || researcher.account?.username || "Kyu-R Researcher";
   const researcherImage = researcher.account?.avatarUrl;
@@ -104,6 +138,15 @@ export default function ResearcherProfilePage() {
   const publications = hasItems(researcher.publications) ? researcher.publications : [];
   const projects = hasItems(researcher.projects) ? researcher.projects : [];
   const links = hasItems(researcher.links) ? researcher.links : [];
+  const profileSections = [];
+  if (researcher.biography) profileSections.push({ id: "researcher-about", title: "About" });
+  if (contributions.length > 0) profileSections.push({ id: "researcher-contributions", title: "Role and contributions" });
+  if (skills.length > 0) profileSections.push({ id: "researcher-skills", title: "Relevant skills" });
+  if (interests.length > 0) profileSections.push({ id: "researcher-interests", title: "Research interests" });
+  if (researcher.methodology) profileSections.push({ id: "researcher-approach", title: "Research approach" });
+  if (projects.length > 0) profileSections.push({ id: "researcher-projects", title: "Projects" });
+  if (publications.length > 0) profileSections.push({ id: "researcher-publications", title: "Publications and presentations" });
+  if (links.length > 0) profileSections.push({ id: "researcher-links", title: "Public research links" });
 
   return (
     <>
@@ -147,14 +190,30 @@ export default function ResearcherProfilePage() {
             <p className="max-w-3xl text-sm leading-7 text-[var(--md-sys-color-on-surface)] sm:text-base">{researcher.summary}</p>
           </section>
 
+          {profileSections.length >= 3 && (
+            <nav aria-label="Researcher profile sections" className="mt-5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:mt-6 sm:p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--md-sys-color-primary)]">On this profile</p>
+              <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {profileSections.map((section, index) => (
+                  <li key={section.id}>
+                    <a href={`#${section.id}`} className="flex min-h-11 items-center gap-3 rounded-xl border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface)] px-3 py-2 text-sm font-medium text-[var(--md-sys-color-on-surface)] transition-colors hover:border-[var(--md-sys-color-primary)]/40 hover:bg-[var(--md-sys-color-surface-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface-container-low)] motion-reduce:transition-none">
+                      <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-secondary-container)] text-[10px] font-bold tabular-nums text-[var(--md-sys-color-on-secondary-container)]">{String(index + 1).padStart(2, "0")}</span>
+                      {section.title}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+
           {researcher.biography && (
-            <ProfileSection icon="user" title="About">
+            <ProfileSection id="researcher-about" icon="user" title="About">
               {String(researcher.biography).split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
             </ProfileSection>
           )}
 
           {contributions.length > 0 && (
-            <ProfileSection icon="verified" title="Role and contributions">
+            <ProfileSection id="researcher-contributions" icon="verified" title="Role and contributions">
               <ul className="list-disc space-y-2 pl-5">
                 {contributions.map((item, index) => <li key={index}>{item}</li>)}
               </ul>
@@ -162,7 +221,7 @@ export default function ResearcherProfilePage() {
           )}
 
           {skills.length > 0 && (
-            <ProfileSection icon="sparkles" title="Relevant skills">
+            <ProfileSection id="researcher-skills" icon="sparkles" title="Relevant skills">
               <div className="flex flex-wrap gap-2">
                 {skills.map((item) => <span key={item} className="rounded-full border border-[var(--md-sys-color-outline-variant)] px-3 py-1.5 text-sm">{item}</span>)}
               </div>
@@ -170,7 +229,7 @@ export default function ResearcherProfilePage() {
           )}
 
           {interests.length > 0 && (
-            <ProfileSection icon="lightbulb" title="Research interests">
+            <ProfileSection id="researcher-interests" icon="lightbulb" title="Research interests">
               <ul className="list-disc space-y-2 pl-5">
                 {interests.map((item, index) => <li key={index}>{item}</li>)}
               </ul>
@@ -178,13 +237,13 @@ export default function ResearcherProfilePage() {
           )}
 
           {researcher.methodology && (
-            <ProfileSection icon="chart" title="Research approach">
+            <ProfileSection id="researcher-approach" icon="chart" title="Research approach">
               <p>{researcher.methodology}</p>
             </ProfileSection>
           )}
 
           {projects.length > 0 && (
-            <ProfileSection icon="create" title="Projects">
+            <ProfileSection id="researcher-projects" icon="create" title="Projects">
               {projects.map((project, index) => (
                 <div key={project.title || index}>
                   <h3 className="font-semibold text-[var(--md-sys-color-on-surface)]">{project.title || "Project"}</h3>
@@ -196,7 +255,7 @@ export default function ResearcherProfilePage() {
           )}
 
           {publications.length > 0 && (
-            <ProfileSection icon="openBook" title="Publications and presentations">
+            <ProfileSection id="researcher-publications" icon="openBook" title="Publications and presentations">
               {publications.map((publication, index) => (
                 <div key={publication.title || index}>
                   <p className="font-semibold text-[var(--md-sys-color-on-surface)]">{publication.title || "Untitled publication"}</p>
@@ -208,7 +267,7 @@ export default function ResearcherProfilePage() {
           )}
 
           {links.length > 0 && (
-            <ProfileSection icon="externalLink" title="Public research links">
+            <ProfileSection id="researcher-links" icon="externalLink" title="Public research links">
               <ul className="flex flex-wrap gap-x-5 gap-y-2">
                 {links.map((link, index) => (
                   <li key={link.url || index}><ExternalLink href={link.url}>{link.label || link.url}</ExternalLink></li>

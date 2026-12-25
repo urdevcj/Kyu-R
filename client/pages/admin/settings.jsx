@@ -42,6 +42,7 @@ export default function AdminSettingsPage() {
     roomCaps,
     scheduledAccess,
     finalDefenseEnabled,
+    loadErrors,
     fetchRoomCaps,
     fetchScheduledAccess,
     fetchFinalDefenseStatus,
@@ -50,6 +51,11 @@ export default function AdminSettingsPage() {
     setFinalDefense,
   } = useAdminSettings();
   const [activeSection, setActiveSection] = useState("room-caps");
+  const loadFailures = [
+    { key: "roomCaps", label: "Room capacity", retry: fetchRoomCaps },
+    { key: "scheduledAccess", label: "Scheduled access", retry: fetchScheduledAccess },
+    { key: "finalDefense", label: "Final Defense mode", retry: fetchFinalDefenseStatus },
+  ].filter(({ key }) => loadErrors[key]);
 
   useEffect(() => {
     if (!canManage) return;
@@ -126,6 +132,33 @@ export default function AdminSettingsPage() {
         </div>
         
       </header>
+
+      {loadFailures.length > 0 && (
+        <section
+          role="alert"
+          aria-labelledby="settings-load-error-heading"
+          className="flex flex-col gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/40 bg-[var(--md-sys-color-error-container)] p-4 text-[var(--md-sys-color-on-error-container)] sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div>
+            <h2 id="settings-load-error-heading" className="text-sm font-semibold">Some settings could not be loaded</h2>
+            <ul className="mt-1 space-y-1 text-sm">
+              {loadFailures.map(({ key, label }) => <li key={key}>{label}: {loadErrors[key]}</li>)}
+            </ul>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {loadFailures.map(({ key, label, retry }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={retry}
+                className="min-h-10 rounded-full border border-current/30 px-4 text-sm font-semibold transition-colors hover:bg-[var(--md-sys-color-surface)]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-error-container)]"
+              >
+                Retry {label.toLowerCase()}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[205px_minmax(0,1fr)] xl:gap-6">
         <nav aria-label="Platform settings sections" className="kyu-settings-nav min-w-0">

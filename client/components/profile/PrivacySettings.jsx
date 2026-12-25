@@ -61,13 +61,18 @@ export default function PrivacySettings({ profileVisibility = "public" }) {
             icon={<LockIcon />}
           />
         </div>
-        <div className="kyu-settings-privacy-status flex min-h-5 items-center justify-between gap-3">
+        <div className="kyu-settings-privacy-status flex min-h-5 items-center gap-3">
           {error ? (
             <p role="alert" aria-live="assertive" className="text-xs text-[var(--md-sys-color-error)]">{error}</p>
           ) : (
-            <p role="status" aria-live="polite" className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Changes are saved to your account.</p>
+            <p role="status" aria-live="polite" aria-atomic="true" className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+              {saving
+                ? "Saving profile visibility…"
+                : visibility === "private"
+                  ? "Your profile is private and hidden from user search."
+                  : "Your profile is public and visible in user search."}
+            </p>
           )}
-          {saving && <span className="shrink-0 text-xs font-medium text-[var(--md-sys-color-primary)]">Saving…</span>}
         </div>
       </div>
     </section>

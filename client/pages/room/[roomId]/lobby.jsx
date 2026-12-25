@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import KyuIcon from "../../../components/icons";
 import { useRouter } from "next/router";
 import RoomCodeDisplay from "../../../components/room/RoomCodeDisplay";
@@ -16,14 +16,24 @@ import { GAME_PHASE } from "../../../utils/constants";
 export default function LobbyPage() {
   const router = useRouter();
   const { roomId } = router.query;
+  const [joinError, setJoinError] = useState("");
+  const [joinAttempt, setJoinAttempt] = useState(0);
 
   const { joinRoom } = useRoom(roomId);
   const { send } = useSocket();
   useGame(roomId);
 
   useEffect(() => {
-    if (roomId) joinRoom();
-  }, [roomId, joinRoom]);
+    if (!roomId) return undefined;
+    let active = true;
+    setJoinError("");
+    joinRoom().then((joined) => {
+      if (active && !joined) setJoinError("The lobby connection could not be established.");
+    }).catch(() => {
+      if (active) setJoinError("The lobby connection could not be established.");
+    });
+    return () => { active = false; };
+  }, [roomId, joinRoom, joinAttempt]);
 
   const {
     roomCode,
@@ -47,13 +57,24 @@ export default function LobbyPage() {
   if (!roomCode) {
     return (
       <main className="flex min-h-[70vh] items-center justify-center px-4 py-10">
-        <div className="flex animate-fade-in flex-col items-center gap-4 rounded-[2rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-8 py-8 text-center shadow-[var(--shadow-card)]">
-          <Spinner size="lg" />
-          <div>
-            <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Connecting to your room</p>
-            <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Preparing lobby…</p>
+        {joinError ? (
+          <section role="alert" className="w-full max-w-md rounded-[2rem] border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-6 text-center text-[var(--md-sys-color-on-error-container)]">
+            <h1 className="text-lg font-bold">Could not join this lobby</h1>
+            <p className="mt-2 text-sm leading-6">{joinError}</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <button type="button" onClick={() => setJoinAttempt((attempt) => attempt + 1)} className="inline-flex min-h-11 items-center justify-center rounded-full border border-current px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">Try again</button>
+              <button type="button" onClick={() => router.push("/dashboard")} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] px-5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2">Back to dashboard</button>
+            </div>
+          </section>
+        ) : (
+          <div role="status" aria-label="Connecting to your room" aria-busy="true" className="flex animate-fade-in flex-col items-center gap-4 rounded-[2rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-8 py-8 text-center shadow-[var(--shadow-card)]">
+            <Spinner size="lg" />
+            <div>
+              <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">Connecting to your room</p>
+              <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">Preparing lobby…</p>
+            </div>
           </div>
-        </div>
+        )}
       </main>
     );
   }

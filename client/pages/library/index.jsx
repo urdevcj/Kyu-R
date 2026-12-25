@@ -62,6 +62,7 @@ export default function LibraryPage() {
   const { toast } = useUiStore();
   const {
     quizzes,
+    listError,
     loading,
     loadingMore,
     total,

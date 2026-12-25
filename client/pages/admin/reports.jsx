@@ -12,6 +12,7 @@ export default function AdminReportsPage() {
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState("pending");
   const [loadError, setLoadError] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
   const requestRef = useRef(0);
   const { toast } = useUiStore();
 
@@ -35,7 +36,7 @@ export default function AdminReportsPage() {
         if (active && requestId === requestRef.current) setLoading(false);
       });
     return () => { active = false; };
-  }, [filter, toast]);
+  }, [filter, toast, retryKey]);
 
   async function handleResolve(reportId, data) {
     try {
@@ -96,6 +97,7 @@ export default function AdminReportsPage() {
         statusFilter={filter}
         onReportResolved={handleResolve}
         onDismiss={handleDismiss}
+        onRetry={() => setRetryKey((key) => key + 1)}
         onMarkReviewed={(reportId) => handleResolve(reportId, "reviewed")}
       />
     </main>

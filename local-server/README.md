@@ -14,10 +14,17 @@ Create a local `.env` file (do not commit it):
 
 ```dotenv
 FIREBASE_PROJECT_ID=your-firebase-project-id
-KYU_R_QUIZ_PACKAGE_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----"
+KYU_R_API_URL=https://your-kyu-r-api.example
+KYU_R_LAN_SERVER_SECRET=replace-with-the-same-random-64-character-hex-secret-configured-on-the-cloud-api
+KYU_R_QUIZ_PACKAGE_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\\n...\\n-----END PUBLIC KEY-----"
 KYU_R_LAN_HOST=0.0.0.0
 KYU_R_LAN_PORT=4174
-KYU_R_LAN_ALLOWED_ORIGINS=https://your-kyu-r-domain.example
+KYU_R_LAN_ALLOWED_ORIGINS=https://your-kyu-r-web-origin.example
+KYU_R_LAN_STATE_FILE=./data/rooms.json
+KYU_R_LAN_RESULT_DIR=./data/pending-results
+# Optional when this process terminates TLS directly:
+# KYU_R_LAN_TLS_CERT_FILE=./certs/lan-cert.pem
+# KYU_R_LAN_TLS_KEY_FILE=./certs/lan-key.pem
 ```
 
 `KYU_R_API_URL` must point to the Kyu-R cloud API. `KYU_R_LAN_SERVER_SECRET` must match the cloud API's secret and is used only by this local server for quiz-package delivery, configuration refresh, and result upload; the browser never receives the secret, signed package, or answer keys. The server fetches Developer-managed capacity settings every 30 seconds and caches the last valid configuration in `local-server/data/server-config.json` so it can retain that configuration across a temporary cloud outage or process restart. Generate a high-entropy secret and provision it to the cloud API and the managed LAN host out of band. It is not a Firebase service-account or Supabase service-role credential. The TLS certificate and key are optional when a trusted HTTPS reverse proxy terminates TLS in front of this process. If the LAN server terminates TLS itself, configure both file paths. Use a certificate whose subject alternative name matches the LAN hostname/IP and install its issuing CA on every client device; browsers will otherwise reject the connection. The public signing key is not a secret. Configure the matching `KYU_R_LAN_SIGNING_PRIVATE_KEY` only on the cloud API. Never put that private key, Firebase service-account credentials, Supabase service-role keys, or cloud database passwords in this local server.
@@ -31,7 +38,7 @@ npm test
 npm start
 ```
 
-The `/health` endpoint reports server availability and protocol version. Socket.IO connections require a Firebase ID token in `auth.token`. Apply both `database/migrations/20261204000100_add_lan_multiplayer_grants.sql` and `database/migrations/20261204000200_add_lan_server_configuration.sql` before issuing LAN quiz packages. The second migration adds the online Developer-editable capacity configuration and tightens grants to a maximum of 20 players per room.
+The `/health` endpoint reports server availability and protocol version. Socket.IO connections require a Firebase ID token in `auth.token`. Apply the five LAN migrations in the dependency order listed in [database/migrations/README.md](../database/migrations/README.md) before deploying the LAN cloud endpoints or issuing quiz packages. Together they create grants, capacity settings, participant records, atomic room-cap enforcement, and atomic player admission. The configured maximum is 20 players per room.
 
 ## Current protocol foundation
 
@@ -52,7 +59,7 @@ This is a substantial end-to-end LAN implementation, but it is not yet a product
 2. The browser has a dedicated `/room/lan` create/join/gameplay page linked from room creation. The host browser sends only the quiz ID and room settings; the LAN process fetches the answer-key package directly from the cloud API. It requires the user to enter the LAN HTTPS origin and share both the room code and grant ID; automatic host discovery is not implemented.
 3. HTTPS-to-LAN requires a trusted TLS certificate matching the LAN hostname/IP and the browser's Local Network Access permission where prompted. The local process can terminate TLS itself or sit behind a trusted HTTPS reverse proxy. The room-state snapshot is written atomically with owner-only file permissions; its parent directory is created with owner-only permissions.
 4. Completed results are queued to disk with restrictive file permissions and retried automatically using the managed LAN server credential, including after a process restart. Active room state and authoritative timer deadlines are atomically snapshotted to a local file and restored after a process restart. Players are restored as disconnected and receive the normal reconnect grace window. A sudden disk failure or a crash before the next snapshot write can still lose the latest few hundred milliseconds of state.
-5. LAN HTTP endpoints use a bounded process-local rate limiter rather than the Redis-backed global limiter, so LAN authorization, room registration, result upload, and result retrieval do not issue Redis commands. Socket events have a per-connection rate limit, but adversarial protocol tests, multi-process coordination, router isolation testing, load testing, and a supported hardware/network capacity target remain.
+5. The repository includes Node test coverage for signed quiz packages, result uploads, room management, and persisted room state; run it with `npm test`. Adversarial protocol coverage, multi-process coordination, router isolation, load testing, and a supported hardware/network capacity target still require separate verification. LAN HTTP endpoints and gameplay do not use Redis.
 6. The existing production Redis-backed multiplayer path remains unchanged. Do not remove or bypass it until LAN parity, deployment, recovery, and load tests pass.
 
 ## Security model
@@ -95,15 +102,14 @@ The cloud API exposes:
 - `POST /api/lan/join-tickets` — an authenticated participant receives a short-lived signed ticket bound to their account, grant, and room code.
 - `POST /api/lan/results/server` — the LAN host uploads queued result envelopes using the restricted shared server credential; this path is idempotent and does not require a connected player token.
 - `POST /api/lan/results` — authenticated participant fallback for submitting a result envelope.
-- `POST /api/lan/results` — an authenticated participant fallback for result submission.
 - `GET /api/lan/results/:roomCode` — an authenticated participant reloads persisted LAN results. The cloud verifies grant ownership, participant membership, quiz/question/choice membership, answer correctness, score totals, and idempotent result identity before using the existing result persistence pipeline.
 
-The LAN process stores active room snapshots under `KYU_R_LAN_STATE_FILE` and unsent finished result envelopes under `KYU_R_LAN_RESULT_DIR` with restrictive file permissions. The snapshot contains answer keys and must be protected as sensitive server data. On Windows, after the first server start creates `data`, run `icacls .\\data /inheritance:r /grant:r "$($env:USERNAME):(OI)(CI)F"` in PowerShell (replace the account if running the server under a dedicated service user). It retries uploads when an authenticated participant reconnects and periodically while participant tokens are available. A successful upload removes the local queue file. Do not put the cloud private signing key or Supabase service-role key in this directory or on the LAN host.
+The LAN process stores active room snapshots under `KYU_R_LAN_STATE_FILE` and unsent finished result envelopes under `KYU_R_LAN_RESULT_DIR` with restrictive file permissions. The snapshot contains answer keys and must be protected as sensitive server data. On Windows, after the first server start creates `data`, run `icacls .\\data /inheritance:r /grant:r "$($env:USERNAME):(OI)(CI)F"` in PowerShell (replace the account if running the server under a dedicated service user). The server retries queued uploads at startup and on a background interval using its shared LAN-server credential; a successful upload removes the local queue file. Do not put the cloud private signing key or Supabase service-role key in this directory or on the LAN host.
 
 
 ## Deployment configuration
 
-1. Apply `database/migrations/20261204000100_add_lan_multiplayer_grants.sql` to the Kyu-R Supabase project before deploying the cloud API.
+1. Apply all five LAN migrations listed in [database/migrations/README.md](../database/migrations/README.md) to the Kyu-R Supabase project before deploying LAN cloud endpoints.
 2. Generate an Ed25519 signing key pair:
    ```sh
    openssl genpkey -algorithm ED25519 -out lan-signing-private.pem

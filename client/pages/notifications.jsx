@@ -44,22 +44,24 @@ export default function NotificationsPage() {
   const [notifications, setNotifications] = useState([]);
   const [unread, setUnread] = useState({ announcements: 0, replies: 0, total: 0 });
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [pendingId, setPendingId] = useState(null);
   const [markingAll, setMarkingAll] = useState(false);
   const { toast } = useUiStore();
 
   const refresh = useCallback(async (showLoader = true) => {
     if (showLoader) setLoading(true);
+    setLoadError('');
     try {
       const result = await getNotifications();
       setNotifications(result.notifications);
       setUnread(result.unread);
     } catch (error) {
-      toast.error(error?.message || 'Could not load notifications.');
+      setLoadError(error?.message || 'Could not load notifications.');
     } finally {
       if (showLoader) setLoading(false);
     }
-  }, [toast]);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -217,6 +219,7 @@ export default function NotificationsPage() {
           tabIndex={0}
           aria-labelledby={`notification-filter-${activeFilter}`}
           aria-live="polite"
+          aria-busy={loading}
           className="kyu-notifications-list-panel"
         >
           {loading ? (
@@ -227,6 +230,13 @@ export default function NotificationsPage() {
                   <span className="kyu-notifications-skeleton-copy"><i /><b /><em /></span>
                 </div>
               ))}
+            </div>
+          ) : loadError ? (
+            <div className="kyu-notifications-empty" role="alert" aria-labelledby="notifications-load-error">
+              <span className="kyu-notifications-empty-icon" aria-hidden="true"><KyuIcon name="info" className="h-6 w-6" /></span>
+              <h2 id="notifications-load-error">Notifications could not be loaded</h2>
+              <p>{loadError}</p>
+              <button type="button" onClick={() => refresh()} className="kyu-notifications-clear">Try again</button>
             </div>
           ) : !visibleNotifications.length ? (
             <EmptyState
@@ -250,9 +260,10 @@ export default function NotificationsPage() {
                             type="button"
                             onClick={() => handleOpen(item)}
                             disabled={pendingId === item.id || !item.announcementId}
-                            className={`kyu-notification-row ${isUnread ? 'is-unread' : 'is-read'}`}
+                            className={`kyu-notification-row ${isUnread ? 'is-unread' : 'is-read'} ${pendingId === item.id ? 'is-pending' : ''} ${!item.announcementId ? 'is-unavailable' : ''}`}
                           >
                             <span className="kyu-notification-state" aria-hidden="true" />
+                            <span className="sr-only">{isUnread ? 'Unread notification.' : 'Read notification.'}</span>
                             <span className="kyu-notification-identity">
                               {isReply
                                 ? <Avatar name={actorName} userId={item.actor?.id} googlePhotoUrl={item.actor?.googlePhotoUrl} size="md" />
@@ -261,13 +272,18 @@ export default function NotificationsPage() {
                             <span className="kyu-notification-copy">
                               <span className="kyu-notification-topline">
                                 <span className="kyu-notification-title">
+                                  <span className={`kyu-notification-read-status ${isUnread ? 'is-unread' : 'is-read'}`}>{isUnread ? 'Unread' : 'Read'}</span>
                                   {isReply ? <><strong>{actorName}</strong> replied to your comment</> : 'New announcement'}
                                 </span>
                                 <time dateTime={item.createdAt}>{relativeTime(item.createdAt)}</time>
                               </span>
                               <span className="kyu-notification-subject">{item.announcementTitle}</span>
                               <span className="kyu-notification-message">
-                                {isReply ? item.message : 'There’s a new announcement available for you.'}
+                                {!item.announcementId
+                                  ? 'This linked announcement or discussion is no longer available.'
+                                  : isReply
+                                    ? item.message
+                                    : 'There’s a new announcement available for you.'}
                               </span>
                             </span>
                             <span className="kyu-notification-open" aria-hidden="true"><KyuIcon name="chevronRight" className="h-4 w-4" /></span>

@@ -11,22 +11,27 @@ export default function CreateIndexPage() {
   const router = useRouter();
   const [quizzes, setQuizzes] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [retryKey, setRetryKey] = useState(0);
   const { toast } = useUiStore();
 
   useEffect(() => {
     async function load() {
       setLoading(true);
+      setLoadError("");
       try {
         const data = await getMyQuizzes();
         setQuizzes(Array.isArray(data) ? data : []);
-      } catch {
-        toast.error("Could not load your quizzes.");
+      } catch (error) {
+        const message = error?.message || "Could not load your quizzes.";
+        setLoadError(message);
+        toast.error(message);
       } finally {
         setLoading(false);
       }
     }
     load();
-  }, [toast]);
+  }, [toast, retryKey]);
 
 
   return (
@@ -40,7 +45,7 @@ export default function CreateIndexPage() {
             <h1 className="text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-3xl">
               My Quizzes
             </h1>
-            {!loading && (
+            {!loading && !loadError && (
               <span className="rounded-full bg-[var(--md-sys-color-surface-container-high)] px-2.5 py-1 text-xs font-semibold tabular-nums text-[var(--md-sys-color-on-surface-variant)]">
                 {quizzes.length.toLocaleString()}
               </span>
@@ -76,6 +81,8 @@ export default function CreateIndexPage() {
         <QuizGrid
           quizzes={quizzes}
           loading={loading}
+          error={loadError}
+          onRetry={() => setRetryKey((key) => key + 1)}
           emptyVariant="owned"
           emptyMessage="You haven't created any quizzes yet."
           className="kyu-create-quiz-grid"

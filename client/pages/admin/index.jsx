@@ -28,7 +28,7 @@ export default function AdminOverviewPage() {
   const motionRef = useRef(null);
   const [activeRoomCount, setActiveRoomCount] = useState(null);
   const [activeRoomCountError, setActiveRoomCountError] = useState(false);
-  const { platformSettings, roomCaps, finalDefenseEnabled, fetchSettings } = useAdminSettings();
+  const { platformSettings, roomCaps, finalDefenseEnabled, loadErrors, fetchSettings } = useAdminSettings();
   const { highestRole, profile } = useAuthStore();
   const canViewPlatformSettings = highestRole === "Developer";
 
@@ -161,10 +161,19 @@ export default function AdminOverviewPage() {
           ))}
         </div>
         {canViewPlatformSettings && !platformSettings && (
-          <p role="status" className="flex items-center gap-2 px-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
-            <span className="kyu-admin-loading-dot" aria-hidden="true" />
-            Loading platform configuration…
-          </p>
+          loadErrors.platformSettings ? (
+            <div role="alert" className="flex flex-col gap-3 rounded-xl border border-[var(--md-sys-color-error)]/40 bg-[var(--md-sys-color-error-container)] px-4 py-3 text-sm text-[var(--md-sys-color-on-error-container)] sm:flex-row sm:items-center sm:justify-between">
+              <p>{loadErrors.platformSettings}</p>
+              <button type="button" onClick={fetchSettings} className="min-h-10 shrink-0 rounded-full border border-current/30 px-4 font-semibold transition-colors hover:bg-[var(--md-sys-color-surface)]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current">
+                Retry settings
+              </button>
+            </div>
+          ) : (
+            <p role="status" className="flex items-center gap-2 px-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+              <span className="kyu-admin-loading-dot" aria-hidden="true" />
+              Loading platform configuration…
+            </p>
+          )
         )}
       </section>
 

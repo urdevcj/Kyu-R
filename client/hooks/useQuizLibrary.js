@@ -5,6 +5,8 @@ import { useUiStore } from "../store";
 export function useQuizLibrary() {
   const [quizzes, setQuizzes] = useState([]);
   const [selectedQuiz, setSelectedQuiz] = useState(null);
+  const [listError, setListError] = useState(null);
+  const [detailError, setDetailError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [total, setTotal] = useState(0);
@@ -30,6 +32,7 @@ export function useQuizLibrary() {
 
     setLoading(true);
     setLoadingMore(appendResults);
+    setListError(null);
 
     try {
       const data = await getPublishedQuizzes(params);
@@ -43,7 +46,9 @@ export function useQuizLibrary() {
       return items;
     } catch (error) {
       if (requestId === listRequestId.current) {
-        toast?.error?.(error?.message || "Could not load quizzes.");
+        const message = error?.message || "Could not load quizzes.";
+        setListError(message);
+        toast?.error?.(message);
       }
       return [];
     } finally {
@@ -72,6 +77,7 @@ export function useQuizLibrary() {
     if (quizId == null || quizId === "") return null;
     const requestId = ++detailRequestId.current;
     setLoading(true);
+    setDetailError(null);
     setSelectedQuiz(null);
     try {
       const data = await getQuizById(quizId);
@@ -80,7 +86,9 @@ export function useQuizLibrary() {
       return data ?? null;
     } catch (error) {
       if (requestId === detailRequestId.current) {
-        toast?.error?.(error?.message || "Could not load quiz details.");
+        const message = error?.message || "Could not load quiz details.";
+        setDetailError(message);
+        toast?.error?.(message);
       }
       return null;
     } finally {
@@ -98,6 +106,7 @@ export function useQuizLibrary() {
   const clearSelectedQuiz = useCallback(() => {
     detailRequestId.current += 1;
     setSelectedQuiz(null);
+    setDetailError(null);
     setLoading(false);
   }, []);
 
@@ -115,6 +124,8 @@ export function useQuizLibrary() {
   return {
     quizzes,
     selectedQuiz,
+    listError,
+    detailError,
     loading,
     loadingMore,
     total,

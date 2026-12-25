@@ -45,6 +45,7 @@ export default function AppearanceSettings() {
   const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
   const [ready, setReady] = useState(false);
   const [fullScreenSupported, setFullScreenSupported] = useState(false);
+  const [saveStatus, setSaveStatus] = useState("");
   const selectedFont = FONT_FAMILIES.find((font) => font.value === preferences.fontFamily) || FONT_FAMILIES[0];
 
   useEffect(() => {
@@ -93,14 +94,16 @@ export default function AppearanceSettings() {
   }
 
   function updatePreferences(patch) {
-    setPreferences((current) => {
-      const next = { ...current, ...patch };
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {}
-      applyPreferences(next);
-      return next;
-    });
+    const next = { ...preferences, ...patch };
+    setPreferences(next);
+    applyPreferences(next);
+
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      setSaveStatus("Saved on this device.");
+    } catch {
+      setSaveStatus("Preference applied for this session, but couldn't be saved on this device.");
+    }
   }
 
   return (
@@ -237,7 +240,10 @@ export default function AppearanceSettings() {
           />
         </div>
       </div>
-      <p className="kyu-settings-appearance-note px-4 pb-4 text-xs text-[var(--md-sys-color-on-surface-variant)] sm:px-5">These preferences are saved in this browser and do not change your account on other devices.</p>
+      <div className="space-y-1 px-4 pb-4 sm:px-5">
+        <p className="kyu-settings-appearance-note text-xs text-[var(--md-sys-color-on-surface-variant)]">These preferences stay in this browser and do not change your account on other devices.</p>
+        <p role="status" aria-live="polite" aria-atomic="true" className="min-h-4 text-xs text-[var(--md-sys-color-on-surface-variant)]">{saveStatus}</p>
+      </div>
     </section>
   );
 }

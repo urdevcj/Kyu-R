@@ -17,6 +17,7 @@ export default function QuizDetailPage() {
     : ROUTES.LIBRARY;
   const {
     selectedQuiz,
+    detailError,
     loading,
     fetchQuizDetail,
     updateSelectedQuiz,
@@ -42,12 +43,19 @@ export default function QuizDetailPage() {
     return (
       <div className="mx-auto flex min-h-[45vh] w-full max-w-3xl items-center justify-center rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4">
         <EmptyState
-          title="Quiz not found"
-          description="This quiz was removed or is unavailable."
+          title={detailError ? "Could not load quiz" : "Quiz not found"}
+          description={detailError || "This quiz was removed or is unavailable."}
           action={(
-            <Link href={libraryHref} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition hover:brightness-105 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
-              Back to Library
-            </Link>
+            <div className="flex flex-wrap justify-center gap-3">
+              {detailError && (
+                <button type="button" onClick={() => fetchQuizDetail(quizId)} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--md-sys-color-outline-variant)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">
+                  Try again
+                </button>
+              )}
+              <Link href={libraryHref} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--md-sys-color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--md-sys-color-on-primary)] transition hover:brightness-105 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
+                Back to Library
+              </Link>
+            </div>
           )}
         />
       </div>
