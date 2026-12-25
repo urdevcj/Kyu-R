@@ -14,7 +14,6 @@ import { useAdminStore, useUiStore } from "../store";
 export function useAdminSettings() {
   const {
     platformSettings,
-    loadErrors,
     roomCaps,
     scheduledAccess,
     finalDefenseEnabled,
@@ -124,6 +123,7 @@ export function useAdminSettings() {
 
   return {
     platformSettings,
+    loadErrors,
     roomCaps,
     scheduledAccess,
     finalDefenseEnabled,
