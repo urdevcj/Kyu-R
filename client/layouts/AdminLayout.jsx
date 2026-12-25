@@ -67,6 +67,7 @@ export default function AdminLayout({ children }) {
 
   return (
     <div className="admin-workspace min-h-screen min-w-0 bg-[var(--kyu-page)] text-[var(--kyu-ink)]">
+      <a href="#admin-content" className="sr-only z-[var(--z-toast)] rounded-lg bg-[var(--kyu-card)] px-4 py-3 font-semibold text-[var(--kyu-ink)] focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]">Skip to admin content</a>
       <header className="safe-top sticky top-0 z-[var(--z-sticky)] border-b border-[var(--kyu-border)] bg-[var(--kyu-card)]/95 backdrop-blur-xl">
         <div className="mx-auto flex min-h-16 w-full max-w-[120rem] items-center gap-3 px-[clamp(1rem,3vw,2.5rem)] py-3 md:gap-3">
           <Link href={ROUTES.ADMIN} aria-label="Kyu-R administration overview" className="flex min-w-0 shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2">
@@ -81,7 +82,7 @@ export default function AdminLayout({ children }) {
 
 
           <div key={router.pathname} className="min-w-0 flex-1 self-center text-left md:flex-none md:flex-1">
-            <h1 className="truncate text-base font-semibold leading-tight tracking-tight text-[var(--kyu-ink)] sm:text-2xl lg:text-3xl">{context[1]}</h1>
+            <p className="truncate text-base font-semibold leading-tight tracking-tight text-[var(--kyu-ink)] sm:text-2xl lg:text-3xl">{context[1]}</p>
             <p className="mt-1 hidden text-xs text-[var(--kyu-muted)] sm:block md:hidden">{context[2]}</p>
           </div>
 
