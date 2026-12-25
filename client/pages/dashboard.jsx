@@ -107,7 +107,7 @@ export default function DashboardPage() {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {isTeacher ? (
               <>
-                <Link href={ROUTES.ROOM_CREATE} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[var(--kyu-purple)] shadow-[0_4px_0_rgba(26,20,90,.18)] transition hover:-translate-y-0.5 hover:shadow-[0_6px_0_rgba(26,20,90,.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-purple)]">
+                <Link href={ROUTES.ROOM_CREATE} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[var(--kyu-purple)] shadow-[0_4px_0_rgba(26,20,90,.18)] transition hover:bg-[var(--kyu-purple-hover)] hover:text-white hover:-translate-y-0.5 hover:shadow-[0_6px_0_rgba(26,20,90,.18)] active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-purple)]">
                   <KyuIcon name="play" className="h-4 w-4" /> Host a live game <KyuIcon name="arrowRight" className="h-4 w-4" />
                 </Link>
                 <Link href={ROUTES.CREATE} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-bold text-white transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
@@ -116,7 +116,7 @@ export default function DashboardPage() {
               </>
             ) : (
               <>
-                <button type="button" onClick={() => openModal("quickJoin")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[var(--kyu-purple)] shadow-[0_4px_0_rgba(26,20,90,.18)] transition hover:-translate-y-0.5 hover:shadow-[0_6px_0_rgba(26,20,90,.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-purple)]">
+                <button type="button" onClick={() => openModal("quickJoin")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[var(--kyu-purple)] shadow-[0_4px_0_rgba(26,20,90,.18)] transition hover:bg-[var(--kyu-purple-hover)] hover:text-white hover:-translate-y-0.5 hover:shadow-[0_6px_0_rgba(26,20,90,.18)] active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-purple)]">
                   <KyuIcon name="play" className="h-5 w-5" /> Join a live game <KyuIcon name="arrowRight" className="h-4 w-4" />
                 </button>
                 <Link href={ROUTES.LIBRARY} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-bold text-white transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
@@ -196,14 +196,14 @@ export default function DashboardPage() {
                 {!recommendedQuizLoading && !recommendedQuizzes[0] && (
                   <div className="mt-4 rounded-xl border border-dashed border-[var(--kyu-border)] p-4">
                     <p className="text-sm text-[var(--kyu-muted)]">{recommendationFailed ? "We could not load a suggested quiz right now." : practiceSubjectId ? `No published quiz is available for ${practiceSubjectName} yet.` : `Look for ${practiceSubjectName} in the library.`}</p>
-                    <Link href={ROUTES.LIBRARY} className="mt-2 inline-flex min-h-9 items-center gap-2 text-sm font-bold text-[var(--kyu-purple)]">Browse quizzes <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>
+                    <Link href={ROUTES.LIBRARY} className="mt-2 inline-flex min-h-9 items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]">Browse quizzes <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>
                   </div>
                 )}
               </>
             ) : (
               <div className="mt-5 flex flex-1 flex-col items-start justify-between gap-5">
                 <p className="max-w-xl text-sm leading-6 text-[var(--kyu-muted)]">Complete a few quiz questions and your recorded results can help suggest a topic to revisit. For now, choose any quiz that interests you.</p>
-                <Link href={ROUTES.LIBRARY} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--kyu-teal-soft)] px-4 text-sm font-bold text-[#145b46] transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]">Find a quiz <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>
+                <Link href={ROUTES.LIBRARY} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--kyu-teal-soft)] px-4 text-sm font-bold text-[#145b46] transition hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]">Find a quiz <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>
               </div>
             )}
           </article>
@@ -227,7 +227,7 @@ export default function DashboardPage() {
             ) : (
               <p className="mt-6 text-sm leading-6 text-[var(--kyu-muted)]">Your progress snapshot will appear after quiz answers are recorded.</p>
             )}
-            <Link href={ROUTES.PERFORMANCE} className="mt-auto inline-flex min-h-11 w-fit items-center gap-2 pt-4 text-sm font-bold text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]">View full progress <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>
+            <Link href={ROUTES.PERFORMANCE} className="mt-auto inline-flex min-h-11 w-fit items-center gap-2 rounded-lg px-2 pt-4 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]">View full progress <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>
           </article>
         </section>
       )}
@@ -239,7 +239,7 @@ export default function DashboardPage() {
             <h2 id="dashboard-workspace-heading" className="text-2xl font-extrabold tracking-[-.035em] text-[var(--kyu-ink)]">{isTeacher ? "Teaching workspace" : "Learning tools"}</h2>
             <p className="mt-1 text-sm text-[var(--kyu-muted)]">{isTeacher ? "Create quizzes, host sessions, and browse content." : "Create something, explore a new topic, or check your progress."}</p>
           </div>
-          {!isTeacher && <Link href={ROUTES.ROOM_CREATE} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] sm:self-auto">Host a quiz <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>}
+          {!isTeacher && <Link href={ROUTES.ROOM_CREATE} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] sm:self-auto">Host a quiz <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>}
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <WorkspaceAction href={ROUTES.CREATE} title="Create a quiz" description={isTeacher ? "Prepare a quiz for your class." : "Build a quiz on any topic."} icon={<KyuIcon name="create" className="h-6 w-6" />} />
@@ -263,7 +263,7 @@ export default function DashboardPage() {
             <h2 id="dashboard-quizzes-heading" className="text-2xl font-extrabold tracking-[-.035em] text-[var(--kyu-ink)]">{isTeacher ? "Published quizzes" : "Explore quizzes"}</h2>
             <p className="mt-1 text-sm text-[var(--kyu-muted)]">{isTeacher ? "Find published content for your next teaching session." : "Browse available quizzes by topic."}</p>
           </div>
-          <Link href={ROUTES.LIBRARY} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] sm:self-auto">View all quizzes <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>
+          <Link href={ROUTES.LIBRARY} className="inline-flex min-h-10 items-center gap-2 self-start rounded-full px-3 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] sm:self-auto">View all quizzes <KyuIcon name="arrowRight" className="h-4 w-4" /></Link>
         </div>
         <QuizGrid quizzes={quizzes} loading={loading} error={listError} onRetry={() => fetchQuizzes({ limit: 8, page: 1 })} emptyVariant="default" emptyMessage="No published quizzes are available. Try again later." className="dashboard-quiz-grid gap-5" />
       </section>

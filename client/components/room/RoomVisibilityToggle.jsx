@@ -50,19 +50,19 @@ export default function RoomVisibilityToggle({
               disabled={disabled}
               className={cn(
                 "group flex min-h-16 items-center gap-3 rounded-[.875rem] border px-3 py-3 text-left transition-[color,background-color,border-color]",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)]",
+                "focus-visible:enabled:outline-none focus-visible:enabled:bg-[var(--kyu-purple-hover)] focus-visible:enabled:text-white focus-visible:enabled:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)]",
                 isSelected
                   ? "border-[var(--kyu-purple)] bg-[var(--kyu-purple)] text-white"
-                  : "border-[var(--kyu-border)] bg-[var(--kyu-card)] text-[var(--kyu-ink)] hover:border-[var(--kyu-purple)] hover:bg-[var(--kyu-purple-hover)] hover:text-white active:border-[var(--kyu-purple)] active:bg-[var(--kyu-purple-pressed)] active:text-white",
-                disabled && "cursor-not-allowed opacity-60"
+                  : "border-[var(--kyu-border)] bg-[var(--kyu-card)] text-[var(--kyu-ink)] hover:enabled:border-[var(--kyu-purple)] hover:enabled:bg-[var(--kyu-purple-hover)] hover:enabled:text-white active:enabled:border-[var(--kyu-purple)] active:enabled:bg-[var(--kyu-purple-pressed)] active:enabled:text-white",
+                disabled && "cursor-not-allowed opacity-60 disabled:border-[var(--kyu-border)] disabled:bg-[var(--color-bg-muted)] disabled:text-[var(--kyu-disabled)]"
               )}
             >
               <span
                 className={cn(
                   "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors",
                   isSelected
-                    ? "bg-white/15 text-white"
-                    : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)] group-hover:bg-white/15 group-hover:text-white group-active:bg-white/15 group-active:text-white"
+                    ? "bg-white/15 text-white group-disabled:bg-[var(--color-bg-muted)] group-disabled:text-[var(--kyu-disabled)]"
+                    : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)] group-hover:bg-white/15 group-hover:text-white group-active:bg-white/15 group-active:text-white group-focus-visible:bg-white/15 group-focus-visible:text-white group-disabled:bg-[var(--color-bg-muted)] group-disabled:text-[var(--kyu-disabled)]"
                 )}
               >
                 {config.icon}

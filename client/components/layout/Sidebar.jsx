@@ -38,8 +38,8 @@ export default function Sidebar({
           className={cn(
             "kyu-sidebar-link group relative flex min-h-12 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-[color,background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-current before:opacity-0 before:transition-opacity before:duration-200 hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-page)] md:hover:translate-x-0",
             active
-              ? "bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)] before:opacity-100"
-              : "text-[var(--kyu-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-ink)]"
+              ? "bg-[var(--kyu-purple)] text-white before:opacity-100"
+              : "text-[var(--kyu-muted)] hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white"
           )}
         >
           <KyuIcon name={icon} className="h-5 w-5 shrink-0" />

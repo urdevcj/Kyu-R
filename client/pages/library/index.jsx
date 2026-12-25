@@ -155,7 +155,7 @@ export default function LibraryPage() {
           </div>
           <Link
             href={ROUTES.CREATE}
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[var(--kyu-purple)] shadow-[0_4px_0_rgba(26,20,90,.18)] transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-purple)]"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[var(--kyu-purple)] shadow-[0_4px_0_rgba(26,20,90,.18)] transition hover:bg-[var(--kyu-purple-hover)] hover:text-white hover:-translate-y-0.5 active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-purple)]"
           >
             <KyuIcon name="plus" className="h-4 w-4" />
             Create a quiz
@@ -218,7 +218,7 @@ export default function LibraryPage() {
               type="button"
               onClick={handleResetFilters}
               disabled={loading}
-              className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-xl px-3 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+              className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-xl px-3 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:enabled:bg-[var(--kyu-purple-hover)] hover:enabled:text-white active:enabled:bg-[var(--kyu-purple-pressed)] active:enabled:text-white focus-visible:enabled:bg-[var(--kyu-purple-hover)] focus-visible:enabled:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
             >
               <KyuIcon name="refresh" className="h-4 w-4" />
               Clear filters
@@ -247,7 +247,7 @@ export default function LibraryPage() {
               onClick={fetchNextPage}
               disabled={loading || loadingMore}
               aria-label={loadingMore ? "Loading more quizzes" : "Load more quizzes"}
-              className="inline-flex min-h-12 w-full max-w-xs items-center justify-center gap-2 rounded-xl border border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] px-6 py-2.5 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:border-[var(--kyu-purple)] hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              className="inline-flex min-h-12 w-full max-w-xs items-center justify-center gap-2 rounded-xl border border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] px-6 py-2.5 text-sm font-bold text-[var(--kyu-purple)] transition-colors hover:enabled:border-[var(--kyu-purple)] hover:enabled:bg-[var(--kyu-purple-hover)] hover:enabled:text-white active:enabled:bg-[var(--kyu-purple-pressed)] active:enabled:text-white focus-visible:enabled:bg-[var(--kyu-purple-hover)] focus-visible:enabled:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {loadingMore ? "Loading…" : "Load more quizzes"}
               {!loadingMore && <KyuIcon name="chevronDown" className="h-4 w-4" />}
