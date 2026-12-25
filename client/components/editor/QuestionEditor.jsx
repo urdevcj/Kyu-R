@@ -33,16 +33,16 @@ export default function QuestionEditor({
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
+    <div className="flex min-w-0 flex-col gap-6 sm:gap-7">
       {errorMessages.length > 0 && (
         <ValidationFeedback messages={errorMessages} variant="error" />
       )}
 
       <section aria-labelledby="question-prompt-heading" className="min-w-0 space-y-3">
         <div>
-          <p className="text-[0.625rem] font-bold uppercase tracking-[0.14em] text-[var(--color-brand)]">01 · QUESTION CONTENT</p>
-          <h3 id="question-prompt-heading" className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-50">Write the question</h3>
-          <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">Keep the prompt clear and focused on one thing you want learners to answer.</p>
+          <p className="text-xs font-semibold text-[var(--kyu-purple)]">01 · QUESTION CONTENT</p>
+          <h3 id="question-prompt-heading" className="mt-1 text-base font-bold text-[var(--kyu-ink)]">Write the question</h3>
+          <p className="mt-1 text-sm leading-5 text-[var(--kyu-muted)]">Keep the prompt clear and focused on one thing you want learners to answer.</p>
         </div>
         <Textarea
           id="question-text"
@@ -60,9 +60,9 @@ export default function QuestionEditor({
         />
       </section>
 
-      <section aria-labelledby="question-settings-heading" className="min-w-0 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-muted)] p-4 shadow-sm dark:border-[var(--color-border)] dark:bg-[var(--color-bg-muted)] sm:p-5">
+      <section aria-labelledby="question-settings-heading" className="min-w-0 rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 sm:p-5">
         <div className="mb-3">
-          <h3 id="question-settings-heading" className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Question settings</h3>
+          <h3 id="question-settings-heading" className="text-base font-bold text-[var(--kyu-ink)]">Question settings</h3>
           <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">Choose a difficulty for this question, or inherit the quiz-wide setting.</p>
         </div>
         <div className="max-w-md">
