@@ -91,8 +91,8 @@ export default function RegisterForm() {
   }
 
   return (
-    <div className="kyu-auth-form kyu-auth-register-form w-full max-w-md space-y-7">
-      <div className="kyu-auth-form-heading space-y-1">
+    <div className="kyu-auth-form kyu-auth-register-form w-full max-w-md">
+      <div className="kyu-auth-form-heading">
         <h1 className="kyu-type-headline-medium text-[var(--kyu-ink)]">
           Create an account
         </h1>
@@ -113,9 +113,9 @@ export default function RegisterForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="kyu-auth-fields space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="kyu-auth-fields">
         <div className="kyu-auth-register-grid">
-        <Input
+          <Input
           id="displayName"
           label="Display name"
           type="text"
@@ -127,7 +127,7 @@ export default function RegisterForm() {
           fullWidth
         />
 
-        <Input
+          <Input
           id="username"
           label="Username"
           type="text"
