@@ -14,7 +14,7 @@ import { deleteUserGameHistory, deleteCompletedGameSession } from "@/services/ad
 function ProfilePageContent() {
   const { profile, profileError, history, historyError, loading, fetchProfile, fetchHistory } = useProfile();
   const {
-    summary, subjectAccuracy, trend, weakTopics, insights,
+    summary, subjectAccuracy, trend, weakTopics, insights, errors: performanceErrors,
     loading: performanceLoading, fetchAll: fetchPerformance, fetchTrend,
   } = usePerformance();
   const { highestRole, roles } = useAuthStore();
@@ -144,6 +144,12 @@ function ProfilePageContent() {
                 <p className="mt-1 text-sm text-[var(--md-sys-color-on-surface-variant)]">Accuracy, progress, and practice priorities.</p>
               </div>
             </div>
+            {Object.values(performanceErrors).some(Boolean) && (
+              <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)] sm:flex-row sm:items-center sm:justify-between">
+                <p>{Object.values(performanceErrors).filter(Boolean).join(" ")}</p>
+                <button type="button" onClick={() => { void Promise.all([fetchPerformance(), fetchTrend()]); }} className="inline-flex min-h-10 items-center justify-center rounded-full border border-current px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]">Try again</button>
+              </div>
+            )}
             <PerformanceDashboard data={performanceData} loading={performanceLoading} />
           </section>
         )}
