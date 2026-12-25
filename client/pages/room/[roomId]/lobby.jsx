@@ -82,7 +82,7 @@ export default function LobbyPage() {
   const playerCount = players?.length ?? 0;
 
   return (
-    <main className="mx-auto w-full max-w-[80rem] space-y-5 px-4 py-5 motion-safe:animate-fade-in sm:space-y-7 sm:px-6 sm:py-8 lg:px-8">
+    <main className="kyu-room-lobby mx-auto w-full max-w-[80rem] space-y-5 px-4 py-5 motion-safe:animate-fade-in sm:space-y-7 sm:px-6 sm:py-8 lg:px-8">
       <section className="group relative isolate overflow-hidden rounded-[1.75rem] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-[0_0.75rem_2.5rem_rgb(20_20_40/0.055)] transition-shadow duration-500 hover:shadow-[0_1rem_3rem_rgb(20_20_40/0.09)] sm:rounded-[2rem]">
         <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full blur-3xl motion-safe:animate-pulse-soft" style={{ backgroundColor: "color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent)" }} />
         <div className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-64 w-64 rounded-full blur-3xl motion-safe:animate-pulse-soft" style={{ backgroundColor: "color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent)" }} />
