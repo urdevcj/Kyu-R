@@ -103,7 +103,7 @@ export default function GamePage() {
 
   if (phase === GAME_PHASE.LOBBY || !currentQuestion) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--md-sys-color-surface)] px-4 py-10">
+      <div className="kyu-room-game flex min-h-[100dvh] items-center justify-center bg-[var(--md-sys-color-surface)] px-4 py-10">
         {answerFeedback?.result ? (
           <div className="w-full max-w-lg space-y-4 text-center">
             <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface-variant)]">
