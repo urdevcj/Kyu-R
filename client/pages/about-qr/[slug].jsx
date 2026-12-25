@@ -2117,7 +2117,8 @@ export default function AboutInformationPage({ slug }) {
 
           <header className="kyu-public-info-heading mt-5 rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] px-5 py-5 shadow-[var(--shadow-card)] sm:mt-6 sm:px-7 sm:py-6">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--kyu-purple)]">Kyu-R</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{page.title}</h1>\n            <p className="mt-2 max-w-3xl text-sm leading-7 text-[var(--kyu-muted)] sm:text-base">{page.description}</p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{page.title}</h1>
+            <p className="mt-2 max-w-3xl text-sm leading-7 text-[var(--kyu-muted)] sm:text-base">{page.description}</p>
           </header>
 
           <section ref={contentRef} aria-label={page.title} className={`kyu-public-info-content kyu-info-motion-content mt-6 w-full ${slug === "about-us" ? "" : "kyu-info-document-motion"}`}>
