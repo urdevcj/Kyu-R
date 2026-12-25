@@ -60,13 +60,13 @@ begin
     from public.user_roles ur
     where (
       new.audience = 'all'
-      and ur.role && ARRAY['Student', 'Teacher', 'Developer', 'Researcher']::text[]
+      and ur.role in ('Student', 'Teacher', 'Developer', 'Researcher')
     ) or (
       new.audience = 'students'
-      and ur.role && ARRAY['Student', 'Developer', 'Researcher']::text[]
+      and ur.role in ('Student', 'Developer', 'Researcher')
     ) or (
       new.audience = 'teachers'
-      and ur.role && ARRAY['Teacher', 'Developer', 'Researcher']::text[]
+      and ur.role in ('Teacher', 'Developer', 'Researcher')
     )
     on conflict (recipient_user_id, announcement_id)
       where type = 'announcement' and announcement_id is not null
