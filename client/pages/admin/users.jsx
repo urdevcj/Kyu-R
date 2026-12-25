@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import UserRoleManager from "../../components/admin/UserRoleManager";
 import PanelistManager from "../../components/admin/PanelistManager";
 import TestingAllowlistManager from "../../components/admin/TestingAllowlistManager";
+import Button from "../../components/ui/Button";
 import { getPanelistList, getTestingAllowlist } from "../../services/admin.service";
 import { useUiStore, useAuthStore } from "../../store";
 
@@ -30,21 +31,38 @@ export default function AdminUsersPage() {
   const [panelists, setPanelists] = useState([]);
   const [allowlistLoading, setAllowlistLoading] = useState(true);
   const [panelistsLoading, setPanelistsLoading] = useState(true);
+  const [allowlistError, setAllowlistError] = useState("");
+  const [panelistsError, setPanelistsError] = useState("");
+  const [retryKey, setRetryKey] = useState(0);
   const { toast } = useUiStore();
   const pageRef = useRef(null);
 
   useEffect(() => {
     let active = true;
+    setAllowlistLoading(true);
+    setPanelistsLoading(true);
+    setAllowlistError("");
+    setPanelistsError("");
     getTestingAllowlist()
       .then((entries) => { if (active) setAllowlist(entries); })
-      .catch((error) => { if (active) toast.error(error.message ?? "Could not load testing allowlist."); })
+      .catch((error) => {
+        if (!active) return;
+        const message = error?.message ?? "Could not load testing allowlist.";
+        setAllowlistError(message);
+        toast.error(message);
+      })
       .finally(() => { if (active) setAllowlistLoading(false); });
     getPanelistList()
       .then((entries) => { if (active) setPanelists(entries); })
-      .catch((error) => { if (active) toast.error(error.message ?? "Could not load panelists."); })
+      .catch((error) => {
+        if (!active) return;
+        const message = error?.message ?? "Could not load panelists.";
+        setPanelistsError(message);
+        toast.error(message);
+      })
       .finally(() => { if (active) setPanelistsLoading(false); });
     return () => { active = false; };
-  }, [toast]);
+  }, [toast, retryKey]);
 
   useEffect(() => {
     const root = pageRef.current;
@@ -88,14 +106,21 @@ export default function AdminUsersPage() {
         </div>
       </header>
 
+      {(allowlistError || panelistsError) && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--md-sys-color-error)]/25 bg-[var(--md-sys-color-error-container)] p-4 text-sm text-[var(--md-sys-color-on-error-container)]">
+          <p>{[panelistsError, allowlistError].filter(Boolean).join(" ")}</p>
+          <Button type="button" size="sm" variant="secondary" onClick={() => setRetryKey((key) => key + 1)}>Retry access lists</Button>
+        </div>
+      )}
+
       <section className="space-y-3" aria-label="Access overview">
         <div className="kyu-user-section-heading" data-kyu-user-reveal>
           <div><span className="kyu-user-section-code">01 / ACCESS SNAPSHOT</span><h2>Access overview</h2></div>
           <span className="kyu-user-section-hint">Account counts</span>
         </div>
         <div className="kyu-user-metrics">
-          <AccessMetric code="FD / 01" label="Panelists" value={panelists.length} loading={panelistsLoading} detail="Granted panelist access" />
-          <AccessMetric code="FD / 02" label="Testing users" value={allowlist.length} loading={allowlistLoading} detail="Approved for testing access" />
+          <AccessMetric code="FD / 01" label="Panelists" value={panelistsError ? "—" : panelists.length} loading={panelistsLoading} detail={panelistsError ? "Count unavailable" : "Granted panelist access"} />
+          <AccessMetric code="FD / 02" label="Testing users" value={allowlistError ? "—" : allowlist.length} loading={allowlistLoading} detail={allowlistError ? "Count unavailable" : "Approved for testing access"} />
         </div>
       </section>
 
