@@ -6390,3 +6390,23 @@ body {
 .kyu-announcement-record-actions > button {
   flex: 1 1 auto;
 }
+
+
+/* Center action content throughout discussion and comment/reply items. */
+.kyu-discussion-header > button,
+.kyu-discussion-body > button,
+.kyu-comment-actions button,
+.kyu-discussion-composer button[type="submit"],
+.kyu-comment-reply-composer button[type="submit"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  text-align: center;
+}
+
+.kyu-comment-actions button > svg,
+.kyu-discussion-composer button[type="submit"] > svg,
+.kyu-comment-reply-composer button[type="submit"] > svg {
+  flex: 0 0 auto;
+}
