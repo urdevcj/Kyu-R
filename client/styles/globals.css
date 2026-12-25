@@ -5122,6 +5122,34 @@
   animation: none !important;
 }
 
+/* Full-page authentication composition. */
+.kyu-auth-frame { grid-template-columns: minmax(19rem, .92fr) minmax(0, 1.08fr); }
+.kyu-auth-identity { padding: clamp(2rem, 4.4vw, 4.5rem); }
+.kyu-auth-identity-core { gap: clamp(2.2rem, 5.5vw, 4.75rem); }
+.kyu-auth-grid-art { width: min(100%, 23rem); }
+.kyu-auth-content { background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--kyu-purple) 5%, transparent), transparent 52%), var(--kyu-card); }
+.kyu-auth-form-wrap { max-width: 33rem; }
+.kyu-auth-form-surface { padding: clamp(1.5rem, 3.2vw, 2.5rem); border: 1px solid var(--kyu-border); border-radius: 1.5rem; background: var(--kyu-card); box-shadow: 0 1.25rem 3.5rem color-mix(in srgb, var(--kyu-ink) 7%, transparent); }
+.kyu-auth-legal { max-width: 30rem; margin: 1.15rem auto 0; color: var(--kyu-muted); font-size: .72rem; line-height: 1.5; text-align: center; }
+.kyu-auth-mobile-intro { display: none; }
+@media (max-width: 900px) {
+  .kyu-auth-content { background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--kyu-purple) 7%, transparent), transparent 58%), var(--kyu-card); }
+  .kyu-auth-mobile-brand { margin-bottom: 1.75rem; }
+  .kyu-auth-mobile-intro { display: block; width: 100%; max-width: 34rem; margin: 0 auto 1.75rem; }
+  .kyu-auth-mobile-intro > span { color: var(--kyu-purple); font-size: .62rem; font-weight: 800; letter-spacing: .14em; }
+  .kyu-auth-mobile-intro h1 { margin: .45rem 0 0; color: var(--kyu-ink); font-size: clamp(1.7rem, 6vw, 2.25rem); font-weight: 850; line-height: 1.05; letter-spacing: -.055em; }
+  .kyu-auth-mobile-intro p { margin: .55rem 0 0; color: var(--kyu-muted); font-size: .9rem; line-height: 1.5; }
+  .kyu-auth-form-surface { padding: clamp(1.2rem, 4vw, 2rem); border-radius: 1.25rem; }
+  .kyu-auth-form-wrap { margin-block: 0 auto; }
+}
+@media (max-width: 520px) {
+  .kyu-auth-mobile-brand { margin-bottom: 1.35rem; }
+  .kyu-auth-mobile-intro { margin-bottom: 1.35rem; }
+  .kyu-auth-form-surface { padding: 1.1rem; border-radius: 1.1rem; box-shadow: 0 1rem 2.5rem color-mix(in srgb, var(--kyu-ink) 6%, transparent); }
+  .kyu-auth-legal { padding-inline: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .kyu-auth-form-surface, .kyu-auth-grid-art { animation: none !important; } }
+
 /* Authentication form rhythm and field grouping. */
 .kyu-auth-form { display: grid; gap: clamp(1.4rem, 3vh, 2rem); }
 .kyu-auth-form-heading { display: grid; gap: .45rem; }
