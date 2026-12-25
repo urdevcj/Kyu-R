@@ -35,47 +35,37 @@ export default function CreateIndexPage() {
 
 
   return (
-    <div className="kyu-create-list-motion mx-auto w-full max-w-[90rem] min-w-0 space-y-6 sm:space-y-7">
-      <header className="kyu-create-list-header flex min-w-0 flex-col gap-4 border-b border-[var(--kyu-border)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="kyu-create-list-motion mx-auto flex w-full max-w-[90rem] min-w-0 flex-col gap-7 pb-8 sm:gap-8">
+      <header className="flex min-w-0 flex-col justify-between gap-5 rounded-3xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-5 sm:flex-row sm:items-center sm:p-7">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--kyu-purple)]">
-            Creator workspace
-          </p>
-          <div className="mt-1 flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--kyu-ink)] sm:text-3xl">
-              My Quizzes
-            </h1>
+          <p className="text-sm font-semibold text-[var(--kyu-purple)]">Creator workspace</p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--kyu-ink)] sm:text-3xl">My quizzes</h1>
             {!loading && !loadError && (
-              <span className="rounded-full bg-[var(--color-bg-muted)] px-2.5 py-1 text-xs font-semibold tabular-nums text-[var(--kyu-muted)]">
+              <span className="rounded-lg bg-[var(--color-bg-muted)] px-2.5 py-1 text-sm font-semibold tabular-nums text-[var(--kyu-muted)]">
                 {quizzes.length.toLocaleString()}
               </span>
             )}
           </div>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--kyu-muted)]">
-            Create quizzes, edit drafts, and manage published ones.
-          </p>
+          <p className="mt-1 text-sm text-[var(--kyu-muted)]">Create and manage your quizzes.</p>
         </div>
 
         <button
           type="button"
           onClick={() => router.push(ROUTES.CREATE + "/new")}
-          className="kyu-create-new-button inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[var(--kyu-purple)] px-5 py-2.5 text-sm font-semibold text-[#fff] shadow-[var(--shadow-card)] transition-[transform,filter,box-shadow] duration-200 hover:brightness-105 hover:shadow-[0 4px 12px rgb(37 33 61 / 9%)] active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 sm:self-auto"
+          className="kyu-create-new-button inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-stretch rounded-xl bg-[var(--kyu-purple)] px-5 text-sm font-bold text-white transition-colors hover:bg-[var(--kyu-purple-hover)] hover:text-white active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] sm:self-auto"
         >
           <KyuIcon name="plus" className="h-4 w-4" />
-          New quiz
+          Create quiz
         </button>
       </header>
 
-      <section aria-label="Your drafts" aria-busy={loading} className="kyu-create-list-collection space-y-4">
-        <div className="kyu-create-list-heading flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="text-base font-semibold text-[var(--kyu-ink)]">
-              Your collection
-            </h2>
-            <p className="mt-1 text-xs text-[var(--kyu-muted)]">
-              Your quizzes appear here.
-            </p>
-          </div>
+      <section aria-label="Your quizzes" aria-busy={loading} className="kyu-create-list-collection min-w-0 space-y-4">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold tracking-tight text-[var(--kyu-ink)]">Your collection</h2>
+          {!loading && !loadError && quizzes.length > 0 && (
+            <span className="text-xs font-medium text-[var(--kyu-muted)]">{quizzes.length} {quizzes.length === 1 ? "quiz" : "quizzes"}</span>
+          )}
         </div>
 
         <QuizGrid
@@ -89,14 +79,8 @@ export default function CreateIndexPage() {
           renderActions={(quiz) => (
             <QuizOwnerActions
               quiz={quiz}
-              onDeleted={() =>
-                setQuizzes((prev) => prev.filter((q) => q.id !== quiz.id))
-              }
-              onStatusChange={(updated) =>
-                setQuizzes((prev) =>
-                  prev.map((q) => (q.id === updated.id ? { ...q, ...updated } : q))
-                )
-              }
+              onDeleted={() => setQuizzes((prev) => prev.filter((q) => q.id !== quiz.id))}
+              onStatusChange={(updated) => setQuizzes((prev) => prev.map((q) => (q.id === updated.id ? { ...q, ...updated } : q)))}
             />
           )}
         />
