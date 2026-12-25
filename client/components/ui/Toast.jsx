@@ -71,7 +71,7 @@ function ToastItem({ id, type = "info", variant, title, message, duration = 4000
       }}
       className={cn(
         "pointer-events-auto relative w-full overflow-hidden rounded-2xl",
-        "border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] shadow-[var(--shadow-modal)]",
+        "border border-[var(--kyu-border)] bg-[var(--kyu-card)] shadow-[var(--shadow-modal)]",
         "",
         "kyu-toast-item",
         exiting ? "kyu-toast-exit" : "kyu-toast-enter"
@@ -97,7 +97,7 @@ function ToastItem({ id, type = "info", variant, title, message, duration = 4000
           type="button"
           onClick={dismiss}
           aria-label="Dismiss notification"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-purple-soft)] hover:text-[#30278f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-muted)]"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-purple-soft)] hover:text-[var(--kyu-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)]"
         >
           <KyuIcon name="close" className="h-4 w-4" />
         </button>
