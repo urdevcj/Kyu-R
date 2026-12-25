@@ -43,7 +43,7 @@ const PAGE_DETAILS = {
 
 function ResearchersDirectory() {
   const directoryRef = useRef(null);
-  useAboutViewportReveal(directoryRef, true, ":scope > div, :scope > p, :scope > ul > li, :scope > ul, :scope > section");
+  useAboutViewportReveal(directoryRef, true, ":scope > section, :scope > div");
   const [researchers, setResearchers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -62,134 +62,101 @@ function ResearchersDirectory() {
     return () => { active = false; };
   }, [retryCount]);
 
-  const fields = useMemo(() => {
-    return [...new Set(researchers.flatMap((researcher) => researcher.fields || []))].sort((a, b) => a.localeCompare(b));
-  }, [researchers]);
-
+  const fields = useMemo(() => [...new Set(researchers.flatMap((researcher) => researcher.fields || []))].sort((a, b) => a.localeCompare(b)), [researchers]);
   const filteredResearchers = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return researchers.filter((researcher) => {
       const searchable = [researcher.fullName, researcher.account?.displayName, researcher.account?.username, researcher.role, researcher.summary, ...(researcher.fields || [])].join(" ").toLocaleLowerCase();
-      const matchesSearch = !query || searchable.includes(query);
-      const matchesField = fieldFilter === "all" || (researcher.fields || []).includes(fieldFilter);
-      return matchesSearch && matchesField;
+      return (!query || searchable.includes(query)) && (fieldFilter === "all" || (researcher.fields || []).includes(fieldFilter));
     });
   }, [researchers, search, fieldFilter]);
 
   return (
-    <div ref={directoryRef} className="kyu-info-motion-content mx-auto w-full max-w-6xl">
-      <div className="max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">The people behind Kyu-R</p>
-        <h2 className="mt-2 text-xl font-bold tracking-tight text-[var(--kyu-ink)] sm:text-2xl">Meet the research team.</h2>
-      </div>
-      <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--kyu-muted)] sm:text-base">
-        This directory introduces the student researchers and contributors involved in Kyu-R, an educational platform developed as part of a Practical Research academic project. Each published profile explains a person's role, areas of work, and contributions. Profile details are shown only when they have been provided.
-      </p>
+    <div ref={directoryRef} className="mx-auto w-full max-w-6xl min-w-0">
+      <section className="rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--kyu-purple-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--kyu-purple)]"><KyuIcon name="researcher" className="h-3.5 w-3.5" /> Kyu-R research team</div>
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[var(--kyu-ink)] sm:text-3xl">Meet the researchers.</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--kyu-muted)]">Browse published profiles to learn about each person’s role, research interests, and contributions to Kyu-R.</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-3 rounded-xl bg-[var(--color-bg-muted)] px-4 py-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46]"><KyuIcon name="users" className="h-5 w-5" /></span>
+            <span><strong className="block text-xl font-extrabold tabular-nums text-[var(--kyu-ink)]">{loading ? "—" : researchers.length}</strong><span className="text-xs text-[var(--kyu-muted)]">Published profiles</span></span>
+          </div>
+        </div>
+      </section>
 
       {loading ? (
-        <div role="status" aria-live="polite" aria-atomic="true" aria-busy="true" className="mt-6 flex min-h-20 items-center gap-3 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-5 py-4 text-sm text-[var(--kyu-muted)]">
+        <div role="status" aria-live="polite" aria-atomic="true" aria-busy="true" className="mt-4 flex min-h-20 items-center gap-3 rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] px-5 py-4 text-sm text-[var(--kyu-muted)]">
           <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46]"><KyuIcon name="clock" className="size-4" /></span>
           Loading researcher directory…
         </div>
       ) : loadError ? (
-        <section role="alert" aria-labelledby="researcher-directory-error" className="mt-6 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-5 py-6">
+        <section role="alert" aria-labelledby="researcher-directory-error" className="mt-4 rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] px-5 py-6">
           <h3 id="researcher-directory-error" className="text-base font-semibold text-[var(--kyu-ink)]">The researcher directory could not be loaded</h3>
           <p className="mt-2 text-sm leading-6 text-[var(--kyu-muted)]">Try again to reload the published profiles.</p>
-          <button type="button" onClick={() => setRetryCount((count) => count + 1)} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--kyu-purple)] px-5 text-sm font-semibold text-[#fff] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 motion-reduce:transition-none">
-            Try again
-          </button>
+          <button type="button" onClick={() => setRetryCount((count) => count + 1)} className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-[var(--kyu-purple)] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2">Try again</button>
         </section>
       ) : researchers.length > 0 ? (
         <>
-          <div className="mt-7 grid gap-3 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-3 sm:grid-cols-[minmax(0,1fr)_220px] sm:p-4">
-            <label className="block">
-              <span className="mb-1.5 block text-xs font-semibold text-[var(--kyu-muted)]">Search researchers</span>
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search by name, role, or field"
-                className="min-h-11 w-full rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 text-sm text-[var(--kyu-ink)] outline-none transition focus:border-[var(--kyu-purple)] focus:ring-2 focus:ring-[var(--kyu-purple)]/20"
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-xs font-semibold text-[var(--kyu-muted)]">Research field</span>
-              <select
-                value={fieldFilter}
-                onChange={(event) => setFieldFilter(event.target.value)}
-                className="min-h-11 w-full rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-3 text-sm text-[var(--kyu-ink)] outline-none transition focus:border-[var(--kyu-purple)] focus:ring-2 focus:ring-[var(--kyu-purple)]/20"
-              >
-                <option value="all">All research fields</option>
-                {fields.map((field) => <option key={field} value={field}>{field}</option>)}
-              </select>
-            </label>
-          </div>
-
-          <div className="mt-5 flex items-center justify-between gap-3">
-            <p role="status" aria-live="polite" aria-atomic="true" className="text-xs text-[var(--kyu-muted)]">
-              {filteredResearchers.length} {filteredResearchers.length === 1 ? "researcher" : "researchers"}
-            </p>
-          </div>
+          <section aria-label="Find researchers" className="mt-4 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4 sm:p-5">
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_240px]">
+              <label className="block min-w-0">
+                <span className="mb-1.5 block text-xs font-semibold text-[var(--kyu-muted)]">Search</span>
+                <span className="relative block">
+                  <KyuIcon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--kyu-muted)]" />
+                  <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, role, or research field" className="min-h-11 w-full rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] py-2 pl-10 pr-3 text-sm text-[var(--kyu-ink)] outline-none transition focus:border-[var(--kyu-purple)] focus:ring-2 focus:ring-[var(--kyu-purple)]/20" />
+                </span>
+              </label>
+              <label className="block min-w-0">
+                <span className="mb-1.5 block text-xs font-semibold text-[var(--kyu-muted)]">Research field</span>
+                <select value={fieldFilter} onChange={(event) => setFieldFilter(event.target.value)} className="min-h-11 w-full rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-3 text-sm text-[var(--kyu-ink)] outline-none transition focus:border-[var(--kyu-purple)] focus:ring-2 focus:ring-[var(--kyu-purple)]/20">
+                  <option value="all">All fields</option>
+                  {fields.map((field) => <option key={field} value={field}>{field}</option>)}
+                </select>
+              </label>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--kyu-border)] pt-3">
+              <p role="status" aria-live="polite" aria-atomic="true" className="text-xs font-medium text-[var(--kyu-muted)]">Showing {filteredResearchers.length} of {researchers.length} researchers</p>
+              {(search || fieldFilter !== "all") && <button type="button" onClick={() => { setSearch(""); setFieldFilter("all"); }} className="inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[var(--kyu-purple)] hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]">Clear filters <KyuIcon name="close" className="h-3.5 w-3.5" /></button>}
+            </div>
+          </section>
 
           {filteredResearchers.length > 0 ? (
-            <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="mt-4 grid min-w-0 gap-3 md:grid-cols-2">
               {filteredResearchers.map((researcher) => (
-                <li key={researcher.slug}>
-                  <Link
-                    href={`${ROUTES.ABOUT_US_PAGES.RESEARCHERS}/${encodeURIComponent(researcher.slug)}`}
-                    className="group flex h-full min-h-[168px] min-w-0 gap-3 rounded-2xl border border-[var(--kyu-border)]/80 bg-[var(--color-bg-muted)] p-4 transition-[background-color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[var(--kyu-purple)]/50 hover:bg-[var(--color-bg-muted)] hover:shadow-md active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] motion-reduce:transform-none motion-reduce:transition-none"
-                  >
-                    {researcher.account?.avatarUrl ? (
-                      <img src={researcher.account.avatarUrl} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
-                    ) : (
-                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46]" aria-hidden="true">
-                        <KyuIcon name="user" className="h-7 w-7" />
-                      </span>
-                    )}
+                <li key={researcher.slug} className="min-w-0">
+                  <Link href={`${ROUTES.ABOUT_US_PAGES.RESEARCHERS}/${encodeURIComponent(researcher.slug)}`} className="group flex h-full min-w-0 items-start gap-3 rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4 transition-colors hover:border-[var(--kyu-purple)]/50 hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]">
+                    {researcher.account?.avatarUrl ? <img src={researcher.account.avatarUrl} alt="" className="h-14 w-14 shrink-0 rounded-xl border border-[var(--kyu-border)] object-cover" /> : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46]" aria-hidden="true"><KyuIcon name="user" className="h-7 w-7" /></span>}
                     <span className="min-w-0 flex-1">
-                      <span className="block break-words text-sm font-semibold text-[var(--kyu-ink)]">{researcher.fullName || researcher.account?.displayName || researcher.account?.username || "Kyu-R Researcher"}</span>
-                      <span className="mt-1 block text-xs font-medium text-[var(--kyu-purple)]">{researcher.role}</span>
-                      <span className="mt-2 line-clamp-3 block text-xs leading-5 text-[var(--kyu-muted)]">{researcher.summary}</span>
-                      {Array.isArray(researcher.fields) && researcher.fields.length > 0 && (
-                        <span className="mt-3 flex flex-wrap gap-1.5">
-                          {researcher.fields.slice(0, 3).map((field) => <span key={field} className="rounded-full bg-[var(--kyu-teal-soft)] px-2 py-1 text-[10px] font-medium text-[#145b46]">{field}</span>)}
-                          {researcher.fields.length > 3 && <span className="px-1 py-1 text-[10px] text-[var(--kyu-muted)]">+{researcher.fields.length - 3}</span>}
-                        </span>
-                      )}
+                      <span className="block break-words text-sm font-bold text-[var(--kyu-ink)]">{researcher.fullName || researcher.account?.displayName || researcher.account?.username || "Kyu-R Researcher"}</span>
+                      <span className="mt-1 block text-xs font-semibold text-[var(--kyu-purple)]">{researcher.role}</span>
+                      {researcher.summary && <span className="mt-2 block line-clamp-2 text-xs leading-5 text-[var(--kyu-muted)]">{researcher.summary}</span>}
+                      {Array.isArray(researcher.fields) && researcher.fields.length > 0 && <span className="mt-3 flex flex-wrap gap-1.5">{researcher.fields.slice(0, 3).map((field) => <span key={field} className="rounded-md bg-[var(--kyu-teal-soft)] px-2 py-1 text-[10px] font-medium text-[#145b46]">{field}</span>)}{researcher.fields.length > 3 && <span className="px-1 py-1 text-[10px] text-[var(--kyu-muted)]">+{researcher.fields.length - 3}</span>}</span>}
                     </span>
-                    <KyuIcon name="chevronRight" className="mt-1 h-4 w-4 shrink-0 text-[var(--kyu-muted)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--kyu-purple)] motion-reduce:transition-none" />
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-bg-muted)] text-[var(--kyu-muted)] transition-colors group-hover:bg-[var(--kyu-purple-soft)] group-hover:text-[var(--kyu-purple)]"><KyuIcon name="chevronRight" className="h-4 w-4" /></span>
                   </Link>
                 </li>
               ))}
             </ul>
           ) : (
-            <div className="mt-4 rounded-2xl border border-dashed border-[var(--kyu-border)] px-5 py-8 text-center">
+            <div className="mt-4 rounded-xl border border-dashed border-[var(--kyu-border)] bg-[var(--kyu-card)] px-5 py-8 text-center">
               <p className="text-sm font-semibold text-[var(--kyu-ink)]">No matching researchers</p>
-              <p className="mt-1 text-sm text-[var(--kyu-muted)]">Try another name or choose a different research field.</p>
-              <button type="button" onClick={() => { setSearch(""); setFieldFilter("all"); }} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--kyu-border-strong)] px-5 text-sm font-semibold text-[var(--kyu-ink)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 motion-reduce:transition-none">
-                Clear search and filters
-              </button>
+              <p className="mt-1 text-sm text-[var(--kyu-muted)]">Try another name or research field.</p>
+              <button type="button" onClick={() => { setSearch(""); setFieldFilter("all"); }} className="mt-3 inline-flex min-h-10 items-center justify-center rounded-xl border border-[var(--kyu-border)] px-4 text-xs font-semibold text-[var(--kyu-ink)] hover:bg-[var(--color-bg-muted)]">Clear filters</button>
             </div>
           )}
         </>
       ) : (
-        <div className="mt-6 rounded-2xl border border-dashed border-[var(--kyu-border)] px-5 py-10 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--kyu-teal-soft)] text-[#145b46]">
-            <KyuIcon name="userAdd" className="h-6 w-6" />
-          </span>
-          <h2 className="mt-4 text-base font-semibold">Researcher profiles are being prepared</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--kyu-muted)]">
-            There are no published researcher profiles yet. Once a profile is added and published, it will automatically appear here with a dedicated page.
-          </p>
+        <div className="mt-4 rounded-xl border border-dashed border-[var(--kyu-border)] bg-[var(--kyu-card)] px-5 py-10 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46]"><KyuIcon name="userAdd" className="h-6 w-6" /></span>
+          <h2 className="mt-3 text-base font-bold text-[var(--kyu-ink)]">Researcher profiles are being prepared</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--kyu-muted)]">There are no published researcher profiles yet. Published profiles will appear here automatically.</p>
         </div>
       )}
 
-      <div className="mt-10 border-t border-[var(--kyu-border)] pt-7 sm:mt-12 sm:pt-8">
-        <h2 className="text-lg font-semibold">About these profiles</h2>
-        <p className="mt-2 text-sm leading-7 text-[var(--kyu-muted)]">
-          Roles and contributions are described as provided by each researcher or confirmed by the Kyu-R team. A profile does not imply academic credentials, institutional affiliation, or publication unless those details are explicitly listed.
-        </p>
-      </div>
+      <p className="mt-5 border-t border-[var(--kyu-border)] pt-4 text-xs leading-5 text-[var(--kyu-muted)]">Profiles show information provided by each researcher or confirmed by the Kyu-R team. A profile does not imply academic credentials, institutional affiliation, or publication unless those details are explicitly listed.</p>
     </div>
   );
 }
