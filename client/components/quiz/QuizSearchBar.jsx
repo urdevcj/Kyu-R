@@ -9,7 +9,7 @@ export default function QuizSearchBar({
   value,
   onChange,
   onClear,
-  placeholder = "Search quizzes, topics, or creators",
+  placeholder = "Search by quiz title, topic, or creator",
   debounceMs = 300,
   disabled = false,
   className,
@@ -37,7 +37,7 @@ export default function QuizSearchBar({
   return (
     <div role="search" className={cn("flex min-w-0 flex-col", className)}>
       <label htmlFor="quiz-library-search" className="mb-2 block text-sm font-semibold text-[var(--kyu-ink)]">
-        Search quizzes, topics, or creators
+        Search the quiz library
       </label>
       <div className="relative flex min-w-0 items-center">
         <span className="pointer-events-none absolute left-3.5 text-[var(--kyu-muted)]" aria-hidden="true">{SEARCH_ICON}</span>
