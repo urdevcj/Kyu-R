@@ -5,7 +5,6 @@ import { getMyPerformance, getMyWeakTopics } from "../services/performance.servi
 import { getPublishedQuizzes } from "../services/quiz.service";
 import { KyuIcon } from "../components/icons";
 import QuizGrid from "../components/quiz/QuizGrid";
-import Button from "../components/ui/Button";
 import { useModal } from "../hooks/useModal";
 import { useQuizLibrary } from "../hooks/useQuizLibrary";
 import { useScheduledAccess } from "../hooks/useScheduledAccess";
@@ -118,7 +117,7 @@ export default function DashboardPage() {
             ) : (
               <>
                 <button type="button" onClick={() => openModal("quickJoin")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[var(--kyu-purple)] shadow-[0_4px_0_rgba(26,20,90,.18)] transition hover:-translate-y-0.5 hover:shadow-[0_6px_0_rgba(26,20,90,.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-purple)]">
-                  <KyuIcon name="gamepad" className="h-5 w-5" /> Join a live game <KyuIcon name="arrowRight" className="h-4 w-4" />
+                  <KyuIcon name="play" className="h-5 w-5" /> Join a live game <KyuIcon name="arrowRight" className="h-4 w-4" />
                 </button>
                 <Link href={ROUTES.LIBRARY} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-bold text-white transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                   <KyuIcon name="book" className="h-4 w-4" /> Explore quizzes
@@ -131,7 +130,7 @@ export default function DashboardPage() {
         <aside className="dashboard-hero-aside relative flex min-h-[13rem] flex-col justify-between overflow-hidden rounded-[1.5rem] border border-white/20 bg-white/10 p-5 backdrop-blur-sm sm:min-h-[15rem] sm:p-6" aria-label={isTeacher ? "Teaching workspace shortcuts" : "Learning encouragement"}>
           <div className="flex items-center justify-between gap-3">
             <span className="text-xs font-extrabold uppercase tracking-[.12em] text-white/75">{isTeacher ? "Ready when you are" : "A little progress adds up"}</span>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFE08A] text-[#4B3A0A]"><KyuIcon name={isTeacher ? "graduationCap" : "lightbulb"} className="h-5 w-5" /></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFE08A] text-[#4B3A0A]"><KyuIcon name={isTeacher ? "trophy" : "lightbulb"} className="h-5 w-5" /></span>
           </div>
           <div className="relative">
             <div className="mb-3 flex items-end gap-2" aria-hidden="true">
