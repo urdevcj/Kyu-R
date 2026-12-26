@@ -385,7 +385,7 @@ export default function DateTimePicker({
           title={calendarTitle}
           description={selectedDateLabel}
           size="md"
-          className="kyu-scroll-container !m-[-1rem] !h-[100dvh] !max-h-[100dvh] !w-[calc(100%+2rem)] !max-w-none !rounded-none !border-0 bg-[var(--kyu-card)] sm:!m-auto sm:!h-auto sm:!max-h-[min(90dvh,48rem)] sm:!w-full sm:!max-w-md sm:!rounded-2xl sm:!border"
+          className="kyu-scroll-container !m-auto !h-auto !max-h-[min(88dvh,48rem)] !w-full !max-w-md !rounded-3xl !border border-[var(--kyu-border)] bg-[var(--kyu-card)]"
         >
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-2">
@@ -483,7 +483,7 @@ export default function DateTimePicker({
             </div></div>
             )}
 
-            <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--kyu-border)] bg-[var(--kyu-card)] pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--kyu-border)] bg-[var(--kyu-card)] pt-4">
               <Button type="button" variant="ghost" size="md" onClick={() => {
                 setYearPickerOpen(false);
                 const todayDate = new Date();
@@ -508,13 +508,13 @@ export default function DateTimePicker({
           open={timeOpen}
           onClose={() => setTimeOpen(false)}
           title={timeLabel || "Choose a time"}
-          description="Enter a time and confirm your selection."
+          description="Pick the time that works best."
           size="sm"
-          className="!m-[-1rem] !h-[100dvh] !max-h-[100dvh] !w-[calc(100%+2rem)] !max-w-none flex-col overflow-hidden !rounded-none !border-0 sm:!m-auto sm:!h-auto sm:!max-h-[min(90dvh,36rem)] sm:!w-full sm:!max-w-sm sm:!rounded-2xl sm:!border"
+          className="!m-auto !h-auto !max-h-[min(88dvh,36rem)] !w-full !max-w-sm flex-col overflow-hidden !rounded-3xl !border border-[var(--kyu-border)]"
           contentClassName="min-h-0 flex-1 overflow-y-auto overscroll-contain !px-4 !py-4 sm:!px-6 sm:!py-6"
         >
           <div className="flex flex-col gap-5">
-            <div className="rounded-[1.125rem] border border-[var(--kyu-purple)]/15 bg-[var(--kyu-purple)]/[0.07] px-5 py-5 text-center transition-colors duration-200 motion-reduce:transition-none">
+            <div className="rounded-2xl border border-[var(--kyu-purple)]/20 bg-[var(--kyu-purple-soft)] px-5 py-5 text-center transition-colors duration-200 motion-reduce:transition-none">
               <p className="text-xs font-medium text-[var(--kyu-muted)]">Selected time</p>
               <p className="mt-2 font-display text-4xl font-semibold tabular-nums tracking-tight text-[var(--kyu-purple)]">{getWheelTime()}</p>
             </div>
@@ -524,7 +524,7 @@ export default function DateTimePicker({
               <TimeWheelColumn idPrefix={baseId + "-period"} label="Period" ariaLabel="AM or PM" items={["AM", "PM"]} value={wheelPeriod} onChange={setWheelPeriod} />
             </div>
             <p className="text-center text-xs text-[var(--kyu-muted)]">Scroll up or down to adjust. The highlighted value is selected.</p>
-            <div className="sticky bottom-0 -mx-4 flex flex-col-reverse gap-2 border-t border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:-mx-6 sm:flex-row sm:justify-end sm:px-6">
+            <div className="flex flex-col-reverse gap-2 border-t border-[var(--kyu-border)] bg-[var(--kyu-card)] pt-4 sm:flex-row sm:justify-end">
               <Button type="button" variant="ghost" size="md" className="w-full sm:w-fit" onClick={() => setTimeOpen(false)}>Cancel</Button>
               <Button
                 type="button"
