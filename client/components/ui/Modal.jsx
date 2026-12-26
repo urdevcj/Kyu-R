@@ -6,7 +6,7 @@ import { cn } from "@/utils/cn";
 const FOCUSABLE_SELECTOR = [
   "button:not(:disabled)",
   "a[href]",
-  "input:not(:disabled):not([type=\"hidden\"])",
+  'input:not(:disabled):not([type="hidden"])',
   "select:not(:disabled)",
   "textarea:not(:disabled)",
   '[tabindex]:not([tabindex="-1"])',
@@ -15,8 +15,8 @@ const FOCUSABLE_SELECTOR = [
 const getFocusableElements = (container) =>
   Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
     (element) =>
-      !element.matches(":disabled, [aria-disabled=\"true\"]") &&
-      !element.closest("[hidden], [inert], [aria-hidden=\"true\"]")
+      !element.matches(':disabled, [aria-disabled="true"]') &&
+      !element.closest('[hidden], [inert], [aria-hidden="true"]')
   );
 
 const sizeStyles = {
@@ -27,8 +27,7 @@ const sizeStyles = {
   full: "max-w-full mx-4",
 };
 
-// Tracks how many modals are currently open so the body scroll lock
-// is only released when the last one closes.
+// Keep body scrolling locked until the last stacked modal has closed.
 let openModalCount = 0;
 let previousBodyOverflow = "";
 const openModalStack = [];
@@ -57,7 +56,6 @@ const Modal = ({
   const panelRef = useRef(null);
   const previousFocusRef = useRef(null);
 
-  // Keep the surface mounted briefly after close so its spatial exit can finish.
   useEffect(() => {
     if (open) {
       setMounted(true);
@@ -76,8 +74,6 @@ const Modal = ({
     return () => window.clearTimeout(timer);
   }, [open, mounted]);
 
-  // Lock body scroll while the surface is mounted. Stacked modals each increment the counter
-  // so the lock only releases when every modal is gone.
   useEffect(() => {
     if (!mounted) return;
 
@@ -85,7 +81,7 @@ const Modal = ({
       previousBodyOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
     }
-    openModalCount++;
+    openModalCount += 1;
 
     return () => {
       openModalCount = Math.max(0, openModalCount - 1);
@@ -96,19 +92,14 @@ const Modal = ({
     };
   }, [mounted]);
 
-  // Notify callers after the modal has entered its open state.
   useEffect(() => {
     if (open) onOpen?.();
   }, [open, onOpen]);
 
-  // Save focus position before the modal opens so we can restore it on close.
   useEffect(() => {
-    if (open) {
-      previousFocusRef.current = document.activeElement;
-    }
+    if (open) previousFocusRef.current = document.activeElement;
   }, [open]);
 
-  // Move focus into the panel when it opens, return it on close.
   useEffect(() => {
     if (!mounted || !panelRef.current) return;
 
@@ -116,16 +107,14 @@ const Modal = ({
     openModalStack.push(panel);
     const firstFocusable = getFocusableElements(panel)[0];
 
-    // Slight delay so the panel has finished its entrance transition
-    // before we move focus — avoids a flash of focus ring mid-animation.
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       if (openModalStack[openModalStack.length - 1] === panel) {
         (firstFocusable ?? panel).focus();
       }
     }, 50);
 
     return () => {
-      clearTimeout(timer);
+      window.clearTimeout(timer);
       const wasTopModal = openModalStack[openModalStack.length - 1] === panel;
       const stackIndex = openModalStack.lastIndexOf(panel);
       if (stackIndex !== -1) openModalStack.splice(stackIndex, 1);
@@ -142,31 +131,30 @@ const Modal = ({
     };
   }, [mounted]);
 
-  // Trap focus inside the panel while it's open.
   useEffect(() => {
     if (!mounted || !panelRef.current) return;
 
-    const handleKeyDown = (e) => {
+    const handleKeyDown = (event) => {
       if (openModalStack[openModalStack.length - 1] !== panelRef.current) return;
 
-      if (e.key === "Escape" && dismissable && open) {
-        e.stopPropagation();
+      if (event.key === "Escape" && dismissable && open) {
+        event.stopPropagation();
         onClose?.();
         return;
       }
 
-      if (e.key !== "Tab") return;
+      if (event.key !== "Tab") return;
 
       const focusable = getFocusableElements(panelRef.current);
 
       if (focusable.length === 0) {
-        e.preventDefault();
+        event.preventDefault();
         panelRef.current?.focus();
         return;
       }
 
       if (!panelRef.current.contains(document.activeElement)) {
-        e.preventDefault();
+        event.preventDefault();
         focusable[0].focus();
         return;
       }
@@ -174,11 +162,11 @@ const Modal = ({
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
 
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
         last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
         first.focus();
       }
     };
@@ -187,99 +175,97 @@ const Modal = ({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [mounted, open, dismissable, onClose]);
 
-  const handleOverlayClick = (e) => {
-    // Only close if the click landed directly on the overlay, not bubbled
-    // up from inside the panel.
-    if (dismissable && e.target === overlayRef.current) {
-      onClose?.();
-    }
+  const handleOverlayClick = (event) => {
+    if (dismissable && event.target === overlayRef.current) onClose?.();
   };
 
   if (!mounted) return null;
 
   return createPortal(
     <div
-      role="dialog"
+      ref={overlayRef}
+      onClick={handleOverlayClick}
+      className={cn(
+        "fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto p-4 sm:p-6",
+        "bg-[rgb(20_16_40/0.62)] backdrop-blur-sm",
+        "kyu-modal-overlay"
+      )}
       data-state={motionState}
-      aria-modal={open ? "true" : undefined}
-      aria-labelledby={title ? titleId : undefined}
-      aria-label={!title ? (ariaLabel || "Dialog") : undefined}
-      aria-describedby={description ? descriptionId : undefined}
     >
-      {/* Overlay */}
       <div
-        ref={overlayRef}
-        onClick={handleOverlayClick}
+        ref={panelRef}
+        role="dialog"
+        aria-modal={open ? "true" : undefined}
+        aria-labelledby={title ? titleId : undefined}
+        aria-label={!title ? ariaLabel || "Dialog" : undefined}
+        aria-describedby={description ? descriptionId : undefined}
+        tabIndex={-1}
         className={cn(
-          "fixed inset-0 z-[1000] flex items-center justify-center p-4 sm:p-6",
-          "bg-[rgb(20_16_40/0.62)] backdrop-blur-sm",
-          // Entrance animation
-          "kyu-modal-overlay"
+          "relative my-auto flex max-h-[min(90dvh,48rem)] w-full flex-col overflow-hidden",
+          "rounded-[1.5rem] border-2 border-[var(--kyu-border)] bg-[var(--kyu-card)]",
+          "text-[var(--kyu-ink)] outline-none shadow-[var(--shadow-modal)]",
+          "kyu-modal-panel",
+          "pb-[env(safe-area-inset-bottom,0)]",
+          sizeStyles[size],
+          className
         )}
         data-state={motionState}
       >
-        {/* Panel */}
         <div
-          ref={panelRef}
-          tabIndex={-1}
-          className={cn(
-            "relative flex max-h-[min(90dvh,48rem)] w-full flex-col overflow-hidden rounded-[1.25rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)] text-[var(--kyu-ink)] outline-none",
-            "shadow-[var(--shadow-modal)]",
-            // Dark mode
-            "",
-            // Size cap
-            sizeStyles[size],
-            // Entrance animation — slides up on mobile, scales in on desktop
-            "kyu-modal-panel",
-            // Safe area padding for mobile home indicator
-            "pb-[env(safe-area-inset-bottom,0)]",
-            className
-          )}
-          data-state={motionState}
-        >
-          {/* Header */}
-          {(title || !hideCloseButton) && (
-            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--kyu-border)] bg-[var(--kyu-card)] px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
-              <div className="flex flex-col gap-1">
-                {title && (
-                  <h2
-                    id={titleId}
-                    className="text-xl font-bold tracking-tight text-[var(--kyu-ink)]"
-                  >
-                    {title}
-                  </h2>
-                )}
-                {description && (
-                  <p
-                    id={descriptionId}
-                    className="max-w-prose text-sm leading-relaxed text-[var(--kyu-muted)]"
-                  >
-                    {description}
-                  </p>
-                )}
-              </div>
+          aria-hidden="true"
+          className="h-1.5 w-full shrink-0 bg-[var(--kyu-purple)]"
+        />
 
-              {!hideCloseButton && (
-                <button
-                  onClick={onClose}
-                  disabled={!dismissable}
-                  aria-label="Close"
-                  className={cn(
-                    "-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                    "text-[var(--kyu-muted)] transition-colors duration-150 hover:bg-[var(--kyu-ink)]/[0.08] hover:text-[var(--kyu-ink)]",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2",
-                    "focus-visible:ring-offset-[var(--color-bg-muted)]",
-                    !dismissable && "cursor-not-allowed opacity-30"
-                  )}
+        {(title || description || !hideCloseButton) && (
+          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--kyu-border)] bg-[var(--kyu-purple-soft)] px-5 py-4 sm:px-6 sm:py-5">
+            <div className="flex min-w-0 flex-col gap-1">
+              {title && (
+                <h2
+                  id={titleId}
+                  className="text-lg font-extrabold tracking-tight text-[var(--kyu-ink)] sm:text-xl"
                 >
-                  <KyuIcon name="close" className="h-4 w-4" />
-                </button>
+                  {title}
+                </h2>
+              )}
+              {description && (
+                <p
+                  id={descriptionId}
+                  className="max-w-prose text-sm leading-relaxed text-[var(--kyu-muted)]"
+                >
+                  {description}
+                </p>
               )}
             </div>
-          )}
 
-          {/* Content */}
-          <div className={cn("min-h-0 overflow-y-auto overscroll-contain bg-[var(--kyu-card)] px-5 pb-5 pt-5 sm:px-6 sm:pb-6", contentClassName)}>{children}</div>
+            {!hideCloseButton && (
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={!dismissable}
+                aria-label="Close dialog"
+                className={cn(
+                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
+                  "text-[var(--kyu-muted)] transition-[background-color,color,transform] duration-150",
+                  "hover:enabled:bg-[var(--kyu-card)] hover:enabled:text-[var(--kyu-purple)]",
+                  "active:enabled:scale-95 motion-reduce:transition-none",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2",
+                  "focus-visible:ring-offset-[var(--kyu-purple-soft)]",
+                  "disabled:cursor-not-allowed disabled:opacity-40"
+                )}
+              >
+                <KyuIcon name="close" className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        )}
+
+        <div
+          className={cn(
+            "min-h-0 overflow-y-auto overscroll-contain bg-[var(--kyu-card)] px-5 py-5 sm:px-6 sm:py-6",
+            contentClassName
+          )}
+        >
+          {children}
         </div>
       </div>
     </div>,
