@@ -90,12 +90,11 @@ export default function QuizCard({ quiz, className, returnTo }) {
             <QuizStat icon={<KyuIcon name="play" className="h-3.5 w-3.5" />} value={plays} label={plays === 1 ? "play" : "plays"} />
           </div>
 
-          <div className="mt-auto flex min-w-0 items-center justify-between gap-3 border-t border-[var(--kyu-border)] pt-4 mt-5">
+          <div className="mt-auto flex min-w-0 items-center justify-between gap-3 border-t border-[var(--kyu-border)] pt-4">
             <div className="flex min-w-0 items-center gap-2.5">
               <Avatar
-                src={owner?.avatarUrl}
                 isDeletedAccount={owner?.isDeletedAccount}
-                googlePhotoUrl={owner?.googlePhotoUrl}
+                googlePhotoUrl={owner?.avatarUrl || owner?.googlePhotoUrl}
                 name={creatorName}
                 size="sm"
               />
