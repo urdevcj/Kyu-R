@@ -1811,7 +1811,7 @@
   top: env(safe-area-inset-top);
   bottom: env(safe-area-inset-bottom);
   left: 0;
-  width: min(19rem, calc(100vw - 3rem));
+  width: min(20rem, calc(100vw - 2.5rem));
   height: auto;
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
