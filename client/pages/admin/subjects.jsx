@@ -47,7 +47,7 @@ export default function AdminSubjectsPage() {
       </header>
       {loadError && (
         <div role="alert" className="kyu-subject-error">
-          <span className="kyu-subject-error-icon" aria-hidden="true"><KyuIcon name="alertCircle" className="size-5" /></span>
+          <span className="kyu-subject-error-icon" aria-hidden="true"><KyuIcon name="warning" className="size-5" /></span>
           <p>{loadError}</p>
           <Button type="button" size="sm" variant="secondary" onClick={fetchSubjects}>Try again</Button>
         </div>
