@@ -96,10 +96,10 @@ export default function AdminLayout({ children }) {
             <Link href={ROUTES.DASHBOARD}>
               <Button
                 type="button"
-                variant="ghost"
+                variant="secondary"
                 size="sm"
                 leftIcon={<KyuIcon name="externalLink" className="size-[1.125rem]" />}
-                className="min-h-11 px-2 text-xs hover:!bg-transparent active:!bg-transparent sm:text-sm"
+                className="min-h-11 border-[var(--kyu-purple)]/20 bg-[var(--kyu-purple-soft)] px-3 text-xs text-[var(--kyu-purple)] shadow-none hover:enabled:border-[var(--kyu-purple)]/40 hover:enabled:bg-[var(--kyu-purple)]/10 hover:enabled:text-[var(--kyu-purple)] hover:enabled:shadow-none active:enabled:translate-y-0 active:enabled:shadow-none sm:text-sm"
               >
                 <span className="hidden sm:inline">Back to app</span>
                 <span className="sm:hidden">App</span>
