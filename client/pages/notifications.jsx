@@ -149,155 +149,146 @@ export default function NotificationsPage() {
   };
 
   return (
-    <main className="kyu-notifications-page mx-auto w-full max-w-5xl px-[clamp(1rem,3vw,2rem)] pb-12">
-      <header className="kyu-notifications-heading">
-        <div>
-          <p className="kyu-notifications-eyebrow">YOUR ACTIVITY</p>
-          <h1 className="flex items-center gap-2"><KyuIcon name="bell" className="size-6 shrink-0" />Notifications</h1>
-          <p className="kyu-notifications-description">Announcements and replies that need your attention.</p>
+    <main className="kyu-notifications-page mx-auto w-full max-w-6xl px-[clamp(1rem,3vw,2rem)] pb-12">
+      <header className="kyu-notifications-hero">
+        <div className="kyu-notifications-hero-copy">
+          <span className="kyu-notifications-hero-mark" aria-hidden="true"><KyuIcon name="bell" /></span>
+          <div>
+            <p className="kyu-notifications-eyebrow">YOUR KYU-R INBOX</p>
+            <h1>Notifications</h1>
+            <p className="kyu-notifications-description">Your announcements and conversations, all in one place.</p>
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={handleMarkAllRead}
-          disabled={!unread.total || markingAll}
-          className="kyu-notifications-mark-all"
-        >
-          <KyuIcon name="checkAll" className="h-4 w-4" />
-          {markingAll ? 'Updating…' : 'Mark all as read'}
-        </button>
+        <div className="kyu-notifications-hero-actions">
+          <div className="kyu-notifications-unread-summary" aria-live="polite">
+            <strong>{unread.total > 99 ? '99+' : unread.total}</strong>
+            <span>unread</span>
+          </div>
+          <button type="button" onClick={handleMarkAllRead} disabled={!unread.total || markingAll} className="kyu-notifications-mark-all">
+            <KyuIcon name="checkAll" className="h-4 w-4" />
+            {markingAll ? 'Updating…' : 'Mark all as read'}
+          </button>
+        </div>
+        <span className="kyu-notifications-hero-decoration" aria-hidden="true" />
       </header>
 
-      <section className="kyu-notifications-overview" aria-label="Notification overview">
-        <div className="kyu-notifications-count">
-          <span className="kyu-notifications-count-number">{unread.total > 99 ? '99+' : unread.total}</span>
-          <span>{unread.total === 1 ? 'unread notification' : 'unread notifications'}</span>
-        </div>
-        <button
-          type="button"
-          onClick={() => setUnreadOnly((value) => !value)}
-          aria-pressed={unreadOnly}
-          className={`kyu-notifications-unread-toggle ${unreadOnly ? 'is-active' : ''}`}
-        >
-          <KyuIcon name="unread" className="h-4 w-4" />
-          Unread only
-        </button>
-      </section>
+      <div className="kyu-notifications-layout">
+        <aside className="kyu-notifications-sidebar" aria-label="Notification filters">
+          <section className="kyu-notifications-category-card">
+            <div className="kyu-notifications-sidebar-heading">
+              <h2>Inbox</h2>
+              <span>{notifications.length > 99 ? '99+' : notifications.length}</span>
+            </div>
+            <div className="kyu-notifications-category-list" role="tablist" aria-label="Notification categories" aria-orientation="vertical">
+              {FILTERS.map(({ id, label, unreadKey }, index) => {
+                const active = activeFilter === id;
+                const count = unread[unreadKey] ?? 0;
+                const icon = id === 'all' ? 'bell' : id === 'announcement' ? 'megaphone' : 'message';
+                return (
+                  <button key={id} type="button" role="tab" id={`notification-filter-${id}`} tabIndex={active ? 0 : -1}
+                    aria-selected={active} aria-controls="notification-list-panel"
+                    onClick={() => setActiveFilter(id)} onKeyDown={(event) => handleFilterKeyDown(event, index)}
+                    className={`kyu-notifications-category ${active ? 'is-active' : ''}`}>
+                    <span className="kyu-notifications-category-icon"><KyuIcon name={icon} /></span>
+                    <span className="kyu-notifications-category-label">{label}</span>
+                    {count > 0 && <span className="kyu-notifications-category-count">{count > 99 ? '99+' : count}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
-      <section className="kyu-notifications-content" aria-label="Notification inbox">
-        <div className="kyu-notifications-filterbar">
-          <div className="kyu-notifications-tabs" role="tablist" aria-label="Notification categories">
-            {FILTERS.map(({ id, label, unreadKey }, index) => {
-              const active = activeFilter === id;
-              const count = unread[unreadKey] ?? 0;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  id={`notification-filter-${id}`}
-                  tabIndex={active ? 0 : -1}
-                  aria-selected={active}
-                  aria-controls="notification-list-panel"
-                  onClick={() => setActiveFilter(id)}
-                  onKeyDown={(event) => handleFilterKeyDown(event, index)}
-                  className={`kyu-notifications-tab ${active ? 'is-active' : ''}`}
-                >
-                  {label}
-                  {count > 0 && <span className="kyu-notifications-tab-count">{count > 99 ? '99+' : count}</span>}
-                </button>
-              );
-            })}
+          <section className="kyu-notifications-filter-card">
+            <label className="kyu-notifications-switch-row">
+              <span className="kyu-notifications-switch-copy">
+                <strong>Unread only</strong>
+                <small>Focus on new activity</small>
+              </span>
+              <input type="checkbox" checked={unreadOnly} onChange={(event) => setUnreadOnly(event.target.checked)} />
+              <span className="kyu-notifications-switch" aria-hidden="true" />
+            </label>
+          </section>
+        </aside>
+
+        <section className="kyu-notifications-feed" aria-label="Notification activity">
+          <div className="kyu-notifications-feed-heading">
+            <div>
+              <p className="kyu-notifications-feed-kicker">ACTIVITY</p>
+              <h2>{activeFilter === 'all' ? 'Recent activity' : activeFilter === 'announcement' ? 'Announcements' : 'Replies'}</h2>
+            </div>
+            <span className="kyu-notifications-feed-count">{visibleNotifications.length} {visibleNotifications.length === 1 ? 'item' : 'items'}</span>
           </div>
-          <span className="kyu-notifications-filter-context">
-            {visibleNotifications.length} {visibleNotifications.length === 1 ? 'notification' : 'notifications'}
-          </span>
-        </div>
 
-        <div
-          id="notification-list-panel"
-          role="tabpanel"
-          tabIndex={0}
-          aria-labelledby={`notification-filter-${activeFilter}`}
-          aria-live="polite"
-          aria-busy={loading}
-          className="kyu-notifications-list-panel"
-        >
-          {loading ? (
-            <div className="kyu-notifications-skeleton" role="status" aria-label="Loading notifications">
-              {[0, 1, 2, 3].map((item) => (
-                <div key={item} className="kyu-notifications-skeleton-row">
-                  <span className="kyu-notifications-skeleton-avatar" />
-                  <span className="kyu-notifications-skeleton-copy"><i /><b /><em /></span>
-                </div>
-              ))}
-            </div>
-          ) : loadError ? (
-            <div className="kyu-notifications-empty" role="alert" aria-labelledby="notifications-load-error">
-              <span className="kyu-notifications-empty-icon" aria-hidden="true"><KyuIcon name="info" className="h-6 w-6" /></span>
-              <h2 id="notifications-load-error">Notifications could not be loaded</h2>
-              <p>{loadError}</p>
-              <button type="button" onClick={() => refresh()} className="kyu-notifications-clear">Try again</button>
-            </div>
-          ) : !visibleNotifications.length ? (
-            <EmptyState
-              unreadOnly={unreadOnly}
-              activeFilter={activeFilter}
-              onClear={() => { setUnreadOnly(false); setActiveFilter('all'); }}
-            />
-          ) : (
-            <div className="kyu-notifications-groups">
-              {groupedNotifications.map((group) => (
-                <section key={group.label} className="kyu-notifications-group" aria-label={group.label}>
-                  <h2 className="kyu-notifications-date-heading">{group.label}</h2>
-                  <ul className="kyu-notifications-list">
-                    {group.items.map((item) => {
-                      const actorName = item.actor?.displayName || item.actor?.username || 'A Kyu-R member';
-                      const isReply = item.type === 'reply';
-                      const isUnread = !item.readAt;
-                      return (
-                        <li key={item.id} className="kyu-notifications-list-item">
-                          <button
-                            type="button"
-                            onClick={() => handleOpen(item)}
-                            disabled={pendingId === item.id || !item.announcementId}
-                            className={`kyu-notification-row ${isUnread ? 'is-unread' : 'is-read'} ${pendingId === item.id ? 'is-pending' : ''} ${!item.announcementId ? 'is-unavailable' : ''}`}
-                          >
-                            <span className="kyu-notification-state" aria-hidden="true" />
-                            <span className="sr-only">{isUnread ? 'Unread notification.' : 'Read notification.'}</span>
-                            <span className="kyu-notification-identity">
-                              {isReply
-                                ? <Avatar name={actorName} userId={item.actor?.id} googlePhotoUrl={item.actor?.googlePhotoUrl} size="md" />
-                                : <span className="kyu-notification-announcement-icon"><KyuIcon name="megaphone" className="h-5 w-5" /></span>}
-                            </span>
-                            <span className="kyu-notification-copy">
-                              <span className="kyu-notification-topline">
-                                <span className="kyu-notification-title">
-                                  <span className={`kyu-notification-read-status ${isUnread ? 'is-unread' : 'is-read'}`}>{isUnread ? 'Unread' : 'Read'}</span>
-                                  {isReply ? <><strong>{actorName}</strong> replied to your comment</> : 'New announcement'}
+          <div id="notification-list-panel" role="tabpanel" tabIndex={0} aria-labelledby={`notification-filter-${activeFilter}`}
+            aria-live="polite" aria-busy={loading} className="kyu-notifications-list-panel">
+            {loading ? (
+              <div className="kyu-notifications-skeleton" role="status" aria-label="Loading notifications">
+                {[0, 1, 2, 3].map((item) => (
+                  <div key={item} className="kyu-notifications-skeleton-row">
+                    <span className="kyu-notifications-skeleton-avatar" />
+                    <span className="kyu-notifications-skeleton-copy"><i /><b /><em /></span>
+                  </div>
+                ))}
+              </div>
+            ) : loadError ? (
+              <div className="kyu-notifications-empty" role="alert" aria-labelledby="notifications-load-error">
+                <span className="kyu-notifications-empty-icon" aria-hidden="true"><KyuIcon name="info" className="h-6 w-6" /></span>
+                <h2 id="notifications-load-error">Notifications could not be loaded</h2>
+                <p>{loadError}</p>
+                <button type="button" onClick={() => refresh()} className="kyu-notifications-clear">Try again</button>
+              </div>
+            ) : !visibleNotifications.length ? (
+              <EmptyState unreadOnly={unreadOnly} activeFilter={activeFilter}
+                onClear={() => { setUnreadOnly(false); setActiveFilter('all'); }} />
+            ) : (
+              <div className="kyu-notifications-groups">
+                {groupedNotifications.map((group) => (
+                  <section key={group.label} className="kyu-notifications-group" aria-label={group.label}>
+                    <h3 className="kyu-notifications-date-heading"><span>{group.label}</span></h3>
+                    <ul className="kyu-notifications-list">
+                      {group.items.map((item) => {
+                        const actorName = item.actor?.displayName || item.actor?.username || 'A Kyu-R member';
+                        const isReply = item.type === 'reply';
+                        const isUnread = !item.readAt;
+                        return (
+                          <li key={item.id} className="kyu-notifications-list-item">
+                            <button type="button" onClick={() => handleOpen(item)}
+                              disabled={pendingId === item.id || !item.announcementId}
+                              className={`kyu-notification-row ${isUnread ? 'is-unread' : 'is-read'} ${pendingId === item.id ? 'is-pending' : ''} ${!item.announcementId ? 'is-unavailable' : ''}`}>
+                              <span className="kyu-notification-state" aria-hidden="true" />
+                              <span className="sr-only">{isUnread ? 'Unread notification.' : 'Read notification.'}</span>
+                              <span className={`kyu-notification-identity ${isReply ? 'is-reply' : 'is-announcement'}`}>
+                                {isReply
+                                  ? <Avatar name={actorName} userId={item.actor?.id} googlePhotoUrl={item.actor?.googlePhotoUrl} size="md" />
+                                  : <KyuIcon name="megaphone" className="h-5 w-5" />}
+                              </span>
+                              <span className="kyu-notification-copy">
+                                <span className="kyu-notification-topline">
+                                  <span className="kyu-notification-title">
+                                    {isReply ? <><strong>{actorName}</strong> replied to your comment</> : <><strong>New announcement</strong></>}
+                                  </span>
+                                  <time dateTime={item.createdAt}>{relativeTime(item.createdAt)}</time>
                                 </span>
-                                <time dateTime={item.createdAt}>{relativeTime(item.createdAt)}</time>
+                                <span className="kyu-notification-subject">{item.announcementTitle}</span>
+                                <span className="kyu-notification-message">
+                                  {!item.announcementId
+                                    ? 'This linked announcement or discussion is no longer available.'
+                                    : isReply ? item.message : 'There’s a new announcement available for you.'}
+                                </span>
                               </span>
-                              <span className="kyu-notification-subject">{item.announcementTitle}</span>
-                              <span className="kyu-notification-message">
-                                {!item.announcementId
-                                  ? 'This linked announcement or discussion is no longer available.'
-                                  : isReply
-                                    ? item.message
-                                    : 'There’s a new announcement available for you.'}
-                              </span>
-                            </span>
-                            <span className="kyu-notification-open" aria-hidden="true"><KyuIcon name="chevronRight" className="h-4 w-4" /></span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+                              <span className="kyu-notification-open" aria-hidden="true"><KyuIcon name="chevronRight" className="h-4 w-4" /></span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
     </main>
   );
 }
