@@ -4,6 +4,7 @@ import Input from "../../components/ui/Input";
 import Textarea from "../../components/ui/Textarea";
 import { createResearcherProfile, deleteResearcherProfile, getResearcherProfiles, updateResearcherProfile } from "../../services/researcher.service";
 import { useUiStore } from "../../store";
+import { KyuIcon } from "../../components/icons";
 
 const EMPTY = {
   account: null, slug: "", role: "", summary: "", academicStrand: "", fullName: "",
@@ -105,15 +106,7 @@ export default function AdminResearchersPage() {
   const [form, setForm] = useState(EMPTY);
   const [editingId, setEditingId] = useState(null);
   const [publicationConfirmed, setPublicationConfirmed] = useState(false);
-  const [activeSection, setActiveSection] = useState("introduction");
   const workspaceRef = useRef(null);
-  const sections = [
-    { id: "introduction", number: "01", label: "Introduction", description: "Identity and focus" },
-    { id: "academic", number: "02", label: "Academic background", description: "Interests and skills" },
-    { id: "contributions", number: "03", label: "Contributions", description: "Projects and methods" },
-    { id: "achievements", number: "04", label: "Achievements", description: "Publications and links" },
-    { id: "visibility", number: "05", label: "Review & visibility", description: "Publication controls" },
-  ];
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -139,30 +132,6 @@ export default function AdminResearchersPage() {
     }
   }, [toast]);
   useEffect(() => { load(); }, [load]);
-
-  useEffect(() => {
-    const root = workspaceRef.current;
-    if (!root) return undefined;
-    const targets = [...root.querySelectorAll("[data-research-profile-section]")];
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || document.documentElement.dataset.reducedMotion === "true";
-    if (reduced || !("IntersectionObserver" in window)) {
-      targets.forEach((target) => target.classList.add("kyu-profile-section-visible"));
-      return undefined;
-    }
-    const revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("kyu-profile-section-visible");
-        revealObserver.unobserve(entry.target);
-      });
-    }, { threshold: 0.08, rootMargin: "0px 0px -48px 0px" });
-    const activeObserver = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]?.target.id) setActiveSection(visible[0].target.id);
-    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
-    targets.forEach((target) => { revealObserver.observe(target); activeObserver.observe(target); });
-    return () => { revealObserver.disconnect(); activeObserver.disconnect(); };
-  }, [loading, items.length]);
 
   function setField(key, value) { setForm((current) => ({ ...current, [key]: value })); }
   function reset() { setForm(EMPTY); setEditingId(null); setPublicationConfirmed(false); }
@@ -208,29 +177,18 @@ export default function AdminResearchersPage() {
   return (
     <main className="kyu-admin-research-profile mx-auto w-full max-w-6xl" ref={workspaceRef}>
       <header className="kyu-profile-heading" data-profile-heading>
-        <div><span className="kyu-profile-eyebrow">RESEARCHER WORKSPACE</span><h1>My Researcher Profile</h1><p>Manage your public research profile.</p></div>
-        <div className={`kyu-profile-state ${loading ? "is-loading" : items[0]?.published ? "is-published" : items.length ? "is-draft" : "is-empty"}`}><span className="kyu-profile-state-dot" />{loading ? "Loading profile" : items[0]?.published ? "Public profile" : items.length ? "Private draft" : "Not created"}</div>
+        <div className="kyu-profile-heading-copy">
+          <span className="kyu-profile-eyebrow">RESEARCHER WORKSPACE</span>
+          <h1><span className="kyu-profile-heading-icon"><KyuIcon name="researcher" className="h-6 w-6" /></span>My Research Profile</h1>
+          <p>Build and manage the profile shown in the Kyu-R researcher directory.</p>
+        </div>
+        <div className={`kyu-profile-state ${loading ? "is-loading" : items[0]?.published ? "is-published" : items.length ? "is-draft" : "is-empty"}`} role="status" aria-live="polite"><span className="kyu-profile-state-dot" />{loading ? "Loading profile" : items[0]?.published ? "Published" : items.length ? "Private draft" : "Not created"}</div>
       </header>
       {loadError && <div role="alert" className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)] p-4 text-sm text-[#702b35]"><p>{loadError}</p><Button type="button" size="sm" variant="secondary" onClick={load}>Try again</Button></div>}
       <div className="kyu-profile-workspace">
-        <aside className="kyu-profile-sidebar" aria-label="Profile editor sections">
-          <div className="kyu-profile-sidebar-top"><span className="kyu-profile-sidebar-label">PROFILE SETUP</span><strong>{editingId ? "Edit your profile" : "Create your profile"}</strong><p>Navigate sections. Changes save when submitted.</p></div>
-          <nav className="kyu-profile-nav">
-            {sections.map((section) => (
-              <button key={section.id} type="button" className={`kyu-profile-nav-item ${activeSection === section.id ? "is-active" : ""}`} onClick={() => {
-                const target = workspaceRef.current?.querySelector(`#${section.id}`);
-                target?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth", block: "start" });
-                setActiveSection(section.id);
-              }} aria-current={activeSection === section.id ? "location" : undefined}>
-                <span className="kyu-profile-nav-number">{section.number}</span><span className="kyu-profile-nav-copy"><strong>{section.label}</strong><small>{section.description}</small></span><span className="kyu-profile-nav-indicator" />
-              </button>
-            ))}
-          </nav>
-          <div className="kyu-profile-sidebar-note"><span aria-hidden="true">ⓘ</span><p>Only publish details and research materials you have permission to share.</p></div>
-        </aside>
-        <div className="kyu-profile-editor-column">
-          <form onSubmit={submit} className="kyu-profile-form">
-            <div className="kyu-profile-form-intro"><div><span className="kyu-profile-eyebrow">PROFILE DETAILS</span><h2>{editingId ? "Edit your researcher profile" : "Create your researcher profile"}</h2><p>Linked to your Kyu-R account. Edit your name, username, and photo in Profile Settings.</p></div>{editingId && <span className="kyu-profile-readonly-tag">ACCOUNT LINKED</span>}</div>
+       <div className="kyu-profile-editor-column">
+          <form onSubmit={submit} className="kyu-profile-form" aria-label="Research profile editor">
+            <div className="kyu-profile-form-intro"><div><span className="kyu-profile-eyebrow">PROFILE DETAILS</span><h2>{editingId ? "Edit your profile" : "Create your profile"}</h2><p>Your Kyu-R account identity stays linked and is managed in Profile Settings.</p></div>{editingId && <span className="kyu-profile-readonly-tag">ACCOUNT LINKED</span>}</div>
 
         {editingId && form.account && <div className="flex items-center gap-3 rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3">
           {form.account.avatarUrl ? <img src={form.account.avatarUrl} alt="" className="size-11 rounded-full object-cover" /> : <span className="size-11 rounded-full bg-[var(--kyu-teal-soft)]" />}
@@ -304,7 +262,7 @@ export default function AdminResearchersPage() {
           </div></div>
           </form>
           <section className="kyu-profile-status-panel" data-profile-status>
-            <div className="kyu-profile-status-heading"><div><span className="kyu-profile-eyebrow">DIRECTORY STATUS</span><h2>Your profile status</h2><p>Manage your profile.</p></div></div>
+            <div className="kyu-profile-status-heading"><div><span className="kyu-profile-eyebrow">DIRECTORY</span><h2>Profile visibility</h2><p>Manage your saved profile.</p></div></div>
         {loading ? <p role="status" className="text-sm text-[var(--kyu-muted)]">Loading your researcher profile…</p> : items.length ? (
           <div className="kyu-profile-status-card">
             <p className="text-sm font-semibold">{items[0].account?.displayName || items[0].account?.username || "Your Kyu-R account"}</p>
