@@ -6058,3 +6058,148 @@ body {
 .kyu-comment-reply-composer button[type="submit"] > svg {
   flex: 0 0 auto;
 }
+
+
+
+
+/* About hub: editorial storytelling with approachable, playful Kyu-R details. */
+.kyu-about-hub {
+  min-height: 100vh;
+  padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 2.5rem) 3rem;
+  background: var(--kyu-page);
+  color: var(--kyu-ink);
+}
+.kyu-about-hub-shell { width: 100%; max-width: 72rem; margin-inline: auto; }
+.kyu-about-hub-breadcrumb { display: flex; min-height: 2.6rem; align-items: center; gap: .65rem; color: var(--kyu-muted); font-size: .78rem; font-weight: 650; }
+.kyu-about-hub-breadcrumb a { display: inline-flex; min-height: 2.6rem; align-items: center; gap: .45rem; border-radius: .65rem; padding: .4rem .65rem; color: var(--kyu-muted); transition: color 160ms ease, background 160ms ease; }
+.kyu-about-hub-breadcrumb a:hover { color: var(--kyu-purple); background: var(--kyu-purple-soft); }
+.kyu-about-hub-breadcrumb > span:last-child { color: var(--kyu-ink); }
+.kyu-about-hub-hero { position: relative; display: flex; min-height: 21rem; align-items: center; justify-content: space-between; gap: 2rem; overflow: hidden; margin-top: 1.1rem; border: 1px solid color-mix(in srgb, var(--kyu-purple) 25%, var(--kyu-border)); border-radius: 1.75rem; padding: clamp(2rem, 5vw, 3.6rem); background: linear-gradient(112deg, var(--kyu-purple-soft) 0%, var(--kyu-card) 68%, var(--kyu-teal-soft) 125%); box-shadow: var(--shadow-card); }
+.kyu-about-hub-hero-copy { position: relative; z-index: 2; max-width: 38rem; }
+.kyu-about-hub-eyebrow, .kyu-about-hub-section-kicker { display: block; color: var(--kyu-purple); font-size: .68rem; font-weight: 850; letter-spacing: .14em; }
+.kyu-about-hub-hero h1 { max-width: 35rem; margin-top: .8rem; color: var(--kyu-ink); font-size: clamp(2.4rem, 5.5vw, 4.25rem); font-weight: 850; letter-spacing: -.065em; line-height: 1.02; }
+.kyu-about-hub-hero h1 span { color: var(--kyu-purple); }
+.kyu-about-hub-hero-copy > p { max-width: 34rem; margin-top: 1rem; color: var(--kyu-muted); font-size: .96rem; line-height: 1.75; }
+.kyu-about-hub-primary { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: .65rem; margin-top: 1.5rem; border: 1px solid var(--kyu-purple); border-radius: .9rem; padding: .75rem 1.15rem; color: #fff !important; background: var(--kyu-purple); box-shadow: 0 4px 0 color-mix(in srgb, var(--kyu-purple) 65%, #000); font-size: .82rem; font-weight: 780; transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease; }
+.kyu-about-hub-primary:hover { filter: brightness(1.07); transform: translateY(-2px); box-shadow: 0 6px 0 color-mix(in srgb, var(--kyu-purple) 65%, #000); }
+.kyu-about-hub-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--kyu-purple) 65%, #000); }
+.kyu-about-hub-hero-art { position: relative; z-index: 1; width: min(34%, 19rem); min-width: 13rem; aspect-ratio: 1; flex: 0 0 auto; }
+.kyu-about-hub-orbit { position: absolute; inset: 8%; border: 1px dashed color-mix(in srgb, var(--kyu-purple) 35%, transparent); border-radius: 50%; }
+.kyu-about-hub-orbit-two { inset: 22%; border-style: solid; border-color: color-mix(in srgb, var(--kyu-teal) 35%, transparent); }
+.kyu-about-hub-art-tile { position: absolute; display: grid; width: 4.2rem; height: 4.2rem; place-items: center; border: 1px solid var(--kyu-border); border-radius: 1.25rem; background: var(--kyu-card); box-shadow: 0 7px 0 color-mix(in srgb, var(--kyu-purple) 12%, transparent), var(--shadow-card); }
+.kyu-about-hub-art-book { top: 13%; left: 37%; color: var(--kyu-purple); transform: rotate(-9deg); }
+.kyu-about-hub-art-spark { top: 45%; left: 3%; width: 3.35rem; height: 3.35rem; border-radius: 1rem; color: var(--kyu-teal); transform: rotate(8deg); }
+.kyu-about-hub-art-trophy { right: 2%; bottom: 12%; color: var(--kyu-gold-ink); background: var(--color-warning-bg); transform: rotate(8deg); }
+.kyu-about-hub-art-dot { position: absolute; width: .65rem; height: .65rem; border-radius: 50%; background: var(--kyu-coral); }
+.kyu-about-hub-art-dot-one { top: 18%; right: 14%; }
+.kyu-about-hub-art-dot-two { bottom: 16%; left: 23%; width: .4rem; height: .4rem; background: var(--kyu-teal); }
+.kyu-about-hub-hero-decoration { position: absolute; right: -4.5rem; bottom: -8rem; width: 18rem; height: 18rem; border: 1.4rem solid color-mix(in srgb, var(--kyu-purple) 6%, transparent); border-radius: 50%; pointer-events: none; }
+.kyu-about-hub-feature { display: flex; min-height: 7.5rem; align-items: center; gap: 1rem; margin-top: 1.25rem; border: 1px solid var(--kyu-border); border-radius: 1.15rem; padding: 1.25rem 1.4rem; background: var(--kyu-card); box-shadow: var(--shadow-card); }
+.kyu-about-hub-feature-symbol { display: grid; width: 3.2rem; height: 3.2rem; flex: 0 0 auto; place-items: center; border-radius: 1rem; color: var(--kyu-purple); background: var(--kyu-purple-soft); }
+.kyu-about-hub-feature-copy { min-width: 0; flex: 1; }
+.kyu-about-hub-feature-copy .kyu-about-hub-section-kicker { font-size: .6rem; }
+.kyu-about-hub-feature h2 { margin-top: .2rem; font-size: 1.1rem; font-weight: 820; }
+.kyu-about-hub-feature p { margin-top: .2rem; color: var(--kyu-muted); font-size: .8rem; line-height: 1.55; }
+.kyu-about-hub-feature-link { display: inline-flex; min-height: 2.8rem; flex: 0 0 auto; align-items: center; gap: .4rem; border-radius: .75rem; padding: .65rem .8rem; color: var(--kyu-purple) !important; font-size: .78rem; font-weight: 780; transition: background 160ms ease, gap 160ms ease; }
+.kyu-about-hub-feature-link:hover { gap: .65rem; background: var(--kyu-purple-soft); }
+.kyu-about-hub-people, .kyu-about-hub-policies { margin-top: 2.6rem; }
+.kyu-about-hub-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.kyu-about-hub-section-heading h2 { margin-top: .35rem; font-size: clamp(1.35rem, 2.4vw, 1.75rem); font-weight: 830; letter-spacing: -.04em; }
+.kyu-about-hub-section-heading p { margin-top: .3rem; color: var(--kyu-muted); font-size: .82rem; }
+.kyu-about-hub-section-index { display: grid; width: 2.5rem; height: 2.5rem; flex: 0 0 auto; place-items: center; border: 1px solid var(--kyu-border); border-radius: .8rem; color: var(--kyu-muted); background: var(--kyu-card); font-size: .75rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.kyu-about-hub-people-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.kyu-about-hub-policy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.kyu-about-hub-resource { display: flex; min-width: 0; min-height: 6.4rem; align-items: center; gap: .9rem; border: 1px solid var(--kyu-border); border-radius: 1rem; padding: 1rem; color: var(--kyu-ink) !important; background: var(--kyu-card); box-shadow: var(--shadow-card); transition: border-color 170ms ease, transform 170ms ease, box-shadow 170ms ease, background 170ms ease; }
+.kyu-about-hub-resource:hover { border-color: color-mix(in srgb, var(--kyu-purple) 55%, var(--kyu-border)); background: color-mix(in srgb, var(--kyu-purple-soft) 35%, var(--kyu-card)); box-shadow: var(--shadow-card-hover); transform: translateY(-2px); }
+.kyu-about-hub-resource-icon { display: grid; width: 2.8rem; height: 2.8rem; flex: 0 0 auto; place-items: center; border-radius: .85rem; color: var(--kyu-purple); background: var(--kyu-purple-soft); }
+.kyu-about-hub-resource-copy { display: grid; min-width: 0; flex: 1; gap: .25rem; }
+.kyu-about-hub-resource-title { color: var(--kyu-ink); font-size: .86rem; font-weight: 790; }
+.kyu-about-hub-resource-description { color: var(--kyu-muted); font-size: .74rem; line-height: 1.55; }
+.kyu-about-hub-resource-arrow { display: grid; width: 1.9rem; height: 1.9rem; flex: 0 0 auto; place-items: center; border-radius: .6rem; color: var(--kyu-muted); background: var(--color-bg-muted); transition: color 160ms ease, transform 160ms ease; }
+.kyu-about-hub-resource:hover .kyu-about-hub-resource-arrow { color: var(--kyu-purple); transform: translateX(2px); }
+.kyu-about-hub-footer { display: flex; align-items: center; gap: .75rem; margin-top: 3rem; border-top: 1px solid var(--kyu-border); padding-top: 1.25rem; }
+.kyu-about-hub-footer-mark { display: grid; width: 2.3rem; height: 2.3rem; flex: 0 0 auto; place-items: center; border-radius: .7rem; color: var(--kyu-purple); background: var(--kyu-purple-soft); }
+.kyu-about-hub-footer p { display: grid; gap: .05rem; }
+.kyu-about-hub-footer p strong { font-size: .78rem; font-weight: 820; }
+.kyu-about-hub-footer p span { color: var(--kyu-muted); font-size: .68rem; }
+.kyu-about-hub-footer > a { display: inline-flex; min-height: 2.6rem; align-items: center; gap: .4rem; margin-left: auto; color: var(--kyu-purple) !important; font-size: .74rem; font-weight: 750; }
+.kyu-about-hub :is(a):focus-visible { outline: 2px solid var(--kyu-focus); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .kyu-about-hub-hero { min-height: 0; padding: 2rem; }
+  .kyu-about-hub-hero-art { width: 30%; min-width: 10rem; }
+  .kyu-about-hub-art-tile { width: 3.4rem; height: 3.4rem; border-radius: 1rem; }
+  .kyu-about-hub-art-spark { width: 2.8rem; height: 2.8rem; }
+}
+@media (max-width: 560px) {
+  .kyu-about-hub { padding: .75rem .85rem 2rem; }
+  .kyu-about-hub-hero { min-height: 0; flex-direction: column; align-items: flex-start; gap: 1rem; margin-top: .65rem; border-radius: 1.25rem; padding: 1.5rem 1.25rem 1.1rem; }
+  .kyu-about-hub-hero h1 { max-width: 20rem; font-size: clamp(2.2rem, 11vw, 3rem); }
+  .kyu-about-hub-hero-copy > p { font-size: .86rem; }
+  .kyu-about-hub-hero-art { width: 9.5rem; min-width: 0; align-self: center; margin: -.2rem 0 -.7rem; }
+  .kyu-about-hub-art-tile { width: 3rem; height: 3rem; }
+  .kyu-about-hub-art-spark { width: 2.5rem; height: 2.5rem; }
+  .kyu-about-hub-feature { align-items: flex-start; flex-wrap: wrap; gap: .8rem; padding: 1rem; }
+  .kyu-about-hub-feature-symbol { width: 2.7rem; height: 2.7rem; border-radius: .8rem; }
+  .kyu-about-hub-feature-copy { flex-basis: calc(100% - 3.5rem); }
+  .kyu-about-hub-feature-link { margin-left: 3.5rem; padding-left: 0; }
+  .kyu-about-hub-people, .kyu-about-hub-policies { margin-top: 2rem; }
+  .kyu-about-hub-policy-grid { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+  .kyu-about-hub-resource { min-height: 5.9rem; padding: .85rem; }
+  .kyu-about-hub-footer { flex-wrap: wrap; }
+  .kyu-about-hub-footer > a { width: 100%; margin-left: 3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-about-hub *, .kyu-about-hub *::before, .kyu-about-hub *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+:root[data-reduced-motion="true"] .kyu-about-hub *,
+:root[data-reduced-motion="true"] .kyu-about-hub *::before,
+:root[data-reduced-motion="true"] .kyu-about-hub *::after { animation: none !important; transition: none !important; }
+
+
+/* About hub hero refresh: a focused message with a playful learning snapshot. */
+.kyu-about-hub-hero-new {
+  min-height: 23rem;
+  background: linear-gradient(115deg, var(--kyu-purple-soft) 0%, var(--kyu-card) 62%, var(--kyu-teal-soft) 125%);
+}
+.kyu-about-hub-hero-new .kyu-about-hub-hero-copy { max-width: 36rem; }
+.kyu-about-hub-hero-new h1 { max-width: 31rem; }
+.kyu-about-hub-hero-scene {
+  position: relative;
+  width: min(39%, 22rem);
+  min-width: 15rem;
+  aspect-ratio: 1.12;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+}
+.kyu-about-hub-scene-card {
+  width: 84%;
+  min-height: 12rem;
+  border: 1px solid color-mix(in srgb, var(--kyu-purple) 18%, var(--kyu-border));
+  border-radius: 1.35rem;
+  padding: 1.35rem;
+  color: var(--kyu-ink);
+  background: var(--kyu-card);
+  box-shadow: 0 9px 0 color-mix(in srgb, var(--kyu-purple) 12%, transparent), var(--shadow-card);
+  transform: rotate(-3deg);
+}
+.kyu-about-hub-scene-label { display: block; color: var(--kyu-purple); font-size: .57rem; font-weight: 850; letter-spacing: .13em; }
+.kyu-about-hub-scene-main strong { display: block; max-width: 12rem; margin-top: 1.2rem; font-size: clamp(1.3rem, 2.4vw, 1.8rem); font-weight: 850; letter-spacing: -.055em; line-height: 1.05; }
+.kyu-about-hub-scene-progress { height: .55rem; overflow: hidden; margin-top: 1.2rem; border-radius: 99px; background: var(--kyu-purple-soft); }
+.kyu-about-hub-scene-progress span { display: block; width: 72%; height: 100%; border-radius: inherit; background: var(--kyu-purple); }
+.kyu-about-hub-scene-caption { display: block; margin-top: .65rem; color: var(--kyu-muted); font-size: .65rem; font-weight: 650; }
+.kyu-about-hub-scene-chip { position: absolute; display: flex; align-items: center; gap: .45rem; border: 1px solid var(--kyu-border); border-radius: .9rem; padding: .7rem .85rem; background: var(--kyu-card); box-shadow: var(--shadow-card); font-size: .64rem; font-weight: 850; letter-spacing: .08em; }
+.kyu-about-hub-scene-play { top: 9%; right: -1%; color: var(--kyu-gold-ink); transform: rotate(7deg); }
+.kyu-about-hub-scene-learn { bottom: 8%; left: -2%; color: var(--kyu-teal); transform: rotate(-7deg); }
+.kyu-about-hub-scene-star { position: absolute; top: 13%; left: 5%; width: .7rem; height: .7rem; border-radius: 2px; background: var(--kyu-coral); transform: rotate(45deg); }
+@media (max-width: 760px) {
+  .kyu-about-hub-hero-new { min-height: 0; }
+  .kyu-about-hub-hero-scene { width: 34%; min-width: 12rem; }
+}
+@media (max-width: 560px) {
+  .kyu-about-hub-hero-new { align-items: stretch; }
+  .kyu-about-hub-hero-scene { width: min(100%, 17rem); min-width: 0; align-self: center; margin: .15rem 0 .2rem; }
+  .kyu-about-hub-scene-card { min-height: 10.5rem; padding: 1.1rem; }
+  .kyu-about-hub-scene-play { right: -2%; }
+  .kyu-about-hub-scene-learn { left: -2%; }
+}
