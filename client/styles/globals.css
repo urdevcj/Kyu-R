@@ -183,12 +183,12 @@
   }
 
   .kyu-modal-overlay[data-state="opening"] {
-    animation: kyu-overlay-in 280ms cubic-bezier(0.2, 0, 0, 1) both;
+    animation: kyu-overlay-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .kyu-modal-overlay[data-state="closing"] {
     pointer-events: none;
-    animation: kyu-overlay-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
+    animation: kyu-overlay-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
   }
 
   .kyu-modal-panel {
@@ -199,12 +199,12 @@
   }
 
   .kyu-modal-panel[data-state="opening"] {
-    animation: kyu-modal-spatial-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: kyu-modal-spatial-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .kyu-modal-panel[data-state="closing"] {
     pointer-events: none;
-    animation: kyu-modal-spatial-out 260ms cubic-bezier(0.4, 0, 1, 1) both;
+    animation: kyu-modal-spatial-out 200ms cubic-bezier(0.4, 0, 1, 1) both;
   }
 
   .kyu-selection-panel {
@@ -283,26 +283,22 @@
 @keyframes kyu-modal-spatial-in {
   from {
     opacity: 0;
-    transform: perspective(1100px) translate3d(0, 1.25rem, -110px) scale(.92) rotateX(2deg);
-  }
-  72% {
-    opacity: 1;
-    transform: perspective(1100px) translate3d(0, -.12rem, 0) scale(1.006) rotateX(0);
+    transform: translate3d(0, .75rem, 0) scale(.97);
   }
   to {
     opacity: 1;
-    transform: perspective(1100px) translate3d(0, 0, 0) scale(1) rotateX(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes kyu-modal-spatial-out {
   from {
     opacity: 1;
-    transform: perspective(1100px) translate3d(0, 0, 0) scale(1) rotateX(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   to {
     opacity: 0;
-    transform: perspective(1100px) translate3d(0, .75rem, -90px) scale(.94) rotateX(1deg);
+    transform: translate3d(0, .5rem, 0) scale(.98);
   }
 }
 
@@ -319,6 +315,12 @@
   .kyu-selection-panel {
     animation-duration: 0.01ms !important;
   }
+}
+
+:root[data-reduced-motion="true"] .kyu-modal-overlay,
+:root[data-reduced-motion="true"] .kyu-modal-panel {
+  animation: none !important;
+  transition: none !important;
 }
 
 
@@ -590,8 +592,6 @@
 }
 .kyu-comments-dialog-enter {
   transform-origin: center;
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
   will-change: transform, opacity;
   animation: kyu-modal-spatial-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
