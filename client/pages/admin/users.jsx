@@ -1,25 +1,47 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import UserRoleManager from "../../components/admin/UserRoleManager";
 import PanelistManager from "../../components/admin/PanelistManager";
 import TestingAllowlistManager from "../../components/admin/TestingAllowlistManager";
 import Button from "../../components/ui/Button";
+import { KyuIcon } from "../../components/icons";
 import { getPanelistList, getTestingAllowlist } from "../../services/admin.service";
 import { useUiStore, useAuthStore } from "../../store";
 
-function AccessMetric({ code, label, value, loading, detail }) {
+function AccessMetric({ label, value, loading, detail, icon, tone }) {
+  const tones = {
+    violet: "bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]",
+    teal: "bg-[var(--kyu-teal-soft)] text-[var(--kyu-teal)]",
+  };
+
   return (
-    <div className="kyu-user-metric" data-kyu-user-reveal>
-      <div className="flex items-center justify-between gap-3">
-        <span className="kyu-user-metric-code">{code}</span>
-        <span className="kyu-user-metric-indicator" aria-hidden="true" />
-      </div>
-      <div className="mt-3 flex items-end gap-2">
-        <span className="kyu-user-metric-value" aria-live="polite">
-          {loading ? <span className="kyu-user-metric-loading" /> : value}
+    <article className="min-w-0 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4 shadow-[0_2px_0_rgba(35,25,55,0.035)] sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm font-bold text-[var(--kyu-muted)]">{label}</p>
+        <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${tones[tone] || tones.violet}`} aria-hidden="true">
+          <KyuIcon name={icon} className="size-5" />
         </span>
-        <span className="pb-1 text-xs text-[var(--kyu-muted)]">{label}</span>
       </div>
-      <p className="mt-1 text-xs text-[var(--kyu-muted)]">{detail}</p>
+      <p className="mt-3 text-3xl font-extrabold leading-none tracking-tight text-[var(--kyu-ink)]" aria-live="polite">
+        {loading ? <span className="inline-block h-8 w-12 animate-pulse rounded-lg bg-[var(--color-bg-muted)] motion-reduce:animate-none" aria-label="Loading" /> : value}
+      </p>
+      <p className="mt-2 text-xs leading-5 text-[var(--kyu-muted)]">{detail}</p>
+    </article>
+  );
+}
+
+function SectionHeading({ eyebrow, title, detail, icon }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]" aria-hidden="true">
+          <KyuIcon name={icon} className="size-5" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.13em] text-[var(--kyu-purple)]">{eyebrow}</p>
+          <h2 className="mt-0.5 text-lg font-extrabold tracking-tight text-[var(--kyu-ink)]">{title}</h2>
+        </div>
+      </div>
+      {detail && <span className="text-xs font-semibold text-[var(--kyu-muted)]">{detail}</span>}
     </div>
   );
 }
@@ -35,7 +57,6 @@ export default function AdminUsersPage() {
   const [panelistsError, setPanelistsError] = useState("");
   const [retryKey, setRetryKey] = useState(0);
   const { toast } = useUiStore();
-  const pageRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -64,82 +85,84 @@ export default function AdminUsersPage() {
     return () => { active = false; };
   }, [toast, retryKey]);
 
-  useEffect(() => {
-    const root = pageRef.current;
-    if (!root) return undefined;
-    const targets = Array.from(root.querySelectorAll("[data-kyu-user-reveal]"));
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
-      document.documentElement.dataset.reducedMotion === "true";
-    if (reduced || !("IntersectionObserver" in window)) {
-      targets.forEach((node) => node.classList.add("kyu-user-revealed"));
-      return undefined;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.remove("kyu-user-pending");
-        entry.target.classList.add("kyu-user-revealed");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.08, rootMargin: "0px 0px -36px 0px" });
-    targets.forEach((node, index) => {
-      node.style.setProperty("--kyu-user-order", String(Math.min(index, 5)));
-      node.classList.add("kyu-user-pending");
-      observer.observe(node);
-    });
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <div ref={pageRef} className="admin-page kyu-admin-users-motion space-y-7 sm:space-y-9">
-      <header className="kyu-user-heading" data-kyu-user-reveal>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="kyu-user-eyebrow">ADMINISTRATION / ACCESS</span>
-          <span className="kyu-user-access-chip"><span className={canManage ? "is-enabled" : ""} />{canManage ? "Full access" : "View access"}</span>
-        </div>
-        <div className="mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div className="min-w-0">
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--kyu-ink)] sm:text-3xl">User Management</h1>
-            <p className="mt-1.5 max-w-2xl text-sm text-[var(--kyu-muted)]">Manage roles and Final Defense access.</p>
+    <div className="admin-page min-w-0 space-y-7 sm:space-y-8">
+      <header className="relative isolate overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--kyu-purple)_20%,var(--kyu-border))] bg-[linear-gradient(112deg,var(--kyu-purple-soft),var(--kyu-card)_68%,var(--kyu-teal-soft))] p-5 shadow-[0_3px_0_rgba(94,53,177,0.06)] sm:rounded-3xl sm:p-7 lg:p-8">
+        <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0 max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--kyu-purple)]/15 bg-[var(--kyu-card)]/85 px-3 py-1.5 text-[0.65rem] font-extrabold uppercase tracking-[0.12em] text-[var(--kyu-purple)]">
+              <KyuIcon name="users" className="size-3.5" />
+              People and access
+            </div>
+            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[var(--kyu-ink)] sm:text-3xl lg:text-4xl">
+              User management
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--kyu-muted)] sm:text-[0.95rem]">
+              Manage account roles and access for Final Defense.
+            </p>
           </div>
-          <span className="kyu-user-policy-note">Changes apply to individual accounts</span>
+          <div className="inline-flex w-fit items-center gap-2 rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)]/90 px-3.5 py-2.5 shadow-sm">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]" aria-hidden="true">
+              <KyuIcon name="shield" className="size-4" />
+            </span>
+            <span>
+              <span className="block text-[0.625rem] font-bold uppercase tracking-wider text-[var(--kyu-muted)]">Access level</span>
+              <span className="block text-sm font-extrabold text-[var(--kyu-ink)]">{canManage ? "Developer" : highestRole ?? "Unavailable"}</span>
+            </span>
+          </div>
         </div>
+        <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 -z-0 size-52 rounded-full border-[1.5rem] border-[var(--kyu-purple)]/5 sm:-right-4 sm:size-64" />
       </header>
 
       {(allowlistError || panelistsError) && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)] p-4 text-sm text-[#702b35]">
+        <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-[var(--kyu-error)]/35 bg-[var(--kyu-coral-soft)] p-4 text-sm text-[var(--kyu-ink)] sm:flex-row sm:items-center sm:justify-between">
           <p>{[panelistsError, allowlistError].filter(Boolean).join(" ")}</p>
-          <Button type="button" size="sm" variant="secondary" onClick={() => setRetryKey((key) => key + 1)}>Retry access lists</Button>
+          <Button type="button" size="sm" variant="secondary" onClick={() => setRetryKey((key) => key + 1)}>
+            Retry access lists
+          </Button>
         </div>
       )}
 
-      <section className="space-y-3" aria-label="Access overview">
-        <div className="kyu-user-section-heading" data-kyu-user-reveal>
-          <div><span className="kyu-user-section-code">01 / ACCESS SNAPSHOT</span><h2>Access overview</h2></div>
-          <span className="kyu-user-section-hint">Account counts</span>
+      <section aria-labelledby="access-overview-title" className="space-y-3.5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-[0.65rem] font-extrabold uppercase tracking-[0.13em] text-[var(--kyu-purple)]">At a glance</p>
+            <h2 id="access-overview-title" className="mt-1 text-lg font-extrabold tracking-tight text-[var(--kyu-ink)]">Access overview</h2>
+          </div>
+          <span className="text-xs font-semibold text-[var(--kyu-muted)]">Final Defense access</span>
         </div>
-        <div className="kyu-user-metrics">
-          <AccessMetric code="FD / 01" label="Panelists" value={panelistsError ? "—" : panelists.length} loading={panelistsLoading} detail={panelistsError ? "Count unavailable" : "Granted panelist access"} />
-          <AccessMetric code="FD / 02" label="Testing users" value={allowlistError ? "—" : allowlist.length} loading={allowlistLoading} detail={allowlistError ? "Count unavailable" : "Approved for testing access"} />
+        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+          <AccessMetric
+            label="Panelists"
+            value={panelistsError ? "—" : panelists.length}
+            loading={panelistsLoading}
+            detail={panelistsError ? "Count unavailable" : "Granted panel access"}
+            icon="users"
+            tone="violet"
+          />
+          <AccessMetric
+            label="Testing users"
+            value={allowlistError ? "—" : allowlist.length}
+            loading={allowlistLoading}
+            detail={allowlistError ? "Count unavailable" : "Approved for testing access"}
+            icon="checkCircle"
+            tone="teal"
+          />
         </div>
       </section>
 
-      <section className="kyu-user-role-section space-y-4" data-kyu-user-reveal aria-labelledby="kyu-user-roles-title">
-        <div className="kyu-user-section-heading">
-          <div><span className="kyu-user-section-code">02 / ACCOUNT PRIVILEGES</span><h2 id="kyu-user-roles-title">User roles</h2></div>
-          <span className="kyu-user-section-hint">Search · grant · remove</span>
-        </div>
+      <section aria-labelledby="user-roles-title" className="space-y-4">
+        <SectionHeading eyebrow="Account privileges" title="User roles" detail="Search and manage accounts" icon="shield" />
         <UserRoleManager canManageHistory={canManage} />
       </section>
 
-      <section className="space-y-4" aria-labelledby="kyu-user-final-defense-title">
-        <div className="kyu-user-section-heading" data-kyu-user-reveal>
-          <div><span className="kyu-user-section-code">03 / FINAL DEFENSE MODE</span><h2 id="kyu-user-final-defense-title">Special access</h2></div>
-          <span className="kyu-user-section-hint">Restricted lists</span>
+      <section aria-labelledby="special-access-title" className="space-y-4">
+        <div>
+          <SectionHeading eyebrow="Final Defense" title="Special access" detail="Restricted access lists" icon="lock" />
+          <p id="special-access-title" className="sr-only">Special access</p>
         </div>
-        <div className="kyu-user-access-grid">
-          <div className="kyu-user-access-module" data-kyu-user-reveal>
-            <div className="kyu-user-module-topline"><span className="kyu-user-module-code">FD / PANEL</span><span className="kyu-user-module-state">Panel access</span></div>
+        <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
+          <div className="min-w-0 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3 shadow-[0_2px_0_rgba(35,25,55,0.035)] sm:p-4">
             <PanelistManager
               panelists={panelists}
               loading={panelistsLoading}
@@ -148,8 +171,7 @@ export default function AdminUsersPage() {
               onPanelistRemoved={(userId) => setPanelists((current) => current.filter((item) => item.userId !== userId))}
             />
           </div>
-          <div className="kyu-user-access-module" data-kyu-user-reveal>
-            <div className="kyu-user-module-topline"><span className="kyu-user-module-code">FD / TEST</span><span className="kyu-user-module-state">Testing access</span></div>
+          <div className="min-w-0 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3 shadow-[0_2px_0_rgba(35,25,55,0.035)] sm:p-4">
             <TestingAllowlistManager
               entries={allowlist}
               loading={allowlistLoading}
