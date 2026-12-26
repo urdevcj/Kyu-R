@@ -3,17 +3,17 @@ import { cn } from "@/utils/cn";
 
 const sizeStyles = {
   sm: {
-    number:  "text-4xl font-bold tabular-nums leading-none",
+    number:  "text-4xl font-semibold tabular-nums leading-none",
     label:   "text-xs font-medium text-[var(--kyu-muted)]",
     wrapper: "gap-1",
   },
   md: {
-    number:  "text-7xl font-bold tabular-nums leading-none",
+    number:  "text-7xl font-semibold tabular-nums leading-none",
     label:   "text-sm font-medium text-[var(--kyu-muted)]",
     wrapper: "gap-2",
   },
   lg: {
-    number:  "text-9xl font-bold tabular-nums leading-none",
+    number:  "text-9xl font-semibold tabular-nums leading-none",
     label:   "text-sm font-medium text-[var(--kyu-muted)]",
     wrapper: "gap-3",
   },
@@ -22,16 +22,16 @@ const sizeStyles = {
 // Each stage maps a remaining-count threshold to a color and scale pulse.
 const stageStyles = {
   waiting: {
-    number: "text-[var(--kyu-border-strong)]",
-    ring:   "",
+    number: "text-[var(--kyu-muted)]",
+    surface: "border-[var(--kyu-border)] bg-[var(--color-bg-muted)] shadow-[0_2px_0_var(--kyu-border)]",
   },
   ready: {
-    number: "text-[var(--kyu-ink)]",
-    ring:   "",
+    number: "text-[var(--kyu-purple)]",
+    surface: "border-[color-mix(in_srgb,var(--kyu-purple)_24%,var(--kyu-border))] bg-[var(--kyu-purple-soft)] shadow-[0_3px_0_color-mix(in_srgb,var(--kyu-purple)_18%,var(--kyu-border))]",
   },
   go: {
-    number: "text-brand",
-    ring:   "ring-4 ring-[var(--kyu-purple)]/30",
+    number: "text-[var(--kyu-purple)]",
+    surface: "border-[var(--kyu-purple)] bg-[var(--kyu-purple-soft)] shadow-[0_0_0_5px_color-mix(in_srgb,var(--kyu-purple)_14%,transparent)]",
   },
 };
 
@@ -129,15 +129,15 @@ const CountdownTimer = ({
       {/* Number / Go */}
       <div
         className={cn(
-          "flex items-center justify-center rounded-full transition-all duration-200",
-          // Ring on the final "Go" beat
-          stageStyles[stage].ring,
+          "flex items-center justify-center rounded-full border transition-[background-color,border-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
+          stageStyles[stage].surface,
           size === "lg" ? "h-48 w-48" : size === "md" ? "h-32 w-32" : "h-20 w-20"
         )}
       >
         <span
           key={displayValue}
           className={cn(
+            "font-display",
             styles.number,
             stageStyles[stage].number,
             // Scale pulse on each tick
