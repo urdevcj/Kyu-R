@@ -7043,3 +7043,44 @@ body {
 :root[data-reduced-motion="true"] .kyu-tooltip-exit {
   animation: none !important;
 }
+
+
+/* Shared subject tags: compact identity chips with restrained feedback. */
+@keyframes kyu-subject-tag-enter {
+  from { opacity: 0; transform: translateY(3px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.kyu-subject-tag {
+  transform-origin: center;
+  animation: kyu-subject-tag-enter 180ms cubic-bezier(.2,.8,.2,1) both;
+  transition:
+    transform 160ms cubic-bezier(.2,.8,.2,1),
+    box-shadow 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kyu-subject-tag:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgb(15 23 42 / .09);
+  }
+}
+
+.kyu-subject-tag:active {
+  transform: scale(.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kyu-subject-tag {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+:root[data-reduced-motion="true"] .kyu-subject-tag {
+  animation: none !important;
+  transition: none !important;
+}
