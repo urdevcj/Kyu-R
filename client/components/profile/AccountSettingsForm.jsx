@@ -135,7 +135,7 @@ export default function AccountSettingsForm({ user = {}, className }) {
       </div>
 
       {isDirty && (
-        <p className="rounded-xl bg-[var(--kyu-teal-soft)] px-3 py-2 text-sm text-[#145b46]" role="status" aria-live="polite">
+        <p className="rounded-xl bg-[var(--kyu-purple-soft)] px-3 py-2 text-sm text-[var(--kyu-purple)]" role="status" aria-live="polite">
           You have unsaved profile changes.
         </p>
       )}
