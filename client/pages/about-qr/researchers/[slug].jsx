@@ -210,5 +210,6 @@ export default function ResearcherProfilePage() {
       </main>
     </>
   );
-ResearcherProfilePage.layout = "none";
+}
 
+ResearcherProfilePage.layout = "none";
