@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAdminSettings } from "../../hooks/useAdminSettings";
 import { getActiveRoomCount } from "../../services/admin.service";
@@ -54,6 +54,7 @@ export default function AdminOverviewPage() {
   const [activeRoomCount, setActiveRoomCount] = useState(null);
   const [activeRoomCountError, setActiveRoomCountError] = useState(false);
   const [isRefreshingRooms, setIsRefreshingRooms] = useState(false);
+  const isMountedRef = useRef(true);
   const { platformSettings, roomCaps, finalDefenseEnabled, loadErrors, fetchSettings } = useAdminSettings();
   const { highestRole, profile } = useAuthStore();
   const canViewPlatformSettings = highestRole === "Developer";
@@ -62,12 +63,13 @@ export default function AdminOverviewPage() {
     setIsRefreshingRooms(true);
     try {
       const count = await getActiveRoomCount();
+      if (!isMountedRef.current) return;
       setActiveRoomCount(count);
       setActiveRoomCountError(false);
     } catch {
-      setActiveRoomCountError(true);
+      if (isMountedRef.current) setActiveRoomCountError(true);
     } finally {
-      setIsRefreshingRooms(false);
+      if (isMountedRef.current) setIsRefreshingRooms(false);
     }
   }, []);
 
@@ -76,9 +78,13 @@ export default function AdminOverviewPage() {
   }, [canViewPlatformSettings, platformSettings, fetchSettings]);
 
   useEffect(() => {
+    isMountedRef.current = true;
     refreshActiveRoomCount();
     const interval = setInterval(refreshActiveRoomCount, 30_000);
-    return () => clearInterval(interval);
+    return () => {
+      isMountedRef.current = false;
+      clearInterval(interval);
+    };
   }, [refreshActiveRoomCount]);
 
   const visibleShortcuts = ADMIN_SHORTCUTS.filter((item) => {
