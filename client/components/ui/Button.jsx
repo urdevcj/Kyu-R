@@ -79,7 +79,7 @@ const Button = forwardRef(function Button(
       aria-busy={loading}
       className={cn(
         "relative inline-flex items-center justify-center whitespace-nowrap select-none",
-        "rounded-[var(--control-radius)] font-bold tracking-[-0.01em]",
+        "rounded-[var(--control-radius)] font-semibold tracking-[-0.005em]",
         "transform-gpu transition-[color,background-color,border-color,box-shadow,transform,filter] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
         "motion-reduce:transform-none motion-reduce:transition-none",
         "touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-page)]",
