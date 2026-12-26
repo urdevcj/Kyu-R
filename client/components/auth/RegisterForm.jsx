@@ -91,8 +91,8 @@ export default function RegisterForm() {
   }
 
   return (
-    <div className="w-full max-w-md space-y-7">
-      <div className="space-y-1">
+    <div className="kyu-auth-form kyu-auth-register-form w-full max-w-md">
+      <div className="kyu-auth-form-heading">
         <h1 className="kyu-type-headline-medium text-[var(--kyu-ink)]">
           Create an account
         </h1>
@@ -113,7 +113,7 @@ export default function RegisterForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="kyu-auth-fields">
         <Input
           id="displayName"
           label="Display name"
@@ -122,7 +122,6 @@ export default function RegisterForm() {
           value={fields.displayName}
           onChange={(e) => setField("displayName", e.target.value)}
           error={errors.displayName}
-          hint="This is shown to other players."
           disabled={loading || verificationSent}
           fullWidth
         />
@@ -135,7 +134,6 @@ export default function RegisterForm() {
           value={fields.username}
           onChange={(e) => setField("username", e.target.value.toLowerCase())}
           error={errors.username}
-          hint="Lowercase letters, numbers, and underscores only."
           disabled={loading || verificationSent}
           fullWidth
         />
@@ -160,7 +158,6 @@ export default function RegisterForm() {
           value={fields.password}
           onChange={(e) => setField("password", e.target.value)}
           error={errors.password}
-          hint="At least 8 characters."
           disabled={loading || verificationSent}
           fullWidth
         />

@@ -1,9 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <g stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="15" y="8" width="35" height="43" rx="7" transform="rotate(8 32.5 29.5)" opacity=".48"/>
-    <rect x="10" y="12" width="35" height="43" rx="7" transform="rotate(-7 27.5 33.5)" opacity=".72"/>
-    <rect x="12" y="12" width="35" height="43" rx="7" fill="#FFFFFF" fill-opacity=".08"/>
-    <path d="M23 22v23M23 33l16-11M23 33l16 12"/>
-  </g>
-  <circle cx="45.5" cy="47.5" r="2.3" fill="#FFFFFF"/>
+  <!-- Static app-icon fallback uses the default Kyu-R light-theme brand hue. -->
+  <rect width="64" height="64" rx="18" fill="#6848E8"/>
+  <path d="M9.2 25.4L16.9 10.1C17.6 8.7 19.5 8.4 20.5 9.6L28.1 18.2C30.6 17.6 33.4 17.6 35.9 18.2L43.5 9.6C44.5 8.4 46.4 8.7 47.1 10.1L54.8 25.4C57.3 30.3 57 36 54 41.1C50.4 47.1 44.3 52 37.1 55L32 48.8L26.9 55C19.7 52 13.6 47.1 10 41.1C7 36 6.7 30.3 9.2 25.4Z" fill="#FFFFFF"/>
+  <circle cx="22.8" cy="33.2" r="7.7" fill="#6848E8"/>
+  <circle cx="41.2" cy="33.2" r="7.7" fill="#6848E8"/>
+  <circle cx="22.8" cy="33.2" r="3.8" fill="#FFFFFF"/>
+  <circle cx="41.2" cy="33.2" r="3.8" fill="#FFFFFF"/>
+  <circle cx="24" cy="32" r="1.15" fill="#6848E8"/>
+  <circle cx="42.4" cy="32" r="1.15" fill="#6848E8"/>
+  <path d="M32 37.2L36.1 41.4L32 47.1L27.9 41.4L32 37.2Z" fill="#6848E8"/>
 </svg>
