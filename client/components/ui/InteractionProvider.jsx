@@ -212,7 +212,7 @@ export function InteractionProvider({ children }) {
       const target = event.target;
       if (
         isEditableTarget(target)
-        || target?.closest?.("[draggable='true'], [data-allow-drag='true'], [data-disable-global-protection='true']")
+        || target?.closest?.("[draggable='true'], [data-allow-drag='true'], [data-allow-global-download='true'], [data-disable-global-protection='true']")
       ) return;
 
       if (target?.closest?.("img, video, audio, canvas, svg, a[href]")) {
