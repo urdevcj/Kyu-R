@@ -7067,3 +7067,64 @@ body {
   animation: none !important;
   transition: none !important;
 }
+
+
+/* Shared empty states: concise hierarchy, contextual guidance, and calm entry motion. */
+@keyframes kyu-empty-state-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, .5rem, 0) scale(.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes kyu-empty-state-icon-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, .25rem, 0) scale(.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.kyu-empty-state {
+  animation: kyu-empty-state-enter 260ms cubic-bezier(.22,1,.36,1) both;
+}
+
+.kyu-empty-state-icon {
+  animation: kyu-empty-state-icon-enter 320ms cubic-bezier(.22,1,.36,1) 35ms both;
+}
+
+.kyu-empty-state-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.kyu-empty-state-copy {
+  animation: kyu-empty-state-enter 260ms cubic-bezier(.22,1,.36,1) 35ms both;
+}
+
+.kyu-empty-state-action {
+  animation: kyu-empty-state-enter 260ms cubic-bezier(.22,1,.36,1) 70ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kyu-empty-state,
+  .kyu-empty-state-icon,
+  .kyu-empty-state-copy,
+  .kyu-empty-state-action {
+    animation: none !important;
+  }
+}
+
+:root[data-reduced-motion="true"] .kyu-empty-state,
+:root[data-reduced-motion="true"] .kyu-empty-state-icon,
+:root[data-reduced-motion="true"] .kyu-empty-state-copy,
+:root[data-reduced-motion="true"] .kyu-empty-state-action {
+  animation: none !important;
+}
