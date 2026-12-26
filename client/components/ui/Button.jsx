@@ -81,7 +81,7 @@ const Button = forwardRef(function Button(
         "relative inline-flex items-center justify-center whitespace-nowrap select-none",
         "rounded-[var(--control-radius)] font-bold tracking-[-0.01em]",
         "transform-gpu transition-[color,background-color,border-color,box-shadow,transform,filter] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
-        "motion-reduce:transition-none",
+        "motion-reduce:transform-none motion-reduce:transition-none",
         "touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-page)]",
         "disabled:cursor-not-allowed disabled:translate-y-0 disabled:scale-100 disabled:transform-none disabled:opacity-65 active:enabled:duration-100",
         variantStyles[variant],
