@@ -11,20 +11,14 @@ const SETUP_STEPS = [
 export default function CreateRoomPage() {
   return (
     <main className="kyu-rooms-page mx-auto w-full max-w-[88rem] space-y-7 pb-12 sm:space-y-9">
-      <header className="kyu-rooms-hero relative isolate overflow-hidden rounded-[1.75rem] px-6 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-11">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 -z-10 size-80 rounded-full border-[2.5rem] border-white/10" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 right-[28%] -z-10 size-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="relative max-w-3xl">
-          <div className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 text-xs font-bold uppercase tracking-[.1em] text-white/85">
-            <KyuIcon name="users" className="size-4" />
-            Live rooms
-          </div>
-          <h1 className="mt-4 text-balance font-display text-3xl font-extrabold leading-tight tracking-[-.04em] text-white sm:text-4xl lg:text-5xl">
-            Bring everyone into the game.
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-white/80 sm:text-base">
-            Choose your quizzes and room settings, then invite players with a code.
-          </p>
+      <header className="flex items-start gap-3 border-b border-[var(--kyu-border)] pb-5">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]" aria-hidden="true">
+          <KyuIcon name="users" className="size-5" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-xs font-bold uppercase tracking-[.1em] text-[var(--kyu-purple)]">Live rooms</p>
+          <h1 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight text-[var(--kyu-ink)] sm:text-3xl">Create a room</h1>
+          <p className="mt-1.5 max-w-xl text-sm leading-6 text-[var(--kyu-muted)]">Choose your quizzes and room settings, then invite players with a code.</p>
         </div>
       </header>
 
