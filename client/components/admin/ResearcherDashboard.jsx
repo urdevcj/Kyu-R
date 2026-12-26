@@ -73,7 +73,7 @@ function SessionRecord({ session }) {
   );
 }
 
-export default function ResearcherDashboard({ data, loading = false, error = false, className }) {
+export default function ResearcherDashboard({ data, loading = false, error = false, onRetry, className }) {
   const subjects = useMemo(() => [...(data?.subjectBreakdown ?? [])].sort((a, b) => number(b.participants) - number(a.participants)), [data]);
   const sessions = data?.recentSessions ?? [];
   const hasData = number(data?.totalParticipants) > 0 || number(data?.totalSessions) > 0 || number(data?.totalQuestionsAnswered) > 0 || subjects.length > 0 || sessions.length > 0;
@@ -85,6 +85,7 @@ export default function ResearcherDashboard({ data, loading = false, error = fal
         <div className="kyu-research-empty-mark" aria-hidden="true"><KyuIcon name="error" className="size-5" /></div>
         <h2>Research data unavailable</h2>
         <p>The overview could not be loaded. Try refreshing the data.</p>
+        {onRetry && <button type="button" onClick={onRetry} className="kyu-research-error-retry">Try again</button>}
       </div>
     );
   }
