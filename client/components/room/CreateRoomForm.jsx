@@ -87,9 +87,7 @@ export default function CreateRoomForm({ className }) {
       className={cn("flex min-w-0 flex-col gap-5 sm:gap-6", className)}
     >
       {formError && (
-        <div role="alert" aria-live="assertive">
-          <ErrorMessage variant="banner" message={formError} />
-        </div>
+        <ErrorMessage variant="banner" message={formError} />
       )}
 
       <section
