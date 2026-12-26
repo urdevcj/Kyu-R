@@ -159,7 +159,7 @@ export default function SoloPage() {
 
   return (
     <div className="game-screen focus-arena relative flex min-h-screen flex-col bg-[var(--kyu-card)] text-[var(--kyu-ink)]">
-      <header className="solo-hud sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--kyu-border)] bg-[var(--color-bg-muted)]/95 px-4 py-3 backdrop-blur-xl sm:px-6">
+      <header className="solo-hud sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--kyu-border)] bg-[var(--kyu-card)] px-4 py-3 sm:px-6">
         <div className="min-w-0"><p className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--kyu-purple)]">Solo practice</p><span className="block max-w-[42vw] truncate text-sm font-semibold text-[var(--kyu-ink)] sm:max-w-none">{quiz.title || "Solo Mode"}</span></div>
         <GameTimer
           key={`${currentQuestion.id ?? index}-${questionStartTime}`}
