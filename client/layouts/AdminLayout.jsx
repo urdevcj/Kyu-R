@@ -8,6 +8,7 @@ import { ROUTES } from "../utils/constants";
 import { canAccessAdminRoute } from "../utils/adminAccess";
 import Avatar from "../components/ui/Avatar";
 import BrandMark from "../components/ui/BrandMark";
+import Button from "../components/ui/Button";
 
 const ADMIN_CONTEXT = [
   [ROUTES.ADMIN, "Overview", "Your platform at a glance"],
@@ -92,10 +93,17 @@ export default function AdminLayout({ children }) {
               <p className="text-[0.6875rem] text-[var(--kyu-muted)]">{role || "Administrator"}</p>
             </div>
             <Avatar src={profile?.avatarUrl} name={displayName} size="md" isCurrentUser className="size-10" />
-            <Link href={ROUTES.DASHBOARD} className="inline-flex min-h-11 items-center justify-center gap-2 px-2 text-xs font-bold text-[var(--kyu-purple)] transition-colors hover:text-[var(--kyu-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 sm:text-sm">
-              <KyuIcon name="externalLink" className="size-[1.125rem]" />
-              <span className="hidden sm:inline">Back to app</span>
-              <span className="sm:hidden">App</span>
+            <Link href={ROUTES.DASHBOARD}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                leftIcon={<KyuIcon name="externalLink" className="size-[1.125rem]" />}
+                className="min-h-11 px-2 text-xs hover:!bg-transparent active:!bg-transparent sm:text-sm"
+              >
+                <span className="hidden sm:inline">Back to app</span>
+                <span className="sm:hidden">App</span>
+              </Button>
             </Link>
           </div>
         </div>
