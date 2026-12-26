@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 import { KyuIcon } from "@/components/icons";
@@ -9,27 +9,32 @@ const VARIANTS = {
     icon: "checkCircle",
     iconStyle: "bg-[var(--kyu-teal-soft)] text-[var(--kyu-teal)]",
     border: "border-l-[var(--kyu-success)]",
+    progress: "bg-[var(--kyu-success)]",
   },
   error: {
     label: "Couldn't complete that",
     icon: "error",
     iconStyle: "bg-[var(--kyu-coral-soft)] text-[var(--kyu-error)]",
     border: "border-l-[var(--kyu-error)]",
+    progress: "bg-[var(--kyu-error)]",
   },
   warning: {
     label: "Needs your attention",
     icon: "warning",
     iconStyle: "bg-[var(--color-warning-bg)] text-[var(--kyu-gold-ink)]",
     border: "border-l-[var(--kyu-warning)]",
+    progress: "bg-[var(--kyu-warning)]",
   },
   info: {
     label: "Kyu-R update",
     icon: "info",
     iconStyle: "bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]",
     border: "border-l-[var(--kyu-purple)]",
+    progress: "bg-[var(--kyu-purple)]",
   },
 };
 
+const DEFAULT_DURATION = { success: 5000, error: 7000, warning: 7000, info: 5000 };
 const EXIT_DURATION = 180;
 
 function ToastItem({
@@ -39,22 +44,41 @@ function ToastItem({
   title,
   message,
   description,
+  duration,
   action,
   onDismiss,
 }) {
   const kind = VARIANTS[variant || type] ? variant || type : "info";
   const config = VARIANTS[kind];
+  const timeout =
+    duration === undefined || duration === null
+      ? DEFAULT_DURATION[kind]
+      : Math.max(0, Number(duration) || 0);
   const [exiting, setExiting] = useState(false);
-  const exitTimerRef = useState(null);
+  const timerRef = useRef(null);
+  const exitTimerRef = useRef(null);
+  const dismissRef = useRef(null);
   const detail = message || description;
 
   const dismiss = useCallback(() => {
     if (exiting) return;
+    clearTimeout(timerRef.current);
     setExiting(true);
-    exitTimerRef[1](
-      setTimeout(() => onDismiss?.(id), EXIT_DURATION)
-    );
+    exitTimerRef.current = setTimeout(() => onDismiss?.(id), EXIT_DURATION);
   }, [exiting, id, onDismiss]);
+
+  dismissRef.current = dismiss;
+
+  useEffect(() => {
+    if (timeout > 0) {
+      timerRef.current = setTimeout(() => dismissRef.current?.(), timeout);
+    }
+
+    return () => {
+      clearTimeout(timerRef.current);
+      clearTimeout(exitTimerRef.current);
+    };
+  }, [timeout]);
 
   const handleAction = () => {
     action?.onClick?.();
@@ -114,6 +138,18 @@ function ToastItem({
           <KyuIcon name="close" className="h-4 w-4" />
         </button>
       </div>
+
+      {timeout > 0 && (
+        <div className="h-1 w-full bg-[var(--kyu-border)]" aria-hidden="true">
+          <div
+            className={cn("h-full origin-left", config.progress)}
+            style={{
+              width: "100%",
+              animation: `toast-countdown ${timeout}ms linear forwards`,
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -122,15 +158,18 @@ const ToastContainer = ({ toasts = [], onDismiss }) => {
   if (typeof document === "undefined" || toasts.length === 0) return null;
 
   return createPortal(
-    <div
-      role="region"
-      aria-label="Notifications"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] flex max-h-[calc(100dvh-env(safe-area-inset-bottom,0px)-1rem)] flex-col items-center gap-2 overflow-y-auto overscroll-contain px-3 pb-[calc(env(safe-area-inset-bottom,0)+0.875rem)] pt-3 sm:inset-x-auto sm:left-auto sm:right-5 sm:top-0 sm:max-h-[calc(100dvh-2rem)] sm:w-[min(26.25rem,calc(100vw-2.5rem))] sm:items-stretch sm:px-0 sm:pb-0 sm:pt-5"
-    >
-      {toasts.map((toast) => (
-        <ToastItem key={toast.id} {...toast} onDismiss={onDismiss} />
-      ))}
-    </div>,
+    <>
+      <style>{`@keyframes toast-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }`}</style>
+      <div
+        role="region"
+        aria-label="Notifications"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] flex max-h-[calc(100dvh-env(safe-area-inset-bottom,0px)-1rem)] flex-col items-center gap-2 overflow-y-auto overscroll-contain px-3 pb-[calc(env(safe-area-inset-bottom,0)+0.875rem)] pt-3 sm:inset-x-auto sm:left-auto sm:right-5 sm:top-0 sm:max-h-[calc(100dvh-2rem)] sm:w-[min(26.25rem,calc(100vw-2.5rem))] sm:items-stretch sm:px-0 sm:pb-0 sm:pt-5"
+      >
+        {toasts.map((toast) => (
+          <ToastItem key={toast.id} {...toast} onDismiss={onDismiss} />
+        ))}
+      </div>
+    </>,
     document.body
   );
 };
