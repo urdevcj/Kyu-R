@@ -223,59 +223,66 @@ export function InteractionProvider({ children }) {
 
   const actions = useMemo(() => ({ close: closeMenu }), [closeMenu]);
 
-  const reportActionError = (message) => {
-    setMenu((current) => current ? { ...current, error: message } : null);
+  const closeMenuFor = (element) => {
+    setMenu((current) => current?.element === element ? null : current);
+  };
+
+  const reportActionError = (element, message) => {
+    setMenu((current) => current?.element === element ? { ...current, error: message } : current);
   };
 
   const copyText = async () => {
+    const activeElement = menu?.element;
     const current = getCurrentPermissions(menu);
     const text = current?.text?.trim();
     if (!current?.copy || !text) {
-      closeMenu();
+      closeMenuFor(activeElement);
       return;
     }
 
     try {
       if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
       await navigator.clipboard.writeText(text);
-      closeMenu();
+      closeMenuFor(activeElement);
     } catch {
-      reportActionError("Clipboard access is unavailable in this browser.");
+      reportActionError(activeElement, "Clipboard access is unavailable in this browser.");
     }
   };
 
   const shareContent = async () => {
+    const activeElement = menu?.element;
     const current = getCurrentPermissions(menu);
     if (!current?.share) {
-      closeMenu();
+      closeMenuFor(activeElement);
       return;
     }
 
     try {
       if (typeof navigator.share !== "function") {
-        reportActionError("Sharing is not supported by this browser.");
+        reportActionError(activeElement, "Sharing is not supported by this browser.");
         return;
       }
       await navigator.share({ title: current.title, text: current.text });
-      closeMenu();
+      closeMenuFor(activeElement);
     } catch (error) {
-      if (error?.name !== "AbortError") reportActionError("Unable to share this content.");
+      if (error?.name !== "AbortError") reportActionError(activeElement, "Unable to share this content.");
     }
   };
 
   const copyLink = async () => {
+    const activeElement = menu?.element;
     const current = getCurrentPermissions(menu);
     if (!current?.copyLink) {
-      closeMenu();
+      closeMenuFor(activeElement);
       return;
     }
 
     try {
       if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
       await navigator.clipboard.writeText(getSafeLink(current.element));
-      closeMenu();
+      closeMenuFor(activeElement);
     } catch {
-      reportActionError("Clipboard access is unavailable in this browser.");
+      reportActionError(activeElement, "Clipboard access is unavailable in this browser.");
     }
   };
 
@@ -300,7 +307,7 @@ export function InteractionProvider({ children }) {
             ref={menuRef}
             id={menuId}
             className="kyu-context-menu"
-            role="menu"
+            role={menuItems.length > 0 ? "menu" : "status"}
             aria-label={menu.title}
             tabIndex={-1}
             style={{
