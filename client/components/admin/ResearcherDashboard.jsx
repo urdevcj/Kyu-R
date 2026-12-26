@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { cn } from "@/utils/cn";
 import { formatCount, formatRelativeTime } from "@/utils/formatters";
 import EmptyState from "@/components/ui/EmptyState";
@@ -9,18 +9,14 @@ const RESEARCH_ICON = <KyuIcon name="researcher" className="h-10 w-10" />;
 const number = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
 const accuracyTone = (value) => value >= 80 ? "is-strong" : value >= 50 ? "is-mid" : "is-low";
 
-function Metric({ icon, label, value, detail, index }) {
+function Metric({ icon, label, value, detail }) {
   return (
-    <div className="kyu-research-metric" data-kyu-research-reveal style={{ "--research-order": index }}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="kyu-research-metric-label">{label}</span>
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--kyu-teal-soft)] text-[#145b46]" aria-hidden="true">
-          <KyuIcon name={icon} className="size-4" />
-        </span>
-      </div>
+    <article className="kyu-research-metric">
+      <span className="kyu-research-metric-icon" aria-hidden="true"><KyuIcon name={icon} className="h-[1.1rem] w-[1.1rem]" /></span>
+      <span className="kyu-research-metric-label">{label}</span>
       <strong className="kyu-research-metric-value tabular-nums">{value}</strong>
       {detail && <span className="kyu-research-metric-detail">{detail}</span>}
-    </div>
+    </article>
   );
 }
 
@@ -38,11 +34,11 @@ function LoadingState() {
   );
 }
 
-function SubjectRow({ entry, index }) {
+function SubjectRow({ entry }) {
   const accuracy = Math.min(100, Math.max(0, number(entry.averageAccuracy)));
   const subject = entry.subject || "Unknown subject";
   return (
-    <div className="kyu-research-subject-row" data-kyu-research-reveal style={{ "--research-order": Math.min(index, 8) }}>
+    <div className="kyu-research-subject-row">
       <div className="kyu-research-subject-top">
         <span className="kyu-research-subject-name">{subject}</span>
         <div className="kyu-research-subject-values">
@@ -57,10 +53,10 @@ function SubjectRow({ entry, index }) {
   );
 }
 
-function SessionRecord({ session, index }) {
+function SessionRecord({ session }) {
   const accuracy = Math.min(100, Math.max(0, number(session.averageAccuracy)));
   return (
-    <article className="kyu-research-session" data-kyu-research-reveal style={{ "--research-order": Math.min(index, 8) }}>
+    <article className="kyu-research-session">
       <div className="kyu-research-session-main">
         <strong>{session.quizTitle || "Unknown quiz"}</strong>
         <span>{formatRelativeTime(session.playedAt)}</span>
@@ -77,29 +73,7 @@ function SessionRecord({ session, index }) {
   );
 }
 
-export default function ResearcherDashboard({ data, loading = false, error = false, className }) {
-  const rootRef = useRef(null);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root || loading || !data) return undefined;
-    const elements = [...root.querySelectorAll("[data-kyu-research-reveal]")];
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || document.documentElement.dataset.reducedMotion === "true";
-    if (reduced || !("IntersectionObserver" in window)) {
-      elements.forEach((element) => element.classList.add("kyu-research-revealed"));
-      return undefined;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("kyu-research-revealed");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, [data, loading]);
-
+export default function ResearcherDashboard({ data, loading = false, error = false, onRetry, className }) {
   const subjects = useMemo(() => [...(data?.subjectBreakdown ?? [])].sort((a, b) => number(b.participants) - number(a.participants)), [data]);
   const sessions = data?.recentSessions ?? [];
   const hasData = number(data?.totalParticipants) > 0 || number(data?.totalSessions) > 0 || number(data?.totalQuestionsAnswered) > 0 || subjects.length > 0 || sessions.length > 0;
@@ -110,46 +84,47 @@ export default function ResearcherDashboard({ data, loading = false, error = fal
       <div className="kyu-research-empty" role="alert">
         <div className="kyu-research-empty-mark" aria-hidden="true"><KyuIcon name="error" className="size-5" /></div>
         <h2>Research data unavailable</h2>
-        <p>The overview could not be loaded. Refresh the page to try again.</p>
+        <p>The overview could not be loaded. Try refreshing the data.</p>
+        {onRetry && <button type="button" onClick={onRetry} className="kyu-research-error-retry">Try again</button>}
       </div>
     );
   }
   if (!data || !hasData) {
-    return <EmptyState icon={RESEARCH_ICON} title="No research data yet" description="Aggregated results will appear here once participants begin completing quizzes." size="md" />;
+    return <div className={cn("kyu-research-empty-wrap", className)}><EmptyState icon={RESEARCH_ICON} title="No research data yet" description="Aggregated results will appear here once participants begin completing quizzes." size="md" /></div>;
   }
 
   return (
-    <div ref={rootRef} className={cn("kyu-admin-research-dashboard", className)}>
+    <div className={cn("kyu-admin-research-dashboard", className)}>
       <section className="kyu-research-metrics" aria-label="Research metrics">
-        <Metric icon="users" label="Participants" value={formatCount(number(data.totalParticipants), "participant")} detail="Unique participants" index={0} />
-        <Metric icon="checkAll" label="Completed sessions" value={formatCount(number(data.totalSessions), "session")} detail="All-time total" index={1} />
-        <Metric icon="performance" label="Average accuracy" value={`${number(data.averageAccuracy)}%`} detail="Weighted across answers" index={2} />
-        <Metric icon="quiz" label="Questions answered" value={formatCount(number(data.totalQuestionsAnswered), "question")} detail="Recorded responses" index={3} />
+        <Metric icon="users" label="Participants" value={formatCount(number(data.totalParticipants), "participant")} detail="Unique participants" />
+        <Metric icon="checkAll" label="Completed sessions" value={formatCount(number(data.totalSessions), "session")} detail="All-time total" />
+        <Metric icon="performance" label="Average accuracy" value={`${number(data.averageAccuracy)}%`} detail="Weighted across answers" />
+        <Metric icon="quiz" label="Questions answered" value={formatCount(number(data.totalQuestionsAnswered), "question")} detail="Recorded responses" />
       </section>
 
       <div className="kyu-research-analysis-grid">
         <section className="kyu-research-panel kyu-research-subject-panel" aria-labelledby="research-subject-heading">
-          <header className="kyu-research-panel-heading" data-kyu-research-reveal>
+          <header className="kyu-research-panel-heading">
             <div>
               <span className="kyu-research-kicker">SUBJECT ANALYSIS</span>
-              <h2 id="research-subject-heading" className="flex items-center gap-2"><KyuIcon name="chart" className="size-4 shrink-0 text-[var(--kyu-purple)]" />Accuracy by subject</h2>
+              <h2 id="research-subject-heading"><KyuIcon name="chart" className="h-4 w-4" />Accuracy by subject</h2>
               <p>Compare average performance across subjects.</p>
             </div>
             <span className="kyu-research-panel-count">{subjects.length} {subjects.length === 1 ? "subject" : "subjects"}</span>
           </header>
           {subjects.length ? (
             <div className="kyu-research-subject-list">
-              {subjects.map((entry, index) => <SubjectRow key={entry.subject || index} entry={entry} index={index} />)}
+              {subjects.map((entry, index) => <SubjectRow key={entry.subject || index} entry={entry} />)}
             </div>
           ) : <p className="kyu-research-inline-empty">Subject-level results will appear when performance records are available.</p>}
           <p className="kyu-research-panel-note">Ranked by participant coverage. Accuracy is calculated from correct answers divided by answered questions.</p>
         </section>
 
         <section className="kyu-research-panel kyu-research-sessions-panel" aria-labelledby="research-sessions-heading">
-          <header className="kyu-research-panel-heading" data-kyu-research-reveal>
+          <header className="kyu-research-panel-heading">
             <div>
               <span className="kyu-research-kicker">SESSION ACTIVITY</span>
-              <h2 id="research-sessions-heading" className="flex items-center gap-2"><KyuIcon name="clock" className="size-4 shrink-0 text-[var(--kyu-purple)]" />Recent completed sessions</h2>
+              <h2 id="research-sessions-heading"><KyuIcon name="clock" className="h-4 w-4" />Recent completed sessions</h2>
               <p>A snapshot of the latest completed quiz sessions.</p>
             </div>
             <span className="kyu-research-panel-count">{sessions.length} / 10</span>
@@ -157,7 +132,7 @@ export default function ResearcherDashboard({ data, loading = false, error = fal
           {sessions.length ? (
             <div className="kyu-research-session-list">
               <div className="kyu-research-session-columns" aria-hidden="true"><span>QUIZ / DATE</span><span>PARTICIPANTS</span><span>ACCURACY</span></div>
-              {sessions.map((session, index) => <SessionRecord key={session.id} session={session} index={index} />)}
+              {sessions.map((session) => <SessionRecord key={session.id} session={session} />)}
             </div>
           ) : <p className="kyu-research-inline-empty">No completed sessions are available yet.</p>}
           <p className="kyu-research-panel-note">Showing up to the 10 most recently completed sessions.</p>
@@ -165,7 +140,7 @@ export default function ResearcherDashboard({ data, loading = false, error = fal
       </div>
 
       {data.dataAsOf && (
-        <footer className="kyu-research-footer" data-kyu-research-reveal>
+        <footer className="kyu-research-footer">
           <span className="kyu-research-footer-dot" />
           <span>Snapshot generated {formatRelativeTime(data.dataAsOf)}</span>
           <span className="kyu-research-footer-separator">·</span>

@@ -31,25 +31,21 @@ export default function AdminResearchPage() {
   }, [toast, retryKey]);
 
   return (
-    <main className="kyu-admin-research">
-      <header className="kyu-research-heading" data-kyu-research-reveal>
-        <div>
-          <span className="kyu-research-eyebrow">RESEARCH / PERFORMANCE DATA</span>
-          <h1 className="flex items-center gap-2"><KyuIcon name="researcher" className="size-6 shrink-0" />Research Overview</h1>
-          <p>View learning trends across participants.</p>
+    <main className="kyu-admin-research kyu-admin-research-redesign">
+      <header className="kyu-research-hero">
+        <div className="kyu-research-hero-copy">
+          <span className="kyu-research-eyebrow">RESEARCH & INSIGHTS</span>
+          <h1><span className="kyu-research-hero-icon"><KyuIcon name="researcher" className="h-6 w-6" /></span>Research Overview</h1>
+          <p>Explore aggregated learning activity and performance trends.</p>
         </div>
-        <div className={`kyu-research-status ${loading ? "is-loading" : error ? "is-error" : "is-ready"}`} role="status">
-          <span className="kyu-research-status-dot" />
-          {loading ? "Updating snapshot" : error ? "Data unavailable" : "Overview ready"}
+        <div className="kyu-research-hero-actions">
+          <button type="button" onClick={() => setRetryKey((key) => key + 1)} disabled={loading} className="kyu-research-refresh">
+            <KyuIcon name="refresh" className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
         </div>
       </header>
-      {error && !loading && (
-        <div role="alert" className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)] p-4 text-sm text-[#702b35]">
-          <p>{errorMessage}</p>
-          <button type="button" onClick={() => setRetryKey((key) => key + 1)} className="inline-flex min-h-10 items-center justify-center rounded-full border border-current px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]">Try again</button>
-        </div>
-      )}
-      <ResearcherDashboard data={data} loading={loading} error={error} />
+      <ResearcherDashboard data={data} loading={loading} error={error} onRetry={() => setRetryKey((key) => key + 1)} />
     </main>
   );
 }
