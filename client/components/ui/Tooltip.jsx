@@ -318,6 +318,22 @@ const Tooltip = ({
     return () => document.removeEventListener("keydown", handleDocumentKeyDown);
   }, [visible, clearTimers]);
 
+  useEffect(() => {
+    if (
+      !disabled &&
+      content !== null &&
+      content !== undefined &&
+      content !== false &&
+      content !== ""
+    ) {
+      return;
+    }
+
+    clearTimers();
+    setVisible(false);
+    setIsClosing(false);
+  }, [clearTimers, content, disabled]);
+
   useEffect(() => () => clearTimers(), [clearTimers]);
 
   const childRef = isValidElement(children)
