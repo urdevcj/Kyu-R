@@ -2,63 +2,45 @@ import { cn } from "@/utils/cn";
 import KyuIcon from "@/components/icons";
 
 const variantStyles = {
-  // Neutral — generic status labels, room visibility, quiz state
   default: {
-    solid:
-      "bg-[var(--color-bg-muted)] text-[var(--kyu-ink)]",
-    subtle:
-      "bg-transparent text-[var(--kyu-muted)] border border-[var(--kyu-border)]",
+    solid: "border border-[var(--kyu-border-strong)] bg-[var(--color-bg-muted)] text-[var(--kyu-ink)]",
+    subtle: "border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] text-[var(--kyu-muted)]",
   },
-  // Brand — active states, selected items, featured content
   brand: {
-    solid:
-      "bg-[var(--kyu-purple)] text-[#fff]",
-    subtle:
-      "bg-[var(--kyu-purple-soft)] text-[var(--kyu-ink)] border border-transparent",
+    solid: "border border-[var(--kyu-purple)] bg-[var(--kyu-purple)] text-white",
+    subtle: "border border-[var(--kyu-purple)]/15 bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]",
   },
-  // Success — correct answers, published status, active sessions
   success: {
-    solid:
-      "bg-[var(--kyu-success)] text-[#fff]",
-    subtle:
-      "bg-[var(--kyu-teal-soft)] text-[var(--kyu-ink)] border border-transparent",
+    solid: "border border-[var(--kyu-success)] bg-[var(--kyu-success)] text-white",
+    subtle: "border border-[var(--kyu-teal)]/20 bg-[var(--kyu-teal-soft)] text-[var(--kyu-teal)]",
   },
-  // Error — incorrect answers, failed states, destructive flags
   error: {
-    solid:
-      "bg-[var(--kyu-error)] text-[#fff]",
-    subtle:
-      "bg-[var(--kyu-coral-soft)] text-[var(--kyu-ink)] border border-transparent",
+    solid: "border border-[var(--kyu-error)] bg-[var(--kyu-error)] text-white",
+    subtle: "border border-[var(--kyu-error)]/15 bg-[var(--kyu-coral-soft)] text-[var(--kyu-error)]",
   },
-  // Warning — approaching limits, soft validation flags, reconnecting
   warning: {
-    solid:
-      "bg-[var(--kyu-warning)] text-[#fff]",
-    subtle:
-      "bg-[var(--color-warning-bg)] text-[var(--kyu-ink)] border border-transparent",
+    solid: "border border-[var(--kyu-warning)] bg-[var(--kyu-warning)] text-[var(--kyu-gold-ink)]",
+    subtle: "border border-[var(--kyu-warning)]/20 bg-[var(--color-warning-bg)] text-[var(--kyu-gold-ink)]",
   },
-  // Info — informational, role labels, game mode indicators
   info: {
-    solid:
-      "bg-[var(--kyu-blue)] text-[#fff]",
-    subtle:
-      "bg-[var(--kyu-blue-soft)] text-[var(--kyu-ink)] border border-transparent",
+    solid: "border border-[var(--kyu-blue)] bg-[var(--kyu-blue)] text-white",
+    subtle: "border border-[var(--kyu-blue)]/15 bg-[var(--kyu-blue-soft)] text-[var(--kyu-blue)]",
   },
 };
 
 const sizeStyles = {
-  sm: "text-[0.625rem] font-semibold px-1.5 py-0.5 gap-1",
-  md: "text-xs font-semibold px-2 py-0.5 gap-1.5",
-  lg: "text-sm font-medium px-2.5 py-1 gap-2",
+  sm: "min-h-6 px-2 py-1 text-[0.6875rem] font-bold gap-1",
+  md: "min-h-7 px-2.5 py-1 text-xs font-bold gap-1.5",
+  lg: "min-h-8 px-3 py-1.5 text-sm font-bold gap-2",
 };
 
 const dotStyles = {
   default: "bg-[var(--kyu-border-strong)]",
-  brand:   "bg-[var(--kyu-purple)]",
+  brand: "bg-[var(--kyu-purple)]",
   success: "bg-[var(--kyu-success)]",
-  error:   "bg-[var(--kyu-error)]",
+  error: "bg-[var(--kyu-error)]",
   warning: "bg-[var(--kyu-warning)]",
-  info:    "bg-[var(--kyu-blue)]",
+  info: "bg-[var(--kyu-blue)]",
 };
 
 const Badge = ({
@@ -73,64 +55,59 @@ const Badge = ({
   className,
   children,
 }) => {
-  const styles = variantStyles[variant]?.[style] ?? variantStyles.default.subtle;
+  const safeVariant = variantStyles[variant] ? variant : "default";
+  const safeSize = sizeStyles[size] ? size : "md";
+  const styles = variantStyles[safeVariant][style] ?? variantStyles.default.subtle;
+  const iconSize = safeSize === "sm" ? "h-3 w-3" : safeSize === "lg" ? "h-4 w-4" : "h-3.5 w-3.5";
 
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full leading-none whitespace-nowrap font-medium",
+        "inline-flex max-w-full min-w-0 items-center rounded-full leading-none whitespace-nowrap",
+        "transition-colors duration-150 motion-reduce:transition-none",
         styles,
-        sizeStyles[size],
+        sizeStyles[safeSize],
         className
       )}
     >
-      {/* Status dot — used for presence indicators and live states */}
       {dot && (
         <span
           aria-hidden="true"
           className={cn(
             "shrink-0 rounded-full",
-            size === "sm" ? "h-1.5 w-1.5" : size === "lg" ? "h-2.5 w-2.5" : "h-2 w-2",
-            dotStyles[variant],
-            // Pulse animation for genuinely live states — active session,
-            // reconnecting, player connected. Not decorative.
-            pulse && "animate-pulse"
+            safeSize === "sm" ? "h-1.5 w-1.5" : safeSize === "lg" ? "h-2.5 w-2.5" : "h-2 w-2",
+            dotStyles[safeVariant],
+            pulse && "motion-safe:animate-pulse"
           )}
         />
       )}
 
-      {/* Optional leading icon */}
       {icon && !dot && (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "shrink-0",
-            size === "sm" ? "h-3 w-3" : size === "lg" ? "h-4 w-4" : "h-3.5 w-3.5"
-          )}
-        >
+        <span aria-hidden="true" className={cn("shrink-0", iconSize)}>
           {icon}
         </span>
       )}
 
-      {children && <span>{children}</span>}
+      {children != null && children !== false && (
+        <span className="min-w-0 truncate">{children}</span>
+      )}
 
-      {/* Remove button — used in language tag and subject tag editors */}
       {removable && (
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
+          onClick={(event) => {
+            event.stopPropagation();
             onRemove?.();
           }}
           aria-label={`Remove ${typeof children === "string" ? children : "item"}`}
           className={cn(
-            "shrink-0 rounded-full p-0.5 -mr-0.5",
-            "hover:bg-[var(--kyu-ink)]/10",
-            "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-current",
-            "transition-colors duration-100"
+            "-mr-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
+            "transition-colors hover:bg-current/10 active:scale-95",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-1",
+            "motion-reduce:transition-none"
           )}
         >
-          <KyuIcon name="close" className={size === "sm" ? "h-2.5 w-2.5" : size === "lg" ? "h-3.5 w-3.5" : "h-3 w-3"} />
+          <KyuIcon name="close" className={safeSize === "sm" ? "h-2.5 w-2.5" : safeSize === "lg" ? "h-3.5 w-3.5" : "h-3 w-3"} />
         </button>
       )}
     </span>

@@ -4,16 +4,11 @@ import { cn } from "@/utils/cn";
 import { useAuthStore } from "@/store";
 
 const FALLBACK_COLORS = [
-  "bg-rose-500 text-white",
-  "bg-orange-500 text-white",
-  "bg-amber-500 text-white",
-  "bg-emerald-600 text-white",
-  "bg-teal-600 text-white",
-  "bg-cyan-600 text-white",
-  "bg-blue-600 text-white",
-  "bg-[var(--kyu-purple)] text-[#fff]",
-  "bg-[var(--kyu-teal)] text-[#fff]",
-  "bg-[var(--kyu-gold)] text-[#634000]",
+  "bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]",
+  "bg-[var(--kyu-purple)] text-white",
+  "bg-[var(--kyu-blue-soft)] text-[var(--kyu-blue)]",
+  "bg-[var(--kyu-teal-soft)] text-[var(--kyu-teal)]",
+  "bg-[var(--color-bg-muted)] text-[var(--kyu-ink)]",
 ];
 
 const sizeStyles = {
@@ -38,7 +33,7 @@ const statusColors = {
   online: "bg-[var(--kyu-success)]",
   offline: "bg-[var(--kyu-border-strong)]",
   disconnected: "bg-[var(--kyu-error)]",
-  reconnecting: "bg-[var(--kyu-warning)] animate-pulse",
+  reconnecting: "bg-[var(--kyu-warning)] motion-safe:animate-pulse",
 };
 
 const getFallbackColor = (name = "") => {
@@ -75,15 +70,18 @@ const Avatar = ({
     : null;
   const initials = getInitials(name);
   const fallbackColor = getFallbackColor(name);
+  const safeSize = sizeStyles[size] ? size : "md";
+  const safeStatusSize = statusSizeStyles[safeSize];
 
   return (
     <div
       className={cn(
         "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden",
-        shape === "circle" ? "rounded-full" : "rounded-lg",
+        "border border-black/[0.04] shadow-sm ring-2 ring-[var(--kyu-card)]",
+        shape === "circle" ? "rounded-full" : "rounded-xl",
         !imageSrc && !isDeletedAccount && fallbackColor,
         isDeletedAccount && "bg-[var(--color-bg-muted)] text-[var(--kyu-error)]",
-        sizeStyles[size],
+        sizeStyles[safeSize],
         className
       )}
       aria-label={isDeletedAccount ? "Deleted Account" : name || "User avatar"}
@@ -100,18 +98,17 @@ const Avatar = ({
           className={cn("h-full w-full object-cover", imgClassName)}
         />
       ) : (
-        <span aria-hidden="true" className="font-semibold leading-none">
+        <span aria-hidden="true" className="font-extrabold tracking-wide leading-none">
           {initials}
         </span>
       )}
 
-      {status && (
+      {status && statusColors[status] && (
         <span
           aria-label={status}
           className={cn(
-            "absolute bottom-0 right-0 rounded-full",
-            "border-[var(--kyu-card)]",
-            statusSizeStyles[size],
+            "absolute bottom-0 right-0 rounded-full border-[var(--kyu-card)]",
+            safeStatusSize,
             statusColors[status]
           )}
         />
