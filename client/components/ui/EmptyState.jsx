@@ -2,77 +2,53 @@ import { cn } from "@/utils/cn";
 
 const sizeStyles = {
   sm: {
-    wrapper:     "py-8 px-4 gap-2",
-    icon:        "h-5 w-5 text-[var(--kyu-purple)]",
-    title:       "text-sm font-semibold text-[var(--kyu-ink)]",
-    description: "text-xs text-[var(--kyu-muted)] max-w-[15rem]",
-    action:      "mt-1",
+    wrapper: "gap-2 px-4 py-8",
+    icon: "h-5 w-5",
+    title: "text-sm",
+    description: "max-w-[15rem] text-xs",
+    action: "mt-1",
   },
   md: {
-    wrapper:     "py-12 px-6 gap-3",
-    icon:        "h-6 w-6 text-[var(--kyu-purple)]",
-    title:       "text-base font-semibold tracking-tight text-[var(--kyu-ink)]",
-    description: "max-w-[20rem] text-sm leading-relaxed text-[var(--kyu-muted)]",
-    action:      "mt-2",
+    wrapper: "gap-3 px-6 py-12",
+    icon: "h-6 w-6",
+    title: "text-base",
+    description: "max-w-[20rem] text-sm",
+    action: "mt-2",
   },
   lg: {
-    wrapper:     "py-20 px-8 gap-4",
-    icon:        "h-8 w-8 text-[var(--kyu-purple)]",
-    title:       "text-lg font-semibold text-[var(--kyu-ink)]",
-    description: "text-sm text-[var(--kyu-muted)] max-w-[25rem]",
-    action:      "mt-3",
+    wrapper: "gap-4 px-8 py-20",
+    icon: "h-8 w-8",
+    title: "text-lg",
+    description: "max-w-[25rem] text-sm",
+    action: "mt-3",
   },
 };
 
-const EmptyState = ({
-  icon,
-  title,
-  description,
-  action,
-  size = "md",
-  className,
-}) => {
-  const styles = sizeStyles[size];
+const EmptyState = ({ icon, title, description, action, size = "md", className }) => {
+  const styles = sizeStyles[size] ?? sizeStyles.md;
 
   return (
-    <div
-      className={cn(
-        "flex w-full flex-col items-center justify-center text-center",
-        styles.wrapper,
-        className
-      )}
-    >
-      {/* Icon */}
+    <div className={cn(
+      "flex w-full flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--kyu-border-strong)] bg-[var(--color-bg-muted)]/45 text-center",
+      styles.wrapper,
+      className
+    )}>
       {icon && (
         <span
           aria-hidden="true"
           className={cn(
-            "flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-purple-soft)]",
+            "flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)] shadow-[0_3px_0_color-mix(in_srgb,var(--kyu-purple)_12%,transparent)]",
             styles.icon
           )}
         >
           {icon}
         </span>
       )}
-
-      {/* Text block */}
       <div className="flex flex-col items-center gap-1">
-        {title && (
-          <p className={cn("leading-snug", styles.title)}>{title}</p>
-        )}
-        {description && (
-          <p className={cn("leading-relaxed", styles.description)}>
-            {description}
-          </p>
-        )}
+        {title && <p className={cn("font-extrabold leading-snug tracking-tight text-[var(--kyu-ink)]", styles.title)}>{title}</p>}
+        {description && <p className={cn("leading-relaxed text-[var(--kyu-muted)]", styles.description)}>{description}</p>}
       </div>
-
-      {/* CTA */}
-      {action && (
-        <div className={cn(styles.action)}>
-          {action}
-        </div>
-      )}
+      {action && <div className={cn(styles.action)}>{action}</div>}
     </div>
   );
 };
