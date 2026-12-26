@@ -26,7 +26,6 @@ const PAGE_CONTEXT = [
   { matches: (path) => path.startsWith("/solo/"), title: "Solo Practice" },
 ];
 
-
 export default function TopBar({
   onToggleSidebar,
   isMobileSidebarOpen = false,
@@ -45,13 +44,12 @@ export default function TopBar({
     router.events.on("routeChangeComplete", handleRouteChange);
     return () => router.events.off("routeChangeComplete", handleRouteChange);
   }, [router.events]);
-  const page = PAGE_CONTEXT.find(({ matches }) => matches(pathname)) ?? {
-    title: "Kyu-R",
-  };
+
+  const page = PAGE_CONTEXT.find(({ matches }) => matches(pathname)) ?? { title: "Kyu-R" };
   const toggleLabel = isMobileSidebarOpen ? "Close navigation" : "Open navigation";
 
   return (
-    <header className="safe-top sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+    <header className="safe-top sticky top-0 z-[var(--z-sticky)] border-b border-[var(--kyu-border)] bg-[var(--kyu-card)]/95 backdrop-blur-md">
       <div className="mx-auto flex min-h-16 max-w-[120rem] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-[clamp(1rem,2.5vw,2.5rem)] md:h-16 md:min-h-16 md:py-0">
         <button
           ref={menuButtonRef}
@@ -61,16 +59,15 @@ export default function TopBar({
           aria-controls="kyu-r-sidebar"
           aria-expanded={isMobileSidebarOpen}
           title={toggleLabel}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-transparent text-[var(--color-text-muted)] transition-[color,background-color,border-color,transform] duration-200 hover:border-[var(--color-border)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)] active:scale-[0.96] active:bg-[var(--color-brand-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] md:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] text-[var(--kyu-ink)] transition-[color,background-color,border-color,transform] duration-150 hover:border-[var(--kyu-purple)]/30 hover:bg-[var(--kyu-purple-soft)] hover:text-[var(--kyu-purple)] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] focus-visible:ring-offset-2 md:hidden motion-reduce:transition-none"
         >
-          {isMobileSidebarOpen ? <KyuIcon name="close" /> : <KyuIcon name="menu" />}
+          {isMobileSidebarOpen ? <KyuIcon name="close" className="h-5 w-5" /> : <KyuIcon name="menu" className="h-5 w-5" />}
         </button>
-
 
         <div key={pathname} className="kyu-topbar-context min-w-0 flex-1">
           <h1
             title={page.title}
-            className="break-words font-display text-lg font-bold leading-tight tracking-[-0.025em] text-[var(--color-text)] sm:text-xl md:text-2xl"
+            className="break-words font-display text-lg font-extrabold leading-tight tracking-[-0.025em] text-[var(--kyu-ink)] sm:text-xl md:text-2xl"
           >
             {page.title}
           </h1>
@@ -84,8 +81,12 @@ export default function TopBar({
             unreadCount={unreadCount}
           >
             <span className="relative inline-flex">
-              <KyuIcon name="bell" className="h-6 w-6" />
-              {unreadCount > 0 && <span className="absolute -right-2 -top-2 inline-flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full border-2 border-[var(--color-bg)] bg-[var(--kyu-error)] px-1 text-[0.625rem] font-bold leading-none text-[#fff] tabular-nums" aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+              <KyuIcon name="bell" className="h-5 w-5" />
+              {unreadCount > 0 && (
+                <span className="absolute -right-2 -top-2 inline-flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full border-2 border-[var(--kyu-card)] bg-[var(--kyu-error)] px-1 text-[0.625rem] font-extrabold leading-none text-white tabular-nums" aria-hidden="true">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              )}
             </span>
           </TopBarLink>
           <TopBarLink
@@ -93,7 +94,7 @@ export default function TopBar({
             label="Settings"
             active={pathname === ROUTES.PROFILE_SETTINGS}
           >
-            <KyuIcon name="settings" className="h-6 w-6" />
+            <KyuIcon name="settings" className="h-5 w-5" />
           </TopBarLink>
         </nav>
       </div>
@@ -109,15 +110,15 @@ function TopBarLink({ href, label, active, children, className, unreadCount = 0 
       title={label === "Notifications" && unreadCount > 0 ? `${label} (${unreadCount > 99 ? "99+" : unreadCount} unread)` : label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-[color,background-color,transform] duration-200 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]",
+        "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-transparent transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.96]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] focus-visible:ring-offset-2 motion-reduce:transition-none",
         className,
         active
-          ? "bg-[var(--color-brand-light)] text-[var(--color-brand)]"
-          : "text-[var(--color-text-muted)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-text)]"
+          ? "border-[var(--kyu-purple)]/15 bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]"
+          : "text-[var(--kyu-muted)] hover:border-[var(--kyu-border)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-ink)]"
       )}
     >
       {children}
     </Link>
   );
 }
-
