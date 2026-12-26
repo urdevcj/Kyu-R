@@ -140,27 +140,19 @@ export default function LibraryPage() {
 
   return (
     <div className="kyu-library-page mx-auto w-full max-w-[90rem] space-y-7 pb-10 sm:space-y-9">
-      <header className="kyu-library-hero relative isolate overflow-hidden rounded-[1.75rem] p-6 sm:p-8 lg:p-10">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-14 -top-20 -z-10 h-64 w-64 rounded-full border-[2.25rem] border-white/10 sm:h-80 sm:w-80" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-[24%] -z-10 h-52 w-52 rounded-full bg-white/10 blur-2xl" />
-        <div className="flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-2xl">
-            <p className="mb-3 text-xs font-extrabold uppercase tracking-[.12em] text-white/75">QUIZ LIBRARY</p>
-            <h1 className="text-balance text-3xl font-extrabold leading-tight tracking-[-.04em] text-white sm:text-4xl lg:text-5xl">
-              Find a quiz worth playing.
-            </h1>
-            <p className="mt-3 max-w-xl text-sm leading-7 text-white/80 sm:text-base">
-              Browse published quizzes by topic, language, or difficulty.
-            </p>
-          </div>
-          <Link
-            href={ROUTES.CREATE}
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[var(--kyu-purple)] shadow-[0_4px_0_rgba(26,20,90,.18)] transition hover:bg-[var(--kyu-purple-hover)] hover:text-white hover:-translate-y-0.5 active:bg-[var(--kyu-purple-pressed)] active:text-white focus-visible:bg-[var(--kyu-purple-hover)] focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-purple)]"
-          >
-            <KyuIcon name="plus" className="h-4 w-4" />
-            Create a quiz
-          </Link>
+      <header className="flex flex-col gap-4 border-b border-[var(--kyu-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="mb-1 text-xs font-extrabold uppercase tracking-[.1em] text-[var(--kyu-purple)]">Quiz library</p>
+          <h1 className="text-balance text-2xl font-extrabold leading-tight tracking-tight text-[var(--kyu-ink)] sm:text-3xl">Find a quiz worth playing.</h1>
+          <p className="mt-1.5 max-w-xl text-sm leading-6 text-[var(--kyu-muted)]">Browse published quizzes by topic, language, or difficulty.</p>
         </div>
+        <Link
+          href={ROUTES.CREATE}
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--kyu-purple)] px-4 text-sm font-extrabold text-white transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] focus-visible:ring-offset-2"
+        >
+          <KyuIcon name="plus" className="h-4 w-4" />
+          Create a quiz
+        </Link>
       </header>
 
       <section
