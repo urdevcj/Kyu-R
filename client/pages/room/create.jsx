@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { KyuIcon } from "../../components/icons";
+import CreateRoomForm from "../../components/room/CreateRoomForm";
 
 const SETUP_STEPS = [
   { number: "1", title: "Choose a quiz", description: "Select the published quizzes for this session." },
