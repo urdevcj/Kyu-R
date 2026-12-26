@@ -62,9 +62,17 @@ export function InteractionProvider({ children }) {
   const pointerRef = useRef(null);
   const suppressClickRef = useRef(null);
   const menuRef = useRef(null);
+  const focusReturnRef = useRef(null);
   const menuId = useId();
 
-  const closeMenu = useCallback(() => setMenu(null), []);
+  const closeMenu = useCallback(() => {
+    setMenu((current) => {
+      if (current?.restoreFocus && current.element?.isConnected) {
+        focusReturnRef.current = current.element;
+      }
+      return null;
+    });
+  }, []);
 
   const openMenu = useCallback((target, x, y, restoreFocus = false) => {
     const data = readTarget(target);
@@ -75,7 +83,8 @@ export function InteractionProvider({ children }) {
   useEffect(() => {
     if (!menu) return undefined;
     const firstItem = menuRef.current?.querySelector("[role='menuitem']");
-    firstItem?.focus();
+    if (firstItem) firstItem.focus();
+    else menuRef.current?.focus();
 
     if (menu.copy || menu.copyLink || menu.share || menu.error) return undefined;
     const timeoutId = window.setTimeout(closeMenu, RESTRICTED_NOTICE_DURATION);
@@ -84,7 +93,8 @@ export function InteractionProvider({ children }) {
 
   useEffect(() => {
     if (menu) return undefined;
-    const target = suppressClickRef.current?.restoreTarget;
+    const target = focusReturnRef.current;
+    focusReturnRef.current = null;
     if (target?.isConnected) target.focus?.({ preventScroll: true });
     return undefined;
   }, [menu]);
