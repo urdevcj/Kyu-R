@@ -4,15 +4,7 @@ import Switch from "@/components/ui/Switch";
 import { applyFontFamily, DEFAULT_FONT_FAMILY } from "@/utils/appearanceFonts";
 
 const STORAGE_KEY = "kyu-r:appearance:v1";
-const DEFAULT_PREFERENCES = { theme: "system", colorTheme: "default", reducedMotion: false, forceFullScreen: false };
-const COLOR_THEMES = [
-  { value: "default", label: "Rose", color: "#9d1b81" },
-  { value: "violet", label: "Violet", color: "#6750a4" },
-  { value: "blue", label: "Ocean", color: "#3565b8" },
-  { value: "teal", label: "Teal", color: "#006a60" },
-  { value: "green", label: "Forest", color: "#496b2d" },
-  { value: "orange", label: "Amber", color: "#925000" },
-];
+const DEFAULT_PREFERENCES = { theme: "system", colorTheme: "violet", reducedMotion: false, forceFullScreen: false };
 const THEMES = [
   { value: "system", label: "System", description: "Follow device" },
   { value: "light", label: "Light", description: "Bright surfaces" },
@@ -24,7 +16,7 @@ function readPreferences() {
     const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "null");
     return {
       theme: ["system", "light", "dark"].includes(stored?.theme) ? stored.theme : "system",
-      colorTheme: COLOR_THEMES.some((item) => item.value === stored?.colorTheme) ? stored.colorTheme : "default",
+      colorTheme: "violet",
       reducedMotion: Boolean(stored?.reducedMotion),
       forceFullScreen: Boolean(stored?.forceFullScreen),
     };
@@ -38,7 +30,7 @@ function applyPreferences(preferences) {
   const systemDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
   const dark = preferences.theme === "dark" || (preferences.theme === "system" && systemDark);
   root.classList.toggle("dark", Boolean(dark));
-  root.dataset.colorTheme = COLOR_THEMES.some((item) => item.value === preferences.colorTheme) ? preferences.colorTheme : "default";
+  root.dataset.colorTheme = "violet";
   root.dataset.reducedMotion = preferences.reducedMotion ? "true" : "false";
   applyFontFamily(DEFAULT_FONT_FAMILY, "adaptive");
 }
@@ -132,25 +124,6 @@ export default function AppearanceSettings() {
                     {selected && <KyuIcon name="checkCircle" className="size-4 shrink-0" />}
                   </span>
                   <span className="text-xs text-[var(--kyu-muted)]">{item.description}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="space-y-3 p-4 sm:p-5">
-          <div>
-            <h3 className="text-sm font-semibold text-[var(--kyu-ink)]">Accent color</h3>
-            <p className="mt-1 text-sm text-[var(--kyu-muted)]">Choose the highlight color used across the interface.</p>
-          </div>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-            {COLOR_THEMES.map((item) => {
-              const selected = preferences.colorTheme === item.value;
-              return (
-                <button key={item.value} type="button" disabled={!ready} aria-pressed={selected} onClick={() => updatePreferences({ colorTheme: item.value })} className={`flex min-h-16 items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] disabled:opacity-60 ${selected ? "border-[var(--kyu-purple)] bg-[var(--kyu-purple-soft)]" : "border-[var(--kyu-border)] bg-[var(--color-bg-muted)] hover:border-[var(--kyu-border-strong)]"}`}>
-                  <span className="size-5 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: item.color }} aria-hidden="true" />
-                  <span className={`min-w-0 flex-1 truncate text-xs font-semibold ${selected ? "text-[var(--kyu-purple)]" : "text-[var(--kyu-ink)]"}`}>{item.label}</span>
-                  {selected && <KyuIcon name="check" className="size-3.5 shrink-0 text-[var(--kyu-purple)]" />}
                 </button>
               );
             })}
