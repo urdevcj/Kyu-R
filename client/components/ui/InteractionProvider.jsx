@@ -193,6 +193,16 @@ export function InteractionProvider({ children }) {
     };
 
     const onClickCapture = (event) => {
+      const downloadLink = event.target?.closest?.("a[download]");
+      if (
+        downloadLink
+        && !downloadLink.closest?.("[data-allow-global-download='true'], [data-disable-global-protection='true']")
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+
       const suppressed = suppressClickRef.current;
       if (!suppressed) return;
       suppressClickRef.current = null;
