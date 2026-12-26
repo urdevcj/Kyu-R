@@ -73,19 +73,19 @@ const Input = forwardRef(function Input(
           aria-invalid={hasError}
           aria-describedby={hasError ? errorId : hint ? hintId : undefined}
           className={cn(
-            "w-full min-w-0 rounded-[var(--control-radius)] border-2 bg-[var(--kyu-card)] font-medium text-[var(--kyu-ink)] outline-none",
+            "w-full min-w-0 rounded-[var(--control-radius)] border bg-[var(--kyu-card)] font-medium text-[var(--kyu-ink)] outline-none",
             "placeholder:font-normal placeholder:text-[var(--kyu-muted)]",
-            "transition-[border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
+            "transition-[color,border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
             sizeStyles[size],
             leftIcon && "pl-9",
             rightIcon && "pr-9",
             !hasError && !readOnly && [
-              "border-[var(--kyu-border-strong)]",
-              "hover:border-[var(--kyu-purple)]/70",
-              "focus:border-[var(--kyu-purple)] focus:ring-4 focus:ring-[var(--kyu-purple)]/15 focus:shadow-[0_0_0_1px_var(--kyu-purple)]",
+              "border-[var(--kyu-border-strong)] shadow-[0_1px_2px_rgb(0_0_0/0.03)]",
+              "hover:border-[var(--kyu-purple)]/60 hover:bg-[var(--kyu-purple-soft)]/20",
+              "focus:border-[var(--kyu-purple)] focus:bg-[var(--kyu-card)] focus:ring-4 focus:ring-[var(--kyu-purple)]/12 focus:shadow-[0_0_0_1px_var(--kyu-purple)]",
             ],
             hasError && [
-              "border-[var(--kyu-error)]",
+              "border-[var(--kyu-error)] bg-[var(--kyu-error)]/[0.025]",
               "focus:border-[var(--kyu-error)] focus:ring-4 focus:ring-[var(--kyu-error)]/10",
             ],
             disabled && [
