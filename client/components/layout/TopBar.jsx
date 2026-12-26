@@ -114,8 +114,8 @@ function TopBarLink({ href, label, active, children, className, unreadCount = 0 
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] focus-visible:ring-offset-2 motion-reduce:transition-none",
         className,
         active
-          ? "border-[var(--kyu-purple)]/15 bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]"
-          : "text-[var(--kyu-muted)] hover:border-[var(--kyu-border)] hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-ink)]"
+          ? "text-[var(--kyu-purple)]"
+          : "text-[var(--kyu-muted)] hover:text-[var(--kyu-ink)]"
       )}
     >
       {children}
