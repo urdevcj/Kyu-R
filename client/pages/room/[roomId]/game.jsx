@@ -143,7 +143,7 @@ export default function GamePage() {
 
   return (
     <div className="kyu-room-game relative min-h-[100dvh] bg-[var(--kyu-card)] text-[var(--kyu-ink)] match-arena">
-      <header className="match-hud sticky top-0 z-30 border-b border-[var(--kyu-border)] bg-[var(--color-bg-muted)]/95 px-4 py-3 backdrop-blur-xl sm:px-6">
+      <header className="match-hud sticky top-0 z-30 border-b border-[var(--kyu-border)] bg-[var(--kyu-card)] px-4 py-3 sm:px-6">
         <div className="mx-auto flex w-full min-w-0 max-w-[90rem] flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[0.625rem] font-bold uppercase tracking-[0.16em] text-[var(--kyu-muted)] sm:text-xs">Live match</p>
