@@ -6855,3 +6855,88 @@ body {
  .kyu-admin-research-redesign .kyu-research-refresh,.kyu-admin-research-redesign .kyu-research-error-retry{transition:none}
 }
 :root[data-reduced-motion="true"] .kyu-admin-research-redesign .kyu-research-refresh,:root[data-reduced-motion="true"] .kyu-admin-research-redesign .kyu-research-error-retry{transition:none}
+
+
+/* My Research Profile — cohesive Kyu-R violet learning workspace. */
+.kyu-admin-research-profile { --kyu-profile-accent: var(--kyu-purple); --kyu-profile-soft: var(--kyu-purple-soft, color-mix(in srgb, var(--kyu-purple) 9%, var(--kyu-card))); gap: 1.1rem; }
+.kyu-profile-heading { align-items: center; border: 1px solid color-mix(in srgb, var(--kyu-purple) 17%, var(--kyu-border)); border-radius: 1.1rem; padding: 1.35rem 1.45rem; background: linear-gradient(115deg, color-mix(in srgb, var(--kyu-purple) 8%, var(--kyu-card)), var(--kyu-card) 68%); box-shadow: var(--shadow-card); animation: none; }
+.kyu-profile-heading-copy { min-width: 0; }
+.kyu-profile-heading h1 { display: flex; align-items: center; gap: .7rem; margin-top: .45rem; font-size: clamp(1.55rem, 3vw, 2.05rem); letter-spacing: -.045em; }
+.kyu-profile-heading-icon { display: grid; width: 2.65rem; height: 2.65rem; flex: 0 0 auto; place-items: center; border: 1px solid color-mix(in srgb, var(--kyu-purple) 20%, var(--kyu-border)); border-radius: .85rem; color: var(--kyu-purple); background: var(--kyu-card); box-shadow: 0 3px 0 color-mix(in srgb, var(--kyu-purple) 13%, transparent); }
+.kyu-profile-heading p { max-width: 42rem; margin-top: .45rem; font-size: .78rem; }
+.kyu-profile-state { border-color: color-mix(in srgb, var(--kyu-purple) 18%, var(--kyu-border)); background: var(--kyu-card); font-size: .66rem; }
+.kyu-profile-state.is-published .kyu-profile-state-dot { background: var(--kyu-purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--kyu-purple) 13%, transparent); }
+.kyu-profile-state.is-draft .kyu-profile-state-dot { background: var(--kyu-gold); }
+.kyu-profile-workspace { grid-template-columns: 13.75rem minmax(0, 1fr); gap: 1rem; }
+.kyu-profile-sidebar, .kyu-profile-form, .kyu-profile-status-panel { border-color: var(--kyu-border); border-radius: 1rem; box-shadow: var(--shadow-card); }
+.kyu-profile-sidebar-top { background: color-mix(in srgb, var(--kyu-purple) 5%, var(--kyu-card)); }
+.kyu-profile-sidebar-top strong { font-size: .86rem; }
+.kyu-profile-nav { gap: .3rem; padding: .6rem; }
+.kyu-profile-nav-item { min-height: 3.75rem; border-radius: .75rem; }
+.kyu-profile-nav-item:hover { background: var(--kyu-profile-soft); }
+.kyu-profile-nav-item.is-active { border-color: color-mix(in srgb, var(--kyu-purple) 28%, var(--kyu-border)); color: var(--kyu-ink); background: var(--kyu-profile-soft); box-shadow: inset 3px 0 0 var(--kyu-purple); }
+.kyu-profile-nav-number { border-radius: .55rem; font-size: .58rem; }
+.kyu-profile-nav-item.is-active .kyu-profile-nav-number { border-color: var(--kyu-purple); color: white; background: var(--kyu-purple); }
+.kyu-profile-nav-copy strong { font-size: .66rem; }
+.kyu-profile-nav-copy small { font-size: .54rem; }
+.kyu-profile-sidebar-note { background: color-mix(in srgb, var(--kyu-purple) 4%, var(--kyu-card)); }
+.kyu-profile-form { gap: 0; background: var(--kyu-card); }
+.kyu-profile-form-intro { align-items: center; padding: 1.2rem 1.3rem; background: color-mix(in srgb, var(--kyu-purple) 5%, var(--kyu-card)); }
+.kyu-profile-form-intro h2 { font-size: 1rem; }
+.kyu-profile-form-intro p { font-size: .68rem; }
+.kyu-profile-readonly-tag { border-color: color-mix(in srgb, var(--kyu-purple) 20%, var(--kyu-border)); color: var(--kyu-purple); background: var(--kyu-profile-soft); }
+.kyu-profile-section { gap: 1rem; margin: .8rem 1rem 0; border: 1px solid var(--kyu-border); border-radius: .9rem; padding: 1.15rem; background: var(--kyu-card); scroll-margin-top: 5.5rem; }
+.kyu-profile-section:last-of-type { margin-bottom: .15rem; }
+.kyu-profile-section-heading { align-items: center; gap: .75rem; }
+.kyu-profile-section-heading > span { width: 2rem; height: 2rem; border-color: color-mix(in srgb, var(--kyu-purple) 22%, var(--kyu-border)); border-radius: .65rem; color: var(--kyu-purple); background: var(--kyu-profile-soft); font-size: .62rem; }
+.kyu-profile-section-heading h3 { font-size: .9rem; }
+.kyu-profile-section-heading p { font-size: .64rem; }
+.kyu-profile-section label > span:first-child { font-weight: 720; }
+.kyu-profile-section :is(input:not([type="checkbox"]), textarea) { border-color: var(--kyu-border-strong); border-radius: .7rem; background: var(--kyu-card); transition: border-color 150ms ease, box-shadow 150ms ease; }
+.kyu-profile-section :is(input:not([type="checkbox"]), textarea):focus { border-color: var(--kyu-purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--kyu-purple) 13%, transparent); outline: none; }
+.kyu-profile-section [type="checkbox"] { accent-color: var(--kyu-purple); }
+.kyu-profile-section [class*="rounded-xl"][class*="border"] { border-radius: .78rem; }
+.kyu-profile-section > div.space-y-3 > div.space-y-3 { border-radius: .8rem; background: color-mix(in srgb, var(--color-bg-muted) 45%, var(--kyu-card)); }
+.kyu-profile-section > div.space-y-3 > div.space-y-3:focus-within { border-color: color-mix(in srgb, var(--kyu-purple) 50%, var(--kyu-border)); background: var(--kyu-card); }
+.kyu-profile-section > div.space-y-2 > div.flex, .kyu-profile-section > div.space-y-3 > div.flex { animation: none; }
+.kyu-profile-section button:not([type="submit"]) { transition: color 150ms ease, background-color 150ms ease, transform 150ms ease; }
+.kyu-profile-section button:not([type="submit"]):hover { background: var(--kyu-profile-soft); }
+.kyu-profile-section button:focus-visible, .kyu-profile-nav-item:focus-visible { outline: 2px solid var(--kyu-purple); outline-offset: 2px; }
+.kyu-profile-savebar { gap: .8rem; margin: 1rem 1rem 1.15rem; border-color: color-mix(in srgb, var(--kyu-purple) 20%, var(--kyu-border)); border-radius: .9rem; padding: .85rem 1rem; background: color-mix(in srgb, var(--kyu-card) 95%, transparent); }
+.kyu-profile-save-dot { background: var(--kyu-purple); }
+.kyu-profile-save-copy { font-size: .65rem; }
+.kyu-profile-save-actions { width: auto; }
+.kyu-profile-save-actions > button { min-height: 2.8rem; border-radius: .75rem; }
+.kyu-profile-status-heading { background: color-mix(in srgb, var(--kyu-purple) 5%, var(--kyu-card)); }
+.kyu-profile-status-heading h2 { font-size: .9rem; }
+.kyu-profile-status-heading p { font-size: .64rem; }
+.kyu-profile-status-card { gap: .35rem; }
+.kyu-profile-status-actions { padding-top: .25rem; }
+.kyu-profile-status-actions > button { min-height: 2.45rem; }
+.kyu-profile-status-panel > .rounded-xl { border-radius: .85rem; }
+@media (max-width: 900px) {
+  .kyu-profile-workspace { grid-template-columns: minmax(0, 1fr); }
+  .kyu-profile-sidebar { top: .5rem; }
+  .kyu-profile-nav-item { min-width: 10.5rem; }
+}
+@media (max-width: 600px) {
+  .kyu-admin-research-profile { gap: .85rem; }
+  .kyu-profile-heading { align-items: flex-start; gap: .85rem; padding: 1.05rem; }
+  .kyu-profile-heading h1 { gap: .55rem; font-size: 1.55rem; }
+  .kyu-profile-heading-icon { width: 2.35rem; height: 2.35rem; border-radius: .72rem; }
+  .kyu-profile-heading p { font-size: .84rem; }
+  .kyu-profile-state { min-height: 2.35rem; font-size: .75rem; }
+  .kyu-profile-form-intro { padding: 1rem; }
+  .kyu-profile-section { margin: .65rem .65rem 0; gap: .9rem; padding: .95rem; }
+  .kyu-profile-section-heading h3 { font-size: 1rem; }
+  .kyu-profile-section-heading p { font-size: .8rem; }
+  .kyu-profile-section label > span:first-child, .kyu-profile-section .text-sm.font-medium { font-size: .95rem; }
+  .kyu-profile-section .mt-1\.5 { font-size: .8rem; }
+  .kyu-profile-savebar { margin: .75rem; padding: .8rem; }
+  .kyu-profile-save-actions, .kyu-profile-save-actions > button { width: 100%; }
+  .kyu-profile-status-actions { gap: .55rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-admin-research-profile *, .kyu-admin-research-profile *::before, .kyu-admin-research-profile *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}
+:root[data-reduced-motion="true"] .kyu-admin-research-profile *, :root[data-reduced-motion="true"] .kyu-admin-research-profile *::before, :root[data-reduced-motion="true"] .kyu-admin-research-profile *::after { animation: none !important; transition: none !important; }
