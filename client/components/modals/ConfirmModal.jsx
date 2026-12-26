@@ -8,7 +8,7 @@ import Button from "@/components/ui/Button";
 const VARIANT_CONFIG = {
   primary: {
     confirm: "primary",
-    icon: null,
+    icon: <KyuIcon name="check" className="h-5 w-5" />,
   },
   destructive: {
     confirm: "destructive",
@@ -47,41 +47,34 @@ export default function ConfirmModal() {
 
   const variantConfig =
     VARIANT_CONFIG[confirmVariant] ?? VARIANT_CONFIG.primary;
-
   const isDestructive = confirmVariant === "destructive";
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={closeModal}
-      title={title}
-      size="sm"
-    >
+    <Modal isOpen={isOpen} onClose={closeModal} title={title} size="sm">
       <div className="flex flex-col gap-5">
-        {/* Warning icon for destructive actions */}
-        {isDestructive && variantConfig.icon && (
-          <div className="flex justify-center">
-            <span
-              className={cn(
-                "flex h-12 w-12 items-center justify-center rounded-full",
-                "bg-error/10 text-error dark:bg-error/15"
-              )}
-            >
-              {variantConfig.icon}
-            </span>
-          </div>
-        )}
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden="true"
+            className={cn(
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl",
+              isDestructive
+                ? "bg-[var(--kyu-error)]/10 text-[var(--kyu-error)]"
+                : "bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]"
+            )}
+          >
+            {variantConfig.icon}
+          </span>
+          {description && (
+            <p className="min-w-0 pt-1 text-sm leading-relaxed text-[var(--kyu-muted)]">
+              {description}
+            </p>
+          )}
+        </div>
 
-        {description && (
-          <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-            {description}
-          </p>
-        )}
-
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-2 border-t border-[var(--kyu-border)] pt-4 sm:flex-row sm:justify-end">
           <Button
             type="button"
-            variant="ghost"
+            variant="secondary"
             size="md"
             className="w-full sm:w-fit"
             onClick={closeModal}
