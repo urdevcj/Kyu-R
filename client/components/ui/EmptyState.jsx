@@ -27,23 +27,50 @@ const sizeStyles = {
   },
 };
 
+const toneStyles = {
+  default: {
+    surface: "border-[color-mix(in_srgb,var(--kyu-purple)_18%,var(--kyu-border))] bg-[color-mix(in_srgb,var(--kyu-purple)_3%,var(--kyu-card))]",
+    icon: "border-[color-mix(in_srgb,var(--kyu-purple)_12%,var(--kyu-border))] bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]",
+  },
+  success: {
+    surface: "border-[color-mix(in_srgb,var(--kyu-teal)_22%,var(--kyu-border))] bg-[color-mix(in_srgb,var(--kyu-teal)_4%,var(--kyu-card))]",
+    icon: "border-[color-mix(in_srgb,var(--kyu-teal)_18%,var(--kyu-border))] bg-[var(--kyu-teal-soft)] text-[var(--kyu-teal)]",
+  },
+  warning: {
+    surface: "border-[color-mix(in_srgb,var(--kyu-warning)_22%,var(--kyu-border))] bg-[color-mix(in_srgb,var(--kyu-warning)_4%,var(--kyu-card))]",
+    icon: "border-[color-mix(in_srgb,var(--kyu-warning)_18%,var(--kyu-border))] bg-[var(--color-warning-bg)] text-[var(--kyu-warning)]",
+  },
+  error: {
+    surface: "border-[color-mix(in_srgb,var(--kyu-error)_22%,var(--kyu-border))] bg-[color-mix(in_srgb,var(--kyu-error)_4%,var(--kyu-card))]",
+    icon: "border-[color-mix(in_srgb,var(--kyu-error)_18%,var(--kyu-border))] bg-[var(--kyu-coral-soft)] text-[var(--kyu-error)]",
+  },
+  info: {
+    surface: "border-[color-mix(in_srgb,var(--kyu-blue)_22%,var(--kyu-border))] bg-[color-mix(in_srgb,var(--kyu-blue)_4%,var(--kyu-card))]",
+    icon: "border-[color-mix(in_srgb,var(--kyu-blue)_18%,var(--kyu-border))] bg-[var(--kyu-blue-soft)] text-[var(--kyu-blue)]",
+  },
+};
+
 const EmptyState = ({
   icon,
   title,
   description,
   action,
   size = "md",
+  tone = "default",
   className,
 }) => {
   const styles = sizeStyles[size] ?? sizeStyles.md;
+  const toneStyle = toneStyles[tone] ?? toneStyles.default;
 
   return (
     <div
       data-empty-state
       data-size={sizeStyles[size] ? size : "md"}
+      data-tone={toneStyles[tone] ? tone : "default"}
       className={cn(
         "kyu-empty-state flex w-full min-w-0 flex-col items-center justify-center text-center",
-        "border border-[var(--kyu-border)] bg-[color-mix(in_srgb,var(--kyu-purple)_3%,var(--kyu-card))]",
+        "border",
+        toneStyle.surface,
         "shadow-[0_2px_0_color-mix(in_srgb,var(--kyu-ink)_4%,transparent)]",
         styles.wrapper,
         className
@@ -55,7 +82,7 @@ const EmptyState = ({
           className={cn(
             "kyu-empty-state-icon flex shrink-0 items-center justify-center",
             "border border-[color-mix(in_srgb,var(--kyu-purple)_12%,var(--kyu-border))]",
-            "bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]",
+            toneStyle.icon,
             "shadow-[0_3px_0_color-mix(in_srgb,var(--kyu-purple)_10%,transparent)]",
             styles.iconShell
           )}
