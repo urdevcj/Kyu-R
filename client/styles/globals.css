@@ -95,8 +95,8 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--kyu-font-family);
     line-height: 1.25;
-    font-weight: 700;
-    letter-spacing: -0.025em;
+    font-weight: 650;
+    letter-spacing: -0.02em;
   }
 
   a { color: var(--color-brand); text-decoration: none; }
