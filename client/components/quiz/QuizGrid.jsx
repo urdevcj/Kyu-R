@@ -26,6 +26,33 @@ const EMPTY_CONFIGS = {
   },
 };
 
+function QuizCardSkeleton() {
+  return (
+    <li className="overflow-hidden rounded-[1.4rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)]" aria-hidden="true">
+      <div className="flex min-h-[5.5rem] items-center gap-3 bg-[var(--kyu-purple-soft)] px-5 py-4">
+        <span className="h-11 w-11 animate-pulse rounded-2xl bg-[var(--kyu-purple)]/10" />
+        <span className="grid flex-1 gap-2">
+          <span className="h-2.5 w-24 animate-pulse rounded-full bg-[var(--kyu-purple)]/15" />
+          <span className="h-2 w-32 animate-pulse rounded-full bg-[var(--kyu-purple)]/10" />
+        </span>
+      </div>
+      <div className="grid gap-4 p-5">
+        <span className="h-5 w-4/5 animate-pulse rounded-md bg-[var(--color-bg-muted)]" />
+        <span className="h-3 w-full animate-pulse rounded-md bg-[var(--color-bg-muted)]" />
+        <span className="h-3 w-2/3 animate-pulse rounded-md bg-[var(--color-bg-muted)]" />
+        <div className="flex gap-2">
+          <span className="h-6 w-20 animate-pulse rounded-full bg-[var(--kyu-purple-soft)]" />
+          <span className="h-6 w-16 animate-pulse rounded-full bg-[var(--color-bg-muted)]" />
+        </div>
+        <div className="mt-2 flex items-center gap-3 border-t border-[var(--kyu-border)] pt-4">
+          <span className="h-8 w-8 animate-pulse rounded-full bg-[var(--color-bg-muted)]" />
+          <span className="h-3 w-24 animate-pulse rounded-full bg-[var(--color-bg-muted)]" />
+        </div>
+      </div>
+    </li>
+  );
+}
+
 export default function QuizGrid({
   quizzes,
   loading = false,
@@ -40,10 +67,24 @@ export default function QuizGrid({
   className,
   returnTo,
 }) {
+  const gridClassName = cn(
+    "grid gap-4",
+    !columns && "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+    columns === 2 && "grid-cols-1 sm:grid-cols-2",
+    columns === 3 && "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+    columns === 4 && "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+    className
+  );
+
   if (loading && (!Array.isArray(quizzes) || quizzes.length === 0)) {
     return (
-      <div aria-busy="true" className="flex items-center justify-center py-20">
-        <Spinner size="lg" color="brand" label="Loading quizzes..." />
+      <div aria-busy="true">
+        <span className="sr-only" role="status">Loading quizzes</span>
+        <ul className={gridClassName} role="list">
+          {Array.from({ length: columns === 2 ? 2 : 4 }, (_, index) => (
+            <QuizCardSkeleton key={index} />
+          ))}
+        </ul>
       </div>
     );
   }
@@ -72,25 +113,15 @@ export default function QuizGrid({
   return (
     <div aria-busy={loading || loadingMore} className="space-y-4">
       {errorNotice}
-      <ul
-        role="list"
-        className={cn(
-          "grid gap-4",
-          !columns && "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
-          columns === 2 && "grid-cols-1 sm:grid-cols-2",
-          columns === 3 && "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
-          columns === 4 && "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
-          className
-        )}
-      >
+      <ul role="list" className={gridClassName}>
         {quizzes.map((quiz) => (
-          <li key={quiz.id} className="flex flex-col gap-3">
+          <li key={quiz.id} className="flex min-w-0 flex-col gap-3">
             <QuizCard quiz={quiz} className="h-full" returnTo={returnTo} />
             {typeof renderActions === "function" ? renderActions(quiz) : null}
           </li>
         ))}
         {loadingMore && (
-          <li className="col-span-full flex items-center justify-center gap-3 rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 py-5 text-sm text-[var(--kyu-muted)]" aria-live="polite">
+          <li className="col-span-full flex items-center justify-center gap-3 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 py-5 text-sm font-semibold text-[var(--kyu-muted)]" aria-live="polite">
             <Spinner size="sm" color="brand" label="Loading more quizzes..." />
             Loading more quizzes
           </li>
