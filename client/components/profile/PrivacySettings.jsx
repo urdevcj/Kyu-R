@@ -31,7 +31,7 @@ export default function PrivacySettings({ profileVisibility = "public" }) {
     <section className="kyu-settings-privacy overflow-hidden rounded-[1.125rem] border border-[var(--kyu-border)] bg-[var(--kyu-card)]">
       <div className="kyu-settings-privacy-heading border-b border-[var(--kyu-border)] px-4 py-4 sm:px-5">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--kyu-teal-soft)] text-[#145b46]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]">
             <PrivacyIcon />
           </span>
           <div className="min-w-0">
@@ -87,7 +87,7 @@ function VisibilityOption({ selected, disabled, onClick, title, description, ico
       disabled={disabled}
       aria-pressed={selected}
       className={`kyu-settings-visibility-option ${selected
-        ? "flex min-h-20 min-w-0 items-center gap-2.5 rounded-[.875rem] border border-[var(--kyu-purple)] bg-[var(--kyu-teal-soft)] px-3 py-3 text-left text-[#145b46] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)] disabled:cursor-wait disabled:opacity-60"
+        ? "flex min-h-20 min-w-0 items-center gap-2.5 rounded-[.875rem] border border-[var(--kyu-purple)] bg-[var(--kyu-purple-soft)] px-3 py-3 text-left text-[var(--kyu-purple)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)] disabled:cursor-wait disabled:opacity-60"
         : "flex min-h-20 min-w-0 items-center gap-2.5 rounded-[.875rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-3 py-3 text-left text-[var(--kyu-ink)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)] disabled:cursor-wait disabled:opacity-60"}`}
     >
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-bg-muted)] text-[var(--kyu-muted)]">

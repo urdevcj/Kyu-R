@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { KyuIcon } from "@/components/icons";
 import Switch from "@/components/ui/Switch";
-import { applyFontFamily, DEFAULT_FONT_FAMILY } from "@/utils/appearanceFonts";
+import { applyFontFamily } from "@/utils/appearanceFonts";
 
 const STORAGE_KEY = "kyu-r:appearance:v1";
 const DEFAULT_PREFERENCES = { theme: "system", colorTheme: "default", reducedMotion: false, forceFullScreen: false };
@@ -40,7 +40,7 @@ function applyPreferences(preferences) {
   root.classList.toggle("dark", Boolean(dark));
   root.dataset.colorTheme = COLOR_THEMES.some((item) => item.value === preferences.colorTheme) ? preferences.colorTheme : "default";
   root.dataset.reducedMotion = preferences.reducedMotion ? "true" : "false";
-  applyFontFamily(DEFAULT_FONT_FAMILY, "adaptive");
+  applyFontFamily();
 }
 
 export default function AppearanceSettings() {
