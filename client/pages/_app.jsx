@@ -11,6 +11,7 @@ import { useAdminSettings } from "../hooks/useAdminSettings";
 import { useAdminStore, useAuthStore, useUiStore } from "../store";
 import ToastContainer from "../components/ui/Toast";
 import { InteractionProvider } from "../components/ui/InteractionProvider";
+import ContentWatermark from "../components/ui/ContentWatermark";
 import GlobalLoadingOverlay from "../components/layout/GlobalLoadingOverlay";
 import DeploymentUpdateManager from "../components/layout/DeploymentUpdateManager";
 import ConfirmModal from "../components/modals/ConfirmModal";
@@ -338,6 +339,7 @@ export default function App({ Component, pageProps }) {
         <QuickJoinModal />
         <DeploymentUpdateManager />
         <GlobalLoadingOverlay message={initialAppLoading && !isProfileRootRoute ? "Loading page…" : undefined} />
+        <ContentWatermark />
       </>
     </InteractionProvider>
   );
