@@ -37,16 +37,16 @@ export default function AdminNav({ className }) {
 
   return (
     <nav aria-label="Admin sections" className={cn("kyu-admin-navigation mb-7 min-w-0", className)}>
-      <div className="kyu-admin-navigation-shell">
-        <div className="kyu-admin-navigation-heading">
-          <span>Workspace</span>
-          <span className="kyu-admin-navigation-hint">Choose an area</span>
+      <div className="kyu-admin-navigation-shell overflow-hidden rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] shadow-sm">
+        <div className="kyu-admin-navigation-heading flex items-center justify-between gap-3 border-b border-[var(--kyu-border)] px-4 py-3">
+          <span className="text-sm font-extrabold text-[var(--kyu-ink)]">Workspace</span>
+          <span className="text-xs font-semibold text-[var(--kyu-muted)]">Admin</span>
         </div>
-        <div className="kyu-admin-navigation-scroll" tabIndex={0} aria-label="Scrollable admin navigation">
+        <div className="kyu-admin-navigation-scroll flex items-stretch gap-2 overflow-x-auto overscroll-x-contain p-2 scrollbar-hide" tabIndex={0} aria-label="Scrollable admin navigation">
           {visibleGroups.map((group) => (
-            <section key={group.label} className="kyu-admin-navigation-group" aria-label={group.label}>
-              <span className="kyu-admin-navigation-group-label">{group.label}</span>
-              <ul role="list" className="kyu-admin-navigation-list">
+            <section key={group.label} className="kyu-admin-navigation-group flex shrink-0 flex-col gap-1 rounded-xl bg-[var(--color-bg-muted)]/70 p-1.5" aria-label={group.label}>
+              <span className="kyu-admin-navigation-group-label px-2 py-1 text-[0.625rem] font-extrabold uppercase tracking-[0.1em] text-[var(--kyu-muted)]">{group.label}</span>
+              <ul role="list" className="kyu-admin-navigation-list flex items-center gap-1">
                 {group.items.map((item) => {
                   const active = item.href === ROUTES.ADMIN
                     ? router.pathname === item.href
@@ -58,9 +58,11 @@ export default function AdminNav({ className }) {
                         aria-current={active ? "page" : undefined}
                         data-active={active ? "true" : "false"}
                         className={cn(
-                          "kyu-admin-nav-link inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition-colors",
-                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2",
-                          active ? "is-active" : "text-[var(--kyu-muted)] hover:text-[var(--kyu-ink)]"
+                          "kyu-admin-nav-link inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-bold transition-[color,background-color,box-shadow] duration-150",
+                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] focus-visible:ring-offset-1",
+                          active
+                            ? "is-active bg-[var(--kyu-purple)] text-white shadow-[0_2px_0_var(--kyu-purple-pressed)]"
+                            : "text-[var(--kyu-muted)] hover:bg-[var(--kyu-purple-soft)] hover:text-[var(--kyu-purple)]"
                         )}
                       >
                         <KyuIcon name={item.icon} className="size-[1.0625rem] shrink-0" />
