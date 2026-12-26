@@ -117,9 +117,6 @@ export default function Sidebar({
         ))}
       </nav>
 
-      <div className="shrink-0 border-t border-[var(--kyu-border)] px-4 py-3">
-        <p className="text-xs font-semibold text-[var(--kyu-muted)]">Learn, play, and grow with Kyu-R.</p>
-      </div>
     </aside>
   );
 }
