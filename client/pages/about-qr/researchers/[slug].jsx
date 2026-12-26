@@ -29,7 +29,7 @@ function formatLocalUpdatedAt(value) {
 
 function ProfileSection({ id, icon, title, children }) {
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="mt-5 min-w-0 scroll-mt-6 overflow-hidden rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] shadow-[var(--shadow-card)]">
+    <section id={id} aria-labelledby={`${id}-heading`} className="mt-0 min-w-0 scroll-mt-6 overflow-hidden rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)]">
       <header className="flex items-center gap-3 border-b border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 py-3.5 sm:px-5">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46]" aria-hidden="true">
           <KyuIcon name={icon} className="size-4" />
@@ -154,138 +154,61 @@ export default function ResearcherProfilePage() {
         <title>{researcherName} | Researchers</title>
         <meta name="description" content={researcher.summary} />
       </Head>
-
-      <main className="kyu-public-researcher kyu-public-info-page min-h-screen w-full overflow-x-hidden bg-[var(--kyu-page)] px-4 py-6 text-[var(--kyu-ink)] sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-        <div ref={profileContentRef} className="kyu-public-info-shell kyu-info-motion-content kyu-researcher-profile-motion mx-auto w-full max-w-4xl">
-          <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--kyu-muted)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]">
-            <KyuIcon name="arrowBack" className="h-4 w-4" />
-            All researchers
+      <main className="kyu-public-researcher kyu-public-info-page min-h-screen w-full overflow-x-hidden bg-[var(--kyu-page)] px-4 py-5 text-[var(--kyu-ink)] sm:px-6 sm:py-7 lg:px-8">
+        <div className="mx-auto w-full max-w-6xl min-w-0">
+          <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-card)] hover:text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]">
+            <KyuIcon name="arrowBack" className="h-4 w-4" /> All researchers
           </Link>
-
-          <header className="relative isolate mt-5 flex min-w-0 flex-col gap-4 overflow-hidden rounded-[2rem] border border-[var(--kyu-purple)]/20 bg-gradient-to-br from-[var(--kyu-purple-soft)]/55 via-[var(--kyu-card)] to-[var(--kyu-teal-soft)]/45 p-4 shadow-[var(--shadow-card)] sm:mt-6 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
-            {researcherImage ? (
-              <img src={researcherImage} alt={`Profile photo of ${researcherName}`} className="h-20 w-20 shrink-0 rounded-2xl border border-[var(--kyu-border)] object-cover shadow-sm ring-2 ring-[var(--kyu-card)] sm:h-24 sm:w-24" />
-            ) : (
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[var(--kyu-teal-soft)] text-[#145b46] sm:h-24 sm:w-24" aria-hidden="true">
-                <KyuIcon name="user" className="h-11 w-11" />
-              </div>
-            )}
-            <div className="min-w-0">
-              <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--kyu-purple)]"><KyuIcon name="researcher" className="size-4" />Kyu-R researcher</p>
-              <h1 className="mt-2 break-words font-display text-2xl font-bold tracking-tight sm:text-3xl">{researcherName}</h1>
-              <p className="mt-1 text-sm font-semibold text-[var(--kyu-muted)]">{researcher.role}</p>
-              {researcher.academicStrand && <p className="mt-1 text-xs text-[var(--kyu-muted)]">STRAND: {researcher.academicStrand}</p>}
-              {hasItems(fields) && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {fields.map((field) => <span key={field} className="rounded-full bg-[var(--kyu-teal-soft)] px-3 py-1 text-xs font-medium text-[#145b46]">{field}</span>)}
-                </div>
-              )}
-            </div>
-          </header>
-
-          <section aria-label="Research summary" className="mt-5 flex min-w-0 items-start gap-3 rounded-2xl border border-[var(--kyu-purple)]/20 bg-[var(--kyu-purple-soft)]/25 p-4 sm:mt-6 sm:p-5">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-purple)] text-[#fff]" aria-hidden="true">
-              <KyuIcon name="lightbulb" className="size-4" />
-            </span>
-            <p className="max-w-3xl text-sm leading-7 text-[var(--kyu-ink)] sm:text-base">{researcher.summary}</p>
-          </section>
-
-          {profileSections.length >= 3 && (
-            <nav aria-label="Researcher profile sections" className="mt-5 rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] p-4 sm:mt-6 sm:p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--kyu-purple)]">On this profile</p>
-              <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {profileSections.map((section, index) => (
-                  <li key={section.id}>
-                    <a href={`#${section.id}`} className="flex min-h-11 items-center gap-3 rounded-xl border border-[var(--kyu-border)]/70 bg-[var(--kyu-card)] px-3 py-2 text-sm font-medium text-[var(--kyu-ink)] transition-colors hover:border-[var(--kyu-purple)]/40 hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-muted)] motion-reduce:transition-none">
-                      <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--kyu-teal-soft)] text-[10px] font-bold tabular-nums text-[#145b46]">{String(index + 1).padStart(2, "0")}</span>
-                      {section.title}
+          <div ref={profileContentRef} className="kyu-info-motion-content mt-4 grid min-w-0 gap-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-6">
+            <aside className="min-w-0 lg:sticky lg:top-5 lg:self-start">
+              <div className="rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3">
+                <p className="px-2 py-2 text-xs font-bold text-[var(--kyu-muted)]">PROFILE SECTIONS</p>
+                <nav aria-label="Researcher profile sections" className="grid gap-1">
+                  {profileSections.map((section, index) => (
+                    <a key={section.id} href={`#${section.id}`} className="flex min-h-10 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-purple-soft)] hover:text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--color-bg-muted)] text-[10px] font-bold tabular-nums">{String(index + 1).padStart(2, "0")}</span>
+                      <span className="min-w-0">{section.title}</span>
                     </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          )}
-
-          {researcher.biography && (
-            <ProfileSection id="researcher-about" icon="user" title="About">
-              {String(researcher.biography).split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-            </ProfileSection>
-          )}
-
-          {contributions.length > 0 && (
-            <ProfileSection id="researcher-contributions" icon="verified" title="Role and contributions">
-              <ul className="list-disc space-y-2 pl-5">
-                {contributions.map((item, index) => <li key={index}>{item}</li>)}
-              </ul>
-            </ProfileSection>
-          )}
-
-          {skills.length > 0 && (
-            <ProfileSection id="researcher-skills" icon="sparkles" title="Relevant skills">
-              <div className="flex flex-wrap gap-2">
-                {skills.map((item) => <span key={item} className="rounded-full border border-[var(--kyu-border)] px-3 py-1.5 text-sm">{item}</span>)}
+                  ))}
+                  {profileSections.length === 0 && <p className="px-2 py-2 text-xs leading-5 text-[var(--kyu-muted)]">No additional profile sections have been published.</p>}
+                </nav>
               </div>
-            </ProfileSection>
-          )}
+              <div className="mt-3 rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3">
+                <p className="px-2 py-1 text-xs font-bold text-[var(--kyu-muted)]">RESEARCH TEAM</p>
+                <p className="px-2 text-xs leading-5 text-[var(--kyu-muted)]">Published researcher information for the Kyu-R project.</p>
+                <Link href={ROUTES.ABOUT_US_PAGES.RESEARCHERS} className="mt-2 inline-flex min-h-9 w-full items-center gap-2 rounded-lg px-2 text-xs font-semibold text-[var(--kyu-purple)] hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"><KyuIcon name="users" className="h-4 w-4" /> Browse all researchers</Link>
+              </div>
+            </aside>
 
-          {interests.length > 0 && (
-            <ProfileSection id="researcher-interests" icon="lightbulb" title="Research interests">
-              <ul className="list-disc space-y-2 pl-5">
-                {interests.map((item, index) => <li key={index}>{item}</li>)}
-              </ul>
-            </ProfileSection>
-          )}
-
-          {researcher.methodology && (
-            <ProfileSection id="researcher-approach" icon="chart" title="Research approach">
-              <p>{researcher.methodology}</p>
-            </ProfileSection>
-          )}
-
-          {projects.length > 0 && (
-            <ProfileSection id="researcher-projects" icon="create" title="Projects">
-              {projects.map((project, index) => (
-                <div key={project.title || index}>
-                  <h3 className="font-semibold text-[var(--kyu-ink)]">{project.title || "Project"}</h3>
-                  {project.description && <p>{project.description}</p>}
-                  {project.url && <ExternalLink href={project.url}>View project</ExternalLink>}
+            <div className="min-w-0 space-y-4">
+              <header className="overflow-hidden rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)]">
+                <div className="flex min-w-0 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
+                  {researcherImage ? <img src={researcherImage} alt={`Profile photo of ${researcherName}`} className="h-20 w-20 shrink-0 rounded-xl border border-[var(--kyu-border)] object-cover sm:h-24 sm:w-24" /> : <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-teal-soft)] text-[#145b46] sm:h-24 sm:w-24" aria-hidden="true"><KyuIcon name="user" className="h-10 w-10" /></div>}
+                  <div className="min-w-0 flex-1">
+                    <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--kyu-purple)]"><KyuIcon name="researcher" className="h-4 w-4" /> Kyu-R researcher</p>
+                    <h1 className="mt-1 break-words text-2xl font-extrabold tracking-tight text-[var(--kyu-ink)] sm:text-3xl">{researcherName}</h1>
+                    {researcher.role && <p className="mt-1 text-sm font-semibold text-[var(--kyu-muted)]">{researcher.role}</p>}
+                    {researcher.academicStrand && <p className="mt-1 text-xs text-[var(--kyu-muted)]">{researcher.academicStrand}</p>}
+                    {fields.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{fields.map((field) => <span key={field} className="rounded-md bg-[var(--kyu-teal-soft)] px-2.5 py-1 text-[10px] font-semibold text-[#145b46]">{field}</span>)}</div>}
+                  </div>
                 </div>
-              ))}
-            </ProfileSection>
-          )}
+                {researcher.summary && <div className="flex items-start gap-3 border-t border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 py-3.5 sm:px-5"><span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]"><KyuIcon name="info" className="h-4 w-4" /></span><p className="min-w-0 text-sm leading-6 text-[var(--kyu-ink)]">{researcher.summary}</p></div>}
+              </header>
 
-          {publications.length > 0 && (
-            <ProfileSection id="researcher-publications" icon="openBook" title="Publications and presentations">
-              {publications.map((publication, index) => (
-                <div key={publication.title || index}>
-                  <p className="font-semibold text-[var(--kyu-ink)]">{publication.title || "Untitled publication"}</p>
-                  {publication.citation && <p>{publication.citation}</p>}
-                  {publication.url && <ExternalLink href={publication.url}>Read publication</ExternalLink>}
-                </div>
-              ))}
-            </ProfileSection>
-          )}
-
-          {links.length > 0 && (
-            <ProfileSection id="researcher-links" icon="externalLink" title="Public research links">
-              <ul className="flex flex-wrap gap-x-5 gap-y-2">
-                {links.map((link, index) => (
-                  <li key={link.url || index}><ExternalLink href={link.url}>{link.label || link.url}</ExternalLink></li>
-                ))}
-              </ul>
-            </ProfileSection>
-          )}
-
-          {researcher.updatedAt && (
-            <p className="mt-9 border-t border-[var(--kyu-border)] pt-4 text-xs text-[var(--kyu-muted)]">
-              <span className="inline-flex items-center gap-1.5"><KyuIcon name="clock" className="size-3.5" />Profile updated: <time dateTime={researcher.updatedAt}>{formatLocalUpdatedAt(researcher.updatedAt)}</time></span>
-            </p>
-          )}
+              {researcher.biography && <ProfileSection id="researcher-about" icon="user" title="About">{String(researcher.biography).split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</ProfileSection>}
+              {contributions.length > 0 && <ProfileSection id="researcher-contributions" icon="verified" title="Role and contributions"><ul className="list-disc space-y-2 pl-5">{contributions.map((item, index) => <li key={index}>{item}</li>)}</ul></ProfileSection>}
+              {skills.length > 0 && <ProfileSection id="researcher-skills" icon="sparkles" title="Relevant skills"><div className="flex flex-wrap gap-2">{skills.map((item) => <span key={item} className="rounded-lg border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-3 py-1.5 text-sm">{item}</span>)}</div></ProfileSection>}
+              {interests.length > 0 && <ProfileSection id="researcher-interests" icon="lightbulb" title="Research interests"><ul className="list-disc space-y-2 pl-5">{interests.map((item, index) => <li key={index}>{item}</li>)}</ul></ProfileSection>}
+              {researcher.methodology && <ProfileSection id="researcher-approach" icon="chart" title="Research approach"><p>{researcher.methodology}</p></ProfileSection>}
+              {projects.length > 0 && <ProfileSection id="researcher-projects" icon="create" title="Projects"><div className="divide-y divide-[var(--kyu-border)]">{projects.map((project, index) => <div key={project.title || index} className="py-2 first:pt-0 last:pb-0"><h3 className="font-semibold text-[var(--kyu-ink)]">{project.title || "Project"}</h3>{project.description && <p className="mt-1">{project.description}</p>}{project.url && <ExternalLink href={project.url}>View project</ExternalLink>}</div>)}</div></ProfileSection>}
+              {publications.length > 0 && <ProfileSection id="researcher-publications" icon="openBook" title="Publications and presentations"><div className="divide-y divide-[var(--kyu-border)]">{publications.map((publication, index) => <div key={publication.title || index} className="py-2 first:pt-0 last:pb-0"><p className="font-semibold text-[var(--kyu-ink)]">{publication.title || "Untitled publication"}</p>{publication.citation && <p className="mt-1">{publication.citation}</p>}{publication.url && <ExternalLink href={publication.url}>Read publication</ExternalLink>}</div>)}</div></ProfileSection>}
+              {links.length > 0 && <ProfileSection id="researcher-links" icon="externalLink" title="Public research links"><ul className="flex flex-wrap gap-x-5 gap-y-2">{links.map((link, index) => <li key={link.url || index}><ExternalLink href={link.url}>{link.label || link.url}</ExternalLink></li>)}</ul></ProfileSection>}
+              {researcher.updatedAt && <p className="border-t border-[var(--kyu-border)] pt-3 text-xs text-[var(--kyu-muted)]"><span className="inline-flex items-center gap-1.5"><KyuIcon name="clock" className="h-3.5 w-3.5" /> Profile updated <time dateTime={researcher.updatedAt}>{formatLocalUpdatedAt(researcher.updatedAt)}</time></span></p>}
+            </div>
+          </div>
         </div>
       </main>
     </>
   );
-}
-
 ResearcherProfilePage.layout = "none";
 
