@@ -39,10 +39,6 @@ export default function AdminResearchPage() {
           <p>Explore aggregated learning activity and performance trends.</p>
         </div>
         <div className="kyu-research-hero-actions">
-          <div className={`kyu-research-status ${loading ? "is-loading" : error ? "is-error" : "is-ready"}`} role="status" aria-live="polite">
-            <span className="kyu-research-status-dot" />
-            {loading ? "Updating data" : error ? "Data unavailable" : "Data up to date"}
-          </div>
           <button type="button" onClick={() => setRetryKey((key) => key + 1)} disabled={loading} className="kyu-research-refresh">
             <KyuIcon name="refresh" className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             Refresh
