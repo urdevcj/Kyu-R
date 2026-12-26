@@ -29,7 +29,7 @@ function AccessMetric({ label, value, loading, detail, icon, tone }) {
   );
 }
 
-function SectionHeading({ eyebrow, title, detail, icon }) {
+function SectionHeading({ id, eyebrow, title, detail, icon }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">
@@ -38,7 +38,7 @@ function SectionHeading({ eyebrow, title, detail, icon }) {
         </span>
         <div className="min-w-0">
           <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.13em] text-[var(--kyu-purple)]">{eyebrow}</p>
-          <h2 className="mt-0.5 text-lg font-extrabold tracking-tight text-[var(--kyu-ink)]">{title}</h2>
+          <h2 id={id} className="mt-0.5 text-lg font-extrabold tracking-tight text-[var(--kyu-ink)]">{title}</h2>
         </div>
       </div>
       {detail && <span className="text-xs font-semibold text-[var(--kyu-muted)]">{detail}</span>}
@@ -152,14 +152,13 @@ export default function AdminUsersPage() {
       </section>
 
       <section aria-labelledby="user-roles-title" className="space-y-4">
-        <SectionHeading eyebrow="Account privileges" title="User roles" detail="Search and manage accounts" icon="shield" />
+        <SectionHeading id="user-roles-title" eyebrow="Account privileges" title="User roles" detail="Search and manage accounts" icon="shield" />
         <UserRoleManager canManageHistory={canManage} />
       </section>
 
       <section aria-labelledby="special-access-title" className="space-y-4">
         <div>
-          <SectionHeading eyebrow="Final Defense" title="Special access" detail="Restricted access lists" icon="lock" />
-          <p id="special-access-title" className="sr-only">Special access</p>
+          <SectionHeading id="special-access-title" eyebrow="Final Defense" title="Special access" detail="Restricted access lists" icon="shield" />
         </div>
         <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
           <div className="min-w-0 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-3 shadow-[0_2px_0_rgba(35,25,55,0.035)] sm:p-4">
