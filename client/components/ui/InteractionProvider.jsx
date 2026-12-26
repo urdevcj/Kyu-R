@@ -13,14 +13,17 @@ function isEditableTarget(target) {
 }
 
 function canCopySelection(target) {
-  if (isEditableTarget(target) || target?.closest?.("[data-disable-global-protection='true']")) return true;
+  if (
+    isEditableTarget(target)
+    || target?.closest?.("[data-disable-global-protection='true'], [data-allow-selection='true']")
+  ) return true;
 
   const selection = typeof window !== "undefined" ? window.getSelection?.() : null;
   const anchor = selection?.anchorNode;
   const selectedElement = anchor?.nodeType === 1 ? anchor : anchor?.parentElement;
   if (
     isEditableTarget(selectedElement)
-    || selectedElement?.closest?.("[data-disable-global-protection='true']")
+    || selectedElement?.closest?.("[data-disable-global-protection='true'], [data-allow-selection='true']")
   ) return true;
 
   return selectedElement?.closest?.("[data-kyu-context][data-allow-copy='true']") != null;
