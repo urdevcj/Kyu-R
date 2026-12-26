@@ -7,6 +7,7 @@ import Avatar from '../components/ui/Avatar';
 import Selection from '../components/ui/Selection';
 import Modal from '../components/ui/Modal';
 import { AnnouncementRichText } from '../components/announcements/AnnouncementRichText';
+import CommentOptionsMenu from '../components/announcements/CommentOptionsMenu';
 import {
   addAnnouncementComment,
   getAnnouncementComments,
@@ -735,30 +736,26 @@ export default function AnnouncementsPage() {
                     Reply
                   </button>
                 )}
-                {canReport && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setReportTarget({ announcementId: activeAnnouncement.id, comment });
-                      setReportReason('');
-                      setReportDetails('');
-                    }}
-                    className="inline-flex min-h-9 items-center rounded-full px-2 text-xs font-semibold text-[var(--kyu-muted)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"
-                  >
-                    Report
-                  </button>
-                )}
-                {canDelete && (
-                  <button
-                    type="button"
-                    onClick={() => removeComment(activeAnnouncement.id, comment)}
-                    disabled={deletePending === comment.id}
-                    aria-label={'Delete comment by ' + authorName}
-                    className="inline-flex min-h-9 items-center rounded-full px-2 text-xs font-semibold text-[var(--kyu-error)] transition-colors hover:bg-[var(--kyu-coral-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-error)] disabled:cursor-wait disabled:opacity-60"
-                  >
-                    {deletePending === comment.id ? 'Deleting…' : 'Delete'}
-                  </button>
-                )}
+                <CommentOptionsMenu
+                  options={[
+                    ...(canReport ? [{
+                      label: 'Report',
+                      icon: 'flag',
+                      onSelect: () => {
+                        setReportTarget({ announcementId: activeAnnouncement.id, comment });
+                        setReportReason('');
+                        setReportDetails('');
+                      },
+                    }] : []),
+                    ...(canDelete ? [{
+                      label: deletePending === comment.id ? 'Deleting…' : 'Delete',
+                      icon: 'trash',
+                      danger: true,
+                      disabled: deletePending === comment.id,
+                      onSelect: () => removeComment(activeAnnouncement.id, comment),
+                    }] : []),
+                  ]}
+                />
               </div>
             )}
             {!isDeleted && !activeAnnouncement.commentsDisabled && replyOpen[comment.id] && (
