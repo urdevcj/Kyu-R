@@ -394,9 +394,9 @@ export default function AdminAnnouncementsPage() {
                     <span>{item.commentsDisabled ? 'Discussion disabled' : 'Discussion enabled'}</span>
                   </div>
                   <div className="flex flex-wrap items-center justify-center gap-2 border-t border-[var(--kyu-border)] pt-3">
-                    <Link href={{ pathname: '/announcements/' + item.id + '/discussion', query: { from: 'linked' } }} className="inline-flex min-h-10 min-w-[8.5rem] items-center justify-center gap-2 rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] px-3.5 text-sm font-bold text-[var(--kyu-ink)] transition-colors hover:border-[var(--kyu-purple)]/35 hover:bg-[var(--kyu-purple-soft)] hover:text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]">
+                    {item.status === 'published' && <Link href={{ pathname: '/announcements/' + item.id + '/discussion', query: { from: 'linked' } }} className="inline-flex min-h-10 min-w-[8.5rem] items-center justify-center gap-2 rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] px-3.5 text-sm font-bold text-[var(--kyu-ink)] transition-colors hover:border-[var(--kyu-purple)]/35 hover:bg-[var(--kyu-purple-soft)] hover:text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]">
                       <KyuIcon name="message" className="size-4" />Discussion <span className="tabular-nums text-[var(--kyu-muted)]">{Number(item.commentCount ?? 0)}</span>
-                    </Link>
+                    </Link>}
                     {canManageAnnouncement(item) ? <>
                       <Button type="button" variant="secondary" size="md" className="min-w-[6.5rem] justify-center" disabled={busyItemIds.has(item.id)} onClick={() => startEditing(item)} leftIcon={<KyuIcon name="create" className="size-4" />}>Edit</Button>
                       {item.status !== 'published' && <Button type="button" size="md" className="min-w-[6.5rem] justify-center" disabled={busyItemIds.has(item.id)} onClick={() => handleStatusChange(item, 'published')} leftIcon={<KyuIcon name="megaphone" className="size-4" />}>Publish</Button>}
