@@ -167,88 +167,80 @@ export default function DashboardPage() {
 
   return (
     <main className="dashboard-kyur mx-auto w-full max-w-[88rem] space-y-8 pb-10 sm:space-y-10">
-      <section
-        aria-labelledby="dashboard-welcome-heading"
-        className={`dashboard-hero dashboard-hero--${isTeacher ? "teacher" : "student"} relative isolate overflow-hidden rounded-[1.75rem] p-5 text-white sm:rounded-[2rem] sm:p-8 lg:p-10`}
-      >
-        <div className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full border-[2.5rem] border-white/10" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-32 right-[25%] -z-10 h-72 w-72 rounded-full bg-white/10 blur-3xl" aria-hidden="true" />
-        <div className="relative grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(16rem,.75fr)] lg:items-center">
-          <div className="min-w-0">
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-extrabold tracking-wide text-white/90">
-              <KyuIcon name={isTeacher ? "trophy" : "sparkles"} className="h-4 w-4" />
-              {isTeacher ? "TEACHER HOME" : "YOUR LEARNING SPACE"}
-            </p>
-            <h1 id="dashboard-welcome-heading" className="max-w-2xl text-balance text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl">
-              {displayNameLoading ? (
-                <span aria-label="Loading display name" aria-busy="true" className="inline-block h-[.9em] w-40 animate-pulse rounded-md bg-white/20 align-baseline" />
-              ) : isTeacher ? (
-                <>Welcome back, {displayName}.</>
-              ) : totalAnswered > 0 ? (
-                <>Ready for your next challenge, {displayName}?</>
-              ) : (
-                <>Let’s make learning count, {displayName}.</>
-              )}
-            </h1>
-            <p className="mt-4 max-w-xl text-sm leading-6 text-white/80 sm:text-base sm:leading-7">
-              {isTeacher
-                ? "Create a quiz, host a live session, and keep your class moving."
-                : "Pick up where you left off or discover something new to learn."}
-            </p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              {isTeacher ? (
-                <>
-                  <Link href={ROUTES.ROOM_CREATE} className="dashboard-primary-action inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-purple)]">
-                    <KyuIcon name="play" className="h-4 w-4" /> Host a live game <KyuIcon name="arrowRight" className="h-4 w-4" />
-                  </Link>
-                  <Link href={ROUTES.CREATE} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-bold text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                    <KyuIcon name="create" className="h-4 w-4" /> Create a quiz
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <button type="button" onClick={() => openModal("quickJoin")} className="dashboard-primary-action inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-purple)]">
-                    <KyuIcon name="play" className="h-5 w-5" /> Join a live game <KyuIcon name="arrowRight" className="h-4 w-4" />
-                  </button>
-                  <Link href={ROUTES.LIBRARY} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-bold text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                    <KyuIcon name="book" className="h-4 w-4" /> Explore quizzes
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-
-          <aside className="dashboard-hero-aside relative flex min-h-48 flex-col justify-between gap-6 overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-sm sm:p-6" aria-label={isTeacher ? "Teaching workspace" : "Learning progress"}>
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-xs font-extrabold uppercase tracking-[.1em] text-white/75">{isTeacher ? "Ready to teach" : "Your progress so far"}</span>
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white"><KyuIcon name={isTeacher ? "trophy" : "book"} className="h-5 w-5" /></span>
-            </div>
-            {isTeacher ? (
-              <div>
-                <p className="text-xl font-extrabold leading-snug sm:text-2xl">Make your next lesson interactive.</p>
-                <p className="mt-2 text-sm leading-6 text-white/75">Your teaching tools are ready below.</p>
-              </div>
-            ) : performancePending ? (
-              <p role="status" className="text-sm text-white/80">Loading your recorded progress…</p>
+      <section className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-center">
+        <div className="min-w-0">
+          <p className="mb-2 text-xs font-extrabold uppercase tracking-[.1em] text-[var(--kyu-purple)]">
+            {isTeacher ? "Teacher workspace" : "Your learning space"}
+          </p>
+          <h1 id="dashboard-welcome-heading" className="max-w-3xl text-balance text-2xl font-extrabold leading-tight tracking-tight text-[var(--kyu-ink)] sm:text-3xl lg:text-4xl">
+            {displayNameLoading ? (
+              <span aria-label="Loading display name" aria-busy="true" className="inline-block h-[.9em] w-40 animate-pulse rounded-md bg-[var(--color-bg-muted)] align-baseline" />
+            ) : isTeacher ? (
+              <>Welcome back, {displayName}.</>
             ) : totalAnswered > 0 ? (
-              <div>
-                <div className="flex items-end justify-between gap-3">
-                  <p className="text-4xl font-extrabold tabular-nums">{totalAnswered.toLocaleString()}</p>
-                  <p className="pb-1 text-sm font-semibold text-white/75">answers recorded</p>
-                </div>
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/20 pt-4">
-                  <span className="text-sm text-white/75">Accuracy</span>
-                  <span className="text-lg font-extrabold tabular-nums">{progressAccuracy}</span>
-                </div>
-              </div>
+              <>Ready for your next challenge, {displayName}?</>
             ) : (
-              <div>
-                <p className="text-xl font-extrabold leading-snug sm:text-2xl">Every great result starts with one question.</p>
-                <p className="mt-2 text-sm leading-6 text-white/75">Try a quiz to begin building your progress.</p>
-              </div>
+              <>Let’s make learning count, {displayName}.</>
             )}
-          </aside>
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--kyu-muted)] sm:text-base">
+            {isTeacher
+              ? "Create a quiz, host a live session, and keep your class moving."
+              : "Pick up where you left off or discover something new to learn."}
+          </p>
+          <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+            {isTeacher ? (
+              <>
+                <Link href={ROUTES.ROOM_CREATE} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--kyu-purple)] px-4 text-sm font-extrabold text-white transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] focus-visible:ring-offset-2">
+                  <KyuIcon name="play" className="h-4 w-4" /> Host a live game <KyuIcon name="arrowRight" className="h-4 w-4" />
+                </Link>
+                <Link href={ROUTES.CREATE} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] px-4 text-sm font-bold text-[var(--kyu-ink)] transition hover:border-[var(--kyu-purple)] hover:text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]">
+                  <KyuIcon name="create" className="h-4 w-4" /> Create a quiz
+                </Link>
+              </>
+            ) : (
+              <>
+                <button type="button" onClick={() => openModal("quickJoin")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--kyu-purple)] px-4 text-sm font-extrabold text-white transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] focus-visible:ring-offset-2">
+                  <KyuIcon name="play" className="h-5 w-5" /> Join a live game <KyuIcon name="arrowRight" className="h-4 w-4" />
+                </button>
+                <Link href={ROUTES.LIBRARY} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] px-4 text-sm font-bold text-[var(--kyu-ink)] transition hover:border-[var(--kyu-purple)] hover:text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]">
+                  <KyuIcon name="book" className="h-4 w-4" /> Explore quizzes
+                </Link>
+              </>
+            )}
+          </div>
         </div>
+
+        <aside className="flex min-h-40 flex-col justify-between gap-5 rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-5 shadow-[0_2px_0_color-mix(in_srgb,var(--kyu-ink)_4%,transparent)]" aria-label={isTeacher ? "Teaching workspace" : "Learning progress"}>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs font-extrabold uppercase tracking-[.1em] text-[var(--kyu-muted)]">{isTeacher ? "Ready to teach" : "Your progress"}</span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]"><KyuIcon name={isTeacher ? "trophy" : "book"} className="h-5 w-5" /></span>
+          </div>
+          {isTeacher ? (
+            <div>
+              <p className="text-lg font-extrabold leading-snug text-[var(--kyu-ink)]">Make your next lesson interactive.</p>
+              <p className="mt-1 text-sm leading-5 text-[var(--kyu-muted)]">Your teaching tools are ready below.</p>
+            </div>
+          ) : performancePending ? (
+            <p role="status" className="text-sm text-[var(--kyu-muted)]">Loading your recorded progress…</p>
+          ) : totalAnswered > 0 ? (
+            <div>
+              <div className="flex items-end justify-between gap-3">
+                <p className="text-3xl font-extrabold tabular-nums text-[var(--kyu-ink)]">{totalAnswered.toLocaleString()}</p>
+                <p className="pb-1 text-sm font-semibold text-[var(--kyu-muted)]">answers recorded</p>
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-3 border-t border-[var(--kyu-border)] pt-3">
+                <span className="text-sm text-[var(--kyu-muted)]">Accuracy</span>
+                <span className="text-base font-extrabold tabular-nums text-[var(--kyu-ink)]">{progressAccuracy}</span>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <p className="text-lg font-extrabold leading-snug text-[var(--kyu-ink)]">Start with one question.</p>
+              <p className="mt-1 text-sm leading-5 text-[var(--kyu-muted)]">Try a quiz to begin building your progress.</p>
+            </div>
+          )}
+        </aside>
       </section>
 
       {checked && !allowed && (
