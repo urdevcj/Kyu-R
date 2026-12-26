@@ -62,8 +62,6 @@ export default function AdminReportsPage() {
     }
   }
 
-  const activeStatus = STATUSES.find((status) => status.value === filter) ?? STATUSES[0];
-
   return (
     <main className="kyu-admin-reports space-y-5 sm:space-y-6">
       <header className="relative isolate overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--kyu-purple)_20%,var(--kyu-border))] bg-[linear-gradient(112deg,var(--kyu-purple-soft),var(--kyu-card)_68%,var(--kyu-teal-soft))] p-5 shadow-[0_3px_0_rgba(94,53,177,0.06)] sm:rounded-3xl sm:p-7 lg:p-8">
@@ -80,7 +78,7 @@ export default function AdminReportsPage() {
           </div>
           <div className="inline-flex w-fit items-center gap-2 rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)]/90 px-3.5 py-2.5 shadow-sm" aria-live="polite">
             <span className={loading ? "flex size-8 items-center justify-center rounded-lg bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]" : loadError ? "flex size-8 items-center justify-center rounded-lg bg-[var(--kyu-coral-soft)] text-[var(--kyu-error)]" : "flex size-8 items-center justify-center rounded-lg bg-[var(--kyu-teal-soft)] text-[var(--kyu-teal)]"} aria-hidden="true">
-              <KyuIcon name={loading ? "refresh" : loadError ? "alertCircle" : "checkCircle"} className="size-4" />
+              <KyuIcon name={loading ? "refresh" : loadError ? "close" : "checkCircle"} className="size-4" />
             </span>
             <span>
               <span className="block text-[0.625rem] font-bold uppercase tracking-wider text-[var(--kyu-muted)]">Queue status</span>
@@ -122,7 +120,7 @@ export default function AdminReportsPage() {
         reports={reports}
         loading={loading}
         loadError={loadError}
-        statusFilter={activeStatus.label}
+        statusFilter={filter}
         onReportResolved={handleResolve}
         onDismiss={handleDismiss}
         onRetry={() => setRetryKey((key) => key + 1)}
