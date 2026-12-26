@@ -1,59 +1,99 @@
 import {
-  useState,
-  useRef,
-  useId,
-  useEffect,
-  useCallback,
   cloneElement,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
 } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 
-const PLACEMENT = {
+const GAP = 10;
+const VIEWPORT_MARGIN = 8;
+const EXIT_DURATION = 140;
+
+const PLACEMENTS = {
   top: {
+    opposite: "bottom",
     getPosition: (trigger, tooltip) => ({
-      top: trigger.top - tooltip.height - 8,
+      top: trigger.top - tooltip.height - GAP,
       left: trigger.left + trigger.width / 2 - tooltip.width / 2,
     }),
-    arrow: "bottom-[-0.25rem] left-1/2 -translate-x-1/2 border-t-[var(--kyu-purple)] border-l-transparent border-r-transparent border-b-transparent",
+    origin: "center bottom",
+    arrow:
+      "bottom-[-0.25rem] left-1/2 -translate-x-1/2 border-t-[var(--kyu-ink)] border-l-transparent border-r-transparent border-b-transparent",
   },
   bottom: {
+    opposite: "top",
     getPosition: (trigger, tooltip) => ({
-      top: trigger.bottom + 8,
+      top: trigger.bottom + GAP,
       left: trigger.left + trigger.width / 2 - tooltip.width / 2,
     }),
-    arrow: "top-[-0.25rem] left-1/2 -translate-x-1/2 border-b-[var(--kyu-purple)] border-l-transparent border-r-transparent border-t-transparent",
+    origin: "center top",
+    arrow:
+      "top-[-0.25rem] left-1/2 -translate-x-1/2 border-b-[var(--kyu-ink)] border-l-transparent border-r-transparent border-t-transparent",
   },
   left: {
+    opposite: "right",
     getPosition: (trigger, tooltip) => ({
       top: trigger.top + trigger.height / 2 - tooltip.height / 2,
-      left: trigger.left - tooltip.width - 8,
+      left: trigger.left - tooltip.width - GAP,
     }),
-    arrow: "right-[-0.25rem] top-1/2 -translate-y-1/2 border-l-[var(--kyu-purple)] border-t-transparent border-b-transparent border-r-transparent",
+    origin: "right center",
+    arrow:
+      "right-[-0.25rem] top-1/2 -translate-y-1/2 border-l-[var(--kyu-ink)] border-t-transparent border-b-transparent border-r-transparent",
   },
   right: {
+    opposite: "left",
     getPosition: (trigger, tooltip) => ({
       top: trigger.top + trigger.height / 2 - tooltip.height / 2,
-      left: trigger.right + 8,
+      left: trigger.right + GAP,
     }),
-    arrow: "left-[-0.25rem] top-1/2 -translate-y-1/2 border-r-[var(--kyu-purple)] border-t-transparent border-b-transparent border-l-transparent",
+    origin: "left center",
+    arrow:
+      "left-[-0.25rem] top-1/2 -translate-y-1/2 border-r-[var(--kyu-ink)] border-t-transparent border-b-transparent border-l-transparent",
   },
 };
 
-// Clamps the tooltip position so it never escapes the viewport.
-const clampPosition = (pos, tooltipRect) => {
-  const margin = 8;
-  return {
-    top: Math.max(
-      margin,
-      Math.min(pos.top, window.innerHeight - tooltipRect.height - margin)
-    ),
-    left: Math.max(
-      margin,
-      Math.min(pos.left, window.innerWidth - tooltipRect.width - margin)
-    ),
-  };
+const getAvailableSpace = (placement, trigger) => {
+  switch (placement) {
+    case "top":
+      return trigger.top - GAP - VIEWPORT_MARGIN;
+    case "bottom":
+      return window.innerHeight - trigger.bottom - GAP - VIEWPORT_MARGIN;
+    case "left":
+      return trigger.left - GAP - VIEWPORT_MARGIN;
+    case "right":
+      return window.innerWidth - trigger.right - GAP - VIEWPORT_MARGIN;
+    default:
+      return 0;
+  }
 };
+
+const clampPosition = (position, tooltip) => ({
+  top: Math.max(
+    VIEWPORT_MARGIN,
+    Math.min(
+      position.top,
+      window.innerHeight - tooltip.height - VIEWPORT_MARGIN
+    )
+  ),
+  left: Math.max(
+    VIEWPORT_MARGIN,
+    Math.min(
+      position.left,
+      window.innerWidth - tooltip.width - VIEWPORT_MARGIN
+    )
+  ),
+});
+
+const getMaxWidth = (maxWidth) =>
+  typeof maxWidth === "number"
+    ? `min(${maxWidth}px, calc(100vw - 1rem))`
+    : `min(${maxWidth}, calc(100vw - 1rem))`;
 
 const Tooltip = ({
   content,
@@ -66,7 +106,9 @@ const Tooltip = ({
   const [visible, setVisible] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
-  const [resolvedPlacement, setResolvedPlacement] = useState(placement);
+  const [resolvedPlacement, setResolvedPlacement] = useState(
+    PLACEMENTS[placement] ? placement : "top"
+  );
 
   const tooltipId = useId();
   const triggerRef = useRef(null);
@@ -74,126 +116,225 @@ const Tooltip = ({
   const showTimerRef = useRef(null);
   const hideTimerRef = useRef(null);
   const exitTimerRef = useRef(null);
+  const frameRef = useRef(null);
+  const triggerHoveredRef = useRef(false);
+  const tooltipHoveredRef = useRef(false);
+  const triggerFocusedRef = useRef(false);
+  const dismissedRef = useRef(false);
 
-  const clearTimers = () => {
-    clearTimeout(showTimerRef.current);
-    clearTimeout(hideTimerRef.current);
-    clearTimeout(exitTimerRef.current);
-  };
+  const clearTimers = useCallback(() => {
+    window.clearTimeout(showTimerRef.current);
+    window.clearTimeout(hideTimerRef.current);
+    window.clearTimeout(exitTimerRef.current);
+  }, []);
 
   const computePosition = useCallback(() => {
     if (!triggerRef.current || !tooltipRef.current) return;
 
     const trigger = triggerRef.current.getBoundingClientRect();
     const tooltip = tooltipRef.current.getBoundingClientRect();
+    const preferred = PLACEMENTS[placement] ? placement : "top";
+    const candidates = [
+      preferred,
+      PLACEMENTS[preferred].opposite,
+      ...Object.keys(PLACEMENTS).filter(
+        (candidate) =>
+          candidate !== preferred &&
+          candidate !== PLACEMENTS[preferred].opposite
+      ),
+    ];
 
-    // Try the preferred placement first. If the tooltip would clip a viewport
-    // edge, flip to the opposite side.
-    let resolved = placement;
+    const fits = (candidate) => {
+      const next = PLACEMENTS[candidate].getPosition(trigger, tooltip);
+      return (
+        next.top >= VIEWPORT_MARGIN &&
+        next.left >= VIEWPORT_MARGIN &&
+        next.top + tooltip.height <= window.innerHeight - VIEWPORT_MARGIN &&
+        next.left + tooltip.width <= window.innerWidth - VIEWPORT_MARGIN
+      );
+    };
 
-    if (placement === "top" && trigger.top - tooltip.height - 8 < 0) {
-      resolved = "bottom";
-    } else if (
-      placement === "bottom" &&
-      trigger.bottom + tooltip.height + 8 > window.innerHeight
-    ) {
-      resolved = "top";
-    } else if (placement === "left" && trigger.left - tooltip.width - 8 < 0) {
-      resolved = "right";
-    } else if (
-      placement === "right" &&
-      trigger.right + tooltip.width + 8 > window.innerWidth
-    ) {
-      resolved = "left";
-    }
+    const resolved =
+      candidates.find(fits) ||
+      candidates.reduce((best, candidate) =>
+        getAvailableSpace(candidate, trigger) >
+        getAvailableSpace(best, trigger)
+          ? candidate
+          : best
+      );
 
-    const raw = PLACEMENT[resolved].getPosition(trigger, tooltip);
-    const clamped = clampPosition(raw, tooltip);
-
+    const next = PLACEMENTS[resolved].getPosition(trigger, tooltip);
     setResolvedPlacement(resolved);
-    setPosition(clamped);
+    setPosition(clampPosition(next, tooltip));
   }, [placement]);
 
-  // Recompute on scroll or resize while visible.
-  useEffect(() => {
-    if (!visible) return;
+  // Measure before paint, then keep the popup anchored during scrolling,
+  // viewport changes, and dynamic content/trigger size changes.
+  const useIsomorphicLayoutEffect =
+    typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+  useIsomorphicLayoutEffect(() => {
+    if (!visible) return undefined;
+
+    const schedulePosition = () => {
+      window.cancelAnimationFrame(frameRef.current);
+      frameRef.current = window.requestAnimationFrame(computePosition);
+    };
 
     computePosition();
+    window.addEventListener("scroll", schedulePosition, true);
+    window.addEventListener("resize", schedulePosition);
 
-    window.addEventListener("scroll", computePosition, true);
-    window.addEventListener("resize", computePosition);
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(schedulePosition)
+        : null;
+
+    if (observer) {
+      if (triggerRef.current) observer.observe(triggerRef.current);
+      if (tooltipRef.current) observer.observe(tooltipRef.current);
+    }
 
     return () => {
-      window.removeEventListener("scroll", computePosition, true);
-      window.removeEventListener("resize", computePosition);
+      window.removeEventListener("scroll", schedulePosition, true);
+      window.removeEventListener("resize", schedulePosition);
+      window.cancelAnimationFrame(frameRef.current);
+      observer?.disconnect();
     };
   }, [visible, computePosition]);
 
-  const show = () => {
-    if (disabled || !content) return;
+  const show = useCallback(() => {
+    if (
+      disabled ||
+      content === null ||
+      content === undefined ||
+      content === false ||
+      content === "" ||
+      dismissedRef.current
+    ) {
+      return;
+    }
+
     clearTimers();
-    showTimerRef.current = setTimeout(() => {
-      setIsClosing(false);
+    setIsClosing(false);
+    showTimerRef.current = window.setTimeout(() => {
       setVisible(true);
-    }, delay);
+    }, Math.max(0, Number(delay) || 0));
+  }, [clearTimers, content, delay, disabled]);
+
+  const hide = useCallback(() => {
+    clearTimers();
+
+    if (
+      triggerHoveredRef.current ||
+      tooltipHoveredRef.current ||
+      triggerFocusedRef.current
+    ) {
+      return;
+    }
+
+    hideTimerRef.current = window.setTimeout(() => {
+      if (
+        triggerHoveredRef.current ||
+        tooltipHoveredRef.current ||
+        triggerFocusedRef.current
+      ) {
+        return;
+      }
+
+      setIsClosing(true);
+      exitTimerRef.current = window.setTimeout(() => {
+        setVisible(false);
+        setIsClosing(false);
+      }, EXIT_DURATION);
+    }, 100);
+
+    dismissedRef.current = false;
+  }, [clearTimers]);
+
+  const handleTriggerMouseEnter = (event) => {
+    triggerHoveredRef.current = true;
+    show();
+    children.props.onMouseEnter?.(event);
   };
 
-  const hide = () => {
-    clearTimers();
-    // Brief hide delay so moving from trigger to tooltip doesn't flicker.
-    hideTimerRef.current = setTimeout(() => {
-      setIsClosing(true);
-      exitTimerRef.current = setTimeout(() => setVisible(false), 140);
-    }, 100);
+  const handleTriggerMouseLeave = (event) => {
+    triggerHoveredRef.current = false;
+    hide();
+    children.props.onMouseLeave?.(event);
+  };
+
+  const handleTriggerFocus = (event) => {
+    triggerFocusedRef.current = true;
+    show();
+    children.props.onFocus?.(event);
+  };
+
+  const handleTriggerBlur = (event) => {
+    triggerFocusedRef.current = false;
+    hide();
+    children.props.onBlur?.(event);
   };
 
   const handleTooltipMouseEnter = () => {
+    tooltipHoveredRef.current = true;
     clearTimers();
     setIsClosing(false);
   };
 
   const handleTooltipMouseLeave = () => {
+    tooltipHoveredRef.current = false;
     hide();
   };
 
   useEffect(() => {
-    return () => clearTimers();
-  }, []);
+    if (!visible) return undefined;
 
-  // Keyboard: Escape dismisses the tooltip while the trigger is focused.
-  const handleKeyDown = (e) => {
-    if (e.key === "Escape" && visible) {
+    const handleDocumentKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+
+      dismissedRef.current = true;
       clearTimers();
-      setVisible(false);
-      setIsClosing(false);
+      setIsClosing(true);
+      exitTimerRef.current = window.setTimeout(() => {
+        setVisible(false);
+        setIsClosing(false);
+      }, EXIT_DURATION);
+    };
+
+    document.addEventListener("keydown", handleDocumentKeyDown);
+    return () => document.removeEventListener("keydown", handleDocumentKeyDown);
+  }, [visible, clearTimers]);
+
+  useEffect(() => () => clearTimers(), [clearTimers]);
+
+  if (!isValidElement(children)) return children ?? null;
+
+  const childRef = children.ref;
+  const mergedRef = (node) => {
+    triggerRef.current = node;
+
+    if (typeof childRef === "function") {
+      childRef(node);
+    } else if (childRef && typeof childRef === "object") {
+      childRef.current = node;
     }
   };
 
-  if (!children) return null;
+  const describedBy = [
+    children.props["aria-describedby"],
+    visible ? tooltipId : null,
+  ]
+    .filter(Boolean)
+    .join(" ") || undefined;
 
   const trigger = cloneElement(children, {
-    ref: triggerRef,
-    "aria-describedby": visible ? tooltipId : undefined,
-    onMouseEnter: (e) => {
-      show();
-      children.props.onMouseEnter?.(e);
-    },
-    onMouseLeave: (e) => {
-      hide();
-      children.props.onMouseLeave?.(e);
-    },
-    onFocus: (e) => {
-      show();
-      children.props.onFocus?.(e);
-    },
-    onBlur: (e) => {
-      hide();
-      children.props.onBlur?.(e);
-    },
-    onKeyDown: (e) => {
-      handleKeyDown(e);
-      children.props.onKeyDown?.(e);
-    },
+    ref: mergedRef,
+    "aria-describedby": describedBy,
+    onMouseEnter: handleTriggerMouseEnter,
+    onMouseLeave: handleTriggerMouseLeave,
+    onFocus: handleTriggerFocus,
+    onBlur: handleTriggerBlur,
   });
 
   return (
@@ -206,34 +347,40 @@ const Tooltip = ({
             ref={tooltipRef}
             id={tooltipId}
             role="tooltip"
+            data-placement={resolvedPlacement}
             onMouseEnter={handleTooltipMouseEnter}
             onMouseLeave={handleTooltipMouseLeave}
             style={{
               position: "fixed",
               top: position.top,
               left: position.left,
-              maxWidth,
-              maxHeight: "min(50vh, 18rem)",
+              maxWidth: getMaxWidth(maxWidth),
+              maxHeight: "min(18rem, calc(100dvh - 1rem))",
               overflowY: "auto",
+              overscrollBehavior: "contain",
               zIndex: 9999,
+              transformOrigin: PLACEMENTS[resolvedPlacement].origin,
+              backgroundColor: "var(--kyu-ink)",
+              color: "var(--kyu-card)",
+              borderColor:
+                "color-mix(in srgb, var(--kyu-purple) 32%, var(--kyu-ink))",
             }}
             className={cn(
-              "kyu-tooltip-enter pointer-events-auto rounded-xl border px-3.5 py-2.5",
-              "border-[color-mix(in_srgb,var(--kyu-purple)_72%,white)] bg-[var(--kyu-purple)] text-white",
-              "text-[13px] font-medium leading-[1.45] tracking-[0.005em]",
-              "shadow-[0_8px_24px_rgba(54,31,104,0.2),0_2px_5px_rgba(54,31,104,0.12)]",
+              "kyu-tooltip-enter pointer-events-auto relative rounded-xl border px-3.5 py-2.5",
+              "text-[13px] font-semibold leading-[1.5] tracking-[0.005em]",
+              "shadow-[0_8px_24px_rgba(37,33,61,0.2),0_2px_5px_rgba(37,33,61,0.12)]",
               "whitespace-normal break-words selection:bg-white/25",
+              "motion-reduce:animate-none",
               isClosing && "kyu-tooltip-exit"
             )}
           >
             {content}
 
-            {/* Arrow */}
             <span
               aria-hidden="true"
               className={cn(
                 "absolute h-0 w-0 border-4",
-                PLACEMENT[resolvedPlacement].arrow
+                PLACEMENTS[resolvedPlacement].arrow
               )}
             />
           </div>,
