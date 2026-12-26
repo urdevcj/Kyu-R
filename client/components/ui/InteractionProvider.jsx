@@ -6,30 +6,58 @@ const LONG_PRESS_DELAY = 480;
 const MENU_WIDTH = 256;
 const MENU_HEIGHT = 208;
 const RESTRICTED_NOTICE_DURATION = 2800;
-const INTERACTIVE_TARGETS = "input, textarea, select, button, a, [contenteditable='true'], [role='button'], [role='textbox'], summary";
+const INTERACTIVE_TARGETS = "input, textarea, select, button, a, [contenteditable='true'], [role='button'], [role='textbox'], [role='searchbox'], [role='combobox'], summary";
 
 function isEditableTarget(target) {
-  return Boolean(target?.closest?.("input, textarea, select, [contenteditable='true'], [role='textbox'], .monaco-editor, .CodeMirror"));
+  return Boolean(target?.closest?.("input, textarea, select, [contenteditable='true'], [role='textbox'], [role='searchbox'], [role='combobox'], [role='spinbutton'], .monaco-editor, .CodeMirror"));
+}
+
+function canCopySelection(target) {
+  if (isEditableTarget(target)) return true;
+
+  const selection = typeof window !== "undefined" ? window.getSelection?.() : null;
+  const anchor = selection?.anchorNode;
+  const selectedElement = anchor?.nodeType === 1 ? anchor : anchor?.parentElement;
+  if (isEditableTarget(selectedElement)) return true;
+
+  return selectedElement?.closest?.("[data-kyu-context][data-allow-copy='true']") != null;
 }
 
 /**
- * Only explicitly opted-in regions receive the custom content menu.
+ * Explicit ProtectedContent regions keep their own permissions. Every other
+ * rendered page region inherits the app-wide deterrent unless explicitly
+ * exempted with data-disable-global-protection="true".
  * DOM flags are UX configuration, never authorization credentials.
  */
 function readTarget(target) {
-  if (isEditableTarget(target)) return null;
+  const source = target?.nodeType === 1 ? target : target?.parentElement;
+  if (!source || isEditableTarget(source)) return null;
+  if (source.closest?.("[data-disable-global-protection='true']")) return null;
 
-  const element = target?.closest?.("[data-kyu-context]");
-  if (!element || element.closest?.("[data-disable-global-protection='true']")) return null;
+  const explicitElement = source.closest?.("[data-kyu-context]");
+  if (explicitElement) {
+    return {
+      element: explicitElement,
+      title: explicitElement.dataset.contextTitle || "Content options",
+      text: explicitElement.dataset.contextText ?? explicitElement.innerText ?? explicitElement.textContent ?? "",
+      copy: explicitElement.dataset.allowCopy === "true",
+      share: explicitElement.dataset.allowShare === "true",
+      copyLink: explicitElement.dataset.allowCopyLink === "true",
+      disabledMessage: explicitElement.dataset.protectionMessage || "Copying and saving are restricted for this content.",
+    };
+  }
 
+  if (!document.documentElement.classList.contains("kyu-global-protection")) return null;
+
+  const element = source.closest?.("article, main, section, [role='main'], [role='article'], figure, blockquote, [data-content-region]") || document.body;
   return {
     element,
-    title: element.dataset.contextTitle || "Content options",
-    text: element.dataset.contextText ?? element.innerText ?? element.textContent ?? "",
-    copy: element.dataset.allowCopy === "true",
-    share: element.dataset.allowShare === "true",
-    copyLink: element.dataset.allowCopyLink === "true",
-    disabledMessage: element.dataset.protectionMessage || "Copying and sharing are disabled for this content.",
+    title: element.getAttribute?.("aria-label") || "Protected content",
+    text: "",
+    copy: false,
+    share: false,
+    copyLink: false,
+    disabledMessage: "Copying and saving actions are restricted on this page.",
   };
 }
 
@@ -171,7 +199,42 @@ export function InteractionProvider({ children }) {
       }
     };
 
+    const onClipboard = (event) => {
+      if (canCopySelection(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    const onDragStart = (event) => {
+      const target = event.target;
+      if (
+        isEditableTarget(target)
+        || target?.closest?.("[draggable='true'], [data-allow-drag='true'], [data-disable-global-protection='true']")
+      ) return;
+
+      if (target?.closest?.("img, video, audio, canvas, svg, a[href]")) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+
     const onKeyDown = (event) => {
+      const modifierPressed = event.ctrlKey || event.metaKey;
+      const excluded = event.target?.closest?.("[data-disable-global-protection='true']");
+      const key = String(event.key || "").toLowerCase();
+
+      if (modifierPressed && !isEditableTarget(event.target) && !excluded) {
+        const copyAllowed = canCopySelection(event.target);
+        const restrictedShortcut = ["s", "p"].includes(key)
+          || (["a", "c", "x"].includes(key) && !copyAllowed);
+
+        if (restrictedShortcut) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+      }
+
       if (event.key === "Escape") {
         closeMenu();
         return;
@@ -198,6 +261,9 @@ export function InteractionProvider({ children }) {
     };
 
     document.addEventListener("contextmenu", onContextMenu, true);
+    document.addEventListener("copy", onClipboard, true);
+    document.addEventListener("cut", onClipboard, true);
+    document.addEventListener("dragstart", onDragStart, true);
     document.addEventListener("pointerdown", onPointerDown, { passive: true });
     document.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("pointerup", onPointerEnd, { passive: true });
@@ -210,6 +276,9 @@ export function InteractionProvider({ children }) {
     return () => {
       clearLongPress();
       document.removeEventListener("contextmenu", onContextMenu, true);
+      document.removeEventListener("copy", onClipboard, true);
+      document.removeEventListener("cut", onClipboard, true);
+      document.removeEventListener("dragstart", onDragStart, true);
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerup", onPointerEnd);
