@@ -43,6 +43,7 @@ export default function QuizDetailPage() {
     return (
       <div className="mx-auto flex min-h-[45vh] w-full max-w-3xl items-center justify-center rounded-2xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4">
         <EmptyState
+          tone={detailError ? "error" : "default"}
           title={detailError ? "Could not load quiz" : "Quiz not found"}
           description={detailError || "This quiz was removed or is unavailable."}
           action={(
