@@ -5,10 +5,6 @@ import { cn } from "@/utils/cn";
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-const ChevronIcon = () => <KyuIcon name="chevronDown" className="h-4 w-4" />;
-
-const CheckIcon = () => <KyuIcon name="check" className="h-4 w-4" />;
-
 function normalizeOptions(options) {
   return (Array.isArray(options) ? options : []).map((option) => {
     if (typeof option === "string" || typeof option === "number") {
@@ -19,9 +15,32 @@ function normalizeOptions(options) {
       value: option?.value ?? "",
       label: String(option?.label ?? option?.name ?? option?.value ?? ""),
       disabled: Boolean(option?.disabled),
-      description: option?.description ?? "",
+      description: option?.description == null ? "" : String(option.description),
+      meta: option?.meta == null ? "" : String(option.meta),
     };
   }).filter((option) => option.value !== "");
+}
+
+function findEnabledIndex(options, start, direction) {
+  for (let index = start; index >= 0 && index < options.length; index += direction) {
+    if (!options[index]?.disabled) return index;
+  }
+  return -1;
+}
+
+function OptionMark({ selected, multiple }) {
+  return (
+    <span className={cn(
+      "flex size-6 shrink-0 items-center justify-center rounded-full border transition-[background-color,border-color,color,transform] duration-150",
+      selected
+        ? "scale-100 border-[var(--kyu-purple)] bg-[var(--kyu-purple)] text-white"
+        : multiple
+          ? "border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] text-transparent"
+          : "border-[var(--kyu-border)] bg-[var(--kyu-card)] text-transparent"
+    )}>
+      {selected && <KyuIcon name="check" className="size-3.5" />}
+    </span>
+  );
 }
 
 export default function Selection({
@@ -54,31 +73,35 @@ export default function Selection({
   const optionRefs = useRef([]);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const [panelStyle, setPanelStyle] = useState(null);
 
   const normalizedOptions = useMemo(() => normalizeOptions(options), [options]);
   const selectedValues = multiple
     ? (Array.isArray(value) ? value : []).map(String)
     : value === "" || value === null || value === undefined ? [] : [String(value)];
-
-  const selectedOptions = normalizedOptions.filter((option) => selectedValues.includes(String(option.value)));
+  const selectedSet = new Set(selectedValues);
+  const selectedOptions = normalizedOptions.filter((option) => selectedSet.has(String(option.value)));
   const filteredOptions = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
     if (!term) return normalizedOptions;
     return normalizedOptions.filter((option) =>
-      `${option.label} ${option.description}`.toLocaleLowerCase().includes(term)
+      `${option.label} ${option.description} ${option.meta}`.toLocaleLowerCase().includes(term)
     );
   }, [normalizedOptions, query]);
 
   const hasError = Boolean(error);
-  const selectedLabel = multiple
+  const isEmpty = selectedValues.length === 0;
+  const controlSize = size === "sm"
+    ? "min-h-10 px-3 text-sm"
+    : size === "lg"
+      ? "min-h-13 px-4 text-base"
+      : "min-h-12 px-3.5 text-sm";
+  const selectedSummary = multiple
     ? selectedOptions.length === 0
-      ? placeholder ?? "Select options"
-      : selectedOptions.length <= 2
-        ? selectedOptions.map((option) => option.label).join(", ")
-        : `${selectedOptions[0].label}, ${selectedOptions[1].label} +${selectedOptions.length - 2}`
-    : selectedOptions[0]?.label ?? placeholder ?? "Select an option";
+      ? placeholder ?? "Choose options"
+      : `${selectedOptions.length} selected`
+    : selectedOptions[0]?.label ?? placeholder ?? "Choose an option";
 
   useEffect(() => {
     if (!open) return undefined;
@@ -87,12 +110,11 @@ export default function Selection({
       if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) {
         setOpen(false);
         setQuery("");
+        setActiveIndex(-1);
       }
     };
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        close();
-      }
+      if (event.key === "Escape" && !event.defaultPrevented) close();
     };
     document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
@@ -101,6 +123,10 @@ export default function Selection({
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [open]);
+
+  useEffect(() => {
+    if (disabled || loading) setOpen(false);
+  }, [disabled, loading]);
 
   useIsomorphicLayoutEffect(() => {
     if (!open || typeof window === "undefined") {
@@ -112,23 +138,30 @@ export default function Selection({
       const trigger = triggerRef.current;
       if (!trigger) return;
       const rect = trigger.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-      const preferredHeight = Math.min(384, Math.floor(viewportHeight * 0.6));
-      const availableBelow = Math.max(80, viewportHeight - rect.bottom - 12);
-      const availableAbove = Math.max(80, rect.top - 12);
-      const placeAbove = availableBelow < Math.min(240, preferredHeight) && availableAbove > availableBelow;
+      const visualViewport = window.visualViewport;
+      const viewportHeight = visualViewport?.height ?? window.innerHeight;
+      const viewportWidth = Math.min(window.innerWidth, visualViewport?.width ?? window.innerWidth);
+      const viewportLeft = visualViewport?.offsetLeft ?? 0;
+      const viewportTop = visualViewport?.offsetTop ?? 0;
+      const availableWidth = Math.max(0, viewportWidth - 16);
+      const width = Math.min(
+        Math.max(rect.width, Math.min(280, availableWidth)),
+        Math.min(440, availableWidth)
+      );
+      const left = Math.max(viewportLeft + 8, Math.min(rect.left, viewportLeft + viewportWidth - width - 8));
+      const preferredHeight = Math.min(420, Math.floor(viewportHeight * 0.68));
+      const availableBelow = Math.max(0, viewportTop + viewportHeight - rect.bottom - 12);
+      const availableAbove = Math.max(0, rect.top - viewportTop - 12);
+      const placeAbove = availableBelow < Math.min(220, preferredHeight) && availableAbove > availableBelow;
       const availableHeight = placeAbove ? availableAbove : availableBelow;
-      const viewportWidth = Math.max(0, window.innerWidth - 16);
-      const width = Math.min(Math.max(rect.width, Math.min(240, viewportWidth)), viewportWidth);
-      const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
       const nextStyle = {
         position: "fixed",
         ...(placeAbove
-          ? { bottom: viewportHeight - rect.top + 8 }
+          ? { bottom: Math.max(8, window.innerHeight - rect.top + 8) }
           : { top: rect.bottom + 8 }),
         left,
         width,
-        maxHeight: Math.min(preferredHeight, availableHeight),
+        maxHeight: Math.max(150, Math.min(preferredHeight, availableHeight || preferredHeight)),
         zIndex: 2147483647,
       };
 
@@ -178,25 +211,30 @@ export default function Selection({
     if (!open) return undefined;
     const frame = requestAnimationFrame(() => {
       if (searchable) searchRef.current?.focus();
-      else optionRefs.current[0]?.focus();
+      else {
+        const first = findEnabledIndex(filteredOptions, 0, 1);
+        setActiveIndex(first);
+        optionRefs.current[first]?.focus();
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, [open, searchable]);
 
   useEffect(() => {
-    setActiveIndex(0);
+    setActiveIndex(-1);
   }, [query]);
 
   function close() {
     setOpen(false);
     setQuery("");
+    setActiveIndex(-1);
     triggerRef.current?.focus();
   }
 
   function commit(option) {
     if (!option || option.disabled) return;
     if (multiple) {
-      const exists = selectedValues.includes(String(option.value));
+      const exists = selectedSet.has(String(option.value));
       const next = exists
         ? selectedOptions.filter((item) => String(item.value) !== String(option.value)).map((item) => item.value)
         : [...selectedOptions.map((item) => item.value), option.value];
@@ -216,31 +254,66 @@ export default function Selection({
     if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       setOpen(true);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setOpen(true);
     }
+  }
+
+  function focusOption(index) {
+    if (index < 0) return;
+    setActiveIndex(index);
+    optionRefs.current[index]?.focus();
   }
 
   function handleSearchKeyDown(event) {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActiveIndex((index) => Math.min(index + 1, filteredOptions.length - 1));
-      optionRefs.current[Math.min(activeIndex + 1, filteredOptions.length - 1)]?.focus();
+      focusOption(findEnabledIndex(filteredOptions, activeIndex + 1, 1));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setActiveIndex((index) => Math.max(index - 1, 0));
-      optionRefs.current[Math.max(activeIndex - 1, 0)]?.focus();
-    } else if (event.key === "Enter" && filteredOptions[activeIndex]) {
+      focusOption(findEnabledIndex(filteredOptions, activeIndex < 0 ? filteredOptions.length - 1 : activeIndex - 1, -1));
+    } else if (event.key === "Enter" && filteredOptions[activeIndex] && !filteredOptions[activeIndex].disabled) {
       event.preventDefault();
       commit(filteredOptions[activeIndex]);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      close();
     }
   }
 
-  const isEmpty = selectedValues.length === 0;
-  const controlSize = size === "sm" ? "min-h-9 px-3 text-sm" : size === "lg" ? "min-h-12 px-4 text-base" : "min-h-11 px-4 text-sm";
+  function handleOptionKeyDown(event, index) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      focusOption(findEnabledIndex(filteredOptions, index + 1, 1));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      const previous = findEnabledIndex(filteredOptions, index - 1, -1);
+      if (previous < 0 && searchable) {
+        setActiveIndex(-1);
+        searchRef.current?.focus();
+      } else {
+        focusOption(previous);
+      }
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      focusOption(findEnabledIndex(filteredOptions, 0, 1));
+    } else if (event.key === "End") {
+      event.preventDefault();
+      focusOption(findEnabledIndex(filteredOptions, filteredOptions.length - 1, -1));
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    }
+  }
+
+  const visibleSelectedOptions = selectedOptions.slice(0, 2);
+  const hiddenSelectedCount = Math.max(0, selectedOptions.length - visibleSelectedOptions.length);
 
   return (
     <div ref={rootRef} className={cn("relative flex w-full min-w-0 flex-col gap-1.5", className)}>
       {label && (
-        <label htmlFor={id} className={cn("text-sm font-medium text-[var(--kyu-muted)]", disabled && "opacity-50")}>
+        <label htmlFor={id} className={cn("text-sm font-bold text-[var(--kyu-ink)]", disabled && "opacity-50")}>
           {label}
         </label>
       )}
@@ -260,28 +333,45 @@ export default function Selection({
           onClick={() => setOpen((current) => !current)}
           onKeyDown={handleTriggerKeyDown}
           className={cn(
-            "flex w-full items-center justify-between gap-3 rounded-[var(--control-radius)] border bg-[var(--kyu-card)] text-left text-[var(--kyu-ink)] outline-none shadow-sm transition-[border-color,box-shadow,background-color] duration-150",
-            "border-[var(--kyu-border-strong)] hover:border-[var(--kyu-purple)] focus-visible:border-[var(--kyu-purple)] focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]/20",
+            "kyu-selection-trigger flex w-full items-center gap-3 rounded-[var(--control-radius)] border bg-[var(--kyu-card)] text-left text-[var(--kyu-ink)] outline-none transition-[border-color,box-shadow,background-color,transform] duration-150",
+            "border-[var(--kyu-border-strong)] shadow-[0_2px_0_color-mix(in_srgb,var(--kyu-ink)_5%,transparent)] hover:border-[var(--kyu-purple)]",
+            "focus-visible:border-[var(--kyu-purple)] focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]/20",
             "disabled:cursor-not-allowed disabled:opacity-50",
             controlSize,
-            clearable ? "pr-20" : "pr-10",
+            clearable && !isEmpty && !disabled && !loading ? "pr-[4.75rem]" : "pr-11",
+            open && "border-[var(--kyu-purple)] bg-[var(--kyu-purple-soft)]/35 shadow-[var(--shadow-control-focus)]",
             hasError && "border-[var(--kyu-error)] focus-visible:border-[var(--kyu-error)] focus-visible:ring-[var(--kyu-error)]"
           )}
         >
-          <span className={cn("min-w-0 flex-1 truncate", isEmpty ? "text-[var(--kyu-muted)]" : "text-[var(--kyu-ink)]")}>
-            {loading ? "Loading options..." : selectedLabel}
-          </span>
-          <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center text-[var(--kyu-muted)]">
-            <ChevronIcon />
+          {multiple ? (
+            <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
+              {visibleSelectedOptions.length > 0 ? (
+                <>
+                  {visibleSelectedOptions.map((option) => (
+                    <span key={String(option.value)} className="max-w-[44%] truncate rounded-lg border border-[var(--kyu-purple)]/20 bg-[var(--kyu-purple-soft)] px-2 py-1 text-xs font-bold text-[var(--kyu-purple)]">{option.label}</span>
+                  ))}
+                  {hiddenSelectedCount > 0 && <span className="shrink-0 rounded-lg bg-[var(--color-bg-muted)] px-2 py-1 text-xs font-bold text-[var(--kyu-muted)]">+{hiddenSelectedCount}</span>}
+                </>
+              ) : <span className="truncate text-[var(--kyu-muted)]">{placeholder ?? "Choose options"}</span>}
+            </span>
+          ) : (
+            <span className={cn("min-w-0 flex-1 truncate font-semibold", isEmpty ? "text-[var(--kyu-muted)]" : "text-[var(--kyu-ink)]")}>
+              {loading ? "Loading options…" : selectedSummary}
+            </span>
+          )}
+          {multiple && <span className="min-w-0 flex-1 truncate text-xs font-semibold text-[var(--kyu-muted)]">{selectedOptions.length ? selectedSummary : ""}</span>}
+          <span className={cn("pointer-events-none absolute right-3 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-lg bg-[var(--color-bg-muted)] text-[var(--kyu-muted)] transition-[background-color,color,transform] duration-150", open && "rotate-180 bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]")}>
+            {loading
+              ? <span className="size-4 animate-spin rounded-full border-2 border-[var(--kyu-purple)]/25 border-t-[var(--kyu-purple)]" aria-hidden="true" />
+              : <KyuIcon name="chevronDown" className="size-4" />}
           </span>
         </button>
-
         {clearable && !isEmpty && !disabled && !loading && (
           <button
             type="button"
             aria-label="Clear selection"
             onClick={clearSelection}
-            className="absolute right-10 top-1/2 z-10 flex size-8 -translate-y-1/2 shrink-0 items-center justify-center rounded-full text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-ink)]/[0.08] hover:text-[var(--kyu-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"
+            className="absolute right-10 top-1/2 z-10 flex size-7 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-purple-soft)] hover:text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]"
           >
             <KyuIcon name="close" className="size-4" />
           </button>
@@ -292,34 +382,53 @@ export default function Selection({
         <div
           ref={panelRef}
           style={panelStyle}
-          className={cn(
-            "flex flex-col overflow-hidden rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-2 text-[var(--kyu-ink)] shadow-[var(--shadow-modal)]",
-            "kyu-selection-panel"
-          )}
+          className="kyu-selection-panel flex flex-col overflow-hidden rounded-2xl border bg-[var(--kyu-card)] text-[var(--kyu-ink)]"
         >
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--kyu-border)] px-4 pb-3 pt-3.5">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-extrabold text-[var(--kyu-ink)]">{label || (multiple ? "Choose options" : "Choose an option")}</p>
+              <p className="mt-0.5 text-xs text-[var(--kyu-muted)]">
+                {multiple ? `${selectedOptions.length} of ${normalizedOptions.length} selected` : `${normalizedOptions.length} available`}
+              </p>
+            </div>
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]">
+              <KyuIcon name={multiple ? "checkCircle" : "grid"} className="size-[1.125rem]" />
+            </span>
+          </div>
+
           {searchable && (
-            <div className="relative mb-2 shrink-0">
-              <KyuIcon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--kyu-muted)]" />
-              <input
-                ref={searchRef}
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                onKeyDown={handleSearchKeyDown}
-                placeholder={searchPlaceholder}
-                aria-label={`Search ${label ?? "options"}`}
-                className="h-11 w-full rounded-[var(--control-radius)] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] pl-9 pr-3 text-sm text-[var(--kyu-ink)] outline-none placeholder:text-[var(--kyu-muted)] focus:border-[var(--kyu-purple)] focus:ring-2 focus:ring-[var(--kyu-purple)]/20"
-              />
+            <div className="shrink-0 px-3 pb-2.5 pt-3">
+              <div className="relative">
+                <KyuIcon name="search" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--kyu-muted)]" />
+                <input
+                  ref={searchRef}
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  onKeyDown={handleSearchKeyDown}
+                  placeholder={searchPlaceholder}
+                  aria-label={`Search ${label ?? "options"}`}
+                  className="h-11 w-full rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] pl-9 pr-3 text-sm font-medium text-[var(--kyu-ink)] outline-none placeholder:font-normal placeholder:text-[var(--kyu-muted)] focus:border-[var(--kyu-purple)] focus:bg-[var(--kyu-card)] focus:ring-2 focus:ring-[var(--kyu-purple)]/15"
+                />
+              </div>
+              {query && <p className="mt-1.5 px-1 text-[11px] font-semibold text-[var(--kyu-muted)]">{filteredOptions.length} matching {filteredOptions.length === 1 ? "option" : "options"}</p>}
             </div>
           )}
 
-          <div id={listboxId} role="listbox" aria-multiselectable={multiple || undefined} className="kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div id={listboxId} role="listbox" aria-label={label || "Options"} aria-multiselectable={multiple || undefined} className="kyu-scroll-container min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
             {loading ? (
-              <p className="px-3 py-6 text-center text-sm text-[var(--kyu-muted)]">Loading options...</p>
+              <div className="flex flex-col items-center justify-center gap-2 px-3 py-8 text-center">
+                <span className="size-7 animate-spin rounded-full border-[3px] border-[var(--kyu-purple)]/20 border-t-[var(--kyu-purple)]" />
+                <p className="text-sm font-semibold text-[var(--kyu-muted)]">Loading options…</p>
+              </div>
             ) : filteredOptions.length === 0 ? (
-              <p className="px-3 py-6 text-center text-sm text-[var(--kyu-muted)]">{emptyMessage}</p>
+              <div className="flex flex-col items-center justify-center gap-2 px-4 py-8 text-center">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-[var(--color-bg-muted)] text-[var(--kyu-muted)]"><KyuIcon name="search" className="size-5" /></span>
+                <p className="text-sm font-bold text-[var(--kyu-ink)]">{emptyMessage}</p>
+                {query && <button type="button" onClick={() => setQuery("")} className="min-h-9 rounded-lg px-3 text-xs font-bold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-soft)]">Clear search</button>}
+              </div>
             ) : filteredOptions.map((option, index) => {
-              const selected = selectedValues.includes(String(option.value));
+              const selected = selectedSet.has(String(option.value));
               return (
                 <button
                   key={String(option.value)}
@@ -330,47 +439,43 @@ export default function Selection({
                   disabled={option.disabled}
                   onClick={() => commit(option)}
                   onMouseEnter={() => setActiveIndex(index)}
-                  onKeyDown={(event) => {
-                    if (event.key === "ArrowDown") {
-                      event.preventDefault();
-                      const next = Math.min(index + 1, filteredOptions.length - 1);
-                      setActiveIndex(next);
-                      optionRefs.current[next]?.focus();
-                    } else if (event.key === "ArrowUp") {
-                      event.preventDefault();
-                      if (index === 0) {
-                        searchRef.current?.focus();
-                      } else {
-                        const next = index - 1;
-                        setActiveIndex(next);
-                        optionRefs.current[next]?.focus();
-                      }
-                    } else if (event.key === "Escape") {
-                      event.preventDefault();
-                      close();
-                    }
-                  }}
+                  onKeyDown={(event) => handleOptionKeyDown(event, index)}
                   className={cn(
-                    "flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors duration-150",
-                    selected ? "bg-[var(--kyu-purple-soft)] font-bold text-[var(--kyu-ink)] ring-1 ring-inset ring-[var(--kyu-purple)]/25" : "text-[var(--kyu-ink)] hover:bg-[var(--color-bg-muted)]",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-inset",
+                    "kyu-selection-option group flex min-h-[3.5rem] w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left",
+                    selected
+                      ? "border-[var(--kyu-purple)]/20 bg-[var(--kyu-purple-soft)]/70 text-[var(--kyu-ink)]"
+                      : "bg-transparent text-[var(--kyu-ink)] hover:border-[var(--kyu-border)] hover:bg-[var(--color-bg-muted)]",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--kyu-focus)]",
                     option.disabled && "cursor-not-allowed opacity-40"
                   )}
                 >
+                  {option.icon && (
+                    <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl", selected ? "bg-[var(--kyu-purple)] text-white" : "bg-[var(--color-bg-muted)] text-[var(--kyu-muted)] group-hover:bg-[var(--kyu-purple-soft)] group-hover:text-[var(--kyu-purple)]")}>
+                      {typeof option.icon === "string" ? <KyuIcon name={option.icon} className="size-4" /> : option.icon}
+                    </span>
+                  )}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate">{option.label}</span>
-                    {option.description && <span className="mt-0.5 block truncate text-xs font-normal text-[var(--kyu-muted)]">{option.description}</span>}
+                    <span className="block break-words text-sm font-bold leading-5">{option.label}</span>
+                    {option.description && <span className="mt-0.5 block whitespace-normal break-words text-xs leading-4 text-[var(--kyu-muted)]">{option.description}</span>}
+                    {option.meta && <span className="mt-1 inline-flex max-w-full rounded-md bg-[var(--color-bg-muted)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--kyu-muted)]">{option.meta}</span>}
                   </span>
-                  {selected && <span className="shrink-0 text-[var(--kyu-purple)]"><CheckIcon /></span>}
+                  <OptionMark selected={selected} multiple={multiple} />
                 </button>
               );
             })}
           </div>
 
           {multiple && (
-            <div className="mt-3 flex shrink-0 items-center justify-between border-t border-[var(--kyu-border)] pt-3 text-xs text-[var(--kyu-muted)]">
-              <span>{selectedOptions.length} selected</span>
-              <button type="button" onClick={() => onChange?.([])} disabled={isEmpty} className="min-h-9 rounded-lg px-2 font-bold text-[var(--kyu-purple)] hover:bg-[var(--kyu-purple-soft)] disabled:cursor-not-allowed disabled:opacity-40">Clear all</button>
+            <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-3 py-2.5">
+              <span className="text-xs font-bold tabular-nums text-[var(--kyu-muted)]">{selectedOptions.length} selected</span>
+              <button
+                type="button"
+                onClick={() => onChange?.([])}
+                disabled={isEmpty}
+                className="min-h-9 rounded-lg px-3 text-xs font-extrabold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-soft)] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Clear all
+              </button>
             </div>
           )}
         </div>,
@@ -378,7 +483,7 @@ export default function Selection({
       )}
 
       {hasError ? (
-        <p id={`${id}-error`} role="alert" className="text-xs text-[var(--kyu-error)]">{error}</p>
+        <p id={`${id}-error`} role="alert" className="text-xs font-semibold text-[var(--kyu-error)]">{error}</p>
       ) : hint ? (
         <p id={`${id}-hint`} className="text-xs text-[var(--kyu-muted)]">{hint}</p>
       ) : null}
