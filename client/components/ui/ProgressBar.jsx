@@ -1,50 +1,46 @@
 import { cn } from "@/utils/cn";
 
 const sizeStyles = {
-  xs: "h-0.5",
-  sm: "h-1",
-  md: "h-2",
-  lg: "h-3",
+  xs: "h-1",
+  sm: "h-1.5",
+  md: "h-2.5",
+  lg: "h-3.5",
   xl: "h-4",
 };
 
 const radiusStyles = {
-  none:  "rounded-none",
-  sm:    "rounded-sm",
-  full:  "rounded-full",
+  none: "rounded-none",
+  sm: "rounded-sm",
+  full: "rounded-full",
 };
 
 const variantStyles = {
   brand: {
-    track: "bg-[var(--kyu-border-strong)]",
-    fill:  "bg-[var(--kyu-purple)]",
+    track: "bg-[var(--kyu-purple)]/10",
+    fill: "bg-[var(--kyu-purple)]",
   },
   success: {
-    track: "bg-[var(--kyu-border-strong)]",
-    fill:  "bg-[var(--kyu-success)]",
+    track: "bg-[var(--kyu-success)]/10",
+    fill: "bg-[var(--kyu-success)]",
   },
   warning: {
-    track: "bg-[var(--kyu-border-strong)]",
-    fill:  "bg-[var(--kyu-warning)]",
+    track: "bg-[var(--kyu-warning)]/10",
+    fill: "bg-[var(--kyu-warning)]",
   },
   error: {
-    track: "bg-[var(--kyu-border-strong)]",
-    fill:  "bg-[var(--kyu-error)]",
+    track: "bg-[var(--kyu-error)]/10",
+    fill: "bg-[var(--kyu-error)]",
   },
   neutral: {
-    track: "bg-[var(--kyu-border-strong)]",
-    fill:  "bg-[var(--kyu-border-strong)]",
+    track: "bg-[var(--kyu-border-strong)]/60",
+    fill: "bg-[var(--kyu-muted)]",
   },
-  // Adaptive variant — color shifts automatically based on the value
-  // relative to the max. Used for the in-game timer bar.
   adaptive: {
-    track: "bg-[var(--kyu-border-strong)]",
-    fill:  null, // resolved at render time
+    track: "bg-[var(--kyu-purple)]/10",
+    fill: null,
   },
 };
 
-// Returns the fill color class for the adaptive variant based on
-// what percentage of the bar remains.
 const resolveAdaptiveFill = (value, max) => {
   const pct = max > 0 ? value / max : 0;
   if (pct > 0.5) return "bg-[var(--kyu-purple)]";
@@ -66,37 +62,39 @@ const ProgressBar = ({
   valueFormat = "percent",
   className,
 }) => {
-  // Clamp to prevent rendering a bar wider than its track.
-  const clamped = Math.min(Math.max(value, 0), max);
-  const percent = max > 0 ? (clamped / max) * 100 : 0;
+  const safeMax = Number.isFinite(Number(max)) ? Math.max(0, Number(max)) : 0;
+  const numericValue = Number.isFinite(Number(value)) ? Number(value) : 0;
+  const clamped = Math.min(Math.max(numericValue, 0), safeMax);
+  const percent = safeMax > 0 ? (clamped / safeMax) * 100 : 0;
 
-  const styles = variantStyles[variant];
+  const styles = variantStyles[variant] || variantStyles.brand;
   const fillColor =
     variant === "adaptive"
-      ? resolveAdaptiveFill(clamped, max)
+      ? resolveAdaptiveFill(clamped, safeMax)
       : styles.fill;
 
   const formattedValue =
     valueFormat === "percent"
       ? `${Math.round(percent)}%`
       : valueFormat === "fraction"
-      ? `${clamped}/${max}`
-      : String(clamped);
+        ? `${clamped}/${safeMax}`
+        : String(clamped);
 
   return (
-    <div className={cn("flex flex-col gap-1.5 w-full", className)}>
-      {/* Label + value row */}
+    <div className={cn("flex w-full min-w-0 flex-col gap-2", className)}>
       {(label || showValue) && (
-        <div className="flex items-center justify-between gap-2">
-          {label && (
-            <span className="text-xs font-medium text-[var(--kyu-muted)] truncate">
+        <div className="flex min-w-0 items-center justify-between gap-3">
+          {label ? (
+            <span className="min-w-0 truncate text-sm font-medium leading-5 text-[var(--kyu-ink)]">
               {label}
             </span>
+          ) : (
+            <span />
           )}
           {showValue && (
             <span
               aria-hidden="true"
-              className="text-xs tabular-nums text-[var(--kyu-muted)] shrink-0"
+              className="shrink-0 rounded-full bg-[var(--kyu-purple-soft)] px-2.5 py-1 text-xs font-semibold leading-none tabular-nums text-[var(--kyu-purple)]"
             >
               {formattedValue}
             </span>
@@ -104,40 +102,43 @@ const ProgressBar = ({
         </div>
       )}
 
-      {/* Track */}
       <div
         role="progressbar"
         aria-valuenow={clamped}
         aria-valuemin={0}
-        aria-valuemax={max}
+        aria-valuemax={safeMax}
         aria-label={ariaLabel ?? label ?? "Progress"}
         aria-valuetext={formattedValue}
         className={cn(
-          "relative w-full overflow-hidden",
+          "relative isolate w-full overflow-hidden",
           styles.track,
-          sizeStyles[size],
-          radiusStyles[radius]
+          sizeStyles[size] || sizeStyles.md,
+          radiusStyles[radius] || radiusStyles.full
         )}
       >
-        {/* Fill */}
         <div
           aria-hidden="true"
-          style={{ width: `${percent}%` }}
           className={cn(
-            "h-full transition-[width] duration-300 ease-out motion-reduce:transition-none",
+            "relative h-full overflow-hidden",
+            "transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
             fillColor,
-            radiusStyles[radius],
-            // Animated shimmer — communicates active progress when
-            // the exact value is unknown or slow-moving.
-            striped && animated && [
-              "bg-[length:1rem_1rem]",
-              "bg-[linear-gradient(45deg,rgba(255,255,255,0.15)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.15)_50%,rgba(255,255,255,0.15)_75%,transparent_75%,transparent)]",
-              "animate-[progress-stripes_1s_linear_infinite]",
-            ],
-            // Pulse — for indeterminate active states
-            animated && !striped && "animate-pulse"
+            radiusStyles[radius] || radiusStyles.full
           )}
-        />
+          style={{ width: `${percent}%` }}
+        >
+          {animated && striped && (
+            <span
+              className="pointer-events-none absolute inset-0 kyu-progress-stripes"
+              aria-hidden="true"
+            />
+          )}
+          {animated && !striped && percent > 0 && (
+            <span
+              className="pointer-events-none absolute inset-0 kyu-progress-sheen"
+              aria-hidden="true"
+            />
+          )}
+        </div>
       </div>
     </div>
   );
