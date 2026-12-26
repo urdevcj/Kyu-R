@@ -2,7 +2,7 @@ import { forwardRef, useId } from "react";
 import { cn } from "@/utils/cn";
 
 const sizeStyles = {
-  sm: "h-8 px-3 text-sm",
+  sm: "h-9 px-3 text-sm",
   md: "h-11 px-4 text-sm",
   lg: "h-12 px-4 text-base",
 };
@@ -30,32 +30,28 @@ const Input = forwardRef(function Input(
   },
   ref
 ) {
-  // Stable generated id so label and input are always associated,
-  // even when the caller doesn't pass one.
   const generatedId = useId();
   const id = externalId ?? generatedId;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
-
   const hasError = Boolean(error);
-  const hasAddon = Boolean(leftIcon) || Boolean(rightIcon);
 
   return (
-    <div className={cn("flex flex-col gap-1.5", fullWidth ? "w-full" : "w-fit")}>
+    <div className={cn("flex min-w-0 flex-col gap-1.5", fullWidth ? "w-full" : "w-fit")}>
       {label && (
         <label
           htmlFor={id}
           className={cn(
-            "font-medium text-[var(--kyu-muted)]",
+            "font-semibold text-[var(--kyu-ink)]",
             labelSizeStyles[size],
-            disabled && "opacity-50 cursor-not-allowed"
+            disabled && "cursor-not-allowed opacity-60"
           )}
         >
           {label}
         </label>
       )}
 
-      <div className="relative flex items-center">
+      <div className="relative flex min-w-0 items-center">
         {leftIcon && (
           <span
             aria-hidden="true"
@@ -74,48 +70,29 @@ const Input = forwardRef(function Input(
           disabled={disabled}
           readOnly={readOnly}
           aria-invalid={hasError}
-          aria-describedby={
-            hasError ? errorId : hint ? hintId : undefined
-          }
+          aria-describedby={hasError ? errorId : hint ? hintId : undefined}
           className={cn(
-            // Base
-            "w-full rounded-[var(--control-radius)] border border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] font-medium text-[var(--kyu-ink)] outline-none shadow-sm",
-            "placeholder:text-[var(--kyu-muted)]",
-            "transition-[border-color,box-shadow,background-color] duration-150 ease-out",
-            // Dark mode base
-            "",
-            // Size
+            "w-full min-w-0 rounded-[var(--control-radius)] border-2 bg-[var(--kyu-card)] font-medium text-[var(--kyu-ink)] outline-none",
+            "placeholder:font-normal placeholder:text-[var(--kyu-muted)]",
+            "transition-[border-color,box-shadow,background-color] duration-150 ease-out motion-reduce:transition-none",
             sizeStyles[size],
-            // Icon padding adjustments
             leftIcon && "pl-9",
             rightIcon && "pr-9",
-            // Default border + hover
-            !hasError && [
+            !hasError && !readOnly && [
               "border-[var(--kyu-border-strong)]",
-              "hover:border-[var(--kyu-ink)]",
+              "hover:border-[var(--kyu-purple)]/70",
+              "focus:border-[var(--kyu-purple)] focus:ring-4 focus:ring-[var(--kyu-purple)]/15",
             ],
-            // Focus
-            !hasError && [
-              "focus:border-[var(--kyu-purple)] focus:ring-2 focus:ring-[var(--kyu-purple)]/20",
-              ""
-            ],
-            // Error state
             hasError && [
               "border-[var(--kyu-error)]",
-              "focus:border-[var(--kyu-error)] focus:ring-1 focus:ring-[var(--kyu-error)]",
+              "focus:border-[var(--kyu-error)] focus:ring-4 focus:ring-[var(--kyu-error)]/10",
             ],
-            // Disabled
             disabled && [
-              "cursor-not-allowed opacity-50",
-              "bg-[var(--color-bg-muted)]",
-              "border-[var(--kyu-border-strong)]",
+              "cursor-not-allowed border-[var(--kyu-border)] bg-[var(--color-bg-muted)] opacity-65",
             ],
-            // Read-only: visually distinct but not faded like disabled
             readOnly && [
-              "cursor-default select-all",
-              "bg-[var(--color-bg-muted)]",
-              "border-[var(--kyu-border-strong)]",
-              "focus:border-[var(--kyu-border-strong)] focus:ring-0",
+              "cursor-default select-all border-[var(--kyu-border)] bg-[var(--color-bg-muted)]",
+              "focus:border-[var(--kyu-border)] focus:ring-0",
             ],
             className
           )}
@@ -135,20 +112,12 @@ const Input = forwardRef(function Input(
         )}
       </div>
 
-      {/* Error takes priority over hint when both are present */}
       {hasError ? (
-        <p
-          id={errorId}
-          role="alert"
-          className={cn("text-xs text-[var(--kyu-error)]", labelSizeStyles[size])}
-        >
+        <p id={errorId} role="alert" className={cn("text-xs text-[var(--kyu-error)]", labelSizeStyles[size])}>
           {error}
         </p>
       ) : hint ? (
-        <p
-          id={hintId}
-          className={cn("text-xs text-[var(--kyu-muted)]", labelSizeStyles[size])}
-        >
+        <p id={hintId} className={cn("text-xs text-[var(--kyu-muted)]", labelSizeStyles[size])}>
           {hint}
         </p>
       ) : null}
