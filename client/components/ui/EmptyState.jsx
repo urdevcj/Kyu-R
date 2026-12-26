@@ -81,9 +81,9 @@ const EmptyState = ({
           aria-hidden="true"
           className={cn(
             "kyu-empty-state-icon flex shrink-0 items-center justify-center",
-            "border border-[color-mix(in_srgb,var(--kyu-purple)_12%,var(--kyu-border))]",
+            "border",
             toneStyle.icon,
-            "shadow-[0_3px_0_color-mix(in_srgb,var(--kyu-purple)_10%,transparent)]",
+            "shadow-[0_2px_0_color-mix(in_srgb,var(--kyu-ink)_5%,transparent)]",
             styles.iconShell
           )}
         >
