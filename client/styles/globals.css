@@ -92,11 +92,18 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1, h2 {
+    font-family: var(--kyu-brand-font-family);
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  h3, h4, h5, h6 {
     font-family: var(--kyu-font-family);
-    line-height: 1.25;
+    line-height: 1.3;
     font-weight: 650;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
   }
 
   a { color: var(--color-brand); text-decoration: none; }
