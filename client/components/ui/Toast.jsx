@@ -5,36 +5,37 @@ import { KyuIcon } from "@/components/icons";
 
 const VARIANTS = {
   success: {
-    label: "You're all set",
+    label: "Saved",
     icon: "checkCircle",
-    accent: "bg-[var(--kyu-success)]",
-    iconStyle: "bg-[var(--kyu-teal-soft)] text-[var(--kyu-ink)]",
+    iconStyle: "bg-[var(--kyu-teal-soft)] text-[var(--kyu-teal)]",
+    border: "border-l-[var(--kyu-success)]",
     progress: "bg-[var(--kyu-success)]",
   },
   error: {
-    label: "Something went wrong",
+    label: "Couldn't complete that",
     icon: "error",
-    accent: "bg-[var(--kyu-error)]",
-    iconStyle: "bg-[var(--kyu-coral-soft)] text-[var(--kyu-ink)]",
+    iconStyle: "bg-[var(--kyu-coral-soft)] text-[var(--kyu-error)]",
+    border: "border-l-[var(--kyu-error)]",
     progress: "bg-[var(--kyu-error)]",
   },
   warning: {
-    label: "A quick heads-up",
+    label: "Needs your attention",
     icon: "warning",
-    accent: "bg-[var(--kyu-warning)]",
-    iconStyle: "bg-[var(--color-warning-bg)] text-[var(--kyu-ink)]",
+    iconStyle: "bg-[var(--color-warning-bg)] text-[var(--kyu-gold-ink)]",
+    border: "border-l-[var(--kyu-warning)]",
     progress: "bg-[var(--kyu-warning)]",
   },
   info: {
-    label: "Just so you know",
+    label: "Kyu-R update",
     icon: "info",
-    accent: "bg-[var(--kyu-purple)]",
-    iconStyle: "bg-[var(--kyu-purple-soft)] text-[var(--kyu-ink)]",
+    iconStyle: "bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]",
+    border: "border-l-[var(--kyu-purple)]",
     progress: "bg-[var(--kyu-purple)]",
   },
 };
 
-const DEFAULT_DURATION = { success: 5000, error: 0, warning: 7000, info: 5000 };
+const DEFAULT_DURATION = { success: 5000, error: 7000, warning: 7000, info: 5000 };
+const EXIT_DURATION = 180;
 
 function ToastItem({
   id,
@@ -49,15 +50,13 @@ function ToastItem({
 }) {
   const kind = VARIANTS[variant || type] ? variant || type : "info";
   const config = VARIANTS[kind];
-  const timeout = duration === undefined || duration === null
-    ? DEFAULT_DURATION[kind]
-    : Math.max(0, Number(duration) || 0);
+  const timeout =
+    duration === undefined || duration === null
+      ? DEFAULT_DURATION[kind]
+      : Math.max(0, Number(duration) || 0);
   const [exiting, setExiting] = useState(false);
-  const [paused, setPaused] = useState(false);
   const timerRef = useRef(null);
   const exitTimerRef = useRef(null);
-  const remainingRef = useRef(timeout);
-  const startedAtRef = useRef(0);
   const dismissRef = useRef(null);
   const detail = message || description;
 
@@ -65,69 +64,40 @@ function ToastItem({
     if (exiting) return;
     clearTimeout(timerRef.current);
     setExiting(true);
-    exitTimerRef.current = setTimeout(() => onDismiss?.(id), 180);
+    exitTimerRef.current = setTimeout(() => onDismiss?.(id), EXIT_DURATION);
   }, [exiting, id, onDismiss]);
 
   dismissRef.current = dismiss;
 
-  const startTimer = useCallback(() => {
-    if (remainingRef.current <= 0) return;
-    startedAtRef.current = Date.now();
-    timerRef.current = setTimeout(
-      () => dismissRef.current?.(),
-      remainingRef.current
-    );
-  }, []);
-
-  const pauseTimer = useCallback(() => {
-    if (paused || !timerRef.current) return;
-    clearTimeout(timerRef.current);
-    remainingRef.current = Math.max(
-      0,
-      remainingRef.current - (Date.now() - startedAtRef.current)
-    );
-    timerRef.current = null;
-    setPaused(true);
-  }, [paused]);
-
-  const resumeTimer = useCallback(() => {
-    if (!paused) return;
-    setPaused(false);
-    startTimer();
-  }, [paused, startTimer]);
-
   useEffect(() => {
-    startTimer();
+    if (timeout > 0) {
+      timerRef.current = setTimeout(() => dismissRef.current?.(), timeout);
+    }
+
     return () => {
       clearTimeout(timerRef.current);
       clearTimeout(exitTimerRef.current);
     };
-  }, [startTimer]);
+  }, [timeout]);
 
   const handleAction = () => {
     action?.onClick?.();
-    dismiss();
   };
 
   return (
     <div
       role={kind === "error" ? "alert" : "status"}
+      aria-live={kind === "error" ? "assertive" : "polite"}
       aria-atomic="true"
-      onMouseEnter={pauseTimer}
-      onMouseLeave={resumeTimer}
-      onFocus={pauseTimer}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) resumeTimer();
-      }}
       className={cn(
         "kyu-toast-item pointer-events-auto relative w-full overflow-hidden rounded-2xl",
-        "border border-[var(--kyu-border)] bg-[var(--kyu-card)] shadow-[var(--shadow-modal)]",
-        "ring-1 ring-black/[0.02]",
+        "border border-l-[3px] border-[var(--kyu-border)] bg-[var(--kyu-card)]",
+        "shadow-[var(--shadow-modal)] ring-1 ring-black/[0.02]",
+        config.border,
         exiting ? "kyu-toast-exit" : "kyu-toast-enter"
       )}
     >
-      <span className={cn("absolute inset-y-0 left-0 w-1", config.accent)} aria-hidden="true" />
-      <div className="flex items-start gap-3 px-4 py-3.5 pl-5 sm:gap-3.5 sm:px-4 sm:py-4 sm:pl-5">
+      <div className="flex min-w-0 items-start gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-4 sm:py-3.5">
         <span
           className={cn(
             "mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
@@ -151,7 +121,7 @@ function ToastItem({
             <button
               type="button"
               onClick={handleAction}
-              className="mt-2 inline-flex min-h-11 items-center rounded-lg px-2.5 text-sm font-extrabold text-[var(--kyu-purple)] transition-colors hover:bg-[var(--kyu-purple-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]"
+              className="mt-2 inline-flex min-h-10 items-center rounded-xl border border-[var(--kyu-purple)]/20 bg-[var(--kyu-purple-soft)] px-3 text-sm font-extrabold text-[var(--kyu-purple)] transition-[background-color,transform] hover:bg-[var(--kyu-purple)]/15 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] motion-reduce:transition-none"
             >
               {action.label}
             </button>
@@ -161,8 +131,9 @@ function ToastItem({
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Dismiss notification"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--kyu-muted)] transition-colors hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)]"
+          aria-label="Close notification"
+          title="Close notification"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--kyu-muted)] transition-[background-color,color,transform] hover:bg-[var(--color-bg-muted)] hover:text-[var(--kyu-ink)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)] motion-reduce:transition-none"
         >
           <KyuIcon name="close" className="h-4 w-4" />
         </button>
@@ -175,7 +146,6 @@ function ToastItem({
             style={{
               width: "100%",
               animation: `toast-countdown ${timeout}ms linear forwards`,
-              animationPlayState: paused ? "paused" : "running",
             }}
           />
         </div>
@@ -193,9 +163,9 @@ const ToastContainer = ({ toasts = [], onDismiss }) => {
       <div
         role="region"
         aria-label="Notifications"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] flex flex-col items-center gap-2 px-3 pb-[calc(env(safe-area-inset-bottom,0)+0.875rem)] sm:bottom-auto sm:left-auto sm:right-5 sm:top-0 sm:w-[min(26.25rem,calc(100vw-2.5rem))] sm:items-stretch sm:px-0 sm:pb-0 sm:pt-5"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] flex max-h-[calc(100dvh-env(safe-area-inset-bottom,0px)-1rem)] flex-col items-center gap-2 overflow-y-auto overscroll-contain px-3 pb-[calc(env(safe-area-inset-bottom,0)+0.875rem)] pt-3 sm:inset-x-auto sm:left-auto sm:right-5 sm:top-0 sm:max-h-[calc(100dvh-2rem)] sm:w-[min(26.25rem,calc(100vw-2.5rem))] sm:items-stretch sm:px-0 sm:pb-0 sm:pt-5"
       >
-        {toasts.slice(-3).map((toast) => (
+        {toasts.map((toast) => (
           <ToastItem key={toast.id} {...toast} onDismiss={onDismiss} />
         ))}
       </div>
