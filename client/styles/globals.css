@@ -7016,3 +7016,30 @@ body {
 :root[data-reduced-motion="true"] .kyu-progress-sheen {
   animation: none !important;
 }
+
+
+/* Shared tooltip: quick, soft entrance and a shorter dismissal. */
+@keyframes kyu-tooltip-enter {
+  from { opacity: 0; transform: translateY(4px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes kyu-tooltip-exit {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(2px) scale(.985); }
+}
+.kyu-tooltip-enter {
+  transform-origin: center;
+  animation: kyu-tooltip-enter 180ms cubic-bezier(.2,.8,.2,1) both;
+}
+.kyu-tooltip-exit {
+  pointer-events: none;
+  animation: kyu-tooltip-exit 140ms cubic-bezier(.4,0,1,1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyu-tooltip-enter,
+  .kyu-tooltip-exit { animation: none !important; }
+}
+:root[data-reduced-motion="true"] .kyu-tooltip-enter,
+:root[data-reduced-motion="true"] .kyu-tooltip-exit {
+  animation: none !important;
+}
