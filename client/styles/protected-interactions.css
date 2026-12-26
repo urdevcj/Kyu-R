@@ -1,0 +1,218 @@
+/* Shared ProtectedContent and InteractionProvider surfaces. */
+.kyu-protected-content {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kyu-protected-content--no-select,
+.kyu-protected-content--no-select :where(*) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Inputs and assistive editing controls remain usable inside protected regions. */
+.kyu-protected-content--no-select :where(input, textarea, select, [contenteditable="true"], [role="textbox"]) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+.kyu-protected-content :where(img, video, canvas) {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.kyu-context-backdrop {
+  position: fixed;
+  z-index: 1090;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: rgb(24 20 43 / 10%);
+  cursor: default;
+  animation: kyu-context-backdrop-in 160ms ease-out both;
+}
+
+.kyu-context-menu {
+  position: fixed;
+  z-index: 1091;
+  top: var(--context-y);
+  left: var(--context-x);
+  width: min(16rem, calc(100vw - 1rem));
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--kyu-purple) 17%, var(--kyu-border));
+  border-radius: 1.125rem;
+  padding: .45rem;
+  background: var(--kyu-card);
+  color: var(--kyu-ink);
+  box-shadow: 0 16px 42px rgb(35 28 66 / 17%), 0 3px 10px rgb(35 28 66 / 7%);
+  transform-origin: top left;
+  animation: kyu-context-menu-in 220ms cubic-bezier(.22, 1, .36, 1) both;
+  outline: none;
+}
+
+.kyu-context-heading {
+  display: grid;
+  gap: .18rem;
+  padding: .7rem .75rem .65rem;
+}
+
+.kyu-context-eyebrow {
+  color: var(--kyu-purple);
+  font-size: .58rem;
+  font-weight: 850;
+  letter-spacing: .13em;
+  line-height: 1.2;
+}
+
+.kyu-context-title {
+  overflow-wrap: anywhere;
+  color: var(--kyu-ink);
+  font-size: .83rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.kyu-context-actions {
+  display: grid;
+  gap: .2rem;
+  border-top: 1px solid var(--kyu-border);
+  padding-top: .35rem;
+}
+
+.kyu-context-action {
+  display: flex;
+  width: 100%;
+  min-height: 2.8rem;
+  align-items: center;
+  gap: .7rem;
+  border: 0;
+  border-radius: .75rem;
+  padding: .45rem .65rem;
+  background: transparent;
+  color: var(--kyu-ink);
+  text-align: left;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 720;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.kyu-context-action:hover,
+.kyu-context-action:focus-visible {
+  background: var(--kyu-purple-soft);
+  color: var(--kyu-purple);
+}
+
+.kyu-context-action:active {
+  transform: scale(.985);
+}
+
+.kyu-context-action:focus-visible {
+  outline: 2px solid var(--kyu-focus);
+  outline-offset: -2px;
+}
+
+.kyu-context-action-icon {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--kyu-purple) 18%, var(--kyu-border));
+  border-radius: .6rem;
+  background: var(--kyu-purple-soft);
+  color: var(--kyu-purple);
+  font-size: .72rem;
+  font-weight: 850;
+}
+
+.kyu-context-action-arrow {
+  margin-left: auto;
+  color: var(--kyu-muted);
+  font-size: 1.2rem;
+  font-weight: 500;
+  transition: transform 160ms ease;
+}
+
+.kyu-context-action:hover .kyu-context-action-arrow {
+  transform: translateX(2px);
+}
+
+.kyu-context-restricted,
+.kyu-context-error {
+  margin: 0;
+  padding: .65rem .75rem .75rem;
+  color: var(--kyu-muted);
+  font-size: .76rem;
+  line-height: 1.55;
+}
+
+.kyu-context-error {
+  border-top: 1px solid var(--kyu-border);
+  color: var(--kyu-error);
+}
+
+@keyframes kyu-context-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes kyu-context-menu-in {
+  from { opacity: 0; transform: translate3d(0, 5px, 0) scale(.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@media (max-width: 639px) {
+  .kyu-context-backdrop {
+    background: rgb(24 20 43 / 16%);
+  }
+
+  .kyu-context-menu {
+    top: auto !important;
+    right: .55rem;
+    bottom: max(.55rem, env(safe-area-inset-bottom));
+    left: .55rem;
+    width: auto;
+    border-radius: 1.35rem;
+    padding: .55rem;
+    transform-origin: bottom center;
+    animation-name: kyu-context-sheet-in;
+  }
+
+  .kyu-context-heading {
+    padding: .75rem .8rem .7rem;
+  }
+
+  .kyu-context-action {
+    min-height: 3rem;
+    border-radius: .85rem;
+    padding-inline: .75rem;
+  }
+
+  @keyframes kyu-context-sheet-in {
+    from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.985); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kyu-context-backdrop,
+  .kyu-context-menu,
+  .kyu-context-action,
+  .kyu-context-action-arrow {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+:root[data-reduced-motion="true"] .kyu-context-backdrop,
+:root[data-reduced-motion="true"] .kyu-context-menu,
+:root[data-reduced-motion="true"] .kyu-context-action,
+:root[data-reduced-motion="true"] .kyu-context-action-arrow {
+  animation: none !important;
+  transition: none !important;
+}

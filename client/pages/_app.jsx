@@ -5,6 +5,7 @@ import "../styles/globals.css";
 import "../styles/tokens.css";
 import "../styles/game.css";
 import "../styles/interaction.css";
+import "../styles/protected-interactions.css";
 import { useAuth } from "../hooks/useAuth";
 import { useAdminSettings } from "../hooks/useAdminSettings";
 import { useAdminStore, useAuthStore, useUiStore } from "../store";

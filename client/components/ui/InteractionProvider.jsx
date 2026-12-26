@@ -1,59 +1,107 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 const InteractionContext = createContext(null);
 const LONG_PRESS_DELAY = 480;
-const MENU_WIDTH = 224;
+const MENU_WIDTH = 256;
+const MENU_HEIGHT = 208;
 const RESTRICTED_NOTICE_DURATION = 2800;
+const INTERACTIVE_TARGETS = "input, textarea, select, button, a, [contenteditable='true'], [role='button'], [role='textbox'], summary";
 
 function isEditableTarget(target) {
   return Boolean(target?.closest?.("input, textarea, select, [contenteditable='true'], [role='textbox'], .monaco-editor, .CodeMirror"));
 }
 
+/**
+ * Only explicitly opted-in regions receive the custom content menu.
+ * DOM flags are UX configuration, never authorization credentials.
+ */
 function readTarget(target) {
   if (isEditableTarget(target)) return null;
-  const optedIn = target?.closest?.("[data-kyu-context]");
-  const media = target?.closest?.("img, picture, video, canvas, svg");
-  const element = optedIn || media || target?.closest?.("main, [role='main']") || document.body;
+
+  const element = target?.closest?.("[data-kyu-context]");
   if (!element || element.closest?.("[data-disable-global-protection='true']")) return null;
-  const isMedia = Boolean(media);
+
   return {
     element,
-    rect: element.getBoundingClientRect(),
-    title: element.dataset.contextTitle || (isMedia ? "Image options" : "Content options"),
-    text: element.dataset.contextText || (optedIn ? element.innerText || element.textContent || "" : ""),
+    title: element.dataset.contextTitle || "Content options",
+    text: element.dataset.contextText ?? element.innerText ?? element.textContent ?? "",
     copy: element.dataset.allowCopy === "true",
     share: element.dataset.allowShare === "true",
     copyLink: element.dataset.allowCopyLink === "true",
-    disabledMessage: element.dataset.protectionMessage || (isMedia
-      ? "Saving, copying, and sharing are disabled for this image."
-      : "Copying and sharing are disabled for this content."),
+    disabledMessage: element.dataset.protectionMessage || "Copying and sharing are disabled for this content.",
   };
+}
+
+function getMenuPoint(event, element) {
+  const rect = element.getBoundingClientRect();
+  const keyboardInvocation = event.clientX === 0 && event.clientY === 0;
+  return keyboardInvocation
+    ? { x: Math.min(rect.left + 16, window.innerWidth - 8), y: rect.bottom + 8 }
+    : { x: event.clientX, y: event.clientY };
+}
+
+function getCurrentPermissions(menu) {
+  if (!menu?.element?.isConnected) return null;
+  return readTarget(menu.element);
+}
+
+function getSafeLink(element) {
+  const href = element?.querySelector?.("a[href]")?.href || window.location.href;
+  try {
+    const url = new URL(href, window.location.href);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : window.location.href;
+  } catch {
+    return window.location.href;
+  }
 }
 
 export function InteractionProvider({ children }) {
   const [menu, setMenu] = useState(null);
   const timerRef = useRef(null);
   const pointerRef = useRef(null);
-  const suppressClickRef = useRef(false);
+  const suppressClickRef = useRef(null);
+  const menuRef = useRef(null);
+  const focusReturnRef = useRef(null);
+  const menuId = useId();
 
-  const closeMenu = useCallback(() => setMenu(null), []);
+  const closeMenu = useCallback(() => {
+    setMenu((current) => {
+      if (current?.restoreFocus && current.element?.isConnected) {
+        focusReturnRef.current = current.element;
+      }
+      return null;
+    });
+  }, []);
+
+  const openMenu = useCallback((target, x, y, restoreFocus = false) => {
+    const data = readTarget(target);
+    if (!data) return;
+    setMenu({ ...data, x, y, restoreFocus });
+  }, []);
 
   useEffect(() => {
-    if (!menu || menu.copy || menu.copyLink || menu.share || menu.error) return undefined;
+    if (!menu) return undefined;
+    const firstItem = menuRef.current?.querySelector("[role='menuitem']");
+    if (firstItem) firstItem.focus();
+    else menuRef.current?.focus();
+
+    if (menu.copy || menu.copyLink || menu.share || menu.error) return undefined;
     const timeoutId = window.setTimeout(closeMenu, RESTRICTED_NOTICE_DURATION);
     return () => window.clearTimeout(timeoutId);
   }, [menu, closeMenu]);
 
-  const openMenu = useCallback((target, x, y) => {
-    const data = readTarget(target);
-    if (!data) return;
-    setMenu({ ...data, x, y });
-  }, []);
+  useEffect(() => {
+    if (menu) return undefined;
+    const target = focusReturnRef.current;
+    focusReturnRef.current = null;
+    if (target?.isConnected) target.focus?.({ preventScroll: true });
+    return undefined;
+  }, [menu]);
 
   useEffect(() => {
-    const clearTimer = () => {
-      if (timerRef.current) window.clearTimeout(timerRef.current);
+    const clearLongPress = () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       timerRef.current = null;
       pointerRef.current = null;
     };
@@ -61,141 +109,237 @@ export function InteractionProvider({ children }) {
     const onContextMenu = (event) => {
       const data = readTarget(event.target);
       if (!data || data.element.dataset.disableContextMenu === "false") return;
+
       event.preventDefault();
       event.stopPropagation();
-      openMenu(event.target, event.clientX, event.clientY);
-    };
-
-    const onCopyOrCut = (event) => {
-      if (!isEditableTarget(event.target) && !event.target?.closest?.("[data-allow-global-copy='true']")) {
-        event.preventDefault();
-      }
-    };
-
-    const onDragStart = (event) => {
-      if (event.target?.closest?.("img, picture, video, canvas") && !event.target.closest("[data-allow-global-download='true']")) {
-        event.preventDefault();
-      }
+      const point = getMenuPoint(event, data.element);
+      openMenu(event.target, point.x, point.y, event.clientX === 0 && event.clientY === 0);
     };
 
     const onPointerDown = (event) => {
       if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
       const data = readTarget(event.target);
-      if (!data || event.target.closest("input, textarea, select, button, [contenteditable='true'], [role='button']")) return;
-      clearTimer();
-      pointerRef.current = { target: event.target, x: event.clientX, y: event.clientY };
+      if (!data || event.target?.closest?.(INTERACTIVE_TARGETS)) return;
+
+      clearLongPress();
+      pointerRef.current = {
+        pointerId: event.pointerId,
+        target: event.target,
+        element: data.element,
+        x: event.clientX,
+        y: event.clientY,
+      };
+
       timerRef.current = window.setTimeout(() => {
         const point = pointerRef.current;
         if (!point) return;
-        suppressClickRef.current = true;
+
+        suppressClickRef.current = {
+          element: point.element,
+          expiresAt: Date.now() + 800,
+          restoreTarget: null,
+        };
         openMenu(point.target, point.x, point.y);
-        if (navigator.vibrate) navigator.vibrate(10);
-        clearTimer();
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          navigator.vibrate(10);
+        }
+        clearLongPress();
       }, LONG_PRESS_DELAY);
     };
 
     const onPointerMove = (event) => {
-      if (!pointerRef.current) return;
-      const dx = event.clientX - pointerRef.current.x;
-      const dy = event.clientY - pointerRef.current.y;
-      if (Math.hypot(dx, dy) > 12) clearTimer();
+      const point = pointerRef.current;
+      if (!point || event.pointerId !== point.pointerId) return;
+      if (Math.hypot(event.clientX - point.x, event.clientY - point.y) > 12) clearLongPress();
     };
 
-    const onPointerEnd = () => clearTimer();
+    const onPointerEnd = (event) => {
+      if (pointerRef.current && event.pointerId !== pointerRef.current.pointerId) return;
+      clearLongPress();
+    };
+
     const onClickCapture = (event) => {
-      if (!suppressClickRef.current) return;
-      suppressClickRef.current = false;
-      if (readTarget(event.target)) {
+      const suppressed = suppressClickRef.current;
+      if (!suppressed) return;
+      suppressClickRef.current = null;
+      if (Date.now() > suppressed.expiresAt) return;
+
+      const clickedElement = readTarget(event.target)?.element;
+      if (clickedElement === suppressed.element || suppressed.element.contains(event.target)) {
         event.preventDefault();
         event.stopPropagation();
       }
     };
+
     const onKeyDown = (event) => {
-      if (event.key === "Escape") closeMenu();
+      if (event.key === "Escape") {
+        closeMenu();
+        return;
+      }
+
+      if (!menuRef.current || !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+      const items = Array.from(menuRef.current.querySelectorAll("[role='menuitem']"));
+      if (!items.length) return;
+      const currentIndex = items.indexOf(document.activeElement);
+      let nextIndex = currentIndex;
+
+      if (event.key === "Home") nextIndex = 0;
+      else if (event.key === "End") nextIndex = items.length - 1;
+      else if (event.key === "ArrowDown") nextIndex = (currentIndex + 1) % items.length;
+      else nextIndex = (currentIndex - 1 + items.length) % items.length;
+
+      event.preventDefault();
+      items[nextIndex]?.focus();
     };
 
-    document.documentElement.classList.add("kyu-global-protection");
+    const onWindowBlur = () => clearLongPress();
+    const onVisibilityChange = () => {
+      if (document.hidden) clearLongPress();
+    };
+
     document.addEventListener("contextmenu", onContextMenu, true);
-    document.addEventListener("copy", onCopyOrCut, true);
-    document.addEventListener("cut", onCopyOrCut, true);
-    document.addEventListener("dragstart", onDragStart, true);
     document.addEventListener("pointerdown", onPointerDown, { passive: true });
     document.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("pointerup", onPointerEnd, { passive: true });
     document.addEventListener("pointercancel", onPointerEnd, { passive: true });
     document.addEventListener("click", onClickCapture, true);
     document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("blur", onWindowBlur);
+
     return () => {
-      clearTimer();
-      document.documentElement.classList.remove("kyu-global-protection");
+      clearLongPress();
       document.removeEventListener("contextmenu", onContextMenu, true);
-      document.removeEventListener("copy", onCopyOrCut, true);
-      document.removeEventListener("cut", onCopyOrCut, true);
-      document.removeEventListener("dragstart", onDragStart, true);
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerup", onPointerEnd);
       document.removeEventListener("pointercancel", onPointerEnd);
       document.removeEventListener("click", onClickCapture, true);
       document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("blur", onWindowBlur);
     };
   }, [closeMenu, openMenu]);
 
-  const actions = useMemo(() => ({
-    close: closeMenu,
-  }), [closeMenu]);
+  const actions = useMemo(() => ({ close: closeMenu }), [closeMenu]);
+
+  const closeMenuFor = (element) => {
+    setMenu((current) => current?.element === element ? null : current);
+  };
+
+  const reportActionError = (element, message) => {
+    setMenu((current) => current?.element === element ? { ...current, error: message } : current);
+  };
 
   const copyText = async () => {
-    if (!menu?.copy || !menu.text.trim()) return;
+    const activeElement = menu?.element;
+    const current = getCurrentPermissions(menu);
+    const text = current?.text?.trim();
+    if (!current?.copy || !text) {
+      closeMenuFor(activeElement);
+      return;
+    }
+
     try {
-      await navigator.clipboard.writeText(menu.text.trim());
-      closeMenu();
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(text);
+      closeMenuFor(activeElement);
     } catch {
-      setMenu((current) => current ? { ...current, error: "Clipboard access is unavailable in this browser." } : null);
+      reportActionError(activeElement, "Clipboard access is unavailable in this browser.");
     }
   };
 
   const shareContent = async () => {
-    if (!menu?.share) return;
+    const activeElement = menu?.element;
+    const current = getCurrentPermissions(menu);
+    if (!current?.share) {
+      closeMenuFor(activeElement);
+      return;
+    }
+
     try {
-      if (navigator.share) {
-        await navigator.share({ title: menu.title, text: menu.text });
-        closeMenu();
-      } else {
-        setMenu((current) => current ? { ...current, error: "Sharing is not supported by this browser." } : null);
+      if (typeof navigator.share !== "function") {
+        reportActionError(activeElement, "Sharing is not supported by this browser.");
+        return;
       }
+      await navigator.share({ title: current.title, text: current.text });
+      closeMenuFor(activeElement);
     } catch (error) {
-      if (error?.name !== "AbortError") setMenu((current) => current ? { ...current, error: "Unable to share this content." } : null);
+      if (error?.name !== "AbortError") reportActionError(activeElement, "Unable to share this content.");
     }
   };
 
   const copyLink = async () => {
-    if (!menu?.copyLink) return;
+    const activeElement = menu?.element;
+    const current = getCurrentPermissions(menu);
+    if (!current?.copyLink) {
+      closeMenuFor(activeElement);
+      return;
+    }
+
     try {
-      await navigator.clipboard.writeText(menu.element?.querySelector("a[href]")?.href || window.location.href);
-      closeMenu();
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(getSafeLink(current.element));
+      closeMenuFor(activeElement);
     } catch {
-      setMenu((current) => current ? { ...current, error: "Clipboard access is unavailable in this browser." } : null);
+      reportActionError(activeElement, "Clipboard access is unavailable in this browser.");
     }
   };
+
+  const menuItems = [
+    menu?.copy ? { key: "copy", label: "Copy text", icon: "Aa", action: copyText } : null,
+    menu?.copyLink ? { key: "link", label: "Copy link", icon: "↗", action: copyLink } : null,
+    menu?.share ? { key: "share", label: "Share", icon: "↗", action: shareContent } : null,
+  ].filter(Boolean);
 
   return (
     <InteractionContext.Provider value={actions}>
       {children}
       {menu && typeof document !== "undefined" && createPortal(
         <>
-          <button className="kyu-context-backdrop" aria-label="Close content options" onClick={closeMenu} />
+          <button
+            className="kyu-context-backdrop"
+            type="button"
+            aria-label="Close content options"
+            onClick={closeMenu}
+          />
           <div
+            ref={menuRef}
+            id={menuId}
             className="kyu-context-menu"
-            role="menu"
+            role={menuItems.length > 0 ? "menu" : "status"}
             aria-label={menu.title}
-            style={{ "--context-x": `${Math.max(8, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8))}px`, "--context-y": `${Math.max(8, Math.min(menu.y, window.innerHeight - 220))}px` }}
+            tabIndex={-1}
+            style={{
+              "--context-x": `${Math.max(8, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8))}px`,
+              "--context-y": `${Math.max(8, Math.min(menu.y, window.innerHeight - MENU_HEIGHT - 8))}px`,
+            }}
           >
-            <div className="kyu-context-title">{menu.title}</div>
-            {menu.copy && <button role="menuitem" onClick={copyText}><span aria-hidden="true">▢</span>Copy text</button>}
-            {menu.copyLink && <button role="menuitem" onClick={copyLink}><span aria-hidden="true">↗</span>Copy link</button>}
-            {menu.share && <button role="menuitem" onClick={shareContent}><span aria-hidden="true">⇧</span>Share</button>}
-            {!menu.copy && !menu.copyLink && !menu.share && <p className="kyu-context-restricted">{menu.disabledMessage}</p>}
+            <div className="kyu-context-heading">
+              <span className="kyu-context-eyebrow">CONTENT OPTIONS</span>
+              <span className="kyu-context-title">{menu.title}</span>
+            </div>
+
+            {menuItems.length > 0 ? (
+              <div className="kyu-context-actions">
+                {menuItems.map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    role="menuitem"
+                    className="kyu-context-action"
+                    onClick={item.action}
+                  >
+                    <span className="kyu-context-action-icon" aria-hidden="true">{item.icon}</span>
+                    <span>{item.label}</span>
+                    <span className="kyu-context-action-arrow" aria-hidden="true">›</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="kyu-context-restricted">{menu.disabledMessage}</p>
+            )}
+
             {menu.error && <p className="kyu-context-error" role="status">{menu.error}</p>}
           </div>
         </>,
