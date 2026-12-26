@@ -91,7 +91,7 @@ export default function AdminNav({ className }) {
                         aria-current={active ? "page" : undefined}
                         data-active={active ? "true" : "false"}
                         className={cn(
-                          "kyu-admin-nav-link group inline-flex min-h-11 items-center gap-2 rounded-xl border px-2.5 text-sm font-bold",
+                          "kyu-admin-section-link group inline-flex min-h-11 items-center gap-2 rounded-xl border px-2.5 text-sm font-bold",
                           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-card)]",
                           "active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:transform-none",
                           active
