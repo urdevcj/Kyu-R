@@ -108,7 +108,6 @@ export default function AdminReportsPage() {
                 >
                   <span className="kyu-reports-status-index" aria-hidden="true"><KyuIcon name={status.icon} className="size-4" /></span>
                   <span>{status.label}</span>
-                  {active && <span className="kyu-reports-status-indicator" />}
                 </button>
               );
             })}
