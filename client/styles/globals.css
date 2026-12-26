@@ -7054,23 +7054,6 @@ body {
 .kyu-subject-tag {
   transform-origin: center;
   animation: kyu-subject-tag-enter 180ms cubic-bezier(.2,.8,.2,1) both;
-  transition:
-    transform 160ms cubic-bezier(.2,.8,.2,1),
-    box-shadow 160ms ease,
-    border-color 160ms ease,
-    background-color 160ms ease,
-    color 160ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .kyu-subject-tag:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 3px 8px rgb(15 23 42 / .09);
-  }
-}
-
-.kyu-subject-tag:active {
-  transform: scale(.98);
 }
 
 @media (prefers-reduced-motion: reduce) {
