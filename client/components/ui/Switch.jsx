@@ -42,7 +42,7 @@ const Switch = forwardRef(function Switch(
           className={cn(
             "pointer-events-none absolute inset-x-0 top-1/2 h-8 -translate-y-1/2 rounded-full border-2",
             "border-[var(--kyu-border-strong)] bg-[var(--color-bg-muted)]",
-            "transition-[background-color,border-color,box-shadow] duration-150 ease-out",
+            "transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
             "peer-checked:border-[var(--kyu-purple)] peer-checked:bg-[var(--kyu-purple)]",
             "peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--kyu-purple)] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--kyu-card)]",
             "peer-disabled:opacity-40"
@@ -54,9 +54,9 @@ const Switch = forwardRef(function Switch(
           className={cn(
             "pointer-events-none absolute left-1 top-1/2 z-[1] h-4 w-4 -translate-y-1/2 rounded-full",
             "bg-[var(--kyu-border-strong)] shadow-sm",
-            "transition-[left,right,width,height,background-color,transform] duration-[180ms]",
+            "transform-gpu transition-[left,right,width,height,background-color,transform] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transform-none motion-reduce:transition-none",
             "peer-checked:left-auto peer-checked:right-1 peer-checked:h-6 peer-checked:w-6 peer-checked:bg-[#fff]",
-            "peer-active:h-7 peer-active:w-7",
+            "peer-active:scale-95",
             "peer-disabled:opacity-40"
           )}
         />
@@ -65,7 +65,7 @@ const Switch = forwardRef(function Switch(
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute left-[-0.5rem] top-1/2 z-0 h-10 w-10 -translate-y-1/2 rounded-full",
-            "bg-[var(--kyu-ink)] opacity-0 transition-opacity duration-[140ms]",
+            "bg-[var(--kyu-ink)] opacity-0 transition-opacity duration-200 ease-out motion-reduce:transition-none",
             "peer-hover:opacity-[0.08] peer-focus-visible:opacity-[0.10] peer-active:opacity-[0.10]",
             "peer-checked:left-auto peer-checked:-right-1 peer-checked:bg-[var(--kyu-purple)]",
             "peer-disabled:hidden"
@@ -80,7 +80,7 @@ const Switch = forwardRef(function Switch(
               htmlFor={id}
               className={cn(
                 "block cursor-pointer text-sm font-medium leading-5 text-[var(--kyu-ink)]",
-                disabled && "cursor-not-allowed"
+                disabled && "cursor-not-allowed opacity-60"
               )}
             >
               {label}
