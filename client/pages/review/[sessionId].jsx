@@ -77,6 +77,7 @@ export default function ReviewPage() {
   if (error || !session) {
     return (
       <EmptyState
+        tone="error"
         title="Review unavailable"
         description="Couldn't load this review. Your quiz history is still available."
         action={
@@ -110,6 +111,7 @@ export default function ReviewPage() {
   if (!incorrectQuestions.length) {
     return (
       <EmptyState
+        tone="success"
         title="Perfect score"
         description="All answers correct. Nothing to review."
         action={
