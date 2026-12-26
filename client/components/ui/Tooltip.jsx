@@ -14,6 +14,8 @@ import { cn } from "@/utils/cn";
 const GAP = 10;
 const VIEWPORT_MARGIN = 8;
 const EXIT_DURATION = 140;
+const useIsomorphicLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const PLACEMENTS = {
   top: {
@@ -24,7 +26,7 @@ const PLACEMENTS = {
     }),
     origin: "center bottom",
     arrow:
-      "bottom-[-0.25rem] left-1/2 -translate-x-1/2 border-t-[var(--kyu-ink)] border-l-transparent border-r-transparent border-b-transparent",
+      "bottom-[-0.25rem] border-t-[var(--kyu-ink)] border-l-transparent border-r-transparent border-b-transparent",
   },
   bottom: {
     opposite: "top",
@@ -34,7 +36,7 @@ const PLACEMENTS = {
     }),
     origin: "center top",
     arrow:
-      "top-[-0.25rem] left-1/2 -translate-x-1/2 border-b-[var(--kyu-ink)] border-l-transparent border-r-transparent border-t-transparent",
+      "top-[-0.25rem] border-b-[var(--kyu-ink)] border-l-transparent border-r-transparent border-t-transparent",
   },
   left: {
     opposite: "right",
@@ -44,7 +46,7 @@ const PLACEMENTS = {
     }),
     origin: "right center",
     arrow:
-      "right-[-0.25rem] top-1/2 -translate-y-1/2 border-l-[var(--kyu-ink)] border-t-transparent border-b-transparent border-r-transparent",
+      "right-[-0.25rem] border-l-[var(--kyu-ink)] border-t-transparent border-b-transparent border-r-transparent",
   },
   right: {
     opposite: "left",
@@ -54,7 +56,7 @@ const PLACEMENTS = {
     }),
     origin: "left center",
     arrow:
-      "left-[-0.25rem] top-1/2 -translate-y-1/2 border-r-[var(--kyu-ink)] border-t-transparent border-b-transparent border-l-transparent",
+      "left-[-0.25rem] border-r-[var(--kyu-ink)] border-t-transparent border-b-transparent border-l-transparent",
   },
 };
 
@@ -105,7 +107,7 @@ const Tooltip = ({
 }) => {
   const [visible, setVisible] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
-  const [position, setPosition] = useState({ top: 0, left: 0 });
+  const [position, setPosition] = useState({ top: 0, left: 0, arrowOffset: 0 });
   const [resolvedPlacement, setResolvedPlacement] = useState(
     PLACEMENTS[placement] ? placement : "top"
   );
@@ -164,15 +166,25 @@ const Tooltip = ({
       );
 
     const next = PLACEMENTS[resolved].getPosition(trigger, tooltip);
+    const clamped = clampPosition(next, tooltip);
+    const isVertical = resolved === "top" || resolved === "bottom";
+    const anchor = isVertical
+      ? trigger.left + trigger.width / 2 - clamped.left
+      : trigger.top + trigger.height / 2 - clamped.top;
+    const arrowLimit = Math.max(
+      12,
+      (isVertical ? tooltip.width : tooltip.height) - 12
+    );
+
     setResolvedPlacement(resolved);
-    setPosition(clampPosition(next, tooltip));
+    setPosition({
+      ...clamped,
+      arrowOffset: Math.max(12, Math.min(anchor, arrowLimit)),
+    });
   }, [placement]);
 
   // Measure before paint, then keep the popup anchored during scrolling,
   // viewport changes, and dynamic content/trigger size changes.
-  const useIsomorphicLayoutEffect =
-    typeof window === "undefined" ? useEffect : useLayoutEffect;
-
   useIsomorphicLayoutEffect(() => {
     if (!visible) return undefined;
 
@@ -308,10 +320,10 @@ const Tooltip = ({
 
   useEffect(() => () => clearTimers(), [clearTimers]);
 
-  if (!isValidElement(children)) return children ?? null;
-
-  const childRef = children.ref;
-  const mergedRef = (node) => {
+  const childRef = isValidElement(children)
+    ? children.props?.ref ?? children.ref
+    : null;
+  const mergedRef = useCallback((node) => {
     triggerRef.current = node;
 
     if (typeof childRef === "function") {
@@ -319,7 +331,9 @@ const Tooltip = ({
     } else if (childRef && typeof childRef === "object") {
       childRef.current = node;
     }
-  };
+  }, [childRef]);
+
+  if (!isValidElement(children)) return children ?? null;
 
   const describedBy = [
     children.props["aria-describedby"],
@@ -335,6 +349,7 @@ const Tooltip = ({
     onMouseLeave: handleTriggerMouseLeave,
     onFocus: handleTriggerFocus,
     onBlur: handleTriggerBlur,
+    onKeyDown: (event) => children.props.onKeyDown?.(event),
   });
 
   return (
@@ -378,6 +393,11 @@ const Tooltip = ({
 
             <span
               aria-hidden="true"
+              style={
+                resolvedPlacement === "top" || resolvedPlacement === "bottom"
+                  ? { left: position.arrowOffset, transform: "translateX(-50%)" }
+                  : { top: position.arrowOffset, transform: "translateY(-50%)" }
+              }
               className={cn(
                 "absolute h-0 w-0 border-4",
                 PLACEMENTS[resolvedPlacement].arrow
