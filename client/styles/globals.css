@@ -6952,3 +6952,29 @@ body {
   .kyu-admin-research-profile *, .kyu-admin-research-profile *::before, .kyu-admin-research-profile *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
 :root[data-reduced-motion="true"] .kyu-admin-research-profile *, :root[data-reduced-motion="true"] .kyu-admin-research-profile *::before, :root[data-reduced-motion="true"] .kyu-admin-research-profile *::after { animation: none !important; transition: none !important; }
+
+
+/* Shared countdown motion: soft number entrance and a restrained final cue. */
+@keyframes countdown-pop {
+  0% { opacity: .72; transform: translateY(.18em) scale(.88); }
+  65% { opacity: 1; transform: translateY(-.025em) scale(1.035); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes countdown-go {
+  0% { opacity: .7; transform: scale(.86); }
+  70% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[countdown-pop_0\.25s_ease-out_forwards\],
+  .animate-\[countdown-go_0\.4s_ease-out_forwards\] {
+    animation: none !important;
+  }
+}
+
+:root[data-reduced-motion="true"] .animate-\[countdown-pop_0\.25s_ease-out_forwards\],
+:root[data-reduced-motion="true"] .animate-\[countdown-go_0\.4s_ease-out_forwards\] {
+  animation: none !important;
+}
