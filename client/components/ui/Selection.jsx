@@ -80,7 +80,7 @@ export default function Selection({
   const selectedValues = multiple
     ? (Array.isArray(value) ? value : []).map(String)
     : value === "" || value === null || value === undefined ? [] : [String(value)];
-  const selectedSet = useMemo(() => new Set(selectedValues), [selectedValues.join("\u0000")]);
+  const selectedSet = new Set(selectedValues);
   const selectedOptions = normalizedOptions.filter((option) => selectedSet.has(String(option.value)));
   const filteredOptions = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
@@ -338,6 +338,7 @@ export default function Selection({
             "focus-visible:border-[var(--kyu-purple)] focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]/20",
             "disabled:cursor-not-allowed disabled:opacity-50",
             controlSize,
+            clearable && !isEmpty && !disabled && !loading ? "pr-[4.75rem]" : "pr-11",
             open && "border-[var(--kyu-purple)] bg-[var(--kyu-purple-soft)]/35 shadow-[var(--shadow-control-focus)]",
             hasError && "border-[var(--kyu-error)] focus-visible:border-[var(--kyu-error)] focus-visible:ring-[var(--kyu-error)]"
           )}
@@ -359,31 +360,22 @@ export default function Selection({
             </span>
           )}
           {multiple && <span className="min-w-0 flex-1 truncate text-xs font-semibold text-[var(--kyu-muted)]">{selectedOptions.length ? selectedSummary : ""}</span>}
-          <span className="ml-auto flex shrink-0 items-center gap-2">
-            {loading && <span className="size-4 animate-spin rounded-full border-2 border-[var(--kyu-purple)]/25 border-t-[var(--kyu-purple)]" aria-hidden="true" />}
-            {clearable && !isEmpty && !disabled && !loading && (
-              <span
-                role="button"
-                tabIndex={0}
-                aria-label="Clear selection"
-                onClick={clearSelection}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    onChange?.(multiple ? [] : "");
-                  }
-                }}
-                className="flex size-7 items-center justify-center rounded-lg text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-purple-soft)] hover:text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]"
-              >
-                <KyuIcon name="close" className="size-4" />
-              </span>
-            )}
-            <span className={cn("flex size-7 items-center justify-center rounded-lg bg-[var(--color-bg-muted)] text-[var(--kyu-muted)] transition-[background-color,color,transform] duration-150", open && "rotate-180 bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]")}>
-              <KyuIcon name="chevronDown" className="size-4" />
-            </span>
+          <span className={cn("pointer-events-none absolute right-3 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-lg bg-[var(--color-bg-muted)] text-[var(--kyu-muted)] transition-[background-color,color,transform] duration-150", open && "rotate-180 bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]")}>
+            {loading
+              ? <span className="size-4 animate-spin rounded-full border-2 border-[var(--kyu-purple)]/25 border-t-[var(--kyu-purple)]" aria-hidden="true" />
+              : <KyuIcon name="chevronDown" className="size-4" />}
           </span>
         </button>
+        {clearable && !isEmpty && !disabled && !loading && (
+          <button
+            type="button"
+            aria-label="Clear selection"
+            onClick={clearSelection}
+            className="absolute right-10 top-1/2 z-10 flex size-7 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-purple-soft)] hover:text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]"
+          >
+            <KyuIcon name="close" className="size-4" />
+          </button>
+        )}
       </div>
 
       {open && panelStyle && typeof document !== "undefined" && createPortal(
@@ -400,7 +392,7 @@ export default function Selection({
               </p>
             </div>
             <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]">
-              <KyuIcon name={multiple ? "checkCircle" : "list"} className="size-[1.125rem]" />
+              <KyuIcon name={multiple ? "checkCircle" : "grid"} className="size-[1.125rem]" />
             </span>
           </div>
 
