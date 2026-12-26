@@ -69,7 +69,7 @@ const Modal = ({
     const timer = window.setTimeout(() => {
       setMounted(false);
       setMotionState("closed");
-    }, 300);
+    }, 240);
 
     return () => window.clearTimeout(timer);
   }, [open, mounted]);
@@ -187,7 +187,7 @@ const Modal = ({
       onClick={handleOverlayClick}
       className={cn(
         "fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto p-4 sm:p-6",
-        "bg-[rgb(20_16_40/0.62)] backdrop-blur-sm",
+        "bg-[rgb(20_16_40/0.58)]",
         "kyu-modal-overlay"
       )}
       data-state={motionState}
@@ -202,7 +202,7 @@ const Modal = ({
         tabIndex={-1}
         className={cn(
           "relative my-auto flex max-h-[min(90dvh,48rem)] w-full flex-col overflow-hidden",
-          "rounded-[1.5rem] border-2 border-[var(--kyu-border)] bg-[var(--kyu-card)]",
+          "rounded-2xl border border-[color-mix(in_srgb,var(--kyu-purple)_14%,var(--kyu-border))] bg-[var(--kyu-card)]",
           "text-[var(--kyu-ink)] outline-none shadow-[var(--shadow-modal)]",
           "kyu-modal-panel",
           "pb-[env(safe-area-inset-bottom,0)]",
@@ -213,16 +213,16 @@ const Modal = ({
       >
         <div
           aria-hidden="true"
-          className="h-1.5 w-full shrink-0 bg-[var(--kyu-purple)]"
+          className="h-1 w-full shrink-0 bg-[var(--kyu-purple)]"
         />
 
         {(title || description || !hideCloseButton) && (
-          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--kyu-border)] bg-[var(--kyu-purple-soft)] px-5 py-4 sm:px-6 sm:py-5">
+          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--kyu-border)] bg-[var(--kyu-card)] px-5 py-4 sm:px-6 sm:py-5">
             <div className="flex min-w-0 flex-col gap-1">
               {title && (
                 <h2
                   id={titleId}
-                  className="text-lg font-extrabold tracking-tight text-[var(--kyu-ink)] sm:text-xl"
+                  className="font-display text-lg font-semibold tracking-tight text-[var(--kyu-ink)] sm:text-xl"
                 >
                   {title}
                 </h2>
@@ -245,11 +245,11 @@ const Modal = ({
                 aria-label="Close dialog"
                 className={cn(
                   "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
-                  "text-[var(--kyu-muted)] transition-[background-color,color,transform] duration-150",
-                  "hover:enabled:bg-[var(--kyu-card)] hover:enabled:text-[var(--kyu-purple)]",
+                  "text-[var(--kyu-muted)] transition-[background-color,color,transform] duration-200 ease-out",
+                  "hover:enabled:bg-[var(--kyu-purple-soft)] hover:enabled:text-[var(--kyu-purple)]",
                   "active:enabled:scale-95 motion-reduce:transition-none",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2",
-                  "focus-visible:ring-offset-[var(--kyu-purple-soft)]",
+                  "focus-visible:ring-offset-[var(--kyu-card)]",
                   "disabled:cursor-not-allowed disabled:opacity-40"
                 )}
               >
