@@ -64,6 +64,7 @@ const Tooltip = ({
   children,
 }) => {
   const [visible, setVisible] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const [resolvedPlacement, setResolvedPlacement] = useState(placement);
 
@@ -72,10 +73,12 @@ const Tooltip = ({
   const tooltipRef = useRef(null);
   const showTimerRef = useRef(null);
   const hideTimerRef = useRef(null);
+  const exitTimerRef = useRef(null);
 
   const clearTimers = () => {
     clearTimeout(showTimerRef.current);
     clearTimeout(hideTimerRef.current);
+    clearTimeout(exitTimerRef.current);
   };
 
   const computePosition = useCallback(() => {
@@ -129,17 +132,24 @@ const Tooltip = ({
   const show = () => {
     if (disabled || !content) return;
     clearTimers();
-    showTimerRef.current = setTimeout(() => setVisible(true), delay);
+    showTimerRef.current = setTimeout(() => {
+      setIsClosing(false);
+      setVisible(true);
+    }, delay);
   };
 
   const hide = () => {
     clearTimers();
     // Brief hide delay so moving from trigger to tooltip doesn't flicker.
-    hideTimerRef.current = setTimeout(() => setVisible(false), 100);
+    hideTimerRef.current = setTimeout(() => {
+      setIsClosing(true);
+      exitTimerRef.current = setTimeout(() => setVisible(false), 140);
+    }, 100);
   };
 
   const handleTooltipMouseEnter = () => {
     clearTimers();
+    setIsClosing(false);
   };
 
   const handleTooltipMouseLeave = () => {
@@ -153,7 +163,9 @@ const Tooltip = ({
   // Keyboard: Escape dismisses the tooltip while the trigger is focused.
   const handleKeyDown = (e) => {
     if (e.key === "Escape" && visible) {
+      clearTimers();
       setVisible(false);
+      setIsClosing(false);
     }
   };
 
@@ -210,7 +222,8 @@ const Tooltip = ({
               "border-[color-mix(in_srgb,var(--kyu-purple)_72%,white)] bg-[var(--kyu-purple)] text-white",
               "text-[13px] font-medium leading-[1.45] tracking-[0.005em]",
               "shadow-[0_8px_24px_rgba(54,31,104,0.2),0_2px_5px_rgba(54,31,104,0.12)]",
-              "whitespace-normal break-words selection:bg-white/25"
+              "whitespace-normal break-words selection:bg-white/25",
+              isClosing && "kyu-tooltip-exit"
             )}
           >
             {content}
