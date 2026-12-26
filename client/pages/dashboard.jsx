@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuthStore, useUiStore } from "../store";
 import { getMyPerformance, getMyWeakTopics } from "../services/performance.service";
@@ -57,6 +57,8 @@ export default function DashboardPage() {
   const userIdentity = user?.uid || user?.id || null;
   const { allowed, checked } = useScheduledAccess();
   const { quizzes, listError, loading, fetchQuizzes } = useQuizLibrary();
+  const fetchQuizzesRef = useRef(fetchQuizzes);
+  fetchQuizzesRef.current = fetchQuizzes;
 
   const [summary, setSummary] = useState(null);
   const [weakTopics, setWeakTopics] = useState([]);
@@ -160,8 +162,8 @@ export default function DashboardPage() {
   }, [practiceSubjectId, isTeacher]);
 
   useEffect(() => {
-    fetchQuizzes({ limit: 8, page: 1 });
-  }, [fetchQuizzes]);
+    fetchQuizzesRef.current({ limit: 8, page: 1 });
+  }, []);
 
   return (
     <main className="dashboard-kyur mx-auto w-full max-w-[88rem] space-y-8 pb-10 sm:space-y-10">
