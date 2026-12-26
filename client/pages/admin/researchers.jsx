@@ -106,15 +106,7 @@ export default function AdminResearchersPage() {
   const [form, setForm] = useState(EMPTY);
   const [editingId, setEditingId] = useState(null);
   const [publicationConfirmed, setPublicationConfirmed] = useState(false);
-  const [activeSection, setActiveSection] = useState("introduction");
   const workspaceRef = useRef(null);
-  const sections = [
-    { id: "introduction", number: "01", label: "Introduction", description: "Identity and focus" },
-    { id: "academic", number: "02", label: "Academic background", description: "Interests and skills" },
-    { id: "contributions", number: "03", label: "Contributions", description: "Projects and methods" },
-    { id: "achievements", number: "04", label: "Achievements", description: "Publications and links" },
-    { id: "visibility", number: "05", label: "Review & visibility", description: "Publication controls" },
-  ];
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -140,18 +132,6 @@ export default function AdminResearchersPage() {
     }
   }, [toast]);
   useEffect(() => { load(); }, [load]);
-
-  useEffect(() => {
-    const root = workspaceRef.current;
-    if (!root || !("IntersectionObserver" in window)) return undefined;
-    const targets = [...root.querySelectorAll("[data-research-profile-section]")];
-    const activeObserver = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]?.target.id) setActiveSection(visible[0].target.id);
-    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
-    targets.forEach((target) => activeObserver.observe(target));
-    return () => activeObserver.disconnect();
-  }, [loading, items.length]);
 
   function setField(key, value) { setForm((current) => ({ ...current, [key]: value })); }
   function reset() { setForm(EMPTY); setEditingId(null); setPublicationConfirmed(false); }
@@ -206,22 +186,7 @@ export default function AdminResearchersPage() {
       </header>
       {loadError && <div role="alert" className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)] p-4 text-sm text-[#702b35]"><p>{loadError}</p><Button type="button" size="sm" variant="secondary" onClick={load}>Try again</Button></div>}
       <div className="kyu-profile-workspace">
-        <aside className="kyu-profile-sidebar" aria-label="Profile editor sections">
-          <div className="kyu-profile-sidebar-top"><span className="kyu-profile-sidebar-label">PROFILE SETUP</span><strong>{editingId ? "Edit your profile" : "Create your profile"}</strong><p>Navigate sections. Changes save when submitted.</p></div>
-          <nav className="kyu-profile-nav">
-            {sections.map((section) => (
-              <button key={section.id} type="button" className={`kyu-profile-nav-item ${activeSection === section.id ? "is-active" : ""}`} onClick={() => {
-                const target = workspaceRef.current?.querySelector(`#${section.id}`);
-                target?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth", block: "start" });
-                setActiveSection(section.id);
-              }} aria-current={activeSection === section.id ? "location" : undefined}>
-                <span className="kyu-profile-nav-number">{section.number}</span><span className="kyu-profile-nav-copy"><strong>{section.label}</strong><small>{section.description}</small></span><span className="kyu-profile-nav-indicator" />
-              </button>
-            ))}
-          </nav>
-          <div className="kyu-profile-sidebar-note"><span aria-hidden="true">ⓘ</span><p>Only publish details and research materials you have permission to share.</p></div>
-        </aside>
-        <div className="kyu-profile-editor-column">
+       <div className="kyu-profile-editor-column">
           <form onSubmit={submit} className="kyu-profile-form" aria-label="Research profile editor">
             <div className="kyu-profile-form-intro"><div><span className="kyu-profile-eyebrow">PROFILE DETAILS</span><h2>{editingId ? "Edit your profile" : "Create your profile"}</h2><p>Your Kyu-R account identity stays linked and is managed in Profile Settings.</p></div>{editingId && <span className="kyu-profile-readonly-tag">ACCOUNT LINKED</span>}</div>
 
