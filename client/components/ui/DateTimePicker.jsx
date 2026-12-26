@@ -84,9 +84,13 @@ function TimeWheelColumn({ idPrefix, label, items, value, onChange, ariaLabel })
   const scrollRef = useRef(null);
   const rowHeight = 44;
   const selectedIndex = Math.max(0, items.indexOf(value));
+  const initializedRef = useRef(false);
 
   useEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = selectedIndex * rowHeight;
+    if (!initializedRef.current && scrollRef.current) {
+      scrollRef.current.scrollTop = selectedIndex * rowHeight;
+      initializedRef.current = true;
+    }
   }, [selectedIndex]);
 
   function handleScroll(event) {
@@ -97,8 +101,8 @@ function TimeWheelColumn({ idPrefix, label, items, value, onChange, ariaLabel })
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
       <span className="text-xs font-medium text-[var(--kyu-muted)]">{label}</span>
-      <div className="relative h-[176px] w-full overflow-hidden rounded-xl sm:h-[220px] bg-[var(--color-bg-muted)]">
-        <div className="pointer-events-none absolute inset-x-1 top-1/2 z-10 h-11 -translate-y-1/2 rounded-lg border-y border-[var(--kyu-border)] bg-[var(--kyu-purple)]/[0.07]" />
+      <div className="relative h-[176px] w-full overflow-hidden rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] sm:h-[220px]">
+        <div className="pointer-events-none absolute inset-x-1 top-1/2 z-10 h-11 -translate-y-1/2 rounded-lg border border-[var(--kyu-purple)]/25 bg-[var(--kyu-purple)]/[0.09] shadow-[0_1px_3px_rgba(75,35,130,0.06)]" />
         <div
           ref={scrollRef}
           role="listbox"
@@ -120,10 +124,10 @@ function TimeWheelColumn({ idPrefix, label, items, value, onChange, ariaLabel })
                 scrollRef.current?.scrollTo({ top: index * rowHeight, behavior: "smooth" });
               }}
               className={cn(
-                "relative z-20 flex h-11 w-full snap-center items-center justify-center text-base tabular-nums transition-[font-weight,color,opacity] duration-150",
+                "relative z-20 flex h-11 w-full snap-center items-center justify-center text-base tabular-nums transition-[color,opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
                 item === value
-                  ? "font-bold text-[var(--kyu-ink)]"
-                  : "font-normal text-[var(--kyu-muted)] opacity-75 hover:opacity-100"
+                  ? "scale-105 font-semibold text-[var(--kyu-purple)] opacity-100"
+                  : "scale-100 font-medium text-[var(--kyu-muted)] opacity-65 hover:opacity-100"
               )}
             >
               {item}
@@ -310,7 +314,7 @@ export default function DateTimePicker({
           <div className="min-w-0">
             <label htmlFor={dateId} className="mb-1.5 block text-xs font-medium text-[var(--kyu-muted)]">{dateLabel}</label>
             <div className={cn(
-              "group flex min-w-0 items-center gap-2 rounded-[var(--control-radius)] border bg-[var(--kyu-card)] px-3 shadow-sm transition-[border-color,box-shadow,background-color] duration-150",
+              "group flex min-w-0 items-center gap-2 rounded-[var(--control-radius)] border bg-[var(--kyu-card)] px-3 shadow-sm transition-[border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
               error ? "border-[var(--kyu-error)]" : "border-[var(--kyu-border-strong)] hover:border-[var(--kyu-purple)]",
               "focus-within:border-[var(--kyu-purple)] focus-within:ring-2 focus-within:ring-[var(--kyu-purple)]/20",
               (disabled || readOnly) && "bg-[var(--color-bg-muted)] opacity-60"
@@ -332,7 +336,7 @@ export default function DateTimePicker({
                 title={calendarTitle}
                 disabled={disabled || readOnly}
                 onClick={() => setCalendarOpen(true)}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--kyu-muted)] transition-colors hover:bg-[var(--kyu-ink)]/[0.08] hover:text-[var(--kyu-purple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--kyu-muted)] transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[var(--kyu-purple)]/10 hover:text-[var(--kyu-purple)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none motion-reduce:transform-none"
               >
                 <CalendarIcon />
               </button>
@@ -344,7 +348,7 @@ export default function DateTimePicker({
           <div className="min-w-0">
             <label htmlFor={timeId} className="mb-1.5 block text-xs font-medium text-[var(--kyu-muted)]">{timeLabel}</label>
             <div className={cn(
-              "flex min-w-0 items-center gap-2 rounded-[var(--control-radius)] border bg-[var(--kyu-card)] px-3 shadow-sm transition-[border-color,box-shadow,background-color] duration-150",
+              "flex min-w-0 items-center gap-2 rounded-[var(--control-radius)] border bg-[var(--kyu-card)] px-3 shadow-sm transition-[border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
               error ? "border-[var(--kyu-error)]" : "border-[var(--kyu-border-strong)] hover:border-[var(--kyu-ink)]",
               "focus-within:border-[var(--kyu-purple)] focus-within:ring-2 focus-within:ring-[var(--kyu-purple)]/20",
               (disabled || readOnly) && "bg-[var(--color-bg-muted)] opacity-60"
@@ -400,7 +404,7 @@ export default function DateTimePicker({
                   aria-label="Choose year"
                   aria-expanded={yearPickerOpen}
                   onClick={() => setYearPickerOpen((current) => !current)}
-                  className="inline-flex h-10 min-w-[6.5rem] items-center justify-center gap-1 rounded-lg border border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] px-3 text-sm font-semibold tabular-nums text-[var(--kyu-ink)] transition-colors hover:bg-[var(--color-bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]"
+                  className="inline-flex h-10 min-w-[6.5rem] items-center justify-center gap-1 rounded-lg border border-[var(--kyu-border-strong)] bg-[var(--kyu-card)] px-3 text-sm font-medium tabular-nums text-[var(--kyu-ink)] transition-[border-color,background-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[var(--kyu-purple)] hover:bg-[var(--kyu-purple)]/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] active:scale-[0.98] motion-reduce:transition-none"
                 >
                   {visibleMonth.getFullYear()}
                   <KyuIcon name="chevronDown" className={cn("h-4 w-4 transition-transform", yearPickerOpen && "rotate-180")} />
@@ -429,10 +433,10 @@ export default function DateTimePicker({
                       setYearPickerOpen(false);
                     }}
                     className={cn(
-                      "flex min-h-11 items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]",
+                      "flex min-h-11 items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-[background-color,color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] active:scale-95 motion-reduce:transition-none",
                       year === visibleMonth.getFullYear()
-                        ? "bg-[var(--kyu-purple)] font-semibold text-[#fff]"
-                        : "text-[var(--kyu-ink)] hover:bg-[var(--kyu-ink)]/[0.08]"
+                        ? "bg-[var(--kyu-purple)] font-semibold text-white shadow-sm"
+                        : "text-[var(--kyu-ink)] hover:bg-[var(--kyu-purple)]/[0.08]"
                     )}
                   >{year}</button>
                 ))}
@@ -465,8 +469,8 @@ export default function DateTimePicker({
                       if (outsideMonth) setVisibleMonth(date);
                     }}
                     className={cn(
-                      "relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm tabular-nums transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] sm:h-12 sm:w-12",
-                      selected ? "bg-[var(--kyu-purple)] font-semibold text-[#fff]" : "text-[var(--kyu-ink)] hover:bg-[var(--kyu-ink)]/[0.08]",
+                      "relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm tabular-nums transition-[background-color,color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] active:scale-95 motion-reduce:transition-none sm:h-12 sm:w-12",
+                      selected ? "scale-100 bg-[var(--kyu-purple)] font-semibold text-white shadow-[0_2px_6px_rgba(75,35,130,0.22)]" : "text-[var(--kyu-ink)] hover:bg-[var(--kyu-purple)]/[0.09]",
                       outsideMonth && !selected && "text-[var(--kyu-muted)] opacity-45",
                       isToday && !selected && "font-semibold ring-1 ring-inset ring-[var(--kyu-purple)]",
                       unavailable && "cursor-not-allowed opacity-25 hover:bg-transparent"
@@ -510,16 +514,16 @@ export default function DateTimePicker({
           contentClassName="min-h-0 flex-1 overflow-y-auto overscroll-contain"
         >
           <div className="flex flex-col gap-5">
-            <div className="rounded-[1.125rem] bg-[var(--kyu-teal-soft)] px-5 py-5 text-center">
-              <p className="text-xs font-medium text-[#145b46]">Selected time</p>
-              <p className="mt-2 font-display text-4xl font-semibold tabular-nums tracking-tight text-[#145b46]">{getWheelTime()}</p>
+            <div className="rounded-[1.125rem] border border-[var(--kyu-purple)]/15 bg-[var(--kyu-purple)]/[0.07] px-5 py-5 text-center transition-colors duration-200 motion-reduce:transition-none">
+              <p className="text-xs font-medium text-[var(--kyu-muted)]">Selected time</p>
+              <p className="mt-2 font-display text-4xl font-semibold tabular-nums tracking-tight text-[var(--kyu-purple)]">{getWheelTime()}</p>
             </div>
             <div className="flex items-start gap-2 sm:gap-3" aria-label="Scroll to choose a time">
               <TimeWheelColumn idPrefix={baseId + "-hour"} label="Hour" ariaLabel="Hour" items={Array.from({ length: 12 }, (_, index) => index + 1)} value={wheelHour} onChange={setWheelHour} />
               <TimeWheelColumn idPrefix={baseId + "-minute"} label="Minute" ariaLabel="Minute" items={wheelMinutes} value={wheelMinute} onChange={setWheelMinute} />
               <TimeWheelColumn idPrefix={baseId + "-period"} label="Period" ariaLabel="AM or PM" items={["AM", "PM"]} value={wheelPeriod} onChange={setWheelPeriod} />
             </div>
-            <p className="text-center text-xs text-[var(--kyu-muted)]">Scroll up or down to adjust. The bold value is selected.</p>
+            <p className="text-center text-xs text-[var(--kyu-muted)]">Scroll up or down to adjust. The highlighted value is selected.</p>
             <div className="sticky bottom-0 -mx-5 flex flex-col-reverse gap-2 border-t border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-5 pb-1 pt-4 sm:-mx-6 sm:flex-row sm:justify-end sm:px-6">
               <Button type="button" variant="ghost" size="md" className="w-full sm:w-fit" onClick={() => setTimeOpen(false)}>Cancel</Button>
               <Button
