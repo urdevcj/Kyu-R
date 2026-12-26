@@ -68,13 +68,13 @@ export default function AdminLayout({ children }) {
   return (
     <div className="admin-workspace min-h-screen min-w-0 bg-[var(--kyu-page)] text-[var(--kyu-ink)]">
       <a href="#admin-content" className="sr-only z-[var(--z-toast)] rounded-lg bg-[var(--kyu-card)] px-4 py-3 font-semibold text-[var(--kyu-ink)] focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)]">Skip to admin content</a>
-      <header className="safe-top sticky top-0 z-[var(--z-sticky)] border-b border-[var(--kyu-border)] bg-[var(--kyu-card)]/95 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-16 w-full max-w-[120rem] items-center gap-3 px-[clamp(1rem,3vw,2.5rem)] py-3 md:gap-3">
+      <header className="safe-top sticky top-0 z-[var(--z-sticky)] border-b border-[var(--kyu-border)] bg-[var(--kyu-card)]">
+        <div className="mx-auto flex h-16 min-h-16 w-full max-w-[120rem] items-center gap-3 px-[clamp(1rem,2.5vw,2.5rem)] py-2 md:gap-4">
           <Link href={ROUTES.ADMIN} aria-label="Kyu-R administration overview" className="flex min-w-0 shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2">
-            <BrandMark className="size-10" />
+            <BrandMark className="size-9" />
             <span className="hidden min-w-0 sm:block">
-              <span className="block font-display text-sm font-bold tracking-tight">Kyu-R</span>
-              <span className="block text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-[var(--kyu-muted)]">Admin workspace</span>
+              <span className="block font-display text-base font-extrabold tracking-tight text-[var(--kyu-purple)]">Kyu-R</span>
+              <span className="block text-[0.625rem] font-bold uppercase tracking-[0.12em] text-[var(--kyu-muted)]">Admin workspace</span>
             </span>
           </Link>
 
@@ -82,8 +82,8 @@ export default function AdminLayout({ children }) {
 
 
           <div key={router.pathname} className="min-w-0 flex-1 self-center text-left md:flex-none md:flex-1">
-            <p className="truncate text-base font-semibold leading-tight tracking-tight text-[var(--kyu-ink)] sm:text-2xl lg:text-3xl">{context[1]}</p>
-            <p className="mt-1 hidden text-xs text-[var(--kyu-muted)] sm:block md:hidden">{context[2]}</p>
+            <p className="truncate font-display text-lg font-extrabold leading-tight tracking-tight text-[var(--kyu-ink)] sm:text-xl lg:text-2xl">{context[1]}</p>
+            <p className="mt-0.5 hidden text-xs text-[var(--kyu-muted)] sm:block md:hidden">{context[2]}</p>
           </div>
 
           <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2">
@@ -92,7 +92,7 @@ export default function AdminLayout({ children }) {
               <p className="text-[0.6875rem] text-[var(--kyu-muted)]">{role || "Administrator"}</p>
             </div>
             <Avatar src={profile?.avatarUrl} name={displayName} size="md" isCurrentUser className="size-10" />
-            <Link href={ROUTES.DASHBOARD} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--kyu-teal-soft)] px-4 text-xs font-semibold text-[#145b46] transition-colors hover:bg-[var(--kyu-teal)]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 sm:text-sm">
+            <Link href={ROUTES.DASHBOARD} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--kyu-purple)]/20 bg-[var(--kyu-purple-soft)] px-3.5 text-xs font-bold text-[var(--kyu-purple)] transition-colors hover:border-[var(--kyu-purple)]/40 hover:bg-[var(--kyu-purple)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 sm:text-sm">
               <KyuIcon name="externalLink" className="size-[1.125rem]" />
               <span className="hidden sm:inline">Back to app</span>
               <span className="sm:hidden">App</span>
