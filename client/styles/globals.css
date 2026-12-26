@@ -6858,6 +6858,9 @@ body {
 
 
 /* My Research Profile — cohesive Kyu-R violet learning workspace. */
+.kyu-profile-workspace { grid-template-columns: minmax(0, 1fr); }
+.kyu-profile-editor-column { width: 100%; max-width: 58rem; margin-inline: auto; }
+
 .kyu-profile-section[data-research-profile-section] { opacity: 1; transform: none; transition: none; }
 
 .kyu-admin-research-profile { --kyu-profile-accent: var(--kyu-purple); --kyu-profile-soft: var(--kyu-purple-soft, color-mix(in srgb, var(--kyu-purple) 9%, var(--kyu-card))); gap: 1.1rem; }
