@@ -51,12 +51,13 @@ const Input = forwardRef(function Input(
         </label>
       )}
 
-      <div className="relative flex min-w-0 items-center">
+      <div className="group relative flex min-w-0 items-center">
         {leftIcon && (
           <span
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute left-3 flex items-center text-[var(--kyu-muted)]",
+              "pointer-events-none absolute left-3 flex items-center text-[var(--kyu-muted)] transition-colors duration-200 ease-out",
+              !hasError && "group-focus-within:text-[var(--kyu-purple)]",
               hasError && "text-[var(--kyu-error)]"
             )}
           >
@@ -74,14 +75,14 @@ const Input = forwardRef(function Input(
           className={cn(
             "w-full min-w-0 rounded-[var(--control-radius)] border-2 bg-[var(--kyu-card)] font-medium text-[var(--kyu-ink)] outline-none",
             "placeholder:font-normal placeholder:text-[var(--kyu-muted)]",
-            "transition-[border-color,box-shadow,background-color] duration-150 ease-out motion-reduce:transition-none",
+            "transition-[border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
             sizeStyles[size],
             leftIcon && "pl-9",
             rightIcon && "pr-9",
             !hasError && !readOnly && [
               "border-[var(--kyu-border-strong)]",
               "hover:border-[var(--kyu-purple)]/70",
-              "focus:border-[var(--kyu-purple)] focus:ring-4 focus:ring-[var(--kyu-purple)]/15",
+              "focus:border-[var(--kyu-purple)] focus:ring-4 focus:ring-[var(--kyu-purple)]/15 focus:shadow-[0_0_0_1px_var(--kyu-purple)]",
             ],
             hasError && [
               "border-[var(--kyu-error)]",
@@ -103,7 +104,8 @@ const Input = forwardRef(function Input(
           <span
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute right-3 flex items-center text-[var(--kyu-muted)]",
+              "pointer-events-none absolute right-3 flex items-center text-[var(--kyu-muted)] transition-colors duration-200 ease-out",
+              !hasError && "group-focus-within:text-[var(--kyu-purple)]",
               hasError && "text-[var(--kyu-error)]"
             )}
           >
