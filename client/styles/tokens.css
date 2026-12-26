@@ -27,7 +27,7 @@
   --kyu-error: #b93645;
   --kyu-live: #9b6100;
   --kyu-display-font: "Baloo 2", "Nunito", system-ui, sans-serif;
-  --kyu-ui-font: "Nunito Sans", "Nunito", Inter, system-ui, sans-serif;
+  --kyu-ui-font: "Nunito", "Nunito Sans", Inter, system-ui, sans-serif;
   --kyu-font-family: var(--kyu-ui-font);
   --kyu-brand-font-family: var(--kyu-display-font);
 
