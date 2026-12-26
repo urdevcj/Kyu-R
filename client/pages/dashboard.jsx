@@ -330,11 +330,15 @@ export default function DashboardPage() {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <ActionCard href={ROUTES.CREATE} title="Create a quiz" description={isTeacher ? "Prepare a quiz for your class." : "Build a quiz on a topic you know."} icon={<KyuIcon name="create" className="h-6 w-6" />} />
           {isTeacher ? (
-            <ActionCard href={ROUTES.ROOM_CREATE} title="Host a live game" description="Start a quiz session with your class." icon={<KyuIcon name="trophy" className="h-6 w-6" />} tone="gold" />
+            <ActionCard href={ROUTES.ROOM_CREATE} title="Host a live game" description="Start a quiz session with your class." icon={<KyuIcon name="trophy" className="h-6 w-6" />} tone="violet" />
           ) : (
             <ActionCard href={ROUTES.LIBRARY} title="Explore quizzes" description="Find something new to practice." icon={<KyuIcon name="book" className="h-6 w-6" />} tone="violet" />
           )}
-          <ActionCard href={ROUTES.PERFORMANCE} title="Review progress" description="See your recorded quiz results." icon={<KyuIcon name="performance" className="h-6 w-6" />} tone="coral" />
+          {isTeacher ? (
+            <ActionCard href={ROUTES.LIBRARY} title="Browse quiz library" description="Find content for your next class." icon={<KyuIcon name="book" className="h-6 w-6" />} tone="coral" />
+          ) : (
+            <ActionCard href={ROUTES.PERFORMANCE} title="Review progress" description="See your recorded quiz results." icon={<KyuIcon name="performance" className="h-6 w-6" />} tone="coral" />
+          )}
         </div>
       </section>
 
@@ -381,7 +385,7 @@ export default function DashboardPage() {
         }
         .dashboard-action:active { transform:translateY(0) scale(.99); }
         .dashboard-action-icon--violet { background:var(--kyu-purple-soft); color:var(--kyu-purple); }
-        .dashboard-action-icon--gold { background:var(--kyu-gold-soft); color:var(--kyu-gold-ink); }
+        .dashboard-action-icon--gold { background:var(--kyu-gold); color:var(--kyu-gold-ink); }
         .dashboard-action-icon--coral { background:var(--kyu-coral-soft); color:var(--kyu-error); }
         .dashboard-quiz-grid article { transition:border-color 180ms ease,box-shadow 180ms ease; }
         @media (hover:hover) and (pointer:fine) {
