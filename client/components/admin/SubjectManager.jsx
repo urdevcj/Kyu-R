@@ -97,7 +97,7 @@ export default function SubjectManager({ subjects = [], loading = false, onSubje
       <div className="kyu-subject-metrics" aria-label="Subject totals">
         <Metric icon="book" label="Total subjects" value={loading ? "—" : subjects.length} />
         <Metric icon="checkCircle" label="Active" value={loading ? "—" : activeCount} tone="active" />
-        <Metric icon="pause" label="Inactive" value={loading ? "—" : inactiveCount} tone="neutral" />
+        <Metric icon="archive" label="Inactive" value={loading ? "—" : inactiveCount} tone="neutral" />
       </div>
 
       <div className="kyu-subject-panel">
