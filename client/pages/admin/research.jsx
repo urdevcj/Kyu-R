@@ -49,14 +49,7 @@ export default function AdminResearchPage() {
           </button>
         </div>
       </header>
-      {error && !loading && (
-        <div role="alert" className="kyu-research-error">
-          <span className="kyu-research-error-icon"><KyuIcon name="warning" className="h-5 w-5" /></span>
-          <p>{errorMessage}</p>
-          <button type="button" onClick={() => setRetryKey((key) => key + 1)} className="kyu-research-error-retry">Try again</button>
-        </div>
-      )}
-      <ResearcherDashboard data={data} loading={loading} error={error} />
+      <ResearcherDashboard data={data} loading={loading} error={error} onRetry={() => setRetryKey((key) => key + 1)} />
     </main>
   );
 }
