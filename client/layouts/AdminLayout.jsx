@@ -92,7 +92,7 @@ export default function AdminLayout({ children }) {
               <p className="text-[0.6875rem] text-[var(--kyu-muted)]">{role || "Administrator"}</p>
             </div>
             <Avatar src={profile?.avatarUrl} name={displayName} size="md" isCurrentUser className="size-10" />
-            <Link href={ROUTES.DASHBOARD} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--kyu-purple)]/20 bg-[var(--kyu-purple-soft)] px-3.5 text-xs font-bold text-[var(--kyu-purple)] transition-colors hover:border-[var(--kyu-purple)]/40 hover:bg-[var(--kyu-purple)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 sm:text-sm">
+            <Link href={ROUTES.DASHBOARD} className="inline-flex min-h-11 items-center justify-center gap-2 px-2 text-xs font-bold text-[var(--kyu-purple)] transition-colors hover:text-[var(--kyu-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] focus-visible:ring-offset-2 sm:text-sm">
               <KyuIcon name="externalLink" className="size-[1.125rem]" />
               <span className="hidden sm:inline">Back to app</span>
               <span className="sm:hidden">App</span>
