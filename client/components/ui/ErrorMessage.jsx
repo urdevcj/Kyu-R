@@ -2,111 +2,114 @@ import { cn } from "@/utils/cn";
 import KyuIcon from "@/components/icons";
 
 const variantStyles = {
-  // Inline field error — sits beneath a form input
+  // Compact feedback directly beneath the field that needs attention.
   field: {
-    wrapper: "",
-    icon:    "text-[var(--kyu-error)]",
-    text:    "text-xs text-[var(--kyu-error)]",
+    wrapper: "gap-1.5 pl-0.5",
+    icon: "mt-0.5 text-[var(--kyu-error)]",
+    iconSize: "h-3.5 w-3.5",
+    text: "text-xs font-medium text-[var(--kyu-error)]",
   },
-  // Inline section error — a contained block within a form or panel
+  // A contained error related to one section, panel, or task.
   inline: {
     wrapper:
-      "rounded-xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)] px-3 py-2.5",
-    icon:    "text-[var(--kyu-error)]",
-    text:    "text-sm text-[var(--kyu-error)]",
+      "w-full rounded-xl border border-[color-mix(in_srgb,var(--kyu-error)_24%,var(--kyu-border))] bg-[var(--kyu-coral-soft)] px-3.5 py-3 shadow-[0_1px_2px_color-mix(in_srgb,var(--kyu-error)_5%,transparent)] sm:px-4",
+    icon:
+      "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[color-mix(in_srgb,var(--kyu-error)_15%,var(--kyu-border))] bg-[color-mix(in_srgb,var(--kyu-error)_8%,var(--kyu-card))] text-[var(--kyu-error)]",
+    iconSize: "h-4 w-4",
+    text: "text-sm leading-relaxed text-[var(--kyu-ink)]",
   },
-  // Banner error — full-width, sits at the top of a page or modal
+  // A prominent, full-width error for page-level or form-level failures.
   banner: {
     wrapper:
-      "w-full rounded-2xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)] px-4 py-3",
-    icon:    "text-[var(--kyu-error)]",
-    text:    "text-sm font-medium text-[var(--kyu-error)]",
+      "w-full rounded-2xl border border-[color-mix(in_srgb,var(--kyu-error)_30%,var(--kyu-border))] bg-[var(--kyu-coral-soft)] px-4 py-3.5 shadow-[0_2px_0_color-mix(in_srgb,var(--kyu-error)_7%,transparent)] sm:px-5 sm:py-4",
+    icon:
+      "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[color-mix(in_srgb,var(--kyu-error)_17%,var(--kyu-border))] bg-[color-mix(in_srgb,var(--kyu-error)_9%,var(--kyu-card))] text-[var(--kyu-error)]",
+    iconSize: "h-[1.125rem] w-[1.125rem]",
+    text: "text-sm font-medium leading-relaxed text-[var(--kyu-ink)]",
   },
 };
-
-const FieldErrorIcon = () => <KyuIcon name="error" className="h-3.5 w-3.5 shrink-0" />;
-
-const BannerErrorIcon = () => <KyuIcon name="error" className="h-4 w-4 shrink-0" />;
 
 const ErrorMessage = ({
   message,
   messages,
   variant = "field",
   dismissable = false,
+  dismissible,
   onDismiss,
   id,
   className,
 }) => {
-  // Nothing to render if no message content is provided.
-  if (!message && (!messages || messages.length === 0)) return null;
-
-  const styles = variantStyles[variant];
-
-  // Multiple messages are only meaningful in inline and banner variants —
-  // a field error is always a single string below one input.
-  const messageList =
-    messages && messages.length > 0
-      ? messages
-      : message
+  const messageList = Array.isArray(messages) && messages.length > 0
+    ? messages.filter((item) => item !== null && item !== undefined && item !== "")
+    : message !== null && message !== undefined && message !== ""
       ? [message]
       : [];
 
+  if (messageList.length === 0) return null;
+
+  const safeVariant = variantStyles[variant] ? variant : "field";
+  const styles = variantStyles[safeVariant];
+  const isField = safeVariant === "field";
   const isList = messageList.length > 1;
-  const isField = variant === "field";
+  const canDismiss = (dismissible ?? dismissable) && !isField && typeof onDismiss === "function";
 
   return (
     <div
       id={id}
       role="alert"
-      aria-live="assertive"
-      aria-atomic={!isList}
+      aria-atomic="true"
+      data-error-message
+      data-variant={safeVariant}
       className={cn(
-        "flex items-start gap-2",
+        "kyu-error-message relative flex min-w-0 items-start gap-2.5 text-left",
         styles.wrapper,
-        // Dismissable banners need space for the close button
-        dismissable && !isField && "pr-10 relative",
+        isField && "gap-1.5",
+        canDismiss && "pr-12 sm:pr-14",
         className
       )}
     >
-      {/* Icon — filled for field, outlined for inline and banner */}
-      <span className={cn("mt-0.5 leading-none", styles.icon)}>
-        {isField ? <FieldErrorIcon /> : <BannerErrorIcon />}
+      <span
+        aria-hidden="true"
+        className={cn("kyu-error-message-icon shrink-0", styles.icon)}
+      >
+        <KyuIcon name="error" className={cn("block", styles.iconSize)} />
       </span>
 
-      {/* Message content */}
-      <div className="flex-1 min-w-0">
+      <div className="min-w-0 flex-1 self-center">
         {isList ? (
-          // Multiple errors — rendered as a list so screen readers
-          // announce each one distinctly.
-          <ul className="list-none flex flex-col gap-1">
-            {messageList.map((msg, i) => (
-              <li key={i} className={cn("leading-snug", styles.text)}>
-                {msg}
+          <ul className={cn(
+            "flex min-w-0 flex-col gap-1.5",
+            styles.text,
+            "list-disc pl-4 marker:text-[var(--kyu-error)]"
+          )}>
+            {messageList.map((item, index) => (
+              <li key={index} className="break-words pl-0.5">
+                {item}
               </li>
             ))}
           </ul>
         ) : (
-          <p className={cn("leading-snug", styles.text)}>
+          <p className={cn("break-words", styles.text)}>
             {messageList[0]}
           </p>
         )}
       </div>
 
-      {/* Dismiss button — banner variant only */}
-      {dismissable && !isField && (
+      {canDismiss && (
         <button
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss error"
           className={cn(
-            "absolute right-3 top-3 rounded-md p-0.5",
-            "text-red-400 hover:text-red-600 hover:bg-red-100",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500",
-            "transition-colors duration-150",
-            "dark:text-red-500 dark:hover:text-red-300 dark:hover:bg-red-900"
+            "absolute right-1 top-1 inline-flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-xl",
+            "text-[var(--kyu-muted)] transition-[color,background-color,transform] duration-150 ease-out",
+            "hover:bg-[color-mix(in_srgb,var(--kyu-error)_10%,transparent)] hover:text-[var(--kyu-error)]",
+            "active:scale-95",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-error)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kyu-coral-soft)]",
+            "motion-reduce:transition-none motion-reduce:active:transform-none"
           )}
         >
-          <KyuIcon name="close" className="h-3.5 w-3.5" />
+          <KyuIcon name="close" className="h-4 w-4" />
         </button>
       )}
     </div>
