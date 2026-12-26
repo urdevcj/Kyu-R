@@ -46,26 +46,12 @@ const CountdownTimer = ({
   const [count, setCount] = useState(from);
   const [started, setStarted] = useState(autoStart);
   const [completed, setCompleted] = useState(false);
-  const [pulsing, setPulsing] = useState(false);
   const intervalRef = useRef(null);
 
   const start = () => setStarted(true);
 
-  // Pulse animation fires on every tick to give each number a physical
-  // "drop in" feel rather than just swapping text.
-  const triggerPulse = () => {
-    setPulsing(false);
-    // Force a reflow so the animation restarts even if the class
-    // was already applied from the previous tick.
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => setPulsing(true));
-    });
-  };
-
   useEffect(() => {
     if (!started || completed) return;
-
-    triggerPulse();
 
     intervalRef.current = setInterval(() => {
       setCount((prev) => {
@@ -77,7 +63,6 @@ const CountdownTimer = ({
           return 0;
         }
 
-        triggerPulse();
         return next;
       });
     }, 1000);
@@ -137,13 +122,10 @@ const CountdownTimer = ({
         <span
           key={displayValue}
           className={cn(
-            "font-display",
+            "font-display kyu-countdown-number",
             styles.number,
             stageStyles[stage].number,
-            // Scale pulse on each tick
-            pulsing && "animate-[countdown-pop_0.25s_ease-out_forwards]",
-            // "Go" gets an extra scale-up burst
-            completed && "animate-[countdown-go_0.4s_ease-out_forwards]"
+            completed && "kyu-countdown-number-complete"
           )}
         >
           {displayValue}
