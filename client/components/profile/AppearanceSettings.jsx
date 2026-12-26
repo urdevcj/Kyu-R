@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { KyuIcon } from "@/components/icons";
-import Selection from "@/components/ui/Selection";
 import Switch from "@/components/ui/Switch";
-import { applyFontFamily, DEFAULT_FONT_FAMILY, FONT_FAMILIES, normalizeFontFamily } from "@/utils/appearanceFonts";
+import { applyFontFamily, DEFAULT_FONT_FAMILY } from "@/utils/appearanceFonts";
 
 const STORAGE_KEY = "kyu-r:appearance:v1";
-const DEFAULT_PREFERENCES = { theme: "system", colorTheme: "default", fontMode: "adaptive", fontFamily: DEFAULT_FONT_FAMILY, reducedMotion: false, forceFullScreen: false };
+const DEFAULT_PREFERENCES = { theme: "system", colorTheme: "default", reducedMotion: false, forceFullScreen: false };
 const COLOR_THEMES = [
   { value: "default", label: "Rose", color: "#9d1b81" },
   { value: "violet", label: "Violet", color: "#6750a4" },
@@ -14,6 +13,11 @@ const COLOR_THEMES = [
   { value: "green", label: "Forest", color: "#496b2d" },
   { value: "orange", label: "Amber", color: "#925000" },
 ];
+const THEMES = [
+  { value: "system", label: "System", description: "Follow device" },
+  { value: "light", label: "Light", description: "Bright surfaces" },
+  { value: "dark", label: "Dark", description: "Low-light view" },
+];
 
 function readPreferences() {
   try {
@@ -21,8 +25,6 @@ function readPreferences() {
     return {
       theme: ["system", "light", "dark"].includes(stored?.theme) ? stored.theme : "system",
       colorTheme: COLOR_THEMES.some((item) => item.value === stored?.colorTheme) ? stored.colorTheme : "default",
-      fontMode: stored?.fontMode === "global" ? "global" : "adaptive",
-      fontFamily: normalizeFontFamily(stored?.fontFamily),
       reducedMotion: Boolean(stored?.reducedMotion),
       forceFullScreen: Boolean(stored?.forceFullScreen),
     };
@@ -38,7 +40,7 @@ function applyPreferences(preferences) {
   root.classList.toggle("dark", Boolean(dark));
   root.dataset.colorTheme = COLOR_THEMES.some((item) => item.value === preferences.colorTheme) ? preferences.colorTheme : "default";
   root.dataset.reducedMotion = preferences.reducedMotion ? "true" : "false";
-  applyFontFamily(preferences.fontFamily, preferences.fontMode);
+  applyFontFamily(DEFAULT_FONT_FAMILY, "adaptive");
 }
 
 export default function AppearanceSettings() {
@@ -46,7 +48,6 @@ export default function AppearanceSettings() {
   const [ready, setReady] = useState(false);
   const [fullScreenSupported, setFullScreenSupported] = useState(false);
   const [saveStatus, setSaveStatus] = useState("");
-  const selectedFont = FONT_FAMILIES.find((font) => font.value === preferences.fontFamily) || FONT_FAMILIES[0];
 
   useEffect(() => {
     const fullScreenAvailable = Boolean(
@@ -58,13 +59,14 @@ export default function AppearanceSettings() {
     const initial = readPreferences();
     if (!fullScreenAvailable && initial.forceFullScreen) {
       initial.forceFullScreen = false;
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-      } catch {}
     }
     setPreferences(initial);
     applyPreferences(initial);
     setReady(true);
+
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+    } catch {}
 
     const media = window.matchMedia?.("(prefers-color-scheme: dark)");
     const handleSystemTheme = () => {
@@ -77,177 +79,97 @@ export default function AppearanceSettings() {
     return () => media?.removeEventListener?.("change", handleSystemTheme);
   }, []);
 
+  function updatePreferences(patch) {
+    const next = { ...preferences, ...patch };
+    setPreferences(next);
+    applyPreferences(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      setSaveStatus("Saved on this device.");
+    } catch {
+      setSaveStatus("Applied for this session; unable to save on this device.");
+    }
+  }
+
   function handleForceFullScreenChange(event) {
     const enabled = event.target.checked;
     updatePreferences({ forceFullScreen: enabled });
-
     if (enabled) {
       const request = document.documentElement.requestFullscreen;
       if (typeof request === "function") {
-        request.call(document.documentElement).catch(() => {
-          // The global re-entry prompt remains available when the browser blocks this request.
-        });
+        request.call(document.documentElement).catch(() => {});
       }
     } else if (document.fullscreenElement && document.exitFullscreen) {
       document.exitFullscreen().catch(() => {});
     }
   }
 
-  function updatePreferences(patch) {
-    const next = { ...preferences, ...patch };
-    setPreferences(next);
-    applyPreferences(next);
-
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      setSaveStatus("Saved on this device.");
-    } catch {
-      setSaveStatus("Preference applied for this session, but couldn't be saved on this device.");
-    }
-  }
-
   return (
-    <section className="kyu-settings-appearance overflow-hidden rounded-[1.5rem] border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] shadow-[var(--shadow-card)]">
-      <div className="kyu-settings-appearance-heading border-b border-[var(--kyu-border)] p-4 sm:p-5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]">
-            <AppearanceIcon />
-          </div>
-          <div>
-            <h2 className="text-sm font-bold text-[var(--kyu-ink)]">Appearance & accessibility</h2>
-            <p className="mt-1 text-sm text-[var(--kyu-muted)]">Adjust how Kyu-R looks and moves on this device.</p>
-          </div>
+    <section id="settings-appearance" aria-labelledby="settings-appearance-title" className="kyu-settings-panel overflow-hidden rounded-2xl border border-[var(--kyu-border)] bg-[var(--kyu-card)]">
+      <div className="flex items-center gap-3 border-b border-[var(--kyu-border)] px-4 py-4 sm:px-5">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]">
+          <KyuIcon name="appearance" className="size-5" />
+        </span>
+        <div className="min-w-0">
+          <h2 id="settings-appearance-title" className="text-base font-bold text-[var(--kyu-ink)]">Appearance</h2>
+          <p className="mt-0.5 text-sm text-[var(--kyu-muted)]">Set the look and feel of this device.</p>
         </div>
       </div>
 
-      <div className="kyu-settings-appearance-options divide-y divide-[var(--kyu-border)]">
-        <div className="kyu-settings-theme-row flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <div className="min-w-0">
-            <label htmlFor="kyur-theme" className="text-sm font-semibold text-[var(--kyu-ink)]">Color theme</label>
-            <p className="mt-1 text-sm text-[var(--kyu-muted)]">Choose light, dark, or follow your device setting.</p>
-          </div>
-          <Selection
-            id="kyur-theme"
-            value={preferences.theme}
-            disabled={!ready}
-            onChange={(theme) => updatePreferences({ theme })}
-            searchable={false}
-            clearable={false}
-            className="sm:max-w-56"
-            options={[
-              { value: "system", label: "System default" },
-              { value: "light", label: "Light" },
-              { value: "dark", label: "Dark" },
-            ]}
-          />
-        </div>
-
-        <div className="kyu-settings-accent-row space-y-3 p-4 sm:p-5">
+      <div className="divide-y divide-[var(--kyu-border)]">
+        <div className="space-y-3 p-4 sm:p-5">
           <div>
-            <p className="text-sm font-semibold text-[var(--kyu-ink)]">Accent color</p>
-            <p className="mt-1 text-sm text-[var(--kyu-muted)]">Choose the color used for buttons, highlights, and selected controls.</p>
+            <h3 className="text-sm font-semibold text-[var(--kyu-ink)]">Theme</h3>
+            <p className="mt-1 text-sm text-[var(--kyu-muted)]">Choose how Kyu-R appears.</p>
           </div>
-          <div className="kyu-settings-accent-grid grid grid-cols-3 gap-2 sm:grid-cols-6">
-            {COLOR_THEMES.map((item) => {
-              const selected = preferences.colorTheme === item.value;
+          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Color theme">
+            {THEMES.map((item) => {
+              const selected = preferences.theme === item.value;
               return (
-                <button
-                  key={item.value}
-                  type="button"
-                  disabled={!ready}
-                  aria-pressed={selected}
-                  onClick={() => updatePreferences({ colorTheme: item.value })}
-                  className={`kyu-settings-accent-option flex min-h-[5rem] flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3 text-xs font-medium transition-[background-color,border-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] disabled:cursor-not-allowed disabled:opacity-60 ${selected ? "border-[var(--kyu-purple)] bg-[var(--kyu-purple-soft)] text-[#30278f] ring-1 ring-[var(--kyu-purple)]" : "border-[var(--kyu-border)] bg-[var(--kyu-card)] text-[var(--kyu-ink)] hover:bg-[var(--color-bg-muted)]"}`}
-                >
-                  <span className="kyu-settings-accent-swatch size-6 rounded-full border border-black/10 shadow-sm" style={{ backgroundColor: item.color }} aria-hidden="true" />
-                  {item.label}
+                <button key={item.value} type="button" disabled={!ready} aria-pressed={selected} onClick={() => updatePreferences({ theme: item.value })} className={`flex min-h-[4.5rem] min-w-0 flex-col items-start justify-center gap-1 rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] disabled:opacity-60 ${selected ? "border-[var(--kyu-purple)] bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]" : "border-[var(--kyu-border)] bg-[var(--color-bg-muted)] text-[var(--kyu-ink)] hover:border-[var(--kyu-border-strong)]"}`}>
+                  <span className="flex w-full items-center justify-between gap-1 text-sm font-semibold">
+                    {item.label}
+                    {selected && <KyuIcon name="checkCircle" className="size-4 shrink-0" />}
+                  </span>
+                  <span className="text-xs text-[var(--kyu-muted)]">{item.description}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-
-        <div className="kyu-settings-font-row space-y-3 p-4 sm:p-5">
+        <div className="space-y-3 p-4 sm:p-5">
           <div>
-            <p className="text-sm font-semibold text-[var(--kyu-ink)]">Typography</p>
-            <p className="mt-1 text-sm text-[var(--kyu-muted)]">Choose how typography is applied across Kyu-R. Your choice is saved on this device.</p>
+            <h3 className="text-sm font-semibold text-[var(--kyu-ink)]">Accent color</h3>
+            <p className="mt-1 text-sm text-[var(--kyu-muted)]">Choose the highlight color used across the interface.</p>
           </div>
-          <div className="space-y-2">
-            <label htmlFor="kyur-font-mode" className="text-sm font-medium text-[var(--kyu-ink)]">Font behavior</label>
-            <Selection
-              id="kyur-font-mode"
-              value={preferences.fontMode}
-              disabled={!ready}
-              onChange={(fontMode) => updatePreferences({ fontMode })}
-              searchable={false}
-              clearable={false}
-              className="w-full"
-              options={[
-                { value: "adaptive", label: "Adaptive" },
-                { value: "global", label: "Global" },
-              ]}
-            />
-            <p className="text-xs text-[var(--kyu-muted)]">
-              {preferences.fontMode === "adaptive"
-                ? "Typography follows the content: the brand font for the interface and a reading serif for long-form text."
-                : "Your selected font is used throughout the entire application."}
-            </p>
-          </div>
-          <div className={preferences.fontMode === "adaptive" ? "space-y-2 opacity-60" : "space-y-2"}>
-            <label htmlFor="kyur-font-family" className="text-sm font-medium text-[var(--kyu-ink)]">Global font</label>
-            <Selection
-              id="kyur-font-family"
-              value={preferences.fontFamily}
-              disabled={!ready || preferences.fontMode !== "global"}
-              onChange={(fontFamily) => updatePreferences({ fontFamily })}
-            searchable={false}
-            clearable={false}
-            className="w-full"
-            options={FONT_FAMILIES.map((font) => ({
-              value: font.value,
-              label: font.value === "brand" ? `${font.label} · Brand default` : font.label,
-            }))}
-          />
-          <div className="rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--kyu-muted)]">Global font preview · {selectedFont.label}</p>
-            <p className="mt-2 text-lg font-semibold text-[var(--kyu-ink)]" style={{ fontFamily: selectedFont.cssFamily }}>The quick brown fox jumps over the lazy dog.</p>
-            <p className="mt-1 text-sm text-[var(--kyu-muted)]" style={{ fontFamily: selectedFont.cssFamily }}>A comfortable typeface makes longer study sessions and reading easier.</p>
-            <p className="mt-2 text-xs text-[var(--kyu-muted)]">{selectedFont.description}</p>
-          </div>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {COLOR_THEMES.map((item) => {
+              const selected = preferences.colorTheme === item.value;
+              return (
+                <button key={item.value} type="button" disabled={!ready} aria-pressed={selected} onClick={() => updatePreferences({ colorTheme: item.value })} className={`flex min-h-16 items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-focus)] disabled:opacity-60 ${selected ? "border-[var(--kyu-purple)] bg-[var(--kyu-purple-soft)]" : "border-[var(--kyu-border)] bg-[var(--color-bg-muted)] hover:border-[var(--kyu-border-strong)]"}`}>
+                  <span className="size-5 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: item.color }} aria-hidden="true" />
+                  <span className={`min-w-0 flex-1 truncate text-xs font-semibold ${selected ? "text-[var(--kyu-purple)]" : "text-[var(--kyu-ink)]"}`}>{item.label}</span>
+                  {selected && <KyuIcon name="check" className="size-3.5 shrink-0 text-[var(--kyu-purple)]" />}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {fullScreenSupported && <div className="kyu-settings-fullscreen-row border-b border-[var(--kyu-border)] p-4 sm:p-5">
-          <Switch
-            checked={preferences.forceFullScreen}
-            onChange={handleForceFullScreenChange}
-            disabled={!ready}
-            label="Force full screen"
-            description="Enter browser full-screen mode. After a refresh or leaving full screen, Kyu-R attempts to restore it on your next tap, click, or key press, as browsers require a user action."
-            className="w-full flex-row-reverse justify-between"
-          />
+        {fullScreenSupported && <div className="p-4 sm:p-5">
+          <Switch checked={preferences.forceFullScreen} onChange={handleForceFullScreenChange} disabled={!ready} label="Full-screen mode" description="Use the full browser window for a more immersive experience." className="w-full flex-row-reverse justify-between" />
         </div>}
 
-        <div className="kyu-settings-motion-row p-4 sm:p-5">
-          <Switch
-            checked={preferences.reducedMotion}
-            onChange={(event) => updatePreferences({ reducedMotion: event.target.checked })}
-            disabled={!ready}
-            label="Reduce motion"
-            description="Limit interface animations and transitions."
-            className="w-full flex-row-reverse justify-between"
-          />
+        <div className="p-4 sm:p-5">
+          <Switch checked={preferences.reducedMotion} onChange={(event) => updatePreferences({ reducedMotion: event.target.checked })} disabled={!ready} label="Reduce motion" description="Limit interface animations and transitions." className="w-full flex-row-reverse justify-between" />
         </div>
       </div>
-      <div className="space-y-1 px-4 pb-4 sm:px-5">
-        <p className="kyu-settings-appearance-note text-xs text-[var(--kyu-muted)]">These preferences stay in this browser and do not change your account on other devices.</p>
-        <p role="status" aria-live="polite" aria-atomic="true" className="min-h-4 text-xs text-[var(--kyu-muted)]">{saveStatus}</p>
+
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-2 border-t border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 py-3 sm:px-5">
+        <span className="text-xs text-[var(--kyu-muted)]">Appearance preferences are saved on this device.</span>
+        <span role="status" aria-live="polite" aria-atomic="true" className="text-xs font-medium text-[var(--kyu-muted)]">{saveStatus}</span>
       </div>
     </section>
   );
-}
-
-function AppearanceIcon() {
-  return <KyuIcon name="appearance" className="h-5 w-5" />;
 }

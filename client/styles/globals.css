@@ -5049,28 +5049,6 @@
   --kyu-font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   --kyu-brand-font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
 }
-:root[data-font-family="inter"] {
-  --kyu-font-family: 'Inter', system-ui, sans-serif;
-}
-:root[data-font-family="source-serif"] {
-  --kyu-font-family: 'Source Serif 4', Georgia, serif;
-}
-:root[data-font-family="lora"] {
-  --kyu-font-family: 'Lora', Georgia, serif;
-}
-:root[data-font-family="newsreader"] {
-  --kyu-font-family: 'Newsreader', Georgia, serif;
-}
-:root[data-font-family="dm-sans"] { --kyu-font-family: 'DM Sans', system-ui, sans-serif; }
-:root[data-font-family="manrope"] { --kyu-font-family: 'Manrope', system-ui, sans-serif; }
-:root[data-font-family="roboto"] { --kyu-font-family: 'Roboto', Arial, sans-serif; }
-:root[data-font-family="open-sans"] { --kyu-font-family: 'Open Sans', Arial, sans-serif; }
-:root[data-font-family="atkinson-hyperlegible"] { --kyu-font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; }
-:root[data-font-family="ibm-plex-sans"] { --kyu-font-family: 'IBM Plex Sans', system-ui, sans-serif; }
-:root[data-font-family="nunito-sans"] { --kyu-font-family: 'Nunito Sans', system-ui, sans-serif; }
-:root[data-font-family="work-sans"] { --kyu-font-family: 'Work Sans', system-ui, sans-serif; }
-:root[data-font-family="merriweather"] { --kyu-font-family: 'Merriweather', Georgia, serif; }
-:root[data-font-family="literata"] { --kyu-font-family: 'Literata', Georgia, serif; }
 html,
 body {
   font-family: var(--kyu-font-family);
@@ -5099,15 +5077,6 @@ body {
 
 
 /* Adaptive typography: preserve the brand face for controls and use a book serif for reading surfaces. */
-:root {
-  --kyu-reading-font-family: 'Source Serif 4', Georgia, serif;
-}
-:root[data-font-mode="adaptive"] :where(article, .prose, [data-typography="reading"], .kyu-reading-content, .kyu-longform-content) :where(p, li, blockquote) {
-  font-family: var(--kyu-reading-font-family);
-}
-:root[data-font-mode="adaptive"] :where(article, .prose, [data-typography="reading"], .kyu-reading-content, .kyu-longform-content) :where(h1, h2, h3, h4, h5, h6, button, input, textarea, select) {
-  font-family: var(--kyu-font-family);
-}
 
 /* Mobile fullscreen gutters. */
 @media (max-width: 767px) {
@@ -5295,8 +5264,6 @@ body {
 
 /* Use the brand display face for brand-led text while honoring global font accessibility settings. */
 .kyu-auth-brand { font-family: var(--kyu-brand-font-family); }
-:root[data-font-mode="global"] .font-display,
-:root[data-font-mode="global"] .kyu-auth-brand { font-family: var(--kyu-font-family); }
 
 
 /* Kyu-R production visual foundation. These rules supersede legacy page defaults. */
