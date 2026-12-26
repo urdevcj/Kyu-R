@@ -23,7 +23,7 @@ const Switch = forwardRef(function Switch(
 
   return (
     <div className={cn("flex min-w-0 items-center gap-3", className)}>
-      <span className="relative inline-flex h-12 w-12 shrink-0 items-center justify-center">
+      <span className="relative inline-flex h-12 w-[3.25rem] shrink-0 items-center justify-center">
         <input
           {...inputProps}
           ref={ref}
@@ -58,7 +58,7 @@ const Switch = forwardRef(function Switch(
             "transform-gpu transition-[transform,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
             "peer-checked:translate-x-6",
             "peer-hover:scale-105 peer-active:scale-95 peer-checked:peer-hover:scale-105",
-            "motion-reduce:transform-none motion-reduce:transition-none",
+            "motion-reduce:transition-none",
             "peer-disabled:shadow-none peer-disabled:opacity-60"
           )}
         />
