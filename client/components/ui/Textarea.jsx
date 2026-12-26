@@ -104,14 +104,14 @@ const Textarea = forwardRef(function Textarea(
         className={cn(
           "w-full min-w-0 rounded-[var(--control-radius)] border-2 bg-[var(--kyu-card)] font-medium leading-relaxed text-[var(--kyu-ink)] outline-none",
           "placeholder:font-normal placeholder:text-[var(--kyu-muted)]",
-          "transition-[border-color,box-shadow,background-color] duration-150 ease-out motion-reduce:transition-none",
+          "transition-[border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
           textSizeStyles[size],
           resizeClass,
           "min-h-[6rem]",
           !hasError && !readOnly && [
             "border-[var(--kyu-border-strong)]",
             "hover:border-[var(--kyu-purple)]/70",
-            "focus:border-[var(--kyu-purple)] focus:ring-4 focus:ring-[var(--kyu-purple)]/15",
+            "focus:border-[var(--kyu-purple)] focus:ring-4 focus:ring-[var(--kyu-purple)]/15 focus:shadow-[0_0_0_1px_var(--kyu-purple)]",
           ],
           hasError && [
             "border-[var(--kyu-error)]",
