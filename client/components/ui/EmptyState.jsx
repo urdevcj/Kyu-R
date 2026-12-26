@@ -36,12 +36,9 @@ const EmptyState = ({ icon, title, description, action, size = "md", className }
       {icon && (
         <span
           aria-hidden="true"
-          className={cn(
-            "flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)] shadow-[0_3px_0_color-mix(in_srgb,var(--kyu-purple)_12%,transparent)]",
-            styles.icon
-          )}
+          className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)] shadow-[0_3px_0_color-mix(in_srgb,var(--kyu-purple)_12%,transparent)]"
         >
-          {icon}
+          <span className={styles.icon}>{icon}</span>
         </span>
       )}
       <div className="flex flex-col items-center gap-1">
