@@ -283,7 +283,7 @@ export default function AdminAnnouncementsPage() {
             <h2 className="mt-2 text-lg font-bold tracking-tight text-[var(--kyu-ink)] sm:text-xl">{editingId ? 'Edit announcement' : 'Create announcement'}</h2>
             <p className="mt-1 text-sm leading-6 text-[var(--kyu-muted)]">Write your update and choose its audience.</p>
           </div>
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]" aria-hidden="true"><KyuIcon name="edit" className="size-5" /></span>
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--kyu-purple-soft)] text-[var(--kyu-purple)]" aria-hidden="true"><KyuIcon name="create" className="size-5" /></span>
         </div>
 
         <div className="space-y-6 p-4 sm:p-6">
