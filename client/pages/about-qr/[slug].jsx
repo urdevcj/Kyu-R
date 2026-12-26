@@ -50,6 +50,8 @@ function ResearchersDirectory() {
   const [retryCount, setRetryCount] = useState(0);
   const [search, setSearch] = useState("");
   const [fieldFilter, setFieldFilter] = useState("all");
+  const [fieldFilterOpen, setFieldFilterOpen] = useState(false);
+  const fieldFilterRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -61,6 +63,22 @@ function ResearchersDirectory() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [retryCount]);
+
+  useEffect(() => {
+    if (!fieldFilterOpen) return undefined;
+    const handlePointerDown = (event) => {
+      if (!fieldFilterRef.current?.contains(event.target)) setFieldFilterOpen(false);
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setFieldFilterOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [fieldFilterOpen]);
 
   const fields = useMemo(() => [...new Set(researchers.flatMap((researcher) => researcher.fields || []))].sort((a, b) => a.localeCompare(b)), [researchers]);
   const filteredResearchers = useMemo(() => {
@@ -109,13 +127,19 @@ function ResearchersDirectory() {
                   <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, role, or research field" className="min-h-11 w-full rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] py-2 pl-10 pr-3 text-sm text-[var(--kyu-ink)] outline-none transition focus:border-[var(--kyu-purple)] focus:ring-2 focus:ring-[var(--kyu-purple)]/20" />
                 </span>
               </label>
-              <label className="block min-w-0">
-                <span className="mb-1.5 block text-xs font-semibold text-[var(--kyu-muted)]">Research field</span>
-                <select value={fieldFilter} onChange={(event) => setFieldFilter(event.target.value)} className="min-h-11 w-full rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-3 text-sm text-[var(--kyu-ink)] outline-none transition focus:border-[var(--kyu-purple)] focus:ring-2 focus:ring-[var(--kyu-purple)]/20">
-                  <option value="all">All fields</option>
-                  {fields.map((field) => <option key={field} value={field}>{field}</option>)}
-                </select>
-              </label>
+              <div ref={fieldFilterRef} className="relative block min-w-0">
+                <span id="research-field-filter-label" className="mb-1.5 block text-xs font-semibold text-[var(--kyu-muted)]">Research field</span>
+                <button type="button" aria-labelledby="research-field-filter-label" aria-haspopup="listbox" aria-expanded={fieldFilterOpen} aria-controls="research-field-filter-options" onClick={() => setFieldFilterOpen((open) => !open)} className="kyu-research-filter-trigger flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-3 text-left text-sm text-[var(--kyu-ink)] transition hover:border-[var(--kyu-purple)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)]/25">
+                  <span className="min-w-0 truncate">{fieldFilter === "all" ? "All fields" : fieldFilter}</span>
+                  <KyuIcon name="chevronDown" className={`h-4 w-4 shrink-0 text-[var(--kyu-muted)] transition-transform ${fieldFilterOpen ? "rotate-180" : ""}`} />
+                </button>
+                {fieldFilterOpen && <div id="research-field-filter-options" role="listbox" aria-labelledby="research-field-filter-label" className="kyu-research-filter-menu absolute left-0 right-0 top-full z-30 mt-2 max-h-64 overflow-y-auto rounded-xl border border-[var(--kyu-border)] bg-[var(--kyu-card)] p-1.5 shadow-xl">
+                  {[{ value: "all", label: "All fields" }, ...fields.map((field) => ({ value: field, label: field }))].map((option) => <button key={option.value} type="button" role="option" aria-selected={fieldFilter === option.value} onClick={() => { setFieldFilter(option.value); setFieldFilterOpen(false); }} className={`flex min-h-10 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors ${fieldFilter === option.value ? "bg-[var(--kyu-purple-soft)] font-semibold text-[var(--kyu-purple)]" : "text-[var(--kyu-ink)] hover:bg-[var(--color-bg-muted)]"}`}>
+                    <span className="min-w-0 break-words">{option.label}</span>
+                    {fieldFilter === option.value && <KyuIcon name="check" className="h-4 w-4 shrink-0" />}
+                  </button>)}
+                </div>}
+              </div>
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--kyu-border)] pt-3">
               <p role="status" aria-live="polite" aria-atomic="true" className="text-xs font-medium text-[var(--kyu-muted)]">Showing {filteredResearchers.length} of {researchers.length} researchers</p>
