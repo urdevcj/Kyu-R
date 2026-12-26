@@ -7130,18 +7130,7 @@ body {
 }
 
 
-/* Shared error feedback: brief entrance motion without animating readable text. */
-@keyframes kyu-error-message-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, .25rem, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
+/* Shared error feedback: animate the attention cue, not the readable message. */
 @keyframes kyu-error-message-icon-enter {
   from {
     opacity: 0;
@@ -7153,22 +7142,16 @@ body {
   }
 }
 
-.kyu-error-message {
-  animation: kyu-error-message-enter 200ms cubic-bezier(.22, 1, .36, 1) both;
-}
-
 .kyu-error-message-icon {
-  animation: kyu-error-message-icon-enter 220ms cubic-bezier(.22, 1, .36, 1) 25ms both;
+  animation: kyu-error-message-icon-enter 220ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kyu-error-message,
   .kyu-error-message-icon {
     animation: none !important;
   }
 }
 
-:root[data-reduced-motion="true"] .kyu-error-message,
 :root[data-reduced-motion="true"] .kyu-error-message-icon {
   animation: none !important;
 }
