@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import PageHeader from "../../components/layout/PageHeader";
+import { KyuIcon } from "../../components/icons";
 import SubjectManager from "../../components/admin/SubjectManager";
 import Button from "../../components/ui/Button";
 import { getAllSubjects } from "../../services/subject.service";
@@ -36,11 +36,24 @@ export default function AdminSubjectsPage() {
   }
 
   return (
-    <div className="admin-page space-y-5">
-      <PageHeader title="Subjects" description="Manage quiz subjects." />
-      {loadError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kyu-error)]/25 bg-[var(--kyu-coral-soft)] p-4 text-sm text-[#702b35]"><p>{loadError}</p><Button type="button" size="sm" variant="secondary" onClick={fetchSubjects}>Try again</Button></div>}
+    <main className="admin-page kyu-admin-subjects-page space-y-5 sm:space-y-6">
+      <header className="kyu-subject-page-header">
+        <div className="kyu-subject-page-icon" aria-hidden="true"><KyuIcon name="book" className="size-6" /></div>
+        <div className="min-w-0">
+          <p className="kyu-subject-page-eyebrow">ADMIN / CATALOG</p>
+          <h1>Subjects</h1>
+          <p>Organize the categories used across quizzes.</p>
+        </div>
+      </header>
+      {loadError && (
+        <div role="alert" className="kyu-subject-error">
+          <span className="kyu-subject-error-icon" aria-hidden="true"><KyuIcon name="warning" className="size-5" /></span>
+          <p>{loadError}</p>
+          <Button type="button" size="sm" variant="secondary" onClick={fetchSubjects}>Try again</Button>
+        </div>
+      )}
       <SubjectManager subjects={subjects} loading={loading} onSubjectCreated={handleSubjectCreated} onSubjectToggled={handleSubjectToggled} />
-    </div>
+    </main>
   );
 }
 

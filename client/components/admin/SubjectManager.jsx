@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import KyuIcon from "@/components/icons";
 import { createSubject, toggleSubjectActive } from "@/services/subject.service";
 import { useToast } from "@/hooks/useToast";
@@ -9,33 +9,51 @@ import Spinner from "@/components/ui/Spinner";
 import EmptyState from "@/components/ui/EmptyState";
 import SubjectForm from "@/components/admin/SubjectForm";
 
-const ADD_ICON = <KyuIcon name="add" className="h-4 w-4" />;
+const ADD_ICON = <KyuIcon name="add" className="size-4" />;
+
+function Metric({ label, value, icon, tone = "violet" }) {
+  return (
+    <div className={cn("kyu-subject-metric", `is-${tone}`)}>
+      <span className="kyu-subject-metric-icon" aria-hidden="true"><KyuIcon name={icon} className="size-4" /></span>
+      <strong>{value}</strong>
+      <span>{label}</span>
+    </div>
+  );
+}
 
 function SubjectRow({ subject, onToggle, toggling }) {
   const busy = toggling === subject.id;
+  const active = Boolean(subject.isActive);
+
   return (
-    <article data-kyu-catalog-row className="kyu-catalog-row">
-      <div className="kyu-catalog-row-main">
-        <span className="kyu-catalog-row-symbol" aria-hidden="true"><KyuIcon name="book" className="size-5" /></span>
+    <article className="kyu-subject-row">
+      <div className="kyu-subject-row-main">
+        <span className="kyu-subject-row-icon" aria-hidden="true"><KyuIcon name="book" className="size-5" /></span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-[var(--kyu-ink)]">{subject.name}</p>
-          <p className="mt-1 text-xs text-[var(--kyu-muted)]">
-            {subject.questionCount != null ? <>{subject.questionCount} {subject.questionCount === 1 ? "question" : "questions"}</> : "Subject category"}
+          <h3 className="kyu-subject-row-title">{subject.name}</h3>
+          <p className="kyu-subject-row-meta">
+            {subject.questionCount != null
+              ? <>{subject.questionCount} {subject.questionCount === 1 ? "question" : "questions"}</>
+              : "Subject category"}
           </p>
         </div>
       </div>
-      <div className="kyu-catalog-row-actions">
-        <Badge variant={subject.isActive ? "success" : "default"} style="subtle" size="sm">{subject.isActive ? "Active" : "Inactive"}</Badge>
-        <Button type="button" variant="ghost" size="sm" onClick={() => onToggle(subject.id, subject.isActive)} loading={busy} disabled={busy}>
-          {subject.isActive ? "Deactivate" : "Activate"}
+      <div className="kyu-subject-row-actions">
+        <Badge variant={active ? "brand" : "default"} style="subtle" size="sm">{active ? "Active" : "Inactive"}</Badge>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={() => onToggle(subject.id, active)}
+          loading={busy}
+          disabled={busy}
+          aria-label={`${active ? "Deactivate" : "Activate"} ${subject.name}`}
+        >
+          {active ? "Deactivate" : "Activate"}
         </Button>
       </div>
     </article>
   );
-}
-
-function Metric({ label, value, code }) {
-  return <div className="kyu-catalog-metric" data-kyu-catalog-reveal><span className="kyu-catalog-metric-code">{code}</span><strong>{value}</strong><span>{label}</span></div>;
 }
 
 export default function SubjectManager({ subjects = [], loading = false, onSubjectCreated, onSubjectToggled, className }) {
@@ -44,31 +62,13 @@ export default function SubjectManager({ subjects = [], loading = false, onSubje
   const [toggling, setToggling] = useState(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
-  const rootRef = useRef(null);
 
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    const nodes = root.querySelectorAll("[data-kyu-catalog-reveal], [data-kyu-catalog-row]");
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true" || !("IntersectionObserver" in window)) {
-      nodes.forEach((node) => node.classList.add("kyu-catalog-revealed"));
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("kyu-catalog-revealed");
-        entry.target.classList.remove("kyu-catalog-pending");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
-    nodes.forEach((node) => {
-      if (node.classList.contains("kyu-catalog-revealed")) return;
-      node.classList.add("kyu-catalog-pending");
-      observer.observe(node);
-    });
-    return () => observer.disconnect();
-  }, [subjects, search, filter, loading, showForm]);
+  const activeCount = subjects.filter((item) => item.isActive).length;
+  const inactiveCount = subjects.length - activeCount;
+  const filtered = useMemo(() => subjects
+    .filter((item) => filter === "all" || (filter === "active" ? item.isActive : !item.isActive))
+    .filter((item) => item.name.toLowerCase().includes(search.trim().toLowerCase()))
+    .sort((a, b) => a.name.localeCompare(b.name)), [subjects, filter, search]);
 
   async function handleToggle(subjectId, currentlyActive) {
     setToggling(subjectId);
@@ -92,55 +92,104 @@ export default function SubjectManager({ subjects = [], loading = false, onSubje
     addToast({ variant: "success", message: `Subject "${name}" created.` });
   }
 
-  const activeCount = subjects.filter((item) => item.isActive).length;
-  const inactiveCount = subjects.length - activeCount;
-  const filtered = useMemo(() => subjects
-    .filter((item) => filter === "all" || (filter === "active" ? item.isActive : !item.isActive))
-    .filter((item) => item.name.toLowerCase().includes(search.trim().toLowerCase()))
-    .sort((a, b) => a.name.localeCompare(b.name)), [subjects, filter, search]);
-
   return (
-    <section ref={rootRef} className={cn("kyu-admin-catalog kyu-admin-subjects", className)}>
-      <div className="kyu-catalog-metrics">
-        <Metric code="01 / TOTAL" label="Subjects" value={loading ? "—" : subjects.length} />
-        <Metric code="02 / ENABLED" label="Active" value={loading ? "—" : activeCount} />
-        <Metric code="03 / DISABLED" label="Inactive" value={loading ? "—" : inactiveCount} />
+    <section className={cn("kyu-admin-catalog kyu-admin-subjects", className)}>
+      <div className="kyu-subject-metrics" aria-label="Subject totals">
+        <Metric icon="book" label="Total subjects" value={loading ? "—" : subjects.length} />
+        <Metric icon="checkCircle" label="Active" value={loading ? "—" : activeCount} tone="active" />
+        <Metric icon="archive" label="Inactive" value={loading ? "—" : inactiveCount} tone="neutral" />
       </div>
 
-      <div className="kyu-catalog-panel">
-        <header className="kyu-catalog-panel-head">
+      <div className="kyu-subject-panel">
+        <header className="kyu-subject-panel-head">
           <div className="min-w-0">
-            <span className="kyu-catalog-kicker">SUBJECT REGISTRY</span>
             <h2>Subject categories</h2>
-            <p>Keep the categories used by quiz creators organized and available.</p>
+            <p>Manage the subjects available to quiz creators.</p>
           </div>
-          <Button type="button" variant="primary" size="md" className="w-full sm:w-fit" leftIcon={ADD_ICON} onClick={() => setShowForm((value) => !value)}>
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            className="w-full sm:w-fit"
+            leftIcon={ADD_ICON}
+            onClick={() => setShowForm((value) => !value)}
+            aria-expanded={showForm}
+            aria-controls="kyu-subject-create-form"
+          >
             {showForm ? "Close form" : "Add subject"}
           </Button>
         </header>
 
-        <div className={cn("kyu-catalog-form-wrap", showForm && "is-open")} aria-hidden={!showForm}>
+        <div id="kyu-subject-create-form" className={cn("kyu-subject-form-wrap", showForm && "is-open")} hidden={!showForm}>
           {showForm && <SubjectForm onSubmit={handleCreate} onCancel={() => setShowForm(false)} />}
         </div>
 
-        <div className="kyu-catalog-toolbar">
-          <label className="kyu-catalog-search">
-            <KyuIcon name="search" className="h-4 w-4" />
-            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search subjects..." aria-label="Search subjects" />
+        <div className="kyu-subject-toolbar">
+          <label className="kyu-subject-search">
+            <KyuIcon name="search" className="size-4" aria-hidden="true" />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search subjects"
+              aria-label="Search subjects"
+            />
+            {search && (
+              <button type="button" onClick={() => setSearch("")} aria-label="Clear search">
+                <KyuIcon name="close" className="size-4" />
+              </button>
+            )}
           </label>
-          <div className="kyu-catalog-filters" role="group" aria-label="Filter subjects">
-            {[["all", "All", subjects.length], ["active", "Active", activeCount], ["inactive", "Inactive", inactiveCount]].map(([value, label, count]) => (
-              <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}<span>{count}</span></button>
+          <div className="kyu-subject-filters" role="group" aria-label="Filter subjects">
+            {[
+              { value: "all", label: "All", count: subjects.length },
+              { value: "active", label: "Active", count: activeCount },
+              { value: "inactive", label: "Inactive", count: inactiveCount },
+            ].map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                className={filter === item.value ? "is-active" : ""}
+                aria-pressed={filter === item.value}
+                onClick={() => setFilter(item.value)}
+              >
+                <span>{item.label}</span>
+                <span className="kyu-subject-filter-count">{item.count}</span>
+              </button>
             ))}
           </div>
         </div>
 
-        <div className="kyu-catalog-list-heading"><span>SUBJECT</span><span>STATUS / ACTION</span></div>
-        {loading ? <div className="flex justify-center py-10"><Spinner size="sm" color="neutral" label="Loading subjects..." /></div> :
-          subjects.length === 0 ? <EmptyState title="No subjects yet" description="Add the first subject to allow quiz creators to categorize their content." size="sm" /> :
-          filtered.length === 0 ? <div className="kyu-catalog-no-results">No subjects match this search or filter.</div> :
-          <div className="kyu-catalog-rows">{filtered.map((subject) => <SubjectRow key={subject.id} subject={subject} onToggle={handleToggle} toggling={toggling} />)}</div>}
-        <footer className="kyu-catalog-footer"><span>SUBJECTS</span><strong>{filtered.length} <span>of</span> {subjects.length}</strong></footer>
+        <div className="kyu-subject-list-heading">
+          <span>Subject</span>
+          <span>Status and actions</span>
+        </div>
+
+        {loading ? (
+          <div className="kyu-subject-loading" role="status">
+            <Spinner size="sm" color="neutral" label="Loading subjects..." />
+          </div>
+        ) : subjects.length === 0 ? (
+          <EmptyState title="No subjects yet" description="Add a subject to let quiz creators categorize their content." size="sm" />
+        ) : filtered.length === 0 ? (
+          <div className="kyu-subject-no-results">
+            <span className="kyu-subject-no-results-icon" aria-hidden="true"><KyuIcon name="search" className="size-5" /></span>
+            <p>No subjects found</p>
+            <span>Try another search or status filter.</span>
+            {(search || filter !== "all") && <Button type="button" variant="ghost" size="sm" onClick={() => { setSearch(""); setFilter("all"); }}>Clear filters</Button>}
+          </div>
+        ) : (
+          <div className="kyu-subject-rows" aria-live="polite">
+            {filtered.map((subject) => (
+              <SubjectRow key={subject.id} subject={subject} onToggle={handleToggle} toggling={toggling} />
+            ))}
+          </div>
+        )}
+
+        <footer className="kyu-subject-footer" aria-live="polite">
+          <span>Showing subjects</span>
+          <strong>{loading ? "—" : filtered.length} <span>of</span> {loading ? "—" : subjects.length}</strong>
+        </footer>
       </div>
     </section>
   );
