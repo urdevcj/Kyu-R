@@ -15,28 +15,28 @@ const PLACEMENT = {
       top: trigger.top - tooltip.height - 8,
       left: trigger.left + trigger.width / 2 - tooltip.width / 2,
     }),
-    arrow: "bottom-[-0.25rem] left-1/2 -translate-x-1/2 border-t-[var(--kyu-ink)] border-l-transparent border-r-transparent border-b-transparent",
+    arrow: "bottom-[-0.25rem] left-1/2 -translate-x-1/2 border-t-[var(--kyu-purple)] border-l-transparent border-r-transparent border-b-transparent",
   },
   bottom: {
     getPosition: (trigger, tooltip) => ({
       top: trigger.bottom + 8,
       left: trigger.left + trigger.width / 2 - tooltip.width / 2,
     }),
-    arrow: "top-[-0.25rem] left-1/2 -translate-x-1/2 border-b-[var(--kyu-ink)] border-l-transparent border-r-transparent border-t-transparent",
+    arrow: "top-[-0.25rem] left-1/2 -translate-x-1/2 border-b-[var(--kyu-purple)] border-l-transparent border-r-transparent border-t-transparent",
   },
   left: {
     getPosition: (trigger, tooltip) => ({
       top: trigger.top + trigger.height / 2 - tooltip.height / 2,
       left: trigger.left - tooltip.width - 8,
     }),
-    arrow: "right-[-0.25rem] top-1/2 -translate-y-1/2 border-l-[var(--kyu-ink)] border-t-transparent border-b-transparent border-r-transparent",
+    arrow: "right-[-0.25rem] top-1/2 -translate-y-1/2 border-l-[var(--kyu-purple)] border-t-transparent border-b-transparent border-r-transparent",
   },
   right: {
     getPosition: (trigger, tooltip) => ({
       top: trigger.top + trigger.height / 2 - tooltip.height / 2,
       left: trigger.right + 8,
     }),
-    arrow: "left-[-0.25rem] top-1/2 -translate-y-1/2 border-r-[var(--kyu-ink)] border-t-transparent border-b-transparent border-l-transparent",
+    arrow: "left-[-0.25rem] top-1/2 -translate-y-1/2 border-r-[var(--kyu-purple)] border-t-transparent border-b-transparent border-l-transparent",
   },
 };
 
@@ -60,7 +60,7 @@ const Tooltip = ({
   placement = "top",
   delay = 300,
   disabled = false,
-  maxWidth = 220,
+  maxWidth = 240,
   children,
 }) => {
   const [visible, setVisible] = useState(false);
@@ -201,13 +201,16 @@ const Tooltip = ({
               top: position.top,
               left: position.left,
               maxWidth,
+              maxHeight: "min(50vh, 18rem)",
+              overflowY: "auto",
               zIndex: 9999,
             }}
             className={cn(
-              "pointer-events-auto rounded-lg border border-[var(--kyu-border)] px-3 py-2 shadow-lg",
-              "bg-[var(--kyu-ink)] text-[var(--kyu-card)]",
-              "text-xs font-bold leading-snug tracking-[0.01em]",
-              "animate-in fade-in zoom-in-95 duration-[140ms]"
+              "kyu-tooltip-enter pointer-events-auto rounded-xl border px-3.5 py-2.5",
+              "border-[color-mix(in_srgb,var(--kyu-purple)_72%,white)] bg-[var(--kyu-purple)] text-white",
+              "text-[13px] font-medium leading-[1.45] tracking-[0.005em]",
+              "shadow-[0_8px_24px_rgba(54,31,104,0.2),0_2px_5px_rgba(54,31,104,0.12)]",
+              "whitespace-normal break-words selection:bg-white/25"
             )}
           >
             {content}
