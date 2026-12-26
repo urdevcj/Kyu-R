@@ -82,7 +82,7 @@ function CalendarIcon() {
 
 function TimeWheelColumn({ idPrefix, label, items, value, onChange, ariaLabel }) {
   const scrollRef = useRef(null);
-  const rowHeight = 44;
+  const rowHeight = 48;
   const selectedIndex = Math.max(0, items.indexOf(value));
   const initializedRef = useRef(false);
 
@@ -101,15 +101,15 @@ function TimeWheelColumn({ idPrefix, label, items, value, onChange, ariaLabel })
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
       <span className="text-xs font-medium text-[var(--kyu-muted)]">{label}</span>
-      <div className="relative h-[176px] w-full overflow-hidden rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] sm:h-[220px]">
-        <div className="pointer-events-none absolute inset-x-1 top-1/2 z-10 h-11 -translate-y-1/2 rounded-lg border border-[var(--kyu-purple)]/25 bg-[var(--kyu-purple)]/[0.09] shadow-[0_1px_3px_rgba(75,35,130,0.06)]" />
+      <div className="relative h-[192px] w-full overflow-hidden rounded-xl border border-[var(--kyu-border)] bg-[var(--color-bg-muted)] sm:h-[220px]">
+        <div className="pointer-events-none absolute inset-x-1 top-1/2 z-10 h-12 -translate-y-1/2 rounded-lg border border-[var(--kyu-purple)]/25 bg-[var(--kyu-purple)]/[0.09] shadow-[0_1px_3px_rgba(75,35,130,0.06)]" />
         <div
           ref={scrollRef}
           role="listbox"
           aria-label={ariaLabel || label}
           aria-activedescendant={idPrefix + "-" + value}
           onScroll={handleScroll}
-          className="kyu-scroll-container relative h-full snap-y snap-mandatory overflow-y-auto overscroll-contain py-[88px] text-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="kyu-scroll-container relative h-full snap-y snap-mandatory overflow-y-auto overscroll-contain py-[96px] text-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {items.map((item) => (
             <button
@@ -124,7 +124,7 @@ function TimeWheelColumn({ idPrefix, label, items, value, onChange, ariaLabel })
                 scrollRef.current?.scrollTo({ top: index * rowHeight, behavior: "smooth" });
               }}
               className={cn(
-                "relative z-20 flex h-11 w-full snap-center items-center justify-center text-base tabular-nums transition-[color,opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                "relative z-20 flex h-12 w-full snap-center items-center justify-center text-base tabular-nums transition-[color,opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
                 item === value
                   ? "scale-105 font-semibold text-[var(--kyu-purple)] opacity-100"
                   : "scale-100 font-medium text-[var(--kyu-muted)] opacity-65 hover:opacity-100"
@@ -385,7 +385,7 @@ export default function DateTimePicker({
           title={calendarTitle}
           description={selectedDateLabel}
           size="md"
-          className="kyu-scroll-container h-auto max-h-[min(85dvh,48rem)] w-full max-w-none overflow-y-auto rounded-t-[1.25rem] bg-[var(--kyu-card)] sm:max-h-[min(90dvh,48rem)] sm:max-w-md sm:rounded-[1.25rem]"
+          className="kyu-scroll-container !m-[-1rem] !h-[100dvh] !max-h-[100dvh] !w-[calc(100%+2rem)] !max-w-none !rounded-none !border-0 bg-[var(--kyu-card)] sm:!m-auto sm:!h-auto sm:!max-h-[min(90dvh,48rem)] sm:!w-full sm:!max-w-md sm:!rounded-2xl sm:!border"
         >
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-2">
@@ -444,7 +444,7 @@ export default function DateTimePicker({
             ) : (
             <div className="max-w-full overflow-x-auto scrollbar-hide"><div ref={calendarGridRef} role="grid" aria-label={monthLabel} onKeyDown={handleCalendarKeyDown} className="grid w-full min-w-0 grid-cols-7 gap-0">
               {WEEKDAYS.map((day) => (
-                <div key={day} role="columnheader" className="flex h-10 w-full items-center justify-center text-xs font-medium text-[var(--kyu-muted)] sm:h-12">{day}</div>
+                <div key={day} role="columnheader" className="flex h-11 w-full items-center justify-center text-xs font-medium text-[var(--kyu-muted)] sm:h-12">{day}</div>
               ))}
               {calendarDays.map(({ date, outsideMonth }) => {
                 const dateString = toDateString(date);
@@ -469,7 +469,7 @@ export default function DateTimePicker({
                       if (outsideMonth) setVisibleMonth(date);
                     }}
                     className={cn(
-                      "relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm tabular-nums transition-[background-color,color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] active:scale-95 motion-reduce:transition-none sm:h-12 sm:w-12",
+                      "relative mx-auto flex h-11 w-full max-w-12 items-center justify-center rounded-full text-sm tabular-nums transition-[background-color,color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kyu-purple)] active:scale-95 motion-reduce:transition-none sm:h-12 sm:w-12",
                       selected ? "scale-100 bg-[var(--kyu-purple)] font-semibold text-white shadow-[0_2px_6px_rgba(75,35,130,0.22)]" : "text-[var(--kyu-ink)] hover:bg-[var(--kyu-purple)]/[0.09]",
                       outsideMonth && !selected && "text-[var(--kyu-muted)] opacity-45",
                       isToday && !selected && "font-semibold ring-1 ring-inset ring-[var(--kyu-purple)]",
@@ -483,7 +483,7 @@ export default function DateTimePicker({
             </div></div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--kyu-border)] pt-4">
+            <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--kyu-border)] bg-[var(--kyu-card)] pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <Button type="button" variant="ghost" size="md" onClick={() => {
                 setYearPickerOpen(false);
                 const todayDate = new Date();
@@ -510,8 +510,8 @@ export default function DateTimePicker({
           title={timeLabel || "Choose a time"}
           description="Enter a time and confirm your selection."
           size="sm"
-          className="flex h-auto max-h-[min(85dvh,36rem)] w-full max-w-none flex-col overflow-hidden rounded-t-[1.5rem] sm:max-h-[min(90dvh,36rem)] sm:max-w-sm sm:rounded-[1.5rem]"
-          contentClassName="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+          className="!m-[-1rem] !h-[100dvh] !max-h-[100dvh] !w-[calc(100%+2rem)] !max-w-none flex-col overflow-hidden !rounded-none !border-0 sm:!m-auto sm:!h-auto sm:!max-h-[min(90dvh,36rem)] sm:!w-full sm:!max-w-sm sm:!rounded-2xl sm:!border"
+          contentClassName="min-h-0 flex-1 overflow-y-auto overscroll-contain !px-4 !py-4 sm:!px-6 sm:!py-6"
         >
           <div className="flex flex-col gap-5">
             <div className="rounded-[1.125rem] border border-[var(--kyu-purple)]/15 bg-[var(--kyu-purple)]/[0.07] px-5 py-5 text-center transition-colors duration-200 motion-reduce:transition-none">
