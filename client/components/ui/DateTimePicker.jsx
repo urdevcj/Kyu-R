@@ -524,7 +524,7 @@ export default function DateTimePicker({
               <TimeWheelColumn idPrefix={baseId + "-period"} label="Period" ariaLabel="AM or PM" items={["AM", "PM"]} value={wheelPeriod} onChange={setWheelPeriod} />
             </div>
             <p className="text-center text-xs text-[var(--kyu-muted)]">Scroll up or down to adjust. The highlighted value is selected.</p>
-            <div className="sticky bottom-0 -mx-5 flex flex-col-reverse gap-2 border-t border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-5 pb-1 pt-4 sm:-mx-6 sm:flex-row sm:justify-end sm:px-6">
+            <div className="sticky bottom-0 -mx-4 flex flex-col-reverse gap-2 border-t border-[var(--kyu-border)] bg-[var(--color-bg-muted)] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:-mx-6 sm:flex-row sm:justify-end sm:px-6">
               <Button type="button" variant="ghost" size="md" className="w-full sm:w-fit" onClick={() => setTimeOpen(false)}>Cancel</Button>
               <Button
                 type="button"
