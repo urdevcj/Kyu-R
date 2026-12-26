@@ -78,7 +78,7 @@ export default function QuizGrid({
 
   if (loading && (!Array.isArray(quizzes) || quizzes.length === 0)) {
     return (
-      <div aria-label="Loading quizzes" aria-busy="true">
+      <div role="status" aria-live="polite" aria-label="Loading quizzes" aria-busy="true">\n        <span className="sr-only">Loading quizzes</span>
         <ul className={gridClassName} role="list">
           {Array.from({ length: columns === 2 ? 2 : 4 }, (_, index) => (
             <QuizCardSkeleton key={index} />
