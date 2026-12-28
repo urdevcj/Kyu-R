@@ -35,7 +35,7 @@ const setSidebarVisualProgress = (shell, progress, width) => {
 };
 export default function AppShell({ children }) {
   const router = useRouter();
-  const { loading, initialized } = useAuth();
+  useAuth();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated());
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
   const isNotificationsRoute = router.pathname === "/notifications";
@@ -276,7 +276,6 @@ export default function AppShell({ children }) {
     wasMobileSidebarOpenRef.current = isMobileSidebarOpen;
   }, [isMobileSidebarOpen, isDesktopNav]);
 
-  if (!initialized || loading) return <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)]"><div role="status" aria-label="Loading" className="h-9 w-9 animate-spin rounded-full border-[0.1875rem] border-[var(--color-brand-light)] border-t-[var(--color-brand)]" /></div>;
   if (isGameRoute || isSoloRoute || isAnnouncementDiscussionRoute) return <div className="min-h-[100dvh] w-full bg-[var(--color-bg)]">{children}</div>;
 
   return (
