@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
 import "../styles/globals.css";
@@ -12,7 +12,6 @@ import { useAdminStore, useAuthStore, useUiStore } from "../store";
 import ToastContainer from "../components/ui/Toast";
 import { InteractionProvider } from "../components/ui/InteractionProvider";
 import ContentWatermark from "../components/ui/ContentWatermark";
-import GlobalLoadingOverlay from "../components/layout/GlobalLoadingOverlay";
 import DeploymentUpdateManager from "../components/layout/DeploymentUpdateManager";
 import ConfirmModal from "../components/modals/ConfirmModal";
 import QuickJoinModal from "../components/modals/QuickJoinModal";
@@ -29,7 +28,6 @@ import { applyFontFamily } from "../utils/appearanceFonts";
 const PassthroughLayout = ({ children }) => <>{children}</>;
 
 const LAYOUT_MAP = { main: MainLayout, auth: AuthLayout, game: GameLayout, admin: AdminLayout, none: PassthroughLayout };
-const INITIAL_READY_QUIET_MS = 250;
 
 function getRouteTitle(pathname) {
   const route = String(pathname || "/").split("?")[0].split("#")[0];
@@ -51,8 +49,6 @@ function getRouteTitle(pathname) {
 export default function App({ Component, pageProps }) {
   const router = useRouter();
   const defaultPageTitle = `${getRouteTitle(router.pathname)} | Kyu-R`;
-  const [initialAppLoading, setInitialAppLoading] = useState(true);
-  const [initialRouteReady, setInitialRouteReady] = useState(false);
   useAuth();
   useRoomNavigationGuard();
 
@@ -114,7 +110,6 @@ export default function App({ Component, pageProps }) {
 
   const isAdmin = useAuthStore((state) => state.isAdmin());
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated());
-  const authInitialized = useAuthStore((state) => state.initialized);
   const settingsLoaded = useAdminStore((state) => state.settingsLoaded);
   const toasts = useUiStore((state) => state.toasts);
   const removeToast = useUiStore((state) => state.removeToast);
@@ -174,30 +169,6 @@ export default function App({ Component, pageProps }) {
       window.removeEventListener("storage", handleStorageChange);
     };
   }, []);
-
-  useEffect(() => {
-    const markInitialRouteReady = () => setInitialRouteReady(true);
-
-    router.events.on("routeChangeComplete", markInitialRouteReady);
-    router.events.on("routeChangeError", markInitialRouteReady);
-
-    if (router.isReady) markInitialRouteReady();
-
-    return () => {
-      router.events.off("routeChangeComplete", markInitialRouteReady);
-      router.events.off("routeChangeError", markInitialRouteReady);
-    };
-  }, [router]);
-
-  useEffect(() => {
-    if (!initialAppLoading || !initialRouteReady || !authInitialized) return undefined;
-
-    const timeout = window.setTimeout(() => {
-      setInitialAppLoading(false);
-    }, INITIAL_READY_QUIET_MS);
-
-    return () => window.clearTimeout(timeout);
-  }, [initialAppLoading, initialRouteReady, authInitialized]);
 
   useEffect(() => {
     const handleAccountTermination = (event) => {
@@ -338,7 +309,6 @@ export default function App({ Component, pageProps }) {
         <ConfirmModal />
         <QuickJoinModal />
         <DeploymentUpdateManager />
-        <GlobalLoadingOverlay message={initialAppLoading && !isProfileRootRoute ? "Loading page…" : undefined} />
         <ContentWatermark />
       </>
     </InteractionProvider>
