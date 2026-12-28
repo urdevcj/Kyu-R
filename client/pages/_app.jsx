@@ -289,7 +289,6 @@ export default function App({ Component, pageProps }) {
     };
   }, [layoutKey, router]);
 
-  const isProfileRootRoute = /^\/profile\/?$/.test(router.pathname);
   const transitionRouteKey = `${router.pathname}:${router.asPath.split(/[?#]/)[0]}`;
   const Layout = LAYOUT_MAP[layoutKey] ?? LAYOUT_MAP.main;
 
